@@ -1,0 +1,34 @@
+"""Install the English caption runtime and verified model outside the web root."""
+import hashlib
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from urllib.request import urlretrieve
+from zipfile import ZipFile
+
+RUNTIME = Path(__file__).resolve().parents[1] / ".community"
+MODEL_NAME = "vosk-model-small-en-us-0.15"
+MODEL_HASH = "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498"
+
+
+def main():
+    RUNTIME.mkdir(mode=0o700, exist_ok=True)
+    subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--target", str(RUNTIME / "vendor"), "vosk==0.3.45"],
+        check=True,
+    )
+    if (RUNTIME / MODEL_NAME).is_dir():
+        return
+    with TemporaryDirectory() as directory:
+        archive = Path(directory) / "model.zip"
+        urlretrieve(f"https://alphacephei.com/vosk/models/{MODEL_NAME}.zip", archive)
+        with archive.open("rb") as handle:
+            if hashlib.file_digest(handle, "sha256").hexdigest() != MODEL_HASH:
+                raise ValueError("The caption model failed its checksum.")
+        with ZipFile(archive) as compressed:
+            compressed.extractall(RUNTIME)
+
+
+if __name__ == "__main__":
+    main()

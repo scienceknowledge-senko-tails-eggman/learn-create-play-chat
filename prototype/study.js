@@ -1,0 +1,367 @@
+import { request } from './api.js';
+import { t } from './i18n.js';
+
+const byId = (id) => document.getElementById(id);
+const api = '/api/study/';
+const itemArea = byId('study-items');
+const status = byId('study-status');
+let current = null;
+let editors = new Map();
+let navigation = 0;
+let writes = 0;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function report(message, error = false) {
+  status.textContent = message;
+  status.toggleAttribute('data-error', error);
+}
+
+function action(control, work) {
+  return async (event) => {
+    event.preventDefault();
+    control.disabled = true;
+    try {
+      await work();
+    } catch (error) {
+      report(t(error.message), true);
+    } finally {
+      control.disabled = false;
+    }
+  };
+}
+
+function docType(kind) {
+  return kind === 'whiteboard' ? t('Whiteboard') : t('Notebook');
+}
+
+function labelButton(label, callback) {
+  const button = element('button', label, 'tool-button');
+  button.type = 'button';
+  button.addEventListener('click', callback);
+  return button;
+}
+
+function draftKey(editor) {
+  return 'one-step:draft:' + editor.doc + ':' + editor.id;
+}
+
+function draft(editor) {
+  return { body: editor.input.value, x: editor.x, y: editor.y, revision: editor.revision };
+}
+
+function keepDraft(editor) {
+  try { sessionStorage.setItem(draftKey(editor), JSON.stringify(draft(editor))); } catch { /* Keep the current draft in memory. */ }
+}
+
+function clearDraft(editor) {
+  try { sessionStorage.removeItem(draftKey(editor)); } catch { /* Keep working when storage is blocked. */ }
+}
+
+function paintPosition(editor) {
+  editor.card.style.setProperty('--x', editor.x);
+  editor.card.style.setProperty('--y', editor.y);
+}
+
+function applyItem(editor, item) {
+  editor.revision = item.revision;
+  if (editor.input.value !== item.body) editor.input.value = item.body;
+  editor.x = item.x;
+  editor.y = item.y;
+  paintPosition(editor);
+}
+
+function conflict(editor, item) {
+  editor.conflict = item;
+  editor.other.textContent = item.body;
+  editor.conflictBox.hidden = false;
+}
+
+function markChanged(editor) {
+  editor.dirty = true;
+  keepDraft(editor);
+  clearTimeout(editor.timer);
+  editor.timer = setTimeout(() => save(editor), 420);
+}
+
+async function save(editor) {
+  if (!editor.dirty || editor.saving || editor.conflict) return;
+  const snapshot = draft(editor);
+  editor.saving = true;
+  writes += 1;
+  try {
+    const { item } = await request(api + 'update', {
+      ...snapshot, doc: editor.doc, item: editor.id,
+    });
+    editor.revision = item.revision;
+    const hasMoreChanges = snapshot.body !== editor.input.value || snapshot.x !== editor.x || snapshot.y !== editor.y;
+    editor.dirty = hasMoreChanges;
+    if (editor.dirty) markChanged(editor);
+    else {
+      clearDraft(editor);
+      if (current?.doc === editor.doc) report(t('Saved'));
+    }
+  } catch (error) {
+    if (error.status === 409) {
+      try {
+        const remote = await request(api + 'state?doc=' + encodeURIComponent(editor.doc));
+        const item = remote.items.find((value) => value.id === editor.id);
+        if (item) conflict(editor, item);
+      } catch {
+        if (current?.doc === editor.doc) report(t('Could not load the other edit. Your draft is kept in this tab.'), true);
+      }
+    } else if (current?.doc === editor.doc) {
+      report(t('Could not save. Your draft is kept in this tab; change the entry to try again.'), true);
+    }
+  } finally {
+    writes -= 1;
+    editor.saving = false;
+  }
+}
+
+function move(editor, x, y) {
+  editor.x = Math.min(1, Math.max(0, x));
+  editor.y = Math.min(1, Math.max(0, y));
+  paintPosition(editor);
+}
+
+function addMoveHandle(editor) {
+  const handle = element('button', t('Move sticky note'), 'tool-button sticky-handle');
+  handle.type = 'button';
+  handle.setAttribute('aria-describedby', 'board-instructions');
+  const offsets = { ArrowUp: [0, -.065], ArrowDown: [0, .065], ArrowLeft: [-.065, 0], ArrowRight: [.065, 0] };
+  handle.addEventListener('keydown', (event) => {
+    const shift = offsets[event.key];
+    if (!shift) return;
+    event.preventDefault();
+    move(editor, editor.x + shift[0], editor.y + shift[1]);
+    markChanged(editor);
+  });
+
+  let drag;
+  handle.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    drag = { id: event.pointerId, left: event.clientX, top: event.clientY, x: editor.x, y: editor.y };
+    editor.dragging = true;
+    handle.setPointerCapture(event.pointerId);
+  });
+  handle.addEventListener('pointermove', (event) => {
+    if (!drag || drag.id !== event.pointerId) return;
+    const width = Math.max(1, itemArea.clientWidth - editor.card.offsetWidth - 20);
+    const height = Math.max(1, itemArea.clientHeight - 226);
+    move(editor, drag.x + (event.clientX - drag.left) / width, drag.y + (event.clientY - drag.top) / height);
+  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    handle.addEventListener(name, (event) => {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (editor.x !== drag.x || editor.y !== drag.y) markChanged(editor);
+      editor.dragging = false;
+      drag = null;
+    });
+  }
+  editor.card.prepend(handle);
+}
+
+function createEditor(doc, item, index) {
+  const card = element('article', undefined, 'study-note');
+  const label = element('label', t(doc.kind === 'whiteboard' ? 'Sticky note {n}' : 'Entry {n}', { n: index + 1 }));
+  const input = element('textarea');
+  input.dir = 'auto';
+  input.rows = doc.kind === 'whiteboard' ? 3 : 4;
+  input.maxLength = 4000;
+  input.id = 'entry-' + item.id;
+  label.htmlFor = input.id;
+
+  const conflictBox = element('div', undefined, 'note-conflict');
+  conflictBox.hidden = true;
+  const warning = element('p', t('Another editor changed this entry. Your draft is still here.'));
+  warning.setAttribute('role', 'status');
+  const other = element('p');
+  other.dir = 'auto';
+  const controls = element('div', undefined, 'tool-actions');
+  conflictBox.append(warning, other, controls);
+  card.append(label, input, conflictBox);
+  const editor = { id: item.id, doc: doc.doc, card, input, conflictBox, other, dirty: false, saving: false };
+  controls.append(
+    labelButton(t('Use their version'), () => {
+      applyItem(editor, editor.conflict);
+      editor.dirty = false;
+      editor.conflict = null;
+      conflictBox.hidden = true;
+      clearDraft(editor);
+      input.focus();
+    }),
+    labelButton(t('Save my version'), () => {
+      editor.revision = editor.conflict.revision;
+      editor.conflict = null;
+      conflictBox.hidden = true;
+      markChanged(editor);
+      input.focus();
+    }),
+  );
+  applyItem(editor, item);
+  if (doc.kind === 'whiteboard') addMoveHandle(editor);
+  let stored;
+  try { stored = JSON.parse(sessionStorage.getItem(draftKey(editor))); } catch { /* Start with the saved version. */ }
+  if (stored && (stored.body !== item.body || stored.x !== item.x || stored.y !== item.y)) {
+    applyItem(editor, stored);
+    editor.dirty = true;
+    if (stored.revision !== item.revision) conflict(editor, item);
+    else markChanged(editor);
+  } else if (stored) clearDraft(editor);
+  input.addEventListener('input', () => markChanged(editor));
+  itemArea.append(card);
+  return editor;
+}
+
+function render(doc, focus = false) {
+  if (current?.doc !== doc.doc) {
+    editors = new Map();
+    itemArea.replaceChildren();
+  }
+  current = doc;
+  const board = doc.kind === 'whiteboard';
+  byId('study-home').hidden = true;
+  byId('study-view').hidden = false;
+  byId('doc-kind').textContent = docType(doc.kind);
+  byId('doc-title').textContent = doc.name;
+  byId('doc-members').textContent = doc.people.length === 1 ? t('Private to you')
+    : t('Shared with {n} people in this space', { n: doc.people.length });
+  byId('invite-editor').hidden = !doc.owner;
+  byId('add-entry').textContent = board ? t('Add a sticky note') : t('Add an entry');
+  byId('board-instructions').hidden = !board;
+  byId('empty-study').hidden = doc.items.length > 0;
+  itemArea.classList.toggle('sticky-board', board);
+  doc.items.forEach((item, index) => {
+    const editor = editors.get(item.id);
+    if (!editor) {
+      editors.set(item.id, createEditor(doc, item, index));
+    } else if (item.revision > editor.revision) {
+      if (editor.conflict) conflict(editor, item);
+      else if (!editor.dirty && !editor.saving && !editor.dragging) applyItem(editor, item);
+    }
+  });
+  if (focus) byId('doc-title').focus({ preventScroll: true });
+}
+
+async function loadHome() {
+  const { docs } = await request(api + 'docs');
+  byId('no-docs').hidden = docs.length !== 0;
+  byId('study-docs').replaceChildren(...docs.map((doc) => {
+    const item = element('li');
+    const link = element('a', doc.name + ' · ' + docType(doc.kind));
+    link.href = '#space=' + doc.id;
+    item.append(link);
+    return item;
+  }));
+}
+
+async function openRoute(moveFocus) {
+  const active = ++navigation;
+  for (const editor of editors.values()) {
+    clearTimeout(editor.timer);
+    save(editor);
+  }
+  const params = new URLSearchParams(location.hash.slice(1));
+  report('');
+  try {
+    let doc;
+    if (params.has('editor')) {
+      const invite = params.get('editor');
+      doc = await request(api + 'join', { invite });
+      if (active === navigation) history.replaceState(null, '', '#space=' + doc.doc);
+    } else if (params.has('space')) {
+      doc = await request(api + 'state?doc=' + encodeURIComponent(params.get('space')));
+    }
+    if (active !== navigation) return;
+    if (doc) render(doc, moveFocus);
+    else {
+      current = null;
+      editors = new Map();
+      byId('study-view').hidden = true;
+      byId('study-home').hidden = false;
+      if (moveFocus) byId('study-heading').focus({ preventScroll: true });
+      await loadHome();
+    }
+  } catch (error) {
+    if (active !== navigation) return;
+    current = null;
+    history.replaceState(null, '', location.pathname);
+    byId('study-view').hidden = true;
+    byId('study-home').hidden = false;
+    report(t(error.message), true);
+    await loadHome().catch(() => {});
+  }
+}
+
+async function poll() {
+  const active = navigation;
+  const docId = current?.doc;
+  try {
+    if (docId && !writes) {
+      const data = await request(api + 'state?doc=' + encodeURIComponent(docId));
+      if (active === navigation && current?.doc === docId && !writes) render(data);
+    }
+  } catch (error) {
+    if (active === navigation) report(t(error.message), true);
+  } finally {
+    setTimeout(poll, 800);
+  }
+}
+
+byId('study-form').addEventListener('submit', action(byId('create-doc'), async () => {
+  const doc = await request(api + 'create', { kind: byId('study-kind').value, name: byId('study-name').value });
+  byId('study-name').value = '';
+  history.replaceState(null, '', '#space=' + doc.doc);
+  render(doc, true);
+}));
+byId('add-entry').addEventListener('click', action(byId('add-entry'), async () => {
+  const id = current.doc;
+  const result = await request(api + 'items', { doc: id });
+  if (current?.doc !== id) return;
+  render(result);
+  editors.get(result.added)?.input.focus();
+}));
+byId('invite-editor').addEventListener('click', action(byId('invite-editor'), async () => {
+  const id = current.doc;
+  const { invite } = await request(api + 'invite', { doc: id });
+  if (current?.doc !== id) return;
+  const link = new URL('./study.html', location.href);
+  link.hash = 'editor=' + invite;
+  byId('edit-link').value = link.href;
+  byId('editor-invite-status').textContent = '';
+  byId('study-invite').showModal();
+}));
+byId('close-invite').addEventListener('click', () => byId('study-invite').close());
+byId('copy-edit-link').addEventListener('click', async () => {
+  const link = byId('edit-link');
+  try {
+    await navigator.clipboard.writeText(link.value);
+    byId('editor-invite-status').textContent = t('Invite link copied.');
+  } catch {
+    link.select();
+    byId('editor-invite-status').textContent = t('The invite link is selected. Copy it to share.');
+  }
+});
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  byId('study-main').focus();
+});
+
+async function initialize() {
+  try {
+    await request('/api/session', {});
+    byId('create-doc').disabled = false;
+    window.addEventListener('hashchange', () => openRoute(true));
+    await openRoute(false);
+    poll();
+  } catch (error) {
+    report(t(error.message), true);
+  }
+}
+initialize();

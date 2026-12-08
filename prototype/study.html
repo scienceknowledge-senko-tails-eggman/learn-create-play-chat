@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Step · Study Space</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./study.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./study.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#study-main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a><a class="nav-link" href="./sessions.html">Sessions</a>
+        <a class="nav-link" href="./languages.html">Languages</a>
+        <a class="nav-link" aria-current="page" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./community.html">Community</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="study-main" tabindex="-1" class="shell tools-shell">
+    <p class="tool-status" id="study-status" role="status"></p>
+    <div id="study-home">
+      <header class="tools-header">
+        <h1 id="study-heading" tabindex="-1">Study Space</h1>
+        <p>Take notes in a notebook or brainstorm with sticky notes on a whiteboard.</p>
+      </header>
+      <div class="tools-layout">
+        <section class="tool-card" aria-labelledby="create-study">
+          <h2 id="create-study">Create a study space</h2>
+          <form id="study-form" class="tool-form">
+            <label for="study-kind">Type</label>
+            <select id="study-kind"><option value="notebook">Notebook</option><option value="whiteboard">Whiteboard</option></select>
+            <label for="study-name">Name</label>
+            <input id="study-name" type="text" dir="auto" maxlength="80" required>
+            <button type="submit" class="primary" id="create-doc" disabled>Create private space</button>
+          </form>
+        </section>
+        <section class="tool-card" aria-labelledby="your-spaces">
+          <h2 id="your-spaces">Your study spaces</h2>
+          <p id="no-docs">Your notebooks and whiteboards will appear here.</p>
+          <ul class="study-list" id="study-docs"></ul>
+        </section>
+      </div>
+    </div>
+    <div id="study-view" hidden>
+      <a class="back-link" href="#">All study spaces</a>
+      <header class="tools-header">
+        <p id="doc-kind"></p>
+        <h1 id="doc-title" dir="auto" tabindex="-1"></h1>
+        <p id="doc-members"></p>
+      </header>
+      <div class="tool-actions">
+        <button class="primary" type="button" id="add-entry">Add an entry</button>
+        <button class="tool-button" type="button" id="invite-editor" hidden>Invite an editor</button>
+      </div>
+      <p id="board-instructions" hidden>Drag a sticky note by its handle, or focus the handle and use the arrow keys.</p>
+      <p class="study-empty" id="empty-study">Add your first note to get started.</p>
+      <div class="study-items" id="study-items" aria-label="Study notes"></div>
+    </div>
+  </main>
+  <dialog id="study-invite" aria-labelledby="study-invite-title">
+    <h2 id="study-invite-title">Invite an editor</h2>
+    <p>An editor can see and change all notes in this space. This link works once and expires in 24 hours.</p>
+    <label for="edit-link">Editor invite link</label>
+    <input id="edit-link" type="url" dir="ltr" readonly>
+    <p id="editor-invite-status" class="tool-status" role="status"></p>
+    <div class="tool-actions">
+      <button class="tool-button" type="button" id="close-invite">Done</button>
+      <button class="primary" type="button" id="copy-edit-link">Copy link</button>
+    </div>
+  </dialog>
+</body>
+</html>

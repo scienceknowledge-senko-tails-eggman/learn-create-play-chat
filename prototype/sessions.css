@@ -1,0 +1,102 @@
+.sessions-shell { padding-bottom: 38px; }
+.session-status { margin: 0; color: #873c3a; }
+.session-status:not(:empty) { margin: 12px 0; }
+.session-intro {
+  border: 1px solid #e5daef;
+  border-radius: 22px;
+  background: #eee7fc;
+  padding: clamp(23px, 5vw, 47px);
+  margin: 22px 0 16px;
+}
+.session-intro h1 { font-size: clamp(2.18rem, 5.2vw, 3.7rem); margin: 0; }
+.session-intro p { color: var(--muted); margin: 9px 0 0; line-height: 1.55; }
+.session-intro .session-kicker { font-weight: 730; margin: 0 0 5px; color: var(--purple); }
+#session-view .session-intro { margin-top: 0; }
+.sessions-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.session-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: clamp(16px, 3.5vw, 24px);
+  min-width: 0;
+}
+.session-card h2 { margin: 0 0 9px; font-size: 1.38rem; }
+.session-form { display: grid; justify-items: start; gap: 10px; }
+.session-form > label:first-child, .session-invite label, .session-form legend { font-weight: 700; }
+.session-form fieldset, .round-question fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
+.session-form legend { margin-bottom: 8px; padding: 0; }
+.session-form select, .session-invite input, .session-secondary {
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #ad9abe;
+  border-radius: 10px;
+  padding: 8px 10px;
+  min-height: 43px;
+}
+.session-form .primary, .session-card .primary { border: 0; justify-content: center; }
+.session-form .primary { margin-top: 8px; }
+.primary:disabled, .session-secondary:disabled { opacity: .65; cursor: wait; }
+.session-modes { display: flex; flex-wrap: wrap; gap: 8px; }
+.session-modes label, .round-question label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  cursor: pointer;
+}
+.session-modes label:has(:checked), .round-question label:has(:checked) { background: #f1eafa; border-color: #8766b8; }
+.session-modes label span { display: grid; gap: 2px; }
+.session-modes small { color: var(--muted); }
+.session-modes input, .speed-choice input, .round-question input { accent-color: var(--purple); }
+.speed-choice { display: flex; align-items: center; gap: 7px; min-height: 42px; }
+.session-note { margin: 4px 0 10px; line-height: 1.5; color: var(--muted); }
+.session-links, .session-players { margin: 0; padding: 0; list-style: none; }
+.session-links a {
+  display: block;
+  padding: 9px 10px;
+  border-radius: 9px;
+  color: var(--purple);
+  font-weight: 670;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.session-links a:hover { background: #f0eafa; }
+.session-sidebar { display: grid; gap: 14px; min-width: 0; }
+.session-players li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.session-players small { color: var(--muted); margin-left: 6px; }
+.session-invite { margin: 12px 0; }
+.invite-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.invite-row input { flex: 1 1 210px; min-width: 0; }
+.session-secondary { font-weight: 680; color: var(--purple); }
+.session-secondary:hover { background: #f1eafa; }
+.round-heading { display: flex; align-items: baseline; gap: 6px 12px; flex-wrap: wrap; justify-content: space-between; }
+.round-question legend { padding: 0; max-width: 55ch; line-height: 1.45; margin-bottom: 10px; font-weight: 700; }
+.round-question fieldset { display: grid; gap: 8px; }
+.round-question .primary { margin-top: 13px; }
+.round-feedback { background: #e4f3ea; border-radius: 10px; padding: 11px 13px; margin: 0 0 12px; line-height: 1.55; }
+.round-feedback strong { display: block; }
+.score-table { overflow-x: auto; }
+.score-table table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.score-table th, .score-table td { padding: 8px 5px; text-align: left; border-bottom: 1px solid var(--line); }
+.score-table td:nth-child(2) { overflow-wrap: anywhere; }
+.score-table :is(th, td):last-child { white-space: nowrap; }
+[data-high-contrast] :is(.session-intro, .session-card) { background: #fff; color: var(--text); border-color: var(--line); }
+
+@media (max-width: 750px) {
+  .sessions-layout { grid-template-columns: minmax(0, 1fr); }
+}
+.session-status { color: var(--muted); }
+.session-status.session-error { color: #873c3a; }

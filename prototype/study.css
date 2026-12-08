@@ -1,0 +1,70 @@
+.study-list { margin: 0; padding: 0; list-style: none; }
+.study-list a {
+  display: block;
+  padding: 9px 10px;
+  color: var(--purple);
+  font-weight: 650;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+  border-top: 1px solid var(--line);
+}
+.study-list a:hover { background: #f0eafa; }
+.study-items { display: grid; gap: 10px; }
+.study-items.sticky-board {
+  position: relative;
+  min-height: 660px;
+  --sticky-width: min(242px, 100% - 20px);
+  background: radial-gradient(#cfc4db 1px, transparent 1px) 0 0 / 18px 18px, #f4f0f8;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.study-note {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px;
+  background: #fff;
+}
+.sticky-board .study-note {
+  position: absolute;
+  width: var(--sticky-width);
+  left: calc(var(--x) * (100% - var(--sticky-width) - 20px) + 9px);
+  top: calc(var(--y) * (100% - 226px) + 9px);
+  min-height: 175px;
+  background: #fff3c7;
+  box-shadow: 0 5px 13px #3b2a4020;
+}
+.sticky-board .study-note:focus-within { z-index: 1; }
+.study-note label { display: block; font-weight: 690; margin-bottom: 6px; }
+.study-note textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #ac9bbd;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.45;
+  color: var(--text);
+  background: #fff;
+  resize: vertical;
+}
+.sticky-board textarea { resize: none; }
+.sticky-handle { cursor: grab; touch-action: none; margin-bottom: 6px; }
+.sticky-handle:active { cursor: grabbing; }
+.note-conflict { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 6px; }
+.note-conflict p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.note-conflict .tool-actions { margin-bottom: 0; }
+.study-empty, #board-instructions { color: var(--muted); }
+#study-invite {
+  max-width: min(470px, 100% - 36px);
+  color: var(--text);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+}
+#study-invite label { display: block; margin-bottom: 7px; }
+#study-invite input { width: 100%; }
+#study-invite::backdrop { background: #29203888; }
+[data-high-contrast] :is(.study-note, .sticky-board .study-note) { background: white; border-color: #222; }
+@media (max-width: 550px) {
+  .study-items.sticky-board { --sticky-width: min(175px, 100% - 20px); }
+}

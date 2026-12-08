@@ -1,0 +1,480 @@
+import { appLanguage, t } from './i18n.js';
+import { request } from './api.js';
+import { VoiceRoom } from './voice.js';
+
+const byId = (id) => document.getElementById(id);
+const status = byId('community-status');
+const showHidden = byId('show-hidden');
+const lists = { shared: byId('shared-rooms'), voice: byId('voice-rooms'), individual: byId('individual-rooms') };
+const messageList = byId('messages');
+const emptyChat = byId('empty-chat');
+const messageInput = byId('message-input');
+const helperMode = byId('helper-mode');
+const composer = byId('composer');
+
+const join = byId('join-voice');
+const microphone = byId('enable-mic');
+const camera = byId('enable-camera');
+const cameraGrid = byId('camera-grid');
+const cameraStatus = byId('camera-status');
+const captionsButton = byId('toggle-captions');
+const captionsPanel = byId('voice-captions');
+const captionLines = byId('caption-lines');
+const playAudio = byId('play-audio');
+const leave = byId('leave-voice');
+const voiceStatus = byId('voice-status');
+const participants = byId('voice-members');
+
+const roomKinds = { shared: t('Shared chat'), voice: t('Voice room'), individual: t('Individual room') };
+const icons = { shared: '#', voice: '♪', individual: '•' };
+const time = new Intl.DateTimeFormat(appLanguage, { hour: 'numeric', minute: '2-digit' });
+
+let rooms = [];
+let current = null;
+let messageCursor = 0;
+let version = 0;
+let refreshTimer;
+let voice = null;
+let micEnabled = false;
+let cameraEnabled = false;
+let localCamera = null;
+const remoteCameras = new Map();
+
+function node(tag, value, className) {
+  const result = document.createElement(tag);
+  if (value !== undefined) result.textContent = value;
+  if (className) result.className = className;
+  return result;
+}
+
+function report(error) {
+  const target = document.querySelector('dialog[open] [data-dialog-error]') || status;
+  target.textContent = t(error.message || 'Community is temporarily unavailable.');
+}
+
+function launch(work) {
+  return async (event) => {
+    status.textContent = '';
+    const dialogError = document.querySelector('dialog[open] [data-dialog-error]');
+    if (dialogError) dialogError.textContent = '';
+    try {
+      await work(event);
+    } catch (error) {
+      report(error);
+    }
+  };
+}
+
+function renderRoomList() {
+  for (const list of Object.values(lists)) list.replaceChildren();
+  for (const room of rooms) {
+    if (room.hidden && !showHidden.checked) continue;
+    const button = node('button', undefined, 'room-item');
+    button.type = 'button';
+    const icon = node('span', icons[room.kind], 'room-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    button.append(icon, node('span', room.kind === 'individual' ? room.name : t(room.name)));
+    if (room.hidden) button.append(node('span', t('Hidden'), 'room-hidden-label'));
+    button.setAttribute('aria-current', String(room.id === current?.id));
+    button.addEventListener('click', () => openRoom(room.id, true));
+    lists[room.kind].append(button);
+  }
+}
+
+function resetVoice() {
+  voice?.close();
+  voice = null;
+  micEnabled = false;
+  cameraEnabled = false;
+  participants.replaceChildren();
+  delete participants.dataset.names;
+  join.hidden = false;
+  microphone.hidden = true;
+  camera.hidden = true;
+  camera.textContent = t('Turn on camera');
+  cameraStatus.textContent = '';
+  localCamera = null;
+  remoteCameras.clear();
+  cameraGrid.replaceChildren();
+  captionsButton.hidden = true;
+  showCaptions(false);
+  captionLines.replaceChildren();
+  byId('caption-partial').textContent = '';
+  playAudio.hidden = true;
+  leave.hidden = true;
+  microphone.textContent = t('Unmute microphone');
+  voiceStatus.textContent = '';
+}
+
+function updateRoomHeader() {
+  byId('room-title').textContent = current ? current.kind === 'individual' ? current.name : t(current.name) : t('Choose a room');
+  byId('room-kind').textContent = current ? roomKinds[current.kind] : '';
+  const detail = {
+    shared: t('Everyone with access to Community can read messages in this room.'),
+    voice: t('Join the call or use the text chat. The microphone and camera start off.'),
+    individual: t('Only room members can read this conversation. Guests see messages from when they join.'),
+  };
+  byId('room-description').textContent = current ? detail[current.kind] : t('Open a room from the list to get started.');
+  byId('invite-room').hidden = !current?.owned;
+  byId('hide-room').hidden = !current;
+  byId('hide-room').textContent = current?.hidden ? t('Restore room') : t('Hide room');
+}
+
+function openRoom(id, moveFocus = false) {
+  const room = rooms.find((item) => item.id === id);
+  if (current?.id === room?.id) return;
+  resetVoice();
+  clearTimeout(refreshTimer);
+  version += 1;
+  current = room;
+  messageCursor = 0;
+  messageList.replaceChildren(emptyChat);
+  messageList.scrollTop = 0;
+  emptyChat.hidden = false;
+  updateRoomHeader();
+  renderRoomList();
+
+  const individual = current?.kind === 'individual';
+  const hasVoice = current?.kind === 'voice';
+  byId('text-room').hidden = !current;
+  byId('voice-room').hidden = !hasVoice;
+  byId('room-chat-heading').hidden = !hasVoice;
+  byId('helper-modes').hidden = !individual;
+  helperMode.value = individual ? 'step' : '';
+  messageInput.value = '';
+  messageInput.placeholder = individual ? t('What are you trying to do?') : t('Write a message…');
+  emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
+  byId('composer-note').textContent = individual ? t('Task helper uses sample replies.')
+    : hasVoice ? t('Room chat is visible to people who have access to this room.') : '';
+  if (current) refreshMessages(version);
+  if (moveFocus) byId('room-title').focus({ preventScroll: true });
+}
+
+function showMessages(messages) {
+  const nearBottom = messageList.scrollHeight - messageList.scrollTop - messageList.clientHeight < 85;
+  for (const message of messages) {
+    if (message.id <= messageCursor) continue;
+    messageCursor = message.id;
+    emptyChat.hidden = true;
+    const entry = node('article', undefined, message.kind === 'helper' ? 'message helper' : 'message');
+    const meta = node('div', undefined, 'message-meta');
+    const stamp = node('time', time.format(message.created));
+    stamp.dateTime = new Date(message.created).toISOString();
+    meta.append(node('strong', message.kind === 'helper' ? t(message.author) : message.author), stamp);
+    entry.append(meta, node('p', message.kind === 'helper' ? t(message.body) : message.body, 'message-body'));
+    messageList.append(entry);
+  }
+  if (nearBottom) messageList.scrollTop = messageList.scrollHeight;
+}
+
+async function refreshMessages(activeVersion) {
+  try {
+    const params = new URLSearchParams({ room: current.id, after: messageCursor });
+    const { messages } = await request('/api/messages?' + params);
+    if (version === activeVersion) showMessages(messages);
+  } catch (error) {
+    if (version === activeVersion) report(error);
+  } finally {
+    if (version === activeVersion) refreshTimer = setTimeout(() => refreshMessages(activeVersion), 1050);
+  }
+}
+
+composer.addEventListener('submit', launch(async (event) => {
+  event.preventDefault();
+  const message = messageInput.value.trim();
+  if (!current || !message) return;
+  const activeVersion = version;
+  const button = composer.querySelector('button[type="submit"]');
+  const submittedValue = messageInput.value;
+  button.disabled = true;
+  try {
+    const helper = current.kind === 'individual' && helperMode.value ? helperMode.value : undefined;
+    const { messages } = await request('/api/messages', { room: current.id, message, helper, after: messageCursor });
+    if (version === activeVersion) {
+      showMessages(messages);
+      if (messageInput.value === submittedValue) messageInput.value = '';
+      messageInput.focus();
+    }
+  } finally {
+    button.disabled = false;
+  }
+}));
+
+showHidden.addEventListener('change', () => {
+  if (current?.hidden && !showHidden.checked) {
+    openRoom(rooms.find((room) => !room.hidden)?.id);
+  } else {
+    renderRoomList();
+  }
+});
+
+byId('hide-room').addEventListener('click', launch(async () => {
+  const room = current;
+  const result = await request('/api/hidden', { room: room.id, hidden: !room.hidden });
+  rooms = result.rooms;
+  if (current?.id !== room.id) {
+    renderRoomList();
+    return;
+  }
+  const updated = rooms.find((item) => item.id === room.id);
+  if (updated.hidden && !showHidden.checked) {
+    openRoom(rooms.find((item) => !item.hidden)?.id, true);
+  } else {
+    current = updated;
+    renderRoomList();
+    updateRoomHeader();
+  }
+}));
+
+async function loadRooms() {
+  rooms = (await request('/api/rooms')).rooms;
+  renderRoomList();
+}
+
+byId('profile-button').addEventListener('click', () => {
+  byId('profile-input').value = byId('profile-button').textContent;
+  byId('profile-dialog').showModal();
+});
+
+byId('profile-form').addEventListener('submit', launch(async (event) => {
+  event.preventDefault();
+  const { name } = await request('/api/name', { name: byId('profile-input').value });
+  byId('profile-button').textContent = name;
+  byId('profile-dialog').close();
+}));
+
+byId('new-room').addEventListener('click', () => byId('new-dialog').showModal());
+byId('new-form').addEventListener('submit', launch(async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  button.disabled = true;
+  try {
+    const { room } = await request('/api/individual', { name: byId('room-name').value });
+    await loadRooms();
+    byId('new-dialog').close();
+    openRoom(room, true);
+  } finally {
+    button.disabled = false;
+  }
+}));
+
+byId('invite-room').addEventListener('click', launch(async () => {
+  const room = current.id;
+  const { invite } = await request('/api/invites', { room });
+  if (room !== current?.id) return;
+  const url = new URL('./community.html', location.href);
+  url.hash = 'invite=' + invite;
+  byId('invite-link').value = url.href;
+  byId('invite-status').textContent = '';
+  byId('invite-dialog').showModal();
+}));
+
+byId('copy-invite').addEventListener('click', async () => {
+  const link = byId('invite-link');
+  try {
+    await navigator.clipboard.writeText(link.value);
+    byId('invite-status').textContent = t('Link copied.');
+  } catch {
+    link.select();
+    byId('invite-status').textContent = t('The link is selected. Copy it to share.');
+  }
+});
+
+for (const button of document.querySelectorAll('[data-close]')) {
+  button.addEventListener('click', () => button.closest('dialog').close());
+}
+
+function showCaptions(show) {
+  captionsPanel.hidden = !show;
+  captionsButton.setAttribute('aria-expanded', String(show));
+  captionsButton.textContent = show ? t('Hide live captions') : t('Show live captions');
+}
+
+captionsButton.addEventListener('click', () => showCaptions(captionsPanel.hidden));
+
+function addCaptionLines(lines, partial) {
+  const nearBottom = captionLines.scrollHeight - captionLines.scrollTop - captionLines.clientHeight < 55;
+  for (const { name, text } of lines) {
+    const line = node('p');
+    line.append(node('strong', name + ': '), document.createTextNode(text));
+    captionLines.append(line);
+  }
+  while (captionLines.childElementCount > 30) captionLines.firstElementChild.remove();
+  if (nearBottom) captionLines.scrollTop = captionLines.scrollHeight;
+  const preview = partial.map(({ name, text }) => name + ': ' + text).join(' · ');
+  if (byId('caption-partial').textContent !== preview) byId('caption-partial').textContent = preview;
+}
+
+function updateCameras(cameras) {
+  const active = new Set(cameras.map(({ id }) => id));
+  for (const [id, item] of remoteCameras) {
+    if (!active.has(id)) {
+      item.tile.remove();
+      remoteCameras.delete(id);
+    }
+  }
+  for (const { id, name, image } of cameras) {
+    if (!remoteCameras.has(id)) {
+      const tile = node('figure');
+      const preview = node('img');
+      preview.alt = '';
+      const label = node('figcaption', t('{name} — camera on', { name }));
+      tile.append(preview, label);
+      remoteCameras.set(id, { tile, preview, label });
+      cameraGrid.append(tile);
+    }
+    const { preview, label } = remoteCameras.get(id);
+    if (image) preview.src = 'data:image/jpeg;base64,' + image;
+    if (label.textContent !== t('{name} — camera on', { name })) label.textContent = t('{name} — camera on', { name });
+  }
+}
+
+join.addEventListener('click', launch(async () => {
+  const session = new VoiceRoom(request, {
+    participants(peers, self) {
+      const names = peers.map(({ id, name }) => name + (id === self ? ' ' + t('(you)') : ''));
+      if (JSON.stringify(names) !== participants.dataset.names) {
+        participants.replaceChildren(...names.map((name) => node('li', name)));
+        participants.dataset.names = JSON.stringify(names);
+      }
+    },
+    audioBlocked() { if (voice === session) playAudio.hidden = false; },
+    captionsAvailable(available) {
+      captionsButton.hidden = !available;
+      if (!available) {
+        byId('caption-help').textContent = t('Live captions are currently unavailable. You can use room chat below.');
+        captionsPanel.hidden = false;
+      } else {
+        byId('caption-help').textContent = t('Automatic English captions appear while people speak.');
+      }
+    },
+    captions: addCaptionLines,
+    cameras: updateCameras,
+    localCamera(video) {
+      localCamera?.remove();
+      localCamera = null;
+      if (video && voice === session) {
+        localCamera = node('figure');
+        localCamera.append(video, node('figcaption', t('Your camera — on')));
+        cameraGrid.prepend(localCamera);
+      }
+    },
+    connectionError() {
+      if (voice === session) voiceStatus.textContent = t('A voice connection is delayed. You can leave and rejoin.');
+    },
+    expired(message) {
+      if (voice === session) {
+        resetVoice();
+        voiceStatus.textContent = t(message);
+      }
+    },
+  });
+  voice = session;
+  join.disabled = true;
+  try {
+    await session.join(current.id);
+    if (voice !== session) return;
+    join.hidden = true;
+    microphone.hidden = false;
+    camera.hidden = false;
+    leave.hidden = false;
+    voiceStatus.textContent = t('You joined muted.');
+  } catch (error) {
+    if (voice === session) {
+      resetVoice();
+      voiceStatus.textContent = t(error.message);
+    }
+  } finally {
+    join.disabled = false;
+  }
+}));
+
+microphone.addEventListener('click', async () => {
+  const session = voice;
+  const turnOn = !micEnabled;
+  microphone.disabled = true;
+  try {
+    await session.setMicrophone(turnOn);
+    if (voice !== session) return;
+    micEnabled = turnOn;
+    microphone.textContent = micEnabled ? t('Mute microphone') : t('Unmute microphone');
+    voiceStatus.textContent = micEnabled ? t('Your microphone is on.') : t('Your microphone is muted.');
+  } catch {
+    if (voice === session) voiceStatus.textContent = t('Could not turn on your microphone. Check your browser permissions.');
+  } finally {
+    microphone.disabled = false;
+  }
+});
+
+camera.addEventListener('click', async () => {
+  const session = voice;
+  if (!session) return;
+  const turnOn = !cameraEnabled;
+  camera.disabled = true;
+  try {
+    await session.setCamera(turnOn);
+    if (voice !== session) return;
+    cameraEnabled = turnOn;
+    camera.textContent = cameraEnabled ? t('Turn off camera') : t('Turn on camera');
+    cameraStatus.textContent = cameraEnabled ? t('Your camera is on.') : t('Your camera is off.');
+  } catch {
+    if (voice === session) {
+      cameraEnabled = false;
+      camera.textContent = t('Turn on camera');
+      cameraStatus.textContent = turnOn ? t('Could not turn on your camera. Check your browser permissions.') : t('Your camera is off.');
+    }
+  } finally {
+    camera.disabled = false;
+  }
+});
+
+playAudio.addEventListener('click', async () => {
+  try {
+    await voice?.playAudio();
+    playAudio.hidden = true;
+  } catch {
+    voiceStatus.textContent = t('Your browser blocked room audio.');
+  }
+});
+
+leave.addEventListener('click', () => {
+  resetVoice();
+  voiceStatus.textContent = t('You left the voice room.');
+  join.focus();
+});
+window.addEventListener('pagehide', resetVoice);
+
+async function openFromLink() {
+  const fragment = location.hash.slice(1);
+  const invite = new URLSearchParams(fragment).get('invite');
+  if (invite) {
+    history.replaceState(null, '', location.pathname);
+    try {
+      const { room } = await request('/api/invites/accept', { invite });
+      await loadRooms();
+      openRoom(room, true);
+      return;
+    } catch (error) {
+      report(error);
+    }
+  }
+
+  if (fragment === 'helper') {
+    const own = rooms.find((room) => room.kind === 'individual' && room.owned && !room.hidden);
+    if (own) openRoom(own.id);
+    else if (!byId('new-dialog').open) byId('new-dialog').showModal();
+  } else if (!current) {
+    openRoom(rooms.find((room) => !room.hidden)?.id);
+  }
+}
+
+const startup = launch(async () => {
+  const { name } = await request('/api/session', {});
+  byId('profile-button').textContent = name;
+  byId('profile-button').disabled = false;
+  byId('new-room').disabled = false;
+  await loadRooms();
+  window.addEventListener('hashchange', launch(openFromLink));
+  await openFromLink();
+});
+startup();

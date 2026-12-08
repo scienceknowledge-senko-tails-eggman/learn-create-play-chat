@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>One Step · Community</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./community.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./community.js" type="module"></script>
+  <link rel="stylesheet" href="./language-tools.css">
+</head>
+<body>
+  <a href="#community-main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner community-top">
+      <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a>
+        <a class="nav-link" href="./sessions.html">Sessions</a>
+        <a class="nav-link" href="./languages.html">Languages</a>
+        <a class="nav-link" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./community.html" aria-current="page">Community</a>
+      </nav>
+      <div class="community-preferences">
+        <details class="preferences">
+          <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
+          <div class="preferences-panel">
+            <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+            <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+          </div>
+        </details>
+        <button class="secondary profile-button" id="profile-button" type="button" disabled>Display name</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="community-main" tabindex="-1">
+    <div class="community-heading">
+      <h1>Community</h1>
+      <p>Talk together, join a voice room, or open your individual task helper.</p>
+    </div>
+
+    <p class="community-status" id="community-status" role="status"></p>
+    <div class="community-layout">
+      <aside class="room-sidebar" aria-label="Community rooms">
+        <div class="sidebar-top">
+          <h2>Rooms</h2>
+          <label class="hidden-toggle"><input id="show-hidden" type="checkbox"> Show hidden rooms</label>
+        </div>
+        <section class="room-section" aria-labelledby="shared-heading">
+          <h3 id="shared-heading">Shared chat</h3>
+          <div id="shared-rooms" class="room-list"></div>
+        </section>
+        <section class="room-section" aria-labelledby="voice-heading">
+          <h3 id="voice-heading">Voice rooms</h3>
+          <div id="voice-rooms" class="room-list"></div>
+        </section>
+        <section class="room-section" aria-labelledby="individual-heading">
+          <h3 id="individual-heading">Individual rooms</h3>
+          <div id="individual-rooms" class="room-list"></div>
+          <button class="secondary new-room" id="new-room" type="button" disabled>+ New helper room</button>
+        </section>
+      </aside>
+
+      <section class="room-panel" aria-labelledby="room-title">
+        <header class="room-header">
+          <div>
+            <p class="room-kind" id="room-kind"></p>
+            <h2 id="room-title" tabindex="-1">Choose a room</h2>
+            <p class="room-description" id="room-description">Open a room from the list to get started.</p>
+          </div>
+          <div class="room-actions">
+            <button class="secondary" id="invite-room" type="button" hidden>Invite someone</button>
+            <button class="secondary" id="hide-room" type="button" hidden>Hide room</button>
+          </div>
+        </header>
+
+        <div class="voice-room" id="voice-room" hidden>
+          <div class="voice-intro">
+            <div class="voice-symbol" aria-hidden="true">♪</div>
+            <div>
+              <h3>Voice conversation</h3>
+              <p>Join with your microphone and camera off. Spoken audio can be captioned in English for people in the call.</p>
+            </div>
+          </div>
+          <div class="voice-actions">
+            <button class="primary" id="join-voice" type="button">Join muted</button>
+            <button class="secondary" id="enable-mic" type="button" hidden>Unmute microphone</button>
+            <button class="secondary" id="enable-camera" type="button" hidden>Turn on camera</button>
+            <button class="secondary" id="toggle-captions" type="button" aria-controls="voice-captions" aria-expanded="false" hidden>Show live captions</button>
+            <button class="secondary" id="play-audio" type="button" hidden>Play room audio</button>
+            <button class="secondary" id="leave-voice" type="button" hidden>Leave voice</button>
+          </div>
+          <p class="voice-status" id="voice-status" role="status"></p>
+          <p class="voice-status" id="camera-status" role="status"></p>
+          <ul class="voice-members" id="voice-members" aria-label="Voice participants"></ul>
+          <div class="camera-grid" id="camera-grid"></div>
+          <section class="voice-captions" id="voice-captions" aria-labelledby="captions-title" hidden>
+            <h3 id="captions-title">Live captions</h3>
+            <p id="caption-help">Automatic English captions appear while people speak.</p>
+            <div id="caption-lines" role="log" aria-label="Captioned speech"></div>
+            <p id="caption-partial" aria-hidden="true"></p>
+          </section>
+        </div>
+        <div class="text-room" id="text-room" hidden>
+          <h3 class="room-chat-heading" id="room-chat-heading" hidden>Room chat</h3>
+          <div class="message-list" id="messages" role="log" aria-label="Messages" tabindex="0">
+            <p class="room-empty" id="empty-chat"></p>
+          </div>
+          <form class="composer" id="composer">
+            <div class="helper-modes" id="helper-modes" hidden>
+              <label for="helper-mode">Reply mode</label>
+              <select id="helper-mode">
+                <option value="step">Give me one step</option>
+                <option value="question">Ask me a question</option>
+                <option value="">Send a message</option>
+              </select>
+            </div>
+            <label for="message-input">Your message</label>
+            <div class="compose-row">
+              <textarea id="message-input" rows="2" maxlength="1500" required></textarea>
+              <button class="primary" type="submit">Send <span aria-hidden="true">→</span></button>
+            </div>
+            <p class="composer-note" id="composer-note"></p>
+          </form>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form">
+      <h2 id="profile-title">Your display name</h2>
+      <label for="profile-input">Name shown in rooms</label>
+      <input id="profile-input" type="text" maxlength="36" required>
+      <p class="dialog-error" data-dialog-error role="status"></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit">Save name</button></div>
+    </form>
+  </dialog>
+  <dialog id="new-dialog" aria-labelledby="new-title">
+    <form id="new-form">
+      <h2 id="new-title">New helper room</h2>
+      <p>This room starts with you and the task helper.</p>
+      <label for="room-name">Room name</label>
+      <input id="room-name" type="text" maxlength="60" value="My task helper" required>
+      <p class="dialog-error" data-dialog-error role="status"></p>
+      <div class="dialog-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit">Create room</button></div>
+    </form>
+  </dialog>
+  <dialog id="invite-dialog" aria-labelledby="invite-title">
+    <h2 id="invite-title">Invite someone</h2>
+    <p>The first person to use this link can see messages sent after they join. The link expires in 24 hours.</p>
+    <label for="invite-link">Invitation link</label>
+    <input id="invite-link" type="url" readonly>
+    <p id="invite-status" role="status"></p>
+    <div class="dialog-actions"><button class="secondary" type="button" data-close>Done</button><button class="primary" id="copy-invite" type="button">Copy link</button></div>
+  </dialog>
+</body>
+</html>

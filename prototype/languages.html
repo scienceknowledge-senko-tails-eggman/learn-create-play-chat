@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Step · Languages</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./languages.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#practice-main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a><a class="nav-link" href="./sessions.html">Sessions</a>
+        <a class="nav-link" aria-current="page" href="./languages.html">Languages</a>
+        <a class="nav-link" href="./study.html">Study Space</a><a class="nav-link" href="./community.html">Community</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="practice-main" tabindex="-1" class="shell tools-shell">
+    <header class="tools-header">
+      <h1>Language practice</h1>
+      <p>Read, listen, speak, or write at your own pace. Your practice language can differ from the app language.</p>
+    </header>
+    <div class="tools-layout">
+      <section class="tool-card" aria-labelledby="phrase-heading">
+        <h2 id="phrase-heading">Everyday phrases</h2>
+        <div class="tool-form">
+          <label for="practice-language">Practice language</label>
+          <select id="practice-language" disabled></select>
+        </div>
+        <div class="tool-actions" id="practice-modes" aria-label="Practice mode" role="group">
+          <button class="tool-button" type="button" data-mode="read" aria-pressed="true">Read</button>
+          <button class="tool-button" type="button" data-mode="listen" aria-pressed="false">Listen</button>
+          <button class="tool-button" type="button" data-mode="speak" aria-pressed="false">Speak</button>
+          <button class="tool-button" type="button" data-mode="write" aria-pressed="false">Write</button>
+        </div>
+        <div id="phrase-content"></div>
+        <p id="practice-status" class="tool-status" role="status"></p>
+        <div class="tool-actions">
+          <button class="tool-button" type="button" id="previous-phrase" disabled>Previous phrase</button>
+          <button class="tool-button" type="button" id="next-phrase" disabled>Next phrase</button>
+        </div>
+      </section>
+      <section class="tool-card" aria-labelledby="your-pace">
+        <h2 id="your-pace">Practice at your pace</h2>
+        <p>Replay examples as often as you like. In Speak mode, you can record yourself and listen back. Your recording stays in this tab.</p>
+        <p>In Write mode, compare what you typed with the model phrase.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

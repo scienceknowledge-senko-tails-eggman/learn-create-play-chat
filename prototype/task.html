@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>One Step · Everyday task support</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" type="module"></script>
+  <link rel="stylesheet" href="./language-tools.css">
+</head>
+<body>
+  <div class="page">
+    <header class="header site-header">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"></span> One Step</a>
+      <nav class="task-navigation" aria-label="Main"><a href="./">Learn</a><a href="./languages.html">Languages</a><a href="./study.html">Study Space</a><a href="./community.html#helper">Community</a></nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+        <div class="hero-copy">
+          <h1 id="page-title">Find your first step.</h1>
+          <p>A place to start when an everyday task feels overwhelming. Designed for autistic people and people with ADHD.</p>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <form class="card task-card" id="task-form">
+          <label class="section-title" for="task">What are you trying to do?</label>
+          <p class="field-help" id="task-help">Describe the task in your own words.</p>
+          <textarea id="task" name="task" rows="3" maxlength="1000" placeholder="I need to get ready for tomorrow…" required aria-describedby="task-help"></textarea>
+
+          <div class="examples" aria-label="Example tasks" role="group">
+            <span>Try an example</span>
+            <button type="button" data-example="I need to get ready for tomorrow.">Get ready for tomorrow</button>
+            <button type="button" data-example="I have an email to reply to.">Reply to an email</button>
+          </div>
+
+          <fieldset>
+            <legend>How would you like help?</legend>
+            <div class="modes">
+              <label class="mode">
+                <input type="radio" name="mode" value="step" checked>
+                <span>Give me one step</span>
+              </label>
+              <label class="mode">
+                <input type="radio" name="mode" value="question">
+                <span>Ask me a question</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <button class="submit" type="submit">Get a reply <span aria-hidden="true">→</span></button>
+        </form>
+
+        <section class="card reply-card" aria-labelledby="reply-title">
+          <div class="reply-top">
+            <div class="reply-icon" aria-hidden="true"></div>
+            <div>
+              <h2 class="section-title" id="reply-title">Your reply</h2>
+              <p class="field-help">Prototype · Sample replies</p>
+            </div>
+          </div>
+
+          <div class="reply-content" id="reply-content" role="status" aria-atomic="true">
+            <p id="reply-mode" class="reply-mode" hidden></p>
+            <p id="reply-text">Describe a task to get a small action you can try.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>Task text stays in this browser tab.</footer>
+  </div>
+</body>
+</html>

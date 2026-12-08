@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>One Step · Sessions</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./sessions.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./sessions.js" type="module"></script>
+  <link rel="stylesheet" href="./language-tools.css">
+</head>
+<body>
+  <a href="#sessions-main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a>
+        <a class="nav-link" href="./sessions.html" aria-current="page">Sessions</a>
+        <a class="nav-link" href="./languages.html">Languages</a>
+        <a class="nav-link" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./community.html">Community</a>
+      </nav>
+      <details class="preferences">
+        <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="shell sessions-shell" id="sessions-main" tabindex="-1">
+    <p id="session-status" class="session-status" role="status"></p>
+    <div id="session-home">
+      <header class="session-intro">
+        <h1 tabindex="-1" id="home-title">Learning sessions</h1>
+        <p>Practice with questions from the library, on your own or with a group.</p>
+      </header>
+      <div class="sessions-layout">
+        <section class="session-card" aria-labelledby="create-title">
+          <h2 id="create-title">Create a session</h2>
+          <form id="create-session" class="session-form">
+            <label for="session-size">Room size</label>
+            <select id="session-size">
+              <option value="1">Solo</option>
+              <option value="2">2 people</option>
+              <option value="4">4 people</option>
+              <option value="6">6 people</option>
+              <option value="8">8 people</option>
+            </select>
+            <fieldset>
+              <legend>Mode</legend>
+              <div class="session-modes">
+                <label><input type="radio" name="mode" value="casual" checked><span><strong>Casual</strong><small>At your own pace</small></span></label>
+                <label><input type="radio" name="mode" value="competitive"><span><strong>Competitive</strong><small>Live leaderboard</small></span></label>
+              </div>
+            </fieldset>
+            <label class="speed-choice" id="create-speed-label" hidden><input type="checkbox" id="create-speed" checked> Count speed as a tiebreaker</label>
+            <button class="primary" id="create-submit" type="submit" disabled>Create session</button>
+          </form>
+        </section>
+        <section class="session-card" aria-labelledby="saved-title">
+          <h2 id="saved-title">Your sessions</h2>
+          <p class="session-note" id="saved-empty">Sessions you create or join will appear here.</p>
+          <ul class="session-links" id="saved-sessions"></ul>
+        </section>
+      </div>
+    </div>
+
+    <div id="session-view" hidden>
+      <a href="#" class="back-link"><span aria-hidden="true">←</span> All sessions</a>
+      <header class="session-intro">
+        <p class="session-kicker" id="session-mode"></p>
+        <h1 tabindex="-1" id="session-title"></h1>
+        <p id="session-rule"></p>
+      </header>
+      <div class="sessions-layout">
+        <div>
+          <section class="session-card" id="session-lobby" aria-labelledby="lobby-title">
+            <h2 id="lobby-title">Lobby</h2>
+            <p id="lobby-info" class="session-note"></p>
+            <label class="speed-choice" id="lobby-speed-label" hidden><input type="checkbox" id="lobby-speed"> Count speed as a tiebreaker</label>
+            <div class="session-invite" id="invite-panel" hidden>
+              <label for="session-link">Invite link</label>
+              <div class="invite-row">
+                <input id="session-link" type="url" readonly>
+                <button class="session-secondary" type="button" id="copy-link">Copy link</button>
+              </div>
+            </div>
+            <button class="primary" type="button" id="start-session" hidden>Start session</button>
+          </section>
+          <section class="session-card" id="session-round" aria-labelledby="round-title" hidden>
+            <div class="round-heading">
+              <h2 id="round-title" tabindex="-1">Your turn</h2>
+              <span class="session-note" id="round-count"></span>
+            </div>
+            <div id="round-content"></div>
+          </section>
+        </div>
+        <div class="session-sidebar">
+          <section class="session-card" aria-labelledby="players-title">
+            <h2 id="players-title">Participants</h2>
+            <p class="session-note" id="players-count"></p>
+            <ul class="session-players" id="players"></ul>
+          </section>
+          <section class="session-card" id="leaderboard" aria-labelledby="leaderboard-title" hidden>
+            <h2 id="leaderboard-title">Live leaderboard</h2>
+            <div class="score-table"><table aria-labelledby="leaderboard-title">
+              <thead><tr><th scope="col">Rank</th><th scope="col">Learner</th><th scope="col">Correct</th><th scope="col" id="score-time">Time</th></tr></thead>
+              <tbody id="score-rows"></tbody>
+            </table></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
