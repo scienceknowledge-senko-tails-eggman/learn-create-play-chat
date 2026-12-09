@@ -1,0 +1,129 @@
+#cloud-config
+package_update: true
+packages:
+  - ca-certificates
+  - caddy
+  - curl
+  - docker.io
+  - git
+  - util-linux
+
+write_files:
+  - path: /etc/systemd/system/learn-create-play-chat.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Learn Create Play Chat
+      Requires=docker.service
+      After=docker.service
+
+      [Service]
+      Restart=on-failure
+      TimeoutStopSec=25s
+      ExecStartPre=-/usr/bin/docker rm -f learn-create-play-chat
+      ExecStart=/usr/bin/docker run --rm --name learn-create-play-chat --init --publish 127.0.0.1:10000:10000 --mount type=bind,source=/var/lib/learn-create-play-chat/data,target=/data --env LEARN_AI_THREADS=2 --env-file /etc/learn-create-play-chat.env learn-create-play-chat:current
+      ExecStop=/usr/bin/docker stop --time 15 learn-create-play-chat
+
+      [Install]
+      WantedBy=multi-user.target
+
+  - path: /etc/systemd/system/learn-create-play-chat-update.service
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Deploy Learn Create Play Chat from GitHub
+      Requires=docker.service
+      After=network-online.target docker.service
+      Wants=network-online.target
+
+      [Service]
+      Type=oneshot
+      TimeoutStartSec=50min
+      ExecStart=/usr/local/sbin/learn-create-play-chat-update
+
+  - path: /etc/systemd/system/learn-create-play-chat-update.timer
+    permissions: '0644'
+    content: |
+      [Unit]
+      Description=Check GitHub for Learn Create Play Chat updates
+
+      [Timer]
+      OnBootSec=1min
+      OnUnitInactiveSec=15min
+
+      [Install]
+      WantedBy=timers.target
+
+  - path: /usr/local/sbin/learn-create-play-chat-update
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+
+      state=/var/lib/learn-create-play-chat
+      repo=https://github.com/scienceknowledge-senko-tails-eggman/One-Step.git
+      app=learn-create-play-chat.service
+      current=learn-create-play-chat:current
+      install -d -m 0750 "$state" "$state/data"
+      if [[ ! -f /etc/learn-create-play-chat.env ]]; then
+        install -m 0600 /dev/null /etc/learn-create-play-chat.env
+      fi
+      exec 9>"$state/deploy.lock"
+      flock -n 9 || exit 0
+
+      if [[ ! -d "$state/source/.git" ]]; then
+        git clone --depth 1 --branch main "$repo" "$state/source"
+      fi
+      git -C "$state/source" fetch --depth 1 origin main
+      revision="$(git -C "$state/source" rev-parse FETCH_HEAD)"
+      previous="$(docker image inspect "$current" --format '{{.Id}}' 2>/dev/null || true)"
+      if [[ -n "$previous" && -f "$state/deployed" && "$(cat "$state/deployed")" == "$revision" ]]; then
+        systemctl start "$app"
+        exit 0
+      fi
+      git -C "$state/source" checkout --detach "$revision"
+      next="learn-create-play-chat:$revision"
+      docker build --build-arg "TARGETARCH=$(dpkg --print-architecture)" --tag "$next" "$state/source"
+
+      docker tag "$next" "$current"
+      systemctl restart "$app" || true
+      for attempt in {1..120}; do
+        if curl --fail --silent --max-time 3 http://127.0.0.1:10000/api/health >/dev/null; then
+          printf '%s\n' "$revision" > "$state/deployed"
+          exit 0
+        fi
+        sleep 2
+      done
+      if [[ -n "$previous" ]]; then
+        docker tag "$previous" "$current"
+        systemctl restart "$app"
+      else
+        systemctl stop "$app"
+      fi
+      exit 1
+
+  - path: /usr/local/sbin/learn-create-play-chat-https
+    permissions: '0755'
+    content: |
+      #!/bin/bash
+      set -euo pipefail
+      address="$(curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 10 https://api.ipify.org)"
+      hostname="$(python3 - "$address" <<'PY'
+      from ipaddress import IPv4Address
+      import sys
+      address = IPv4Address(sys.argv[1])
+      if not address.is_global:
+          raise SystemExit("This VM needs a public IPv4 address.")
+      print(f"{address}.sslip.io")
+      PY
+      )"
+      printf '%s {\n    reverse_proxy 127.0.0.1:10000\n}\n' "$hostname" > /etc/caddy/Caddyfile
+      systemctl enable --now caddy
+      systemctl reload caddy
+      printf 'Public address: https://%s/\n' "$hostname"
+
+runcmd:
+  - [systemctl, daemon-reload]
+  - [systemctl, enable, --now, docker.service]
+  - [systemctl, enable, --now, learn-create-play-chat-update.timer]
+  - [/usr/local/sbin/learn-create-play-chat-https]

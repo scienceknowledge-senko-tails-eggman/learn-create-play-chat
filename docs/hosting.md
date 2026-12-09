@@ -1,15 +1,19 @@
 # Full-site hosting
 
-The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper require the full-site service. A persistent Linux container host has yet to be connected.
+The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper require the full-site service. The selected host is Oracle Cloud Always Free. A VM has yet to be provisioned in an owner account.
 
 The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. For the hosted build, SQLite is stored on a mounted volume at `/data`.
 
-## Hosting owner setup
+## Connect the free host
 
-1. Connect this GitHub repository to an account on [Render](https://render.com/) using the included Blueprint, or deploy the Dockerfile to another Linux x86-64 container host. A persistent volume and sufficient memory for the model are required. The Blueprint selects a billed Render instance and a 10 GB disk. Review hosting costs in the provider’s dashboard before creating it.
-2. Add an Issues write token as the host secret `ONE_STEP_GITHUB_ISSUES_TOKEN` to enable site-submitted feedback. The default feedback repository is the current GitHub repository. If it is renamed, set `ONE_STEP_GITHUB_REPOSITORY` to its new `owner/repository` name. The token stays on the server.
-3. Wait for `/api/health` on the hosted service to return `{"status":"ready"}`. Check an AI reply, a private room, a guest invite, an upload and comment, a media export, and persistence after a restart before switching the public address.
-4. Build the GitHub Pages redirect to the verified hosted address with `python3 tools/build_pages.py <empty-output-directory> --hosted-url <public-https-address>`. Publish the output to the root of `gh-pages`. The GitHub entry points then lead visitors to the single full-site address and preserve deep links for the existing Games, Learn, Community, and other entry pages.
+The selected configuration is an [Oracle Cloud Always Free Ampere A1 VM](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) with **2 OCPUs, 6 GB of RAM, and a 50 GB boot volume**. This configuration fits the published free compute and storage limits. VM availability varies by region, and Oracle may reclaim idle free instances. Oracle may require payment-card verification to open an account. Confirm the console marks the resources **Always Free eligible**.
+
+1. In the Oracle Cloud console, create an Ubuntu 24.04 Arm VM in the account’s home region. Use a public subnet with an internet route and a public IPv4 address. Allow inbound TCP 80 and 443 in the VM’s network rules.
+2. In the VM creation form’s initialization script or cloud-init field, paste [the deployment configuration](../deploy/oci-cloud-init.yml). Oracle runs the setup after the VM starts. It pulls the public GitHub repository, builds the app, and checks for updates every 15 minutes. The app’s database survives container updates on the VM disk.
+3. Open `https://<VM-public-IPv4>.sslip.io/` from the public IP shown in the Oracle console. Caddy obtains the HTTPS certificate. Wait for `/api/health` to return `{"status":"ready"}`, then verify the AI, private rooms, media rendering, and data persistence before switching the public GitHub entry point.
+4. After the full URL is verified, publish the GitHub Pages redirect with `python3 tools/build_pages.py <empty-output-directory> --hosted-url <public-https-address>` on the `gh-pages` branch. Existing GitHub links then send visitors to the full app and preserve deep links. Visitors only need the URL.
+
+For GitHub Issues submission from inside the app, place a repository-scoped Issues write token in the host’s protected environment file as `ONE_STEP_GITHUB_ISSUES_TOKEN`. With the token unset, the app can still link to the public issues tracker. If the repository is renamed, set `ONE_STEP_GITHUB_REPOSITORY` to its new `owner/repository` name.
 
 Before migrating any existing data, take a SQLite backup using SQLite’s backup API and decide which data the public host may serve. Keep the database and its backups out of the repository.
 

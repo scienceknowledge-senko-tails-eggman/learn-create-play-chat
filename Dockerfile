@@ -1,16 +1,21 @@
-# The pinned llama.cpp release image below targets Linux x86-64.
 FROM python:3.12-slim-bookworm
 WORKDIR /app
+ARG TARGETARCH
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl ffmpeg libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN mkdir -p /opt/llama /opt/models \
+RUN case "$TARGETARCH" in \
+        amd64) release_arch=x64; sha=6e9891c4d3af850a1f879aae301e2cc0c45f30d5da2efae9551788cfe2e627e8 ;; \
+        arm64) release_arch=arm64; sha=674b306380e26196eefc4faa1325b4fac6b98786cfe9d338274f41bcff4149ae ;; \
+        *) echo "Unsupported build architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && mkdir -p /opt/llama /opt/models \
     && curl --fail --location --retry 3 \
-        https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-x64.tar.gz \
+        "https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-${release_arch}.tar.gz" \
         -o /tmp/llama.tar.gz \
-    && echo '6e9891c4d3af850a1f879aae301e2cc0c45f30d5da2efae9551788cfe2e627e8  /tmp/llama.tar.gz' | sha256sum --check \
+    && printf '%s  /tmp/llama.tar.gz\n' "$sha" | sha256sum --check \
     && tar -xzf /tmp/llama.tar.gz -C /opt/llama --strip-components=1 \
     && rm /tmp/llama.tar.gz \
     && /opt/llama/llama-server --version
