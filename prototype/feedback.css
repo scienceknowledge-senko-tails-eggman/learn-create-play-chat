@@ -10,3 +10,6 @@
 .feedback-item-meta span { color: var(--muted); font-size: .84rem; }
 .feedback-item-title { color: var(--purple); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .feedback-pages { margin-bottom: 0; }
+
+.contribution-note { margin-block-start: 16px; }
+.contribution-note p { margin-block-end: 0; }
