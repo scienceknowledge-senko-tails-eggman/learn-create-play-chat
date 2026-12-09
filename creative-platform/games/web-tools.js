@@ -11,7 +11,7 @@ const embeds = {
   itch: { title: 'PAKU PAKU on itch.io', url: 'https://itch.io/embed/2669836', className: 'itch-widget', popups: true },
   'itch-play': {
     title: 'PAKU PAKU by ABA Games',
-    url: 'https://html-classic.itch.zone/html/10275435/game/index.html',
+    url: 'https://itch.io/embed-upload/10275435?color=333333',
     permissions: 'fullscreen',
     className: 'itch-game',
   },
