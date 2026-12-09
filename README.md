@@ -18,6 +18,16 @@ Open [Games](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/crea
 
 Game links work without a One Step account or AI key. Chess uses [chess.js](https://github.com/jhlywa/chess.js) v1.4.0 under its BSD-2-Clause license. Sudoku uses a solver for hints. Solitaire suggests legal moves.
 
+### Web tools and emulators
+
+Open [Games → Web tools](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/games.html#web-tools).
+
+- **Godot Web Editor** runs in a dedicated One Step page. You can create a project or import a ZIP. First startup downloads about 51 MiB. The service worker supplies cross-origin isolation headers within the Godot route so the editor's WebAssembly threads work on GitHub Pages.
+- **RetroArch Web Player** and **Ruffle Flash emulator** open inline on request. Choose a RetroArch core and a game file you have permission to use, or open a local SWF in Ruffle.
+- **itch.io** provides a creator widget and a playable embed of PAKU PAKU by ABA Games. The itch.io catalog opens on itch.io.
+
+The bundled [Godot 4.7.2 web editor](https://editor.godotengine.org/releases/4.7.2.stable/) includes the [Godot license](prototype/games/godot/editor/GODOT-LICENSE.txt), [third-party notices](prototype/games/godot/editor/GODOT-COPYRIGHT.txt), and [Inter font license](prototype/games/godot/editor/INTER-LICENSE.txt).
+
 ## Learn on your own
 
 - Explore the library through pictures, captioned videos, and interactive activities.

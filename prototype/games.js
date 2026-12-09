@@ -445,6 +445,7 @@ let currentName;
 
 function showRoute() {
   const [name, code] = location.hash.slice(1, 2400).split('=');
+  if (name === 'web-tools' && active) return;
   currentName = Object.hasOwn(builders, name) ? name : 'chess';
   const key = currentName + '=' + (code || '');
   if (!currentGames.has(key)) currentGames.set(key, builders[currentName](code));
