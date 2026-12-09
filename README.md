@@ -4,19 +4,19 @@ One Step is a learning space for everyone. It was designed with autistic people 
 
 ## Open One Step
 
-The [One Step Creative Platform](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/) is the public GitHub Pages edition. It includes the learning library, religion and scripture, language practice, and the games. The project root redirects to the creative platform route.
+The GitHub Pages edition includes the learning library, religion and scripture, language practice, and the games. After [GitHub Pages is enabled](#activate-github-pages), open the [One Step Creative Platform](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/). The project root redirects to that address.
 
 GitHub Pages serves static files. Use the [full app setup](#run-locally) for the Python features, including the open-model helper, live rooms and lessons, collaborative notes, uploads, publishing, comments, and media rendering.
 
 ## Games
 
-Open [Games](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/games.html) to play:
+Open **Games** in a running copy of One Step to play:
 
 - **Chess** supports play against a computer opponent, two players sharing a screen, and remote turns by link. After a move in link mode, send your friend the updated turn link. The link carries the position and move history.
 - **Sudoku** generates puzzles with one solution. Play solo, ask the computer to fill a square, or alternate moves with someone on the same device. Share a challenge link to send the same puzzle to a friend.
 - **Klondike Solitaire** supports solo play, alternate turns, and a computer that can make a suggested move. Share a challenge link to send the same deal to a friend.
 
-Game links work without a One Step account or AI key. Chess uses [chess.js](https://github.com/jhlywa/chess.js) v1.4.0 under its BSD-2-Clause license. Sudoku and Solitaire use built-in solvers and move rules.
+Game links work without a One Step account or AI key. Chess uses [chess.js](https://github.com/jhlywa/chess.js) v1.4.0 under its BSD-2-Clause license. Sudoku uses a solver for hints. Solitaire suggests legal moves.
 
 ## Learn on your own
 
@@ -102,6 +102,10 @@ Set these variables in the server environment before running `community/server.p
 
 GitHub issue templates provide the direct reporting option. The app displays the public visibility of feedback before submission.
 
+## Activate GitHub Pages
+
+With repository administrator access, open [Settings → Pages](https://github.com/scienceknowledge-senko-tails-eggman/One-Step/settings/pages). Under **Build and deployment**, choose **Deploy from a branch**, select **gh-pages** and **/(root)**, and save. GitHub publishes the site at the project address above. A separate domain name can be connected from the same settings page after its DNS is configured.
+
 ## Rebuild GitHub Pages
 
-Run `python3 tools/build_pages.py <empty-directory>` from the source checkout. It builds the public site under `creative-platform/`, adds a root redirect, and leaves out server-dependent features. Publish the generated directory to the root of the `gh-pages` branch. GitHub Pages is configured to publish from that branch.
+Run `python3 tools/build_pages.py <empty-directory>` from the source checkout. It builds the public site under `creative-platform/`, adds a root redirect, and leaves out server-dependent features. Publish the generated directory to the root of the `gh-pages` branch. Once Pages is enabled, GitHub publishes updates from that branch.
