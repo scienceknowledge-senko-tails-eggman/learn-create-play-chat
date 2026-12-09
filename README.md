@@ -2,6 +2,22 @@
 
 One Step is a learning space for everyone. It was designed with autistic people and people with ADHD in mind. You can explore a topic at your own pace, keep a private study space, or invite other people to learn and create with you.
 
+## Open One Step
+
+The [One Step Creative Platform](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/) is the public GitHub Pages edition. It includes the learning library, religion and scripture, language practice, and the games. The project root redirects to the creative platform route.
+
+GitHub Pages serves static files. Use the [full app setup](#run-locally) for the Python features, including the open-model helper, live rooms and lessons, collaborative notes, uploads, publishing, comments, and media rendering.
+
+## Games
+
+Open [Games](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/games.html) to play:
+
+- **Chess** supports play against a computer opponent, two players sharing a screen, and remote turns by link. After a move in link mode, send your friend the updated turn link. The link carries the position and move history.
+- **Sudoku** generates puzzles with one solution. Play solo, ask the computer to fill a square, or alternate moves with someone on the same device. Share a challenge link to send the same puzzle to a friend.
+- **Klondike Solitaire** supports solo play, alternate turns, and a computer that can make a suggested move. Share a challenge link to send the same deal to a friend.
+
+Game links work without a One Step account or AI key. Chess uses [chess.js](https://github.com/jhlywa/chess.js) v1.4.0 under its BSD-2-Clause license. Sudoku and Solitaire use built-in solvers and move rules.
+
 ## Learn on your own
 
 - Explore the library through pictures, captioned videos, and interactive activities.
@@ -85,3 +101,7 @@ Set these variables in the server environment before running `community/server.p
 - `ONE_STEP_GITHUB_ISSUES_TOKEN`: Repository-scoped credential for creating public issues. Keep it outside the source checkout.
 
 GitHub issue templates provide the direct reporting option. The app displays the public visibility of feedback before submission.
+
+## Rebuild GitHub Pages
+
+Run `python3 tools/build_pages.py <empty-directory>` from the source checkout. It builds the public site under `creative-platform/`, adds a root redirect, and leaves out server-dependent features. Publish the generated directory to the root of the `gh-pages` branch. GitHub Pages is configured to publish from that branch.

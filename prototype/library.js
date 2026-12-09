@@ -1,7 +1,8 @@
 import { appLanguage, languages, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 
-const showDiscussion = createDiscussion(document.querySelector('#entry-discussion'));
+const showDiscussion = document.documentElement.hasAttribute('data-pages')
+  ? () => {} : createDiscussion(document.querySelector('#entry-discussion'));
 const library = document.querySelector('#library');
 const lessonPage = document.querySelector('#lesson');
 const lessonTitle = document.querySelector('#lesson-title');

@@ -1,0 +1,70 @@
+.game-main { max-width: 870px; padding-block: 24px 58px; }
+.game-hero, .game-panel { border: 1px solid var(--line); border-radius: 20px; padding: clamp(14px, 5vw, 34px); }
+.game-hero { background: #eae3fa; }
+.game-panel { background: #fff; margin-block-start: 16px; }
+.game-hero h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4rem); }
+.game-hero p { line-height: 1.5; color: var(--muted); }
+.game-hero nav, .game-actions, .sudoku-keys { display: flex; flex-wrap: wrap; gap: 7px; }
+.game-link, .game-button, .game-mode select, #game-url {
+  color: var(--text); background: #fff; border: 1px solid #9786b4; border-radius: 9px;
+  font: inherit; padding: 8px 12px; text-decoration: none; min-height: 42px;
+}
+.game-link:hover, .game-button:hover { background: #ede6f9; }
+.game-link[aria-current] { color: #fff; background: #5738a6; border-color: #5738a6; }
+.game-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+.game-heading h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); }
+.game-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; max-width: 100%; }
+.game-mode select, #game-url { max-width: 100%; }
+#game-instructions { color: var(--muted); }
+#game-status { color: var(--purple); font-weight: 720; min-height: 1lh; }
+.game-actions { margin-block: 16px 10px; }
+#share-field { display: grid; gap: 4px; }
+#game-url { width: 100%; }
+#share-status:empty { display: none; }
+.chess-board, .sudoku-board {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); max-width: 500px; width: 100%;
+  border: 2px solid #503875; border-radius: 8px;
+}
+.chess-cell, .sudoku-cell {
+  aspect-ratio: 1; border: 0; border-radius: 0; min-width: 0; padding: 0; cursor: pointer;
+  position: relative; color: #191328;
+}
+.chess-cell { background: #f4edff; font: clamp(1.2rem, 7vw, 2.7rem) / 1 Georgia, serif; }
+.chess-cell[data-dark="1"] { background: #beb0da; }
+.chess-cell[data-last="true"] { box-shadow: inset 0 0 0 2px #315c44; }
+.chess-cell[data-legal="true"]::after {
+  content: ''; width: 21%; aspect-ratio: 1; background: #15634d;
+  position: absolute; inset: auto 7% 7% auto; border: 1px solid white; border-radius: 50%;
+}
+.chess-board + .game-mode { margin-top: 8px; }
+:is(.chess-cell, .sudoku-cell, .card)[aria-pressed="true"] { box-shadow: inset 0 0 0 3px #7548c4; background: #f9db9c; }
+:is(.chess-cell, .sudoku-cell, .card):focus-visible { z-index: 1; outline-offset: -3px; }
+.sudoku-board { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 464px; }
+.sudoku-cell { background: white; border-inline-end: 1px solid #d6cde5; border-block-end: 1px solid #d6cde5; font: 650 clamp(.9rem, 4vw, 1.45rem)/1 system-ui; }
+.sudoku-cell[data-given="true"] { background: #eee8f7; font-weight: 820; }
+.sudoku-cell[data-vertical="true"] { border-inline-end: 2px solid #503875; }
+.sudoku-cell[data-horizontal="true"] { border-block-end: 2px solid #503875; }
+.sudoku-cell[data-conflict="true"] { color: #8d2029; text-decoration: underline double; }
+.sudoku-keys { margin-block-start: 9px; }
+.sudoku-keys .game-button { padding-inline: 10px; }
+.solitaire-board { background: #e4f1e9; padding: clamp(5px, 2vw, 14px); border: 1px solid #a5c7b4; border-radius: 12px; }
+.card-piles { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(3px, 1.2vw, 10px); }
+.card-piles + .card-piles { margin-block-start: 12px; }
+.card-lane { display: grid; align-content: start; }
+.card {
+  min-width: 0; width: 100%; aspect-ratio: .74; border: 1px solid #718b80; border-radius: 6px;
+  background: #fff; color: #172c24; cursor: pointer; display: flex; padding: 4px 2px;
+  justify-content: center; align-items: flex-start; font: 720 clamp(.69rem, 3.7vw, 1.35rem)/1.15 system-ui;
+}
+.card-lane .card + .card { margin-top: clamp(-80px, -9vw, -19px); }
+.card-lane .card:last-child { align-items: center; }
+.red-card { color: #98232e; }
+.card-back, .stock { background: #2e6451; color: #fff; }
+.empty-card { background: #e5f5eb; border-style: dashed; }
+.stock { align-items: center; }
+[data-high-contrast] :is(.game-hero, .game-panel, .solitaire-board) { background: #fff; border-color: #222; }
+[data-high-contrast] :is(.game-button, .game-mode select, #game-url, .card) { border-color: #222; }
+@media (max-width: 550px) {
+  .game-main { width: calc(100% - 24px); }
+  .card-lane .card + .card { margin-top: clamp(-34px, -5.5vw, -14px); }
+}
