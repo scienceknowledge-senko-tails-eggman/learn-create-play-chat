@@ -1,10 +1,12 @@
 """Install the English caption runtime and verified model outside the web root."""
 import hashlib
+import os
 from pathlib import Path
+from shutil import copyfileobj
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from urllib.request import urlretrieve
+from urllib.request import urlopen
 from zipfile import ZipFile
 
 RUNTIME = Path(__file__).resolve().parents[1] / ".community"
@@ -20,14 +22,24 @@ def main():
     )
     if (RUNTIME / MODEL_NAME).is_dir():
         return
+    archive_path = os.getenv("LEARN_CAPTIONS_ARCHIVE")
+    if archive_path:
+        install_model(Path(archive_path))
+        return
     with TemporaryDirectory() as directory:
         archive = Path(directory) / "model.zip"
-        urlretrieve(f"https://alphacephei.com/vosk/models/{MODEL_NAME}.zip", archive)
-        with archive.open("rb") as handle:
-            if hashlib.file_digest(handle, "sha256").hexdigest() != MODEL_HASH:
-                raise ValueError("The caption model failed its checksum.")
-        with ZipFile(archive) as compressed:
-            compressed.extractall(RUNTIME)
+        url = f"https://alphacephei.com/vosk/models/{MODEL_NAME}.zip"
+        with urlopen(url, timeout=35) as response, archive.open("wb") as handle:
+            copyfileobj(response, handle)
+        install_model(archive)
+
+
+def install_model(archive):
+    with archive.open("rb") as handle:
+        if hashlib.file_digest(handle, "sha256").hexdigest() != MODEL_HASH:
+            raise ValueError("The caption model failed its checksum.")
+    with ZipFile(archive) as compressed:
+        compressed.extractall(RUNTIME)
 
 
 if __name__ == "__main__":

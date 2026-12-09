@@ -21,7 +21,10 @@ RUN curl --fail --location --retry 3 \
     && echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' | sha256sum --check
 
 COPY community ./community
-RUN python community/setup_captions.py \
+RUN curl --fail --location --retry 3 --max-time 180 \
+        https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip -o /tmp/vosk.zip \
+    && LEARN_CAPTIONS_ARCHIVE=/tmp/vosk.zip python community/setup_captions.py \
+    && rm /tmp/vosk.zip \
     && chmod -R a+rX /app/.community \
     && useradd --system --uid 10001 --user-group --no-create-home learnapp \
     && mkdir -p /data && chown 10001:10001 /data
