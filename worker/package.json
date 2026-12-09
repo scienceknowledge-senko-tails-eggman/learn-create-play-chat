@@ -1,0 +1,13 @@
+{
+  "name": "learn-create-play-chat-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 ../tools/build_worker_assets.py",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

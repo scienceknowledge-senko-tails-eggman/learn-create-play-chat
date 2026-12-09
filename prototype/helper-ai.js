@@ -54,6 +54,8 @@ async function customCompletion({ endpoint, key, model }, message, mode) {
 }
 
 export function createHelperAi(button) {
+  const workerPreview = document.documentElement.hasAttribute('data-worker');
+  const available = workerPreview ? { local: providers.local } : providers;
   let connection = { provider: 'local' };
   let session;
   const dialog = document.createElement('dialog');
@@ -62,7 +64,9 @@ export function createHelperAi(button) {
   dialog.innerHTML = `
     <form autocomplete="off">
       <h2 id="ai-settings-title" data-translate>AI provider</h2>
-      <p data-translate>Learn Create Play Chat runs an open model by default. You can connect your own AI for this page.</p>
+      <p data-translate>${workerPreview
+        ? 'The hosting preview uses an open model on Cloudflare Workers AI.'
+        : 'Learn Create Play Chat runs an open model by default. You can connect your own AI for this page.'}</p>
       <label><span data-translate>Choose a provider</span><select name="provider"></select></label>
       <div data-connection-fields hidden>
         <label data-endpoint-field hidden><span data-translate>HTTPS chat completions URL</span>
@@ -87,7 +91,7 @@ export function createHelperAi(button) {
   const form = dialog.querySelector('form');
   const { provider, endpoint, key, model } = form.elements;
   const error = form.querySelector('[data-ai-error]');
-  Object.entries(providers).forEach(([value, label]) => {
+  Object.entries(available).forEach(([value, label]) => {
     provider.add(new Option(t(value === 'local' ? 'Open model (default)' : label), value));
   });
 
@@ -110,6 +114,7 @@ export function createHelperAi(button) {
     form.querySelector('[data-model-label]').textContent = t(custom ? 'Model ID' : 'Model ID (optional)');
     model.placeholder = defaults[value] || '';
     let detail = 'No API key is needed. Learn Create Play Chat sends your current prompt to its open model.';
+    if (local && workerPreview) detail = 'Cloudflare AI receives your current prompt. No API key is needed.';
     if (custom) detail = 'Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Learn Create Play Chat.';
     if (!local && !custom) detail = 'Learn Create Play Chat forwards the current prompt and key to this provider. The key is kept only in this open page. API access and pricing depend on the provider.';
     form.querySelector('[data-ai-details]').textContent = t(detail);

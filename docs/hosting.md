@@ -1,10 +1,12 @@
 # Full-site hosting
 
-The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper require the full-site service. The current destination is the free Hugging Face Docker Space `scienceknowledge00/learn-create-play-chat`. The public GitHub Pages link stays in place while the Space is prepared and tested.
+The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper need a hosted application service. The [Cloudflare Workers preview](cloudflare-preview.md) is the current hosting experiment. It uses an independent database and covers shared text chat, private helper rooms, lesson comments, and the open-model helper. The public GitHub Pages link stays in place during testing.
 
-The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. For the hosted build, SQLite is stored on a mounted volume at `/data`.
+The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. On the Docker deployment, SQLite is stored on a mounted volume at `/data`.
 
-## Set up the Hugging Face Space
+## Alternative Hugging Face deployment
+
+Use this option if your account offers access to the Docker SDK.
 
 1. Create a Docker Space called `learn-create-play-chat` under `scienceknowledge00` on **CPU Basic**. Keep it private during testing.
 2. Attach a **private, writable** Hugging Face storage bucket under **Settings → Volumes** with mount path `/snapshots`. Keep SQLite on the container’s local disk. The app saves a consistent, checksummed snapshot to the bucket every 30 seconds if it has changed, and tries again at normal shutdown. Cold starts restore the latest valid snapshot. A sudden stop can lose changes since the last successful snapshot.
