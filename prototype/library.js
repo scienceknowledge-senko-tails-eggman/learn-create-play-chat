@@ -1,4 +1,7 @@
 import { appLanguage, languages, t } from './i18n.js';
+import { createDiscussion } from './discussion.js';
+
+const showDiscussion = createDiscussion(document.querySelector('#entry-discussion'));
 const library = document.querySelector('#library');
 const lessonPage = document.querySelector('#lesson');
 const lessonTitle = document.querySelector('#lesson-title');
@@ -146,6 +149,7 @@ function updatePage(moveFocus) {
   if (!nextLesson) {
     if (currentLesson) document.title = t('One Step · Learning library');
     currentLesson = null;
+    showDiscussion(null);
     lessonPage.hidden = true;
     lessonPanel.replaceChildren();
     library.hidden = false;
@@ -160,6 +164,7 @@ function updatePage(moveFocus) {
   }
 
   currentLesson = nextLesson;
+  showDiscussion({ lesson: nextLesson.id });
   lessonHeader.className = 'lesson-header ' + currentLesson.color;
   document.querySelector('#lesson-subject').textContent = t(currentLesson.subject);
   lessonTitle.textContent = t(currentLesson.title);

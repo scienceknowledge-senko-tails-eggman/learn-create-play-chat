@@ -10,6 +10,7 @@
   <script src="./library.js" type="module"></script>
   <script src="./accessibility.js" defer></script>
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./discussion.css">
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -49,6 +50,7 @@
             <a class="primary" href="#subjects">Explore subjects <span aria-hidden="true">↓</span></a>
             <a class="tool-button" href="./religion.html">Religion and scripture</a>
             <a class="tool-button" href="./uploads.html">Community learning library</a>
+            <a class="tool-button" href="./media.html">Media Studio</a>
           </div>
         </div>
         <div class="hero-visual" aria-hidden="true">
@@ -91,6 +93,20 @@
           <button type="button" data-format="activity" aria-controls="lesson-panel" aria-pressed="false">Try an activity<span class="format-done" hidden> · Done</span></button>
         </div>
         <div class="lesson-panel" id="lesson-panel" hidden></div>
+      </section>
+      <section id="entry-discussion" class="discussion" aria-labelledby="discussion-heading" hidden>
+        <h3 id="discussion-heading" tabindex="-1">Comments</h3>
+        <form>
+          <label>Your comment<textarea name="body" rows="3" maxlength="1500" dir="auto" required></textarea></label>
+          <div class="tool-actions"><button class="tool-button" type="submit">Post comment</button></div>
+        </form>
+        <p role="status" aria-atomic="true"></p>
+        <p data-empty-comments hidden>No comments yet.</p>
+        <ol aria-label="Comments"></ol>
+        <div class="tool-actions">
+          <button class="tool-button" type="button" data-refresh-comments>Refresh comments</button>
+          <button class="tool-button" type="button" data-more-comments hidden>Show more comments</button>
+        </div>
       </section>
     </article>
   </main>

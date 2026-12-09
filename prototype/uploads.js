@@ -1,5 +1,7 @@
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
+import { createDiscussion } from './discussion.js';
+import { asBase64, createMediaEditor } from './media-editor.js';
 
 const byId = (id) => document.getElementById(id);
 const browser = byId('entry-browser');
@@ -20,6 +22,25 @@ const myEntries = byId('my-entries');
 const bytes = 1024 * 1024;
 const number = new Intl.NumberFormat(appLanguage, { maximumFractionDigits: 1 });
 const session = request('/api/session', {});
+const showDiscussion = createDiscussion(byId('entry-discussion'), () => session);
+const mediaDialog = byId('entry-media-dialog');
+const media = createMediaEditor(byId('entry-media'), {
+  getSession: () => session,
+  onUse(file) {
+    const keep = byId('keep-list').querySelectorAll('input:checked').length;
+    if (editedFiles.length + fields.files.files.length + keep >= 5) {
+      const message = mediaDialog.querySelector('[role="status"]');
+      message.textContent = t('Remove an attachment before adding another.');
+      return;
+    }
+    editedFiles.push(file);
+    renderEditedFiles();
+    mediaDialog.close();
+    announce('Edited file attached.');
+  },
+});
+const kindLabels = { topic: 'Learning topic', post: 'Post', article: 'Blog article' };
+let editedFiles = [];
 let scope = 'public';
 let nextOffset = null;
 let routeVersion = 0;
@@ -53,7 +74,7 @@ function counts(entry) {
 
 function card(entry) {
   const item = element('li', undefined, 'entry-card');
-  const subject = element('p', entry.subject, 'section-kicker');
+  const subject = element('p', [t(kindLabels[entry.kind]), entry.subject].filter(Boolean).join(' · '), 'section-kicker');
   subject.dir = 'auto';
   const title = element('h3');
   title.dir = 'auto';
@@ -68,7 +89,7 @@ function card(entry) {
 async function loadEntries(append = false) {
   const version = ++listVersion;
   const params = new URLSearchParams({ scope, q: filters.elements.q.value,
-    sort: filters.elements.sort.value, offset: append ? nextOffset : 0 });
+    kind: filters.elements.kind.value, sort: filters.elements.sort.value, offset: append ? nextOffset : 0 });
   const empty = byId('entry-empty');
   more.hidden = true;
   if (!append) {
@@ -85,7 +106,7 @@ async function loadEntries(append = false) {
     nextOffset = data.nextOffset;
     more.hidden = nextOffset === null;
     empty.hidden = results.childElementCount > 0;
-    empty.textContent = t(params.get('q').trim() ? 'No entries match your search.'
+    empty.textContent = t(params.get('q').trim() || params.get('kind') ? 'No entries match your filters.'
       : scope === 'mine' ? 'Your saved entries will appear here.' : 'No public learning entries yet.');
   } catch (error) {
     if (version === listVersion && !browser.hidden) {
@@ -114,11 +135,56 @@ function fileSize(size) {
     : t('{size} KB', { size: number.format(size / 1024) });
 }
 
+function updateKind() {
+  const topic = fields.kind.value === 'topic';
+  fields.subject.required = topic;
+  byId('entry-subject-label').textContent = t(topic ? 'Subject' : 'Subject (optional)');
+  byId('entry-title-label').textContent = t(topic ? 'Topic' : 'Title');
+  byId('entry-content-label').textContent = t(topic ? 'Learning content' : 'Text');
+}
+
+function renderEditedFiles() {
+  const list = byId('edited-files');
+  list.replaceChildren();
+  for (const file of editedFiles) {
+    const row = element('li');
+    const button = element('button', t('Remove edited file'), 'upload-button');
+    button.type = 'button';
+    button.addEventListener('click', () => {
+      editedFiles = editedFiles.filter((item) => item !== file);
+      renderEditedFiles();
+      byId('edit-media').focus();
+    });
+    row.append(element('span', file.name), ' ', button);
+    list.append(row);
+  }
+  list.hidden = editedFiles.length === 0;
+}
+
+async function openAttachment(file) {
+  const version = routeVersion;
+  try {
+    const response = await fetch('./api/uploads/media/' + file.id);
+    if (!response.ok) throw new Error('This file is unavailable.');
+    const blob = await response.blob();
+    if (version !== routeVersion) return;
+    media.reset();
+    mediaDialog.showModal();
+    media.loadFile(new File([blob], file.name, { type: file.mediaType }));
+  } catch (error) {
+    if (version === routeVersion) failure(error);
+  }
+}
+
 function openEditor(entry) {
   editing = entry;
   editorStatus.textContent = '';
   editor.hidden = false;
   form.reset();
+  editedFiles = [];
+  renderEditedFiles();
+  fields.kind.value = entry?.kind ?? 'topic';
+  updateKind();
   byId('editor-heading').textContent = t(entry ? 'Edit entry' : 'Add learning material');
   fields.subject.value = entry?.subject ?? '';
   fields.topic.value = entry?.topic ?? '';
@@ -136,31 +202,57 @@ function openEditor(entry) {
     box.value = file.id;
     box.checked = true;
     label.append(box, element('span', `${file.name} (${fileSize(file.size)})`));
-    list.append(label);
+    const row = element('div', undefined, 'attachment-edit');
+    row.append(label);
+    if (file.mediaType) {
+      const button = element('button', t('Edit attachment'), 'upload-button');
+      button.type = 'button';
+      button.addEventListener('click', () => openAttachment(file));
+      row.append(button);
+    }
+    list.append(row);
   }
   byId('keep-files').hidden = !list.childElementCount;
   byId('editor-heading').focus();
 }
 
 function openDetail(entry, focus = true) {
+  const refreshFiles = current?.id !== entry.id || current?.revision !== entry.revision;
   current = entry;
   detail.hidden = false;
   byId('entry-title').textContent = entry.topic;
-  byId('entry-subject').textContent = entry.subject;
+  byId('entry-subject').textContent = [t(kindLabels[entry.kind]), entry.subject].filter(Boolean).join(' · ');
   byId('entry-visibility').textContent = t(entry.public ? 'Public' : 'Private');
   byId('entry-counts').textContent = counts(entry);
   byId('entry-content').textContent = entry.content;
   byId('entry-content').hidden = !entry.content;
-  const list = byId('attachment-list');
-  list.replaceChildren();
-  for (const file of entry.files) {
-    const row = element('li');
-    row.dir = 'auto';
-    const link = element('a', file.name);
-    link.href = './api/uploads/files/' + file.id;
-    link.download = file.name;
-    row.append(link, document.createTextNode(` (${fileSize(file.size)})`));
-    list.append(row);
+  if (refreshFiles) {
+    const list = byId('attachment-list');
+    list.replaceChildren();
+    for (const file of entry.files) {
+      const row = element('li');
+      row.dir = 'auto';
+      if (file.mediaType) {
+        const [type] = file.mediaType.split('/');
+        const sample = element(type === 'image' ? 'img' : type, undefined, 'attachment-preview');
+        sample.src = './api/uploads/media/' + file.id;
+        if (type === 'image') {
+          sample.alt = file.name;
+          sample.loading = 'lazy';
+        } else {
+          sample.controls = true;
+          sample.preload = 'none';
+          sample.playsInline = true;
+          sample.setAttribute('aria-label', file.name);
+        }
+        row.append(sample);
+      }
+      const link = element('a', file.name);
+      link.href = './api/uploads/files/' + file.id;
+      link.download = file.name;
+      row.append(link, document.createTextNode(` (${fileSize(file.size)})`));
+      list.append(row);
+    }
   }
   byId('entry-files').hidden = !entry.files.length;
   byId('entry-sharing').hidden = !entry.public;
@@ -170,6 +262,7 @@ function openDetail(entry, focus = true) {
   vote.setAttribute('aria-pressed', String(entry.voted));
   byId('owner-actions').hidden = !entry.owned;
   byId('edit-entry').href = `#edit=${entry.id}`;
+  showDiscussion(entry.public ? { entry: entry.id } : null);
   if (focus) byId('entry-title').focus();
 }
 
@@ -180,6 +273,8 @@ async function showRoute() {
   const id = params.get('entry') || params.get('edit');
   const edit = params.has('edit');
   current = editing = null;
+  showDiscussion(null);
+  if (mediaDialog.open) mediaDialog.close();
   detail.hidden = editor.hidden = true;
   browser.hidden = Boolean(id || hash === 'new');
   const notice = returnMessage;
@@ -210,21 +305,12 @@ async function showRoute() {
   }
 }
 
-function asBase64(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve({ name: file.name, content: reader.result.split(',')[1] });
-    reader.onerror = () => reject(new Error('A file could not be read.'));
-    reader.readAsDataURL(file);
-  });
-}
-
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   const submit = form.querySelector('button[type="submit"]');
   if (submit.disabled) return;
   const version = routeVersion;
-  const files = [...fields.files.files];
+  const files = [...fields.files.files, ...editedFiles];
   const keep = [...byId('keep-list').querySelectorAll('input:checked')].map((box) => box.value);
   const retainedSize = (editing?.files ?? []).filter((file) => keep.includes(file.id))
     .reduce((sum, file) => sum + file.size, 0);
@@ -233,7 +319,7 @@ form.addEventListener('submit', async (event) => {
   if (retainedSize + files.reduce((sum, file) => sum + file.size, 0) > 12 * bytes) {
     return announce('Attachments can total up to 12 MB per entry.');
   }
-  const data = { subject: fields.subject.value, topic: fields.topic.value,
+  const data = { kind: fields.kind.value, subject: fields.subject.value, topic: fields.topic.value,
     content: fields.content.value, public: fields.visibility.value === 'public' };
   if (!data.content.trim() && !files.length && !keep.length) return announce('Add some content or attach a file.');
   if (editing) Object.assign(data, { id: editing.id, revision: editing.revision, keep });
@@ -320,7 +406,17 @@ filters.elements.sort.addEventListener('change', () => {
   loadEntries();
 });
 more.addEventListener('click', () => loadEntries(true));
+filters.elements.kind.addEventListener('change', () => {
+  announce('');
+  loadEntries();
+});
 fields.visibility.addEventListener('change', updateVisibility);
+fields.kind.addEventListener('change', updateKind);
+byId('edit-media').addEventListener('click', () => {
+  media.reset();
+  mediaDialog.showModal();
+});
+mediaDialog.addEventListener('close', () => media.reset());
 document.querySelector('.skip-link').addEventListener('click', (event) => {
   event.preventDefault();
   byId('main').focus();

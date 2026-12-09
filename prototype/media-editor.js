@@ -1,0 +1,304 @@
+import { request } from './api.js';
+import { appLanguage, t } from './i18n.js';
+
+const MB = 1024 * 1024;
+const sections = {
+  time: [
+    ['start', 'Start time (seconds)', 0, 300, 0, 'any'],
+    ['end', 'End time (seconds, 0 means full length)', 0, 300, 0, 'any'],
+  ],
+  picture: [
+    ['rotation', 'Rotate clockwise (degrees)', [0, 90, 180, 270]],
+    ['crop', 'Center crop (%)', 50, 100, 100, 'any'],
+    ['brightness', 'Brightness', -35, 35, 0, 'any'],
+    ['contrast', 'Contrast (%)', 50, 150, 100, 'any'],
+    ['saturation', 'Saturation (%)', 0, 200, 100, 'any'],
+  ],
+  sound: [
+    ['volume', 'Volume (%)', 0, 200, 100, 'any'],
+    ['fade', 'Fade in and out (seconds)', 0, 5, 0, 'any'],
+    ['noise', 'Reduce background noise', 'checkbox'],
+  ],
+};
+const extensions = {
+  photo: /\.(jpe?g|png|webp|gif)$/i,
+  audio: /\.(mp3|wav|flac|ogg|oga|opus|aac|m4a)$/i,
+  video: /\.(mp4|webm|mov|mkv|m4v|3gp)$/i,
+};
+
+export function asBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve({ name: file.name, content: reader.result.split(',')[1] });
+    reader.onerror = () => reject(new Error('A file could not be read.'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function mediaKind(file) {
+  if (file.type.startsWith('image/')) return 'photo';
+  if (file.type.startsWith('audio/')) return 'audio';
+  if (file.type.startsWith('video/')) return 'video';
+  return Object.keys(extensions).find((kind) => extensions[kind].test(file.name));
+}
+
+function control([name, text, low, high, initial, step]) {
+  const label = document.createElement('label');
+  const caption = document.createElement('span');
+  caption.textContent = t(text);
+  if (Array.isArray(low)) {
+    const input = document.createElement('select');
+    input.name = name;
+    for (const option of low) input.add(new Option(String(option), option));
+    label.append(caption, input);
+  } else {
+    const input = document.createElement('input');
+    input.name = name;
+    if (low === 'checkbox') {
+      input.type = 'checkbox';
+      label.className = 'studio-check';
+      label.append(input, caption);
+    } else {
+      Object.assign(input, { type: 'number', min: low, max: high, step, value: initial });
+      input.required = true;
+      label.append(caption, input);
+    }
+  }
+  return label;
+}
+
+export function createMediaEditor(root, { getSession, onUse } = {}) {
+  root.innerHTML = `
+    <div class="studio-shell">
+      <form>
+        <label><span data-msg>Choose a media file</span><input name="source" type="file" accept="image/*,audio/*,video/*,.mkv,.m4a,.flac,.opus"></label>
+        <p class="studio-hint" data-msg>Up to 10 MB per file. Audio and video can be up to 5 minutes long.</p>
+        <p class="studio-hint" data-msg>One Step processes files for preview. Your edits are saved to the library when you attach them and save the entry.</p>
+        <div data-work hidden>
+          <div class="studio-sample">
+            <section>
+              <h3 data-msg>Original</h3>
+              <div class="studio-preview" data-original></div>
+              <p class="studio-hint" data-duration></p>
+            </section>
+            <section>
+              <h3 data-msg>Edited preview</h3>
+              <div class="studio-preview" data-preview><p data-msg>Apply edits to preview the result.</p></div>
+            </section>
+          </div>
+          <fieldset data-controls>
+            <legend data-msg>Manual controls</legend>
+            <div data-time class="studio-control-grid"></div>
+            <div data-picture class="studio-control-grid"></div>
+            <div data-sound class="studio-control-grid"></div>
+          </fieldset>
+          <details class="studio-section">
+            <summary data-msg>AI-assisted edits</summary>
+            <p class="studio-hint" data-msg>The open model uses your instructions, current settings, and clip duration to suggest changes.</p>
+            <label><span data-msg>Describe the edit</span><textarea name="instruction" maxlength="500" rows="2"></textarea></label>
+            <div class="tool-actions"><button type="button" class="tool-button" data-ai data-msg>Suggest edits</button></div>
+          </details>
+          <div class="tool-actions">
+            <button type="submit" class="primary" data-apply data-msg>Apply edits</button>
+            <a class="tool-button" data-export hidden data-msg>Download edited file</a>
+            <button type="button" class="tool-button" data-use hidden data-msg>Attach edited file</button>
+          </div>
+        </div>
+      </form>
+      <p class="studio-status" role="status" aria-atomic="true"></p>
+    </div>`;
+  for (const node of root.querySelectorAll('[data-msg]')) node.textContent = t(node.textContent);
+  const form = root.querySelector('form');
+  const sourceInput = form.elements.source;
+  const work = root.querySelector('[data-work]');
+  const original = root.querySelector('[data-original]');
+  const output = root.querySelector('[data-preview]');
+  const durationLabel = root.querySelector('[data-duration]');
+  const status = root.querySelector('[role="status"]');
+  const apply = root.querySelector('[data-apply]');
+  const ai = root.querySelector('[data-ai]');
+  const download = root.querySelector('[data-export]');
+  const use = root.querySelector('[data-use]');
+  const fields = root.querySelector('[data-controls]');
+  const groups = Object.keys(sections).map((name) => [name, root.querySelector(`[data-${name}]`)]);
+  const formats = new Intl.NumberFormat(appLanguage, { maximumFractionDigits: 2 });
+  let current = null;
+  let rendered = null;
+  let generation = 0;
+  let activeFetch;
+  let localSession;
+
+  const announce = (message = '') => { status.textContent = t(message); };
+  const ready = getSession || (() => {
+    localSession ??= request('/api/session', {}).catch((error) => {
+      localSession = null;
+      throw error;
+    });
+    return localSession;
+  });
+
+  function showSample(panel, url, kind, title) {
+    const sample = document.createElement(kind === 'photo' ? 'img' : kind);
+    sample.src = url;
+    if (kind === 'photo') sample.alt = title;
+    else {
+      sample.setAttribute('aria-label', title);
+      sample.controls = true;
+      sample.preload = 'metadata';
+      if (kind === 'video') sample.playsInline = true;
+    }
+    panel.replaceChildren(sample);
+    return sample;
+  }
+
+  function clearOutput() {
+    if (rendered) URL.revokeObjectURL(rendered.url);
+    rendered = null;
+    download.hidden = use.hidden = true;
+    download.removeAttribute('href');
+    const instruction = document.createElement('p');
+    instruction.textContent = t('Apply edits to preview the result.');
+    output.replaceChildren(instruction);
+  }
+
+  function reset() {
+    generation += 1;
+    activeFetch?.abort();
+    if (current) URL.revokeObjectURL(current.url);
+    current = null;
+    clearOutput();
+    work.hidden = true;
+    original.replaceChildren();
+    form.reset();
+    ai.disabled = apply.disabled = fields.disabled = false;
+    durationLabel.textContent = '';
+    announce();
+  }
+
+  function loadFile(file, preserveInput = false) {
+    const note = form.elements.instruction.value;
+    if (!preserveInput) sourceInput.value = '';
+    generation += 1;
+    activeFetch?.abort();
+    if (current) URL.revokeObjectURL(current.url);
+    current = null;
+    clearOutput();
+    original.replaceChildren();
+    durationLabel.textContent = '';
+    work.hidden = true;
+    ai.disabled = apply.disabled = fields.disabled = false;
+    form.elements.instruction.value = note;
+    announce();
+    if (!file) return;
+    const kind = mediaKind(file);
+    if (!kind) return announce('Choose a supported photo, audio file, or video.');
+    if (!file.size || file.size > 10 * MB) return announce('Each file must be 10 MB or smaller.');
+    current = { file, kind, url: URL.createObjectURL(file), duration: null };
+    work.hidden = false;
+    const currentSource = current;
+    for (const [name, group] of groups) {
+      group.hidden = (kind === 'photo' && name !== 'picture') || (kind === 'audio' && name === 'picture');
+      group.replaceChildren(...(group.hidden ? [] : sections[name].map(control)));
+    }
+    const sample = showSample(original, current.url, kind, t('Original') + ' · ' + file.name);
+    sample.addEventListener('loadedmetadata', () => {
+      if (current === currentSource && Number.isFinite(sample.duration) && sample.duration > 0) {
+        current.duration = sample.duration;
+        durationLabel.textContent = t('Duration: {time} seconds', { time: formats.format(sample.duration) });
+      }
+    });
+    sample.addEventListener('error', () => {
+      if (current === currentSource) durationLabel.textContent = t('The original preview is unavailable in this browser.');
+    });
+  }
+
+  function settings() {
+    return Object.fromEntries([...fields.querySelectorAll('input, select')].map((input) =>
+      [input.name, input.type === 'checkbox' ? Number(input.checked) : Number(input.value)]));
+  }
+
+  async function perform(message, action) {
+    if (!current || apply.disabled) return;
+    const version = generation;
+    const controller = new AbortController();
+    activeFetch = controller;
+    apply.disabled = ai.disabled = fields.disabled = true;
+    announce(message);
+    try {
+      await ready();
+      if (version !== generation) return;
+      const result = await action(controller.signal);
+      if (version === generation) result();
+    } catch (error) {
+      if (version === generation) announce(error.message || 'The media editor is temporarily unavailable.');
+    } finally {
+      if (version === generation) {
+        activeFetch = null;
+        apply.disabled = ai.disabled = fields.disabled = false;
+      }
+    }
+  }
+
+  sourceInput.addEventListener('change', () => loadFile(sourceInput.files[0], true));
+  fields.addEventListener('input', () => { clearOutput(); announce(); });
+  ai.addEventListener('click', () => {
+    const instruction = form.elements.instruction.value.trim();
+    if (!current || !instruction) {
+      announce('Describe the edits you want first.');
+      form.elements.instruction.focus();
+      return;
+    }
+    const data = { kind: current.kind, instruction, settings: settings(), duration: current.duration };
+    perform('The open model is suggesting edits…', async (signal) => {
+      const result = await request('/api/media/suggest', data, { signal });
+      return () => {
+        const changes = Object.entries(result.settings);
+        if (!changes.length) return announce('The suggested settings already match your controls.');
+        clearOutput();
+        for (const [name, value] of changes) {
+          const input = form.elements.namedItem(name);
+          if (!input) continue;
+          if (input.type === 'checkbox') input.checked = Boolean(value);
+          else input.value = value;
+        }
+        announce('AI settings are ready to review. Apply edits to see the result.');
+      };
+    });
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!current || !form.reportValidity()) return;
+    const selected = current;
+    const data = { kind: selected.kind, settings: settings() };
+    clearOutput();
+    perform('Rendering your edited file…', async (signal) => {
+      data.file = await asBase64(selected.file);
+      const response = await fetch('/api/media/render', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data), signal,
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => ({}));
+        throw new Error(result.error || 'The media editor is temporarily unavailable.');
+      }
+      const blob = await response.blob();
+      const mime = response.headers.get('Content-Type');
+      const disposition = response.headers.get('Content-Disposition') || '';
+      const name = disposition.split("filename*=UTF-8''")[1];
+      const file = new File([blob], name ? decodeURIComponent(name) : 'edited-media', { type: mime });
+      return () => {
+        rendered = { file, url: URL.createObjectURL(file) };
+        showSample(output, rendered.url, selected.kind, t('Edited preview'));
+        download.download = file.name;
+        download.href = rendered.url;
+        download.hidden = false;
+        use.hidden = !onUse;
+        announce('Your edited file is ready.');
+      };
+    });
+  });
+  use.addEventListener('click', () => { if (rendered) onUse(rendered.file); });
+
+  return { loadFile, reset };
+}

@@ -17,8 +17,10 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from api import ApiError, text
 from captions import Captions
+import discussion
 import feedback
 import helper_ai
+import media_studio
 import practice
 import study
 import uploads
@@ -342,6 +344,7 @@ GET_ROUTES = {
     **practice.GET_ROUTES,
     **study.GET_ROUTES,
     **uploads.GET_ROUTES,
+    **discussion.GET_ROUTES,
     "/api/rooms": lambda db, user, data: {"rooms": list_rooms(db, user)},
     "/api/messages": read_messages,
 }
@@ -349,6 +352,7 @@ POST_ROUTES = {
     **practice.POST_ROUTES,
     **study.POST_ROUTES,
     **uploads.POST_ROUTES,
+    **discussion.POST_ROUTES,
     "/api/name": set_name,
     "/api/messages": post_message,
     "/api/individual": private_room,
@@ -491,14 +495,57 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Feedback database operation failed")
             self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
 
-    def download_upload(self, file_id):
+    def send_file(self, content, mime, name=None, *, preview=False):
+        size = len(content)
+        status = 200
+        content_range = None
+        requested = self.headers.get("Range") if preview else None
+        if requested:
+            match = re.fullmatch(r"bytes=([0-9]{0,12})-([0-9]{0,12})", requested)
+            if match and any(match.groups()):
+                low, high = match.groups()
+                start = int(low) if low else max(0, size - int(high))
+                end = min(int(high), size - 1) if low and high else size - 1
+                if start <= end:
+                    status = 206
+                    content_range = f"bytes {start}-{end}/{size}"
+                    content = content[start:end + 1]
+            if not content_range:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+        self.send_response(status)
+        self.send_header("Content-Type", mime)
+        if name:
+            self.send_header("Content-Disposition", "attachment; filename=download; filename*=UTF-8''" + quote(name, safe=""))
+        if preview:
+            self.send_header("Accept-Ranges", "bytes")
+        if content_range:
+            self.send_header("Content-Range", content_range)
+        self.send_header("Content-Security-Policy", "sandbox; default-src 'none'")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(content)))
+        self.end_headers()
+        try:
+            self.wfile.write(content)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def download_upload(self, file_id, *, preview=False):
         try:
             with closing(connect(self.server.database)) as db, db:
-                db.execute("BEGIN IMMEDIATE")
+                db.execute("BEGIN" if preview else "BEGIN IMMEDIATE")
                 session = self.normalize_session(db)
                 if not session:
                     raise ApiError(404, "This file is unavailable.")
-                file = uploads.download(db, session["id"], file_id)
+                file = uploads.download(db, session["id"], file_id, preview=preview)
+            mime = "application/octet-stream"
+            if preview:
+                mime = uploads.media_type(file["name"], file["content"][:16])
+                if not mime:
+                    raise ApiError(404, "This file is unavailable.")
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
             return
@@ -506,14 +553,29 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Upload download failed")
             self.json_response(503, {"error": "This file is temporarily unavailable."})
             return
-        self.send_response(200)
-        self.send_header("Content-Type", "application/octet-stream")
-        self.send_header("Content-Disposition", "attachment; filename=download; filename*=UTF-8''" + quote(file["name"], safe=""))
-        self.send_header("Content-Security-Policy", "sandbox")
-        self.send_header("Cache-Control", "no-store")
-        self.send_header("Content-Length", str(file["size"]))
-        self.end_headers()
-        self.wfile.write(file["content"])
+        self.send_file(file["content"], mime, None if preview else file["name"], preview=preview)
+
+    def studio_api(self, data, *, render=False):
+        try:
+            with closing(connect(self.server.database)) as db:
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Your browser session has ended. Reload to continue.")
+            if render:
+                content, mime, filename = media_studio.render(data)
+            else:
+                result = media_studio.suggest(session["id"], data)
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+            return
+        except (OSError, sqlite3.Error):
+            self.log_error("Media Studio operation failed")
+            self.json_response(503, {"error": "The media editor is temporarily unavailable."})
+            return
+        if render:
+            self.send_file(content, mime, filename)
+        else:
+            self.json_response(200, result)
 
     def do_GET(self):
         url = urlsplit(self.path)
@@ -521,6 +583,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path.startswith("/api/uploads/files/"):
             self.download_upload(url.path.removeprefix("/api/uploads/files/"))
+        elif url.path.startswith("/api/uploads/media/"):
+            self.download_upload(url.path.removeprefix("/api/uploads/media/"), preview=True)
         elif url.path.startswith("/api/"):
             self.api(url, GET_ROUTES, {key: values[-1] for key, values in parse_qs(url.query).items()})
         else:
@@ -532,12 +596,14 @@ class Handler(SimpleHTTPRequestHandler):
             return
         url = urlsplit(self.path)
         saving_upload = url.path == "/api/uploads/save"
+        rendering_media = url.path == "/api/media/render"
+        large_request = saving_upload or rendering_media
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if saving_upload and length > uploads.MAX_REQUEST:
+            if large_request and length > uploads.MAX_REQUEST:
                 self.json_response(413, {"error": "Attachments can total up to 12 MB per entry."})
                 return
-            if not 0 < length <= (uploads.MAX_REQUEST if saving_upload else 65536):
+            if not 0 < length <= (uploads.MAX_REQUEST if large_request else 65536):
                 raise ValueError
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
@@ -555,6 +621,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.feedback_api(data)
         elif url.path == "/api/helper":
             self.helper_api(data)
+        elif rendering_media or url.path == "/api/media/suggest":
+            self.studio_api(data, render=rendering_media)
         else:
             self.api(url, POST_ROUTES, data)
 
@@ -568,7 +636,8 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA)
+        uploads.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
     captions = Captions(RUNTIME)
     with ThreadingHTTPServer(("0.0.0.0", args.port), Handler) as server:

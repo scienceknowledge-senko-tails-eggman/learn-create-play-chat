@@ -88,14 +88,22 @@ def provider_options(data, provider):
     return key, model
 
 
+def local_completion(system, message, *, max_tokens=100, schema=None):
+    url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
+    payload = {"model": os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct"),
+               "messages": openai_messages(system, message), "temperature": 0.2 if schema else 0.3,
+               "max_tokens": max_tokens}
+    if schema:
+        payload["response_format"] = {"type": "json_schema",
+                                      "json_schema": {"name": "media_edits", "strict": True, "schema": schema}}
+    return completion(url, {"Content-Type": "application/json"}, payload, "local")
+
+
 def generate(data, provider, mode, language, message):
     system = system_prompt(mode, language)
     headers = {"Content-Type": "application/json"}
     if provider == "local":
-        url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
-        payload = {"model": os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct"),
-                   "messages": openai_messages(system, message), "temperature": 0.3,
-                   "max_tokens": 100}
+        return local_completion(system, message)
     else:
         key, model = provider_options(data, provider)
         if provider == "gemini":
@@ -115,6 +123,10 @@ def generate(data, provider, mode, language, message):
             payload = {"model": model, "messages": openai_messages(system, message),
                        "max_completion_tokens": 512}
 
+    return completion(url, headers, payload, provider)
+
+
+def completion(url, headers, payload, provider):
     try:
         with opener.open(Request(url, json.dumps(payload).encode(), headers), timeout=40) as response:
             content = response.read(131073)

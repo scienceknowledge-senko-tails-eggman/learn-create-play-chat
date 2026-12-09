@@ -39,9 +39,17 @@ python3 community/setup_captions.py
 
 ## Community learning library
 
-Open **Learn → Community learning library** to create an entry with a subject, topic, text, and up to five files. Entries start private and are linked to the browser session. Owners can edit, publish, make private, or delete their entries. Uploads can total 12 MB per entry and 128 MB per browser session.
+Open **Learn → Community learning library** to write a learning topic, short post, or blog article and combine text with up to five attachments. Supported images, audio, and video can be played or viewed in the entry. Entries start private and are linked to the browser session. Owners can edit, publish, make private, or delete their entries. Uploads can total 12 MB per entry and 128 MB per browser session.
 
 Visitors can search public entries by subject or topic and sort by newest, views, likes, or downloads. Each browser session can add one like and one deletion vote per entry and can withdraw either before deletion. The tenth deletion vote removes the public entry and all its attachments. Other entries with the same subject are unaffected.
+
+Public entries and built-in lessons support comments. Visitors can remove their own comments, and authors can moderate comments on their entries. Making an entry private hides its discussion. Deleting the entry also removes its comments.
+
+## Media Studio
+
+Open **Learn → Media Studio** to edit a photo, sound recording, music track, or video. Use manual controls for crop, rotation, color, trim, volume, fades, and noise reduction where available. For AI-assisted editing, describe the changes and review the proposed settings before applying them. The open model receives the instruction, settings, and duration. FFmpeg processes the file and previews the result.
+
+Download the result as JPEG, MP3, or MP4. To attach it directly, open **Edit media for this entry** from the publishing form. Files can be up to 10 MB, and timed media can be up to five minutes. Install FFmpeg and FFprobe with JPEG, MP3, H.264, and AAC support on a self-hosted server. AI suggestions use the same open model as the task helper.
 
 ## AI task helper
 

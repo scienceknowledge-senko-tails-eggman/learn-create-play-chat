@@ -8,7 +8,9 @@
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./accessibility.css">
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./discussion.css">
   <link rel="stylesheet" href="./uploads.css">
+  <link rel="stylesheet" href="./media.css">
   <script src="./accessibility.js" defer></script>
   <script src="./uploads.js" type="module"></script>
 </head>
@@ -38,8 +40,11 @@
     <header class="upload-hero hero-copy">
       <p class="section-kicker">The learning library</p>
       <h1>Community learning library</h1>
-      <p>Add a subject and topic, write your own learning material, or attach files.</p>
-      <a class="primary" href="#new" id="new-entry">Add learning material</a>
+      <p>Share a learning topic, a short post, or a longer article with text and media.</p>
+      <div class="tool-actions">
+        <a class="primary" href="#new" id="new-entry">Add learning material</a>
+        <a class="tool-button" href="./media.html">Media Studio</a>
+      </div>
     </header>
 
     <p id="upload-status" class="upload-status" role="status" aria-atomic="true"></p>
@@ -51,6 +56,12 @@
       </div>
       <form id="entry-filters" class="upload-filters" role="search" aria-label="Filter learning material">
         <label>Search subjects and topics<input name="q" type="search" maxlength="100"></label>
+        <label>Format<select name="kind">
+          <option value="">All formats</option>
+          <option value="topic">Learning topics</option>
+          <option value="post">Posts</option>
+          <option value="article">Blog articles</option>
+        </select></label>
         <label>Sort by<select name="sort">
           <option value="newest">Newest</option>
           <option value="views">Most viewed</option>
@@ -89,20 +100,41 @@
         <a id="edit-entry" class="upload-button" href="#new">Edit entry</a>
         <button type="button" id="delete-entry" class="upload-button upload-danger">Delete entry</button>
       </div>
+      <section id="entry-discussion" class="discussion" aria-labelledby="discussion-heading" hidden>
+        <h3 id="discussion-heading" tabindex="-1">Comments</h3>
+        <form>
+          <label>Your comment<textarea name="body" rows="3" maxlength="1500" dir="auto" required></textarea></label>
+          <div class="tool-actions"><button class="tool-button" type="submit">Post comment</button></div>
+        </form>
+        <p role="status" aria-atomic="true"></p>
+        <p data-empty-comments hidden>No comments yet.</p>
+        <ol aria-label="Comments"></ol>
+        <div class="tool-actions">
+          <button class="tool-button" type="button" data-refresh-comments>Refresh comments</button>
+          <button class="tool-button" type="button" data-more-comments hidden>Show more comments</button>
+        </div>
+      </section>
     </article>
 
     <section id="entry-editor" class="upload-panel" hidden aria-labelledby="editor-heading">
       <a class="back-link" href="#">Back to the library</a>
       <h2 id="editor-heading" tabindex="-1">Add learning material</h2>
       <form id="entry-form" class="upload-form">
-        <label>Subject<input name="subject" required maxlength="80" dir="auto"></label>
-        <label>Topic<input name="topic" required maxlength="120" dir="auto"></label>
-        <label>Learning content<textarea name="content" rows="6" maxlength="12000" dir="auto"></textarea></label>
+        <label>Format<select name="kind">
+          <option value="topic">Learning topic</option>
+          <option value="post">Post</option>
+          <option value="article">Blog article</option>
+        </select></label>
+        <label><span id="entry-subject-label">Subject</span><input name="subject" required maxlength="80" dir="auto"></label>
+        <label><span id="entry-title-label">Topic</span><input name="topic" required maxlength="120" dir="auto"></label>
+        <label><span id="entry-content-label">Learning content</span><textarea name="content" rows="6" maxlength="12000" dir="auto"></textarea></label>
         <fieldset id="keep-files" hidden>
           <legend>Keep existing attachments</legend>
           <div id="keep-list"></div>
         </fieldset>
         <label>Attach files<input name="files" type="file" multiple aria-describedby="file-limits"></label>
+        <button id="edit-media" type="button" class="upload-button">Edit media for this entry</button>
+        <ul id="edited-files" class="attachment-list" hidden></ul>
         <p id="file-limits">Up to 5 files. Each file can be up to 10 MB, with 12 MB total per entry.</p>
         <label>Visibility<select name="visibility" aria-describedby="visibility-help">
           <option value="private">Private</option>
@@ -114,5 +146,12 @@
       </form>
     </section>
   </main>
+  <dialog id="entry-media-dialog" class="studio-dialog" aria-labelledby="entry-media-title">
+    <div class="studio-dialog-top">
+      <h2 id="entry-media-title">Media Studio</h2>
+      <form method="dialog"><button type="submit" class="tool-button">Close</button></form>
+    </div>
+    <div id="entry-media"></div>
+  </dialog>
 </body>
 </html>

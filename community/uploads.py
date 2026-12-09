@@ -2,6 +2,7 @@
 import base64
 import binascii
 import secrets
+from pathlib import PurePath
 import time
 import unicodedata
 
@@ -14,11 +15,13 @@ MAX_REQUEST = 4 * ((MAX_TOTAL + 2) // 3) + 65536
 MAX_FILES = 5
 DELETE_VOTES = 10
 PAGE_SIZE = 24
+KINDS = ("topic", "post", "article")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learning_entries (
     id TEXT PRIMARY KEY, owner TEXT NOT NULL, subject TEXT NOT NULL,
     topic TEXT NOT NULL, content TEXT NOT NULL, public INTEGER NOT NULL,
+    kind TEXT NOT NULL DEFAULT 'topic',
     views INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0,
     downloads INTEGER NOT NULL DEFAULT 0, votes INTEGER NOT NULL DEFAULT 0,
     updated INTEGER NOT NULL, revision INTEGER NOT NULL DEFAULT 1
@@ -38,6 +41,33 @@ CREATE TABLE IF NOT EXISTS learning_reactions (
 
 NOT_FOUND = "This learning entry is unavailable."
 INVALID = "Check the learning entry and try again."
+
+
+def migrate(db):
+    if "kind" not in {column["name"] for column in db.execute("PRAGMA table_info(learning_entries)")}:
+        db.execute("ALTER TABLE learning_entries ADD COLUMN kind TEXT NOT NULL DEFAULT 'topic'")
+
+
+def media_type(name, prefix):
+    ext = PurePath(name).suffix.lower()
+    if ext == ".png" and prefix.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if ext in (".jpg", ".jpeg") and prefix.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if ext == ".webp" and prefix[:4] == b"RIFF" and prefix[8:12] == b"WEBP":
+        return "image/webp"
+    if ext == ".wav" and prefix[:4] == b"RIFF" and prefix[8:12] == b"WAVE":
+        return "audio/wav"
+    if ext == ".mp3" and (prefix.startswith(b"ID3") or
+            (len(prefix) > 1 and prefix[0] == 255 and prefix[1] & 0xe0 == 0xe0)):
+        return "audio/mpeg"
+    if ext in (".ogg", ".opus") and prefix.startswith(b"OggS"):
+        return "audio/ogg"
+    if ext in (".mp4", ".m4a") and prefix[4:8] == b"ftyp":
+        return "audio/mp4" if ext == ".m4a" else "video/mp4"
+    if ext == ".webm" and prefix.startswith(b"\x1aE\xdf\xa3"):
+        return "video/webm"
+    return None
 
 
 def checked_text(data, name, length, *, optional=False):
@@ -98,6 +128,9 @@ def list_entries(db, user, data):
         raise ApiError(400, INVALID)
     order = {"newest": "updated", "views": "views", "likes": "likes", "downloads": "downloads"}
     sort = order.get(data.get("sort"), "updated")
+    kind = data.get("kind", "")
+    if kind not in ("", *KINDS):
+        raise ApiError(400, INVALID)
     query = checked_text(data, "q", 100, optional=True).casefold()
     db.create_function("casefold", 1, str.casefold, deterministic=True)
     try:
@@ -109,12 +142,13 @@ def list_entries(db, user, data):
     visibility = "owner = ?" if scope == "mine" else "public = 1"
     args = (user,) if scope == "mine" else ()
     rows = db.execute(f"""
-        SELECT id, subject, topic, public, views, likes, downloads, votes
+        SELECT id, subject, topic, kind, public, views, likes, downloads, votes
         FROM learning_entries WHERE {visibility}
+          AND (? = '' OR kind = ?)
           AND (instr(casefold(subject), ?) > 0 OR instr(casefold(topic), ?) > 0)
         ORDER BY {sort} DESC, updated DESC, id
         LIMIT ? OFFSET ?
-    """, (*args, query, query, PAGE_SIZE + 1, offset)).fetchall()
+    """, (*args, kind, kind, query, query, PAGE_SIZE + 1, offset)).fetchall()
     return {"entries": [dict(row) for row in rows[:PAGE_SIZE]],
             "nextOffset": offset + PAGE_SIZE if len(rows) > PAGE_SIZE else None}
 
@@ -123,9 +157,14 @@ def details(db, user, entry):
     record = dict(entry)
     owned = record.pop("owner") == user
     record["owned"] = owned
-    record["files"] = [dict(row) for row in db.execute(
-        "SELECT id, name, size FROM learning_files WHERE entry = ? ORDER BY rowid", (entry["id"],)
-    )]
+    record["files"] = [
+        {"id": row["id"], "name": row["name"], "size": row["size"],
+         "mediaType": media_type(row["name"], row["prefix"])}
+        for row in db.execute(
+            "SELECT id, name, size, substr(content, 1, 16) AS prefix FROM learning_files "
+            "WHERE entry = ? ORDER BY rowid", (entry["id"],)
+        )
+    ]
     reactions = {row["kind"] for row in db.execute(
         "SELECT kind FROM learning_reactions WHERE entry = ? AND visitor = ?",
         (entry["id"], user),
@@ -152,7 +191,10 @@ def check_revision(entry, data):
 
 
 def save_entry(db, user, data):
-    subject = checked_text(data, "subject", 80)
+    kind = data.get("kind", "topic")
+    if kind not in KINDS:
+        raise ApiError(400, INVALID)
+    subject = checked_text(data, "subject", 80, optional=kind != "topic")
     topic = checked_text(data, "topic", 120)
     content = checked_text(data, "content", 12000, optional=True)
     public = data.get("public", False)
@@ -191,18 +233,18 @@ def save_entry(db, user, data):
     updated = time.time_ns() // 1_000_000
     if "id" in data:
         db.execute("""
-            UPDATE learning_entries SET subject = ?, topic = ?, content = ?, public = ?,
+            UPDATE learning_entries SET subject = ?, topic = ?, content = ?, public = ?, kind = ?,
                 updated = ?, revision = revision + 1 WHERE id = ?
-        """, (subject, topic, content, public, updated, identifier))
+        """, (subject, topic, content, public, kind, updated, identifier))
         db.executemany("DELETE FROM learning_files WHERE id = ?",
                        ((key,) for key in existing if key not in keep))
     else:
         if db.execute("SELECT COUNT(*) FROM learning_entries WHERE owner = ?", (user,)).fetchone()[0] >= 100:
             raise ApiError(400, "You can save up to 100 learning entries.")
         db.execute("""
-            INSERT INTO learning_entries (id, owner, subject, topic, content, public, updated)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-        """, (identifier, user, subject, topic, content, public, updated))
+            INSERT INTO learning_entries (id, owner, subject, topic, content, public, kind, updated)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        """, (identifier, user, subject, topic, content, public, kind, updated))
     db.executemany("INSERT INTO learning_files VALUES (?, ?, ?, ?, ?)",
                    ((secrets.token_urlsafe(18), identifier, name, len(blob), blob)
                     for name, blob in incoming))
@@ -240,7 +282,7 @@ def delete_own(db, user, data):
     return {"deleted": True}
 
 
-def download(db, user, file_id):
+def download(db, user, file_id, *, preview=False):
     file = db.execute("""
         SELECT f.name, f.size, f.content, e.id, e.owner, e.public
         FROM learning_files f JOIN learning_entries e ON e.id = f.entry
@@ -248,7 +290,7 @@ def download(db, user, file_id):
     """, (file_id, user)).fetchone()
     if file is None:
         raise ApiError(404, "This file is unavailable.")
-    if file["public"] and file["owner"] != user:
+    if not preview and file["public"] and file["owner"] != user:
         db.execute("UPDATE learning_entries SET downloads = downloads + 1 WHERE id = ?", (file["id"],))
     return file
 
