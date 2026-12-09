@@ -1,0 +1,12 @@
+.feedback-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; }
+.feedback-heading a, #posted-issue { color: var(--purple); text-underline-offset: 3px; font-weight: 650; }
+#feedback-form textarea { resize: vertical; }
+#visibility-note { margin: 0; }
+#submit-status[data-error], #list-status[data-error] { color: #873c3a; }
+.feedback-list { margin: 0; padding: 0; list-style: none; }
+.feedback-list li { padding: 10px 0; border-top: 1px solid var(--line); }
+.feedback-list p { margin: 6px 0 0; white-space: pre-line; }
+.feedback-item-meta { display: flex; flex-wrap: wrap; gap: 7px; align-items: baseline; margin-bottom: 4px; }
+.feedback-item-meta span { color: var(--muted); font-size: .84rem; }
+.feedback-item-title { color: var(--purple); font-weight: 700; text-decoration-thickness: 1px; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.feedback-pages { margin-bottom: 0; }

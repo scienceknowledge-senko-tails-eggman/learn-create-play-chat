@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>One Step · Feedback</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./feedback.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./feedback.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#feedback-main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a><a class="nav-link" href="./sessions.html">Sessions</a>
+        <a class="nav-link" href="./languages.html">Languages</a><a class="nav-link" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" aria-current="page" href="./feedback.html">Feedback</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main id="feedback-main" class="shell tools-shell" tabindex="-1">
+    <header class="tools-header">
+      <h1>Feedback</h1>
+      <p>Report a problem or suggest an improvement. You can submit here without a GitHub account.</p>
+    </header>
+    <div class="tools-layout">
+      <section class="tool-card" aria-labelledby="feedback-form-title">
+        <h2 id="feedback-form-title">Share feedback</h2>
+        <form class="tool-form" id="feedback-form">
+          <label for="feedback-kind">Feedback type</label>
+          <select id="feedback-kind" name="kind">
+            <option value="bug">Bug report</option>
+            <option value="feature">Feature request</option>
+          </select>
+          <label for="feedback-title">Title</label>
+          <input id="feedback-title" name="title" type="text" dir="auto" maxlength="120" required>
+          <label for="feedback-details">Details</label>
+          <textarea id="feedback-details" name="details" dir="auto" rows="6" maxlength="4000" required></textarea>
+          <p id="visibility-note">Your title and details will be public on One Step and GitHub.</p>
+          <button class="primary" id="feedback-submit" type="submit" aria-describedby="visibility-note" disabled>Submit publicly</button>
+        </form>
+        <p class="tool-status" id="submit-status" role="status"></p>
+        <a id="posted-issue" hidden>Open your GitHub issue</a>
+      </section>
+
+      <section class="tool-card" aria-labelledby="public-feedback-title">
+        <div class="feedback-heading">
+          <h2 id="public-feedback-title" tabindex="-1">Public feedback</h2>
+          <a href="https://github.com/scienceknowledge-senko-tails-eggman/one-step/issues" id="github-issues" hidden>View on GitHub</a>
+        </div>
+        <p class="tool-status" id="list-status" role="status"></p>
+        <ul id="feedback-list" class="feedback-list" aria-label="Public issues"></ul>
+        <div class="tool-actions feedback-pages">
+          <button class="tool-button" type="button" id="refresh-feedback">Refresh</button>
+          <button class="tool-button" type="button" id="previous-feedback" hidden>Newer</button>
+          <button class="tool-button" type="button" id="next-feedback" hidden>Older</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

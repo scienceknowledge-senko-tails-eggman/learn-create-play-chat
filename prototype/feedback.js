@@ -1,0 +1,172 @@
+import { request } from './api.js';
+import { t } from './i18n.js';
+
+const byId = (id) => document.getElementById(id);
+const form = byId('feedback-form');
+const submit = byId('feedback-submit');
+const list = byId('feedback-list');
+const listStatus = byId('list-status');
+const submitStatus = byId('submit-status');
+const newer = byId('previous-feedback');
+const older = byId('next-feedback');
+const github = byId('github-issues');
+const posted = byId('posted-issue');
+const draftKey = 'one-step:feedback-draft';
+
+let page = 1;
+let sequence = 0;
+let sending = false;
+let haveSession = false;
+let available = false;
+let submission;
+
+function element(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function describe(node, message, failed = false) {
+  node.textContent = t(message);
+  node.toggleAttribute('data-error', failed);
+}
+
+function fields() {
+  return Object.fromEntries(new FormData(form));
+}
+
+function keepDraft() {
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({ ...fields(), submission }));
+  } catch {
+    // The active form can still be used if browser storage is blocked.
+  }
+}
+
+function displayIssues(issues) {
+  const kinds = { bug: t('Bug report'), feature: t('Feature request'), issue: t('Issue') };
+  const items = issues.map((issue) => {
+    const item = element('li');
+    const meta = element('div', undefined, 'feedback-item-meta');
+    meta.append(element('span', '#' + issue.number), element('span', kinds[issue.kind]),
+      element('span', issue.state === 'closed' ? t('Closed') : t('Open')));
+    const link = element('a', issue.title, 'feedback-item-title');
+    link.href = issue.url;
+    link.dir = 'auto';
+    item.append(meta, link);
+    if (issue.body) {
+      const description = element('p', issue.body);
+      description.dir = 'auto';
+      if (issue.body.length <= 400) item.append(description);
+      else {
+        const details = element('details');
+        details.append(element('summary', t('Read full feedback')), description);
+        item.append(details);
+      }
+    }
+    return item;
+  });
+  list.replaceChildren(...items);
+}
+
+function updateSubmit() {
+  submit.disabled = !(available && haveSession && !sending);
+}
+
+async function refresh(nextPage = page, isManual = false) {
+  const active = ++sequence;
+  try {
+    const result = await request('/api/feedback?page=' + nextPage);
+    if (active !== sequence) return;
+    page = nextPage;
+    available = result.canSubmit;
+    updateSubmit();
+    github.href = result.github;
+    github.hidden = !result.ready;
+    newer.hidden = page <= 1;
+    older.hidden = !result.hasMore;
+    displayIssues(result.issues);
+    if (!result.ready) {
+      describe(listStatus, 'Public feedback will appear here when the GitHub repository is ready.');
+      if (!posted.href) describe(submitStatus, 'The form will open for submissions when GitHub feedback is connected.');
+    } else {
+      describe(listStatus, result.issues.length ? '' : 'There are no issues on this page.');
+      if (!available && !posted.href) {
+        describe(submitStatus, 'Direct submission is unavailable. You can still use GitHub Issues.');
+      } else if (available && !sending && !posted.href && !submitStatus.hasAttribute('data-error')) {
+        describe(submitStatus, '');
+      }
+    }
+    if (isManual) byId('public-feedback-title').focus({ preventScroll: true });
+  } catch (error) {
+    if (active === sequence) describe(listStatus, error.message, true);
+  }
+}
+
+form.addEventListener('input', keepDraft);
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (sending || !available || !haveSession) return;
+  sending = true;
+  updateSubmit();
+  posted.hidden = true;
+  describe(submitStatus, 'Submitting to GitHub…');
+  try {
+    if (!submission) submission = crypto.randomUUID();
+    keepDraft();
+    const payload = { ...fields(), submission };
+    form.elements.kind.disabled = true;
+    form.elements.title.readOnly = true;
+    form.elements.details.readOnly = true;
+    const { issue } = await request('/api/feedback', payload);
+    form.reset();
+    submission = undefined;
+    keepDraft();
+    describe(submitStatus, 'Published on One Step and GitHub.');
+    posted.href = issue.url;
+    posted.hidden = false;
+    refresh(1);
+  } catch (error) {
+    if (error.status === 400) submission = undefined;
+    form.elements.kind.disabled = false;
+    keepDraft();
+    describe(submitStatus, error.message, true);
+  } finally {
+    sending = false;
+    form.elements.kind.disabled = false;
+    form.elements.title.readOnly = false;
+    form.elements.details.readOnly = false;
+    updateSubmit();
+  }
+});
+
+byId('refresh-feedback').addEventListener('click', () => refresh(page, true));
+newer.addEventListener('click', () => refresh(page - 1, true));
+older.addEventListener('click', () => refresh(page + 1, true));
+document.querySelector('.skip-link').addEventListener('click', (event) => {
+  event.preventDefault();
+  byId('feedback-main').focus();
+});
+
+async function initialize() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(draftKey)) || {};
+    form.elements.kind.value = saved.kind === 'feature' ? 'feature' : 'bug';
+    form.elements.title.value = saved.title || '';
+    form.elements.details.value = saved.details || '';
+    submission = saved.submission;
+  } catch {
+    // Start with a clean form when no draft is available.
+  }
+  refresh();
+  try {
+    await request('/api/session', {});
+    haveSession = true;
+    updateSubmit();
+  } catch (error) {
+    describe(submitStatus, error.message, true);
+  }
+  setInterval(() => { if (!document.hidden) refresh(); }, 90000);
+}
+initialize();

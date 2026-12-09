@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlsplit
 
 from api import ApiError, text
 from captions import Captions
+import feedback
 import practice
 import study
 
@@ -450,9 +451,28 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Community database operation failed")
             self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
 
+    def feedback_api(self, data):
+        try:
+            if self.command == "GET":
+                response = self.server.feedback.list_issues(data)
+            else:
+                with closing(connect(self.server.database)) as db:
+                    session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                response = self.server.feedback.submit(session["id"], data)
+            self.json_response(200, response)
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.log_error("Feedback database operation failed")
+            self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
+
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path.startswith("/api/"):
+        if url.path == "/api/feedback":
+            self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
+        elif url.path.startswith("/api/"):
             self.api(url, GET_ROUTES, {key: values[-1] for key, values in parse_qs(url.query).items()})
         else:
             super().do_GET()
@@ -471,7 +491,11 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, UnicodeError):
             self.json_response(400, {"error": "Invalid request."})
             return
-        self.api(urlsplit(self.path), POST_ROUTES, data)
+        url = urlsplit(self.path)
+        if url.path == "/api/feedback":
+            self.feedback_api(data)
+        else:
+            self.api(url, POST_ROUTES, data)
 
 
 def main():
@@ -483,11 +507,12 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
     captions = Captions(RUNTIME)
     with ThreadingHTTPServer(("0.0.0.0", args.port), Handler) as server:
         server.database = args.database
+        server.feedback = feedback.Feedback(args.database)
         server.serve_forever()
 
 

@@ -25,3 +25,14 @@ python3 community/setup_captions.py
 - `tools/build_lesson_media.py` generates the original lesson diagrams and clips. It uses Pillow, FFmpeg, and DejaVu Sans.
 
 The app stores runtime data in `.community/`. Browser sessions are used as identities in this prototype. Use the server above to run the full app, including its collaboration features.
+
+## Public feedback
+
+The Feedback page lists public GitHub Issues, including issues opened directly on GitHub. To accept reports and requests from the site, set a server-side GitHub token with repository access and **Issues: Read and write**. Visitors do not need GitHub accounts to use the site form.
+
+Set these variables in the server environment before running `community/server.py`:
+
+- `ONE_STEP_GITHUB_REPOSITORY`: Public repository in `owner/name` form. Defaults to `scienceknowledge-senko-tails-eggman/one-step`.
+- `ONE_STEP_GITHUB_ISSUES_TOKEN`: Repository-scoped credential for creating public issues. Keep it outside the source checkout.
+
+GitHub issue templates provide the direct reporting option. The app displays the public visibility of feedback before submission.
