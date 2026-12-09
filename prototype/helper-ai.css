@@ -1,0 +1,52 @@
+.ai-provider-button {
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #9a86ae);
+  border-radius: 9px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 12px;
+  text-align: start;
+}
+.ai-dialog {
+  background: var(--surface, var(--card, #fff));
+  border: 1px solid var(--line, #9a86ae);
+  border-radius: 16px;
+  box-sizing: border-box;
+  color: var(--text, #261b38);
+  max-width: min(480px, calc(100% - 30px));
+  padding: 22px;
+  width: 100%;
+}
+.ai-dialog::backdrop { background: #29203888; }
+.ai-dialog h2 { margin: 0 0 12px; }
+.ai-dialog p { color: inherit; line-height: 1.55; }
+.ai-dialog label { display: grid; gap: 6px; margin-block: 12px; font-weight: 600; }
+.ai-dialog :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 8px;
+  margin: 0;
+}
+.ai-dialog option { background: var(--surface, var(--card, #fff)); }
+.ai-dialog [data-ai-error]:empty { display: none; }
+.ai-dialog [data-ai-error] { font-weight: bold; }
+.ai-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.ai-dialog-actions button {
+  background: transparent;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  padding: 8px 12px;
+}
+.ai-dialog-actions button[type="submit"] { font-weight: bold; }
+
+.composer #helper-status { margin-block-start: -7px; }
+.composer #helper-status:not(:empty) { margin-block-start: 0; }

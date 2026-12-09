@@ -1,6 +1,7 @@
 import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
 import { VoiceRoom } from './voice.js';
+import { createHelperAi } from './helper-ai.js';
 
 const byId = (id) => document.getElementById(id);
 const status = byId('community-status');
@@ -11,6 +12,8 @@ const emptyChat = byId('empty-chat');
 const messageInput = byId('message-input');
 const helperMode = byId('helper-mode');
 const composer = byId('composer');
+const reply = createHelperAi(byId('ai-provider'));
+const helperStatus = byId('helper-status');
 
 const join = byId('join-voice');
 const microphone = byId('enable-mic');
@@ -144,8 +147,8 @@ function openRoom(id, moveFocus = false) {
   messageInput.value = '';
   messageInput.placeholder = individual ? t('What are you trying to do?') : t('Write a message…');
   emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
-  byId('composer-note').textContent = individual ? t('Task helper uses sample replies.')
-    : hasVoice ? t('Room chat is visible to people who have access to this room.') : '';
+  updateComposerNote();
+  helperStatus.textContent = '';
   if (current) refreshMessages(version);
   if (moveFocus) byId('room-title').focus({ preventScroll: true });
 }
@@ -161,7 +164,8 @@ function showMessages(messages) {
     const stamp = node('time', time.format(message.created));
     stamp.dateTime = new Date(message.created).toISOString();
     meta.append(node('strong', message.kind === 'helper' ? t(message.author) : message.author), stamp);
-    entry.append(meta, node('p', message.kind === 'helper' ? t(message.body) : message.body, 'message-body'));
+    const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
+    entry.append(meta, node('p', body, 'message-body'));
     messageList.append(entry);
   }
   if (nearBottom) messageList.scrollTop = messageList.scrollHeight;
@@ -179,23 +183,37 @@ async function refreshMessages(activeVersion) {
   }
 }
 
+function updateComposerNote() {
+  byId('composer-note').textContent = current?.kind === 'individual' && helperMode.value
+    ? t('The selected AI receives only your current prompt. Room members can read your prompt and reply.')
+    : current?.kind === 'voice' ? t('Room chat is visible to people who have access to this room.') : '';
+}
+helperMode.addEventListener('change', updateComposerNote);
+
 composer.addEventListener('submit', launch(async (event) => {
   event.preventDefault();
   const message = messageInput.value.trim();
   if (!current || !message) return;
   const activeVersion = version;
   const button = composer.querySelector('button[type="submit"]');
+  if (button.disabled) return;
   const submittedValue = messageInput.value;
+  const mode = current.kind === 'individual' ? helperMode.value : '';
+  const roomDetails = { room: current.id, after: messageCursor };
+  helperStatus.textContent = mode ? t('Getting an AI reply…') : '';
   button.disabled = true;
   try {
-    const helper = current.kind === 'individual' && helperMode.value ? helperMode.value : undefined;
-    const { messages } = await request('/api/messages', { room: current.id, message, helper, after: messageCursor });
+    const { messages } = await (mode ? reply(message, mode, roomDetails)
+      : request('/api/messages', { ...roomDetails, message }));
     if (version === activeVersion) {
       showMessages(messages);
       if (messageInput.value === submittedValue) messageInput.value = '';
       messageInput.focus();
     }
+  } catch (error) {
+    if (version === activeVersion) throw error;
   } finally {
+    if (version === activeVersion) helperStatus.textContent = '';
     button.disabled = false;
   }
 }));

@@ -8,6 +8,7 @@ One Step is a learning space for everyone. It was designed with autistic people 
 - Browse the Religion library for tradition overviews, selected passages, and links to full texts.
 - Practice with a solo quiz or work on reading, listening, speaking, and writing in a language you choose.
 - Keep a private notebook for notes and a whiteboard for brainstorming with sticky notes.
+- Ask the AI task helper for one manageable first step or one question to help you get started.
 
 ## Learn together
 
@@ -34,6 +35,22 @@ For automatic English captions, install the local Vosk model before starting or 
 ```sh
 python3 community/setup_captions.py
 ```
+
+## AI task helper
+
+The default is Qwen2.5-1.5B-Instruct running on the One Step server. Visitors can use it without an API key. Open **Community → My task helper** or visit `/task.html` for a standalone reply. **Give me one step** is selected by default. The AI gets your current prompt and reply preferences. In Community, room members can read the prompt and reply in the room. Standalone replies stay on the page.
+
+To enable the default helper on a self-hosted instance, install [llama.cpp](https://github.com/ggml-org/llama.cpp/releases) and download the [Qwen2.5-1.5B-Instruct Q4_K_M GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/tree/91cad51170dc346986eccefdc2dd33a9da36ead9). Keep the model outside `prototype/`, for example in `.community/ai/`. Run this command alongside the Python server:
+
+```sh
+llama-server --model .community/ai/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+  --alias qwen2.5-1.5b-instruct --host 127.0.0.1 --port 11435 \
+  --ctx-size 8192 --parallel 4 --log-disable
+```
+
+A server administrator can set `ONE_STEP_LOCAL_AI_URL` and `ONE_STEP_LOCAL_AI_MODEL` to use a different OpenAI-compatible inference server. Keep the inference server on a private interface.
+
+Visitors can select Gemini, OpenAI, Claude, or a custom HTTPS `/chat/completions` endpoint. One Step keeps provider keys in the open page and forwards them with generation requests. The custom endpoint receives requests directly from the browser and needs to allow the app origin through CORS. Hosted providers require developer API access. Eligible Gemini models may offer a free tier. ChatGPT and Claude consumer plans are separate from developer API access.
 
 ## Project structure
 

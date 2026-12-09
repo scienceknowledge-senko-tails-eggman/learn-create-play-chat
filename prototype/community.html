@@ -11,6 +11,7 @@
   <script src="./accessibility.js" defer></script>
   <script src="./community.js" type="module"></script>
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./helper-ai.css">
 </head>
 <body>
   <a href="#community-main" class="skip-link">Skip to content</a>
@@ -119,6 +120,7 @@
                 <option value="question">Ask me a question</option>
                 <option value="">Send a message</option>
               </select>
+              <button class="ai-provider-button" id="ai-provider" type="button">AI provider</button>
             </div>
             <label for="message-input">Your message</label>
             <div class="compose-row">
@@ -126,6 +128,7 @@
               <button class="primary" type="submit">Send <span aria-hidden="true">→</span></button>
             </div>
             <p class="composer-note" id="composer-note"></p>
+            <p class="composer-note" id="helper-status" role="status"></p>
           </form>
         </div>
 

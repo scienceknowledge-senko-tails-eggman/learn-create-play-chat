@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, urlsplit
 from api import ApiError, text
 from captions import Captions
 import feedback
+import helper_ai
 import practice
 import study
 
@@ -61,18 +62,6 @@ ROOMS = [
     ("study-room", "Study room", "voice", None),
     ("coffee-room", "Coffee chat", "voice", None),
 ]
-
-TASK_REPLIES = [
-    (r"\b(tomorrow|pack|packing)\b", "Put one thing you’ll need by the door or next to your bag.",
-     "What’s one thing you need to be ready for?"),
-    (r"\b(email|e-mail|reply|message)\b", "Open the message and jot down one thing you want the other person to know.",
-     "What’s the main thing you want the other person to know?"),
-    (r"\b(clean|cleaning|tidy|tidying|room)\b", "Pick up one item within reach and put it where it belongs.",
-     "What’s one small area you’d like to start with?"),
-]
-FALLBACK = ("Write down one small action you could take toward the task in the next two minutes.",
-            "Which part of the task feels hardest to start?")
-
 
 class VoiceAudio:
     """Keep a short, bounded buffer in memory for listeners in each room."""
@@ -201,15 +190,10 @@ def read_messages(db, user, data):
 def post_message(db, user, data):
     room = room_access(db, user, text(data, "room", 100))
     body = text(data, "message", 1500)
-    mode = data.get("helper")
-    if mode is not None and (room["kind"] != "individual" or mode not in ("step", "question")):
-        raise ApiError(400, "That action is unavailable in this room.")
+    if data.get("helper") is not None:
+        raise ApiError(400, "Reload the page to use the live AI helper.")
     name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
     add_message(db, room["id"], name, body, "person")
-    if mode:
-        reply = next(((step, question) for pattern, step, question in TASK_REPLIES
-                      if re.search(pattern, body, re.IGNORECASE)), FALLBACK)
-        add_message(db, room["id"], "Task helper", reply[int(mode == "question")], "helper")
     return read_messages(db, user, data)
 
 
@@ -451,6 +435,41 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Community database operation failed")
             self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
 
+    def helper_api(self, data):
+        try:
+            provider, mode, language, message = helper_ai.parse(data)
+            room_id = text(data, "room", 100) if "room" in data else None
+            if room_id:
+                cursor(data)
+            with closing(connect(self.server.database)) as db:
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                user = session["id"]
+                if room_id and room_access(db, user, room_id)["kind"] != "individual":
+                    raise ApiError(400, "Use the AI helper in an individual room.")
+            with helper_ai.reply_slot(user):
+                if provider == "custom":
+                    reply = helper_ai.custom_reply(data)
+                else:
+                    reply = helper_ai.generate(data, provider, mode, language, message)
+                if room_id:
+                    with closing(connect(self.server.database)) as db, db:
+                        db.execute("BEGIN IMMEDIATE")
+                        room_access(db, user, room_id)
+                        name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
+                        add_message(db, room_id, name, message, "person")
+                        add_message(db, room_id, helper_ai.PROVIDERS[provider], reply, "helper")
+                        response = read_messages(db, user, data)
+                else:
+                    response = {"reply": reply, "provider": helper_ai.PROVIDERS[provider]}
+            self.json_response(200, response)
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.log_error("Helper database operation failed")
+            self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
+
     def feedback_api(self, data):
         try:
             if self.command == "GET":
@@ -494,6 +513,8 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == "/api/feedback":
             self.feedback_api(data)
+        elif url.path == "/api/helper":
+            self.helper_api(data)
         else:
             self.api(url, POST_ROUTES, data)
 

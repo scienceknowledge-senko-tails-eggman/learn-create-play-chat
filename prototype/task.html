@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./helper-ai.css">
 </head>
 <body>
   <div class="page">
@@ -53,6 +54,7 @@
             </div>
           </fieldset>
 
+          <button class="ai-provider-button" id="ai-provider" type="button">AI provider</button>
           <button class="submit" type="submit">Get a reply <span aria-hidden="true">→</span></button>
         </form>
 
@@ -61,7 +63,7 @@
             <div class="reply-icon" aria-hidden="true"></div>
             <div>
               <h2 class="section-title" id="reply-title">Your reply</h2>
-              <p class="field-help">Prototype · Sample replies</p>
+              <p class="field-help" id="reply-provider">AI task helper</p>
             </div>
           </div>
 
@@ -73,7 +75,7 @@
       </div>
     </main>
 
-    <footer>Task text stays in this browser tab.</footer>
+    <footer>Only your current prompt is sent to the selected AI.</footer>
   </div>
 </body>
 </html>
