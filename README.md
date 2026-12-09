@@ -5,6 +5,7 @@ One Step is a learning space for everyone. It was designed with autistic people 
 ## Learn on your own
 
 - Explore the library through pictures, captioned videos, and interactive activities.
+- Browse the Religion library for tradition overviews, selected passages, and links to full texts.
 - Practice with a solo quiz or work on reading, listening, speaking, and writing in a language you choose.
 - Keep a private notebook for notes and a whiteboard for brainstorming with sticky notes.
 

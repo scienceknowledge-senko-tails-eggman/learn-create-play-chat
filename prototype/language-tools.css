@@ -71,3 +71,5 @@ html[dir="rtl"] :is(.score-table th, .score-table td, .room-item, .activity-choi
   .site-header .header-inner.community-top .community-preferences { grid-row: 3; grid-column: 1 / -1; }
   .site-header .header-inner .nav-link { padding-inline: 10px; }
 }
+
+.tool-actions a.tool-button { display: inline-flex; align-items: center; text-decoration: none; }

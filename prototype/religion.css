@@ -1,0 +1,56 @@
+.religion-header { margin-top: 0; background: #f6eddd; }
+.religion-header p { max-width: 68ch; }
+.traditions h2 { margin: 22px 0 11px; }
+.tradition-search { width: min(100%, 420px); }
+.tradition-grid, .tradition-sources { padding: 0; list-style: none; }
+.tradition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+.tradition-grid li { min-width: 0; }
+.tradition-card {
+  width: 100%;
+  height: 100%;
+  min-height: 97px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-decoration: none;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 13px 15px;
+  overflow-wrap: anywhere;
+}
+.tradition-card:hover { border-color: var(--purple); background: #f3edf9; }
+.tradition-card strong { color: var(--purple); font-size: 1.05rem; }
+.tradition-card span, .religion-context { color: var(--muted); line-height: 1.5; }
+.tradition-card span { font-size: .91rem; }
+.passage-card h3 { margin: 14px 0 9px; line-height: 1.35; }
+.passage-card blockquote {
+  margin: 10px 0;
+  border-inline-start: 4px solid #9b6d3d;
+  background: #faf1e2;
+  border-radius: 8px;
+  padding: 14px 16px;
+  font-size: 1.27rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.passage-card input { display: block; width: 100%; margin-top: 10px; }
+.tradition-sources { margin: 0; }
+.tradition-sources li { padding-block: 10px; border-top: 1px solid var(--line); }
+.tradition-sources a {
+  color: var(--purple);
+  font-weight: 690;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+[data-high-contrast] :is(.religion-header, .passage-card blockquote, .tradition-card) {
+  color: var(--text);
+  background: #fff;
+  border-color: var(--line);
+}
