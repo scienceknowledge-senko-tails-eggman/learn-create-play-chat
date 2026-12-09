@@ -9,6 +9,8 @@ import time
 from urllib.error import URLError
 from urllib.request import urlopen
 
+from database_snapshots import DatabaseSnapshots
+
 ROOT = Path(__file__).resolve().parents[1]
 STOP = Event()
 LOCAL_AI = "http://127.0.0.1:11435"
@@ -58,6 +60,10 @@ def main():
         signal.signal(sig, lambda *_: STOP.set())
     directory = data_directory()
     processes = []
+    bucket = os.getenv("LEARN_SNAPSHOT_DIR")
+    snapshots = DatabaseSnapshots(directory / "rooms.sqlite3", Path(bucket).resolve()) if bucket else None
+    if snapshots:
+        snapshots.restore()
     try:
         if not os.getenv("ONE_STEP_LOCAL_AI_URL"):
             binary = os.environ["LEARN_LLAMA_SERVER"]
@@ -78,6 +84,8 @@ def main():
             "--database", str(directory / "rooms.sqlite3"),
         ], cwd=ROOT)
         processes.append(server)
+        if snapshots:
+            snapshots.thread.start()
         while not STOP.wait(0.5):
             for process in processes:
                 if process.poll() is not None:
@@ -85,6 +93,8 @@ def main():
         return 0
     finally:
         terminate(processes)
+        if snapshots:
+            snapshots.finish()
 
 
 if __name__ == "__main__":

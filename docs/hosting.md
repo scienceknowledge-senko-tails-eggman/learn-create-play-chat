@@ -1,12 +1,21 @@
 # Full-site hosting
 
-The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper require the full-site service. The selected host is Oracle Cloud Always Free. A VM has yet to be provisioned in an owner account.
+The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper require the full-site service. The current destination is the free Hugging Face Docker Space `scienceknowledge00/learn-create-play-chat`. The public GitHub Pages link stays in place while the Space is prepared and tested.
 
 The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. For the hosted build, SQLite is stored on a mounted volume at `/data`.
 
-## Connect the free host
+## Set up the Hugging Face Space
 
-The selected configuration is an [Oracle Cloud Always Free Ampere A1 VM](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) with **2 OCPUs, 6 GB of RAM, and a 50 GB boot volume**. This configuration fits the published free compute and storage limits. VM availability varies by region, and Oracle may reclaim idle free instances. Oracle may require payment-card verification to open an account. Confirm the console marks the resources **Always Free eligible**.
+1. Create a Docker Space called `learn-create-play-chat` under `scienceknowledge00` on **CPU Basic**. Keep it private during testing.
+2. Attach a **private, writable** Hugging Face storage bucket under **Settings → Volumes** with mount path `/snapshots`. Keep SQLite on the container’s local disk. The app saves a consistent, checksummed snapshot to the bucket every 30 seconds if it has changed, and tries again at normal shutdown. Cold starts restore the latest valid snapshot. A sudden stop can lose changes since the last successful snapshot.
+3. For GitHub sync, store a fine-grained Hugging Face token with write access to this Space as the GitHub Actions repository secret `HF_TOKEN`. Set the Actions repository variable `HF_DEPLOY_ENABLED` to `true`. The workflow syncs the app from `main`, including the large Godot file via Git LFS. Use **Run workflow** for the first sync.
+4. Verify the full HTTPS app, including an AI reply, media rendering, and recovering a test room after a cold start. Free Spaces can sleep when idle. Switch the public visibility and the GitHub Pages redirect only after these checks succeed.
+
+For site-submitted GitHub feedback, add a repository-scoped GitHub Issues write credential as the Space secret `ONE_STEP_GITHUB_ISSUES_TOKEN`. The repository links remain available without that secret.
+
+## Alternative VM deployment
+
+The alternative configuration is an [Oracle Cloud Always Free Ampere A1 VM](https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm) with **2 OCPUs, 6 GB of RAM, and a 50 GB boot volume**. This configuration fits the published free compute and storage limits. VM availability varies by region, and Oracle may reclaim idle free instances. Oracle may require payment-card verification to open an account. Confirm the console marks the resources **Always Free eligible**.
 
 1. In the Oracle Cloud console, create an Ubuntu 24.04 Arm VM in the account’s home region. Use a public subnet with an internet route and a public IPv4 address. Allow inbound TCP 80 and 443 in the VM’s network rules.
 2. In the VM creation form’s initialization script or cloud-init field, paste [the deployment configuration](../deploy/oci-cloud-init.yml). Oracle runs the setup after the VM starts. It pulls the public GitHub repository, builds the app, and checks for updates every 15 minutes. The app’s database survives container updates on the VM disk.

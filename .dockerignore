@@ -5,3 +5,4 @@
 !prototype/**
 !tools/
 !tools/start_hosted.py
+!tools/database_snapshots.py

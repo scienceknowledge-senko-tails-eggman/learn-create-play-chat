@@ -29,7 +29,7 @@ RUN curl --fail --location --retry 3 --max-time 180 \
     && useradd --system --uid 10001 --user-group --no-create-home learnapp \
     && mkdir -p /data && chown 10001:10001 /data
 COPY prototype ./prototype
-COPY tools/start_hosted.py ./tools/start_hosted.py
+COPY tools/start_hosted.py tools/database_snapshots.py ./tools/
 RUN chmod -R a+rX /app/prototype /app/community /app/tools
 
 # Keep the large model in the final filesystem layer.
