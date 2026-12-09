@@ -1,6 +1,22 @@
 # One-Step
 
-One Step is a learning and collaboration app designed with autistic people and people with ADHD in mind. The library offers picture, video, and activity formats. The app also includes solo and shared quiz sessions, language practice, private and shared study spaces, and community text and voice rooms.
+One Step is a learning space for everyone. It was designed with autistic people and people with ADHD in mind. You can explore a topic at your own pace, keep a private study space, or invite other people to learn and create with you.
+
+## Learn on your own
+
+- Explore the library through pictures, captioned videos, and interactive activities.
+- Practice with a solo quiz or work on reading, listening, speaking, and writing in a language you choose.
+- Keep a private notebook for notes and a whiteboard for brainstorming with sticky notes.
+
+## Learn together
+
+- Invite people to a live session for 2, 4, 6, or 8 participants. Choose casual practice or compete on a leaderboard with an optional speed tiebreaker.
+- Share a notebook or whiteboard and edit it together live.
+- Talk in Community text and voice rooms. Voice rooms offer an optional camera, room chat, and live English captions when the caption model is set up.
+
+## Accessibility and language
+
+Choose from seven app languages, including Arabic with a right-to-left layout. The language you study can differ from the language you use to navigate One Step. You can also adjust text size, contrast, motion, and sound.
 
 ## Run locally
 
