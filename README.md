@@ -1,4 +1,4 @@
-# One Step
+# One-Step
 
 One Step is a learning and collaboration app designed with autistic people and people with ADHD in mind. The library offers picture, video, and activity formats. The app also includes solo and shared quiz sessions, language practice, private and shared study spaces, and community text and voice rooms.
 
