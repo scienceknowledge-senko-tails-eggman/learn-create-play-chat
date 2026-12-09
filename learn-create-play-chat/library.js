@@ -148,7 +148,7 @@ function updatePage(moveFocus) {
   const hash = location.hash;
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
   if (!nextLesson) {
-    if (currentLesson) document.title = t('One Step · Learning library');
+    if (currentLesson) document.title = t('Learn Create Play Chat · Social creative platform');
     currentLesson = null;
     showDiscussion(null);
     lessonPage.hidden = true;
@@ -176,7 +176,7 @@ function updatePage(moveFocus) {
   renderProgress(currentLesson);
   library.hidden = true;
   lessonPage.hidden = false;
-  document.title = t(currentLesson.title) + ' · One Step';
+  document.title = t(currentLesson.title) + ' · Learn Create Play Chat';
   window.scrollTo(0, 0);
   lessonTitle.focus({ preventScroll: true });
 }

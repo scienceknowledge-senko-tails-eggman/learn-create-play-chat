@@ -51,7 +51,7 @@ function showRoute(moveFocus = false) {
   linkInput.hidden = true;
   readingStatus.textContent = '';
   if (!selected) {
-    document.title = t('One Step · Religion library');
+    document.title = t('Learn Create Play Chat · Religion library');
     if (moveFocus) byId('religion-title').focus();
     return;
   }
@@ -72,7 +72,7 @@ function showRoute(moveFocus = false) {
     item.append(link);
     return item;
   }));
-  document.title = t(selected.name) + ' · One Step';
+  document.title = t(selected.name) + ' · Learn Create Play Chat';
   if (moveFocus) byId('tradition-name').focus();
 }
 
