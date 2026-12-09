@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="./games.css">
   <script src="./accessibility.js" defer></script>
   <script src="./games.js" type="module"></script>
+  <script src="./games/web-tools.js" type="module"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -40,6 +41,7 @@
         <a href="#chess" class="game-link">Chess</a>
         <a href="#sudoku" class="game-link">Sudoku</a>
         <a href="#solitaire" class="game-link">Solitaire</a>
+        <a href="#web-tools" class="game-link">Web tools</a>
       </nav>
     </header>
     <section id="game" class="game-panel" aria-labelledby="game-title">
@@ -58,6 +60,44 @@
       </div>
       <label id="share-field" hidden><span>Share link</span><input id="game-url" readonly dir="ltr"></label>
       <p id="share-status" role="status"></p>
+    </section>
+    <section id="web-tools" class="game-panel" aria-labelledby="web-tools-title">
+      <h2 id="web-tools-title">Web tools and emulators</h2>
+      <div class="web-tool-grid">
+        <article class="web-tool-card">
+          <h3>Godot Web Editor</h3>
+          <p>Create Godot projects or import a project ZIP.</p>
+          <a href="./games/godot/" class="game-button">Open Godot editor</a>
+        </article>
+        <article class="web-tool-card">
+          <h3>RetroArch Web Player</h3>
+          <p>Choose an emulator core and load a game file you have permission to use.</p>
+          <button type="button" class="game-button" data-embed="retroarch" aria-expanded="false" aria-controls="game-embed-panel">Open RetroArch here</button>
+          <a class="web-tool-source" href="https://web.libretro.com/" target="_blank" rel="noopener noreferrer">Open RetroArch in a new tab</a>
+        </article>
+        <article class="web-tool-card">
+          <h3>Ruffle Flash emulator</h3>
+          <p>Open a local SWF file or try one of Ruffle’s demo files.</p>
+          <button type="button" class="game-button" data-embed="ruffle" aria-expanded="false" aria-controls="game-embed-panel">Open Ruffle here</button>
+          <a class="web-tool-source" href="https://ruffle.rs/demo/" target="_blank" rel="noopener noreferrer">Open Ruffle in a new tab</a>
+        </article>
+        <article class="web-tool-card">
+          <h3>itch.io</h3>
+          <p>Try PAKU PAKU by ABA Games, or browse more web games on itch.io.</p>
+          <div class="game-actions">
+            <button type="button" class="game-button" data-embed="itch-play" aria-expanded="false" aria-controls="game-embed-panel">Play here</button>
+            <button type="button" class="game-button" data-embed="itch" aria-expanded="false" aria-controls="game-embed-panel">Show itch.io widget</button>
+          </div>
+          <a class="web-tool-source" href="https://itch.io/games/platform-web" target="_blank" rel="noopener noreferrer">Browse itch.io</a>
+        </article>
+      </div>
+      <section id="game-embed-panel" class="game-embed-panel" aria-labelledby="game-embed-title" hidden>
+        <div class="game-heading">
+          <h3 id="game-embed-title" tabindex="-1"></h3>
+          <button id="close-game-embed" class="game-button" type="button">Close tool</button>
+        </div>
+        <div id="game-embed-mount"></div>
+      </section>
     </section>
   </main>
 </body>

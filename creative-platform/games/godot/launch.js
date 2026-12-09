@@ -1,0 +1,25 @@
+import { t } from '../../i18n.js';
+
+const status = document.querySelector('#godot-status');
+
+async function openEditor() {
+  if (!crossOriginIsolated) {
+    if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller) {
+      throw new Error();
+    }
+    navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+    await navigator.serviceWorker.register('./isolation.js');
+    return;
+  }
+  const frame = document.createElement('iframe');
+  frame.className = 'game-embed godot-embed';
+  frame.title = t('Godot Web Editor');
+  frame.allow = 'fullscreen; cross-origin-isolated';
+  frame.src = './editor/';
+  document.querySelector('#godot-frame').append(frame);
+  status.hidden = true;
+}
+
+openEditor().catch(() => {
+  status.textContent = t('The embedded editor needs a browser with cross-origin isolation. Open the official Godot editor above to try there.');
+});
