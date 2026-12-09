@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: learn-create-play-chat
+    runtime: docker
+    plan: standard
+    healthCheckPath: /api/health
+    disk:
+      name: platform-data
+      mountPath: /data
+      sizeGB: 10
+    envVars:
+      - key: LEARN_AI_THREADS
+        value: "1"
+      - key: ONE_STEP_GITHUB_ISSUES_TOKEN
+        sync: false

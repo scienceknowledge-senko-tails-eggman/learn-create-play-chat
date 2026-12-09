@@ -1,4 +1,4 @@
-"""Use GitHub Issues as the public source of truth for One Step feedback."""
+"""Use GitHub Issues as the public source of truth for Learn Create Play Chat feedback."""
 from contextlib import closing
 from datetime import datetime, timezone
 import json

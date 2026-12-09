@@ -123,7 +123,7 @@ form.addEventListener('submit', async (event) => {
     form.reset();
     submission = undefined;
     keepDraft();
-    describe(submitStatus, 'Published on One Step and GitHub.');
+    describe(submitStatus, 'Published on Learn Create Play Chat and GitHub.');
     posted.href = issue.url;
     posted.hidden = false;
     refresh(1);

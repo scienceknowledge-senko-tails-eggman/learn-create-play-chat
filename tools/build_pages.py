@@ -1,13 +1,16 @@
-"""Build the public GitHub Pages edition from the One Step source."""
+"""Build the public GitHub Pages edition from the Learn Create Play Chat source."""
 import argparse
+from html import escape
 from pathlib import Path
 import re
 import shutil
+from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/scienceknowledge-senko-tails-eggman/One-Step"
-SLUG = "creative-platform"
+SLUG = "learn-create-play-chat"
+PREVIOUS_SLUG = "creative-platform"
 AVAILABLE = ("index.html", "games.html", "languages.html", "religion.html")
 SERVER_PAGES = {
     "community": "Community", "sessions": "Live sessions", "study": "Study Space",
@@ -23,10 +26,10 @@ NAV_SERVER_LINK = re.compile(
     r'<a\b[^>]*\bhref="\./(?:' + "|".join(SERVER_PAGES) + r')\.html[^"]*"[^>]*>.*?</a>',
     re.DOTALL,
 )
-README = f"{REPOSITORY}#run-locally"
+README = f"{REPOSITORY}/blob/main/docs/hosting.md"
 NOTICE = """<aside class="pages-notice" aria-label="GitHub Pages">
       <p>This GitHub Pages edition includes the games, learning library, and language practice.</p>
-      <a href="{readme}">Run the full One Step app</a>
+      <a href="{readme}">Full-site hosting status</a>
     </aside>"""
 
 
@@ -45,17 +48,56 @@ def info_page(title, text, target, label):
     return f"""<!doctype html>
 <html lang="en" data-pages>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · One Step</title><link rel="stylesheet" href="./library.css">
+<title>{title} · Learn Create Play Chat</title><link rel="stylesheet" href="./library.css">
 <link rel="stylesheet" href="./language-tools.css"><link rel="stylesheet" href="./pages.css"></head>
-<body><main class="shell pages-info"><a class="back-link" href="./">Back to One Step</a>
+<body><main class="shell pages-info"><a class="back-link" href="./">Back to Learn Create Play Chat</a>
 <h1>{title}</h1><p>{text}</p><a class="primary" href="{target}">{label}</a></main></body></html>
 """
 
 
-def build(destination):
+def redirect_page(target):
+    return f"""<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Create Play Chat</title><link rel="canonical" href="{escape(target, quote=True)}">
+<a href="{escape(target, quote=True)}">Open Learn Create Play Chat</a>
+<script>
+const destination = new URL(document.querySelector('a').href);
+destination.search = location.search;
+destination.hash = location.hash;
+location.replace(destination.href);
+</script></html>
+"""
+
+
+def add_redirects(destination, hosted_url=None):
+    routes = (*AVAILABLE, "feedback.html", *(f"{route}.html" for route in SERVER_PAGES),
+              "games/godot/index.html")
+    (destination / "index.html").write_text(redirect_page(hosted_url or f"./{SLUG}/"), encoding="utf-8")
+    for slug in ((PREVIOUS_SLUG, SLUG) if hosted_url else (PREVIOUS_SLUG,)):
+        for route in routes:
+            source = destination / slug / route
+            source.parent.mkdir(parents=True, exist_ok=True)
+            if hosted_url:
+                target = hosted_url + route.removesuffix("index.html")
+            else:
+                relative = "../" * (len(Path(route).parts))
+                target = relative + SLUG + "/" + route.removesuffix("index.html")
+            source.write_text(redirect_page(target), encoding="utf-8")
+
+
+def build(destination, hosted_url=None):
     destination.mkdir(parents=True, exist_ok=True)
     if any(child.name != ".git" for child in destination.iterdir()):
         raise ValueError("Choose an empty directory or a clean deployment checkout.")
+    if hosted_url:
+        url = urlsplit(hosted_url)
+        if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+            raise ValueError("Use the public HTTPS address of the hosted app.")
+        hosted_url = hosted_url.rstrip("/") + "/"
+    (destination / ".nojekyll").touch()
+    add_redirects(destination, hosted_url)
+    if hosted_url:
+        return
     app = destination / SLUG
     app.mkdir()
     source = ROOT / "prototype"
@@ -67,8 +109,8 @@ def build(destination):
         shutil.copytree(source / name, app / name)
     for route, title in SERVER_PAGES.items():
         (app / f"{route}.html").write_text(info_page(
-            title, "This part of One Step runs on the Python server. The source and setup guide are available on GitHub.",
-            README, "Open the setup guide",
+            title, "This feature needs the hosted Python service. Check the hosting status and deployment guide on GitHub.",
+            README, "Full-site hosting status",
         ), encoding="utf-8")
     (app / "feedback.html").write_text(info_page(
         "Feedback", "Report a bug, suggest a feature, or see public reports on GitHub.",
@@ -80,16 +122,11 @@ def build(destination):
 .pages-notice a { color: var(--purple); text-underline-offset: 3px; }
 .pages-info { padding-block: 30px; }
 """, encoding="utf-8")
-    (destination / ".nojekyll").touch()
-    (destination / "index.html").write_text(f"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>One Step · Creative Platform</title><link rel="canonical" href="./{SLUG}/">
-<meta http-equiv="refresh" content="0;url=./{SLUG}/">
-<a href="./{SLUG}/">Open One Step Creative Platform</a></html>
-""", encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
-    build(parser.parse_args().destination)
+    parser.add_argument("--hosted-url", help="Serve redirects to a verified full-site HTTPS deployment.")
+    args = parser.parse_args()
+    build(args.destination, args.hosted_url)

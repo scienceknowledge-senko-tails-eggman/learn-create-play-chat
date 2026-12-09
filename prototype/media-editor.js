@@ -73,7 +73,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
       <form>
         <label><span data-msg>Choose a media file</span><input name="source" type="file" accept="image/*,audio/*,video/*,.mkv,.m4a,.flac,.opus"></label>
         <p class="studio-hint" data-msg>Up to 10 MB per file. Audio and video can be up to 5 minutes long.</p>
-        <p class="studio-hint" data-msg>One Step processes files for preview. Your edits are saved to the library when you attach them and save the entry.</p>
+        <p class="studio-hint" data-msg>Learn Create Play Chat processes files for preview. Your edits are saved to the library when you attach them and save the entry.</p>
         <div data-work hidden>
           <div class="studio-sample">
             <section>

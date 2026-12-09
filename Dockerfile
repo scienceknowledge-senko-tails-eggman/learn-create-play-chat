@@ -1,0 +1,39 @@
+# The pinned llama.cpp release image below targets Linux x86-64.
+FROM python:3.12-slim-bookworm
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl ffmpeg libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /opt/llama /opt/models \
+    && curl --fail --location --retry 3 \
+        https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-x64.tar.gz \
+        -o /tmp/llama.tar.gz \
+    && echo '6e9891c4d3af850a1f879aae301e2cc0c45f30d5da2efae9551788cfe2e627e8  /tmp/llama.tar.gz' | sha256sum --check \
+    && tar -xzf /tmp/llama.tar.gz -C /opt/llama --strip-components=1 \
+    && rm /tmp/llama.tar.gz \
+    && /opt/llama/llama-server --version
+
+RUN curl --fail --location --retry 3 \
+      'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true' \
+      -o /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+    && echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' | sha256sum --check
+
+COPY community ./community
+RUN python community/setup_captions.py \
+    && chmod -R a+rX /app/.community \
+    && useradd --system --uid 10001 --user-group --no-create-home learnapp \
+    && mkdir -p /data && chown 10001:10001 /data
+COPY prototype ./prototype
+COPY tools/start_hosted.py ./tools/start_hosted.py
+RUN chmod -R a+rX /app/prototype /app/community /app/tools
+
+ENV PORT=10000 \
+    LEARN_DATA_DIR=/data \
+    LEARN_LLAMA_SERVER=/opt/llama/llama-server \
+    LEARN_MODEL_FILE=/opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1
+EXPOSE 10000
+CMD ["python", "tools/start_hosted.py"]

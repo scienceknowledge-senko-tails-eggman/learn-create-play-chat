@@ -1,4 +1,4 @@
-"""Serve One Step and provide room, invitation, message, and voice APIs."""
+"""Serve Learn Create Play Chat and provide room, invitation, message, and voice APIs."""
 import argparse
 import base64
 from collections import deque
@@ -577,9 +577,20 @@ class Handler(SimpleHTTPRequestHandler):
         else:
             self.json_response(200, result)
 
+    def health(self):
+        try:
+            with closing(connect(self.server.database)) as db:
+                db.execute("SELECT 1 FROM learning_entries LIMIT 1").fetchone()
+        except sqlite3.Error:
+            self.json_response(503, {"status": "unavailable"})
+            return
+        self.json_response(200, {"status": "ready"})
+
     def do_GET(self):
         url = urlsplit(self.path)
-        if url.path == "/api/feedback":
+        if url.path == "/api/health":
+            self.health()
+        elif url.path == "/api/feedback":
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path.startswith("/api/uploads/files/"):
             self.download_upload(url.path.removeprefix("/api/uploads/files/"))

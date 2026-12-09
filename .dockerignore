@@ -1,0 +1,7 @@
+*
+!community/
+!community/*.py
+!prototype/
+!prototype/**
+!tools/
+!tools/start_hosted.py
