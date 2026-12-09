@@ -1,0 +1,75 @@
+.language-picker {
+  min-height: 42px;
+  padding: 6px 9px;
+  font: inherit;
+  font-size: .88rem;
+  background: #fff;
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.tools-header { margin: 22px 0 16px; padding: clamp(23px, 5vw, 45px); border-radius: 22px; background: #eee7fc; }
+.tools-header h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.45rem); }
+.tools-header p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
+.tool-status { min-height: 0; color: var(--muted); line-height: 1.4; }
+.tool-status:empty { margin: 0; }
+.tool-status[data-error] { color: #853c38; }
+.tools-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.tool-card { min-width: 0; background: #fff; border: 1px solid var(--line); padding: clamp(15px, 3vw, 23px); border-radius: 16px; }
+.tool-card h2 { margin: 0 0 10px; font-size: 1.35rem; }
+.tool-card p { color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
+.tool-form { display: grid; align-items: start; justify-items: start; gap: 8px; }
+.tool-form label { font-weight: 680; }
+.tool-button, .tool-form :is(input, select), .tool-card textarea, .tool-card input, dialog :is(input, select) {
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #b6a6c7;
+  border-radius: 9px;
+  min-height: 43px;
+  padding: 8px 10px;
+}
+.tool-card textarea, .tool-form input { width: 100%; }
+.tool-button { font-weight: 650; color: var(--purple); }
+.tool-button:hover { background: #efe8fa; }
+.tool-button[aria-pressed="true"] { background: var(--purple); color: white; border-color: var(--purple); }
+.tool-card .primary, .tools-shell .primary, dialog .primary { border: 0; justify-content: center; }
+.tool-button:disabled, .primary:disabled { opacity: .65; cursor: wait; }
+.tool-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.tools-shell { padding-bottom: 35px; }
+[data-high-contrast] :is(.tools-header, .tool-card, .language-picker) { background: #fff; border-color: #222; color: #111; }
+[data-high-contrast] :is(.tool-button, .tool-form input, .tool-form select, .tool-card textarea) { border-color: #222; }
+html[dir="rtl"] .preferences-panel { right: auto; left: 0; }
+html[dir="rtl"] .skip-link { left: auto; right: 12px; }
+html[dir="rtl"] :is(.score-table th, .score-table td, .room-item, .activity-choice) { text-align: right; }
+@media (max-width: 800px) {
+  .tools-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) {
+  html[dir="rtl"] .community-preferences .preferences-panel { left: auto; right: 0; }
+}
+.practice-phrase {
+  margin: 0;
+  font-size: clamp(1.6rem, 4.1vw, 2.65rem);
+  font-weight: 740;
+  background: #f1ebf9;
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+.tool-card .practice-phrase { color: var(--text); }
+.practice-audio { display: block; width: min(340px, 100%); margin-top: 12px; }
+.practice-write { display: grid; gap: 8px; margin: 12px 0; }
+.practice-write textarea { resize: vertical; }
+.site-header .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+.site-header .header-inner nav { justify-content: center; }
+.language-picker { min-width: 82px; max-width: 128px; }
+@media (max-width: 1100px) {
+  .site-header .header-inner { grid-template-columns: minmax(0, 1fr) auto; padding-block: 10px; }
+  .site-header .header-inner nav { grid-row: 2; grid-column: 1 / -1; justify-content: start; }
+}
+@media (max-width: 420px) {
+  .site-header .header-inner.community-top .community-preferences { grid-row: 3; grid-column: 1 / -1; }
+  .site-header .header-inner .nav-link { padding-inline: 10px; }
+}
+
+.tool-actions a.tool-button { display: inline-flex; align-items: center; text-decoration: none; }

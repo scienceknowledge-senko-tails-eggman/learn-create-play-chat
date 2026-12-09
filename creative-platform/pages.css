@@ -1,0 +1,5 @@
+
+.pages-notice { padding: 10px 15px; margin-block-start: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.pages-notice p { margin: 0 0 5px; }
+.pages-notice a { color: var(--purple); text-underline-offset: 3px; }
+.pages-info { padding-block: 30px; }

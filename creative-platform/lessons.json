@@ -1,0 +1,418 @@
+[
+  {
+    "id": "technology",
+    "subject": "Technology",
+    "title": "Give a computer clear steps",
+    "color": "sky",
+    "summary": "See how an ordered set of instructions solves a small problem.",
+    "picture": "Three numbered instruction blocks are joined by arrows from left to right.",
+    "idea": "An algorithm is an ordered set of instructions for doing a task. The order can change what happens.",
+    "example": "To send a short message, open a conversation, type your message, then press send.",
+    "frames": [
+      "An algorithm is an ordered set of instructions.",
+      "First open the conversation. Then type the message.",
+      "Press send after the message is ready."
+    ],
+    "prompt": "You’ve opened a conversation. What’s the next instruction?",
+    "choices": [
+      [
+        "Type the message",
+        "Type the message first so there’s something ready to send."
+      ],
+      [
+        "Press send",
+        "Sending comes after typing. The order matters here."
+      ]
+    ],
+    "category": "science-technology",
+    "correct": 0
+  },
+  {
+    "id": "robotics",
+    "subject": "Robotics",
+    "title": "How a robot reacts to an obstacle",
+    "color": "mint",
+    "summary": "Follow a robot as it senses, checks a rule, and acts.",
+    "picture": "A wheeled robot faces a block. Dotted lines show its distance sensor checking the space ahead.",
+    "idea": "A sensor gives a robot information about its surroundings. A program checks that information and tells the robot what to do. Motors can then move the robot or bring it to a stop.",
+    "example": "A rolling robot can follow a simple rule: stop when a distance sensor says a block is too close.",
+    "frames": [
+      "A distance sensor checks the space in front of the robot.",
+      "The program checks whether the obstacle is close.",
+      "The robot stops when the obstacle is too close."
+    ],
+    "prompt": "The sensor detects a block nearby. What can the program do to avoid a collision?",
+    "choices": [
+      [
+        "Tell the motors to stop",
+        "Stopping keeps the robot from rolling into the nearby block."
+      ],
+      [
+        "Tell the motors to go faster",
+        "Going faster brings the robot closer to the block. A stop rule gives it time to stay clear."
+      ]
+    ],
+    "correct": 0,
+    "category": "science-technology"
+  },
+  {
+    "id": "engineering",
+    "subject": "Engineering",
+    "title": "Why structures use triangles",
+    "color": "gold",
+    "summary": "See how adding a diagonal brace changes a frame.",
+    "picture": "A square frame sits next to a square with a diagonal brace that divides it into two triangles.",
+    "idea": "A square frame with joints that can pivot can lean sideways. Adding a diagonal brace makes two triangles. Their sides hold the shape in place.",
+    "example": "You might see diagonal braces on a bridge or shelf. They help the frame resist changing shape.",
+    "frames": [
+      "A frame with pivoting joints can lean sideways.",
+      "A diagonal brace makes two triangles inside the frame.",
+      "The triangles help the frame hold its shape."
+    ],
+    "prompt": "Which change helps an unbraced square frame keep its shape?",
+    "choices": [
+      [
+        "Add a diagonal brace",
+        "A diagonal divides the square into two triangles and helps the frame resist leaning."
+      ],
+      [
+        "Paint the frame a new color",
+        "Paint changes how the frame looks. A diagonal brace changes how it holds its shape."
+      ]
+    ],
+    "category": "science-technology",
+    "correct": 0
+  },
+  {
+    "id": "math",
+    "subject": "Math",
+    "title": "One half and two quarters",
+    "color": "rose",
+    "summary": "Compare two fractions using the same amount of space.",
+    "picture": "Two equal bars are shown. One of two sections is shaded in the first bar. Two of four sections are shaded in the second bar.",
+    "idea": "Fractions can use different numbers and still represent the same share. One half and two quarters cover the same amount when the wholes are the same size.",
+    "example": "Cut two identical sandwiches into different numbers of pieces. One of two pieces from the first is the same amount as two of four from the second.",
+    "frames": [
+      "Start with two bars of the same size.",
+      "Shade one of two parts on the first bar.",
+      "Two of four parts on the second bar cover the same amount."
+    ],
+    "prompt": "Which fraction fills the same amount as one half?",
+    "choices": [
+      [
+        "One quarter",
+        "One quarter fills one of four equal parts. Two of those parts make a half."
+      ],
+      [
+        "Two quarters",
+        "Two quarters cover half of the same whole."
+      ]
+    ],
+    "category": "science-technology",
+    "correct": 1
+  },
+  {
+    "id": "science",
+    "subject": "Science",
+    "title": "Water can change state",
+    "color": "blue",
+    "summary": "Follow water from ice to liquid to water vapor.",
+    "picture": "An ice cube, a water drop, and rising lines represent solid water, liquid water, and water vapor.",
+    "idea": "Water can be solid, liquid, or gas. Warming ice can turn it into liquid water. Liquid water can become water vapor through evaporation.",
+    "example": "An ice cube melts in a warm room. A shallow puddle can slowly evaporate, even when it hasn’t boiled.",
+    "frames": [
+      "Ice is water in its solid state.",
+      "As ice warms, it can melt into liquid water.",
+      "Liquid water can evaporate into water vapor, a gas."
+    ],
+    "prompt": "An ice cube turns into liquid water. What is that change called?",
+    "choices": [
+      [
+        "Melting",
+        "Melting is a change from solid to liquid."
+      ],
+      [
+        "Evaporation",
+        "Evaporation is liquid turning into gas. Ice becoming liquid is melting."
+      ]
+    ],
+    "category": "science-technology",
+    "correct": 0
+  },
+  {
+    "id": "autism",
+    "subject": "Autism",
+    "title": "Sensory experiences",
+    "color": "lilac",
+    "summary": "Explore why the same place can feel different to different people.",
+    "picture": "Three panels show a light, a speaker, and a fabric swatch. Light, sound, and texture can all affect how a place feels.",
+    "idea": "An autistic person might notice sound, light, or textures more or less strongly. The same input can feel pleasant to one person and uncomfortable to another. Sensory needs can also change with the situation.",
+    "example": "A busy café may feel inviting on one day and exhausting on another. A quieter seat, a short break, or leaving are options a person can choose.",
+    "frames": [
+      "People can experience the same place differently.",
+      "Light, sound, and texture are all sensory inputs.",
+      "Ask what helps and let the person choose."
+    ],
+    "prompt": "A café feels too loud today. Which choice gives the person more control?",
+    "choices": [
+      [
+        "Offer a quieter seat and let them choose",
+        "A choice gives the person room to decide what feels right today."
+      ],
+      [
+        "Insist they stay at the same table",
+        "The same seat may still feel overwhelming. Offering a choice gives the person more control."
+      ]
+    ],
+    "source": [
+      "National Autistic Society · Sensory differences",
+      "https://www.autism.org.uk/advice-and-guidance/topics/sensory-differences/sensory-differences"
+    ],
+    "category": "people-everyday",
+    "correct": 0
+  },
+  {
+    "id": "adhd",
+    "subject": "ADHD",
+    "title": "Making a task easier to start",
+    "color": "peach",
+    "summary": "Find a first action when a task feels big or unclear.",
+    "picture": "A long task list sits beside one large card with a check mark, showing how one action can be easier to focus on.",
+    "idea": "Some people with ADHD find it hard to start a task even when they want to do it. A smaller, visible action can give you a place to begin.",
+    "example": "If “write my report” feels big, try “open the document.” Choose a starting point that fits your energy and situation.",
+    "frames": [
+      "Starting a task can take effort, even when you want to do it.",
+      "Make the first action small and specific.",
+      "For a report, try opening the document first."
+    ],
+    "prompt": "You want to begin a report. Which action has the smallest scope?",
+    "choices": [
+      [
+        "Finish the whole report",
+        "That describes the end goal. A starting action can be as small as opening the document."
+      ],
+      [
+        "Open the report document",
+        "Opening the document is a specific action. You can decide what to do after that."
+      ]
+    ],
+    "source": [
+      "NIMH · Attention-Deficit/Hyperactivity Disorder",
+      "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd"
+    ],
+    "category": "people-everyday",
+    "correct": 1
+  },
+  {
+    "id": "healthcare",
+    "subject": "Healthcare",
+    "title": "Prepare for a healthcare appointment",
+    "color": "sky",
+    "summary": "Make a short note to help you ask what matters to you.",
+    "picture": "A note has three spaces for your main concern, an example, and a question.",
+    "idea": "A short note can help you remember what you want to say at an appointment. You can read it aloud or show it to the clinician.",
+    "example": "Write one concern, when you noticed it, and one question you want to ask. You can ask for written instructions or a quieter waiting area if that would help.",
+    "frames": [
+      "Write down one thing you want to discuss.",
+      "Add an example or a detail about when it happens.",
+      "Bring a question you want answered before you leave."
+    ],
+    "prompt": "You sometimes forget your questions during appointments. What could help you remember one?",
+    "choices": [
+      [
+        "Write it before you go and bring the note",
+        "A note gives you something to look at or show if speaking feels hard."
+      ],
+      [
+        "Wait until you’re leaving to think of a question",
+        "You may have less time to talk then. Writing down a question earlier keeps it handy."
+      ]
+    ],
+    "correct": 0,
+    "source": [
+      "MedlinePlus · Talking with your doctor",
+      "https://medlineplus.gov/talkingwithyourdoctor.html"
+    ],
+    "category": "people-everyday"
+  },
+  {
+    "id": "philosophy",
+    "subject": "Philosophy",
+    "title": "What makes a reason strong?",
+    "color": "lilac",
+    "summary": "Practice linking a reason to a claim.",
+    "picture": "A card marked Reason points to a card marked Claim. The arrow shows that a reason should support the claim.",
+    "idea": "A claim says what you think is true or what you think should happen. A reason explains why. A stronger reason connects to the claim and uses information you can check.",
+    "example": "If you say the library should stay open longer, a survey showing that students need evening access gives a reason that connects to the claim.",
+    "frames": [
+      "Start with a claim: the library should stay open longer.",
+      "Ask why. A survey might show people need evening access.",
+      "Check that the reason connects to the claim and can be checked."
+    ],
+    "prompt": "Which reason better supports keeping the library open in the evening?",
+    "choices": [
+      [
+        "The library has a blue door",
+        "The door color can be checked, but it tells you little about when people need the library."
+      ],
+      [
+        "A survey shows students can visit after class in the evening",
+        "The survey is something you can check, and it connects the opening hours to when students can visit."
+      ]
+    ],
+    "correct": 1,
+    "category": "people-everyday"
+  },
+  {
+    "id": "education",
+    "subject": "Education",
+    "title": "Practice by recalling",
+    "color": "peach",
+    "summary": "Try remembering one idea before looking at your notes.",
+    "picture": "Three panels show a closed notebook, a remembered idea, and an open notebook for checking.",
+    "idea": "Retrieval practice means trying to remember something before looking it up. Then you can check your answer and correct what you missed. Start with one small idea.",
+    "example": "After learning that ice melting turns solid water into liquid, close your notes and try to say or write that idea in your own words.",
+    "frames": [
+      "Choose one idea from a lesson and close your notes.",
+      "Try to say or write the idea from memory.",
+      "Open your notes and check what you remembered."
+    ],
+    "prompt": "Which action practices remembering before checking?",
+    "choices": [
+      [
+        "Read the answer first and copy it",
+        "Copying can make a useful note. To practice recall, try an answer before you look."
+      ],
+      [
+        "Close the notes, try an answer, then check it",
+        "This gives you a chance to remember the idea and to fix anything you missed."
+      ]
+    ],
+    "correct": 1,
+    "category": "people-everyday"
+  },
+  {
+    "id": "farming",
+    "subject": "Farming",
+    "title": "What a seedling needs to grow",
+    "color": "gold",
+    "summary": "Explore light, water, and roots with a young bean plant.",
+    "picture": "A bean seedling has leaves above the soil and roots below. A sun and water drops show two things the seedling needs.",
+    "idea": "A young bean plant uses light to make sugars. Its roots take in water and nutrients from the soil and also need air. Soil that stays soaked can leave too little air around the roots.",
+    "example": "Check the soil before watering. For a bean seedling, aim for soil that is moist and can drain.",
+    "frames": [
+      "A young bean plant uses light to make sugars.",
+      "Its roots take in water and nutrients and need air.",
+      "Moist soil that drains gives roots access to both air and water."
+    ],
+    "prompt": "The soil is already soaked. What is a useful next step?",
+    "choices": [
+      [
+        "Check that excess water can drain",
+        "Good drainage lets air reach the roots. Check the soil again before watering."
+      ],
+      [
+        "Add more water right away",
+        "More water can fill the air spaces in already soaked soil. Check the drainage first."
+      ]
+    ],
+    "correct": 0,
+    "category": "people-everyday"
+  },
+  {
+    "id": "color-vision",
+    "subject": "Color vision",
+    "title": "Read information without relying on color",
+    "color": "gold",
+    "summary": "Explore color vision differences and use labels and shapes to make meaning clear.",
+    "picture": "The first two indicators use colored circles alone. The next two add the words Ready and Wait, plus a check and pause symbol.",
+    "idea": "People with color vision differences can find some colors harder to tell apart. Red and green are common examples. Other types affect blue and yellow, and some people see very little color. Labels and shapes can make the same information clearer to everyone.",
+    "example": "A form can use the word Error beside an icon and the field that needs attention. The label still works when the colors look similar.",
+    "frames": [
+      "People may distinguish the same pair of colors differently.",
+      "Words and symbols can carry the meaning as well as color.",
+      "Look for the label Ready or Wait when the dots look similar."
+    ],
+    "prompt": "Which set of indicators still explains what to do when the colors look alike?",
+    "choices": [
+      [
+        "Two colored dots by themselves",
+        "When the dots look similar, their meaning can be unclear."
+      ],
+      [
+        "Indicators with the words Ready and Wait",
+        "The labels keep the meaning clear even if the colors look alike."
+      ]
+    ],
+    "correct": 1,
+    "source": [
+      "National Eye Institute · Color blindness",
+      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness"
+    ],
+    "category": "people-everyday"
+  },
+  {
+    "id": "hearing-access",
+    "subject": "Deaf and hard of hearing",
+    "title": "Give people several ways to join a conversation",
+    "color": "sky",
+    "summary": "Explore different hearing experiences, captions, text chat, and sign language.",
+    "picture": "Three panels show a speaker, a caption bubble with words, and a two-way text chat.",
+    "idea": "People can have different degrees and types of hearing loss. Some hear speech in quiet rooms and struggle in noisy rooms. Others hear little or no speech. People may use sign language, captions, hearing devices, text, or a combination. Ask what works for the person.",
+    "example": "A voice room can show captions for spoken words and offer room chat for people who want to type. A sign language interpreter can provide access when that is the person’s preferred language.",
+    "frames": [
+      "People have different hearing experiences and communication preferences.",
+      "Captions put spoken words into text.",
+      "Room chat gives people a way to type a reply during the call."
+    ],
+    "prompt": "A person says they can’t follow the call by listening. Which response gives them options?",
+    "choices": [
+      [
+        "Offer captions and room chat, then ask what works for them",
+        "Captions and chat offer different ways to follow the conversation and join in."
+      ],
+      [
+        "Tell them to keep turning up the volume",
+        "Volume may help some people. Follow the person’s preference and offer ways to use text."
+      ]
+    ],
+    "correct": 0,
+    "source": [
+      "World Health Organization · Deafness and hearing loss",
+      "https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss"
+    ],
+    "category": "people-everyday"
+  },
+  {
+    "id": "vision-access",
+    "subject": "Blindness and low vision",
+    "title": "Make the same information available in more ways",
+    "color": "lilac",
+    "summary": "See how descriptions, large text, and keyboard controls help people use the same page.",
+    "picture": "Three panels show a larger letter A, a button with a label, and a keyboard key for keyboard navigation.",
+    "idea": "Blindness and low vision cover a range of experiences. Some people can read with magnification, some have limited central or side vision, and some use a screen reader for most information. Useful design includes clear text descriptions, labeled controls, and keyboard access.",
+    "example": "A chart can have a short text summary of the trend. A person can read the summary in large text or hear it with a screen reader.",
+    "frames": [
+      "People with blindness or low vision can have different access needs.",
+      "Larger text and contrast can help some people read.",
+      "Text descriptions and labeled controls can help screen reader and keyboard users."
+    ],
+    "prompt": "A chart shows that daily rainfall increased. What helps a person using a screen reader?",
+    "choices": [
+      [
+        "Add a text summary of the trend",
+        "A screen reader can read the summary. It gives the person the main information from the chart."
+      ],
+      [
+        "Change the chart to a brighter color",
+        "A brighter color can help some people see a chart. A text summary gives a screen reader the information."
+      ]
+    ],
+    "correct": 0,
+    "source": [
+      "National Eye Institute · Low vision",
+      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/low-vision"
+    ],
+    "category": "people-everyday"
+  }
+]

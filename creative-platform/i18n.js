@@ -1,0 +1,71 @@
+export const languages = {
+  en: 'English', ar: 'العربية', es: 'Español', fr: 'Français',
+  zh: '简体中文', hi: 'हिन्दी', pt: 'Português',
+};
+
+const key = 'one-step:app-language';
+let saved;
+try {
+  saved = localStorage.getItem(key);
+} catch {
+  // The language can still be picked on the current page.
+}
+const requested = new URLSearchParams(location.search).get('lang');
+export const appLanguage = Object.hasOwn(languages, requested) ? requested
+  : Object.hasOwn(languages, saved) ? saved : 'en';
+export const direction = (language) => language === 'ar' ? 'rtl' : 'ltr';
+document.documentElement.lang = appLanguage === 'zh' ? 'zh-Hans' : appLanguage;
+document.documentElement.dir = direction(appLanguage);
+
+let translations = {};
+if (appLanguage !== 'en') {
+  try {
+    const response = await fetch('./i18n/' + appLanguage + '.json');
+    if (response.ok) translations = await response.json();
+  } catch {
+    // English is the fallback for an unavailable translation file.
+  }
+}
+
+export function t(source, fields = {}) {
+  return (translations[source] || source).replace(/\{([a-z]+)\}/gi, (match, name) => fields[name] ?? match);
+}
+
+function localizeStatic() {
+  document.title = t(document.title);
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let next = walker.nextNode(); next; next = walker.nextNode()) {
+    if (next.parentElement.closest('script, style, textarea, [data-i18n-skip]')) continue;
+    const original = next.nodeValue.trim();
+    if (original && translations[original]) next.nodeValue = next.nodeValue.replace(original, t(original));
+  }
+  for (const node of document.body.querySelectorAll('[aria-label], [placeholder], [title]')) {
+    for (const attribute of ['aria-label', 'placeholder', 'title']) {
+      if (node.hasAttribute(attribute)) node.setAttribute(attribute, t(node.getAttribute(attribute)));
+    }
+  }
+}
+
+localizeStatic();
+
+const picker = document.createElement('select');
+picker.className = 'language-picker';
+picker.setAttribute('aria-label', t('App language'));
+for (const [code, name] of Object.entries(languages)) {
+  const option = new Option(name, code, false, code === appLanguage);
+  option.lang = code === 'zh' ? 'zh-Hans' : code;
+  option.dir = direction(code);
+  picker.append(option);
+}
+document.querySelector('.site-header nav')?.append(picker);
+picker.addEventListener('change', () => {
+  const url = new URL(location.href);
+  try {
+    localStorage.setItem(key, picker.value);
+    url.searchParams.delete('lang');
+  } catch {
+    url.searchParams.set('lang', picker.value);
+  }
+  if (url.href === location.href) location.reload();
+  else location.assign(url.href);
+});

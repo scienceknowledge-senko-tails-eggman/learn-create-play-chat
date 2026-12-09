@@ -1,0 +1,19 @@
+.discussion {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 25px;
+  padding-block-start: 18px;
+}
+.discussion h3 { margin-block: 0 12px; }
+.discussion label { display: grid; gap: 6px; font-weight: 650; }
+.discussion textarea {
+  width: 100%; font: inherit; color: var(--text); background: #fff;
+  border: 1px solid #a093bc; border-radius: 9px; padding: 8px;
+}
+.discussion ol { list-style: none; padding: 0; }
+.discussion li { padding: 12px 0; border-block-start: 1px solid var(--line); }
+.discussion li > p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.comment-meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
+.comment-meta time { color: var(--muted); font-size: .84rem; }
+.discussion [role="status"]:empty { margin-block: 0; }
+.discussion .tool-actions { margin-block: 8px; }
+[data-high-contrast] .discussion textarea { border-color: #222; }
