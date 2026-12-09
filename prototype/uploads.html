@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>One Step · Community learning library</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./uploads.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./uploads.js" type="module"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>One Step</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a>
+        <a class="nav-link" href="./sessions.html">Sessions</a>
+        <a class="nav-link" href="./languages.html">Languages</a>
+        <a class="nav-link" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" href="./feedback.html">Feedback</a>
+      </nav>
+      <details class="preferences">
+        <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="shell upload-main" id="main" tabindex="-1">
+    <header class="upload-hero hero-copy">
+      <p class="section-kicker">The learning library</p>
+      <h1>Community learning library</h1>
+      <p>Add a subject and topic, write your own learning material, or attach files.</p>
+      <a class="primary" href="#new" id="new-entry">Add learning material</a>
+    </header>
+
+    <p id="upload-status" class="upload-status" role="status" aria-atomic="true"></p>
+    <section id="entry-browser" aria-labelledby="browse-heading">
+      <h2 id="browse-heading" tabindex="-1">Browse learning material</h2>
+      <div class="upload-switch" role="group" aria-label="Collection">
+        <button type="button" class="upload-button" id="public-entries" aria-pressed="true">Public entries</button>
+        <button type="button" class="upload-button" id="my-entries" aria-pressed="false">My entries</button>
+      </div>
+      <form id="entry-filters" class="upload-filters" role="search" aria-label="Filter learning material">
+        <label>Search subjects and topics<input name="q" type="search" maxlength="100"></label>
+        <label>Sort by<select name="sort">
+          <option value="newest">Newest</option>
+          <option value="views">Most viewed</option>
+          <option value="likes">Most liked</option>
+          <option value="downloads">Most downloaded</option>
+        </select></label>
+        <button type="submit" class="upload-button">Search</button>
+      </form>
+      <ul id="entry-results" class="entry-grid"></ul>
+      <p id="entry-empty" hidden></p>
+      <button type="button" class="upload-button" id="more-entries" hidden>Show more</button>
+    </section>
+
+    <article id="entry-detail" class="upload-panel" hidden aria-labelledby="entry-title">
+      <a class="back-link" href="#">Back to the library</a>
+      <p class="section-kicker" id="entry-subject" dir="auto"></p>
+      <h2 id="entry-title" dir="auto" tabindex="-1"></h2>
+      <p id="entry-visibility" class="entry-visibility"></p>
+      <p class="entry-counts" id="entry-counts"></p>
+      <p id="entry-content" class="entry-content" dir="auto"></p>
+      <section id="entry-files" aria-labelledby="attachment-heading" hidden>
+        <h3 id="attachment-heading">Attachments</h3>
+        <ul id="attachment-list" class="attachment-list"></ul>
+      </section>
+      <section id="entry-sharing" aria-labelledby="sharing-heading" hidden>
+        <h3 id="sharing-heading">Public entry</h3>
+        <p id="vote-progress"></p>
+        <p>Each browser session can vote once per entry. At 10 deletion votes, the entry and its attachments are deleted automatically.</p>
+        <div class="upload-switch">
+          <button type="button" id="entry-like" class="upload-button" aria-pressed="false">Like</button>
+          <button type="button" id="entry-vote" class="upload-button" aria-pressed="false">Vote to delete</button>
+          <button type="button" id="copy-entry" class="upload-button">Copy link</button>
+        </div>
+      </section>
+      <div id="owner-actions" class="upload-switch" hidden>
+        <a id="edit-entry" class="upload-button" href="#new">Edit entry</a>
+        <button type="button" id="delete-entry" class="upload-button upload-danger">Delete entry</button>
+      </div>
+    </article>
+
+    <section id="entry-editor" class="upload-panel" hidden aria-labelledby="editor-heading">
+      <a class="back-link" href="#">Back to the library</a>
+      <h2 id="editor-heading" tabindex="-1">Add learning material</h2>
+      <form id="entry-form" class="upload-form">
+        <label>Subject<input name="subject" required maxlength="80" dir="auto"></label>
+        <label>Topic<input name="topic" required maxlength="120" dir="auto"></label>
+        <label>Learning content<textarea name="content" rows="6" maxlength="12000" dir="auto"></textarea></label>
+        <fieldset id="keep-files" hidden>
+          <legend>Keep existing attachments</legend>
+          <div id="keep-list"></div>
+        </fieldset>
+        <label>Attach files<input name="files" type="file" multiple aria-describedby="file-limits"></label>
+        <p id="file-limits">Up to 5 files. Each file can be up to 10 MB, with 12 MB total per entry.</p>
+        <label>Visibility<select name="visibility" aria-describedby="visibility-help">
+          <option value="private">Private</option>
+          <option value="public">Public</option>
+        </select></label>
+        <p id="visibility-help"></p>
+        <p id="editor-status" class="upload-status" role="status" aria-atomic="true"></p>
+        <button type="submit" class="primary">Save entry</button>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

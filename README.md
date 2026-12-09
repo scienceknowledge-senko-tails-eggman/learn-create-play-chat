@@ -14,6 +14,7 @@ One Step is a learning space for everyone. It was designed with autistic people 
 
 - Invite people to a live session for 2, 4, 6, or 8 participants. Choose casual practice or compete on a leaderboard with an optional speed tiebreaker.
 - Share a notebook or whiteboard and edit it together live.
+- Publish your own learning material in the Community learning library.
 - Talk in Community text and voice rooms. Voice rooms offer an optional camera, room chat, and live English captions when the caption model is set up.
 
 ## Accessibility and language
@@ -35,6 +36,12 @@ For automatic English captions, install the local Vosk model before starting or 
 ```sh
 python3 community/setup_captions.py
 ```
+
+## Community learning library
+
+Open **Learn → Community learning library** to create an entry with a subject, topic, text, and up to five files. Entries start private and are linked to the browser session. Owners can edit, publish, make private, or delete their entries. Uploads can total 12 MB per entry and 128 MB per browser session.
+
+Visitors can search public entries by subject or topic and sort by newest, views, likes, or downloads. Each browser session can add one like and one deletion vote per entry and can withdraw either before deletion. The tenth deletion vote removes the public entry and all its attachments. Other entries with the same subject are unaffected.
 
 ## AI task helper
 

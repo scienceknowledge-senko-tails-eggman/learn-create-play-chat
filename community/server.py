@@ -13,7 +13,7 @@ import sqlite3
 import time
 from threading import Lock
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, quote, urlsplit
 
 from api import ApiError, text
 from captions import Captions
@@ -21,6 +21,7 @@ import feedback
 import helper_ai
 import practice
 import study
+import uploads
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "prototype"
@@ -147,6 +148,7 @@ def secret_hash(token):
 def connect(path):
     db = sqlite3.connect(path, timeout=8)
     db.row_factory = sqlite3.Row
+    db.execute("PRAGMA foreign_keys = ON")
     return db
 
 
@@ -339,12 +341,14 @@ def set_name(db, user, data):
 GET_ROUTES = {
     **practice.GET_ROUTES,
     **study.GET_ROUTES,
+    **uploads.GET_ROUTES,
     "/api/rooms": lambda db, user, data: {"rooms": list_rooms(db, user)},
     "/api/messages": read_messages,
 }
 POST_ROUTES = {
     **practice.POST_ROUTES,
     **study.POST_ROUTES,
+    **uploads.POST_ROUTES,
     "/api/name": set_name,
     "/api/messages": post_message,
     "/api/individual": private_room,
@@ -487,10 +491,36 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Feedback database operation failed")
             self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
 
+    def download_upload(self, file_id):
+        try:
+            with closing(connect(self.server.database)) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(404, "This file is unavailable.")
+                file = uploads.download(db, session["id"], file_id)
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+            return
+        except sqlite3.Error:
+            self.log_error("Upload download failed")
+            self.json_response(503, {"error": "This file is temporarily unavailable."})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", "application/octet-stream")
+        self.send_header("Content-Disposition", "attachment; filename=download; filename*=UTF-8''" + quote(file["name"], safe=""))
+        self.send_header("Content-Security-Policy", "sandbox")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(file["size"]))
+        self.end_headers()
+        self.wfile.write(file["content"])
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/feedback":
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
+        elif url.path.startswith("/api/uploads/files/"):
+            self.download_upload(url.path.removeprefix("/api/uploads/files/"))
         elif url.path.startswith("/api/"):
             self.api(url, GET_ROUTES, {key: values[-1] for key, values in parse_qs(url.query).items()})
         else:
@@ -500,9 +530,14 @@ class Handler(SimpleHTTPRequestHandler):
         if self.headers.get("Sec-Fetch-Site") == "cross-site" or self.headers.get_content_type() != "application/json":
             self.json_response(403, {"error": "That request is unavailable."})
             return
+        url = urlsplit(self.path)
+        saving_upload = url.path == "/api/uploads/save"
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 65536:
+            if saving_upload and length > uploads.MAX_REQUEST:
+                self.json_response(413, {"error": "Attachments can total up to 12 MB per entry."})
+                return
+            if not 0 < length <= (uploads.MAX_REQUEST if saving_upload else 65536):
                 raise ValueError
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
@@ -510,7 +545,12 @@ class Handler(SimpleHTTPRequestHandler):
         except (ValueError, UnicodeError):
             self.json_response(400, {"error": "Invalid request."})
             return
-        url = urlsplit(self.path)
+        if saving_upload:
+            try:
+                data = uploads.prepare(data)
+            except ApiError as error:
+                self.json_response(error.status, {"error": str(error)})
+                return
         if url.path == "/api/feedback":
             self.feedback_api(data)
         elif url.path == "/api/helper":
@@ -528,7 +568,7 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
     captions = Captions(RUNTIME)
     with ThreadingHTTPServer(("0.0.0.0", args.port), Handler) as server:
