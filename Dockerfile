@@ -15,12 +15,6 @@ RUN mkdir -p /opt/llama /opt/models \
     && rm /tmp/llama.tar.gz \
     && /opt/llama/llama-server --version
 
-RUN curl --fail --location --retry 3 \
-      'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true' \
-      -o /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
-    && echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' | sha256sum --check \
-    && chmod 0444 /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
-
 COPY community ./community
 RUN curl --fail --location --retry 3 --max-time 180 \
         https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip -o /tmp/vosk.zip \
@@ -32,6 +26,13 @@ RUN curl --fail --location --retry 3 --max-time 180 \
 COPY prototype ./prototype
 COPY tools/start_hosted.py ./tools/start_hosted.py
 RUN chmod -R a+rX /app/prototype /app/community /app/tools
+
+# Keep the large model in the final filesystem layer.
+RUN curl --fail --location --retry 3 \
+      'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true' \
+      -o /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
+    && echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' | sha256sum --check \
+    && chmod 0444 /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf
 
 ENV PORT=10000 \
     LEARN_DATA_DIR=/data \
