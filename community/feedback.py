@@ -29,7 +29,7 @@ CACHE_SECONDS = 20
 class Feedback:
     def __init__(self, database):
         self.database = database
-        self.repo = os.getenv("ONE_STEP_GITHUB_REPOSITORY", "scienceknowledge-senko-tails-eggman/one-step").strip()
+        self.repo = os.getenv("ONE_STEP_GITHUB_REPOSITORY", "scienceknowledge-senko-tails-eggman/learn-create-play-chat").strip()
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo, re.ASCII):
             raise ValueError("ONE_STEP_GITHUB_REPOSITORY must be owner/repository.")
         self.token = os.getenv("ONE_STEP_GITHUB_ISSUES_TOKEN", "").strip()

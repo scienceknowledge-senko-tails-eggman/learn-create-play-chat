@@ -61,7 +61,7 @@ write_files:
       set -euo pipefail
 
       state=/var/lib/learn-create-play-chat
-      repo=https://github.com/scienceknowledge-senko-tails-eggman/One-Step.git
+      repo=https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat.git
       app=learn-create-play-chat.service
       current=learn-create-play-chat:current
       install -d -m 0750 "$state" "$state/data"

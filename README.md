@@ -10,7 +10,7 @@ This is a free hobby project for personal and community use. There’s no shop, 
 
 ## Explore the website
 
-The [GitHub Pages site](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/learn-create-play-chat/) includes the learning library, language practice, games, and embedded web tools. The full platform uses the same source and adds a hosted Python server for shared or persistent features. [Full-site deployment status and setup](docs/hosting.md)
+The [GitHub Pages site](https://scienceknowledge-senko-tails-eggman.github.io/learn-create-play-chat/) includes the learning library, language practice, games, and embedded web tools. The full platform uses the same source and adds a hosted Python server for shared or persistent features. [Full-site deployment status and setup](docs/hosting.md)
 
 - **Learn** with picture, video, and activity lessons, language practice, scripture reading, and shared sessions.
 - **Create** with the Media Studio, the Godot Web Editor, notebooks and whiteboards, and a place to publish topics, posts, and articles.
@@ -21,7 +21,7 @@ The site offers seven interface languages and settings for text size, contrast, 
 
 ## Contribute however you like
 
-You’re welcome to share an idea, report a bug, write code, draw something, improve translations, or help make the site more accessible. Contributions made by hand and contributions made with AI are both welcome. You might have a better idea for this project than I do. I’d like to see what other people make of it. [Open an issue](https://github.com/scienceknowledge-senko-tails-eggman/One-Step/issues)
+You’re welcome to share an idea, report a bug, write code, draw something, improve translations, or help make the site more accessible. Contributions made by hand and contributions made with AI are both welcome. You might have a better idea for this project than I do. I’d like to see what other people make of it. [Open an issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues)
 
 I haven’t chosen a license for my own contributions yet. Bundled third-party code and assets carry their own license notices, including Godot, Inter, and chess.js.
 

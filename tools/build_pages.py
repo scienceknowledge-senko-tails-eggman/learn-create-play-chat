@@ -8,7 +8,7 @@ from urllib.parse import urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-REPOSITORY = "https://github.com/scienceknowledge-senko-tails-eggman/One-Step"
+REPOSITORY = "https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat"
 SLUG = "learn-create-play-chat"
 PREVIOUS_SLUG = "creative-platform"
 AVAILABLE = ("index.html", "games.html", "languages.html", "religion.html")
@@ -72,16 +72,13 @@ location.replace(destination.href);
 def add_redirects(destination, hosted_url=None):
     routes = (*AVAILABLE, "feedback.html", *(f"{route}.html" for route in SERVER_PAGES),
               "games/godot/index.html")
-    (destination / "index.html").write_text(redirect_page(hosted_url or f"./{SLUG}/"), encoding="utf-8")
-    for slug in ((PREVIOUS_SLUG, SLUG) if hosted_url else (PREVIOUS_SLUG,)):
+    aliases = (PREVIOUS_SLUG, SLUG, "") if hosted_url else (PREVIOUS_SLUG, SLUG)
+    for alias in aliases:
         for route in routes:
-            source = destination / slug / route
+            source = destination / alias / route
             source.parent.mkdir(parents=True, exist_ok=True)
-            if hosted_url:
-                target = hosted_url + route.removesuffix("index.html")
-            else:
-                relative = "../" * (len(Path(route).parts))
-                target = relative + SLUG + "/" + route.removesuffix("index.html")
+            suffix = route.removesuffix("index.html")
+            target = hosted_url + suffix if hosted_url else "../" * len(Path(route).parts) + suffix
             source.write_text(redirect_page(target), encoding="utf-8")
 
 
@@ -98,8 +95,7 @@ def build(destination, hosted_url=None):
     add_redirects(destination, hosted_url)
     if hosted_url:
         return
-    app = destination / SLUG
-    app.mkdir()
+    app = destination
     source = ROOT / "prototype"
     for name in AVAILABLE:
         (app / name).write_text(render((source / name).read_text(encoding="utf-8")), encoding="utf-8")
