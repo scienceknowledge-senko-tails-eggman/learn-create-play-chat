@@ -4,13 +4,13 @@ One Step is a learning space for everyone. It was designed with autistic people 
 
 ## Open One Step
 
-The GitHub Pages edition includes the learning library, religion and scripture, language practice, and the games. After [GitHub Pages is enabled](#activate-github-pages), open the [One Step Creative Platform](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/). The project root redirects to that address.
+The GitHub Pages edition includes the learning library, religion and scripture, language practice, and the games. Open the [One Step Creative Platform](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/). The project root redirects to that address.
 
 GitHub Pages serves static files. Use the [full app setup](#run-locally) for the Python features, including the open-model helper, live rooms and lessons, collaborative notes, uploads, publishing, comments, and media rendering.
 
 ## Games
 
-Open **Games** in a running copy of One Step to play:
+Open [Games](https://scienceknowledge-senko-tails-eggman.github.io/One-Step/creative-platform/games.html) to play:
 
 - **Chess** supports play against a computer opponent, two players sharing a screen, and remote turns by link. After a move in link mode, send your friend the updated turn link. The link carries the position and move history.
 - **Sudoku** generates puzzles with one solution. Play solo, ask the computer to fill a square, or alternate moves with someone on the same device. Share a challenge link to send the same puzzle to a friend.
