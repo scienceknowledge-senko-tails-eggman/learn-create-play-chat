@@ -1,80 +1,10 @@
 <!doctype html>
-<html lang="en" data-pages>
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Create Play Chat · Religion library</title>
-  <link rel="stylesheet" href="./library.css">
-  <link rel="stylesheet" href="./language-tools.css">
-  <link rel="stylesheet" href="./religion.css">
-  <link rel="stylesheet" href="./accessibility.css">
-  <script src="./accessibility.js" defer></script>
-  <script src="./religion.js" type="module"></script>
-</head>
-<body>
-  <a class="skip-link" href="#religion-main">Skip to content</a>
-  <header class="site-header">
-    <div class="shell header-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
-      <nav aria-label="Main">
-        <a class="nav-link" href="./games.html">Games</a>
-        <a class="nav-link" href="./" aria-current="true">Learn</a>
-        <a class="nav-link" href="./languages.html">Languages</a>
-        <a class="nav-link" href="./feedback.html">Feedback</a>
-      </nav>
-      <details class="preferences">
-        <summary>Accessibility</summary>
-        <div class="preferences-panel">
-          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
-          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
-        </div>
-      </details>
-    </div>
-  </header>
-
-  <main id="religion-main" class="shell tools-shell" tabindex="-1">
-    <div id="tradition-directory">
-      <a class="back-link" href="./"><span aria-hidden="true">←</span> Learning library</a>
-      <header class="tools-header religion-header">
-        <h1 id="religion-title" tabindex="-1">Religion and scripture</h1>
-        <p>Explore religious traditions, read selected passages, and find full editions and resources to continue reading.</p>
-      </header>
-
-      <section class="traditions" aria-labelledby="traditions-heading">
-        <h2 id="traditions-heading">Browse traditions</h2>
-        <div class="tool-form tradition-search">
-          <label for="search-traditions">Search by tradition or text</label>
-          <input type="search" id="search-traditions" maxlength="100" disabled>
-        </div>
-        <p id="tradition-count" class="tool-status" role="status"></p>
-        <ul id="tradition-list" class="tradition-grid"></ul>
-        <p class="religion-context">This starter library includes traditions with different ways of sharing teachings. In-app passages are excerpts. Each entry links to a source for further reading.</p>
-      </section>
-    </div>
-
-    <article id="tradition-reader" hidden>
-      <a class="back-link" href="#"><span aria-hidden="true">←</span> All traditions</a>
-      <header class="tools-header religion-header">
-        <h1 id="tradition-name" tabindex="-1"></h1>
-        <p id="tradition-overview"></p>
-      </header>
-      <div class="tools-layout">
-        <section class="tool-card passage-card" aria-labelledby="passage-heading">
-          <h2 id="passage-heading">Read a passage</h2>
-          <h3 id="passage-title"></h3>
-          <blockquote id="passage-quote" dir="auto"></blockquote>
-          <p id="passage-edition"></p>
-          <p id="passage-note"></p>
-          <button class="tool-button" type="button" id="copy-reading">Copy reading link</button>
-          <input type="url" id="reading-link" dir="ltr" aria-label="Reading link" readonly hidden>
-          <p class="tool-status" id="reading-status" role="status"></p>
-        </section>
-        <section class="tool-card" aria-labelledby="sources-heading">
-          <h2 id="sources-heading">Continue reading</h2>
-          <ul id="tradition-sources" class="tradition-sources"></ul>
-        </section>
-      </div>
-    </article>
-  </main>
-</body>
-</html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Create Play Chat</title><link rel="canonical" href="https://learn-create-play-chat.vercel.app/religion.html">
+<a href="https://learn-create-play-chat.vercel.app/religion.html">Open Learn Create Play Chat</a>
+<script>
+const destination = new URL(document.querySelector('a').href);
+destination.search = location.search;
+destination.hash = location.hash;
+location.replace(destination.href);
+</script></html>
