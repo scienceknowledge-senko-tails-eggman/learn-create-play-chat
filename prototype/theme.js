@@ -1,4 +1,6 @@
 import { t } from './i18n.js';
+import { request } from './api.js';
+import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
   original: { label: 'Original', canvas: '#faf9f6', surface: '#ffffff', accent: '#5637a5' },
@@ -36,6 +38,10 @@ const rooms = new Map();
 let editing;
 let applying = false;
 let preferredRoom = 'activity';
+let libraryId;
+let draftId;
+let savingLibrary = false;
+let editorVersion = 0;
 
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify({ personal, customs })); }
@@ -52,7 +58,7 @@ function luminance(hex) {
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#000000' : '#ffffff';
 
-function paint(target, palette) {
+export function paintTheme(target, palette) {
   const canvasLight = luminance(palette.canvas);
   const surfaceLight = luminance(palette.surface);
   const accentLight = luminance(palette.accent);
@@ -86,7 +92,7 @@ dialog.className = 'site-theme-dialog';
 dialog.setAttribute('aria-labelledby', 'site-theme-title');
 dialog.innerHTML = `
   <h2 id="site-theme-title">${t('Themes')}</h2>
-  <label>${t('Choose a theme')} <select data-choice></select></label>
+  <label data-choice-row>${t('Choose a theme')} <select data-choice></select></label>
   <fieldset data-custom>
     <legend>${t('Design your theme')}</legend>
     <label>${t('Theme name')} <input data-name maxlength="40" autocomplete="off" dir="auto"></label>
@@ -98,6 +104,7 @@ dialog.innerHTML = `
     <div class="site-theme-actions">
       <button type="button" data-save>${t('Save custom theme')}</button>
       <button type="button" data-delete hidden>${t('Delete saved theme')}</button>
+      <button type="button" data-library-save>${t('Save to library')}</button>
     </div>
   </fieldset>
   <div class="site-theme-preview" aria-hidden="true"><span>${t('Preview')}</span><b>${t('Accent color')}</b></div>
@@ -106,6 +113,7 @@ dialog.innerHTML = `
     <button type="button" data-personal>${t('Apply to me')}</button>
     <button type="button" data-room-apply hidden>${t('Apply to everyone')}</button>
     <button type="button" data-room-clear hidden>${t('Restore personal themes')}</button>
+    <a class="site-theme-library-link" href="/themes.html">${t('Theme Library')}</a>
     <form method="dialog"><button>${t('Close')}</button></form>
   </div>
   <p class="site-theme-status" role="status"></p>`;
@@ -129,7 +137,7 @@ function refresh() {
   const theme = room?.follow && room.theme ? room.theme : personal;
   if (theme.id !== 'original') {
     html.dataset.siteTheme = theme.id;
-    paint(html, paletteFor(theme));
+    paintTheme(html, paletteFor(theme));
   } else {
     delete html.dataset.siteTheme;
   }
@@ -163,7 +171,7 @@ function show(theme, option = optionFor(theme)) {
   find('delete').hidden = !customs.some(item => optionFor(item) === option);
   name.value = theme.id === 'custom' ? theme.name : '';
   for (const key of colors) colorFields[key].value = paletteFor(theme)[key];
-  paint(preview, paletteFor(theme));
+  paintTheme(preview, paletteFor(theme));
 }
 
 function selection() {
@@ -178,26 +186,40 @@ function selectedColors() {
 
 function report(message) { status.textContent = t(message); }
 
-export function openThemes(source) {
+function openEditor(source, entry, newTheme) {
+  editorVersion += 1;
   if (source && rooms.has(source)) preferredRoom = source;
+  libraryId = entry?.id;
+  draftId = null;
+  find('choice-row').hidden = !!entry;
+  dialog.querySelector('h2').textContent = t(entry ? 'Edit library theme' : 'Themes');
+  find('library-save').textContent = t(entry ? 'Update library theme' : 'Save to library');
   refresh();
   options();
   const room = activeRoom();
-  const theme = room?.follow && room.theme ? room.theme : personal;
+  const current = room?.follow && room.theme ? room.theme : personal;
+  const theme = entry?.theme || (newTheme ? { ...paletteFor(current), id: 'custom', name: '' } : current);
   const option = optionFor(theme);
   show(theme, [...choice.options].some(entry => entry.value === option) ? option : 'design');
   report('');
   dialog.showModal();
 }
+export function openThemes(source) { openEditor(source); }
+export function editLibraryTheme(entry) { openEditor(null, entry, true); }
 button.addEventListener('click', () => openThemes());
 
 choice.addEventListener('change', () => {
+  if (!find('choice-row').hidden) {
+    editorVersion += 1;
+    libraryId = draftId = null;
+    find('library-save').textContent = t('Save to library');
+  }
   const option = choice.value;
   const theme = customs.find(item => optionFor(item) === option) || validTheme({ id: option });
   show(theme || { id: 'custom', name: '', ...selectedColors() }, option);
   report('');
 });
-for (const field of Object.values(colorFields)) field.addEventListener('input', () => paint(preview, selectedColors()));
+for (const field of Object.values(colorFields)) field.addEventListener('input', () => paintTheme(preview, selectedColors()));
 
 find('save').addEventListener('click', () => {
   const theme = selection();
@@ -221,15 +243,47 @@ find('delete').addEventListener('click', () => {
   report('Saved theme deleted.');
 });
 
-find('personal').addEventListener('click', () => {
-  const theme = selection();
+export function applyPersonalTheme(value) {
+  const theme = validTheme(value);
   if (!theme) return;
   personal = theme;
   const room = activeRoom();
   if (room) room.follow = false;
   persist();
   refresh();
+}
+
+find('personal').addEventListener('click', () => {
+  const theme = selection();
+  if (!theme) return;
+  applyPersonalTheme(theme);
   report('Personal theme applied.');
+});
+
+find('library-save').addEventListener('click', async () => {
+  const theme = selection();
+  if (savingLibrary || theme?.id !== 'custom') return;
+  const create = !libraryId;
+  const id = libraryId || (draftId ||= crypto.randomUUID());
+  const version = editorVersion;
+  savingLibrary = true;
+  find('library-save').disabled = true;
+  report('');
+  try {
+    await themeLibrarySession();
+    const savedTheme = await request('/api/themes/save', { id, theme, create });
+    if (version === editorVersion) {
+      libraryId = savedTheme.id;
+      find('library-save').textContent = t('Update library theme');
+      report(create ? 'Theme saved privately to your library.' : 'Library theme updated.');
+    }
+    document.dispatchEvent(new Event('lcpc:library-saved'));
+  } catch (error) {
+    if (version === editorVersion) report(error.message);
+  } finally {
+    savingLibrary = false;
+    find('library-save').disabled = false;
+  }
 });
 
 followed.addEventListener('change', () => {

@@ -80,7 +80,7 @@ def build(platform):
     pages = (*AVAILABLE, "community.html", "task.html")
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
-        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html", "computer.html")
+        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html", "computer.html", "themes.html")
         files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")

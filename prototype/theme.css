@@ -34,6 +34,7 @@
 .site-theme-dialog fieldset { min-inline-size: 0; margin: .85rem 0; border: 1px solid var(--line, #776d82); border-radius: .65rem; }
 .site-theme-colors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; }
 .site-theme-actions { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; margin-block-start: .65rem; }
+.site-theme-library-link { padding: .4rem .5rem; text-underline-offset: .18em; }
 .site-theme-dialog :is([data-personal], [data-room-apply]) { background: #5637a5; color: white; }
 .site-theme-dialog .site-theme-follow { display: flex; align-items: center; gap: .45rem; }
 .site-theme-status { margin: .6rem 0 0; }

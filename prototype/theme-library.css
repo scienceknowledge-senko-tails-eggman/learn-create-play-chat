@@ -1,0 +1,34 @@
+.theme-library-header, .theme-library-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+.theme-library-header h1 { margin: 0; }
+.theme-library-header button { border: 0; }
+.theme-library-toolbar { margin-block: 1rem; }
+#theme-search label { font-weight: 650; }
+#theme-search .tool-actions { margin: .3rem 0 0; }
+#theme-search input, .library-link {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  padding: .45rem;
+}
+.theme-library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.library-theme-card { display: flex; flex-direction: column; gap: .65rem; }
+.library-theme-card h2 { margin: 0; overflow-wrap: anywhere; }
+.library-theme-card .tool-actions { margin: 0; }
+.library-theme-card select { width: fit-content; max-width: 100%; }
+.library-theme-card label { display: grid; gap: .25rem; }
+.library-theme-share-input { width: 100%; direction: ltr; }
+.library-theme-card .site-theme-preview { min-height: 6rem; }
+#library-preview .site-theme-preview { min-height: 8rem; }
+#preview-theme-name { overflow-wrap: anywhere; }
+.library-theme-status:empty { display: none; }

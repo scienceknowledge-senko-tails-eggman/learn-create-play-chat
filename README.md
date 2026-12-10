@@ -25,6 +25,8 @@ Screen sharing uses your browser’s picker. Shared controls stay inside the sup
 
 Open **Themes** to choose a preset or design and save your own palette. A host can apply a theme to everyone in a private activity room or live learning session, including people who join later. Each person can switch back to their own theme at any time. High contrast takes priority.
 
+Choose **Save to library** in the theme editor to keep a custom palette under **My themes**. Library saves start private. You can make one invite-only, renew its link, or publish it so anyone can find, preview, and apply it. Your library is tied to your guest profile in this browser. [Browse the Theme Library](https://learn-create-play-chat.vercel.app/themes.html)
+
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
 Open **Shared computer** from the AI task helper. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="same-origin">
+  <title>Learn Create Play Chat · Theme Library</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./theme-library.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./theme-library.js" type="module"></script>
+</head>
+<body>
+  <a class="skip-link" href="#theme-library">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./">Learn</a>
+        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" href="./themes.html" aria-current="page">Theme Library</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main id="theme-library" class="shell tools-shell" tabindex="-1">
+    <header class="tools-header theme-library-header">
+      <h1>Theme Library</h1>
+      <button type="button" class="primary" id="new-theme" disabled>New theme</button>
+    </header>
+    <div class="theme-library-toolbar">
+      <div class="tool-actions" role="group" aria-label="Theme collections">
+        <button type="button" class="tool-button" id="public-themes" aria-pressed="true" disabled>Public gallery</button>
+        <button type="button" class="tool-button" id="my-themes" aria-pressed="false" disabled>My themes</button>
+      </div>
+      <form id="theme-search" role="search">
+        <label for="theme-query">Search themes</label>
+        <div class="tool-actions">
+          <input type="search" id="theme-query" maxlength="40" dir="auto">
+          <button type="submit" class="tool-button" disabled>Search</button>
+        </div>
+      </form>
+    </div>
+    <p id="my-themes-note" hidden>My themes are tied to your guest profile in this browser. Anyone with an invite link can open the theme.</p>
+    <p id="theme-library-status" role="status"></p>
+    <section class="theme-library-grid" id="theme-results" aria-label="Themes" aria-busy="true"></section>
+    <div class="tool-actions">
+      <button type="button" class="tool-button" id="previous-themes" hidden>Previous</button>
+      <button type="button" class="tool-button" id="next-themes" hidden>Next</button>
+    </div>
+  </main>
+  <dialog class="site-theme-dialog" id="library-preview" aria-labelledby="preview-theme-name">
+    <h2 id="preview-theme-name" dir="auto"></h2>
+    <div id="preview-theme-sample"></div>
+    <div class="site-theme-actions">
+      <button type="button" class="primary" id="apply-library-theme">Apply to me</button>
+      <form method="dialog"><button>Close</button></form>
+    </div>
+  </dialog>
+</body>
+</html>

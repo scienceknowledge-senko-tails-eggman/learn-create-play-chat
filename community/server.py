@@ -23,6 +23,7 @@ import helper_ai
 import media_studio
 import practice
 import study
+import themes
 import uploads
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -345,6 +346,7 @@ GET_ROUTES = {
     **study.GET_ROUTES,
     **uploads.GET_ROUTES,
     **discussion.GET_ROUTES,
+    **themes.GET_ROUTES,
     "/api/rooms": lambda db, user, data: {"rooms": list_rooms(db, user)},
     "/api/messages": read_messages,
 }
@@ -353,6 +355,7 @@ POST_ROUTES = {
     **study.POST_ROUTES,
     **uploads.POST_ROUTES,
     **discussion.POST_ROUTES,
+    **themes.POST_ROUTES,
     "/api/name": set_name,
     "/api/media/suggest/prepare": media_studio.prepare_suggestion,
     "/api/messages": post_message,
@@ -452,9 +455,9 @@ class Handler(SimpleHTTPRequestHandler):
                     token = None
                     if url.path not in routes:
                         raise ApiError(404, "This action is unavailable.")
-                    if not session:
+                    if not session and url.path not in themes.PUBLIC_ROUTES:
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
-                    response = routes[url.path](db, session["id"], data)
+                    response = routes[url.path](db, session["id"] if session else None, data)
             self.json_response(200, response, token)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
@@ -667,7 +670,7 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA)
         uploads.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
     captions = Captions(RUNTIME)
