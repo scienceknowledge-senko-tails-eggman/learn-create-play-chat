@@ -16,6 +16,13 @@ const setStatus = message => { root.querySelector('#computer-status').textConten
 const colors = ['#6844a7', '#8c3d57', '#135968', '#35652c', '#98461e', '#3f56a5', '#815816'];
 const assets = '/computer-assets/';
 const localIdentity = Symbol('local');
+const systems = {
+  linux: {
+    bzimage: { url: assets + 'buildroot-bzimage.bin' },
+    cmdline: 'tsc=reliable random.trust_cpu=on',
+  },
+  kolibri: { fda: { url: assets + 'kolibri.img' } },
+};
 
 let machine;
 let booting = false;
@@ -92,7 +99,7 @@ form.addEventListener('submit', async event => {
       ...(iso?.size && { cdrom: { buffer: iso } }),
       ...(disk?.size && { hda: { buffer: disk } }),
       ...(iso?.size && { boot_order: 0x123 }), // CD, hard disk, floppy.
-    } : { hda: { url: assets + 'tinycore-11.iso', size: 19922944, async: false } };
+    } : systems[system.value];
     machine = new V86({
       wasm_path: assets + 'v86.wasm',
       bios: { url: assets + 'seabios.bin' },
@@ -109,7 +116,7 @@ form.addEventListener('submit', async event => {
     await waitForBoot(machine);
     input = createComputerInput(machine, canvas);
     ready = true;
-    setStatus('Computer on. The operating system is booting.');
+    setStatus('Computer is running.');
   } catch {
     await stopComputer();
     setStatus('Could not start the computer. Check the boot files and try again.');

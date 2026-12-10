@@ -5,8 +5,12 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/computer-assets/tinycore-11.iso",
-      "destination": "https://i.copy.sh/TinyCore-11.0.iso"
+      "source": "/computer-assets/buildroot-bzimage.bin",
+      "destination": "https://i.copy.sh/buildroot-bzimage.bin"
+    },
+    {
+      "source": "/computer-assets/kolibri.img",
+      "destination": "https://i.copy.sh/kolibri.img"
     },
     {
       "source": "/computer-assets/seabios.bin",

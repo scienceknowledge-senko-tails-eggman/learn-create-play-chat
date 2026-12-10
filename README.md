@@ -18,14 +18,14 @@ Open **Work together** on the page you want to use, create a private room for **
 | Use the Godot web editor, RetroArch, Ruffle, or itch.io | Share the tool on screen and work or play together while the host handles controls inside the embedded tool. |
 | Learn a subject or practice a language | Use shared lesson controls, screen-share a lesson, scripture, or language exercise, or join a self-paced or competitive learning session. |
 | Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
-| Use a virtual computer | Start Tiny Core Linux or boot your own compatible x86 image. Invite people to watch the display, point with separate cursors, or send mouse and keyboard input when you enable it. |
+| Use a virtual computer | Start a Buildroot Linux terminal or a KolibriOS desktop, or boot your own compatible x86 image. Invite people to watch the display, point with separate cursors, or send mouse and keyboard input when you enable it. |
 | Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |
 
 Screen sharing uses your browser’s picker. Shared controls stay inside the supported features listed above. Guests can watch third-party embeds through screen sharing.
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-Open **Shared computer** from the AI task helper. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Tiny Core Linux](http://tinycorelinux.net/)
+Open **Shared computer** from the AI task helper. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [KolibriOS](https://kolibrios.org/en/)
 
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 
