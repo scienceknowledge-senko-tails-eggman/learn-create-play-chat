@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { createHelperAi } from './helper-ai.js';
 import { appLanguage, t } from './i18n.js';
 
 const onVercel = document.documentElement.hasAttribute('data-vercel');
@@ -96,9 +97,9 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
           </fieldset>
           <details class="studio-section">
             <summary data-msg>AI-assisted edits</summary>
-            <p class="studio-hint" data-msg>The open model uses your instructions, current settings, and clip duration to suggest changes.</p>
+            <p class="studio-hint" data-msg>Your selected AI uses the edit instructions, settings, and clip duration to suggest changes.</p>
             <label><span data-msg>Describe the edit</span><textarea name="instruction" maxlength="500" rows="2"></textarea></label>
-            <div class="tool-actions"><button type="button" class="tool-button" data-ai data-msg>Suggest edits</button></div>
+            <div class="tool-actions"><button type="button" class="ai-provider-button" data-ai-provider data-msg>AI provider</button><button type="button" class="tool-button" data-ai data-msg>Suggest edits</button></div>
           </details>
           <div class="tool-actions">
             <button type="submit" class="primary" data-apply data-msg>Apply edits</button>
@@ -119,6 +120,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
   const status = root.querySelector('[role="status"]');
   const apply = root.querySelector('[data-apply]');
   const ai = root.querySelector('[data-ai]');
+  const assistant = createHelperAi(root.querySelector('[data-ai-provider]'));
   const download = root.querySelector('[data-export]');
   const use = root.querySelector('[data-use]');
   const fields = root.querySelector('[data-controls]');
@@ -252,8 +254,8 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
       return;
     }
     const data = { kind: current.kind, instruction, settings: settings(), duration: current.duration };
-    perform('The open model is suggesting edits…', async (signal) => {
-      const result = await request('/api/media/suggest', data, { signal });
+    perform('AI is suggesting edits…', async (signal) => {
+      const result = await assistant.suggest(data, signal);
       return () => {
         const changes = Object.entries(result.settings);
         if (!changes.length) return announce('The suggested settings already match your controls.');

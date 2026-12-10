@@ -354,6 +354,7 @@ POST_ROUTES = {
     **uploads.POST_ROUTES,
     **discussion.POST_ROUTES,
     "/api/name": set_name,
+    "/api/media/suggest/prepare": media_studio.prepare_suggestion,
     "/api/messages": post_message,
     "/api/individual": private_room,
     "/api/invites": make_invite,
@@ -475,7 +476,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if room_id and room_access(db, user, room_id)["kind"] != "individual":
                     raise ApiError(400, "Use the AI helper in an individual room.")
             with self.reply_slot(user, provider):
-                if provider == "custom":
+                if provider in helper_ai.DIRECT_PROVIDERS:
                     reply = helper_ai.custom_reply(data)
                 else:
                     reply = helper_ai.generate(data, provider, mode, language, message)

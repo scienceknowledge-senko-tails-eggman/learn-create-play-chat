@@ -9,7 +9,7 @@ import os
 import subprocess
 
 from api_validation import ApiError
-from helper_ai import local_completion, reply_slot
+from helper_ai import DIRECT_PROVIDERS, PROVIDERS, generate_with_provider, reply_slot
 from uploads import MAX_FILE, checked_text, prepare
 
 MEDIA_KINDS = ("photo", "audio", "video")
@@ -50,7 +50,7 @@ def settings_for(kind, given):
     return settings
 
 
-def suggest(user, data):
+def suggestion_request(data):
     kind = kind_for(data)
     prompt = checked_text(data, "instruction", 500)
     duration = data.get("duration")
@@ -82,15 +82,30 @@ def suggest(user, data):
     if kind == "video":
         system += " Keep audio unchanged unless the user asks to edit sound, and keep the picture unchanged when they only ask to edit sound."
 
-    with reply_slot(user):
-        result = local_completion(system, prompt, max_tokens=350, schema=schema)
+    return kind, current, duration if valid_duration else MAX_DURATION, system, prompt, schema
+
+
+def prepare_suggestion(db, user, data):
+    _, _, _, system, prompt, schema = suggestion_request(data)
+    return {"system": system, "message": prompt, "schema": schema}
+
+
+def suggest(user, data):
+    kind, current, end_limit, system, prompt, schema = suggestion_request(data)
+    provider = data.get("provider", "local")
+    if not isinstance(provider, str) or provider not in PROVIDERS:
+        raise ApiError(400, "Choose an available AI provider.")
+    if provider in DIRECT_PROVIDERS:
+        result = checked_text(data, "reply", 1500)
+    else:
+        with reply_slot(user):
+            result = generate_with_provider(data, provider, system, prompt, schema=schema)
     try:
         proposed = json.loads(result)
-        if not isinstance(proposed, dict) or not proposed or not proposed.keys() <= properties.keys():
+        if not isinstance(proposed, dict) or not proposed or not proposed.keys() <= schema["properties"].keys():
             raise ValueError
         settings = settings_for(kind, {**current, **proposed})
-        end_limit = duration + 0.05 if valid_duration else MAX_DURATION
-        if settings.get("end", 0) > end_limit or settings.get("start", 0) >= end_limit:
+        if settings.get("end", 0) > end_limit + 0.05 or settings.get("start", 0) >= end_limit + 0.05:
             raise ValueError
     except (ValueError, ApiError):
         raise ApiError(502, "The AI could not suggest valid edits. Try a more specific instruction.") from None

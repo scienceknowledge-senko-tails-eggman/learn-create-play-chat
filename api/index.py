@@ -103,8 +103,8 @@ class HostedRequest(server.Handler):
             yield
 
     def reserve_ai(self, user):
-        if not (server.helper_ai.groq_credential() or server.helper_ai.gateway_credential()):
-            raise ApiError(503, "The hosted open model is temporarily unavailable.")
+        if not server.helper_ai.hosted_model_available():
+            raise ApiError(503, "Choose LM Studio or connect your own AI key.")
         now = int(time.time())
         minute, day = now // 60, now // 86400
         with closing(self.connect()) as db, db:
@@ -123,14 +123,18 @@ class HostedRequest(server.Handler):
                     raise ApiError(429, "The hosted AI limit was reached. Try again later.")
 
     def studio_suggestion(self, user, data):
-        self.reserve_ai(user)
+        if data.get("provider", "local") == "local":
+            self.reserve_ai(user)
         return super().studio_suggestion(user, data)
 
     def dispatch(self):
         if not urlsplit(self.path).path.startswith("/api/"):
             self.json_response(404, {"error": "This action is unavailable."})
         elif self.command == "GET":
-            self.do_GET()
+            if urlsplit(self.path).path == "/api/ai/options":
+                self.json_response(200, {"siteModel": bool(server.helper_ai.hosted_model_available())})
+            else:
+                self.do_GET()
         elif self.command == "POST":
             origin = self.headers.get("Origin")
             scheme = self.headers.get("X-Forwarded-Proto", "http").split(",")[0].strip()
@@ -143,15 +147,11 @@ class HostedRequest(server.Handler):
 
 
 def app(environ, start_response):
-    invocation_token = environ.get("HTTP_X_VERCEL_OIDC_TOKEN", "") if os.getenv("VERCEL") == "1" else ""
-    current = server.helper_ai.vercel_invocation_token.set(invocation_token)
     try:
         handler = HostedRequest(environ)
         handler.dispatch()
     except ValueError:
         start_response("400 Bad Request", [("Content-Type", "application/json"), ("Cache-Control", "no-store")])
         return [b'{"error":"Invalid request."}']
-    finally:
-        server.helper_ai.vercel_invocation_token.reset(current)
     start_response(f"{handler.status} {HTTPStatus(handler.status).phrase}", handler.response_headers)
     return [handler.wfile.getvalue()]

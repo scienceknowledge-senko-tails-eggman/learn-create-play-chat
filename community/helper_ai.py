@@ -1,12 +1,12 @@
 """Generate replies without passing room history or storing provider credentials."""
 from contextlib import contextmanager
-from contextvars import ContextVar
 from http.client import HTTPException
 import json
 import os
 import re
 from threading import Lock
 from urllib.error import HTTPError
+from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from api_validation import ApiError, text
@@ -19,6 +19,7 @@ PROVIDERS = {
     "gemini": "Gemini",
     "claude": "Claude",
     "custom": "Custom AI",
+    "lmstudio": "LM Studio",
 }
 DEFAULTS = {
     "openai": "gpt-4.1-mini",
@@ -89,40 +90,29 @@ def provider_options(data, provider):
     return key, model
 
 
-vercel_invocation_token = ContextVar("vercel_invocation_token", default="")
+DIRECT_PROVIDERS = {"custom", "lmstudio"}
 
 
-def gateway_credential():
-    return os.environ.get("AI_GATEWAY_API_KEY", "").strip() or vercel_invocation_token.get()
-
-
-def groq_credential():
-    return os.environ.get("GROQ_API_KEY", "").strip()
+def hosted_model_available():
+    try:
+        url = urlsplit(os.environ.get("ONE_STEP_LOCAL_AI_URL", ""))
+    except ValueError:
+        return False
+    return (url.scheme == "https" and url.hostname and not url.username and not url.password
+            and not url.query and not url.fragment and url.path.endswith("/chat/completions")
+            and bool(os.environ.get("ONE_STEP_LOCAL_AI_API_KEY")))
 
 
 def local_completion(system, message, *, max_tokens=100, schema=None):
     headers = {"Content-Type": "application/json"}
-    groq_key = groq_credential()
-    gateway_key = gateway_credential()
-    if groq_key:
-        url = "https://api.groq.com/openai/v1/chat/completions"
-        model = "openai/gpt-oss-20b"
-        headers["Authorization"] = "Bearer " + groq_key
-    elif gateway_key:
-        url = "https://ai-gateway.vercel.sh/v1/chat/completions"
-        model = os.environ.get("AI_GATEWAY_MODEL") or "meta/llama-3.1-8b"
-        headers["Authorization"] = "Bearer " + gateway_key
-    elif os.environ.get("VERCEL"):
-        raise ApiError(503, "The hosted open model is temporarily unavailable.")
-    else:
-        url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
-        model = os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct")
-    payload = {"model": model,
-               "messages": openai_messages(system, message), "temperature": 0.2 if schema else 0.3,
-               "max_tokens": max_tokens}
-    if groq_key:
-        payload.pop("max_tokens")
-        payload.update(max_completion_tokens=max(1024, max_tokens), reasoning_effort="low", include_reasoning=False)
+    if os.environ.get("VERCEL") and not hosted_model_available():
+        raise ApiError(503, "Choose LM Studio or connect your own AI key.")
+    url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
+    model = os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct")
+    if key := os.environ.get("ONE_STEP_LOCAL_AI_API_KEY"):
+        headers["Authorization"] = "Bearer " + key
+    payload = {"model": model, "messages": openai_messages(system, message),
+               "temperature": 0.2 if schema else 0.3, "max_tokens": max_tokens}
     if schema:
         payload["response_format"] = {"type": "json_schema",
                                       "json_schema": {"name": "media_edits", "strict": True, "schema": schema}}
@@ -130,10 +120,13 @@ def local_completion(system, message, *, max_tokens=100, schema=None):
 
 
 def generate(data, provider, mode, language, message):
-    system = system_prompt(mode, language)
+    return generate_with_provider(data, provider, system_prompt(mode, language), message)
+
+
+def generate_with_provider(data, provider, system, message, *, schema=None):
     headers = {"Content-Type": "application/json"}
     if provider == "local":
-        return local_completion(system, message)
+        return local_completion(system, message, max_tokens=350 if schema else 100, schema=schema)
     else:
         key, model = provider_options(data, provider)
         if provider == "gemini":

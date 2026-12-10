@@ -194,9 +194,7 @@ async function refreshMessages(activeVersion) {
 
 function updateComposerNote() {
   byId('composer-note').textContent = current?.kind === 'individual' && helperMode.value
-    ? t(hostedPreview
-      ? 'The hosted AI service receives your current prompt. Room members can read your prompt and reply.'
-      : 'The selected AI receives only your current prompt. Room members can read your prompt and reply.')
+    ? t('The selected AI receives only your current prompt. Room members can read your prompt and reply.')
     : current?.kind === 'voice' ? t('Room chat is visible to people who have access to this room.') : '';
 }
 helperMode.addEventListener('change', updateComposerNote);

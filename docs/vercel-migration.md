@@ -6,29 +6,38 @@ Vercel serves the site, bundled games and Godot editor, and the Python API from 
 
 1. Open the [Vercel dashboard](https://vercel.com/new) and import the existing `scienceknowledge-senko-tails-eggman/learn-create-play-chat` repository. Select **Other**, keep the repository root, and use Node 24. The repository declares the build command, static output, API routes, and Python 3.12 runtime.
 2. Create an empty [Turso database](https://turso.tech/pricing) for the Vercel deployment. Set its URL and token in the Vercel project's environment variables. The first API request creates the tables and default rooms. Use a separate database if preview deployments should have community access.
-3. Add the LiveKit and GitHub credentials below for the corresponding features. The AI helper can use a Groq key or the Vercel project’s built-in OIDC authentication. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
+3. Add the LiveKit and GitHub credentials below for the corresponding features. Visitors can use LM Studio or connect a provider with their own API key. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
 4. Deploy and open `/api/health` on the new address. A ready database returns `{"status":"ready"}`. Verify the hosted features before switching the public GitHub Pages address.
 
 | Vercel environment variable | Enables |
 | --- | --- |
 | `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` | Shared and private chat, comments, competitive and casual sessions, notebooks, whiteboards, publishing, and attachments |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` | Voice and camera rooms. Use the `wss://` project URL. Room text chat works with the database alone. |
-| `GROQ_API_KEY` or optional `AI_GATEWAY_API_KEY` and `AI_GATEWAY_MODEL` | The default hosted open-model helper and AI Media Studio suggestions. With a Groq key, the app uses `openai/gpt-oss-20b`. Otherwise it uses the Vercel AI Gateway, where the account must qualify for inference. Its default is `meta/llama-3.1-8b`. Without a Gateway API key, the app uses the project’s Vercel OIDC identity. Personal API providers remain available in the task helper. |
 | `ONE_STEP_GITHUB_ISSUES_TOKEN` | Bug reports and feature requests submitted from the site. Use a credential scoped to Issues write access for this repository. GitHub issue links work without the credential. |
 
-[Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Vercel AI Gateway pricing](https://vercel.com/docs/ai-gateway/pricing) · [LiveKit pricing](https://livekit.io/pricing)
+[Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [LiveKit pricing](https://livekit.io/pricing)
 
 ## Current production setup
 
-The Vercel project is connected to GitHub and uses Turso Starter. The public routes, database health check, and private-room invitation flow passed on the Vercel address. Voice and camera require LiveKit Cloud configuration. Direct issue submission requires a GitHub Issues credential.
+The Vercel project is connected to GitHub and uses Turso Starter. The public routes, database health check, and private-room invitation flow passed on the Vercel address. Voice and camera use the LiveKit Cloud project connected to Vercel. Direct issue submission requires a GitHub Issues credential.
 
-The AI Gateway asked for a payment card before allowing inference. A key from [Groq](https://console.groq.com/keys) can enable the open model without using Vercel AI Gateway. Add the key to the Vercel production environment and redeploy.
+## Connect LM Studio
+
+1. On the device you use to open the site, load your Llama model in LM Studio and start its local server. Enable **CORS**, keep server authentication on if you use it, and leave **Serve on Local Network** off.
+2. In the task helper, a private helper room, or Media Studio, choose **AI provider → LM Studio (this device)**. Enter the model ID shown in LM Studio and, if you enabled authentication, its API token. The default URL is `http://127.0.0.1:1234/v1/chat/completions`.
+3. If the browser asks for local network access, allow it for `learn-create-play-chat.vercel.app`. A browser that blocks access to localhost can still use a personal provider key or a trusted HTTPS OpenAI-compatible endpoint.
+
+The browser connects directly to LM Studio on the device running the browser. Other visitors can use their own LM Studio or their own OpenAI, Gemini, or Claude API key. Keys stay in the open page and are sent only as needed to run a request. With a private helper room, its members can see the saved prompt and reply. Media Studio sends the AI edit instructions, control values, and duration. Rendering the source file is a separate operation.
+
+To provide a shared site model, configure `ONE_STEP_LOCAL_AI_URL`, `ONE_STEP_LOCAL_AI_MODEL`, and `ONE_STEP_LOCAL_AI_API_KEY` in Vercel and redeploy. The URL must be a reachable, authenticated HTTPS chat-completions endpoint. Put access control in front of LM Studio before connecting it to Vercel. Its host must be running when visitors use the model. The **Site model** option appears once the deployment has that configuration.
+
+[LM Studio server settings](https://lmstudio.ai/docs/developer/core/server/settings) · [LM Studio API tokens](https://lmstudio.ai/docs/developer/core/server/authentication)
 
 ## What changed for Vercel
 
 - New attachments can total **3 MiB per save**. Multiple saves can add attachments up to the existing 12 MiB per entry and five-file limit. Media Studio accepts files up to **3 MiB** and exports files below **4 MB**. These bounds leave space for encoding and headers in Vercel's request and response limits.
 - Voice and camera start off. A speaker can opt in to share captions. While their microphone is on, their browser may use its speech-recognition service. Participants can read shared captions in the room. Availability depends on the speaker's browser. Room text chat is also available.
-- Public chat and collaborative pages check for updates every few seconds while visible and pause those requests when hidden. Hosted AI has a daily cap so a burst of requests cannot use the whole deployment allowance. Provider quotas still apply.
+- Public chat and collaborative pages check for updates every few seconds while visible and pause those requests when hidden. The optional shared site model has a daily request cap. Personal provider quotas still apply.
 - The GitHub Pages site continues to serve visitors during testing. The new database starts empty. Existing private messages, uploads, and guest cookies do not transfer automatically. Keep any backups private and agree on what data to move before importing it.
 
 [Vercel Function limits](https://vercel.com/docs/functions/limitations)
