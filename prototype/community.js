@@ -413,6 +413,7 @@ join.addEventListener('click', launch(async () => {
   });
   voice = session;
   join.disabled = true;
+  voiceStatus.textContent = t('Connecting to voice. Room chat is available.');
   try {
     await session.join(current.id);
     if (voice !== session) return;

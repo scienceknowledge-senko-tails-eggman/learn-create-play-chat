@@ -37,7 +37,19 @@ export class VoiceRoom {
         if (topic !== captionTopic || !person || bytes.length > 1600) return;
         this.showCaption(person, new TextDecoder().decode(bytes));
       });
-    await this.room.connect(url, token);
+    let deadline;
+    try {
+      await Promise.race([
+        this.room.connect(url, token),
+        new Promise((_, reject) => {
+          deadline = setTimeout(() => reject(new Error(
+            'The voice connection timed out. Try rejoining, or use the room’s text chat.'
+          )), 25000);
+        }),
+      ]);
+    } finally {
+      clearTimeout(deadline);
+    }
     if (!this.active) {
       await this.room.disconnect();
       return;
