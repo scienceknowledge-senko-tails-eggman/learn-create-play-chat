@@ -247,7 +247,7 @@ function openDetail(entry, focus = true) {
         }
         row.append(sample);
       }
-      const link = element('a', file.name);
+      const link = element('a', t('Download {name}', { name: file.name }));
       link.href = './api/uploads/files/' + file.id;
       link.download = file.name;
       row.append(link, document.createTextNode(` (${fileSize(file.size)})`));

@@ -1,0 +1,83 @@
+// The build prepends the versioned file list to this service worker.
+const prefix = 'lcpc-offline-';
+const cacheName = prefix + packVersion;
+const paths = new Set(packFiles);
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(cacheName);
+    try {
+      // Limit concurrent downloads while making the pack available as one unit.
+      for (let offset = 0; offset < packFiles.length; offset += 12) {
+        const batch = packFiles.slice(offset, offset + 12);
+        const downloads = await Promise.allSettled(batch.map(async path => {
+          const request = new Request(new URL(path, self.location.origin), { cache: 'reload', credentials: 'omit' });
+          const response = await fetch(request);
+          if (response.status !== 200 || response.redirected) throw new Error('Offline file unavailable: ' + path);
+          await cache.put(request, response);
+        }));
+        const failure = downloads.find(result => result.status === 'rejected');
+        if (failure) throw failure.reason;
+      }
+    } catch (error) {
+      await caches.delete(cacheName);
+      throw error;
+    }
+  })());
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    await Promise.all((await caches.keys())
+      .filter(key => key.startsWith(prefix) && key !== cacheName)
+      .map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
+});
+
+async function mediaRange(response, range) {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range);
+  const file = await response.blob();
+  const start = match?.[1] ? Number(match[1]) : Math.max(0, file.size - Number(match?.[2]));
+  const end = match?.[1] && match[2] ? Math.min(file.size - 1, Number(match[2])) : file.size - 1;
+  if (!match || (!match[1] && !match[2]) || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) ||
+      start > end || start >= file.size) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + file.size } });
+  }
+  const body = file.slice(start, end + 1, file.type);
+  return new Response(body, {
+    status: 206,
+    headers: {
+      'Content-Type': file.type || 'application/octet-stream',
+      'Content-Length': String(body.size),
+      'Content-Range': `bytes ${start}-${end}/${file.size}`,
+      'Accept-Ranges': 'bytes',
+    },
+  });
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.origin !== self.location.origin ||
+      url.pathname.startsWith('/api/') || /^\/games\/godot(?:\/|$)/.test(url.pathname)) return;
+
+  const path = url.pathname === '/' ? '/index.html' : url.pathname;
+  const inPack = paths.has(path);
+  if (!inPack && request.mode !== 'navigate') return;
+
+  event.respondWith((async () => {
+    try {
+      return await fetch(request);
+    } catch {
+      const cache = await caches.open(cacheName);
+      const response = inPack ? await cache.match(path) : null;
+      if (response) {
+        const range = request.headers.get('Range');
+        return range ? mediaRange(response, range) : response;
+      }
+      if (request.mode === 'navigate') return await cache.match('/offline.html') || Response.error();
+      return Response.error();
+    }
+  })());
+});

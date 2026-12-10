@@ -12,6 +12,8 @@ const results = byId('theme-results');
 const next = byId('next-themes');
 const previous = byId('previous-themes');
 const preview = byId('library-preview');
+const copyButton = byId('copy-library-theme');
+const copyStatus = byId('theme-copy-status');
 const pageSize = 12;
 const labels = { private: 'Private', invite: 'Invite only', public: 'Public' };
 const create = (tag, content, classes) => {
@@ -27,6 +29,8 @@ let listVersion = 0;
 let linkVersion = 0;
 let previewed;
 let previewLink;
+let previewSource;
+const copyIds = new WeakMap();
 
 function action(label, handle, style = 'tool-button') {
   const button = create('button', t(label), style);
@@ -45,9 +49,12 @@ function sample(theme) {
   return sample;
 }
 
-function showPreview(theme, link) {
+function showPreview(theme, link, source) {
   previewed = theme;
   previewLink = link;
+  previewSource = source;
+  copyButton.hidden = !source;
+  copyStatus.textContent = '';
   byId('preview-theme-name').textContent = theme.name;
   byId('preview-theme-sample').replaceChildren(sample(theme));
   if (!preview.open) preview.showModal();
@@ -62,14 +69,34 @@ function apply(theme) {
 byId('apply-library-theme').addEventListener('click', () => {
   if (previewed) apply(previewed);
 });
+copyButton.addEventListener('click', () => {
+  if (previewSource) saveCopy(previewSource, copyButton, message => { copyStatus.textContent = t(message); });
+});
 preview.addEventListener('close', () => {
   if (previewLink && location.hash.slice(1) === previewLink) {
     const url = new URL(location.href);
     url.hash = '';
     history.replaceState(null, '', url);
   }
-  previewed = previewLink = null;
+  previewed = previewLink = previewSource = null;
 });
+
+async function saveCopy(source, button, report) {
+  if (button.disabled) return;
+  button.disabled = true;
+  if (!copyIds.has(source)) copyIds.set(source, crypto.randomUUID());
+  try {
+    await themeLibrarySession();
+    await request('/api/themes/copy', { id: copyIds.get(source), ...source });
+    if (preview.open) preview.close();
+    await chooseTab('mine');
+    notice('A private copy was saved to My themes.');
+  } catch (error) {
+    report(error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
 
 function shareControls(entry) {
   const controls = create('div');
@@ -102,9 +129,13 @@ function card(entry, owner) {
   const name = create('h2', theme.name);
   name.dir = 'auto';
   const actions = create('div', '', 'tool-actions');
-  actions.append(action('Preview', () => showPreview(theme)), action('Apply to me', () => apply(theme)));
+  const source = owner ? null : { sourceId: entry.id };
+  actions.append(action('Preview', () => showPreview(theme, null, source)), action('Apply to me', () => apply(theme)));
   item.append(name, sample(theme), actions);
-  if (!owner) return item;
+  if (!owner) {
+    actions.append(action('Save a copy', event => saveCopy(source, event.currentTarget, notice)));
+    return item;
+  }
 
   actions.append(action('Edit library theme', () => editLibraryTheme(entry)));
   const visibility = create('select');
@@ -216,7 +247,7 @@ async function openLink() {
     if (version !== linkVersion || location.hash.slice(1) !== hash) return;
     const theme = validTheme(record.theme);
     if (!theme) throw new Error('This theme is unavailable.');
-    showPreview(theme, hash);
+    showPreview(theme, hash, invite ? { invite } : { sourceId: publicId });
   } catch (error) {
     if (version === linkVersion && location.hash.slice(1) === hash) notice(error.message);
   }

@@ -134,6 +134,23 @@ def save(db, user, data):
     return result(owned(db, user, theme_id), owner=True)
 
 
+def copy_theme(db, user, data):
+    theme_id = identifier(data)
+    existing = db.execute("SELECT * FROM theme_library WHERE id = ? AND owner = ?", (theme_id, user)).fetchone()
+    if existing:
+        return result(existing, owner=True)
+    if "invite" in data:
+        source = invited(db, user, data)
+    else:
+        source = preview(db, user, {"id": data.get("sourceId")})
+    values = (*palette(source["theme"]), time.time_ns() // 1_000_000)
+    db.execute("""
+        INSERT INTO theme_library (name, canvas, surface, accent, updated_at, id, owner)
+        VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
+    """, (*values, theme_id, user))
+    return result(owned(db, user, theme_id), owner=True)
+
+
 def change_visibility(db, user, data):
     row = owned(db, user, identifier(data))
     visibility = data.get("visibility")
@@ -168,6 +185,7 @@ GET_ROUTES = {
 POST_ROUTES = {
     "/api/themes/invite": invited,
     "/api/themes/save": save,
+    "/api/themes/copy": copy_theme,
     "/api/themes/visibility": change_visibility,
     "/api/themes/delete": delete,
 }

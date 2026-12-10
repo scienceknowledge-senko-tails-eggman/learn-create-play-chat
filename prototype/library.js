@@ -1,5 +1,6 @@
 import { appLanguage, languages, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
+import { downloadLink } from './file-download.js';
 
 const showDiscussion = document.documentElement.hasAttribute('data-pages')
   ? () => {} : createDiscussion(document.querySelector('#entry-discussion'));
@@ -191,6 +192,9 @@ function renderPicture(lesson) {
   figure.append(picture, element('figcaption', t(lesson.picture)));
   lessonPanel.append(element('h3', t('See the idea')), figure, element('p', t(lesson.idea)));
   lessonPanel.append(element('p', t(lesson.example)));
+  const downloads = element('div', undefined, 'tool-actions');
+  downloads.append(downloadLink(mediaPath(lesson, 'webp'), t('Download picture')));
+  lessonPanel.append(downloads);
 }
 
 function renderVideo(lesson, complete) {
@@ -215,7 +219,10 @@ function renderVideo(lesson, complete) {
   const lines = element('ol');
   lines.append(...lesson.frames.map((line) => element('li', t(line))));
   transcript.append(summary, lines);
-  lessonPanel.append(element('h3', t('Watch the idea')), video, transcript);
+  const downloads = element('div', undefined, 'tool-actions');
+  downloads.append(downloadLink(mediaPath(lesson, 'mp4'), t('Download video')),
+    downloadLink(captions.src, t('Download captions'), lesson.id + '-' + appLanguage + '.vtt'));
+  lessonPanel.append(element('h3', t('Watch the idea')), video, downloads, transcript);
 }
 
 function makeRobotModel() {

@@ -27,6 +27,10 @@ Open **Themes** to choose a preset or design and save your own palette. A host c
 
 Choose **Save to library** in the theme editor to keep a custom palette under **My themes**. Library saves start private. You can make one invite-only, renew its link, or publish it so anyone can find, preview, and apply it. Your library is tied to your guest profile in this browser. [Browse the Theme Library](https://learn-create-play-chat.vercel.app/themes.html)
 
+Choose **Save a copy** on a public or invited theme to get a private copy you can edit and share independently.
+
+Open **Offline** in the header and choose **Download for offline use** while connected. The download includes the built-in lessons and media, language practice, chess, sudoku, solitaire, scripture, local themes, and the virtual computer. Live collaboration, hosted tools, and shared libraries need a connection. Lesson pictures, videos, captions, language audio, recordings, and library attachments have individual download links for keeping files on your device.
+
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
 Open **Shared computer** from the AI task helper. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)

@@ -1,4 +1,5 @@
 import { appLanguage, direction, t } from './i18n.js';
+import { downloadLink } from './file-download.js';
 
 const byId = (id) => document.getElementById(id);
 const picker = byId('practice-language');
@@ -109,9 +110,12 @@ function speak() {
         if (generation !== turn) return;
         if (recordingURL) URL.revokeObjectURL(recordingURL);
         panel.querySelector('.practice-audio')?.remove();
+        panel.querySelector('a[download]')?.remove();
         if (parts.length) {
           recordingURL = URL.createObjectURL(new Blob(parts, { type: parts[0].type }));
-          panel.append(audioPlayer(recordingURL, t('Your recording')));
+          const extension = { 'audio/mp4': 'm4a', 'audio/ogg': 'ogg' }[parts[0].type.split(';')[0]] || 'webm';
+          panel.append(audioPlayer(recordingURL, t('Your recording')),
+            downloadLink(recordingURL, t('Download recording'), 'recording.' + extension));
         }
         recordButton.textContent = t('Record yourself');
         report(t('Recording ready to play back.'));
@@ -188,7 +192,10 @@ function render() {
     }
     content.append(revealable(t(meaning), t('Show meaning')));
     if (mode === 'listen' || mode === 'speak') {
-      content.append(audioPlayer('./media/practice/' + picker.value + '-' + id + '.mp3', t('Pronunciation example')));
+      const url = './media/practice/' + picker.value + '-' + id + '.mp3';
+      const downloads = element('div', undefined, 'tool-actions');
+      downloads.append(downloadLink(url, t('Download audio')));
+      content.append(audioPlayer(url, t('Pronunciation example')), downloads);
     }
     if (mode === 'speak') content.append(speak());
   }

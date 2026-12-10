@@ -1,5 +1,6 @@
-import { chmod, copyFile, mkdir } from 'node:fs/promises';
+import { chmod, copyFile, glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
 
 const require = createRequire(import.meta.url);
@@ -41,3 +42,20 @@ if (process.platform === 'linux' && process.arch === 'x64') {
   await copyFile(require.resolve('@ffprobe-installer/linux-x64/ffprobe'), destination);
   await chmod(destination, 0o755);
 }
+
+const worker = await readFile('deploy/vercel/offline-worker.js', 'utf8');
+const vercelConfig = await readFile('vercel.json', 'utf8');
+const pack = [];
+for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**'] })) {
+  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|svg|mp4|mp3|ogg|woff2|wasm)$/.test(file)) pack.push('/' + file);
+}
+pack.sort();
+const hash = createHash('sha256').update(worker).update(vercelConfig);
+for (const file of pack) hash.update(file).update(await readFile('dist' + file));
+// These VM images are served by the same-origin rewrite routes.
+for (const { source } of JSON.parse(vercelConfig).rewrites) {
+  if (source.startsWith('/computer-assets/')) pack.push(source);
+}
+const version = hash.digest('hex').slice(0, 16);
+await writeFile('dist/offline-worker.js',
+  `const packVersion = ${JSON.stringify(version)};\nconst packFiles = ${JSON.stringify(pack)};\n${worker}`);

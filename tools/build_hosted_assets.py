@@ -24,6 +24,7 @@ def add_activity(page, prefix="./"):
     return page.replace("</head>", f"""  <link rel="stylesheet" href="{prefix}activity.css">
   <link rel="stylesheet" href="{prefix}theme.css">
   <script type="module" src="{prefix}theme.js"></script>
+  <script type="module" src="{prefix}offline.js"></script>
   <script type="module" src="{prefix}activity-loader.js"></script>
 </head>""", 1).replace("<main", """<details class="shell activity-panel" data-activity-launch>
     <summary>Work together</summary>
@@ -84,6 +85,8 @@ def build(platform):
         files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
+    if platform == "vercel":
+        shutil.copy2(SOURCE / "offline.html", destination / "offline.html")
     for name in files:
         shutil.copy2(SOURCE / name, destination / name)
     ignore = None if platform == "vercel" else shutil.ignore_patterns("godot")

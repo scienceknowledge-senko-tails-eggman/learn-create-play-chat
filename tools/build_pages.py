@@ -17,7 +17,7 @@ SERVER_PAGES = {
     "media": "Media Studio", "uploads": "Community learning library", "task": "AI task helper",
 }
 STATIC_FILES = (
-    "accessibility.css", "accessibility.js", "api.js", "discussion.css", "discussion.js",
+    "accessibility.css", "accessibility.js", "api.js", "discussion.css", "discussion.js", "file-download.js",
     "games.css", "games.js", "i18n.js", "language-practice.json", "language-tools.css",
     "languages.js", "lessons.json", "library.css", "library.js", "religion.css",
     "religion.js", "religions.json",
