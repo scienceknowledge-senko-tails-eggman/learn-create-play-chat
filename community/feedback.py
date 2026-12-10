@@ -115,11 +115,11 @@ class Feedback:
                     raise ApiError(409, "This submission belongs to another browser session.")
                 return False, previous["created"], previous["issue"]
             now = int(time.time())
-            total, own = db.execute("""
-                SELECT COUNT(*), COUNT(CASE WHEN visitor = ? THEN 1 END)
+            counts = db.execute("""
+                SELECT COUNT(*) AS total, COUNT(CASE WHEN visitor = ? THEN 1 END) AS own
                 FROM feedback_submissions WHERE created >= ?
             """, (visitor, now - 3600)).fetchone()
-            if own >= 8 or total >= 45:
+            if counts["own"] >= 8 or counts["total"] >= 45:
                 raise ApiError(429, "The feedback submission limit has been reached. Try again later.")
             db.execute("INSERT INTO feedback_submissions VALUES (?, ?, ?, NULL)", (submission, visitor, now))
             return True, now, None
