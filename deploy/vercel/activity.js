@@ -2,6 +2,7 @@ import { Room, RoomEvent, Track } from 'livekit-client';
 import * as Y from 'yjs';
 import { request } from '../../prototype/api.js';
 import { t } from '../../prototype/i18n.js';
+import { openThemes, updateRoomTheme, validTheme } from '../../prototype/theme.js';
 import { hostControls, describeControls, applyControl, renderControls, directionalControls } from './activity-controls.js';
 
 const root = document.querySelector('main');
@@ -28,6 +29,7 @@ panel.innerHTML = `
         <button type="button" data-mic aria-pressed="false">Turn on microphone</button>
         <button type="button" data-audio hidden>Play room audio</button>
         <button type="button" data-leave>Leave activity</button>
+        <button type="button" data-themes>${t('Themes')}</button>
       </div>
       <label data-control-toggle hidden><input type="checkbox" data-edit> ${t(computer ? 'Allow guests to control the computer' : 'Allow guests to edit or play')}</label>
       <p data-people></p>
@@ -66,12 +68,26 @@ function limit(value, max) {
   return typeof value === 'string' ? value.slice(0, max) : '';
 }
 
-function send(data, reliable = true, to) {
+function deliver(data, reliable, to) {
   if (!connection) return;
   const bytes = encoder.encode(JSON.stringify(data));
   if (bytes.length > (reliable ? 14000 : 1050)) return;
-  connection.room.localParticipant.publishData(bytes, { topic, reliable,
-    ...(to && { destinationIdentities: [to] }) }).catch(() => {});
+  return connection.room.localParticipant.publishData(bytes, { topic, reliable,
+    ...(to && { destinationIdentities: [to] }) });
+}
+
+function send(data, reliable = true, to) {
+  deliver(data, reliable, to)?.catch(() => {});
+}
+
+async function publishTheme(theme) {
+  const active = connection;
+  if (!active?.host) throw new Error('Host required');
+  const previous = active.theme;
+  active.theme = theme;
+  try { await deliver({ kind: 'theme', theme }, true); }
+  catch (error) { active.theme = previous; throw error; }
+  if (connection === active) updateRoomTheme('activity', active.invite, theme, publishTheme);
 }
 
 function fromHost(peer) {
@@ -233,6 +249,7 @@ function sendControls(to) {
 function synchronize(to) {
   if (!connection?.host) return;
   send({ kind: 'mode', editable: editing.checked, permission: connection.permission }, true, to);
+  send({ kind: 'theme', theme: connection.theme }, true, to);
   if (computer) return;
   sendControls(to);
   if (connection.draft && editing.checked) transmitDraft(Y.encodeStateAsUpdate(connection.draft), true, to);
@@ -319,6 +336,11 @@ function onData(bytes, peer, _, dataTopic) {
     else showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y, packet.space);
   } else if (packet.kind === 'join' && connection.host) {
     synchronize(peer.identity);
+  } else if (packet.kind === 'theme' && !connection.host && host) {
+    const theme = validTheme(packet.theme);
+    if (packet.theme !== null && !theme) return;
+    connection.theme = theme;
+    updateRoomTheme('activity', connection.invite, theme);
   } else if (packet.kind === 'mode' && !connection.host && host) {
     connection.editable = packet.editable === true;
     connection.permission = typeof packet.permission === 'string' ? packet.permission : null;
@@ -391,6 +413,7 @@ async function leave(show = true) {
   if (!connection) return;
   const active = connection;
   connection = null;
+  updateRoomTheme('activity', null);
   active.computerTrack?.stop();
   computer?.disconnect();
   stopController();
@@ -426,7 +449,7 @@ async function start(invitation) {
     if (grant.page !== page) throw new Error('Open the original invitation on the activity page.');
     const room = new Room({ adaptiveStream: true, dynacast: true });
     connection = { room, host: grant.host, capacity: grant.capacity, invite: grant.invite || invitation,
-      cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false };
+      cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false, theme: null };
     const active = connection;
     computer?.connect({
       host: grant.host,
@@ -447,6 +470,8 @@ async function start(invitation) {
         const cursor = active.cursors.get(peer.identity);
         if (cursor) { clearTimeout(cursor.timer); cursor.node.remove(); active.cursors.delete(peer.identity); }
         if (!active.host && fromHost(peer)) {
+          active.theme = null;
+          updateRoomTheme('activity', null);
           controls.replaceChildren();
           active.editable = false;
           updateMode();
@@ -470,9 +495,9 @@ async function start(invitation) {
         }
       })
       .on(RoomEvent.Reconnected, () => {
-        if (!computer || connection !== active) return;
+        if (connection !== active) return;
         if (active.host) {
-          active.permission = editing.checked && active.computerTrack?.readyState === 'live' ? crypto.randomUUID() : null;
+          if (computer) active.permission = editing.checked && active.computerTrack?.readyState === 'live' ? crypto.randomUUID() : null;
           synchronize();
         } else send({ kind: 'join' });
       })
@@ -496,6 +521,7 @@ async function start(invitation) {
     get('screen').hidden = !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
     get('control-toggle').hidden = !grant.host || !supportsControls;
     editing.disabled = !!computer;
+    updateRoomTheme('activity', active.invite, active.theme, active.host ? publishTheme : null);
     people();
     updateMode();
     if (!grant.host) send({ kind: 'join' });
@@ -598,6 +624,7 @@ get('copy').addEventListener('click', async () => {
   catch { window.prompt(t('Copy this private invite link'), url.href); }
 });
 get('leave').addEventListener('click', () => leave());
+get('themes').addEventListener('click', () => openThemes('activity'));
 get('create').addEventListener('click', () => start());
 get('join').addEventListener('click', () => start(invite));
 if (invite) {

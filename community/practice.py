@@ -1,6 +1,7 @@
 """Invite-based learning sessions and server-scored practice questions."""
 import json
 import random
+import re
 import secrets
 import time
 from pathlib import Path
@@ -25,6 +26,10 @@ CREATE TABLE IF NOT EXISTS learning_answers (
     game TEXT NOT NULL, user TEXT NOT NULL, position INTEGER NOT NULL,
     choice INTEGER NOT NULL, correct INTEGER NOT NULL, duration INTEGER NOT NULL,
     PRIMARY KEY (game, user, position)
+);
+CREATE TABLE IF NOT EXISTS learning_themes (
+    game TEXT PRIMARY KEY REFERENCES learning_sessions(id) ON DELETE CASCADE,
+    palette TEXT NOT NULL
 );
 """
 
@@ -52,8 +57,9 @@ def numeric_option(data, key, options):
 def access(db, user, data):
     game_id = text(data, "game", 60)
     game = db.execute("""
-        SELECT g.*, p.opened_at
+        SELECT g.*, p.opened_at, th.palette
         FROM learning_sessions g JOIN learning_players p ON g.id = p.game
+        LEFT JOIN learning_themes th ON th.game = g.id
         WHERE g.id = ? AND p.user = ?
     """, (game_id, user)).fetchone()
     if game is None:
@@ -134,6 +140,7 @@ def session_state(db, user, game):
         "players": [{field: player[field] for field in ("name", "answered", "you", "host")} for player in players],
         "leaderboard": leaderboard, "total": len(questions), "position": position,
         "question": question, "feedback": feedback,
+        "theme": json.loads(game["palette"]) if game["palette"] else None,
         "finished": started and all(player["answered"] == len(questions) for player in players),
     }
 
@@ -187,6 +194,35 @@ def change_speed(db, user, data):
     return state(db, user, data)
 
 
+def change_theme(db, user, data):
+    game = access(db, user, data)
+    only_host(game, user)
+    if not game["invite"] or "theme" not in data:
+        raise ApiError(400, "Choose a theme for an invited group.")
+    theme = data["theme"]
+    if theme is None:
+        db.execute("DELETE FROM learning_themes WHERE game = ?", (game["id"],))
+    else:
+        preset = theme.get("id") if isinstance(theme, dict) else None
+        if preset in ("original", "ocean", "orchard", "sunset", "midnight"):
+            palette = {"id": preset}
+        elif preset == "custom":
+            name = text(theme, "name", 40)
+            palette = {"id": "custom", "name": name}
+            for key in ("canvas", "surface", "accent"):
+                value = theme.get(key)
+                if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                    raise ApiError(400, "Choose valid theme colors.")
+                palette[key] = value
+        else:
+            raise ApiError(400, "Choose a valid theme.")
+        db.execute("""
+            INSERT INTO learning_themes (game, palette) VALUES (?, ?)
+            ON CONFLICT(game) DO UPDATE SET palette = excluded.palette
+        """, (game["id"], json.dumps(palette)))
+    return state(db, user, data)
+
+
 def start(db, user, data):
     game = access(db, user, data)
     only_host(game, user)
@@ -237,6 +273,7 @@ POST_ROUTES = {
     "/api/learning/create": create,
     "/api/learning/join": join,
     "/api/learning/speed": change_speed,
+    "/api/learning/theme": change_theme,
     "/api/learning/start": start,
     "/api/learning/question": open_question,
     "/api/learning/answer": answer,

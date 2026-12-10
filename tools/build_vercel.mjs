@@ -19,6 +19,7 @@ await build({
     name: 'site-translations',
     setup(build) {
       build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
+      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/theme\.js$/ }, () => ({ path: '/theme.js', external: true }));
     },
   }],
   target: ['es2022'],

@@ -83,7 +83,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 
 
 class Database:
@@ -123,7 +123,11 @@ class Database:
                             db.execute(statement)
                     server.uploads.migrate(db)
                     db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
-                    db.execute("INSERT OR IGNORE INTO app_schema VALUES (1, ?)", (SCHEMA_VERSION,))
+                    db.execute("""
+                        INSERT INTO app_schema VALUES (1, ?)
+                        ON CONFLICT(id) DO UPDATE SET version = excluded.version
+                        WHERE app_schema.version < excluded.version
+                    """, (SCHEMA_VERSION,))
             self.ready = True
 
     def connect(self):

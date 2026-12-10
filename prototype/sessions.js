@@ -2,12 +2,14 @@ import { t } from './i18n.js';
 import { request } from './api.js';
 
 const onVercel = document.documentElement.hasAttribute('data-vercel');
+const themes = onVercel ? await import('./theme.js') : null;
 
 const byId = (id) => document.getElementById(id);
 const notice = byId('session-status');
 const home = byId('session-home');
 const view = byId('session-view');
 const createForm = byId('create-session');
+const sessionTheme = byId('session-theme');
 const roundContent = byId('round-content');
 const stateUrl = '/api/learning/';
 const secondFormat = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 });
@@ -147,6 +149,11 @@ function renderRound(session, focus) {
 function renderSession(session, focus = false) {
   const previous = current;
   current = session;
+  if (themes) {
+    sessionTheme.hidden = session.capacity <= 1;
+    themes.updateRoomTheme('learning', session.capacity > 1 ? session.game : null,
+      session.theme, session.host ? publishSessionTheme : null);
+  }
   home.hidden = true;
   view.hidden = false;
   byId('session-mode').textContent = modeName(session.mode);
@@ -178,7 +185,10 @@ function renderSession(session, focus = false) {
 }
 
 async function perform(action, fields, control, focus = false) {
-  if (working) return;
+  if (working) {
+    if (action === 'theme') throw new Error('Session update in progress');
+    return;
+  }
   working = true;
   revision += 1;
   const activeRoute = routeVersion;
@@ -197,10 +207,15 @@ async function perform(action, fields, control, focus = false) {
       if (action === 'speed' && current) byId('lobby-speed').checked = current.speed;
       announce(error.message, true);
     }
+    if (action === 'theme') throw error;
   } finally {
     control.disabled = false;
     working = false;
   }
+}
+
+function publishSessionTheme(theme) {
+  return perform('theme', { theme }, sessionTheme);
 }
 
 async function loadHome() {
@@ -220,6 +235,7 @@ async function loadHome() {
 async function openRoute(moveFocus) {
   const active = ++routeVersion;
   current = null;
+  themes?.updateRoomTheme('learning', null);
   roundContent.dataset.signature = '';
   announce('');
   const params = new URLSearchParams(location.hash.slice(1));
@@ -255,7 +271,7 @@ async function poll() {
   const active = routeVersion;
   const snapshot = revision;
   try {
-    if (current && !working && !current.finished && (!onVercel || !document.hidden)) {
+    if (current && !working && (!current.finished || (themes && current.capacity > 1)) && (!onVercel || !document.hidden)) {
       const result = await request(stateUrl + 'state?game=' + encodeURIComponent(current.game));
       if (active === routeVersion && snapshot === revision && !working) renderSession(result);
     }
@@ -280,6 +296,7 @@ byId('lobby-speed').addEventListener('change', (event) => {
   perform('speed', { speed: event.target.checked }, event.target);
 });
 byId('start-session').addEventListener('click', (event) => perform('start', {}, event.target, true));
+sessionTheme.addEventListener('click', () => themes?.openThemes('learning'));
 
 byId('copy-link').addEventListener('click', async () => {
   const input = byId('session-link');

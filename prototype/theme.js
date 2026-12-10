@@ -1,0 +1,267 @@
+import { t } from './i18n.js';
+
+const presets = {
+  original: { label: 'Original', canvas: '#faf9f6', surface: '#ffffff', accent: '#5637a5' },
+  ocean: { label: 'Ocean', canvas: '#e7f3f7', surface: '#f7fdff', accent: '#086779' },
+  orchard: { label: 'Orchard', canvas: '#edf4e7', surface: '#fafff5', accent: '#3c622c' },
+  sunset: { label: 'Sunset', canvas: '#fff1e7', surface: '#fffaf4', accent: '#a44262' },
+  midnight: { label: 'Midnight', canvas: '#151425', surface: '#24213c', accent: '#c5aeff' },
+};
+const original = { id: 'original' };
+const storageKey = 'lcpc:themes';
+const colors = ['canvas', 'surface', 'accent'];
+const html = document.documentElement;
+if (!document.querySelector('[data-accessibility="high-contrast"]')) {
+  try { html.toggleAttribute('data-high-contrast', localStorage.getItem('one-step:accessibility:high-contrast') === 'on'); }
+  catch { /* A blocked preference store starts with the default contrast. */ }
+}
+
+export function validTheme(value) {
+  if (typeof value?.id === 'string' && Object.hasOwn(presets, value.id)) return { id: value.id };
+  if (value?.id !== 'custom' || typeof value.name !== 'string' || !value.name.trim() ||
+      [...value.name.trim()].length > 40 || !colors.every(key => typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key]))) return null;
+  return { id: 'custom', name: value.name.trim(), canvas: value.canvas, surface: value.surface, accent: value.accent };
+}
+
+function readPreferences() {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {}; }
+  catch { return {}; }
+}
+
+const saved = readPreferences();
+let personal = validTheme(saved.personal) || original;
+let customs = (Array.isArray(saved.customs) ? saved.customs : []).slice(0, 12)
+  .map(validTheme).filter(value => value?.id === 'custom');
+const rooms = new Map();
+let editing;
+let applying = false;
+let preferredRoom = 'activity';
+
+function persist() {
+  try { localStorage.setItem(storageKey, JSON.stringify({ personal, customs })); }
+  catch { /* The current page can keep the theme in memory. */ }
+}
+
+function luminance(hex) {
+  const rgb = hex.slice(1).match(/../g).map(value => {
+    const channel = parseInt(value, 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+}
+const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#000000' : '#ffffff';
+
+function paint(target, palette) {
+  const canvasLight = luminance(palette.canvas);
+  const surfaceLight = luminance(palette.surface);
+  const accentLight = luminance(palette.accent);
+  const surfaceInk = foreground(surfaceLight);
+  const tint = '#' + palette.surface.slice(1).match(/../g).map((channel, index) => {
+    const accent = parseInt(palette.accent.slice(1 + 2 * index, 3 + 2 * index), 16);
+    return Math.round(parseInt(channel, 16) * 0.89 + accent * 0.11).toString(16).padStart(2, '0');
+  }).join('');
+  const values = {
+    canvas: palette.canvas, surface: palette.surface, accent: palette.accent,
+    'canvas-ink': foreground(canvasLight),
+    'surface-ink': surfaceInk,
+    'accent-ink': foreground(accentLight),
+    'canvas-link': contrast(canvasLight, accentLight) >= 4.5 ? palette.accent : foreground(canvasLight),
+    'surface-link': contrast(surfaceLight, accentLight) >= 4.5 ? palette.accent : foreground(surfaceLight),
+    tint: contrast(luminance(tint), luminance(surfaceInk)) >= 4.5 ? tint : palette.surface,
+    scheme: foreground(canvasLight) === '#ffffff' ? 'dark' : 'light',
+  };
+  for (const [property, value] of Object.entries(values)) target.style.setProperty('--theme-' + property, value);
+}
+
+const button = document.createElement('button');
+button.type = 'button';
+button.className = 'site-theme-button';
+button.textContent = t('Themes');
+button.setAttribute('aria-haspopup', 'dialog');
+document.querySelector('.site-header nav')?.append(button);
+
+const dialog = document.createElement('dialog');
+dialog.className = 'site-theme-dialog';
+dialog.setAttribute('aria-labelledby', 'site-theme-title');
+dialog.innerHTML = `
+  <h2 id="site-theme-title">${t('Themes')}</h2>
+  <label>${t('Choose a theme')} <select data-choice></select></label>
+  <fieldset data-custom>
+    <legend>${t('Design your theme')}</legend>
+    <label>${t('Theme name')} <input data-name maxlength="40" autocomplete="off" dir="auto"></label>
+    <div class="site-theme-colors">
+      <label>${t('Page color')} <input type="color" data-color="canvas"></label>
+      <label>${t('Panel color')} <input type="color" data-color="surface"></label>
+      <label>${t('Accent color')} <input type="color" data-color="accent"></label>
+    </div>
+    <div class="site-theme-actions">
+      <button type="button" data-save>${t('Save custom theme')}</button>
+      <button type="button" data-delete hidden>${t('Delete saved theme')}</button>
+    </div>
+  </fieldset>
+  <div class="site-theme-preview" aria-hidden="true"><span>${t('Preview')}</span><b>${t('Accent color')}</b></div>
+  <label class="site-theme-follow" data-follow-row hidden><input type="checkbox" data-follow> ${t('Follow the room theme automatically')}</label>
+  <div class="site-theme-actions">
+    <button type="button" data-personal>${t('Apply to me')}</button>
+    <button type="button" data-room-apply hidden>${t('Apply to everyone')}</button>
+    <button type="button" data-room-clear hidden>${t('Restore personal themes')}</button>
+    <form method="dialog"><button>${t('Close')}</button></form>
+  </div>
+  <p class="site-theme-status" role="status"></p>`;
+document.body.append(dialog);
+
+const find = name => dialog.querySelector('[data-' + name + ']');
+const choice = find('choice');
+const name = find('name');
+const preview = dialog.querySelector('.site-theme-preview');
+const status = dialog.querySelector('[role="status"]');
+const roomApply = find('room-apply');
+const roomClear = find('room-clear');
+const followed = find('follow');
+const colorFields = Object.fromEntries(colors.map(key => [key, dialog.querySelector('[data-color="' + key + '"]')]));
+const activeRoom = () => rooms.get(preferredRoom) || rooms.get('activity') || rooms.get('learning');
+const paletteFor = theme => presets[theme.id] || theme;
+const optionFor = theme => theme.id === 'custom' ? 'custom:' + theme.name : theme.id;
+
+function refresh() {
+  const room = activeRoom();
+  const theme = room?.follow && room.theme ? room.theme : personal;
+  if (theme.id !== 'original') {
+    html.dataset.siteTheme = theme.id;
+    paint(html, paletteFor(theme));
+  } else {
+    delete html.dataset.siteTheme;
+  }
+  find('follow-row').hidden = !room;
+  followed.checked = room?.follow ?? true;
+  roomApply.hidden = !room?.publish;
+  roomClear.hidden = !room?.publish || !room.theme;
+  roomApply.disabled = roomClear.disabled = applying;
+}
+
+export function updateRoomTheme(source, id, value, publish) {
+  const previous = rooms.get(source);
+  if (!id) rooms.delete(source);
+  else rooms.set(source, {
+    id, theme: validTheme(value), publish,
+    follow: previous?.id === id ? previous.follow : true,
+  });
+  refresh();
+}
+
+function options() {
+  choice.replaceChildren(...Object.entries(presets).map(([id, value]) => new Option(t(value.label), id)),
+    ...customs.map(palette => new Option(palette.name, optionFor(palette))),
+    new Option(t('Design your theme'), 'design'));
+}
+
+function show(theme, option = optionFor(theme)) {
+  choice.value = option;
+  editing = theme.id === 'custom' || option === 'design';
+  find('custom').hidden = !editing;
+  find('delete').hidden = !customs.some(item => optionFor(item) === option);
+  name.value = theme.id === 'custom' ? theme.name : '';
+  for (const key of colors) colorFields[key].value = paletteFor(theme)[key];
+  paint(preview, paletteFor(theme));
+}
+
+function selection() {
+  if (!editing) return validTheme({ id: choice.value });
+  const palette = { id: 'custom', name: name.value.trim() || t('Custom theme'), ...selectedColors() };
+  return validTheme(palette);
+}
+
+function selectedColors() {
+  return Object.fromEntries(colors.map(key => [key, colorFields[key].value]));
+}
+
+function report(message) { status.textContent = t(message); }
+
+export function openThemes(source) {
+  if (source && rooms.has(source)) preferredRoom = source;
+  refresh();
+  options();
+  const room = activeRoom();
+  const theme = room?.follow && room.theme ? room.theme : personal;
+  const option = optionFor(theme);
+  show(theme, [...choice.options].some(entry => entry.value === option) ? option : 'design');
+  report('');
+  dialog.showModal();
+}
+button.addEventListener('click', () => openThemes());
+
+choice.addEventListener('change', () => {
+  const option = choice.value;
+  const theme = customs.find(item => optionFor(item) === option) || validTheme({ id: option });
+  show(theme || { id: 'custom', name: '', ...selectedColors() }, option);
+  report('');
+});
+for (const field of Object.values(colorFields)) field.addEventListener('input', () => paint(preview, selectedColors()));
+
+find('save').addEventListener('click', () => {
+  const theme = selection();
+  if (!theme || theme.id !== 'custom') return;
+  if (customs.length >= 12 && !customs.some(item => item.name === theme.name)) {
+    report('You can save up to 12 custom themes. Delete one to make room.');
+    return;
+  }
+  customs = [...customs.filter(item => item.name !== theme.name), theme];
+  persist();
+  options();
+  show(theme);
+  report('Custom theme saved.');
+});
+
+find('delete').addEventListener('click', () => {
+  customs = customs.filter(item => optionFor(item) !== choice.value);
+  persist();
+  options();
+  show({ id: 'custom', name: '', ...selectedColors() }, 'design');
+  report('Saved theme deleted.');
+});
+
+find('personal').addEventListener('click', () => {
+  const theme = selection();
+  if (!theme) return;
+  personal = theme;
+  const room = activeRoom();
+  if (room) room.follow = false;
+  persist();
+  refresh();
+  report('Personal theme applied.');
+});
+
+followed.addEventListener('change', () => {
+  const room = activeRoom();
+  if (!room) return;
+  room.follow = followed.checked;
+  refresh();
+});
+
+async function applyForRoom(theme, message) {
+  const room = activeRoom();
+  if (!room?.publish || applying) return;
+  applying = true;
+  refresh();
+  try {
+    await room.publish(theme);
+    const current = activeRoom();
+    if (current?.id !== room.id || current.publish !== room.publish) return;
+    current.follow = true;
+    refresh();
+    report(message);
+  } catch {
+    report('Could not change the room theme. Try again.');
+  } finally {
+    applying = false;
+    refresh();
+  }
+}
+
+roomApply.addEventListener('click', () => {
+  const theme = selection();
+  if (theme) applyForRoom(theme, 'Room theme applied.');
+});
+roomClear.addEventListener('click', () => applyForRoom(null, 'Everyone is back to their personal theme.'));
+refresh();
