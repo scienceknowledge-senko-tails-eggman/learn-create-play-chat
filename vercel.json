@@ -5,6 +5,18 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/computer-assets/tinycore-11.iso",
+      "destination": "https://i.copy.sh/TinyCore-11.0.iso"
+    },
+    {
+      "source": "/computer-assets/seabios.bin",
+      "destination": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/seabios.bin"
+    },
+    {
+      "source": "/computer-assets/vgabios.bin",
+      "destination": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/vgabios.bin"
+    },
+    {
       "source": "/api/:route(.*)",
       "destination": "/api/index?__route=:route"
     }

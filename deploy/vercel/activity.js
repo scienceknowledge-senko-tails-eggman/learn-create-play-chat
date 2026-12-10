@@ -8,6 +8,7 @@ const root = document.querySelector('main');
 const invite = new URL(location.href).searchParams.get('together');
 const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
+const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
 const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -23,12 +24,12 @@ panel.innerHTML = `
     <div data-room hidden>
       <div class="activity-actions">
         <button type="button" data-copy>Copy invite</button>
-        <button type="button" data-screen aria-pressed="false">Share screen</button>
+        <button type="button" data-screen aria-pressed="false">${t(computer ? 'Share computer' : 'Share screen')}</button>
         <button type="button" data-mic aria-pressed="false">Turn on microphone</button>
         <button type="button" data-audio hidden>Play room audio</button>
         <button type="button" data-leave>Leave activity</button>
       </div>
-      <label data-control-toggle hidden><input type="checkbox" data-edit> Allow guests to edit or play</label>
+      <label data-control-toggle hidden><input type="checkbox" data-edit> ${t(computer ? 'Allow guests to control the computer' : 'Allow guests to edit or play')}</label>
       <p data-people></p>
       <p data-mode></p>
       <div data-screen-view hidden></div>
@@ -54,7 +55,7 @@ const controls = get('controls-list');
 const editing = get('edit');
 const status = message => { get('status').textContent = t(message); };
 const draftFields = [...panel.querySelectorAll('[data-text]')];
-const supportsControls = ['/', '/games.html', '/uploads.html', '/media.html'].includes(page);
+const supportsControls = !!computer || ['/', '/games.html', '/uploads.html', '/media.html'].includes(page);
 let connection;
 let joining = false;
 let syncTimer;
@@ -204,7 +205,10 @@ get('transfer').addEventListener('click', () => {
 function updateMode() {
   if (!connection) return;
   const allow = connection.host ? editing.checked : connection.editable;
-  get('mode').textContent = t(allow ? 'Live editing and play are enabled.' : 'Watching and screen sharing. The host controls editing and play.');
+  get('mode').textContent = t(computer
+    ? (allow ? 'Guest mouse and keyboard control is on.' : 'Guests can watch and point. The host controls the computer.')
+    : (allow ? 'Live editing and play are enabled.' : 'Watching and screen sharing. The host controls editing and play.'));
+  if (computer && !connection.host) computer.allowGuestInput(allow ? connection.permission : null);
   get('draft').hidden = !connection.draft || (!connection.host && !allow);
   get('draft-actions').hidden = !connection.host;
   for (const field of draftFields) field.readOnly = !connection.host && !allow;
@@ -228,7 +232,8 @@ function sendControls(to) {
 
 function synchronize(to) {
   if (!connection?.host) return;
-  send({ kind: 'mode', editable: editing.checked }, true, to);
+  send({ kind: 'mode', editable: editing.checked, permission: connection.permission }, true, to);
+  if (computer) return;
   sendControls(to);
   if (connection.draft && editing.checked) transmitDraft(Y.encodeStateAsUpdate(connection.draft), true, to);
 }
@@ -239,12 +244,19 @@ function scheduleControls() {
 }
 root?.addEventListener('input', scheduleControls);
 root?.addEventListener('change', scheduleControls);
-if (root && supportsControls) {
+if (root && supportsControls && !computer) {
   const source = page === '/uploads.html' ? document.querySelector('#entry-media-dialog') : root;
   if (source) new MutationObserver(scheduleControls).observe(source, { subtree: true, childList: true,
     characterData: true, attributes: true, attributeFilter: ['hidden', 'open'] });
 }
-editing.addEventListener('change', () => { updateMode(); synchronize(); });
+editing.addEventListener('change', () => {
+  if (computer && connection?.host) {
+    computer.releaseGuests();
+    connection.permission = editing.checked && connection.computerTrack ? crypto.randomUUID() : null;
+  }
+  updateMode();
+  synchronize();
+});
 
 function gameSurface() {
   return connection?.host ? root.querySelector('#game-board .chess-board, #game-board .sudoku-board')
@@ -278,7 +290,7 @@ function showCursor(identity, name, x, y, surface) {
 
 let lastPointer = 0;
 document.addEventListener('pointermove', event => {
-  if (!connection || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+  if (!connection || computer || event.target.closest('input,textarea,[contenteditable],dialog')) return;
   if (!root?.contains(event.target) && !controls.contains(event.target)) return;
   const now = performance.now();
   if (now - lastPointer < 90) return;
@@ -303,12 +315,19 @@ function onData(bytes, peer, _, dataTopic) {
   if (!packet || typeof packet !== 'object') return;
   const host = fromHost(peer);
   if (packet.kind === 'cursor' && [packet.x, packet.y].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
-    showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y, packet.space);
+    if (computer) computer.showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y);
+    else showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y, packet.space);
   } else if (packet.kind === 'join' && connection.host) {
     synchronize(peer.identity);
   } else if (packet.kind === 'mode' && !connection.host && host) {
     connection.editable = packet.editable === true;
+    connection.permission = typeof packet.permission === 'string' ? packet.permission : null;
     updateMode();
+  } else if (computer && packet.kind === 'computer-input' && connection.host && !host && editing.checked &&
+      connection.computerTrack?.readyState === 'live' && connection.permission && packet.permission === connection.permission) {
+    computer.receive(peer.identity, packet.input);
+  } else if (computer) {
+    return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
       Number.isInteger(packet.revision) && Array.isArray(packet.entries) && packet.entries.length <= 96) {
     connection.catalog = packet;
@@ -345,8 +364,11 @@ function attach(track, _, peer) {
   const element = track.attach();
   if (track.kind === Track.Kind.Video) {
     element.playsInline = true;
-    get('screen-view').append(element);
-    get('screen-view').hidden = false;
+    if (computer) computer.watch(element);
+    else {
+      get('screen-view').append(element);
+      get('screen-view').hidden = false;
+    }
   } else {
     element.hidden = true;
     panel.append(element);
@@ -360,6 +382,7 @@ function detach(track) {
     track.detach(element);
     element.remove();
     tracks.delete(track);
+    if (computer && track.kind === Track.Kind.Video) computer.watch(null);
   }
   get('screen-view').hidden = !get('screen-view').childElementCount;
 }
@@ -368,6 +391,8 @@ async function leave(show = true) {
   if (!connection) return;
   const active = connection;
   connection = null;
+  active.computerTrack?.stop();
+  computer?.disconnect();
   stopController();
   active.draft?.destroy();
   for (const cursor of active.cursors.values()) {
@@ -383,7 +408,7 @@ async function leave(show = true) {
   get('mic').setAttribute('aria-pressed', 'false');
   get('mic').textContent = t('Turn on microphone');
   get('screen').setAttribute('aria-pressed', 'false');
-  get('screen').textContent = t('Share screen');
+  get('screen').textContent = t(computer ? 'Share computer' : 'Share screen');
   get('audio').hidden = true;
   if (show) status('You left the activity.');
   await active.room.disconnect().catch(() => {});
@@ -403,6 +428,14 @@ async function start(invitation) {
     connection = { room, host: grant.host, capacity: grant.capacity, invite: grant.invite || invitation,
       cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false };
     const active = connection;
+    computer?.connect({
+      host: grant.host,
+      cursor: (x, y) => send({ kind: 'cursor', x, y }, false),
+      sendInput: (permission, input) => {
+        const host = [...room.remoteParticipants.values()].find(fromHost);
+        if (host) send({ kind: 'computer-input', permission, input }, true, host.identity);
+      },
+    });
     draftSetup(active);
     room.on(RoomEvent.DataReceived, onData)
       .on(RoomEvent.TrackSubscribed, attach)
@@ -410,6 +443,7 @@ async function start(invitation) {
       .on(RoomEvent.ParticipantConnected, people)
       .on(RoomEvent.ParticipantDisconnected, peer => {
         people();
+        computer?.removePeer(peer.identity);
         const cursor = active.cursors.get(peer.identity);
         if (cursor) { clearTimeout(cursor.timer); cursor.node.remove(); active.cursors.delete(peer.identity); }
         if (!active.host && fromHost(peer)) {
@@ -421,7 +455,26 @@ async function start(invitation) {
       })
       .on(RoomEvent.AudioPlaybackStatusChanged, () => { get('audio').hidden = room.canPlaybackAudio; })
       .on(RoomEvent.LocalTrackUnpublished, pub => {
-        if (pub.source === Track.Source.ScreenShare) screenState(false);
+        if (pub.source === Track.Source.ScreenShare && connection === active) {
+          if (computer) revokeComputer(active);
+          else screenState(false);
+        }
+      })
+      .on(RoomEvent.Reconnecting, () => {
+        if (!computer || connection !== active) return;
+        active.permission = null;
+        computer.releaseGuests();
+        if (!active.host) {
+          active.editable = false;
+          updateMode();
+        }
+      })
+      .on(RoomEvent.Reconnected, () => {
+        if (!computer || connection !== active) return;
+        if (active.host) {
+          active.permission = editing.checked && active.computerTrack?.readyState === 'live' ? crypto.randomUUID() : null;
+          synchronize();
+        } else send({ kind: 'join' });
       })
       .on(RoomEvent.Disconnected, () => {
         if (!joining && connection === active) leave();
@@ -440,8 +493,9 @@ async function start(invitation) {
     }
     get('lobby').hidden = true;
     get('room').hidden = false;
-    get('screen').hidden = !grant.host || !navigator.mediaDevices?.getDisplayMedia;
+    get('screen').hidden = !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
     get('control-toggle').hidden = !grant.host || !supportsControls;
+    editing.disabled = !!computer;
     people();
     updateMode();
     if (!grant.host) send({ kind: 'join' });
@@ -457,7 +511,53 @@ async function start(invitation) {
 
 function screenState(enabled) {
   get('screen').setAttribute('aria-pressed', String(enabled));
-  get('screen').textContent = t(enabled ? 'Stop sharing screen' : 'Share screen');
+  get('screen').textContent = t(computer
+    ? (enabled ? 'Stop sharing computer' : 'Share computer')
+    : (enabled ? 'Stop sharing screen' : 'Share screen'));
+}
+
+function revokeComputer(active) {
+  const track = active.computerTrack;
+  active.computerTrack = undefined;
+  active.permission = null;
+  track?.stop();
+  computer.releaseGuests();
+  editing.checked = false;
+  editing.disabled = true;
+  screenState(false);
+  updateMode();
+  synchronize();
+  return track;
+}
+
+async function stopSharingComputer(active) {
+  const track = revokeComputer(active);
+  if (track) await active.room.localParticipant.unpublishTrack(track);
+}
+
+root?.addEventListener('computer-stopped', () => {
+  if (computer && connection?.computerTrack) stopSharingComputer(connection).catch(() => {});
+});
+
+async function toggleComputer(active, enabled) {
+  if (!enabled) return stopSharingComputer(active);
+  const track = computer.capture();
+  active.computerTrack = track;
+  try {
+    await active.room.localParticipant.publishTrack(track, {
+      name: 'shared-computer', source: Track.Source.ScreenShare,
+      simulcast: false, videoEncoding: { maxBitrate: 1800000, maxFramerate: 18 },
+    });
+  } catch (error) {
+    if (connection === active && active.computerTrack === track) revokeComputer(active);
+    throw error;
+  }
+  if (connection !== active || active.computerTrack !== track) {
+    await active.room.localParticipant.unpublishTrack(track);
+    return;
+  }
+  editing.disabled = false;
+  screenState(true);
 }
 get('screen').addEventListener('click', async () => {
   const active = connection;
@@ -465,9 +565,14 @@ get('screen').addEventListener('click', async () => {
   get('screen').disabled = true;
   try {
     const enabled = get('screen').getAttribute('aria-pressed') !== 'true';
-    await active.room.localParticipant.setScreenShareEnabled(enabled, { audio: true });
-    if (connection === active) screenState(enabled);
-  } catch { status('Screen sharing did not start. Check your browser permissions.'); }
+    if (computer) await toggleComputer(active, enabled);
+    else {
+      await active.room.localParticipant.setScreenShareEnabled(enabled, { audio: true });
+      if (connection === active) screenState(enabled);
+    }
+  } catch (error) {
+    status(computer ? error.message || 'Could not share the computer.' : 'Screen sharing did not start. Check your browser permissions.');
+  }
   finally { get('screen').disabled = false; }
 });
 get('mic').addEventListener('click', async () => {

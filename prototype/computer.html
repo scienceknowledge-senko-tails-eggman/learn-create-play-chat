@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · Shared computer</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./computer.css">
+  <script src="./accessibility.js" defer></script>
+  <script type="module" src="./computer-live.js"></script>
+</head>
+<body>
+  <a href="#computer-main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" href="./task.html">AI task helper</a>
+        <a class="nav-link" href="./computer.html" aria-current="page">Shared computer</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="shell tools-shell" id="computer-main" data-computer tabindex="-1">
+    <header class="tools-header">
+      <h1>Shared computer</h1>
+      <p>Start a virtual computer, or open Work together to invite people to watch, point, and take control when you allow it.</p>
+    </header>
+    <section class="tool-card computer-card" aria-labelledby="computer-title">
+      <h2 id="computer-title">Virtual machine</h2>
+      <form id="computer-boot" class="tool-form">
+        <label for="computer-system">Operating system</label>
+        <select id="computer-system">
+          <option value="linux">Tiny Core Linux</option>
+          <option value="custom">My own x86 boot files</option>
+        </select>
+        <fieldset id="computer-files" hidden>
+          <legend>Boot files</legend>
+          <label for="computer-iso">Bootable CD image (.iso)</label>
+          <input type="file" id="computer-iso" accept=".iso">
+          <label for="computer-disk">Raw hard disk image (.img, .raw)</label>
+          <input type="file" id="computer-disk" accept=".img,.raw">
+          <p>Choose an ISO, a disk image, or both. Use images you have permission to run. The VM supports compatible BIOS-bootable x86 systems, including some older Windows versions.</p>
+        </fieldset>
+        <button type="submit" class="primary">Start computer</button>
+      </form>
+      <div class="tool-actions">
+        <button id="computer-stop" type="button" class="tool-button" hidden>Stop computer</button>
+      </div>
+      <p id="computer-status" role="status"></p>
+      <div id="computer-surface" aria-label="Virtual computer display" aria-describedby="computer-keys" tabindex="0" hidden>
+        <div id="computer-local" hidden><div></div><canvas></canvas></div>
+        <div id="computer-watch" hidden></div>
+        <div id="computer-cursors" aria-hidden="true"></div>
+      </div>
+      <p id="computer-keys" hidden>Click the display to use the mouse and keyboard. Press Ctrl+Escape to return to the page.</p>
+      <p id="computer-storage">Boot files stay in your browser. Changes are temporary and the guest computer runs offline.</p>
+    </section>
+  </main>
+</body>
+</html>

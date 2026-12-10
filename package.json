@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "livekit-client": "2.26.3",
+    "v86": "0.5.494",
     "yjs": "13.6.31"
   }
 }

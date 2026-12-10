@@ -8,7 +8,7 @@ from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES,
 
 SOURCE = ROOT / "prototype"
 PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
-DEFERRED = ("sessions", "study", "media", "uploads")
+DEFERRED = ("sessions", "study", "media", "uploads", "computer")
 DEFERRED_LINK = re.compile(r'<a\b[^>]*href="\./(?:' + "|".join(DEFERRED) + r')\.html[^"]*"[^>]*>.*?</a>', re.DOTALL)
 HOSTED_FILES = (
     "app.js", "styles.css", "community.css", "community.js", "helper-ai.css",
@@ -78,7 +78,7 @@ def build(platform):
     pages = (*AVAILABLE, "community.html", "task.html")
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
-        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html")
+        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html", "computer.html")
         files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")

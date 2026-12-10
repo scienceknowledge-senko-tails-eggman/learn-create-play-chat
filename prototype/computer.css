@@ -1,0 +1,27 @@
+.computer-card { margin-bottom: 2rem; }
+#computer-boot { max-width: 32rem; }
+#computer-files label, #computer-files input { display: block; margin-block: .55rem; }
+#computer-files input { max-width: 100%; }
+#computer-surface {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: .6rem;
+  background: #15121b;
+  direction: ltr;
+  user-select: none;
+  touch-action: none;
+}
+#computer-surface:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+#computer-surface canvas, #computer-surface video {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+#computer-cursors { position: absolute; inset: 0; pointer-events: none; }
+#computer-cursors .activity-cursor {
+  position: absolute;
+  transform: translate(.2rem, .2rem);
+  background: var(--cursor-color, #6642a6);
+}
