@@ -3,7 +3,7 @@ import { request } from './api.js';
 import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 
-const workerPreview = document.documentElement.hasAttribute('data-worker');
+const hostedPreview = document.documentElement.hasAttribute('data-hosted');
 const byId = (id) => document.getElementById(id);
 const status = byId('community-status');
 const showHidden = byId('show-hidden');
@@ -174,7 +174,7 @@ function showMessages(messages) {
 
 async function refreshMessages(activeVersion) {
   try {
-    if (workerPreview && document.hidden) return;
+    if (hostedPreview && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
     const { messages } = await request('/api/messages?' + params);
     if (version === activeVersion) showMessages(messages);
@@ -182,7 +182,7 @@ async function refreshMessages(activeVersion) {
     if (version === activeVersion) report(error);
   } finally {
     if (version === activeVersion) {
-      const delay = workerPreview ? 10000 : 1050;
+      const delay = hostedPreview ? 10000 : 1050;
       refreshTimer = setTimeout(() => refreshMessages(activeVersion), delay);
     }
   }
@@ -190,8 +190,8 @@ async function refreshMessages(activeVersion) {
 
 function updateComposerNote() {
   byId('composer-note').textContent = current?.kind === 'individual' && helperMode.value
-    ? t(workerPreview
-      ? 'Cloudflare AI receives your current prompt. Room members can read your prompt and reply.'
+    ? t(hostedPreview
+      ? 'The hosted AI service receives your current prompt. Room members can read your prompt and reply.'
       : 'The selected AI receives only your current prompt. Room members can read your prompt and reply.')
     : current?.kind === 'voice' ? t('Room chat is visible to people who have access to this room.') : '';
 }

@@ -8,3 +8,6 @@ __pycache__/
 *.sqlite3-wal
 .env
 .env.*
+/.vercel/
+/dist/
+/node_modules/

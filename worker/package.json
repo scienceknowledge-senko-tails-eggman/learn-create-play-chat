@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "python3 ../tools/build_worker_assets.py",
+    "build": "python3 ../tools/build_hosted_assets.py",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

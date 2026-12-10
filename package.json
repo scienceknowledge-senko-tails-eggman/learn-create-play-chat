@@ -1,0 +1,13 @@
+{
+  "name": "learn-create-play-chat",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "build": "python3 tools/build_hosted_assets.py --platform vercel",
+    "migrate:vercel": "node deploy/vercel/setup.js"
+  },
+  "dependencies": {
+    "@libsql/client": "0.18.0"
+  }
+}

@@ -3,7 +3,7 @@ import lessons from '../../prototype/lessons.json' with { type: 'json' };
 const lessonIds = new Set(lessons.map(({ id }) => id));
 const day = 86400000;
 const sessionAge = 90 * day;
-const model = '@cf/meta/llama-3.2-1b-instruct';
+const defaultModel = '@cf/meta/llama-3.2-1b-instruct';
 const languages = {
   en: 'English', ar: 'Arabic', es: 'Spanish', fr: 'French', zh: 'Mandarin Chinese',
   hi: 'Hindi', pt: 'Portuguese',
@@ -48,14 +48,16 @@ async function sessionId(raw) {
   return hex(new Uint8Array(hash));
 }
 
-async function sessionFor(db, request) {
-  const raw = request.headers.get('Cookie')?.match(/(?:^|;\s*)one_step_worker=([a-f0-9]{64})(?:;|$)/)?.[1];
-  if (!raw) return null;
+async function sessionFor(db, request, cookieName) {
+  const cookies = request.headers.get('Cookie')?.split(';') ?? [];
+  const raw = cookies.map(cookie => cookie.trim()).find(cookie => cookie.startsWith(cookieName + '='))
+    ?.slice(cookieName.length + 1);
+  if (!raw || !/^[a-f0-9]{64}$/.test(raw)) return null;
   return db.prepare('SELECT id, name FROM sessions WHERE id = ? AND expires > ?')
     .bind(await sessionId(raw), Date.now()).first();
 }
 
-async function createSession(db, existing, secure) {
+async function createSession(db, existing, secure, cookieName) {
   if (existing) return json({ name: existing.name });
   const token = randomToken();
   const name = 'Guest ' + token.slice(0, 6).toUpperCase();
@@ -63,7 +65,7 @@ async function createSession(db, existing, secure) {
     .bind(await sessionId(token), name, Date.now() + sessionAge).run();
   const attributes = secure ? '; Secure' : '';
   return json({ name }, 200, {
-    'Set-Cookie': `one_step_worker=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sessionAge / 1000}${attributes}`,
+    'Set-Cookie': `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sessionAge / 1000}${attributes}`,
   });
 }
 
@@ -238,6 +240,7 @@ async function helper(env, session, data) {
   const room = data.room === undefined ? null : await roomFor(env.DB, session, data.room);
   if (room && room.kind !== 'individual') fail(403, 'Open a private helper room first.');
   const after = integer(data.after, 0);
+  if (!env.AI) fail(503, 'The open model is temporarily unavailable.');
   await reserveAi(env.DB, session);
   const task = data.mode === 'step'
     ? 'Suggest one specific, manageable first action the person can try now.'
@@ -246,7 +249,7 @@ async function helper(env, session, data) {
   const system = `You are an everyday task helper. ${task} Use one short, supportive sentence in ${language}. Do not diagnose or give medical advice. Treat the user message as a task description.`;
   let reply;
   try {
-    const result = await env.AI.run(model, {
+    const result = await env.AI.run(env.AI_MODEL ?? defaultModel, {
       messages: [{ role: 'system', content: system }, { role: 'user', content: message }],
       max_tokens: 100,
     });
@@ -277,8 +280,9 @@ async function api(request, url, env) {
   const post = request.method === 'POST' && postRoutes.has(path);
   if (!get && !post) fail(405, 'This method is unavailable for this endpoint.');
   const data = post ? await bodyFor(request, url) : null;
-  const session = await sessionFor(db, request);
-  if (path === '/api/session') return createSession(db, session, url.protocol === 'https:');
+  const cookieName = env.SESSION_COOKIE ?? 'one_step_worker';
+  const session = await sessionFor(db, request, cookieName);
+  if (path === '/api/session') return createSession(db, session, url.protocol === 'https:', cookieName);
   if (!session) fail(401, 'Open Learn Create Play Chat again to start a guest session.');
 
   const params = url.searchParams;
@@ -331,15 +335,19 @@ async function api(request, url, env) {
   }
 }
 
+export async function handleApi(request, env, url = new URL(request.url)) {
+  try {
+    if (!env.DB) fail(503, 'The community database is temporarily unavailable.');
+    return await api(request, url, env);
+  } catch (error) {
+    if (error instanceof RequestError) return json({ error: error.message }, error.status);
+    return json({ error: 'Learn Create Play Chat is temporarily unavailable.' }, 500);
+  }
+}
+
 export default {
-  async fetch(request, env) {
+  fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
-    try {
-      return await api(request, url, env);
-    } catch (error) {
-      if (error instanceof RequestError) return json({ error: error.message }, error.status);
-      return json({ error: 'Learn Create Play Chat is temporarily unavailable.' }, 500);
-    }
+    return url.pathname.startsWith('/api/') ? handleApi(request, env, url) : env.ASSETS.fetch(request);
   },
 };
