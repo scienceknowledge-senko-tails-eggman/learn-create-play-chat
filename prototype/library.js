@@ -148,7 +148,7 @@ function updatePage(moveFocus) {
   const hash = location.hash;
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
   if (!nextLesson) {
-    if (currentLesson) document.title = t('Learn Create Play Chat · Social creative platform');
+    if (currentLesson) document.title = t('Learn Create Play Chat · Community playground');
     currentLesson = null;
     showDiscussion(null);
     lessonPage.hidden = true;

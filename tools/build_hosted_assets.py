@@ -50,12 +50,16 @@ def render(name, platform, docs):
     page = page.replace('<html lang="en">', f'<html lang="en" data-hosted="{platform}">')
     if name == "community.html":
         page = page.replace('aria-labelledby="voice-heading">', 'aria-labelledby="voice-heading" hidden>')
-        page = page.replace("Talk together, join a voice room, or open your individual task helper.",
+        page = page.replace("Drop in to chat or join a voice room. When you find something to do together, "
+                            "open Work together on that activity’s page and share the invite.",
                             "Chat in a shared room or open your private task helper.")
     elif name == "task.html":
         page = page.replace("Describe the task in your own words.",
                             "Describe the task in your own words. The hosted AI service receives your prompt.")
     elif name == "index.html":
+        page = page.replace("Drop into a game, sketch on a whiteboard, make something, or just chat. "
+                            "It’s all in one place. Open Work together to share your screen or invite friends to join in.",
+                            "Learn something new, play a game, or chat together.")
         page = page.replace('<div id="library">', f"""<aside class="pages-notice" aria-label="Hosting preview">
       <p>This hosting preview uses separate guest profiles and conversations.</p>
       <a href="{docs}">See what is included</a>

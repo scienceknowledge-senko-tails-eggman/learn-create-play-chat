@@ -1,12 +1,14 @@
 # Learn Create Play Chat
 
-**A free social creative platform built around doing things together, live.**
+**A free community playground for whatever sounds fun to do together.**
 
-I started this hobby project so friends can learn, make things, play, write, and hang out in the same place. Open a private activity room for **2, 4, 6, or 8 people**. Share a screen and talk while you work, or let the people you invite edit a draft, change settings, or play the same board together. You can also work on your own. The platform was designed with autistic people and people with ADHD in mind, and everyone is welcome.
+Think of it as an online clubhouse. You might come for a game of chess, switch to a whiteboard to sketch an idea, then make something or talk in a voice room, all on the same site. Bring a friend, watch what someone is making when they share their screen, jump in when they invite you, or make something on your own.
+
+I started this hobby project as a space people could fill with whatever they find fun or interesting. A game, a tool, a lesson, or an experiment can belong here just because someone would enjoy trying it with others. The playground can grow in different directions as people bring their own ideas. The site was designed with autistic people and people with ADHD in mind, and everyone is welcome.
 
 ## Work together
 
-Open **Work together** on the page you want to use, choose a group size, and share the invite. The host can start screen sharing and choose when guests can edit or play. Room members can see one another’s pointers on the page. Microphones start off.
+Open **Work together** on the page you want to use, create a private room for **2, 4, 6, or 8 people**, and share the invite. The host can share their screen for guests to watch or turn on shared controls where supported so guests can join in. Room members can see one another’s pointers on the page. Microphones start off. Each activity room belongs to its page. When your group switches activities, open **Work together** on the new page and share a fresh invite.
 
 | What you want to do | How you can do it together |
 | --- | --- |
@@ -18,7 +20,7 @@ Open **Work together** on the page you want to use, choose a group size, and sha
 | Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
 | Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |
 
-Screen sharing uses your browser’s picker. Shared controls work inside supported Learn Create Play Chat features. The app does not grant access to another person’s operating system or to the controls inside third-party embeds.
+Screen sharing uses your browser’s picker. Shared controls stay inside the supported features listed above. Guests can watch third-party embeds through screen sharing.
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
@@ -26,7 +28,7 @@ This is a free hobby project for personal and community use. There’s no shop, 
 
 ## Contribute however you like
 
-You’re welcome to share an idea, report a bug, write code, draw something, improve translations, or help make the site more accessible. Contributions made by hand and contributions made with AI are both welcome. You might have a better idea for this project than I do. I’d like to see what other people make of it. [Open an issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues)
+Bring an idea you’d enjoy trying here. You’re welcome to suggest a new activity, share art, build a tool, improve accessibility or translations, or report a bug. Contributions made by hand and contributions made with AI are both welcome. I’d like to see what other people make of this space. [Share feedback on the site](https://learn-create-play-chat.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues)
 
 I haven’t chosen a license for my own contributions yet. Bundled third-party code and assets carry their own license notices, including Godot, Inter, and chess.js.
 
