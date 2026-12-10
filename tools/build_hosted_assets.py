@@ -7,7 +7,7 @@ from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES,
 
 
 SOURCE = ROOT / "prototype"
-PAGES_URL = "https://scienceknowledge-senko-tails-eggman.github.io/learn-create-play-chat/"
+PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
 DEFERRED = ("sessions", "study", "media", "uploads")
 DEFERRED_LINK = re.compile(r'<a\b[^>]*href="\./(?:' + "|".join(DEFERRED) + r')\.html[^"]*"[^>]*>.*?</a>', re.DOTALL)
 HOSTED_FILES = (
@@ -78,7 +78,7 @@ def build(platform):
 
     godot = destination / "games" / "godot"
     godot.mkdir()
-    (godot / "index.html").write_text(redirect_page(PAGES_URL + "games/godot/"), encoding="utf-8")
+    (godot / "index.html").write_text(redirect_page(PUBLIC_SITE + "games/godot/"), encoding="utf-8")
     (destination / "feedback.html").write_text(info_page(
         "Feedback", "Report a bug, suggest a feature, or read public feedback on GitHub.",
         f"{REPOSITORY}/issues", "Open GitHub Issues",

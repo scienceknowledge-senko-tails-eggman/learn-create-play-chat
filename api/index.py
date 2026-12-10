@@ -104,7 +104,7 @@ class HostedRequest(server.Handler):
 
     def reserve_ai(self, user):
         if not server.helper_ai.hosted_model_available():
-            raise ApiError(503, "Choose LM Studio or connect your own AI key.")
+            raise ApiError(503, "Choose a local AI app or connect your own API key.")
         now = int(time.time())
         minute, day = now // 60, now // 86400
         with closing(self.connect()) as db, db:

@@ -9,8 +9,6 @@ const listStatus = byId('list-status');
 const submitStatus = byId('submit-status');
 const newer = byId('previous-feedback');
 const older = byId('next-feedback');
-const github = byId('github-issues');
-const posted = byId('posted-issue');
 const draftKey = 'one-step:feedback-draft';
 
 let page = 1;
@@ -19,6 +17,7 @@ let sending = false;
 let haveSession = false;
 let available = false;
 let submission;
+let confirmedIssue;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -82,19 +81,17 @@ async function refresh(nextPage = page, isManual = false) {
     page = nextPage;
     available = result.canSubmit;
     updateSubmit();
-    github.href = result.github;
-    github.hidden = !result.ready;
     newer.hidden = page <= 1;
     older.hidden = !result.hasMore;
     displayIssues(result.issues);
     if (!result.ready) {
       describe(listStatus, 'Public feedback will appear here when the GitHub repository is ready.');
-      if (!posted.href) describe(submitStatus, 'The form will open for submissions when GitHub feedback is connected.');
+      if (!confirmedIssue) describe(submitStatus, 'The form will open for submissions when GitHub feedback is connected.');
     } else {
       describe(listStatus, result.issues.length ? '' : 'There are no issues on this page.');
-      if (!available && !posted.href) {
-        describe(submitStatus, 'Direct submission is unavailable. You can still use GitHub Issues.');
-      } else if (available && !sending && !posted.href && !submitStatus.hasAttribute('data-error')) {
+      if (!available && !confirmedIssue) {
+        describe(submitStatus, 'Feedback submissions are temporarily unavailable. Your draft stays on this page.');
+      } else if (available && !sending && !confirmedIssue && !submitStatus.hasAttribute('data-error')) {
         describe(submitStatus, '');
       }
     }
@@ -110,7 +107,7 @@ form.addEventListener('submit', async (event) => {
   if (sending || !available || !haveSession) return;
   sending = true;
   updateSubmit();
-  posted.hidden = true;
+  confirmedIssue = undefined;
   describe(submitStatus, 'Submitting to GitHub…');
   try {
     if (!submission) submission = crypto.randomUUID();
@@ -123,9 +120,8 @@ form.addEventListener('submit', async (event) => {
     form.reset();
     submission = undefined;
     keepDraft();
-    describe(submitStatus, 'Published on Learn Create Play Chat and GitHub.');
-    posted.href = issue.url;
-    posted.hidden = false;
+    confirmedIssue = issue.number;
+    submitStatus.textContent = t('Published on Learn Create Play Chat and GitHub as issue #{number}.', { number: confirmedIssue });
     refresh(1);
   } catch (error) {
     if (error.status === 400) submission = undefined;

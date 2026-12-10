@@ -1,6 +1,6 @@
 # Full-site hosting
 
-The public GitHub Pages edition serves the learning library, games, language practice, and the embedded web tools. Shared chat, posts and comments, live sessions, collaborative notes, media rendering, site-submitted feedback, and the built-in AI helper need a hosted application service. The [Vercel deployment guide](vercel-migration.md) connects the site and API to one address, with Turso for community data and LiveKit for voice and camera. GitHub Pages remains the public entry point during testing. The earlier [Cloudflare Workers preview](cloudflare-preview.md) is also available in this repository.
+The public app runs on [Vercel](https://learn-create-play-chat.vercel.app/). GitHub hosts the source and issue tracker. The [Vercel deployment guide](vercel-migration.md) covers Turso for community data, LiveKit for voice and camera, and the available AI connections.
 
 The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. On the Docker deployment, SQLite is stored on a mounted volume at `/data`.
 
@@ -11,7 +11,7 @@ Use this option if your account offers access to the Docker SDK.
 1. Create a Docker Space called `learn-create-play-chat` under `scienceknowledge00` on **CPU Basic**. Keep it private during testing.
 2. Attach a **private, writable** Hugging Face storage bucket under **Settings → Volumes** with mount path `/snapshots`. Keep SQLite on the container’s local disk. The app saves a consistent, checksummed snapshot to the bucket every 30 seconds if it has changed, and tries again at normal shutdown. Cold starts restore the latest valid snapshot. A sudden stop can lose changes since the last successful snapshot.
 3. For GitHub sync, store a fine-grained Hugging Face token with write access to this Space as the GitHub Actions repository secret `HF_TOKEN`. Set the Actions repository variable `HF_DEPLOY_ENABLED` to `true`. The workflow syncs the app from `main`, including the large Godot file via Git LFS. Use **Run workflow** for the first sync.
-4. Verify the full HTTPS app, including an AI reply, media rendering, and recovering a test room after a cold start. Free Spaces can sleep when idle. Switch the public visibility and the GitHub Pages redirect only after these checks succeed.
+4. Verify the full HTTPS app, including an AI reply, media rendering, and recovering a test room after a cold start. Free Spaces can sleep when idle. Change public access only after these checks succeed.
 
 For site-submitted GitHub feedback, add a repository-scoped GitHub Issues write credential as the Space secret `ONE_STEP_GITHUB_ISSUES_TOKEN`. The repository links remain available without that secret.
 
@@ -22,7 +22,7 @@ The alternative configuration is an [Oracle Cloud Always Free Ampere A1 VM](http
 1. In the Oracle Cloud console, create an Ubuntu 24.04 Arm VM in the account’s home region. Use a public subnet with an internet route and a public IPv4 address. Allow inbound TCP 80 and 443 in the VM’s network rules.
 2. In the VM creation form’s initialization script or cloud-init field, paste [the deployment configuration](../deploy/oci-cloud-init.yml). Oracle runs the setup after the VM starts. It pulls the public GitHub repository, builds the app, and checks for updates every 15 minutes. The app’s database survives container updates on the VM disk.
 3. Open `https://<VM-public-IPv4>.sslip.io/` from the public IP shown in the Oracle console. Caddy obtains the HTTPS certificate. Wait for `/api/health` to return `{"status":"ready"}`, then verify the AI, private rooms, media rendering, and data persistence before switching the public GitHub entry point.
-4. After the full URL is verified, publish the GitHub Pages redirect with `python3 tools/build_pages.py <empty-output-directory> --hosted-url <public-https-address>` on the `gh-pages` branch. Existing GitHub links then send visitors to the full app and preserve deep links. Visitors only need the URL.
+4. After the full URL is verified, update the repository website setting and README if the app is moving to that address.
 
 For GitHub Issues submission from inside the app, place a repository-scoped Issues write token in the host’s protected environment file as `ONE_STEP_GITHUB_ISSUES_TOKEN`. With the token unset, the app can still link to the public issues tracker. If the repository is renamed, set `ONE_STEP_GITHUB_REPOSITORY` to its new `owner/repository` name.
 

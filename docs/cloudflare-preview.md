@@ -7,7 +7,7 @@ The preview runs the app pages and selected community features at one Workers ad
 | Built-in lessons, lesson comments, language practice, and scripture reading | Uploaded subjects, posts, and their comments |
 | Shared text chat and private helper rooms with single-use invitations | Voice, camera, live captions, and live learning sessions |
 | “Give me one step” and “Ask me a question” using Workers AI | Personal AI providers and collaborative notebooks and whiteboards |
-| Games with the existing GitHub Pages link for the Godot editor | Media Studio and direct feedback submissions to GitHub |
+| Games with the public Vercel link for the Godot editor | Media Studio and direct feedback submissions to GitHub |
 
 Preview guest names are tied to a browser cookie with a 90-day lifetime. Clearing the cookie ends access to the corresponding private rooms and author controls. New guests in a private room see messages added after they join. The helper sends the current prompt to Cloudflare for inference. Shared chats and lesson comments are visible to other preview guests. Use sample data during testing.
 
@@ -16,7 +16,7 @@ Preview guest names are tied to a browser cookie with a 90-day lifetime. Clearin
 1. Sign in to the [Cloudflare dashboard](https://dash.cloudflare.com/) and use the Workers Free plan. Under **Storage & databases → D1**, create a preview database named `learn-create-play-chat-preview`. Copy its database ID.
 2. Replace the placeholder ID in [worker/wrangler.jsonc](../worker/wrangler.jsonc) with that database ID and commit the change to GitHub. The ID identifies the database. Keep authentication credentials in Cloudflare.
 3. Under **Workers & Pages**, create a Worker named `learn-create-play-chat-preview` and connect this GitHub repository. Authorize the installation for this repository only. In **Settings → Build**, choose `main`, use `worker` as the root directory, and use the build settings below. In **My Profile → API Tokens**, add the account-level **D1 Edit** permission to the build token so the deploy command can apply migrations.
-4. Open the `workers.dev` address after the build succeeds. Verify that a new browser opens the app, two browser profiles can share a chat, private invite history stays hidden, and the helper returns a real reply. Keep GitHub Pages pointing to its current site while testing the preview.
+4. Open the `workers.dev` address after the build succeeds. Verify that a new browser opens the app, two browser profiles can share a chat, private invite history stays hidden, and the helper returns a real reply. Keep Vercel as the public site while testing the preview.
 
 | Build setting | Value |
 | --- | --- |

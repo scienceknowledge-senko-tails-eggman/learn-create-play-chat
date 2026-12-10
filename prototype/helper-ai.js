@@ -4,6 +4,7 @@ import { appLanguage, t } from './i18n.js';
 const providers = {
   local: 'Open model',
   lmstudio: 'LM Studio (this device)',
+  ollama: 'Ollama (this device)',
   gemini: 'Gemini',
   openai: 'OpenAI',
   claude: 'Claude',
@@ -15,8 +16,11 @@ const languageNames = {
   hi: 'Hindi', pt: 'Portuguese',
 };
 
-const lmStudioEndpoint = 'http://127.0.0.1:1234/v1/chat/completions';
-const directProviders = new Set(['custom', 'lmstudio']);
+const localEndpoints = {
+  lmstudio: 'http://127.0.0.1:1234/v1/chat/completions',
+  ollama: 'http://127.0.0.1:11434/v1/chat/completions',
+};
+const directProviders = new Set(['custom', ...Object.keys(localEndpoints)]);
 let dialogSequence = 0;
 
 function endpointUrl(value, provider) {
@@ -27,10 +31,11 @@ function endpointUrl(value, provider) {
     return null;
   }
   const local = ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
-  if (provider === 'lmstudio' && ['/', '/v1', '/v1/'].includes(url.pathname)) {
+  const localProvider = Object.hasOwn(localEndpoints, provider);
+  if (localProvider && ['/', '/v1', '/v1/'].includes(url.pathname)) {
     url.pathname = '/v1/chat/completions';
   }
-  const allowed = provider === 'lmstudio' ? local && ['http:', 'https:'].includes(url.protocol)
+  const allowed = localProvider ? local && ['http:', 'https:'].includes(url.protocol)
     : url.protocol === 'https:';
   return allowed && !url.username && !url.password && !url.hash
     && !url.search && /\/chat\/completions\/?$/.test(url.pathname) ? url.href : null;
@@ -68,6 +73,9 @@ async function directCompletion({ provider, endpoint, key, model }, system, mess
   } catch {
     // The endpoint may be offline, reject CORS, or return an unsupported response.
   }
+  if (provider === 'ollama') {
+    throw new Error('Ollama could not reply. Check that it is running, your model is installed, and the site is allowed in OLLAMA_ORIGINS.');
+  }
   throw new Error(provider === 'lmstudio'
     ? 'LM Studio could not reply. Check that the server is running, CORS is enabled, and the browser allows local network access.'
     : 'Custom AI could not reply. Check the endpoint, key, and cross-origin access.');
@@ -89,7 +97,7 @@ export function createHelperAi(button) {
       <h2 id="${titleId}" data-translate>AI provider</h2>
       <p data-translate>${hostedPreview
         ? 'The hosting preview uses a hosted open model.'
-        : 'Use LM Studio on this device or connect a provider with your own API key.'}</p>
+        : 'Use LM Studio or Ollama on this device, or connect a provider with your own API key.'}</p>
       <label><span data-translate>Choose a provider</span><select name="provider"></select></label>
       <div data-connection-fields hidden>
         <label data-endpoint-field hidden><span data-endpoint-label></span>
@@ -132,11 +140,11 @@ export function createHelperAi(button) {
   function updateFields() {
     const value = provider.value;
     const local = value === 'local';
-    const lmstudio = value === 'lmstudio';
+    const loopback = Object.hasOwn(localEndpoints, value);
     const direct = directProviders.has(value);
     const endpointLabel = form.querySelector('[data-endpoint-label]');
-    endpointLabel.textContent = t(lmstudio ? 'LM Studio server URL' : 'HTTPS chat completions URL');
-    endpoint.placeholder = lmstudio ? lmStudioEndpoint : 'https://example.org/v1/chat/completions';
+    endpointLabel.textContent = t(loopback ? 'Local server URL' : 'HTTPS chat completions URL');
+    endpoint.placeholder = loopback ? localEndpoints[value] : 'https://example.org/v1/chat/completions';
     form.querySelector('[data-connection-fields]').hidden = local;
     form.querySelector('[data-endpoint-field]').hidden = !direct;
     endpoint.disabled = !direct;
@@ -150,7 +158,8 @@ export function createHelperAi(button) {
     let detail = 'No API key is needed. Learn Create Play Chat sends your current prompt to its open model.';
     if (local && (hostedPreview || onVercel)) detail = 'The hosted AI service receives your current prompt. No API key is needed.';
     if (value === 'custom') detail = 'Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Learn Create Play Chat.';
-    if (lmstudio) detail = 'Start the local server in LM Studio, enable CORS, and use the model ID shown there. Your browser connects directly to this device.';
+    if (value === 'lmstudio') detail = 'Start the local server in LM Studio, enable CORS, and use the model ID shown there. Your browser connects directly to this device.';
+    if (value === 'ollama') detail = 'Run Ollama with the site allowed in OLLAMA_ORIGINS, and enter an installed model name such as llama3.2.';
     if (!local && !direct) detail = 'Learn Create Play Chat forwards the current prompt and key to this provider. The key is kept only in this open page. API access and pricing depend on the provider.';
     form.querySelector('[data-ai-details]').textContent = t(detail);
   }
@@ -175,9 +184,9 @@ export function createHelperAi(button) {
     event.preventDefault();
     const selected = provider.value;
     const direct = directProviders.has(selected);
-    const url = direct ? endpointUrl(endpoint.value || (selected === 'lmstudio' ? lmStudioEndpoint : ''), selected) : undefined;
+    const url = direct ? endpointUrl(endpoint.value || localEndpoints[selected] || '', selected) : undefined;
     if (direct && !url) {
-      error.textContent = t(selected === 'lmstudio'
+      error.textContent = t(Object.hasOwn(localEndpoints, selected)
         ? 'Use a localhost URL ending in /chat/completions.'
         : 'Enter an HTTPS URL ending in /chat/completions, without a query or fragment.');
       endpoint.focus();

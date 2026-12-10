@@ -20,6 +20,7 @@ PROVIDERS = {
     "claude": "Claude",
     "custom": "Custom AI",
     "lmstudio": "LM Studio",
+    "ollama": "Ollama",
 }
 DEFAULTS = {
     "openai": "gpt-4.1-mini",
@@ -90,7 +91,7 @@ def provider_options(data, provider):
     return key, model
 
 
-DIRECT_PROVIDERS = {"custom", "lmstudio"}
+DIRECT_PROVIDERS = {"custom", "lmstudio", "ollama"}
 
 
 def hosted_model_available():
@@ -106,7 +107,7 @@ def hosted_model_available():
 def local_completion(system, message, *, max_tokens=100, schema=None):
     headers = {"Content-Type": "application/json"}
     if os.environ.get("VERCEL") and not hosted_model_available():
-        raise ApiError(503, "Choose LM Studio or connect your own AI key.")
+        raise ApiError(503, "Choose a local AI app or connect your own API key.")
     url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
     model = os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct")
     if key := os.environ.get("ONE_STEP_LOCAL_AI_API_KEY"):

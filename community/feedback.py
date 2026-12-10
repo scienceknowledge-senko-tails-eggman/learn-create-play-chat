@@ -56,8 +56,9 @@ class Feedback:
         }
         url = self.api + ("?" + urlencode(parameters) if parameters else "")
         data = None
-        if issue is not None:
+        if self.token:
             headers["Authorization"] = "Bearer " + self.token
+        if issue is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(issue).encode()
         with urlopen(Request(url, data=data, headers=headers), timeout=8) as response:
