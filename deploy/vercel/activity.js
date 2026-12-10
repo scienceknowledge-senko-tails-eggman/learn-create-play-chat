@@ -246,7 +246,12 @@ if (root && supportsControls) {
 }
 editing.addEventListener('change', () => { updateMode(); synchronize(); });
 
-function showCursor(identity, name, x, y) {
+function gameSurface() {
+  return connection?.host ? root.querySelector('#game-board .chess-board, #game-board .sudoku-board')
+    : controls.querySelector('.activity-controls-grid:not([hidden])');
+}
+
+function showCursor(identity, name, x, y, surface) {
   if (!connection) return;
   const cursors = connection.cursors;
   if (!cursors.has(identity)) {
@@ -259,18 +264,34 @@ function showCursor(identity, name, x, y) {
   }
   const mouse = cursors.get(identity);
   mouse.node.hidden = false;
-  mouse.node.style.left = `${x * 100}%`;
-  mouse.node.style.top = `${y * 100}%`;
+  const bounds = surface === 'game' && gameSurface()?.getBoundingClientRect();
+  if (bounds && bounds.width && bounds.height) {
+    mouse.node.style.left = `${bounds.x + x * bounds.width}px`;
+    mouse.node.style.top = `${bounds.y + y * bounds.height}px`;
+  } else {
+    mouse.node.style.left = `${x * 100}%`;
+    mouse.node.style.top = `${y * 100}%`;
+  }
   clearTimeout(mouse.timer);
   mouse.timer = setTimeout(() => { mouse.node.hidden = true; }, 2500);
 }
 
 let lastPointer = 0;
-root?.addEventListener('pointermove', event => {
-  if (!connection || panel.contains(event.target) || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+document.addEventListener('pointermove', event => {
+  if (!connection || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+  if (!root?.contains(event.target) && !controls.contains(event.target)) return;
   const now = performance.now();
   if (now - lastPointer < 90) return;
   lastPointer = now;
+  const game = page === '/games.html' && gameSurface();
+  if (game && game.contains(event.target)) {
+    const bounds = game.getBoundingClientRect();
+    if (bounds.width && bounds.height) {
+      send({ kind: 'cursor', space: 'game', x: (event.clientX - bounds.x) / bounds.width,
+        y: (event.clientY - bounds.y) / bounds.height }, false);
+      return;
+    }
+  }
   send({ kind: 'cursor', x: event.clientX / innerWidth, y: event.clientY / innerHeight }, false);
 });
 
@@ -282,7 +303,7 @@ function onData(bytes, peer, _, dataTopic) {
   if (!packet || typeof packet !== 'object') return;
   const host = fromHost(peer);
   if (packet.kind === 'cursor' && [packet.x, packet.y].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
-    showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y);
+    showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y, packet.space);
   } else if (packet.kind === 'join' && connection.host) {
     synchronize(peer.identity);
   } else if (packet.kind === 'mode' && !connection.host && host) {
@@ -295,12 +316,17 @@ function onData(bytes, peer, _, dataTopic) {
       if (connection?.editable) send({ kind: 'action', revision: packet.revision, id, value }, true, peer.identity);
     });
     updateMode();
-  } else if (packet.kind === 'action' && connection.host && editing.checked &&
-      packet.revision === connection.revision && Number.isInteger(packet.id)) {
+  } else if (packet.kind === 'action' && connection.host && editing.checked && Number.isInteger(packet.id)) {
     const node = connection.controlNodes[packet.id];
-    if (!hostControls(page).includes(node)) return;
+    if (packet.revision !== connection.revision || !hostControls(page).includes(node)) {
+      send({ kind: 'stale-control' }, true, peer.identity);
+      sendControls(peer.identity);
+      return;
+    }
     applyControl(node, packet);
     sendControls();
+  } else if (packet.kind === 'stale-control' && !connection.host && host) {
+    status('The shared controls changed. Try that move or edit again.');
   } else if (packet.kind === 'draft') receiveDraft(packet, peer);
 }
 
