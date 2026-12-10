@@ -1,0 +1,12 @@
+const panel = document.querySelector('[data-activity-launch]');
+let loading;
+function load() {
+  if (!panel.open || loading) return;
+  loading = import('./activity-live.js').catch(() => {
+    panel.querySelector('[data-activity-loading]').textContent = 'The activity room could not load. Close and reopen this panel to try again.';
+    loading = null;
+  });
+}
+panel.addEventListener('toggle', load);
+if (new URL(location.href).searchParams.has('together')) panel.open = true;
+load();

@@ -26,6 +26,8 @@ feedback = server.feedback.Feedback(None, connection=database.connect)
 CLOUD_ROUTES = {
     **{path: action for path, action in server.POST_ROUTES.items() if not path.startswith("/api/voice/")},
     "/api/voice/token": hosted_voice.token,
+    "/api/activity/create": hosted_voice.create_activity,
+    "/api/activity/join": hosted_voice.join_activity,
 }
 
 

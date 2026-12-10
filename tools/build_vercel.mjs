@@ -4,8 +4,10 @@ import { build } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 await build({
-  entryPoints: ['deploy/vercel/voice.js'],
-  outfile: 'dist/voice-live.js',
+  entryPoints: { 'voice-live': 'deploy/vercel/voice.js', 'activity-live': 'deploy/vercel/activity.js' },
+  outdir: 'dist',
+  splitting: true,
+  chunkNames: 'chunks/[name]-[hash]',
   bundle: true,
   format: 'esm',
   platform: 'browser',

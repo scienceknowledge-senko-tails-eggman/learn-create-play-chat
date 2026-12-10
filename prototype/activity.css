@@ -1,0 +1,71 @@
+.activity-panel {
+  margin-block: 10px 16px;
+  padding: 0;
+  color: var(--text, #251933);
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #c9b4df);
+  border-radius: 14px;
+}
+.activity-panel [hidden] { display: none !important; }
+.activity-panel summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding: .65rem 1rem;
+}
+.activity-content { padding: 0 1rem .85rem; }
+.activity-content p { margin-block: .5rem; }
+.activity-actions, .activity-controls-tools, .activity-panel [data-lobby] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-block: .5rem;
+}
+.activity-panel button, .activity-panel select, .activity-panel input, .activity-panel textarea {
+  font: inherit;
+  color: inherit;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line, #a786c2);
+  border-radius: .45rem;
+  padding: .35rem .65rem;
+}
+.activity-panel button { cursor: pointer; }
+.activity-panel button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+.activity-panel [data-screen-view] video {
+  max-width: 100%;
+  max-height: 70vh;
+  border-radius: .6rem;
+  background: #171322;
+}
+.activity-panel section { margin-block: .65rem; }
+.activity-panel [data-draft] label {
+  display: grid;
+  gap: .2rem;
+  margin-block: .45rem;
+}
+.activity-panel [data-draft] h2 { margin-block: .5rem; }
+.activity-controls-grid {
+  display: grid;
+  gap: .15rem;
+  max-width: 34rem;
+  grid-template-columns: repeat(var(--activity-columns, 8), minmax(0, 1fr));
+}
+.activity-controls-grid button { padding: .25rem 0; min-height: 2rem; }
+.activity-controls-tools label { display: flex; align-items: center; gap: .3rem; }
+.activity-controls-tools input[type=number] { max-width: 5.5rem; }
+.activity-cursor {
+  position: fixed;
+  z-index: 20000;
+  pointer-events: none;
+  transform: translate(.55rem, .55rem);
+  background: #6642a6;
+  color: #fff;
+  font: 12px/1.2 system-ui, sans-serif;
+  padding: .25rem .4rem;
+  border-radius: 5px;
+  max-width: 10rem;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.activity-cursor::before { content: "↖ "; }

@@ -20,6 +20,16 @@ PLATFORMS = {
 }
 
 
+def add_activity(page, prefix="./"):
+    return page.replace("</head>", f"""  <link rel="stylesheet" href="{prefix}activity.css">
+  <script type="module" src="{prefix}activity-loader.js"></script>
+</head>""", 1).replace("<main", """<details class="shell activity-panel" data-activity-launch>
+    <summary>Work together</summary>
+    <p class="activity-content" data-activity-loading role="status">Loading activity room…</p>
+  </details>
+  <main""", 1)
+
+
 def render_vercel(name):
     page = (SOURCE / name).read_text(encoding="utf-8")
     page = page.replace('<html lang="en">', '<html lang="en" data-vercel>')
@@ -29,7 +39,7 @@ def render_vercel(name):
     if name == "uploads.html":
         page = page.replace("Each file can be up to 10 MB, with 12 MB total per entry.",
                             "New attachments can total up to 3 MiB per save, with 12 MiB total per entry.")
-    return page
+    return add_activity(page)
 
 
 def render(name, platform, docs):
@@ -74,6 +84,8 @@ def build(platform):
     for directory in ("i18n", "media", "games"):
         shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
     if platform == "vercel":
+        godot_page = destination / "games" / "godot" / "index.html"
+        godot_page.write_text(add_activity(godot_page.read_text(encoding="utf-8"), "../../"), encoding="utf-8")
         return
 
     godot = destination / "games" / "godot"

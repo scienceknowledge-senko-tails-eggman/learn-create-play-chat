@@ -1,23 +1,28 @@
 # Learn Create Play Chat
 
-**A free, all-in-one social creative platform.**
+**A free social creative platform built around doing things together, live.**
 
-I started this as a hobby project for people who want to learn, make things, play, and hang out in the same place. You can explore something new, deepen what you already know, or share a topic of your own. Learn through pictures, videos, and activities at your own pace, or turn a lesson into a game and invite someone along. The platform was designed with autistic people and people with ADHD in mind, and everyone is welcome.
+I started this hobby project so friends can learn, make things, play, write, and hang out in the same place. Open a private activity room for **2, 4, 6, or 8 people**. Share a screen and talk while you work, or let the people you invite edit a draft, change settings, or play the same board together. You can also work on your own. The platform was designed with autistic people and people with ADHD in mind, and everyone is welcome.
 
-Make a game, edit a song or video, write a post or article, or brainstorm with someone on a whiteboard. Use AI if it helps, or make things by hand. Some days you might just want to play a round of chess or sit in a voice room with a friend. What you do here is up to your curiosity, imagination, and interests.
+## Work together
 
-This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. The idea is simple. We already do these things in separate apps every day, and people made useful, playful things long before AI. I wanted one place where those things could sit together.
+Open **Work together** on the page you want to use, choose a group size, and share the invite. The host can start screen sharing and choose when guests can edit or play. Room members can see one another’s pointers on the page. Microphones start off.
 
-## Explore the website
+| What you want to do | How you can do it together |
+| --- | --- |
+| Write a blog article, post, or learning topic | Edit a shared draft together, including its subject, title, and text. The host decides when to copy the draft into the editor and publish. |
+| Edit a photo, video, music, or sound effect | Share the preview and adjust the Media Studio controls together. The host selects the source file and handles rendering or export. |
+| Play chess, sudoku, or solitaire | Play the host’s board using shared controls. Guests can use a mouse, keyboard, or supported controller. |
+| Use the Godot web editor, RetroArch, Ruffle, or itch.io | Share the tool on screen and work or play together while the host handles controls inside the embedded tool. |
+| Learn a subject or practice a language | Use shared lesson controls, screen-share a lesson, scripture, or language exercise, or join a self-paced or competitive learning session. |
+| Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
+| Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |
 
-The [Vercel site](https://learn-create-play-chat.vercel.app/) includes the browser tools, shared text chat, private rooms, learning sessions, notebooks, whiteboards, and publishing. Voice and camera use LiveKit. The AI helper and Media Studio can connect to Ollama, LM Studio, or your own provider keys. Direct GitHub issue submission needs an Issues credential. [Vercel setup and deployment status](docs/vercel-migration.md)
+Screen sharing uses your browser’s picker. Shared controls work inside supported Learn Create Play Chat features. The app does not grant access to another person’s operating system or to the controls inside third-party embeds.
 
-- **Learn** with picture, video, and activity lessons, language practice, scripture reading, and shared sessions.
-- **Create** with the Media Studio, the Godot Web Editor, notebooks and whiteboards, and a place to publish topics, posts, and articles.
-- **Play** Chess, Sudoku, and Solitaire solo, with computer help, or with a friend. Open RetroArch, Ruffle, and the itch.io player in Games.
-- **Chat** in shared text and voice rooms, comment on public work, or use a private AI task helper. Microphones and cameras start off.
+The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-The site offers seven interface languages and settings for text size, contrast, motion, and sound.
+This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 
 ## Contribute however you like
 

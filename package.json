@@ -15,6 +15,7 @@
     "esbuild": "0.28.2"
   },
   "dependencies": {
-    "livekit-client": "2.26.3"
+    "livekit-client": "2.26.3",
+    "yjs": "13.6.31"
   }
 }
