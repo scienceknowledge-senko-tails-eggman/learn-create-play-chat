@@ -55,6 +55,7 @@ async function customCompletion({ endpoint, key, model }, message, mode) {
 
 export function createHelperAi(button) {
   const hostedPreview = document.documentElement.hasAttribute('data-hosted');
+  const onVercel = document.documentElement.hasAttribute('data-vercel');
   const available = hostedPreview ? { local: providers.local } : providers;
   let connection = { provider: 'local' };
   let session;
@@ -114,7 +115,7 @@ export function createHelperAi(button) {
     form.querySelector('[data-model-label]').textContent = t(custom ? 'Model ID' : 'Model ID (optional)');
     model.placeholder = defaults[value] || '';
     let detail = 'No API key is needed. Learn Create Play Chat sends your current prompt to its open model.';
-    if (local && hostedPreview) detail = 'The hosted AI service receives your current prompt. No API key is needed.';
+    if (local && (hostedPreview || onVercel)) detail = 'The hosted AI service receives your current prompt. No API key is needed.';
     if (custom) detail = 'Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Learn Create Play Chat.';
     if (!local && !custom) detail = 'Learn Create Play Chat forwards the current prompt and key to this provider. The key is kept only in this open page. API access and pricing depend on the provider.';
     form.querySelector('[data-ai-details]').textContent = t(detail);

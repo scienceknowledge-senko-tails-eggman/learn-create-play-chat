@@ -11,7 +11,7 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from api import ApiError, text
+from api_validation import ApiError, text
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS feedback_submissions (
@@ -27,8 +27,9 @@ CACHE_SECONDS = 20
 
 
 class Feedback:
-    def __init__(self, database):
+    def __init__(self, database, connection=None):
         self.database = database
+        self.connection = connection
         self.repo = os.getenv("ONE_STEP_GITHUB_REPOSITORY", "scienceknowledge-senko-tails-eggman/learn-create-play-chat").strip()
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo, re.ASCII):
             raise ValueError("ONE_STEP_GITHUB_REPOSITORY must be owner/repository.")
@@ -41,6 +42,8 @@ class Feedback:
         self.submit_lock = Lock()
 
     def connect(self):
+        if self.connection is not None:
+            return self.connection()
         db = sqlite3.connect(self.database, timeout=8)
         db.row_factory = sqlite3.Row
         return db

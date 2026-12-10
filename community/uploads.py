@@ -6,7 +6,7 @@ from pathlib import PurePath
 import time
 import unicodedata
 
-from api import ApiError, text
+from api_validation import ApiError, text
 
 MIB = 1024 * 1024
 MAX_FILE = 10 * MIB

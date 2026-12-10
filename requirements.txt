@@ -1,0 +1,2 @@
+libsql==0.1.11
+imageio-ffmpeg==0.6.0

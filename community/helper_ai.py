@@ -8,7 +8,7 @@ from threading import Lock
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-from api import ApiError, text
+from api_validation import ApiError, text
 
 LANGUAGES = {"en": "English", "ar": "Arabic", "es": "Spanish", "fr": "French",
              "zh": "Mandarin Chinese", "hi": "Hindi", "pt": "Portuguese"}
@@ -89,14 +89,24 @@ def provider_options(data, provider):
 
 
 def local_completion(system, message, *, max_tokens=100, schema=None):
-    url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
-    payload = {"model": os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct"),
+    headers = {"Content-Type": "application/json"}
+    gateway_key = os.environ.get("AI_GATEWAY_API_KEY", "").strip()
+    if gateway_key:
+        url = "https://ai-gateway.vercel.sh/v1/chat/completions"
+        model = os.environ.get("AI_GATEWAY_MODEL") or "meta/llama-3.1-8b"
+        headers["Authorization"] = "Bearer " + gateway_key
+    elif os.environ.get("VERCEL"):
+        raise ApiError(503, "The hosted open model is temporarily unavailable.")
+    else:
+        url = os.environ.get("ONE_STEP_LOCAL_AI_URL", "http://127.0.0.1:11435/v1/chat/completions")
+        model = os.environ.get("ONE_STEP_LOCAL_AI_MODEL", "qwen2.5-1.5b-instruct")
+    payload = {"model": model,
                "messages": openai_messages(system, message), "temperature": 0.2 if schema else 0.3,
                "max_tokens": max_tokens}
     if schema:
         payload["response_format"] = {"type": "json_schema",
                                       "json_schema": {"name": "media_edits", "strict": True, "schema": schema}}
-    return completion(url, {"Content-Type": "application/json"}, payload, "local")
+    return completion(url, headers, payload, "local")
 
 
 def generate(data, provider, mode, language, message):

@@ -1,6 +1,8 @@
 import { request } from './api.js';
 import { t } from './i18n.js';
 
+const onVercel = document.documentElement.hasAttribute('data-vercel');
+
 const byId = (id) => document.getElementById(id);
 const api = '/api/study/';
 const itemArea = byId('study-items');
@@ -303,14 +305,14 @@ async function poll() {
   const active = navigation;
   const docId = current?.doc;
   try {
-    if (docId && !writes) {
+    if (docId && !writes && (!onVercel || !document.hidden)) {
       const data = await request(api + 'state?doc=' + encodeURIComponent(docId));
       if (active === navigation && current?.doc === docId && !writes) render(data);
     }
   } catch (error) {
     if (active === navigation) report(t(error.message), true);
   } finally {
-    setTimeout(poll, 800);
+    setTimeout(poll, onVercel ? 3000 : 800);
   }
 }
 

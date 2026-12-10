@@ -5,7 +5,7 @@ import secrets
 import time
 from pathlib import Path
 
-from api import ApiError, text
+from api_validation import ApiError, text
 
 LIBRARY = Path(__file__).resolve().parents[1] / "prototype" / "lessons.json"
 CAPACITIES = (1, 2, 4, 6, 8)

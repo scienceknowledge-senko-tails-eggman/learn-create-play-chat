@@ -1,6 +1,7 @@
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 
+const onVercel = document.documentElement.hasAttribute('data-vercel');
 const MB = 1024 * 1024;
 const sections = {
   time: [
@@ -72,7 +73,8 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     <div class="studio-shell">
       <form>
         <label><span data-msg>Choose a media file</span><input name="source" type="file" accept="image/*,audio/*,video/*,.mkv,.m4a,.flac,.opus"></label>
-        <p class="studio-hint" data-msg>Up to 10 MB per file. Audio and video can be up to 5 minutes long.</p>
+        <p class="studio-hint" data-msg>${onVercel ? 'Up to 3 MiB per file. Audio and video can be up to 5 minutes long.'
+          : 'Up to 10 MB per file. Audio and video can be up to 5 minutes long.'}</p>
         <p class="studio-hint" data-msg>Learn Create Play Chat processes files for preview. Your edits are saved to the library when you attach them and save the entry.</p>
         <div data-work hidden>
           <div class="studio-sample">
@@ -192,6 +194,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     if (!file) return;
     const kind = mediaKind(file);
     if (!kind) return announce('Choose a supported photo, audio file, or video.');
+    if (onVercel && file.size > 3 * MB) return announce('Each file must be 3 MiB or smaller.');
     if (!file.size || file.size > 10 * MB) return announce('Each file must be 10 MB or smaller.');
     current = { file, kind, url: URL.createObjectURL(file), duration: null };
     work.hidden = false;

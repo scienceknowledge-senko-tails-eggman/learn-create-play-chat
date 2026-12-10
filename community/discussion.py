@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import time
 
-from api import ApiError
+from api_validation import ApiError
 from uploads import checked_text, get_entry
 
 SCHEMA = """

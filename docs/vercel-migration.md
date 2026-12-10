@@ -1,25 +1,40 @@
-# Vercel migration
+# Run Learn Create Play Chat on Vercel
 
-Import this repository into a Vercel Hobby project for the personal, non-commercial site. The root `vercel.json` builds the frontend and routes `/api/*` to a Node.js Function on the same address. Vercel rebuilds the site on GitHub pushes. Visitors only open the link.
+Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. Visitors open the site in a browser.
 
-## GitHub import and configuration
+## Connect GitHub and the services
 
-1. In Vercel, choose **Add New → Project** and import `scienceknowledge-senko-tails-eggman/learn-create-play-chat`. Use **Other** as the framework preset and leave the root at the repository root. The repo supplies the build command and output directory.
-2. Create a separate [Turso database](https://turso.tech/pricing) for the Vercel deployment. In Vercel **Settings → Environment Variables**, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`. Use a separate database for previews if you enable database access on pull request deployments.
-3. Initialize the database before enabling community features. In the Turso dashboard SQL editor, run [the initial schema](../worker/migrations/0001_preview.sql) once on the empty database. Alternatively, from a trusted maintainer shell with the two Turso variables set, run `npm ci` and `npm run migrate:vercel` to apply and track the schema. Choose one method for the initial setup.
-4. To enable the helper, provide an `AI_GATEWAY_API_KEY` from your Vercel project’s team. The default model is `meta/llama-3.1-8b`. If that model is unavailable on your AI Gateway tier, set `AI_GATEWAY_MODEL` to an open model currently included in your tier. The AI key is optional. Without it, community chat and comments remain available.
-5. Redeploy after changing environment variables. Open `/api/health` on the generated `.vercel.app` URL and confirm it returns `{"status":"ready"}`. Then test the site with two browser profiles. Check that the guest session stays signed in across reloads, a private invite works once, a new guest cannot see older messages, and a lesson comment appears in both browsers. Test the helper with a real model if the key is configured.
+1. Open the [Vercel dashboard](https://vercel.com/new) and import the existing `scienceknowledge-senko-tails-eggman/learn-create-play-chat` repository. Select **Other**, keep the repository root, and use Node 24. The repository declares the build command, static output, API routes, and Python 3.12 runtime.
+2. Create an empty [Turso database](https://turso.tech/pricing) for the Vercel deployment. Set its URL and token in the Vercel project's environment variables. The first API request creates the tables and default rooms. Use a separate database if preview deployments should have community access.
+3. Add the LiveKit, AI Gateway, and GitHub credentials below for the corresponding features. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
+4. Deploy and open `/api/health` on the new address. A ready database returns `{"status":"ready"}`. Verify the hosted features before switching the public GitHub Pages address.
 
-The prototype starts with a new database. Existing guest sessions, chats, and other data stay on their current host. Keep credentials in the dashboard or trusted environment. [Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Hobby plan](https://vercel.com/docs/plans/hobby) · [AI Gateway free tier](https://vercel.com/docs/ai-gateway/pricing)
-
-## Feature status
-
-| Ready for a Vercel preview | Work remaining for the full move |
+| Vercel environment variable | Enables |
 | --- | --- |
-| Lessons, accessibility controls, language practice, scriptures, browser games and embedded web players | Verify asset and embed behavior on the Vercel domain. The large Godot editor still opens on GitHub Pages. |
-| Guest sessions, shared chat, private helper rooms, invitations, hidden-room filtering and built-in lesson comments | Decide whether to import any existing community data and verify the remote database under load. |
-| Open-model helper via AI Gateway | Verify real inference and restore optional personal AI providers. |
-| Feedback links to GitHub Issues | Restore site-submitted feedback, with the GitHub Issues credential kept server-side. |
-| Existing Python implementations remain in the repository | Port live sessions, notebooks and whiteboards, user uploads, publishing and comments to durable database and file storage. Move voice and captions to managed realtime or browser features. Move long media renders to a background job or the browser. |
+| `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` | Shared and private chat, comments, competitive and casual sessions, notebooks, whiteboards, publishing, and attachments |
+| `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` | Voice and camera rooms. Use the `wss://` project URL. Room text chat works with the database alone. |
+| `AI_GATEWAY_API_KEY` and optional `AI_GATEWAY_MODEL` | The default hosted open-model helper and AI Media Studio suggestions. The default is `meta/llama-3.1-8b`. Select an open model available on your tier. Personal API providers remain available in the task helper. |
+| `ONE_STEP_GITHUB_ISSUES_TOKEN` | Bug reports and feature requests submitted from the site. Use a credential scoped to Issues write access for this repository. GitHub issue links work without the credential. |
 
-Vercel Functions have bounded runtimes and request sizes, and their filesystem is ephemeral. The existing Python process, local SQLite file, stored uploads, and local caption and media workers need separate migration work. Switch the public GitHub Pages URL only after the intended Vercel features pass hosted checks. [Vercel Function limits](https://vercel.com/docs/functions/limitations)
+[Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Vercel AI Gateway pricing](https://vercel.com/docs/ai-gateway/pricing) · [LiveKit pricing](https://livekit.io/pricing)
+
+## What changed for Vercel
+
+- New attachments can total **3 MiB per save**. Multiple saves can add attachments up to the existing 12 MiB per entry and five-file limit. Media Studio accepts files up to **3 MiB** and exports files below **4 MB**. These bounds leave space for encoding and headers in Vercel's request and response limits.
+- Voice and camera start off. A speaker can opt in to share captions. While their microphone is on, their browser may use its speech-recognition service. Participants can read shared captions in the room. Availability depends on the speaker's browser. Room text chat is also available.
+- Public chat and collaborative pages check for updates every few seconds while visible and pause those requests when hidden. Hosted AI has a daily cap so a burst of requests cannot use the whole deployment allowance. Provider quotas still apply.
+- The GitHub Pages site continues to serve visitors during testing. The new database starts empty. Existing private messages, uploads, and guest cookies do not transfer automatically. Keep any backups private and agree on what data to move before importing it.
+
+[Vercel Function limits](https://vercel.com/docs/functions/limitations)
+
+## Check before switching the public URL
+
+1. In two browser profiles, test shared chat, private invites without older history, whiteboard edits, and a competitive session with speed scoring turned off.
+2. Publish a sample topic and post with an attachment and verify a guest can read and comment. Try a private entry and confirm the guest cannot download it.
+3. Join a voice room from both browsers. Check that cameras and microphones start off, then test audio, video, captions, and leaving. Confirm the helper can return a real first step and Media Studio can export a small image, audio file, and video.
+4. Submit an authorized test issue and check that the same item appears both on the site and in the public GitHub repository. Verify the Godot editor and other games from the Vercel URL.
+5. After these checks pass, use the verified Vercel URL as the destination for the public GitHub Pages redirect.
+
+## Local development
+
+To build the Vercel assets on Linux x64, run `npm ci` and `npm run build`. Install the pinned Python requirements for local API work. To exercise the Vercel entry point with a local database, set `ONE_STEP_VERCEL_LOCAL_DB` to a development database path and load `app` from `api/index.py` in a WSGI server. The ordinary Python development server in the [hosting guide](hosting.md) also remains available.

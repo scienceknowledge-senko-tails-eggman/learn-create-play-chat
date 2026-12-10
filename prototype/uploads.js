@@ -315,6 +315,10 @@ form.addEventListener('submit', async (event) => {
   const retainedSize = (editing?.files ?? []).filter((file) => keep.includes(file.id))
     .reduce((sum, file) => sum + file.size, 0);
   if (files.length + keep.length > 5) return announce('You can attach up to 5 files.');
+  if (document.documentElement.hasAttribute('data-vercel')
+    && files.reduce((sum, file) => sum + file.size, 0) > 3 * bytes) {
+    return announce('New attachments can total up to 3 MiB per save.');
+  }
   if (files.some((file) => file.size > 10 * bytes)) return announce('Each file must be 10 MB or smaller.');
   if (retainedSize + files.reduce((sum, file) => sum + file.size, 0) > 12 * bytes) {
     return announce('Attachments can total up to 12 MB per entry.');

@@ -1,6 +1,8 @@
 import { t } from './i18n.js';
 import { request } from './api.js';
 
+const onVercel = document.documentElement.hasAttribute('data-vercel');
+
 const byId = (id) => document.getElementById(id);
 const notice = byId('session-status');
 const home = byId('session-home');
@@ -253,14 +255,14 @@ async function poll() {
   const active = routeVersion;
   const snapshot = revision;
   try {
-    if (current && !working && !current.finished) {
+    if (current && !working && !current.finished && (!onVercel || !document.hidden)) {
       const result = await request(stateUrl + 'state?game=' + encodeURIComponent(current.game));
       if (active === routeVersion && snapshot === revision && !working) renderSession(result);
     }
   } catch (error) {
     if (active === routeVersion && snapshot === revision) announce(error.message, true);
   } finally {
-    setTimeout(poll, 1000);
+    setTimeout(poll, onVercel ? 3000 : 1000);
   }
 }
 

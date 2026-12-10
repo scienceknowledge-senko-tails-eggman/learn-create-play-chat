@@ -4,6 +4,7 @@ import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 
 const hostedPreview = document.documentElement.hasAttribute('data-hosted');
+const onVercel = document.documentElement.hasAttribute('data-vercel');
 const byId = (id) => document.getElementById(id);
 const status = byId('community-status');
 const showHidden = byId('show-hidden');
@@ -22,6 +23,7 @@ const camera = byId('enable-camera');
 const cameraGrid = byId('camera-grid');
 const cameraStatus = byId('camera-status');
 const captionsButton = byId('toggle-captions');
+const shareCaptions = byId('share-captions');
 const captionsPanel = byId('voice-captions');
 const captionLines = byId('caption-lines');
 const playAudio = byId('play-audio');
@@ -101,6 +103,8 @@ function resetVoice() {
   remoteCameras.clear();
   cameraGrid.replaceChildren();
   captionsButton.hidden = true;
+  shareCaptions.hidden = true;
+  shareCaptions.setAttribute('aria-pressed', 'false');
   showCaptions(false);
   captionLines.replaceChildren();
   byId('caption-partial').textContent = '';
@@ -174,7 +178,7 @@ function showMessages(messages) {
 
 async function refreshMessages(activeVersion) {
   try {
-    if (hostedPreview && document.hidden) return;
+    if ((hostedPreview || onVercel) && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
     const { messages } = await request('/api/messages?' + params);
     if (version === activeVersion) showMessages(messages);
@@ -182,7 +186,7 @@ async function refreshMessages(activeVersion) {
     if (version === activeVersion) report(error);
   } finally {
     if (version === activeVersion) {
-      const delay = hostedPreview ? 10000 : 1050;
+      const delay = hostedPreview ? 10000 : onVercel ? 4000 : 1050;
       refreshTimer = setTimeout(() => refreshMessages(activeVersion), delay);
     }
   }
@@ -316,6 +320,11 @@ function showCaptions(show) {
 }
 
 captionsButton.addEventListener('click', () => showCaptions(captionsPanel.hidden));
+shareCaptions.addEventListener('click', () => {
+  const enabled = shareCaptions.getAttribute('aria-pressed') !== 'true';
+  voice?.setCaptionSharing(enabled);
+  shareCaptions.setAttribute('aria-pressed', String(enabled));
+});
 
 function addCaptionLines(lines, partial) {
   const nearBottom = captionLines.scrollHeight - captionLines.scrollTop - captionLines.clientHeight < 55;
@@ -338,11 +347,16 @@ function updateCameras(cameras) {
       remoteCameras.delete(id);
     }
   }
-  for (const { id, name, image } of cameras) {
-    if (!remoteCameras.has(id)) {
+  for (const { id, name, image, video } of cameras) {
+    const previous = remoteCameras.get(id);
+    if (previous && video && previous.preview !== video) {
+      previous.preview.replaceWith(video);
+      previous.preview = video;
+    }
+    if (!previous) {
       const tile = node('figure');
-      const preview = node('img');
-      preview.alt = '';
+      const preview = video || node('img');
+      if (!video) preview.alt = '';
       const label = node('figcaption', t('{name} — camera on', { name }));
       tile.append(preview, label);
       remoteCameras.set(id, { tile, preview, label });
@@ -355,7 +369,8 @@ function updateCameras(cameras) {
 }
 
 join.addEventListener('click', launch(async () => {
-  const session = new VoiceRoom(request, {
+  const Transport = onVercel ? (await import('./voice-live.js')).VoiceRoom : VoiceRoom;
+  const session = new Transport(request, {
     participants(peers, self) {
       const names = peers.map(({ id, name }) => name + (id === self ? ' ' + t('(you)') : ''));
       if (JSON.stringify(names) !== participants.dataset.names) {
@@ -364,13 +379,17 @@ join.addEventListener('click', launch(async () => {
       }
     },
     audioBlocked() { if (voice === session) playAudio.hidden = false; },
-    captionsAvailable(available) {
+    captionsAvailable(available, speechAvailable) {
       captionsButton.hidden = !available;
+      shareCaptions.hidden = !onVercel || !speechAvailable;
       if (!available) {
         byId('caption-help').textContent = t('Live captions are currently unavailable. You can use room chat below.');
         captionsPanel.hidden = false;
       } else {
-        byId('caption-help').textContent = t('Automatic English captions appear while people speak.');
+        byId('caption-help').textContent = t(onVercel
+          ? (speechAvailable ? 'If you share captions, your browser may process speech while your microphone is on.'
+            : 'Captions appear when a speaker’s browser supports speech recognition.')
+          : 'Automatic English captions appear while people speak.');
       }
     },
     captions: addCaptionLines,

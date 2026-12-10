@@ -8,7 +8,7 @@ import math
 import os
 import subprocess
 
-from api import ApiError
+from api_validation import ApiError
 from helper_ai import local_completion, reply_slot
 from uploads import MAX_FILE, checked_text, prepare
 
@@ -126,8 +126,8 @@ def first_stream(info, kind, *, static=False):
                  if stream["codec_type"] == kind and (static or not stream.get("disposition", {}).get("attached_pic"))), None)
 
 
-def probe(path, kind):
-    output = command(["ffprobe", "-v", "error", "-protocol_whitelist", "file",
+def probe(path, kind, ffprobe="ffprobe"):
+    output = command([ffprobe, "-v", "error", "-protocol_whitelist", "file",
                       "-format_whitelist", FORMAT_LIST, "-max_alloc", "134217728",
                       "-show_entries", "stream=index,codec_type,width,height:stream_disposition=attached_pic:format=duration,format_name",
                       "-of", "json", str(path)], 8)
@@ -184,17 +184,18 @@ def sound_filters(edits, duration):
     return ",".join(filters)
 
 
-def render(data):
+def render(data, *, max_file=MAX_FILE, binaries=None):
     kind = kind_for(data)
     edits = settings_for(kind, data.get("settings", {}))
+    ffmpeg, ffprobe = binaries or ("ffmpeg", "ffprobe")
     with render_slot(), TemporaryDirectory(prefix="one-step-media-") as directory:
         name, original = prepare({"files": [data.get("file")]})["files"][0]
         extension, mime = OUTPUT[kind]
         source = Path(directory) / "input"
         output = Path(directory) / f"output.{extension}"
         source.write_bytes(original)
-        video, audio, duration = probe(source, kind)
-        args = ["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
+        video, audio, duration = probe(source, kind, ffprobe)
+        args = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error",
                 "-protocol_whitelist", "file", "-format_whitelist", FORMAT_LIST,
                 "-max_alloc", "134217728", "-filter_threads", "2", "-threads", "2"]
         if duration is not None:
@@ -219,12 +220,12 @@ def render(data):
             else:
                 args += ["-c:v", "libx264", "-preset", "veryfast", "-crf", "26", "-pix_fmt", "yuv420p",
                          "-r", "30", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "96k"]
-        args += ["-threads", "2", "-fs", str(MAX_FILE), str(output)]
+        args += ["-threads", "2", "-fs", str(max_file), str(output)]
         command(args, 45)
-        if not output.exists() or not 0 < output.stat().st_size < MAX_FILE:
+        if not output.exists() or not 0 < output.stat().st_size < max_file:
             raise ApiError(422, "The export is too large or empty. Try a shorter clip or smaller image.")
         if kind == "video":
-            encoded_duration = command(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+            encoded_duration = command([ffprobe, "-v", "error", "-show_entries", "format=duration",
                                         "-of", "default=noprint_wrappers=1:nokey=1", str(output)], 6)
             try:
                 complete = float(encoded_duration) >= duration - 0.25

@@ -3,7 +3,7 @@ import argparse
 import re
 import shutil
 
-from build_pages import AVAILABLE, REPOSITORY, ROOT, STATIC_FILES, info_page, redirect_page
+from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES, info_page, redirect_page
 
 
 SOURCE = ROOT / "prototype"
@@ -20,7 +20,21 @@ PLATFORMS = {
 }
 
 
+def render_vercel(name):
+    page = (SOURCE / name).read_text(encoding="utf-8")
+    page = page.replace('<html lang="en">', '<html lang="en" data-vercel>')
+    if name == "community.html":
+        page = page.replace("Spoken audio can be captioned in English for people in the call.",
+                            "If you share captions, your browser may process your speech while your microphone is on.")
+    if name == "uploads.html":
+        page = page.replace("Each file can be up to 10 MB, with 12 MB total per entry.",
+                            "New attachments can total up to 3 MiB per save, with 12 MiB total per entry.")
+    return page
+
+
 def render(name, platform, docs):
+    if platform == "vercel":
+        return render_vercel(name)
     page = (SOURCE / name).read_text(encoding="utf-8")
     page = DEFERRED_LINK.sub("", page)
     page = page.replace('<html lang="en">', f'<html lang="en" data-hosted="{platform}">')
@@ -47,12 +61,20 @@ def build(platform):
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir()
-    for name in (*AVAILABLE, "community.html", "task.html"):
+    pages = (*AVAILABLE, "community.html", "task.html")
+    files = (*STATIC_FILES, *HOSTED_FILES)
+    if platform == "vercel":
+        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html")
+        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json")}
+    for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
-    for name in (*STATIC_FILES, *HOSTED_FILES):
+    for name in files:
         shutil.copy2(SOURCE / name, destination / name)
+    ignore = None if platform == "vercel" else shutil.ignore_patterns("godot")
     for directory in ("i18n", "media", "games"):
-        shutil.copytree(SOURCE / directory, destination / directory, ignore=shutil.ignore_patterns("godot"))
+        shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
+    if platform == "vercel":
+        return
 
     godot = destination / "games" / "godot"
     godot.mkdir()

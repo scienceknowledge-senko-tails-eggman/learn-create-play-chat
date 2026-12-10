@@ -15,7 +15,7 @@ from threading import Lock
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlsplit
 
-from api import ApiError, text
+from api_validation import ApiError, text
 from captions import Captions
 import discussion
 import feedback
@@ -387,6 +387,24 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Permissions-Policy", "microphone=(self), camera=(self)")
         super().end_headers()
 
+    def connect(self):
+        return connect(self.server.database)
+
+    def feedback_service(self):
+        return self.server.feedback
+
+    def json_body_limit(self, large_request):
+        return uploads.MAX_REQUEST if large_request else 65536
+
+    def render_media(self, data):
+        return media_studio.render(data)
+
+    def reply_slot(self, user, provider):
+        return helper_ai.reply_slot(user)
+
+    def studio_suggestion(self, user, data):
+        return media_studio.suggest(user, data)
+
     def normalize_session(self, db):
         jar = SimpleCookie()
         try:
@@ -417,7 +435,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def api(self, url, routes, data):
         try:
-            with closing(connect(self.server.database)) as db, db:
+            with closing(self.connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE" if self.command == "POST" else "BEGIN")
                 session = self.normalize_session(db)
                 if url.path == "/api/session" and self.command == "POST":
@@ -449,20 +467,20 @@ class Handler(SimpleHTTPRequestHandler):
             room_id = text(data, "room", 100) if "room" in data else None
             if room_id:
                 cursor(data)
-            with closing(connect(self.server.database)) as db:
+            with closing(self.connect()) as db:
                 session = self.normalize_session(db)
                 if not session:
                     raise ApiError(401, "Your browser session has ended. Reload to continue.")
                 user = session["id"]
                 if room_id and room_access(db, user, room_id)["kind"] != "individual":
                     raise ApiError(400, "Use the AI helper in an individual room.")
-            with helper_ai.reply_slot(user):
+            with self.reply_slot(user, provider):
                 if provider == "custom":
                     reply = helper_ai.custom_reply(data)
                 else:
                     reply = helper_ai.generate(data, provider, mode, language, message)
                 if room_id:
-                    with closing(connect(self.server.database)) as db, db:
+                    with closing(self.connect()) as db, db:
                         db.execute("BEGIN IMMEDIATE")
                         room_access(db, user, room_id)
                         name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
@@ -481,13 +499,13 @@ class Handler(SimpleHTTPRequestHandler):
     def feedback_api(self, data):
         try:
             if self.command == "GET":
-                response = self.server.feedback.list_issues(data)
+                response = self.feedback_service().list_issues(data)
             else:
-                with closing(connect(self.server.database)) as db:
+                with closing(self.connect()) as db:
                     session = self.normalize_session(db)
                 if not session:
                     raise ApiError(401, "Your browser session has ended. Reload to continue.")
-                response = self.server.feedback.submit(session["id"], data)
+                response = self.feedback_service().submit(session["id"], data)
             self.json_response(200, response)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
@@ -535,7 +553,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def download_upload(self, file_id, *, preview=False):
         try:
-            with closing(connect(self.server.database)) as db, db:
+            with closing(self.connect()) as db, db:
                 db.execute("BEGIN" if preview else "BEGIN IMMEDIATE")
                 session = self.normalize_session(db)
                 if not session:
@@ -557,14 +575,14 @@ class Handler(SimpleHTTPRequestHandler):
 
     def studio_api(self, data, *, render=False):
         try:
-            with closing(connect(self.server.database)) as db:
+            with closing(self.connect()) as db:
                 session = self.normalize_session(db)
                 if not session:
                     raise ApiError(401, "Your browser session has ended. Reload to continue.")
             if render:
-                content, mime, filename = media_studio.render(data)
+                content, mime, filename = self.render_media(data)
             else:
-                result = media_studio.suggest(session["id"], data)
+                result = self.studio_suggestion(session["id"], data)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
             return
@@ -579,7 +597,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def health(self):
         try:
-            with closing(connect(self.server.database)) as db:
+            with closing(self.connect()) as db:
                 db.execute("SELECT 1 FROM learning_entries LIMIT 1").fetchone()
         except sqlite3.Error:
             self.json_response(503, {"status": "unavailable"})
@@ -611,10 +629,11 @@ class Handler(SimpleHTTPRequestHandler):
         large_request = saving_upload or rendering_media
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            if large_request and length > uploads.MAX_REQUEST:
-                self.json_response(413, {"error": "Attachments can total up to 12 MB per entry."})
+            limit = self.json_body_limit(large_request)
+            if large_request and length > limit:
+                self.json_response(413, {"error": "This request exceeds the upload size limit."})
                 return
-            if not 0 < length <= (uploads.MAX_REQUEST if large_request else 65536):
+            if not 0 < length <= limit:
                 raise ValueError
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
