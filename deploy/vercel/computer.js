@@ -282,3 +282,4 @@ export const computer = {
   },
 };
 render();
+form.querySelector('button[type="submit"]').disabled = false;
