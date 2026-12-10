@@ -4,11 +4,12 @@ const status = document.querySelector('#godot-status');
 
 async function openEditor() {
   if (!crossOriginIsolated) {
-    if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller) {
+    const isolationWorker = new URL('./isolation.js', location.href);
+    if (!('serviceWorker' in navigator) || navigator.serviceWorker.controller?.scriptURL === isolationWorker.href) {
       throw new Error();
     }
     navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
-    await navigator.serviceWorker.register('./isolation.js');
+    await navigator.serviceWorker.register(isolationWorker);
     return;
   }
   const frame = document.createElement('iframe');
