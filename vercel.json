@@ -9,8 +9,8 @@
       "destination": "https://i.copy.sh/buildroot-bzimage.bin"
     },
     {
-      "source": "/computer-assets/kolibri.img",
-      "destination": "https://i.copy.sh/kolibri.img"
+      "source": "/computer-assets/xcom144.img",
+      "destination": "https://i.copy.sh/xcom144.img"
     },
     {
       "source": "/computer-assets/seabios.bin",

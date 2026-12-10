@@ -21,7 +21,7 @@ const systems = {
     bzimage: { url: assets + 'buildroot-bzimage.bin' },
     cmdline: 'tsc=reliable random.trust_cpu=on',
   },
-  kolibri: { fda: { url: assets + 'kolibri.img' } },
+  freedos: { fda: { url: assets + 'xcom144.img' } },
 };
 
 let machine;
