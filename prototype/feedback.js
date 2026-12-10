@@ -18,6 +18,8 @@ let haveSession = false;
 let available = false;
 let submission;
 let confirmedIssue;
+let firstPage = [];
+const pendingIssues = new Map();
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -69,6 +71,10 @@ function displayIssues(issues) {
   list.replaceChildren(...items);
 }
 
+function firstPageWithConfirmations() {
+  return [...pendingIssues.values()].reverse().concat(firstPage);
+}
+
 function updateSubmit() {
   submit.disabled = !(available && haveSession && !sending);
 }
@@ -83,12 +89,18 @@ async function refresh(nextPage = page, isManual = false) {
     updateSubmit();
     newer.hidden = page <= 1;
     older.hidden = !result.hasMore;
-    displayIssues(result.issues);
+    let issues = result.issues;
+    if (page === 1 && result.ready) {
+      firstPage = issues;
+      for (const issue of firstPage) pendingIssues.delete(issue.number);
+      issues = firstPageWithConfirmations();
+    }
+    displayIssues(issues);
     if (!result.ready) {
       describe(listStatus, 'Public feedback will appear here when the GitHub repository is ready.');
       if (!confirmedIssue) describe(submitStatus, 'The form will open for submissions when GitHub feedback is connected.');
     } else {
-      describe(listStatus, result.issues.length ? '' : 'There are no issues on this page.');
+      describe(listStatus, issues.length ? '' : 'There are no issues on this page.');
       if (!available && !confirmedIssue) {
         describe(submitStatus, 'Feedback submissions are temporarily unavailable. Your draft stays on this page.');
       } else if (available && !sending && !confirmedIssue && !submitStatus.hasAttribute('data-error')) {
@@ -121,6 +133,10 @@ form.addEventListener('submit', async (event) => {
     submission = undefined;
     keepDraft();
     confirmedIssue = issue.number;
+    if (!firstPage.some(item => item.number === issue.number)) pendingIssues.set(issue.number, issue);
+    displayIssues(firstPageWithConfirmations());
+    describe(listStatus, '');
+    submitStatus.removeAttribute('data-error');
     submitStatus.textContent = t('Published on Learn Create Play Chat and GitHub as issue #{number}.', { number: confirmedIssue });
     refresh(1);
   } catch (error) {
