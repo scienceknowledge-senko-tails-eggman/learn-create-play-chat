@@ -1,22 +1,28 @@
 # Run Learn Create Play Chat on Vercel
 
-Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. Visitors open the site in a browser.
+Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. The production site is public at [learn-create-play-chat.vercel.app](https://learn-create-play-chat.vercel.app/). The GitHub repository triggers Vercel builds from `main`.
 
 ## Connect GitHub and the services
 
 1. Open the [Vercel dashboard](https://vercel.com/new) and import the existing `scienceknowledge-senko-tails-eggman/learn-create-play-chat` repository. Select **Other**, keep the repository root, and use Node 24. The repository declares the build command, static output, API routes, and Python 3.12 runtime.
 2. Create an empty [Turso database](https://turso.tech/pricing) for the Vercel deployment. Set its URL and token in the Vercel project's environment variables. The first API request creates the tables and default rooms. Use a separate database if preview deployments should have community access.
-3. Add the LiveKit, AI Gateway, and GitHub credentials below for the corresponding features. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
+3. Add the LiveKit and GitHub credentials below for the corresponding features. The AI helper can use a Groq key or the Vercel project’s built-in OIDC authentication. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
 4. Deploy and open `/api/health` on the new address. A ready database returns `{"status":"ready"}`. Verify the hosted features before switching the public GitHub Pages address.
 
 | Vercel environment variable | Enables |
 | --- | --- |
 | `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` | Shared and private chat, comments, competitive and casual sessions, notebooks, whiteboards, publishing, and attachments |
 | `LIVEKIT_URL`, `LIVEKIT_API_KEY`, and `LIVEKIT_API_SECRET` | Voice and camera rooms. Use the `wss://` project URL. Room text chat works with the database alone. |
-| `AI_GATEWAY_API_KEY` and optional `AI_GATEWAY_MODEL` | The default hosted open-model helper and AI Media Studio suggestions. The default is `meta/llama-3.1-8b`. Select an open model available on your tier. Personal API providers remain available in the task helper. |
+| `GROQ_API_KEY` or optional `AI_GATEWAY_API_KEY` and `AI_GATEWAY_MODEL` | The default hosted open-model helper and AI Media Studio suggestions. With a Groq key, the app uses `openai/gpt-oss-20b`. Otherwise it uses the Vercel AI Gateway, where the account must qualify for inference. Its default is `meta/llama-3.1-8b`. Without a Gateway API key, the app uses the project’s Vercel OIDC identity. Personal API providers remain available in the task helper. |
 | `ONE_STEP_GITHUB_ISSUES_TOKEN` | Bug reports and feature requests submitted from the site. Use a credential scoped to Issues write access for this repository. GitHub issue links work without the credential. |
 
 [Vercel GitHub integration](https://vercel.com/docs/git/vercel-for-github) · [Vercel Hobby plan](https://vercel.com/docs/plans/hobby) · [Vercel AI Gateway pricing](https://vercel.com/docs/ai-gateway/pricing) · [LiveKit pricing](https://livekit.io/pricing)
+
+## Current production setup
+
+The Vercel project is connected to GitHub and uses Turso Starter. The public routes, database health check, and private-room invitation flow passed on the Vercel address. Voice and camera require LiveKit Cloud configuration. Direct issue submission requires a GitHub Issues credential.
+
+The AI Gateway asked for a payment card before allowing inference. A key from [Groq](https://console.groq.com/keys) can enable the open model without using Vercel AI Gateway. Add the key to the Vercel production environment and redeploy.
 
 ## What changed for Vercel
 

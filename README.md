@@ -10,7 +10,7 @@ This is a free hobby project for personal and community use. There’s no shop, 
 
 ## Explore the website
 
-The [GitHub Pages site](https://scienceknowledge-senko-tails-eggman.github.io/learn-create-play-chat/) includes the learning library, language practice, games, and embedded web tools. The full platform uses the same source and adds a hosted Python server for shared or persistent features. [Full-site deployment status and setup](docs/hosting.md) · [Vercel migration](docs/vercel-migration.md)
+The [Vercel site](https://learn-create-play-chat.vercel.app/) includes the browser tools, shared text chat, private rooms, learning sessions, notebooks, whiteboards, and publishing. Voice and camera, built-in AI, and direct GitHub issue submission depend on their service credentials. The [GitHub Pages edition](https://scienceknowledge-senko-tails-eggman.github.io/learn-create-play-chat/) also serves the browser features. [Vercel setup and deployment status](docs/vercel-migration.md)
 
 - **Learn** with picture, video, and activity lessons, language practice, scripture reading, and shared sessions.
 - **Create** with the Media Studio, the Godot Web Editor, notebooks and whiteboards, and a place to publish topics, posts, and articles.

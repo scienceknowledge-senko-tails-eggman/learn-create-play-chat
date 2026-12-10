@@ -1,5 +1,6 @@
 """Generate replies without passing room history or storing provider credentials."""
 from contextlib import contextmanager
+from contextvars import ContextVar
 from http.client import HTTPException
 import json
 import os
@@ -88,10 +89,26 @@ def provider_options(data, provider):
     return key, model
 
 
+vercel_invocation_token = ContextVar("vercel_invocation_token", default="")
+
+
+def gateway_credential():
+    return os.environ.get("AI_GATEWAY_API_KEY", "").strip() or vercel_invocation_token.get()
+
+
+def groq_credential():
+    return os.environ.get("GROQ_API_KEY", "").strip()
+
+
 def local_completion(system, message, *, max_tokens=100, schema=None):
     headers = {"Content-Type": "application/json"}
-    gateway_key = os.environ.get("AI_GATEWAY_API_KEY", "").strip()
-    if gateway_key:
+    groq_key = groq_credential()
+    gateway_key = gateway_credential()
+    if groq_key:
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        model = "openai/gpt-oss-20b"
+        headers["Authorization"] = "Bearer " + groq_key
+    elif gateway_key:
         url = "https://ai-gateway.vercel.sh/v1/chat/completions"
         model = os.environ.get("AI_GATEWAY_MODEL") or "meta/llama-3.1-8b"
         headers["Authorization"] = "Bearer " + gateway_key
@@ -103,6 +120,9 @@ def local_completion(system, message, *, max_tokens=100, schema=None):
     payload = {"model": model,
                "messages": openai_messages(system, message), "temperature": 0.2 if schema else 0.3,
                "max_tokens": max_tokens}
+    if groq_key:
+        payload.pop("max_tokens")
+        payload.update(max_completion_tokens=max(1024, max_tokens), reasoning_effort="low", include_reasoning=False)
     if schema:
         payload["response_format"] = {"type": "json_schema",
                                       "json_schema": {"name": "media_edits", "strict": True, "schema": schema}}

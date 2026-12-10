@@ -103,7 +103,7 @@ class HostedRequest(server.Handler):
             yield
 
     def reserve_ai(self, user):
-        if not os.getenv("AI_GATEWAY_API_KEY"):
+        if not (server.helper_ai.groq_credential() or server.helper_ai.gateway_credential()):
             raise ApiError(503, "The hosted open model is temporarily unavailable.")
         now = int(time.time())
         minute, day = now // 60, now // 86400
@@ -143,11 +143,15 @@ class HostedRequest(server.Handler):
 
 
 def app(environ, start_response):
+    invocation_token = environ.get("HTTP_X_VERCEL_OIDC_TOKEN", "") if os.getenv("VERCEL") == "1" else ""
+    current = server.helper_ai.vercel_invocation_token.set(invocation_token)
     try:
         handler = HostedRequest(environ)
         handler.dispatch()
     except ValueError:
         start_response("400 Bad Request", [("Content-Type", "application/json"), ("Cache-Control", "no-store")])
         return [b'{"error":"Invalid request."}']
+    finally:
+        server.helper_ai.vercel_invocation_token.reset(current)
     start_response(f"{handler.status} {HTTPStatus(handler.status).phrase}", handler.response_headers)
     return [handler.wfile.getvalue()]
