@@ -35,6 +35,10 @@ self.addEventListener('activate', event => {
   })());
 });
 
+self.addEventListener('message', event => {
+  if (event.data === 'activate-offline-update') event.waitUntil(self.skipWaiting());
+});
+
 async function mediaRange(response, range) {
   const match = /^bytes=(\d*)-(\d*)$/.exec(range);
   const file = await response.blob();

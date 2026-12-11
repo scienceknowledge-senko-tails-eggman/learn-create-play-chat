@@ -1,4 +1,7 @@
+import { offlineRequest, supportsSync } from './offline-sync.js';
+
 export async function request(path, data, options = {}) {
+  if (supportsSync) return offlineRequest(path, data, options);
   const config = data === undefined ? {} : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

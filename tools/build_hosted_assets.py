@@ -94,7 +94,8 @@ def build(platform):
         shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
     if platform == "vercel":
         godot_page = destination / "games" / "godot" / "index.html"
-        godot_page.write_text(add_activity(godot_page.read_text(encoding="utf-8"), "../../"), encoding="utf-8")
+        page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel>')
+        godot_page.write_text(add_activity(page, "../../"), encoding="utf-8")
         return
 
     godot = destination / "games" / "godot"

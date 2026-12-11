@@ -2,6 +2,7 @@ import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 import { asBase64, createMediaEditor } from './media-editor.js';
+import { savedWork, keepWork, supportsSync } from './offline-sync.js';
 
 const byId = (id) => document.getElementById(id);
 const browser = byId('entry-browser');
@@ -41,7 +42,7 @@ const media = createMediaEditor(byId('entry-media'), {
 });
 const kindLabels = { topic: 'Learning topic', post: 'Post', article: 'Blog article' };
 let editedFiles = [];
-let scope = 'public';
+let scope = supportsSync && !navigator.onLine ? 'mine' : 'public';
 let nextOffset = null;
 let routeVersion = 0;
 let listVersion = 0;
@@ -161,12 +162,20 @@ function renderEditedFiles() {
   list.hidden = editedFiles.length === 0;
 }
 
+async function storedAttachment(file, preview = false) {
+  let blob = await savedWork('file:' + file.id).catch(() => null);
+  if (blob) return blob;
+  const response = await fetch('./api/uploads/' + (preview ? 'media/' : 'files/') + file.id);
+  if (!response.ok) throw new Error('This file is unavailable.');
+  blob = await response.blob();
+  if (supportsSync && (current?.owned || editing?.owned)) await keepWork('file:' + file.id, blob).catch(() => {});
+  return blob;
+}
+
 async function openAttachment(file) {
   const version = routeVersion;
   try {
-    const response = await fetch('./api/uploads/media/' + file.id);
-    if (!response.ok) throw new Error('This file is unavailable.');
-    const blob = await response.blob();
+    const blob = await storedAttachment(file, true);
     if (version !== routeVersion) return;
     media.reset();
     mediaDialog.showModal();
@@ -250,6 +259,35 @@ function openDetail(entry, focus = true) {
       const link = element('a', t('Download {name}', { name: file.name }));
       link.href = './api/uploads/files/' + file.id;
       link.download = file.name;
+      if (supportsSync) {
+        link.addEventListener('click', async event => {
+          if (navigator.onLine && !file.local) return;
+          event.preventDefault();
+          try {
+            const blob = await storedAttachment(file);
+            const url = URL.createObjectURL(blob);
+            const download = element('a');
+            download.href = url;
+            download.download = file.name;
+            download.click();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } catch { announce('This file is unavailable offline.'); }
+        });
+        if (entry.owned && !file.local) {
+          const keepOffline = element('button', t('Keep file offline'), 'upload-button');
+          keepOffline.type = 'button';
+          keepOffline.addEventListener('click', async () => {
+            keepOffline.disabled = true;
+            try {
+              const blob = await storedAttachment(file);
+              await keepWork('file:' + file.id, blob);
+              announce('File saved on this device.');
+            } catch (error) { failure(error); }
+            finally { keepOffline.disabled = false; }
+          });
+          row.append(keepOffline, ' ');
+        }
+      }
       row.append(link, document.createTextNode(` (${fileSize(file.size)})`));
       list.append(row);
     }
@@ -332,10 +370,10 @@ form.addEventListener('submit', async (event) => {
   try {
     await session;
     data.files = await Promise.all(files.map(asBase64));
-    const { entry } = await request('/api/uploads/save', data);
+    const { entry, pending } = await request('/api/uploads/save', data);
     if (version !== routeVersion) return;
     selectScope('mine');
-    returnMessage = 'Your learning entry was saved.';
+    returnMessage = pending ? 'Saved on this device. Changes sync when you reconnect.' : 'Your learning entry was saved.';
     location.hash = `entry=${entry.id}`;
   } catch (error) {
     if (version === routeVersion) failure(error);
@@ -426,4 +464,8 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
   byId('main').focus();
 });
 window.addEventListener('hashchange', showRoute);
+window.addEventListener('lcpc-sync', () => {
+  if (scope === 'mine' && !browser.hidden) loadEntries();
+});
+selectScope(scope);
 showRoute();

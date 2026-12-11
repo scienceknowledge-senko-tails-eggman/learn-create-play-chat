@@ -5,6 +5,7 @@ import secrets
 import time
 
 from api_validation import ApiError, text
+from sync_data import identifier
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS study_docs (
@@ -65,7 +66,7 @@ def create(db, user, data):
     if kind not in ("notebook", "whiteboard"):
         raise ApiError(400, "Choose a notebook or whiteboard.")
     name = text(data, "name", 80)
-    doc = secrets.token_urlsafe(15)
+    doc = identifier(data["newId"]) if "newId" in data else secrets.token_urlsafe(15)
     db.execute("INSERT INTO study_docs VALUES (?, ?, ?, ?)", (doc, user, name, kind))
     db.execute("INSERT INTO study_members VALUES (?, ?)", (doc, user))
     return state(db, user, {"doc": doc})
@@ -100,7 +101,7 @@ def new_item(db, user, data):
     count = db.execute("SELECT COUNT(*) FROM study_items WHERE doc = ?", (doc["id"],)).fetchone()[0]
     if count >= 100:
         raise ApiError(409, "This study space has reached its item limit.")
-    item = secrets.token_urlsafe(12)
+    item = identifier(data["newId"]) if "newId" in data else secrets.token_urlsafe(12)
     x, y = (count % 3) * .44, ((count // 3) % 4) * .25
     db.execute("INSERT INTO study_items VALUES (?, ?, '', ?, ?, 1)", (item, doc["id"], x, y))
     result = state(db, user, data)

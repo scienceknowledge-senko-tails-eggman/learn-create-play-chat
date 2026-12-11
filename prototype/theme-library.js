@@ -266,6 +266,7 @@ next.addEventListener('click', () => { start += pageSize; list(); });
 previous.addEventListener('click', () => { start = Math.max(0, start - pageSize); list(); });
 document.addEventListener('lcpc:library-saved', () => chooseTab('mine'));
 window.addEventListener('hashchange', openLink);
+window.addEventListener('lcpc-sync', () => { if (collection === 'mine' && navigator.onLine) list(); });
 for (const control of [gallery, mine, byId('new-theme'), search.querySelector('button')]) control.disabled = false;
 if (location.hash === '#mine') collection = 'mine';
 list().then(openLink);

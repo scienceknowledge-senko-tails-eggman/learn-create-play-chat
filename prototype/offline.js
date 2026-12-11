@@ -1,4 +1,10 @@
 import { t } from './i18n.js';
+import { request } from './api.js';
+import { pendingWork } from './offline-sync.js';
+import { syncLessonProgress } from './learning-progress.js';
+
+try { if (Object.keys(localStorage).some(key => key.startsWith('one-step:complete:'))) syncLessonProgress(); }
+catch { /* Offline options remain available when preferences are blocked. */ }
 
 if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) {
   const launch = document.createElement('button');
@@ -14,30 +20,52 @@ if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) 
   dialog.innerHTML = `
     <h2 id="offline-options-title">${t('Use the site offline')}</h2>
     <p>${t('Save built-in lessons and media, language practice, games, scripture, and the virtual computer to this browser.')}</p>
-    <p>${t('Live rooms, hosted tools, and shared libraries require a connection. Use Download on individual files to keep them on your device.')}</p>
+    <p>${t('Save themes, notes, and media offline. Edits sync when you reconnect. Live rooms and AI tools need a connection.')}</p>
     <div class="site-theme-actions">
       <button type="button" data-install>${t('Download for offline use')}</button>
       <form method="dialog"><button>${t('Close')}</button></form>
     </div>
-    <p role="status"></p>`;
+    <p role="status"></p>
+    <p data-sync-status role="status"></p>
+    <a class="tool-button" data-export hidden download="unsynced-edits.json">${t('Download unsynced edits')}</a>`;
   document.body.append(dialog);
 
   const install = dialog.querySelector('[data-install]');
   const status = dialog.querySelector('[role="status"]');
+  const syncStatus = dialog.querySelector('[data-sync-status]');
+  const exportEdits = dialog.querySelector('[data-export]');
+  let exportURL;
+  async function showSync() {
+    if (!dialog.open) return;
+    const queue = await pendingWork().catch(() => []);
+    const conflicts = queue.filter(op => op.error);
+    syncStatus.textContent = !queue.length ? '' : conflicts.length
+      ? t('{count} edits need review.', { count: conflicts.length }) + ' ' + conflicts[0].error
+      : t('{count} edits waiting to sync.', { count: queue.length });
+    exportEdits.hidden = !queue.length;
+    if (exportURL) URL.revokeObjectURL(exportURL);
+    if (queue.length) {
+      exportURL = URL.createObjectURL(new Blob([JSON.stringify(queue.map(({path, data, error}) => ({path, data, error})), null, 2)],
+        {type: 'application/json'}));
+      exportEdits.href = exportURL;
+    }
+  }
+  window.addEventListener('lcpc-sync', showSync);
   const root = new URL('/', location.origin);
   let downloaded = false;
   let busy = false;
 
   function render() {
-    install.hidden = downloaded;
+    install.textContent = t(downloaded ? 'Update offline download' : 'Download for offline use');
     install.disabled = busy || !navigator.onLine;
-    status.textContent = t(downloaded ? 'The offline copy is ready on this browser.' :
-      busy ? 'Downloading the offline copy…' : !navigator.onLine ? 'Connect to download the offline copy.' : '');
+    status.textContent = t(busy ? 'Downloading the offline copy…' :
+      downloaded ? 'The offline copy is ready on this browser.' : !navigator.onLine ? 'Connect to download the offline copy.' : '');
   }
 
   launch.addEventListener('click', async () => {
     render();
     dialog.showModal();
+    showSync();
     try {
       const registration = await navigator.serviceWorker.getRegistration(root.href);
       downloaded = registration?.active?.scriptURL === new URL('offline-worker.js', root).href;
@@ -52,12 +80,14 @@ if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) 
     render();
     let failed = false;
     try {
+      await request('/api/session', {});
       const registration = await navigator.serviceWorker.register('/offline-worker.js');
-      if (!registration.active) {
-        const worker = registration.installing || registration.waiting;
-        if (!worker) throw new Error('No offline worker');
+      if (registration.active && !registration.installing && !registration.waiting) await registration.update();
+      const worker = registration.installing || registration.waiting;
+      if (worker) {
         await new Promise((resolve, reject) => {
           function check() {
+            if (worker.state === 'installed') worker.postMessage('activate-offline-update');
             if (worker.state !== 'activated' && worker.state !== 'redundant') return;
             worker.removeEventListener('statechange', check);
             if (worker.state === 'activated') resolve();
@@ -66,7 +96,7 @@ if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) 
           worker.addEventListener('statechange', check);
           check();
         });
-      }
+      } else if (!registration.active) throw new Error('No offline worker');
       downloaded = true;
     } catch {
       failed = true;

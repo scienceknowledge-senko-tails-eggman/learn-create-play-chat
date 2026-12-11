@@ -23,6 +23,7 @@ import helper_ai
 import media_studio
 import practice
 import study
+import sync_data
 import themes
 import uploads
 
@@ -357,6 +358,7 @@ POST_ROUTES = {
     **discussion.POST_ROUTES,
     **themes.POST_ROUTES,
     "/api/name": set_name,
+    "/api/sync/progress": sync_data.progress,
     "/api/media/suggest/prepare": media_studio.prepare_suggestion,
     "/api/messages": post_message,
     "/api/individual": private_room,
@@ -446,18 +448,21 @@ class Handler(SimpleHTTPRequestHandler):
                     token = None
                     if session:
                         name = session["name"]
+                        user = session["id"]
                     else:
                         token = secrets.token_urlsafe(32)
                         name = "Guest " + secrets.token_hex(2).upper()
-                        db.execute("INSERT INTO sessions VALUES (?, ?)", (secret_hash(token), name))
-                    response = {"name": name}
+                        user = secret_hash(token)
+                        db.execute("INSERT INTO sessions VALUES (?, ?)", (user, name))
+                    response = {"name": name, "scope": sync_data.session_scope(user)}
                 else:
                     token = None
                     if url.path not in routes:
                         raise ApiError(404, "This action is unavailable.")
                     if not session and url.path not in themes.PUBLIC_ROUTES:
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
-                    response = routes[url.path](db, session["id"] if session else None, data)
+                    response = sync_data.run(db, session["id"] if session else None, url.path, routes[url.path],
+                                             data, self.headers.get("X-LCPC-Operation"), self.headers.get("X-LCPC-Scope"))
             self.json_response(200, response, token)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
@@ -670,7 +675,7 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
     captions = Captions(RUNTIME)

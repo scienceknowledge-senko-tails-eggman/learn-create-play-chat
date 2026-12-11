@@ -7,6 +7,7 @@ import time
 import unicodedata
 
 from api_validation import ApiError, text
+from sync_data import identifier as sync_identifier
 
 MIB = 1024 * 1024
 MAX_FILE = 10 * MIB
@@ -24,7 +25,8 @@ CREATE TABLE IF NOT EXISTS learning_entries (
     kind TEXT NOT NULL DEFAULT 'topic',
     views INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0,
     downloads INTEGER NOT NULL DEFAULT 0, votes INTEGER NOT NULL DEFAULT 0,
-    updated INTEGER NOT NULL, revision INTEGER NOT NULL DEFAULT 1
+    updated INTEGER NOT NULL, revision INTEGER NOT NULL DEFAULT 1,
+    subject_fold TEXT NOT NULL DEFAULT '', topic_fold TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS learning_owner ON learning_entries (owner, updated);
 CREATE INDEX IF NOT EXISTS learning_public ON learning_entries (public, updated);
@@ -44,8 +46,16 @@ INVALID = "Check the learning entry and try again."
 
 
 def migrate(db):
-    if "kind" not in {column["name"] for column in db.execute("PRAGMA table_info(learning_entries)")}:
+    columns = {column["name"] for column in db.execute("PRAGMA table_info(learning_entries)")}
+    if "kind" not in columns:
         db.execute("ALTER TABLE learning_entries ADD COLUMN kind TEXT NOT NULL DEFAULT 'topic'")
+    missing = {"subject_fold", "topic_fold"} - columns
+    for column in sorted(missing):
+        db.execute(f"ALTER TABLE learning_entries ADD COLUMN {column} TEXT NOT NULL DEFAULT ''")
+    if missing:
+        rows = db.execute("SELECT id, subject, topic FROM learning_entries").fetchall()
+        db.executemany("UPDATE learning_entries SET subject_fold = ?, topic_fold = ? WHERE id = ?",
+                       ((row["subject"].casefold(), row["topic"].casefold(), row["id"]) for row in rows))
 
 
 def media_type(name, prefix):
@@ -132,7 +142,6 @@ def list_entries(db, user, data):
     if kind not in ("", *KINDS):
         raise ApiError(400, INVALID)
     query = checked_text(data, "q", 100, optional=True).casefold()
-    db.create_function("casefold", 1, str.casefold, deterministic=True)
     try:
         offset = int(data.get("offset", 0))
         if not 0 <= offset <= 1000000:
@@ -145,7 +154,7 @@ def list_entries(db, user, data):
         SELECT id, subject, topic, kind, public, views, likes, downloads, votes
         FROM learning_entries WHERE {visibility}
           AND (? = '' OR kind = ?)
-          AND (instr(casefold(subject), ?) > 0 OR instr(casefold(topic), ?) > 0)
+          AND (instr(subject_fold, ?) > 0 OR instr(topic_fold, ?) > 0)
         ORDER BY {sort} DESC, updated DESC, id
         LIMIT ? OFFSET ?
     """, (*args, kind, kind, query, query, PAGE_SIZE + 1, offset)).fetchall()
@@ -156,6 +165,8 @@ def list_entries(db, user, data):
 def details(db, user, entry):
     record = dict(entry)
     owned = record.pop("owner") == user
+    record.pop("subject_fold", None)
+    record.pop("topic_fold", None)
     record["owned"] = owned
     record["files"] = [
         {"id": row["id"], "name": row["name"], "size": row["size"],
@@ -215,7 +226,7 @@ def save_entry(db, user, data):
         if not set(keep) <= existing.keys():
             raise ApiError(400, INVALID)
     else:
-        identifier = secrets.token_urlsafe(18)
+        identifier = sync_identifier(data["newId"]) if "newId" in data else secrets.token_urlsafe(18)
         keep, existing = [], {}
     size = sum(existing[key] for key in keep) + sum(len(blob) for _, blob in incoming)
     if len(keep) + len(incoming) > MAX_FILES:
@@ -234,20 +245,26 @@ def save_entry(db, user, data):
     if "id" in data:
         db.execute("""
             UPDATE learning_entries SET subject = ?, topic = ?, content = ?, public = ?, kind = ?,
-                updated = ?, revision = revision + 1 WHERE id = ?
-        """, (subject, topic, content, public, kind, updated, identifier))
+                updated = ?, subject_fold = ?, topic_fold = ?, revision = revision + 1 WHERE id = ?
+        """, (subject, topic, content, public, kind, updated, subject.casefold(), topic.casefold(), identifier))
         db.executemany("DELETE FROM learning_files WHERE id = ?",
                        ((key,) for key in existing if key not in keep))
     else:
         if db.execute("SELECT COUNT(*) FROM learning_entries WHERE owner = ?", (user,)).fetchone()[0] >= 100:
             raise ApiError(400, "You can save up to 100 learning entries.")
         db.execute("""
-            INSERT INTO learning_entries (id, owner, subject, topic, content, public, kind, updated)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        """, (identifier, user, subject, topic, content, public, kind, updated))
+            INSERT INTO learning_entries (id, owner, subject, topic, content, public, kind, updated, subject_fold, topic_fold)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (identifier, user, subject, topic, content, public, kind, updated, subject.casefold(), topic.casefold()))
+    ids = data.get("fileIds")
+    if ids is not None and (not isinstance(ids, list) or len(ids) != len(incoming)):
+        raise ApiError(400, INVALID)
+    ids = [sync_identifier(value) for value in ids] if ids is not None else [secrets.token_urlsafe(18) for _ in incoming]
+    if len(set(ids)) != len(ids):
+        raise ApiError(400, INVALID)
     db.executemany("INSERT INTO learning_files VALUES (?, ?, ?, ?, ?)",
-                   ((secrets.token_urlsafe(18), identifier, name, len(blob), blob)
-                    for name, blob in incoming))
+                   ((file_id, identifier, name, len(blob), blob)
+                    for file_id, (name, blob) in zip(ids, incoming)))
     return details(db, user, get_entry(db, user, identifier))
 
 

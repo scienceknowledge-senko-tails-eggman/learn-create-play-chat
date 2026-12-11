@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { pendingWork, replaceStudyDraft } from './offline-sync.js';
 
 const onVercel = document.documentElement.hasAttribute('data-vercel');
 
@@ -58,11 +59,11 @@ function draft(editor) {
 }
 
 function keepDraft(editor) {
-  try { sessionStorage.setItem(draftKey(editor), JSON.stringify(draft(editor))); } catch { /* Keep the current draft in memory. */ }
+  try { localStorage.setItem(draftKey(editor), JSON.stringify(draft(editor))); } catch { /* Keep the current draft in memory. */ }
 }
 
 function clearDraft(editor) {
-  try { sessionStorage.removeItem(draftKey(editor)); } catch { /* Keep working when storage is blocked. */ }
+  try { localStorage.removeItem(draftKey(editor)); sessionStorage.removeItem(draftKey(editor)); } catch { /* Keep working when storage is blocked. */ }
 }
 
 function paintPosition(editor) {
@@ -97,7 +98,7 @@ async function save(editor) {
   editor.saving = true;
   writes += 1;
   try {
-    const { item } = await request(api + 'update', {
+    const { item, pending } = await request(api + 'update', {
       ...snapshot, doc: editor.doc, item: editor.id,
     });
     editor.revision = item.revision;
@@ -106,7 +107,7 @@ async function save(editor) {
     if (editor.dirty) markChanged(editor);
     else {
       clearDraft(editor);
-      if (current?.doc === editor.doc) report(t('Saved'));
+      if (current?.doc === editor.doc) report(t(pending ? 'Saved on this device. Changes sync when you reconnect.' : 'Saved'));
     }
   } catch (error) {
     if (error.status === 409) {
@@ -190,7 +191,9 @@ function createEditor(doc, item, index) {
   card.append(label, input, conflictBox);
   const editor = { id: item.id, doc: doc.doc, card, input, conflictBox, other, dirty: false, saving: false };
   controls.append(
-    labelButton(t('Use their version'), () => {
+    labelButton(t('Use their version'), async () => {
+      if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      editor.offlineConflict = false;
       applyItem(editor, editor.conflict);
       editor.dirty = false;
       editor.conflict = null;
@@ -198,7 +201,9 @@ function createEditor(doc, item, index) {
       clearDraft(editor);
       input.focus();
     }),
-    labelButton(t('Save my version'), () => {
+    labelButton(t('Save my version'), async () => {
+      if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      editor.offlineConflict = false;
       editor.revision = editor.conflict.revision;
       editor.conflict = null;
       conflictBox.hidden = true;
@@ -209,7 +214,7 @@ function createEditor(doc, item, index) {
   applyItem(editor, item);
   if (doc.kind === 'whiteboard') addMoveHandle(editor);
   let stored;
-  try { stored = JSON.parse(sessionStorage.getItem(draftKey(editor))); } catch { /* Start with the saved version. */ }
+  try { stored = JSON.parse(localStorage.getItem(draftKey(editor)) || sessionStorage.getItem(draftKey(editor))); } catch { /* Start with the saved version. */ }
   if (stored && (stored.body !== item.body || stored.x !== item.x || stored.y !== item.y)) {
     applyItem(editor, stored);
     editor.dirty = true;
@@ -232,7 +237,7 @@ function render(doc, focus = false) {
   byId('study-view').hidden = false;
   byId('doc-kind').textContent = docType(doc.kind);
   byId('doc-title').textContent = doc.name;
-  byId('doc-members').textContent = doc.people.length === 1 ? t('Private to you')
+  byId('doc-members').textContent = doc.people.length <= 1 ? t('Private to you')
     : t('Shared with {n} people in this space', { n: doc.people.length });
   byId('invite-editor').hidden = !doc.owner;
   byId('add-entry').textContent = board ? t('Add a sticky note') : t('Add an entry');
@@ -281,7 +286,7 @@ async function openRoute(moveFocus) {
       doc = await request(api + 'state?doc=' + encodeURIComponent(params.get('space')));
     }
     if (active !== navigation) return;
-    if (doc) render(doc, moveFocus);
+    if (doc) { render(doc, moveFocus); await reviewOfflineConflicts(); }
     else {
       current = null;
       editors = new Map();
@@ -293,7 +298,7 @@ async function openRoute(moveFocus) {
   } catch (error) {
     if (active !== navigation) return;
     current = null;
-    history.replaceState(null, '', location.pathname);
+    if (navigator.onLine) history.replaceState(null, '', location.pathname);
     byId('study-view').hidden = true;
     byId('study-home').hidden = false;
     report(t(error.message), true);
@@ -301,13 +306,32 @@ async function openRoute(moveFocus) {
   }
 }
 
+async function reviewOfflineConflicts() {
+  const doc = current?.doc;
+  if (!onVercel || !doc || !navigator.onLine) return;
+  const matches = (await pendingWork()).filter(op => op.path === api + 'update' && op.status === 409 && op.data.doc === doc);
+  if (!matches.length) return;
+  const remote = await request(api + 'state?doc=' + encodeURIComponent(doc), undefined, { serverOnly: true });
+  if (current?.doc !== doc) return;
+  for (const { data } of matches) {
+    const editor = editors.get(data.item);
+    const item = remote.items.find(value => value.id === data.item);
+    if (editor && item && !editor.offlineConflict) {
+      editor.offlineConflict = true;
+      conflict(editor, item);
+    }
+  }
+}
+
+window.addEventListener('lcpc-sync', () => reviewOfflineConflicts().catch(() => {}));
+
 async function poll() {
   const active = navigation;
   const docId = current?.doc;
   try {
     if (docId && !writes && (!onVercel || !document.hidden)) {
       const data = await request(api + 'state?doc=' + encodeURIComponent(docId));
-      if (active === navigation && current?.doc === docId && !writes) render(data);
+      if (active === navigation && current?.doc === docId && !writes) { render(data); await reviewOfflineConflicts(); }
     }
   } catch (error) {
     if (active === navigation) report(t(error.message), true);

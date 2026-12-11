@@ -1,6 +1,7 @@
 import { appLanguage, languages, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 import { downloadLink } from './file-download.js';
+import { markLessonProgress, syncLessonProgress } from './learning-progress.js';
 
 const showDiscussion = document.documentElement.hasAttribute('data-pages')
   ? () => {} : createDiscussion(document.querySelector('#entry-discussion'));
@@ -125,11 +126,7 @@ function completionControls(lesson, format) {
     if (!container.isConnected || isComplete(lesson, format)) return;
     const key = completionKey(lesson, format);
     completedInPage.add(key);
-    try {
-      localStorage.setItem(key, 'yes');
-    } catch {
-      // Keep progress available for the current page if browser storage is blocked.
-    }
+    markLessonProgress(lesson.id, format);
     showComplete(true, moveFocus);
     renderProgress(lesson);
     if (effects.checked) {
@@ -357,3 +354,6 @@ async function initialize() {
   }
 }
 initialize();
+
+window.addEventListener('lcpc-progress', () => { if (currentLesson) renderProgress(currentLesson); });
+syncLessonProgress();

@@ -29,7 +29,11 @@ Choose **Save to library** in the theme editor to keep a custom palette under **
 
 Choose **Save a copy** on a public or invited theme to get a private copy you can edit and share independently.
 
-Open **Offline** in the header and choose **Download for offline use** while connected. The download includes the built-in lessons and media, language practice, chess, sudoku, solitaire, scripture, local themes, and the virtual computer. Live collaboration, hosted tools, and shared libraries need a connection. Lesson pictures, videos, captions, language audio, recordings, and library attachments have individual download links for keeping files on your device.
+Open **Offline** in the header while connected and choose **Download for offline use** or **Update offline download**. The download includes built-in activities and the on-device photo, audio, and video renderer. Open existing notebooks, whiteboards, and library items once online to make them available later. Use **Keep file offline** on library attachments you want to edit without a connection.
+
+Save theme edits, notes, and media as usual. In Media Studio, choose **Save edited file to My library** to sync an export privately. Saved edits and built-in lesson completions sync when the app is open again with a connection, using the same browser guest profile. If two people edit the same note, Study Space keeps the offline draft and lets you choose a version. You can review or download unsynced edits from **Offline**. Live rooms, AI services, and browsing shared libraries need a connection.
+
+The offline renderer uses FFmpeg WebAssembly core 0.12.10, distributed under GPL-2.0-or-later. [Renderer source and build scripts](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d)
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 

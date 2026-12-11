@@ -1,6 +1,7 @@
 import { request } from './api.js';
 import { createHelperAi } from './helper-ai.js';
 import { appLanguage, t } from './i18n.js';
+import { savedWork, keepWork, supportsSync } from './offline-sync.js';
 
 const onVercel = document.documentElement.hasAttribute('data-vercel');
 const MB = 1024 * 1024;
@@ -69,6 +70,23 @@ function control([name, text, low, high, initial, step]) {
   return label;
 }
 
+function renderLocally(file, kind, settings, signal) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker('/media-render-worker.js');
+    function finish(error, result) {
+      worker.terminate();
+      signal.removeEventListener('abort', cancel);
+      if (error) reject(new Error(error));
+      else resolve(result);
+    }
+    const cancel = () => finish('Media rendering was canceled.');
+    worker.onmessage = ({ data }) => finish(data.error, data.file);
+    worker.onerror = () => finish('Download the offline media tools before editing without a connection.');
+    signal.addEventListener('abort', cancel, { once: true });
+    worker.postMessage({ file, kind, settings });
+  });
+}
+
 export function createMediaEditor(root, { getSession, onUse } = {}) {
   root.innerHTML = `
     <div class="studio-shell">
@@ -105,6 +123,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
             <button type="submit" class="primary" data-apply data-msg>Apply edits</button>
             <a class="tool-button" data-export hidden data-msg>Download edited file</a>
             <button type="button" class="tool-button" data-use hidden data-msg>Attach edited file</button>
+            <button type="button" class="tool-button" data-save-library hidden data-msg>Save edited file to My library</button>
           </div>
         </div>
       </form>
@@ -124,6 +143,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
   const download = root.querySelector('[data-export]');
   const use = root.querySelector('[data-use]');
   const fields = root.querySelector('[data-controls]');
+  const saveLibrary = root.querySelector('[data-save-library]');
   const groups = Object.keys(sections).map((name) => [name, root.querySelector(`[data-${name}]`)]);
   const formats = new Intl.NumberFormat(appLanguage, { maximumFractionDigits: 2 });
   let current = null;
@@ -158,7 +178,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
   function clearOutput() {
     if (rendered) URL.revokeObjectURL(rendered.url);
     rendered = null;
-    download.hidden = use.hidden = true;
+    download.hidden = use.hidden = saveLibrary.hidden = true;
     download.removeAttribute('href');
     const instruction = document.createElement('p');
     instruction.textContent = t('Apply edits to preview the result.');
@@ -222,7 +242,23 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
       [input.name, input.type === 'checkbox' ? Number(input.checked) : Number(input.value)]));
   }
 
-  async function perform(message, action) {
+  function keepProject() {
+    if (onUse || !supportsSync || !current) return;
+    keepWork('media-draft', { file: current.file, edits: settings() }).catch(() => {});
+  }
+
+  function showOutput(selected, file) {
+    rendered = { file, url: URL.createObjectURL(file) };
+    showSample(output, rendered.url, selected.kind, t('Edited preview'));
+    download.download = file.name;
+    download.href = rendered.url;
+    download.hidden = false;
+    use.hidden = !onUse;
+    saveLibrary.hidden = !!onUse || !supportsSync;
+    announce('Your edited file is ready.');
+  }
+
+  async function perform(message, action, local = false) {
     if (!current || apply.disabled) return;
     const version = generation;
     const controller = new AbortController();
@@ -230,7 +266,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     apply.disabled = ai.disabled = fields.disabled = true;
     announce(message);
     try {
-      await ready();
+      if (!local) await ready();
       if (version !== generation) return;
       const result = await action(controller.signal);
       if (version === generation) result();
@@ -244,8 +280,14 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     }
   }
 
-  sourceInput.addEventListener('change', () => loadFile(sourceInput.files[0], true));
-  fields.addEventListener('input', () => { clearOutput(); announce(); });
+  sourceInput.addEventListener('change', async () => {
+    loadFile(sourceInput.files[0], true);
+    if (supportsSync && !onUse) {
+      await ready().catch(() => {});
+      keepProject();
+    }
+  });
+  fields.addEventListener('input', () => { clearOutput(); announce(); keepProject(); });
   ai.addEventListener('click', () => {
     const instruction = form.elements.instruction.value.trim();
     if (!current || !instruction) {
@@ -277,12 +319,26 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     const selected = current;
     const data = { kind: selected.kind, settings: settings() };
     clearOutput();
+    if (supportsSync && !navigator.onLine) {
+      perform('Rendering your edited file…', async signal => {
+        const renderedFile = await renderLocally(selected.file, selected.kind, data.settings, signal);
+        return () => showOutput(selected, renderedFile);
+      }, true);
+      return;
+    }
     perform('Rendering your edited file…', async (signal) => {
       data.file = await asBase64(selected.file);
-      const response = await fetch('/api/media/render', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data), signal,
-      });
+      let response;
+      try {
+        response = await fetch('/api/media/render', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data), signal,
+        });
+      } catch (error) {
+        if (!supportsSync || signal.aborted) throw error;
+        const file = await renderLocally(selected.file, selected.kind, data.settings, signal);
+        return () => showOutput(selected, file);
+      }
       if (!response.ok) {
         const result = await response.json().catch(() => ({}));
         throw new Error(result.error || 'The media editor is temporarily unavailable.');
@@ -292,18 +348,38 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
       const disposition = response.headers.get('Content-Disposition') || '';
       const name = disposition.split("filename*=UTF-8''")[1];
       const file = new File([blob], name ? decodeURIComponent(name) : 'edited-media', { type: mime });
-      return () => {
-        rendered = { file, url: URL.createObjectURL(file) };
-        showSample(output, rendered.url, selected.kind, t('Edited preview'));
-        download.download = file.name;
-        download.href = rendered.url;
-        download.hidden = false;
-        use.hidden = !onUse;
-        announce('Your edited file is ready.');
-      };
+      return () => showOutput(selected, file);
     });
   });
   use.addEventListener('click', () => { if (rendered) onUse(rendered.file); });
+  saveLibrary.addEventListener('click', async () => {
+    const file = rendered?.file;
+    if (!file || saveLibrary.disabled) return;
+    saveLibrary.disabled = true;
+    try {
+      await ready();
+      const result = await request('/api/uploads/save', {
+        kind: 'topic', subject: t('Edited media'), topic: file.name.slice(0, 120),
+        content: '', public: false, files: [await asBase64(file)],
+      });
+      announce(result.pending ? 'Saved on this device. Changes sync when you reconnect.' : 'Edited file saved to My library.');
+      if (rendered?.file === file) saveLibrary.hidden = true;
+    } catch (error) { announce(error.message); }
+    finally { saveLibrary.disabled = false; }
+  });
+
+  if (supportsSync && !onUse) {
+    savedWork('media-draft').then(project => {
+      if (!project || current) return;
+      loadFile(project.file);
+      for (const [name, value] of Object.entries(project.edits)) {
+        const input = form.elements.namedItem(name);
+        if (!input) continue;
+        if (input.type === 'checkbox') input.checked = !!value;
+        else input.value = value;
+      }
+    }).catch(() => {});
+  }
 
   return { loadFile, reset };
 }

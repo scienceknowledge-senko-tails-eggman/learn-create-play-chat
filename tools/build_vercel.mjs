@@ -20,7 +20,7 @@ await build({
     name: 'site-translations',
     setup(build) {
       build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
-      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/theme\.js$/ }, () => ({ path: '/theme.js', external: true }));
+      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/(theme|api)\.js$/ }, ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }));
     },
   }],
   target: ['es2022'],
@@ -36,6 +36,10 @@ for (const [source, name] of [
 ]) {
   await copyFile(require.resolve('v86/' + source), 'dist/computer-assets/' + name);
 }
+await mkdir('dist/media-engine', { recursive: true });
+await copyFile(require.resolve('@ffmpeg/core'), 'dist/media-engine/ffmpeg-core.js');
+await copyFile(require.resolve('@ffmpeg/core/wasm'), 'dist/media-engine/ffmpeg-core.wasm');
+
 if (process.platform === 'linux' && process.arch === 'x64') {
   const destination = 'deploy/vercel/bin/ffprobe';
   await mkdir('deploy/vercel/bin', { recursive: true });

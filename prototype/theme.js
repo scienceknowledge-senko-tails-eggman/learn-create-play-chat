@@ -275,7 +275,8 @@ find('library-save').addEventListener('click', async () => {
     if (version === editorVersion) {
       libraryId = savedTheme.id;
       find('library-save').textContent = t('Update library theme');
-      report(create ? 'Theme saved privately to your library.' : 'Library theme updated.');
+      report(savedTheme.pending ? 'Saved on this device. Changes sync when you reconnect.' :
+        create ? 'Theme saved privately to your library.' : 'Library theme updated.');
     }
     document.dispatchEvent(new Event('lcpc:library-saved'));
   } catch (error) {
