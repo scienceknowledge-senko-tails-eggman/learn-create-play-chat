@@ -12,6 +12,7 @@ let current = null;
 let editors = new Map();
 let navigation = 0;
 let writes = 0;
+let checkingConflicts = false;
 
 function element(tag, value, className) {
   const node = document.createElement(tag);
@@ -192,9 +193,19 @@ function createEditor(doc, item, index) {
   const editor = { id: item.id, doc: doc.doc, card, input, conflictBox, other, dirty: false, saving: false };
   controls.append(
     labelButton(t('Use their version'), async () => {
-      if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      const theirVersion = editor.conflict;
+      if (!theirVersion || editor.resolving) return;
+      editor.resolving = true;
+      try {
+        if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      } catch (error) {
+        report(t(error.message), true);
+        return;
+      } finally {
+        editor.resolving = false;
+      }
       editor.offlineConflict = false;
-      applyItem(editor, editor.conflict);
+      applyItem(editor, theirVersion);
       editor.dirty = false;
       editor.conflict = null;
       conflictBox.hidden = true;
@@ -202,9 +213,19 @@ function createEditor(doc, item, index) {
       input.focus();
     }),
     labelButton(t('Save my version'), async () => {
-      if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      const theirVersion = editor.conflict;
+      if (!theirVersion || editor.resolving) return;
+      editor.resolving = true;
+      try {
+        if (editor.offlineConflict) await replaceStudyDraft(editor.doc, editor.id);
+      } catch (error) {
+        report(t(error.message), true);
+        return;
+      } finally {
+        editor.resolving = false;
+      }
       editor.offlineConflict = false;
-      editor.revision = editor.conflict.revision;
+      editor.revision = theirVersion.revision;
       editor.conflict = null;
       conflictBox.hidden = true;
       markChanged(editor);
@@ -308,19 +329,23 @@ async function openRoute(moveFocus) {
 
 async function reviewOfflineConflicts() {
   const doc = current?.doc;
-  if (!onVercel || !doc || !navigator.onLine) return;
-  const matches = (await pendingWork()).filter(op => op.path === api + 'update' && op.status === 409 && op.data.doc === doc);
-  if (!matches.length) return;
-  const remote = await request(api + 'state?doc=' + encodeURIComponent(doc), undefined, { serverOnly: true });
-  if (current?.doc !== doc) return;
-  for (const { data } of matches) {
-    const editor = editors.get(data.item);
-    const item = remote.items.find(value => value.id === data.item);
-    if (editor && item && !editor.offlineConflict) {
-      editor.offlineConflict = true;
-      conflict(editor, item);
+  if (!onVercel || !doc || !navigator.onLine || checkingConflicts) return;
+  checkingConflicts = true;
+  try {
+    const matches = (await pendingWork()).filter(op => op.path === api + 'update' && op.status === 409 && op.data.doc === doc);
+    if (!matches.length) return;
+    const remote = await request(api + 'state?doc=' + encodeURIComponent(doc), undefined, { serverOnly: true });
+    const pending = new Set((await pendingWork()).map(op => op.sequence));
+    if (current?.doc !== doc) return;
+    for (const { data, sequence } of matches) {
+      const editor = editors.get(data.item);
+      const item = remote.items.find(value => value.id === data.item);
+      if (pending.has(sequence) && editor && item && !editor.resolving && !editor.offlineConflict) {
+        editor.offlineConflict = true;
+        conflict(editor, item);
+      }
     }
-  }
+  } finally { checkingConflicts = false; }
 }
 
 window.addEventListener('lcpc-sync', () => reviewOfflineConflicts().catch(() => {}));
