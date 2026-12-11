@@ -47,4 +47,8 @@ Bring an idea you’d enjoy trying here. You’re welcome to suggest a new activ
 
 I haven’t chosen a license for my own contributions yet. Bundled third-party code and assets carry their own license notices, including Godot, Inter, and chess.js.
 
+## Contributors
+
+- **OpenAI Codex** contributed implementation, testing, and documentation. [Codex on GitHub](https://github.com/codex)
+
 That’s my story, or maybe just the project’s story so far. See you around.
