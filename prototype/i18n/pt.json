@@ -1218,5 +1218,20 @@
   "Link GitHub": "Vincular GitHub",
   "GitHub did not finish signing in. Try again.": "O login com GitHub não foi concluído. Tente novamente.",
   "That GitHub account is already linked to another playground account.": "Essa conta do GitHub já está vinculada a outra conta do playground.",
-  "Sign in with your linked GitHub account.": "Entre com sua conta do GitHub vinculada."
+  "Sign in with your linked GitHub account.": "Entre com sua conta do GitHub vinculada.",
+  "Use the playground from a terminal": "Usar a plataforma pelo terminal",
+  "Download the CLI": "Baixar a CLI",
+  "Active in CLI outside the website": "Ativo na CLI fora do site",
+  "Active on the website": "Ativo no site",
+  "No recent activity": "Sem atividade recente",
+  "Share whether I am using the website or CLI when I appear online": "Mostrar se estou usando o site ou a CLI quando apareço online",
+  "CLI outside the website": "CLI fora do site",
+  "Website GUI": "Interface do site",
+  "Music": "Música",
+  "3D books": "Livros em 3D",
+  "Dashboards": "Painéis",
+  "Read as a 3D book": "Ler como livro em 3D",
+  "Explore lesson data": "Explorar os dados da lição",
+  "Next page": "Próxima página",
+  "Previous page": "Página anterior"
 }

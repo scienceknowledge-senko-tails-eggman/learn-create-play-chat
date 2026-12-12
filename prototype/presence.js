@@ -41,9 +41,19 @@ export async function updatePresence(position = {}) {
 }
 
 if (section !== 'commons') {
+  let lastInput = Date.now();
+  let lastPing = 0;
   const refresh = () => {
-    if (navigator.onLine && !document.hidden) updatePresence().catch(() => {});
+    const now = Date.now();
+    if (!navigator.onLine || document.hidden || now - lastInput > 35000 || now - lastPing < 5000) return;
+    lastPing = now;
+    updatePresence().catch(() => {});
   };
+  const markInput = () => {
+    lastInput = Date.now();
+    refresh();
+  };
+  for (const event of ['focus', 'pointerdown', 'keydown']) window.addEventListener(event, markInput, { passive: true });
   refresh();
   setInterval(refresh, 25000);
   window.addEventListener('online', refresh);

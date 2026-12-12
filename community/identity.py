@@ -27,8 +27,12 @@ CREATE TABLE IF NOT EXISTS connected_accounts (
 GITHUB_CALLBACK = "/api/account/oauth/github"
 
 
+def github_client_id():
+    return os.environ.get("LCPC_GITHUB_CLIENT_ID", "").strip()
+
+
 def github_credentials():
-    client = os.environ.get("LCPC_GITHUB_CLIENT_ID")
+    client = github_client_id()
     secret = os.environ.get("LCPC_GITHUB_CLIENT_SECRET")
     return (client, secret) if client and secret else None
 
@@ -42,6 +46,7 @@ def options(db, user):
     return {
         "providers": {"github": bool(github_credentials())},
         "connected": ["github"] if github_linked(db, user) else [],
+        "device": bool(github_client_id()),
     }
 
 
@@ -62,11 +67,11 @@ def base_origin(handler):
     return "https://" + host
 
 
-def reserve(db, user, purpose, value):
+def reserve(db, user, purpose, value, lifetime=600):
     state = secrets.token_urlsafe(32)
     now = int(time.time())
     db.execute("DELETE FROM identity_challenges WHERE expires <= ?", (now,))
-    db.execute("INSERT INTO identity_challenges VALUES (?,?,?,?,?)", (people.digest(state), user, purpose, value, now + 600))
+    db.execute("INSERT INTO identity_challenges VALUES (?,?,?,?,?)", (people.digest(state), user, purpose, value, now + lifetime))
     return state
 
 
@@ -125,13 +130,72 @@ def github_subject(code, verifier, origin):
         raise ApiError(502, "GitHub did not finish signing in. Try again.") from error
 
 
-def connect_github(db, user, subject, account):
+def device_start():
+    client = github_client_id()
+    if not client:
+        raise ApiError(503, "GitHub terminal sign-in needs setup.")
+    try:
+        result = fetch_json("https://github.com/login/device/code", data={"client_id": client, "scope": "read:user"})
+        code, user_code = result["device_code"], result["user_code"]
+        expires, interval = result["expires_in"], result["interval"]
+        if (not isinstance(code, str) or not 1 <= len(code) <= 200
+                or not isinstance(user_code, str) or not 1 <= len(user_code) <= 24
+                or type(expires) is not int or not 1 <= expires <= 1800
+                or type(interval) is not int or not 1 <= interval <= 60):
+            raise ValueError("Invalid device response")
+        return code, user_code, expires, interval
+    except (KeyError, TypeError, ValueError, URLError) as error:
+        raise ApiError(503, "GitHub could not start terminal sign-in. Check that Device Flow is enabled.") from error
+
+
+def device_poll(db, user, state):
+    row = db.execute("""
+        SELECT value FROM identity_challenges
+        WHERE id=? AND user=? AND purpose='device' AND expires>?
+    """, (people.digest(state), user, int(time.time()))).fetchone()
+    if not row:
+        raise ApiError(400, "This terminal sign-in expired. Start again.")
+    details = json.loads(row["value"])
+    remaining = details["next"] - int(time.time())
+    if remaining > 0:
+        return None, remaining
+    details["next"] = int(time.time()) + details["interval"]
+    save_device_poll(db, user, state, details)
+    return details, details["interval"]
+
+
+def save_device_poll(db, user, state, details):
+    db.execute("UPDATE identity_challenges SET value=? WHERE id=? AND user=? AND purpose='device'",
+               (json.dumps(details), people.digest(state), user))
+
+
+def device_subject(code):
+    try:
+        result = fetch_json("https://github.com/login/oauth/access_token", data={
+            "client_id": github_client_id(), "device_code": code,
+            "grant_type": "urn:ietf:params:oauth:grant-type:device_code",
+        })
+        status = result.get("error")
+        if status in ("authorization_pending", "slow_down"):
+            return None, status
+        if status in ("expired_token", "access_denied"):
+            raise ApiError(400, "This terminal sign-in ended. Start again.")
+        profile = fetch_json("https://api.github.com/user", token=result["access_token"])
+        subject = profile["id"]
+        if type(subject) is not int or subject <= 0:
+            raise ValueError("Invalid GitHub user ID")
+        return str(subject), None
+    except (KeyError, TypeError, ValueError, URLError) as error:
+        raise ApiError(502, "GitHub did not finish terminal sign-in. Try again.") from error
+
+
+def connect_github(db, user, subject, account, *, cli=False):
     link = db.execute("SELECT user FROM connected_accounts WHERE provider = 'github' AND subject = ?",
                       (subject,)).fetchone()
     if link:
         if account and account != link["user"]:
             raise ApiError(409, "That GitHub account is already linked to another playground account.")
-        return people.session_token(db, link["user"])
+        return people.session_token(db, link["user"], cli=cli)
 
     if account:
         if github_linked(db, account):
@@ -144,7 +208,7 @@ def connect_github(db, user, subject, account):
         db.execute("INSERT INTO accounts(user,handle) VALUES (?,?)", (account, handle))
 
     db.execute("INSERT INTO connected_accounts VALUES ('github',?,?)", (subject, account))
-    return people.session_token(db, account)
+    return people.session_token(db, account, cli=cli)
 
 
 def passkey_start(db, user, origin):

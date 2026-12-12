@@ -1218,5 +1218,20 @@
   "Link GitHub": "GitHub जोड़ें",
   "GitHub did not finish signing in. Try again.": "GitHub साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें।",
   "That GitHub account is already linked to another playground account.": "वह GitHub खाता पहले से किसी दूसरे प्लेग्राउंड खाते से जुड़ा है।",
-  "Sign in with your linked GitHub account.": "अपने जुड़े हुए GitHub खाते से साइन इन करें।"
+  "Sign in with your linked GitHub account.": "अपने जुड़े हुए GitHub खाते से साइन इन करें।",
+  "Use the playground from a terminal": "टर्मिनल से प्लेग्राउंड इस्तेमाल करें",
+  "Download the CLI": "CLI डाउनलोड करें",
+  "Active in CLI outside the website": "वेबसाइट के बाहर CLI में सक्रिय",
+  "Active on the website": "वेबसाइट पर सक्रिय",
+  "No recent activity": "हाल में कोई गतिविधि नहीं",
+  "Share whether I am using the website or CLI when I appear online": "मेरे ऑनलाइन होने पर दिखाएँ कि मैं वेबसाइट इस्तेमाल कर रहा हूँ या CLI",
+  "CLI outside the website": "वेबसाइट के बाहर CLI",
+  "Website GUI": "वेबसाइट इंटरफ़ेस",
+  "Music": "संगीत",
+  "3D books": "3D किताबें",
+  "Dashboards": "डैशबोर्ड",
+  "Read as a 3D book": "3D किताब के रूप में पढ़ें",
+  "Explore lesson data": "पाठ का डेटा देखें",
+  "Next page": "अगला पेज",
+  "Previous page": "पिछला पेज"
 }

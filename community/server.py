@@ -179,6 +179,8 @@ def list_rooms(db, user):
                CASE WHEN profile.presence = 'hidden' THEN NULL
                     WHEN profile.presence = 'online' AND live.seen >= unixepoch() - 45 THEN 'online'
                     WHEN profile.user IS NOT NULL THEN 'offline' END AS presence,
+               CASE WHEN profile.presence='online' AND live.seen >= unixepoch() - 45 AND prefs.share_interface=1
+                    THEN CASE WHEN live.section='cli' THEN 'cli' ELSE 'gui' END END AS interface,
                rooms.owner IS ? AS owned, hidden.room IS NOT NULL AS hidden
         FROM rooms
         LEFT JOIN members ON members.room = rooms.id AND members.user = ?
@@ -188,6 +190,7 @@ def list_rooms(db, user):
              THEN dm.second_user ELSE dm.first_user END
         LEFT JOIN accounts profile ON profile.user = peer.id
         LEFT JOIN site_presence live ON live.user = peer.id
+        LEFT JOIN presence_preferences prefs ON prefs.user = peer.id
         WHERE rooms.kind IN ('shared','voice') OR members.user IS NOT NULL
         ORDER BY rooms.rowid
     """, (user, user, user))]
@@ -493,10 +496,10 @@ class Handler(SimpleHTTPRequestHandler):
         except CookieError:
             return None
         cookie = jar.get(COOKIE)
-        if cookie and cookie.value.startswith("a_"):
+        if cookie and cookie.value.startswith(("a_", "c_")):
             return people.account_session(db, cookie.value)
         if cookie and re.fullmatch(r"[\w-]{43}", cookie.value):
-            session = db.execute("SELECT id, name FROM sessions WHERE id = ? AND NOT EXISTS (SELECT 1 FROM accounts WHERE user = sessions.id)",
+            session = db.execute("SELECT id, name, 'gui' AS client FROM sessions WHERE id = ? AND NOT EXISTS (SELECT 1 FROM accounts WHERE user = sessions.id)",
                                  (secret_hash(cookie.value),)).fetchone()
             if session:
                 return session
@@ -549,7 +552,7 @@ class Handler(SimpleHTTPRequestHandler):
                 elif url.path == "/api/account/logout" and self.command == "POST":
                     jar = SimpleCookie(self.headers.get("Cookie", ""))
                     current = jar.get(COOKIE)
-                    if current and current.value.startswith("a_"):
+                    if current and current.value.startswith(("a_", "c_")):
                         db.execute("DELETE FROM account_sessions WHERE digest = ?", (secret_hash(current.value),))
                     response, token = {}, ""
                 elif url.path == "/api/session" and self.command == "POST":
@@ -570,6 +573,8 @@ class Handler(SimpleHTTPRequestHandler):
                         raise ApiError(404, "This action is unavailable.")
                     if not session and url.path not in themes.PUBLIC_ROUTES:
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                    if url.path == "/api/presence":
+                        data = {**data, "_session_interface": session["client"]}
                     response = sync_data.run(db, session["id"] if session else None, url.path, routes[url.path],
                                              data, self.headers.get("X-LCPC-Operation"), self.headers.get("X-LCPC-Scope"))
             self.json_response(status, response, token)
@@ -722,6 +727,56 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.json_response(200, {"status": "ready"})
 
+    def device_auth(self, path, data):
+        try:
+            with closing(self.connect()) as db:
+                session = self.normalize_session(db)
+                if not session or people.profile(db, session["id"])["account"]:
+                    raise ApiError(401, "Start with a fresh terminal session.")
+                user = session["id"]
+            if path == "/api/account/device/start":
+                self.device_start(user)
+            else:
+                self.device_poll(user, text(data, "state", 80))
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.json_response(503, {"error": "Terminal sign-in is temporarily unavailable."})
+
+    def device_start(self, user):
+        code, user_code, expires, interval = identity.device_start()
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM identity_challenges WHERE user=? AND purpose='device'", (user,))
+            details = {"code": code, "interval": interval, "next": int(time.time()) + interval}
+            state = identity.reserve(db, user, "device", json.dumps(details), expires)
+        self.json_response(200, {"state": state, "userCode": user_code, "interval": interval,
+                                 "expiresIn": expires, "verificationUrl": "https://github.com/login/device"})
+
+    def device_poll(self, user, state):
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            details, wait = identity.device_poll(db, user, state)
+        if not details:
+            self.json_response(200, {"pending": True, "interval": wait})
+            return
+        subject, status = identity.device_subject(details["code"])
+        if status == "slow_down":
+            wait += 5
+            details["interval"] = wait
+            details["next"] = int(time.time()) + wait
+            with closing(self.connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                identity.save_device_poll(db, user, state, details)
+        if not subject:
+            self.json_response(200, {"pending": True, "interval": wait})
+            return
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            identity.read_challenge(db, user, "device", state)
+            token = identity.connect_github(db, user, subject, None, cli=True)
+        self.json_response(200, {"pending": False}, token)
+
     def oauth_callback(self, url):
         params = {key: values[-1] for key, values in parse_qs(url.query).items()}
         try:
@@ -793,7 +848,9 @@ class Handler(SimpleHTTPRequestHandler):
             except ApiError as error:
                 self.json_response(error.status, {"error": str(error)})
                 return
-        if url.path == "/api/feedback":
+        if url.path in ("/api/account/device/start", "/api/account/device/poll"):
+            self.device_auth(url.path, data)
+        elif url.path == "/api/feedback":
             self.feedback_api(data)
         elif url.path == "/api/helper":
             self.helper_api(data)

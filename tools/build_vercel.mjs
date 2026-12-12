@@ -1,4 +1,4 @@
-import { chmod, copyFile, glob, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, cp, glob, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { build } from 'esbuild';
@@ -32,6 +32,16 @@ for (const name of ['three.module.js', 'three.core.js']) {
   await copyFile('node_modules/three/build/' + name, 'dist/vendor/' + name);
 }
 await copyFile('node_modules/three/LICENSE', 'dist/vendor/three-LICENSE.txt');
+await copyFile('node_modules/fflate/esm/browser.js', 'dist/vendor/fflate.mjs');
+await copyFile('node_modules/fflate/LICENSE', 'dist/vendor/fflate-LICENSE.txt');
+await mkdir('dist/vendor/pdf', { recursive: true });
+for (const name of ['pdf.mjs', 'pdf.worker.mjs']) {
+  await copyFile('node_modules/pdfjs-dist/build/' + name, 'dist/vendor/pdf/' + name);
+}
+for (const name of ['cmaps', 'standard_fonts', 'wasm']) {
+  await cp('node_modules/pdfjs-dist/' + name, 'dist/vendor/pdf/' + name, { recursive: true });
+}
+await copyFile('node_modules/pdfjs-dist/LICENSE', 'dist/vendor/pdf/LICENSE.txt');
 await copyFile('node_modules/fix-webm-duration/fix-webm-duration.js', 'dist/vendor/fix-webm-duration.js');
 await copyFile('node_modules/fix-webm-duration/LICENSE', 'dist/vendor/fix-webm-duration-LICENSE.txt');
 await mkdir('dist/computer-assets', { recursive: true });
@@ -58,7 +68,7 @@ const worker = await readFile('deploy/vercel/offline-worker.js', 'utf8');
 const vercelConfig = await readFile('vercel.json', 'utf8');
 const pack = [];
 for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**'] })) {
-  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm)$/.test(file)) pack.push('/' + file);
+  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm|bcmap|ttf|pfb)$/.test(file)) pack.push('/' + file);
 }
 pack.sort();
 const hash = createHash('sha256').update(worker).update(vercelConfig);

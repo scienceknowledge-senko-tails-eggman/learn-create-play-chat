@@ -1,0 +1,21 @@
+.learning-workspace { display:grid; grid-template-columns:minmax(200px, 1fr) minmax(0, 2.2fr); gap:18px; }
+.workspace-controls { align-self:start; }
+.workspace-controls details { margin-block: 1rem; }
+.workspace-controls input[type=file], .workspace-controls textarea { max-width:100%; width:100%; }
+.book-stage { perspective:1100px; position:relative; padding:14px 16px 20px 21px; border-radius:17px 22px 22px 17px; background:#4b317c; box-shadow:0 6px 0 #302050,0 10px 24px #46295442; }
+.book-spine { position:absolute; inset:8px auto 10px 7px; width:7px; border-radius:6px; background:#9f83cc; }
+.book-page { transform-origin:left center; min-height:260px; max-height:680px; padding:clamp(15px,4vw,30px); overflow:auto; border-radius:4px 16px 16px 4px; color:#2e2342; background:#fffaf0; box-shadow:inset 10px 0 16px #744b2824,3px 5px #d9c6a8; line-height:1.7; }
+.book-page p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.book-page canvas { display:block; width:100%; height:auto; }
+.book-toolbar { margin-block:18px 4px; flex-wrap:wrap; align-items:center; }
+.book-toolbar input { width:68px; min-height:38px; }
+.dashboard-sheet { overflow:auto; max-height:480px; max-width:100%; }
+.dashboard-sheet table { border-collapse:collapse; width:100%; }
+.dashboard-sheet :is(td,th) { border:1px solid var(--line); padding:3px; }
+.dashboard-sheet input { width:min(145px,32vw); min-width:5rem; min-height:36px; padding:5px; font:inherit; color:#292041; background:white; }
+.dashboard-sheet thead input { font-weight:760; background:#f0e9ff; }
+.dashboard-chart { margin:0; }
+.dashboard-chart svg { display:block; width:100%; height:auto; background:#faf5ff; color:#2e1c50; border-radius:12px; }
+.dashboard-chart figcaption { margin-block:10px; }
+[data-high-contrast] .book-page, [data-high-contrast] .dashboard-chart svg { background:white; color:#000; }
+@media (max-width:760px) { .learning-workspace { grid-template-columns:minmax(0,1fr); } }

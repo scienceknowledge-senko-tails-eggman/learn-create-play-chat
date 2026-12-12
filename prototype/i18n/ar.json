@@ -1218,5 +1218,20 @@
   "Link GitHub": "ربط GitHub",
   "GitHub did not finish signing in. Try again.": "لم يكتمل تسجيل الدخول عبر GitHub. حاول مجددًا.",
   "That GitHub account is already linked to another playground account.": "حساب GitHub هذا مرتبط بالفعل بحساب آخر في ساحة الإبداع.",
-  "Sign in with your linked GitHub account.": "سجّل الدخول باستخدام حساب GitHub المرتبط."
+  "Sign in with your linked GitHub account.": "سجّل الدخول باستخدام حساب GitHub المرتبط.",
+  "Use the playground from a terminal": "استخدم التطبيق من الطرفية",
+  "Download the CLI": "نزّل أداة سطر الأوامر",
+  "Active in CLI outside the website": "نشط في سطر الأوامر خارج الموقع",
+  "Active on the website": "نشط على الموقع",
+  "No recent activity": "لا يوجد نشاط حديث",
+  "Share whether I am using the website or CLI when I appear online": "اعرض ما إذا كنت أستخدم الموقع أو سطر الأوامر عندما أظهر متصلاً",
+  "CLI outside the website": "سطر الأوامر خارج الموقع",
+  "Website GUI": "واجهة الموقع",
+  "Music": "الموسيقى",
+  "3D books": "كتب ثلاثية الأبعاد",
+  "Dashboards": "لوحات البيانات",
+  "Read as a 3D book": "اقرأ ككتاب ثلاثي الأبعاد",
+  "Explore lesson data": "استكشف بيانات الدرس",
+  "Next page": "الصفحة التالية",
+  "Previous page": "الصفحة السابقة"
 }

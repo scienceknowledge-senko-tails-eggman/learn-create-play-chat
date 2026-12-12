@@ -1218,5 +1218,20 @@
   "Link GitHub": "关联 GitHub",
   "GitHub did not finish signing in. Try again.": "GitHub 登录未完成。请重试。",
   "That GitHub account is already linked to another playground account.": "此 GitHub 账号已关联另一个乐园账号。",
-  "Sign in with your linked GitHub account.": "请使用已关联的 GitHub 账号登录。"
+  "Sign in with your linked GitHub account.": "请使用已关联的 GitHub 账号登录。",
+  "Use the playground from a terminal": "在终端中使用乐园",
+  "Download the CLI": "下载命令行工具",
+  "Active in CLI outside the website": "正在网站外使用命令行工具",
+  "Active on the website": "正在网站上活动",
+  "No recent activity": "近期无活动",
+  "Share whether I am using the website or CLI when I appear online": "在线时显示我正在使用网站还是命令行工具",
+  "CLI outside the website": "网站外的命令行工具",
+  "Website GUI": "网站界面",
+  "Music": "音乐",
+  "3D books": "3D 书籍",
+  "Dashboards": "数据看板",
+  "Read as a 3D book": "以 3D 书籍阅读",
+  "Explore lesson data": "探索课程数据",
+  "Next page": "下一页",
+  "Previous page": "上一页"
 }

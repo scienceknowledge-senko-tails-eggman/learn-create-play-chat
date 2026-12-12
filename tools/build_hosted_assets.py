@@ -31,6 +31,8 @@ PRIMARY = {
     "community.html": ("Community", "Meet up for text, voice, and video chat, or invite friends into a private room."),
 }
 TOOLS = {
+    "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
+    "dashboards.html": ("Dashboards", "Make editable spreadsheets and charts, or explore data from a lesson."),
     "media.html": ("Media Studio", "Edit photos, sound, music, and video in your browser, then download or share the result."),
     "uploads.html": ("Community learning library", "Explore topics and posts from the community, or save and share your own learning material."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
@@ -122,7 +124,8 @@ def add_navigation(page, name, prefix):
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
-                        f'  <script type="module" src="{prefix}presence.js"></script>\n</head>', 1)
+                        f'  <script type="module" src="{prefix}presence.js"></script>\n'
+                        f'  <script type="module" src="{prefix}music.js"></script>\n</head>', 1)
 
 
 def add_discovery_files(destination):
@@ -197,7 +200,7 @@ def build(platform):
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
         pages = tuple(name for name in PUBLIC_PAGES if "/" not in name)
-        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json", ".ico", ".png", ".webmanifest")}
+        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".mjs", ".json", ".ico", ".png", ".webmanifest")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
     if platform == "vercel":

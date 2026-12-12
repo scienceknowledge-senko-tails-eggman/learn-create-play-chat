@@ -114,7 +114,7 @@ class Database:
                     if version and version["version"] > SCHEMA_VERSION:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
                     # The playground tables are additive. Existing deployments can still read the base schema.
-                    playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='study_marks'").fetchone()
+                    playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
                     if version and version["version"] == SCHEMA_VERSION and playground:
                         self.ready = True
                         return

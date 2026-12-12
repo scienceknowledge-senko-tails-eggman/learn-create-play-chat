@@ -22,6 +22,9 @@ CREATE TABLE IF NOT EXISTS account_sessions (
     digest TEXT PRIMARY KEY, user TEXT NOT NULL, expires INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS account_sessions_expiry ON account_sessions (expires);
+CREATE TABLE IF NOT EXISTS presence_preferences (
+    user TEXT PRIMARY KEY, share_interface INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS account_attempts (
     bucket TEXT PRIMARY KEY, attempts INTEGER NOT NULL, expires INTEGER NOT NULL
 );
@@ -49,7 +52,7 @@ LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲",
 METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
 SECTIONS = frozenset({
     "home", "games", "commons", "community", "computer", "feedback", "languages",
-    "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account",
+    "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards", "cli",
 })
 LIFETIME = 90 * 86400
 PRESENT = 45
@@ -59,20 +62,20 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def session_token(db, user):
+def session_token(db, user, *, cli=False):
     now = int(time.time())
-    token = "a_" + secrets.token_urlsafe(32)
+    token = ("c_" if cli else "a_") + secrets.token_urlsafe(32)
     db.execute("DELETE FROM account_sessions WHERE expires <= ?", (now,))
     db.execute("INSERT INTO account_sessions VALUES (?, ?, ?)", (digest(token), user, now + LIFETIME))
     return token
 
 
 def account_session(db, cookie):
-    if re.fullmatch(r"a_[a-zA-Z0-9_-]{43}", cookie):
+    if re.fullmatch(r"[ac]_[a-zA-Z0-9_-]{43}", cookie):
         return db.execute("""
-            SELECT s.id, s.name FROM account_sessions a JOIN sessions s ON s.id = a.user
+            SELECT s.id, s.name, ? AS client FROM account_sessions a JOIN sessions s ON s.id = a.user
             WHERE a.digest = ? AND a.expires > ?
-        """, (digest(cookie), int(time.time()))).fetchone()
+        """, ("cli" if cookie.startswith("c_") else "gui", digest(cookie), int(time.time()))).fetchone()
     return None
 
 
@@ -80,7 +83,11 @@ def profile(db, user):
     row = db.execute("SELECT * FROM accounts WHERE user = ?", (user,)).fetchone()
     if not row:
         return {"account": False, "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]}
+    preference = db.execute("SELECT share_interface FROM presence_preferences WHERE user=?", (user,)).fetchone()
+    active = db.execute("SELECT section FROM site_presence WHERE user=? AND seen>=?", (user, int(time.time())-PRESENT)).fetchone()
     return {
+        "shareInterface": bool(preference and preference["share_interface"]),
+        "currentInterface": "cli" if active and active["section"] == "cli" else "gui" if active else None,
         "account": True, "handle": row["handle"],
         "logo": row["logo"], "presence": row["presence"], "discoverable": bool(row["discoverable"]),
         "allowDm": bool(row["allow_dm"]),
@@ -149,12 +156,18 @@ def settings(db, user, data):
     db.execute("""
         UPDATE accounts SET logo = ?, presence = ?, discoverable = ?, allow_dm = ? WHERE user = ?
     """, (logo, visible, int(data.get("discoverable") is True), int(data.get("allowDm") is True), user))
+    if "shareInterface" in data:
+        db.execute("""
+            INSERT INTO presence_preferences VALUES (?,?) ON CONFLICT(user)
+            DO UPDATE SET share_interface=excluded.share_interface
+        """, (user, int(data["shareInterface"] is True)))
     return profile(db, user)
 
 
 def ping(db, user, data):
-    section = data.get("section")
-    if section not in SECTIONS:
+    client = data.get("_session_interface")
+    section = "cli" if client == "cli" else data.get("section")
+    if not isinstance(section, str) or section not in SECTIONS or (section == "cli" and client != "cli"):
         raise ApiError(400, "Choose a playground section.")
     position = None, None
     if section == "commons" and "x" in data:
@@ -192,10 +205,13 @@ def search(db, user, data):
     rows = db.execute("""
         SELECT a.handle, a.logo, s.name, a.allow_dm AS canMessage,
         CASE WHEN a.presence = 'hidden' THEN NULL
-             WHEN a.presence = 'online' AND p.seen >= ? THEN 'online' ELSE 'offline' END AS status
+             WHEN a.presence = 'online' AND p.seen >= ? THEN 'online' ELSE 'offline' END AS status,
+        CASE WHEN a.presence='online' AND p.seen >= ? AND prefs.share_interface = 1
+             THEN CASE WHEN p.section='cli' THEN 'cli' ELSE 'gui' END END AS interface
         FROM accounts a JOIN sessions s ON s.id = a.user LEFT JOIN site_presence p ON p.user = a.user
+        LEFT JOIN presence_preferences prefs ON prefs.user=a.user
         WHERE a.discoverable = 1 AND substr(a.handle,1,?) = ? ORDER BY a.handle LIMIT 20
-    """, (int(time.time()) - PRESENT, len(query), query))
+    """, (int(time.time()) - PRESENT, int(time.time()) - PRESENT, len(query), query))
     return {"people": [dict(row) for row in rows]}
 
 

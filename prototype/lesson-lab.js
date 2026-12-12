@@ -224,6 +224,11 @@ const exhibits = {
   },
 };
 
+export function buildLessonExhibit(id) {
+  const [model, animate] = exhibits[id]();
+  return { model:group(model, cylinder('#f5ecde', 0, -0.17, 0, 2.84, 0.32)), animate };
+}
+
 function action(text, run) {
   const button = document.createElement('button');
   button.type = 'button';
@@ -251,8 +256,8 @@ export function addLessonModel(mount, lesson) {
     figure.remove();
     return () => {};
   }
-  const [model, animate] = exhibits[lesson.id]();
-  view.scene.add(model, cylinder('#f5ecde', 0, -0.17, 0, 2.84, 0.32));
+  const { model, animate } = buildLessonExhibit(lesson.id);
+  view.scene.add(model);
   let step = 0,
     frame,
     shown = 0;

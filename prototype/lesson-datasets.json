@@ -1,0 +1,16 @@
+{
+  "technology": [["Step","Actions"],["Open file",1],["Edit file",2],["Save file",1]],
+  "robotics": [["Sensor sample","Distance (cm)"],["Start",45],["Approach",28],["Slow down",14],["Stop",8]],
+  "engineering": [["Frame","Example sideways movement (mm)"],["Unbraced",18],["One brace",5],["Two braces",3]],
+  "math": [["Pieces selected","Share of the whole"],["One quarter",0.25],["Two quarters",0.5],["One half",0.5],["Three quarters",0.75]],
+  "science": [["Stage","Example temperature (°C)"],["Ice",-5],["Melting",0],["Water",18],["Warm water",35]],
+  "autism": [["Venue","Example sound level (dB)"],["Quiet seat",39],["Café table",64],["Busy counter",75]],
+  "adhd": [["Action","Planned minutes"],["Open document",1],["Write a heading",2],["Draft a paragraph",5]],
+  "healthcare": [["Note section","Items"],["Concerns",2],["Examples",3],["Questions",1]],
+  "philosophy": [["Example claim","Supporting reasons"],["Open later",3],["Add more desks",2],["Buy new signs",1]],
+  "education": [["Practice round","Words recalled"],["First try",4],["After checking",7],["Next day",6]],
+  "farming": [["Week","Example plant height (cm)"],["One",2],["Two",4],["Three",8],["Four",13]],
+  "color-vision": [["Legend","Distinguishing cues"],["Color only",1],["Color and shape",2],["Color, shape, and label",3]],
+  "hearing-access": [["Format","Example caption lines"],["Opening",2],["Explanation",6],["Summary",3]],
+  "vision-access": [["Route","Example distance (m)"],["Straight entry",12],["Ramp",16],["Alternative route",21]]
+}
