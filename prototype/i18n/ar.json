@@ -1256,5 +1256,14 @@
   "Try a button above or type help.": "جرّب أحد الأزرار أعلاه أو اكتب help.",
   "Using a guest profile.": "تستخدم ملف ضيف.",
   "Copied. Paste into Terminal.": "تم النسخ. الصق الأمر في الطرفية.",
-  "Copied. Paste into PowerShell.": "تم النسخ. الصق الأمر في PowerShell."
+  "Copied. Paste into PowerShell.": "تم النسخ. الصق الأمر في PowerShell.",
+  "Sections": "الأقسام",
+  "Top bar": "الشريط العلوي",
+  "Focus": "التركيز",
+  "Close sections": "أغلق الأقسام",
+  "Explore in 3D": "استكشف بتقنية ثلاثية الأبعاد",
+  "Rotate view": "أدر المشهد",
+  "Show illustration": "اعرض الرسم",
+  "Back to studio": "العودة إلى الاستوديو",
+  "Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.": "اصنع روبوتًا أو ألّف إيقاعًا أو العب الشطرنج أو استرخِ. تعال وحدك أو مع صديق."
 }

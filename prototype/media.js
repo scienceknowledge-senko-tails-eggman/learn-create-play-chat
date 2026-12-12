@@ -5,7 +5,8 @@ import { t } from './i18n.js';
 
 const workspace = document.querySelector('#media-studio');
 const studio = createMediaEditor(workspace);
-createBlankProjects(document.querySelector('#blank-projects'), (file) => {
+const closeProject = createBlankProjects(document.querySelector('#blank-projects'), (file) => {
+  closeProject();
   studio.loadFile(file);
   workspace.scrollIntoView({ block: 'start' });
 });

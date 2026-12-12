@@ -145,6 +145,7 @@ function openRoom(id, moveFocus = false) {
   clearTimeout(refreshTimer);
   version += 1;
   current = room;
+  document.documentElement.dataset.experienceMode = current?.kind || 'rooms';
   messageCursor = 0;
   messageList.replaceChildren(emptyChat);
   messageList.scrollTop = 0;

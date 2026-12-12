@@ -459,6 +459,21 @@ let currentName;
 
 function showRoute() {
   const [name, code] = location.hash.slice(1, 2400).split('=');
+  const page = document.documentElement;
+  if (page.dataset.experience === 'games') {
+    const webTools = name === 'web-tools';
+    page.dataset.experienceMode = webTools ? name : Object.hasOwn(builders, name) ? name : 'chess';
+    get('game').hidden = webTools;
+    get('web-tools').hidden = !webTools;
+    if (webTools) {
+      get('tabletop').open = false;
+      for (const link of links) {
+        if (link.hash === '#web-tools') link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      }
+      return;
+    }
+  }
   if (name === 'web-tools' && active) return;
   currentName = Object.hasOwn(builders, name) ? name : 'chess';
   const key = currentName + '=' + (code || '');

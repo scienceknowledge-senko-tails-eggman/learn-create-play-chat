@@ -45,24 +45,29 @@
     <div id="library">
       <section class="hero" aria-labelledby="library-title">
         <div class="hero-copy">
-          <p class="section-kicker">Your online clubhouse</p>
           <h1 id="library-title" tabindex="-1">Make yourself at home.</h1>
-          <p>Build a robot, make a beat, play a round of chess, or just hang out. Every corner of the playground gives you something to do on your own or with friends.</p>
+          <p>Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.</p>
           <div class="tool-actions home-actions">
-            <a class="primary" href="#subjects">Explore as a guest <span aria-hidden="true">↓</span></a>
+            <a class="primary" href="#subjects">Explore subjects <span aria-hidden="true">↓</span></a>
             <a class="tool-button" href="./account.html">Sign in or create an account</a>
           </div>
         </div>
-        <div class="hero-visual" aria-hidden="true">
+        <div class="hero-visual clubhouse-visual">
           <img src="./media/clubhouse.webp" alt="" width="768" height="512" id="hero-image">
+          <div id="clubhouse-scene" hidden></div>
+          <div class="clubhouse-controls" data-vercel-only hidden>
+            <button type="button" class="tool-button" id="clubhouse-mode" aria-controls="clubhouse-scene" aria-expanded="false">Explore in 3D</button>
+            <button type="button" class="tool-button" id="clubhouse-turn" hidden>Rotate view</button>
+            <p class="clubhouse-status" id="clubhouse-status" role="status"></p>
+          </div>
         </div>
       </section>
 
       <section class="playground-destinations" aria-label="Things to do">
-        <a href="#subjects" data-destination="learn"><span aria-hidden="true">✦</span><strong>Learn by doing</strong><small>Explore 3D lessons and hands-on challenges</small></a>
-        <a href="./media.html" data-destination="create"><span aria-hidden="true">◈</span><strong>Make something</strong><small>Edit a clip, start a drawing, or make music</small></a>
-        <a href="./games.html" data-destination="play"><span aria-hidden="true">♟</span><strong>Play a round</strong><small>Chess, Sudoku, Solitaire, and web games</small></a>
-        <a href="./commons.html" data-destination="chat"><span aria-hidden="true">☏</span><strong>Meet up</strong><small>Walk around the 3D Commons together</small></a>
+        <a href="#subjects" data-destination="learn"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Learn by doing</strong><small>3D lessons and hands-on challenges</small></a>
+        <a href="./media.html" data-destination="create"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Make something</strong><small>Drawing, music, and video editing</small></a>
+        <a href="./games.html" data-destination="play"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Play a round</strong><small>Chess, Sudoku, Solitaire, and web games</small></a>
+        <a href="./commons.html" data-destination="chat"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Meet up</strong><small>Walk around the 3D Commons together</small></a>
       </section>
       <section class="subjects-section" aria-labelledby="subjects">
         <div class="section-heading">

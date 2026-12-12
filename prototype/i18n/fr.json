@@ -1256,5 +1256,14 @@
   "Try a button above or type help.": "Essayez un bouton ci-dessus ou tapez help.",
   "Using a guest profile.": "Vous utilisez un profil invité.",
   "Copied. Paste into Terminal.": "Copié. Collez la commande dans Terminal.",
-  "Copied. Paste into PowerShell.": "Copié. Collez la commande dans PowerShell."
+  "Copied. Paste into PowerShell.": "Copié. Collez la commande dans PowerShell.",
+  "Sections": "Sections",
+  "Top bar": "Barre supérieure",
+  "Focus": "Concentration",
+  "Close sections": "Fermer les sections",
+  "Explore in 3D": "Explorer en 3D",
+  "Rotate view": "Pivoter la vue",
+  "Show illustration": "Afficher l’illustration",
+  "Back to studio": "Retour au studio",
+  "Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.": "Construisez un robot, créez un rythme, jouez aux échecs ou détendez-vous. Venez seul ou avec un ami."
 }

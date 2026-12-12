@@ -149,6 +149,7 @@ function renderRound(session, focus) {
 function renderSession(session, focus = false) {
   const previous = current;
   current = session;
+  view.dataset.mode = session.mode;
   if (themes) {
     sessionTheme.hidden = session.capacity <= 1;
     themes.updateRoomTheme('learning', session.capacity > 1 ? session.game : null,

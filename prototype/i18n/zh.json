@@ -1256,5 +1256,14 @@
   "Try a button above or type help.": "点击上方按钮，或输入 help。",
   "Using a guest profile.": "正在使用访客资料。",
   "Copied. Paste into Terminal.": "已复制。请粘贴到终端。",
-  "Copied. Paste into PowerShell.": "已复制。请粘贴到 PowerShell。"
+  "Copied. Paste into PowerShell.": "已复制。请粘贴到 PowerShell。",
+  "Sections": "版块",
+  "Top bar": "顶部栏",
+  "Focus": "专注",
+  "Close sections": "关闭版块",
+  "Explore in 3D": "3D 探索",
+  "Rotate view": "旋转视图",
+  "Show illustration": "显示插图",
+  "Back to studio": "返回工作室",
+  "Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.": "造一个机器人，做一段节拍，下盘棋，或者来放松一下。可以独自来，也可以带上朋友。"
 }

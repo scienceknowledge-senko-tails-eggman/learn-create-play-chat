@@ -1,4 +1,4 @@
-import { box, ball, cylinder, stage, THREE, textSprite } from './scene.js';
+import { box, ball, cylinder, linkModels, stage, THREE, textSprite } from './scene.js';
 import { updatePresence } from './presence.js';
 import { t } from './i18n.js';
 
@@ -8,12 +8,41 @@ const people = document.querySelector('#commons-people');
 const remote = new Map();
 const position = { x: 0, y: 0 };
 const sections = [
-  [-10, -10, '#8053d7', 'Arcade'],
-  [10, -10, '#df8b43', 'Studio'],
-  [-10, 10, '#4daad0', 'Study Space'],
-  [10, 10, '#3aa487', 'Chat lounge'],
+  [-10, -10, '#8053d7', 'Arcade', './games.html'],
+  [10, -10, '#df8b43', 'Studio', './media.html'],
+  [-10, 10, '#4daad0', 'Study Space', './study.html'],
+  [10, 10, '#3aa487', 'Chat lounge', './community.html'],
 ];
 let view;
+let walking = 0;
+
+function building([x, z, color, name, destination], index) {
+  const sign = textSprite(t(name));
+  sign.position.y = 6.45;
+  const pavilion = new THREE.Group();
+  pavilion.position.set(x, 0, z);
+  pavilion.userData.destination = destination;
+  pavilion.add(box(color, 0, 0.2, 0, 7, 0.4, 7), sign);
+  if (index === 3) {
+    pavilion.add(cylinder(color, 0, 4.5, 0, 3, .6), cylinder('#fff0da', 0, 1.2, 0, 1.1, .24));
+    for (const [a, b] of [[-2,-2], [2,-2], [-2,2], [2,2]]) {
+      pavilion.add(cylinder('#fff0da', a, 2.3, b, .23, 4), ball('#bdf3cf', a, 4.84, b, .32));
+    }
+    return pavilion;
+  }
+  pavilion.add(box('#fff0da', 0, 2, 0, 5.65, 3.6, 5.65));
+  if (index === 0) {
+    pavilion.add(box(color, 0, 4.18, 0, 6.25, .89, 6.25), box('#291b48', 0, 2.5, 2.9, 4.1, 1.55, .2));
+    for (const a of [-1.1,0,1.1]) pavilion.add(box('#c7f7bf', a, 2.5 + Math.abs(a) * .45, 3.04, .7, .66, .12));
+  } else if (index === 1) {
+    for (const a of [-1.92,0,1.92]) pavilion.add(box(color, a, 4.15, 0, 1.7, 1.25, 6).rotateZ(.2));
+    pavilion.add(box('#6e437f', 0, 2.45, 2.88, 3.4, 1.28, .2));
+  } else {
+    pavilion.add(box(color, 0, 4.16, 0, 6.25, .55, 6.25), box('#54809a', 0, 2.2, 2.89, 3.9, 2.14, .15));
+    for (const a of [-1.65,-.55,.55,1.65]) pavilion.add(box('#fff0da', a, 2.1, 3.03, .19, 2.37, .14));
+  }
+  return pavilion;
+}
 
 function avatar(color, name, logo = '') {
   const player = new THREE.Group();
@@ -45,13 +74,9 @@ try {
   for (let i = -22; i <= 22; i += 4) {
     view.scene.add(box('#ece5fc', i, 0.02, 0, 3.85, 0.08, 3.85), box('#ece5fc', 0, 0.021, i, 3.85, 0.08, 3.85));
   }
-  for (const [x, y, color, name] of sections) {
-    const sign = textSprite(t(name));
-    sign.position.set(x, 7.1, y);
-    const roof = cylinder(color, x, 4.4, y, 0, 3.4, 4.15);
-    roof.rotation.y = Math.PI * 0.25;
-    view.scene.add(box(color, x, 0.2, y, 7, 0.4, 7), box('#fff0da', x, 2, y, 5.7, 3.6, 5.7), roof, sign);
-  }
+  const buildings = sections.map((section, index) => building(section, index));
+  view.scene.add(...buildings);
+  linkModels(view, buildings);
   for (const x of [-19, -5, 5, 19])
     for (const z of [-19, -4, 4, 19]) {
       view.scene.add(cylinder('#996540', x, 0.65, z, 0.23, 1.25), ball('#7bbd8d', x, 2.2, z, 1.05));
@@ -65,10 +90,23 @@ function walk(dx, dy) {
   if (!view) return;
   position.x = Math.max(-23, Math.min(23, position.x + dx));
   position.y = Math.max(-23, Math.min(23, position.y + dy));
-  self.position.set(position.x, 0, position.y);
   self.rotation.y = Math.atan2(dx, dy);
-  view.focus(position.x * 0.54, 0, position.y * 0.54);
-  view.render();
+  cancelAnimationFrame(walking);
+  const fromX = self.position.x;
+  const fromY = self.position.z;
+  const reduced = document.documentElement.hasAttribute('data-reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = performance.now();
+  function step(now) {
+    const progress = reduced ? 1 : Math.min(1, (now - start) / 175);
+    const x = THREE.MathUtils.lerp(fromX, position.x, progress);
+    const y = THREE.MathUtils.lerp(fromY, position.y, progress);
+    self.position.set(x, Math.sin(progress * Math.PI) * .22, y);
+    view.focus(x * 0.54, 0, y * 0.54);
+    view.render();
+    if (progress < 1) walking = requestAnimationFrame(step);
+  }
+  if (reduced) step(start);
+  else walking = requestAnimationFrame(step);
 }
 for (const button of document.querySelectorAll('[data-walk]')) {
   button.addEventListener('click', () => walk(...button.dataset.walk.split(',').map(Number)));

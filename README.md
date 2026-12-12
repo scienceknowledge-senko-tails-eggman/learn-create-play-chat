@@ -10,6 +10,8 @@ I started this hobby project as a space people could fill with whatever they fin
 
 Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, build a beat, or put together a video without bringing a file. Play on a 3D table or use the keyboard board. Take notes with headings and checklists or draw together on a whiteboard. You can also walk around the 3D Commons before heading into a room with friends.
 
+Choose **Explore in 3D** on the home page to rotate a miniature clubhouse and select a room. **Sections** and **Top bar** open or close independently. **Focus** collapses both to give the current activity more space. Select it again to restore the previous layout. These choices stay with your browser as you move around the site. Choose **Reduce motion** in **Accessibility** to keep transitions still.
+
 Browse as a guest, or sign in with GitHub to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
 
 Open the playground terminal in your browser to browse learning topics, list notebooks, check progress, or ask for an AI suggestion. To use your own terminal, copy one setup command for macOS, Linux, or Windows. It gets the CLI and installs Node.js in your user folder if needed. [Open Terminal](https://learn-create-play-chat.vercel.app/terminal.html) · [Terminal and learning workspace guide](docs/terminal-and-learning.md)

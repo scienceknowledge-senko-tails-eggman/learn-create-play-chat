@@ -188,6 +188,16 @@ function sequencer(root, finish) {
   }
   tools.prepend(tempo);
   let playback;
+  let playhead;
+  let column = -1;
+  function markStep(step) {
+    if (column === step) return;
+    for (const pad of grid.querySelectorAll('[data-playing]')) pad.removeAttribute('data-playing');
+    if (step >= 0) {
+      for (const pad of grid.querySelectorAll('[data-column="' + step + '"]')) pad.setAttribute('data-playing', '');
+    }
+    column = step;
+  }
   function samples() {
     const rate = 24000;
     const step = Math.round((rate * 60) / Math.max(50, Math.min(190, Number(bpm.value) || 105)) / 4);
@@ -221,10 +231,29 @@ function sequencer(root, finish) {
       const [values, rate] = samples();
       const buffer = audio.createBuffer(1, values.length, rate);
       buffer.copyToChannel(values, 0);
-      playback = audio.createBufferSource();
-      playback.buffer = buffer;
-      playback.connect(audio.destination);
-      playback.start();
+      const source = audio.createBufferSource();
+      playback = source;
+      source.buffer = buffer;
+      source.connect(audio.destination);
+      const started = audio.currentTime;
+      source.start(started);
+      source.addEventListener('ended', () => {
+        if (playback !== source) return;
+        cancelAnimationFrame(playhead);
+        markStep(-1);
+        playback = undefined;
+      }, { once:true });
+      cancelAnimationFrame(playhead);
+      function followBeat() {
+        if (playback !== source) return;
+        if (root.hidden) {
+          source.stop();
+          return;
+        }
+        markStep(Math.min(15, Math.floor(16 * (audio.currentTime - started) / buffer.duration)));
+        playhead = requestAnimationFrame(followBeat);
+      }
+      followBeat();
     }),
     button('Stop playback', () => {
       try {
@@ -418,27 +447,44 @@ export function createBlankProjects(root, onFile) {
   const panels = el('div');
   const status = el('p');
   status.setAttribute('role', 'status');
+  const back = button('Back to studio', () => {
+    const current = nav.querySelector('[aria-pressed="true"]');
+    close();
+    current?.focus();
+  });
+  back.hidden = true;
+  function close() {
+    for (const panel of panels.children) panel.hidden = true;
+    for (const control of nav.children) control.setAttribute('aria-pressed', 'false');
+    delete root.dataset.project;
+    back.hidden = true;
+  }
   const finish = (file) => {
     status.textContent = t('Your project is ready in the editor.');
     onFile(file);
   };
-  for (const [name, build] of [
-    ['Drawing', drawing],
-    ['Music and sound', sequencer],
-    ['Video storyboard', video],
+  for (const [kind, name, build] of [
+    ['drawing', 'Drawing', drawing],
+    ['music', 'Music and sound', sequencer],
+    ['storyboard', 'Video storyboard', video],
   ]) {
     const panel = el('section');
     panel.hidden = true;
     panel.className = 'media-creator-panel';
     const toggle = button(name, () => {
-      const show = panel.hidden;
-      if (show && !panel.childElementCount) build(panel, finish, status);
-      for (const node of panels.children) node.hidden = node !== panel || !show;
-      for (const node of nav.children) node.setAttribute('aria-pressed', String(node === toggle && show));
+      const open = panel.hidden;
+      close();
+      if (!open) return;
+      if (!panel.childElementCount) build(panel, finish, status);
+      panel.hidden = false;
+      toggle.setAttribute('aria-pressed', 'true');
+      root.dataset.project = kind;
+      back.hidden = false;
     });
     toggle.setAttribute('aria-pressed', 'false');
     nav.append(toggle);
     panels.append(panel);
   }
-  root.append(nav, panels, status);
+  root.append(nav, back, panels, status);
+  return close;
 }
