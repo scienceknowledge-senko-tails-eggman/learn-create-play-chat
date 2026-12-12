@@ -129,10 +129,19 @@ export function directionalControls(container, button) {
     if (!buttons.length) return;
     const columns = Number(container.querySelector('.activity-controls-grid')?.style.getPropertyValue('--activity-columns')) || 4;
     const movement = { left: -1, up: -columns, right: 1, down: columns };
-    if (direction === 'select') buttons[Math.min(selected, buttons.length - 1)].click();
-    else {
-      selected = Math.min(buttons.length - 1, Math.max(0, selected + (movement[direction] || 0)));
-      buttons[selected].focus({ preventScroll: true });
+    if (direction === 'select') {
+      const target = buttons[selected]?.disabled ? buttons.find(node => !node.disabled) : buttons[selected];
+      target?.click();
+      return;
+    }
+    const step = movement[direction];
+    if (!step) return;
+    for (let next = selected + step; next >= 0 && next < buttons.length; next += step) {
+      if (grid.length && Math.abs(step) === 1 && Math.floor(next / columns) !== Math.floor(selected / columns)) return;
+      if (buttons[next].disabled) continue;
+      selected = next;
+      buttons[next].focus({ preventScroll: true });
+      return;
     }
   }
   function poll() {

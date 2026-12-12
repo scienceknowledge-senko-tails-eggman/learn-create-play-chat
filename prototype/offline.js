@@ -1,18 +1,20 @@
 import { t } from './i18n.js';
 import { request } from './api.js';
+import { downloadLink } from './file-download.js';
 import { pendingWork } from './offline-sync.js';
 import { syncLessonProgress } from './learning-progress.js';
 
 try { if (Object.keys(localStorage).some(key => key.startsWith('one-step:complete:'))) syncLessonProgress(); }
 catch { /* Offline options remain available when preferences are blocked. */ }
 
-if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) {
+const headerTools = document.querySelector('[data-header-tools]') || document.querySelector('.site-header nav');
+if ('serviceWorker' in navigator && headerTools) {
   const launch = document.createElement('button');
   launch.type = 'button';
   launch.className = 'tool-button';
   launch.textContent = t('Offline');
   launch.setAttribute('aria-haspopup', 'dialog');
-  document.querySelector('.site-header nav').append(launch);
+  headerTools.append(launch);
 
   const dialog = document.createElement('dialog');
   dialog.className = 'site-theme-dialog';
@@ -27,7 +29,7 @@ if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) 
     </div>
     <p role="status"></p>
     <p data-sync-status role="status"></p>
-    <a class="tool-button" data-export hidden download="unsynced-edits.json">${t('Download unsynced edits')}</a>`;
+    <div data-export></div>`;
   document.body.append(dialog);
 
   const install = dialog.querySelector('[data-install]');
@@ -42,12 +44,13 @@ if ('serviceWorker' in navigator && document.querySelector('.site-header nav')) 
     syncStatus.textContent = !queue.length ? '' : conflicts.length
       ? t('{count} edits need review.', { count: conflicts.length }) + ' ' + conflicts[0].error
       : t('{count} edits waiting to sync.', { count: queue.length });
-    exportEdits.hidden = !queue.length;
+    exportEdits.replaceChildren();
     if (exportURL) URL.revokeObjectURL(exportURL);
+    exportURL = undefined;
     if (queue.length) {
       exportURL = URL.createObjectURL(new Blob([JSON.stringify(queue.map(({path, data, error}) => ({path, data, error})), null, 2)],
         {type: 'application/json'}));
-      exportEdits.href = exportURL;
+      exportEdits.append(downloadLink(exportURL, t('Download unsynced edits'), 'unsynced-edits.json'));
     }
   }
   window.addEventListener('lcpc-sync', showSync);

@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { downloadLink } from './file-download.js';
 import { createHelperAi } from './helper-ai.js';
 import { appLanguage, t } from './i18n.js';
 import { savedWork, keepWork, supportsSync } from './offline-sync.js';
@@ -92,7 +93,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     <div class="studio-shell">
       <form>
         <label><span data-msg>Choose a media file</span><input name="source" type="file" accept="image/*,audio/*,video/*,.mkv,.m4a,.flac,.opus"></label>
-        <p class="studio-hint" data-msg>${onVercel ? 'Up to 3 MiB per file. Audio and video can be up to 5 minutes long.'
+        <p class="studio-hint" data-msg>${onVercel ? 'Up to 3 MiB per source file. Audio and video can be up to 5 minutes long.'
           : 'Up to 10 MB per file. Audio and video can be up to 5 minutes long.'}</p>
         <p class="studio-hint" data-msg>Learn Create Play Chat processes files for preview. Your edits are saved to the library when you attach them and save the entry.</p>
         <div data-work hidden>
@@ -121,7 +122,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
           </details>
           <div class="tool-actions">
             <button type="submit" class="primary" data-apply data-msg>Apply edits</button>
-            <a class="tool-button" data-export hidden data-msg>Download edited file</a>
+            <span data-export hidden></span>
             <button type="button" class="tool-button" data-use hidden data-msg>Attach edited file</button>
             <button type="button" class="tool-button" data-save-library hidden data-msg>Save edited file to My library</button>
           </div>
@@ -179,7 +180,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     if (rendered) URL.revokeObjectURL(rendered.url);
     rendered = null;
     download.hidden = use.hidden = saveLibrary.hidden = true;
-    download.removeAttribute('href');
+    download.replaceChildren();
     const instruction = document.createElement('p');
     instruction.textContent = t('Apply edits to preview the result.');
     output.replaceChildren(instruction);
@@ -216,8 +217,9 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     if (!file) return;
     const kind = mediaKind(file);
     if (!kind) return announce('Choose a supported photo, audio file, or video.');
-    if (onVercel && file.size > 3 * MB) return announce('Each file must be 3 MiB or smaller.');
-    if (!file.size || file.size > 10 * MB) return announce('Each file must be 10 MB or smaller.');
+    if (!file.size) return announce('Choose a file that is not empty.');
+    if (onVercel && file.size > 3 * MB) return announce('The source file must be 3 MiB or smaller.');
+    if (!onVercel && file.size > 10 * MB) return announce('Each file must be 10 MB or smaller.');
     current = { file, kind, url: URL.createObjectURL(file), duration: null };
     work.hidden = false;
     const currentSource = current;
@@ -250,8 +252,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
   function showOutput(selected, file) {
     rendered = { file, url: URL.createObjectURL(file) };
     showSample(output, rendered.url, selected.kind, t('Edited preview'));
-    download.download = file.name;
-    download.href = rendered.url;
+    download.replaceChildren(downloadLink(rendered.url, t('Download edited file'), file.name));
     download.hidden = false;
     use.hidden = !onUse;
     saveLibrary.hidden = !!onUse || !supportsSync;

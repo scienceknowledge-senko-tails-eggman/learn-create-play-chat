@@ -37,3 +37,11 @@ html[data-high-contrast] {
   outline: 3px solid #4113a0;
   outline-offset: 4px;
 }
+
+[data-reduced-motion] *,
+[data-reduced-motion] *::before,
+[data-reduced-motion] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

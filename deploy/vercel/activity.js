@@ -18,36 +18,36 @@ panel.innerHTML = `
   <summary>${t('Work together')}</summary>
   <div class="activity-content">
     <div data-lobby>
-      <label>Group size <select data-capacity><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
-      <button type="button" data-create>Create private room</button>
-      <button type="button" data-join hidden>Join activity</button>
+      <label>${t('Group size')} <select data-capacity><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+      <button type="button" data-create>${t('Create private room')}</button>
+      <button type="button" data-join hidden>${t('Join activity')}</button>
     </div>
     <div data-room hidden>
       <div class="activity-actions">
-        <button type="button" data-copy>Copy invite</button>
+        <button type="button" data-copy>${t('Copy invite')}</button>
         <button type="button" data-screen aria-pressed="false">${t(computer ? 'Share computer' : 'Share screen')}</button>
-        <button type="button" data-mic aria-pressed="false">Turn on microphone</button>
-        <button type="button" data-audio hidden>Play room audio</button>
-        <button type="button" data-leave>Leave activity</button>
+        <button type="button" data-mic aria-pressed="false">${t('Turn on microphone')}</button>
+        <button type="button" data-audio hidden>${t('Play room audio')}</button>
+        <button type="button" data-leave>${t('Leave activity')}</button>
         <button type="button" data-themes>${t('Themes')}</button>
       </div>
       <label data-control-toggle hidden><input type="checkbox" data-edit> ${t(computer ? 'Allow guests to control the computer' : 'Allow guests to edit or play')}</label>
       <p data-people></p>
       <p data-mode></p>
       <div data-screen-view hidden></div>
-      <section data-remote hidden aria-label="Shared controls">
+      <section data-remote hidden aria-label="${t('Shared controls')}">
         <div data-controls-list></div>
-        <button type="button" data-gamepad aria-pressed="false" hidden>Use controller</button>
+        <button type="button" data-gamepad aria-pressed="false" hidden>${t('Use controller')}</button>
       </section>
-      <section data-draft hidden aria-label="Shared draft">
-        <h2>Shared draft</h2>
+      <section data-draft hidden aria-label="${t('Shared draft')}">
+        <h2>${t('Shared draft')}</h2>
         <div class="activity-actions" data-draft-actions hidden>
-          <button type="button" data-import>Copy editor into draft</button>
-          <button type="button" data-transfer>Use draft in editor</button>
+          <button type="button" data-import>${t('Copy editor into draft')}</button>
+          <button type="button" data-transfer>${t('Use draft in editor')}</button>
         </div>
-        <label>Subject <input data-text="subject" maxlength="80"></label>
-        <label>Title <input data-text="topic" maxlength="120"></label>
-        <label>Content <textarea data-text="content" maxlength="12000" rows="5"></textarea></label>
+        <label>${t('Subject')} <input data-text="subject" maxlength="80"></label>
+        <label>${t('Title')} <input data-text="topic" maxlength="120"></label>
+        <label>${t('Content')} <textarea data-text="content" maxlength="12000" rows="5"></textarea></label>
       </section>
     </div>
     <p data-status role="status"></p>

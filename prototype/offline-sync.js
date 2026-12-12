@@ -1,3 +1,4 @@
+import { readApiResponse } from './api-response.js';
 import { readSaved, readQueue, writeSaved, writeQueue, removeQueue } from './offline-store.js';
 
 export const supportsSync = document.documentElement.hasAttribute('data-vercel') && 'indexedDB' in window;
@@ -153,13 +154,7 @@ async function send(path, data, options = {}) {
     failure.network = true;
     throw failure;
   });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(result.error || 'Learn Create Play Chat is temporarily unavailable.');
-    error.status = response.status;
-    throw error;
-  }
-  return result;
+  return readApiResponse(response);
 }
 
 let starting;

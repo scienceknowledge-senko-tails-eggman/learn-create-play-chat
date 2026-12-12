@@ -1,5 +1,6 @@
 """Package the browser features supported by the hosted builds."""
 import argparse
+from html import escape
 import re
 import shutil
 
@@ -18,6 +19,102 @@ PLATFORMS = {
     "cloudflare": (ROOT / "worker" / "dist", "cloudflare-preview.md"),
     "vercel": (ROOT / "dist", "vercel-migration.md"),
 }
+
+
+# The same destinations drive the Vercel header and public sitemap.
+PRIMARY = {
+    "index.html": ("Learn", None),
+    "games.html": ("Games", "Play chess, Sudoku, and Solitaire, or explore browser games and game-making tools."),
+    "sessions.html": ("Sessions", "Start a learning session on your own or with friends. Choose a casual session or play for a leaderboard score."),
+    "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
+    "study.html": ("Study Space", "Take notes in notebooks and sketch on whiteboards, privately or with people you invite."),
+    "community.html": ("Community", "Meet up for text, voice, and video chat, or invite friends into a private room."),
+}
+TOOLS = {
+    "media.html": ("Media Studio", "Edit photos, sound, music, and video in your browser, then download or share the result."),
+    "uploads.html": ("Community learning library", "Explore topics and posts from the community, or save and share your own learning material."),
+    "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
+    "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
+    "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
+    "computer.html": ("Shared computer", "Boot a virtual computer in your browser and share it with people you invite."),
+    "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
+}
+FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
+PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK
+
+
+def route(name):
+    return name.removesuffix("index.html")
+
+
+def add_metadata(page, name):
+    details = PUBLIC_PAGES.get(name)
+    description = details[1] if details else "Open the lessons, activities, and work saved on this browser."
+    tags = [
+        '<link rel="icon" href="/favicon.ico" sizes="any">',
+        '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+        '<link rel="manifest" href="/manifest.webmanifest">',
+    ]
+    if description and '<meta name="description"' not in page:
+        tags.append(f'<meta name="description" content="{escape(description)}">')
+    if details:
+        tags.append(f'<link rel="canonical" href="{PUBLIC_SITE}{route(name)}">')
+    else:
+        tags.append('<meta name="robots" content="noindex">')
+    return page.replace("</head>", "  " + "\n  ".join(tags) + "\n</head>", 1)
+
+
+def add_navigation(page, name, prefix):
+    def links(pages):
+        for target, (label, _) in pages.items():
+            current = ' aria-current="page"' if name == target else ''
+            yield f'<a class="nav-link" href="{prefix}{route(target)}"{current}>{label}</a>'
+
+    nav = "\n        ".join((
+        '<nav class="site-navigation" aria-label="Main">',
+        *links(PRIMARY),
+        '<details class="site-section-menu"><summary class="nav-link">More tools</summary>',
+        '<div class="site-section-links">',
+        *links(TOOLS),
+        '</div></details>',
+        *links(FEEDBACK),
+        '</nav>',
+        '<div class="site-header-tools" data-header-tools></div>',
+    ))
+    if name == "games/godot/index.html":
+        original = re.search(r'<nav aria-label="Main">(.*?)</nav>', page, flags=re.S)
+        page = page.replace('    <p id="godot-status"', f'    <p>{original[1].strip()}</p>\n    <p id="godot-status"', 1)
+
+    page = re.sub(r'<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>', lambda _: nav, page, count=1, flags=re.S)
+    motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'
+    if 'data-accessibility="reduced-motion"' not in page:
+        if '<div class="preferences-panel">' in page:
+            page = page.replace('<div class="preferences-panel">', f'<div class="preferences-panel">\n          {motion}', 1)
+        else:
+            preferences = f"""<details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+          {motion}
+        </div>
+      </details>"""
+            marker = '</div>\n  </header>' if name == "games/godot/index.html" else '</header>'
+            page = page.replace(marker, f'{preferences}\n    {marker}', 1)
+    if 'accessibility.css' not in page:
+        page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
+                            f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
+    return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n</head>', 1)
+
+
+def add_discovery_files(destination):
+    sitemap = f"{PUBLIC_SITE}sitemap.xml"
+    (destination / "robots.txt").write_text(
+        f"User-agent: *\nDisallow: /api/\nDisallow: /games/godot/editor/\nSitemap: {sitemap}\n", encoding="utf-8")
+    urls = "\n".join(f"  <url><loc>{PUBLIC_SITE}{route(name)}</loc></url>" for name in PUBLIC_PAGES)
+    (destination / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
 
 
 def add_activity(page, prefix="./"):
@@ -40,9 +137,9 @@ def render_vercel(name):
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
     if name == "uploads.html":
-        page = page.replace("Each file can be up to 10 MB, with 12 MB total per entry.",
-                            "New attachments can total up to 3 MiB per save, with 12 MiB total per entry.")
-    return add_activity(page)
+        page = page.replace("Up to 5 files. Each file can be up to 10 MB, with 12 MB total per entry.",
+                            "Up to 5 files. New attachments can total up to 3 MiB per save, with 12 MiB total per entry.")
+    return add_activity(add_navigation(add_metadata(page, name), name, "./"))
 
 
 def render(name, platform, docs):
@@ -82,11 +179,13 @@ def build(platform):
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
         pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html", "computer.html", "themes.html")
-        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json")}
+        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json", ".ico", ".png", ".webmanifest")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
     if platform == "vercel":
-        shutil.copy2(SOURCE / "offline.html", destination / "offline.html")
+        page = (SOURCE / "offline.html").read_text(encoding="utf-8")
+        (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
+        add_discovery_files(destination)
     for name in files:
         shutil.copy2(SOURCE / name, destination / name)
     ignore = None if platform == "vercel" else shutil.ignore_patterns("godot")
@@ -95,6 +194,8 @@ def build(platform):
     if platform == "vercel":
         godot_page = destination / "games" / "godot" / "index.html"
         page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel>')
+        name = "games/godot/index.html"
+        page = add_navigation(add_metadata(page, name), name, "../../")
         godot_page.write_text(add_activity(page, "../../"), encoding="utf-8")
         return
 

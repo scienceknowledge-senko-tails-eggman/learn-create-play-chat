@@ -85,7 +85,8 @@ button.type = 'button';
 button.className = 'site-theme-button';
 button.textContent = t('Themes');
 button.setAttribute('aria-haspopup', 'dialog');
-document.querySelector('.site-header nav')?.append(button);
+const headerTools = document.querySelector('[data-header-tools]') || document.querySelector('.site-header nav');
+headerTools?.append(button);
 
 const dialog = document.createElement('dialog');
 dialog.className = 'site-theme-dialog';

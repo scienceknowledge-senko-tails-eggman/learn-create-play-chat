@@ -13,10 +13,8 @@ const lessonPanel = document.querySelector('#lesson-panel');
 const progressLabel = document.querySelector('#lesson-progress');
 const categories = document.querySelector('#subject-categories');
 const formatButtons = document.querySelectorAll('[data-format]');
-const preferences = document.querySelector('.preferences');
 const music = document.querySelector('#music');
 const effects = document.querySelector('#effects');
-const reducedMotion = document.querySelector('#reduced-motion');
 const audioStatus = document.querySelector('#audio-status');
 
 const backgroundMusic = new Audio('./media/music.ogg');
@@ -311,25 +309,6 @@ music.addEventListener('change', async () => {
 effects.addEventListener('change', () => {
   audioStatus.textContent = '';
   if (!effects.checked) completionSound.pause();
-});
-
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-reducedMotion.checked = motionPreference.matches;
-function updateMotion() {
-  document.documentElement.toggleAttribute('data-reduced-motion', reducedMotion.checked);
-}
-reducedMotion.addEventListener('change', updateMotion);
-motionPreference.addEventListener('change', () => {
-  reducedMotion.checked = motionPreference.matches;
-  updateMotion();
-});
-updateMotion();
-
-preferences.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && preferences.open) {
-    preferences.open = false;
-    preferences.querySelector('summary').focus();
-  }
 });
 
 document.querySelector('.skip-link').addEventListener('click', (event) => {

@@ -1,3 +1,4 @@
+import { readApiResponse } from './api-response.js';
 import { offlineRequest, supportsSync } from './offline-sync.js';
 
 export async function request(path, data, options = {}) {
@@ -9,11 +10,5 @@ export async function request(path, data, options = {}) {
     ...options,
   };
   const response = await fetch(path, config);
-  const result = await response.json();
-  if (!response.ok) {
-    const error = new Error(result.error || 'Learn Create Play Chat is temporarily unavailable.');
-    error.status = response.status;
-    throw error;
-  }
-  return result;
+  return readApiResponse(response);
 }

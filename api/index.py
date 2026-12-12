@@ -87,13 +87,14 @@ class HostedRequest(server.Handler):
     def render_media(self, data):
         from imageio_ffmpeg import get_ffmpeg_exe
         probe = ROOT / "deploy" / "vercel" / "bin" / "ffprobe"
-        return server.media_studio.render(data, max_file=4_000_000, binaries=(get_ffmpeg_exe(), str(probe)))
+        return server.media_studio.render(data, max_file=4_000_000, max_source=MAX_UPLOAD,
+                                         binaries=(get_ffmpeg_exe(), str(probe)))
 
     def api(self, url, routes, data):
         if self.command == "POST":
             routes = CLOUD_ROUTES
             if url.path == "/api/uploads/save" and sum(len(content) for _, content in data["files"]) > MAX_UPLOAD:
-                self.json_response(413, {"error": "New attachments can total up to 3 MiB per request."})
+                self.json_response(413, {"error": "New attachments can total up to 3 MiB per save."})
                 return
         return super().api(url, routes, data)
 
