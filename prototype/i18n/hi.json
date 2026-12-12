@@ -1205,5 +1205,18 @@
   "Sound sequence": "आवाज़ों का क्रम",
   "Puzzle sequence": "पहेली का क्रम",
   "Here with you": "यहाँ आपके साथ लोग",
-  "Clubhouse floor": "क्लबहाउस का फ़्लोर"
+  "Clubhouse floor": "क्लबहाउस का फ़्लोर",
+  "GitHub sign-in": "GitHub से साइन इन",
+  "Sign in with GitHub": "GitHub से साइन इन करें",
+  "GitHub sign-in needs setup.": "GitHub से साइन इन करने के लिए सेटअप ज़रूरी है।",
+  "Use an existing playground account": "पहले से बना प्लेग्राउंड खाता इस्तेमाल करें",
+  "Use your previous sign-in method once to link GitHub and keep your saved work.": "GitHub जोड़ने और अपना काम सुरक्षित रखने के लिए अपना पिछला साइन-इन तरीका एक बार इस्तेमाल करें।",
+  "Use an existing passkey": "पहले से बनी पासकी इस्तेमाल करें",
+  "Continue to GitHub": "GitHub पर जाएँ",
+  "Sign in to existing account": "मौजूदा खाते में साइन इन करें",
+  "GitHub account connected.": "GitHub खाता जुड़ गया।",
+  "Link GitHub": "GitHub जोड़ें",
+  "GitHub did not finish signing in. Try again.": "GitHub साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें।",
+  "That GitHub account is already linked to another playground account.": "वह GitHub खाता पहले से किसी दूसरे प्लेग्राउंड खाते से जुड़ा है।",
+  "Sign in with your linked GitHub account.": "अपने जुड़े हुए GitHub खाते से साइन इन करें।"
 }

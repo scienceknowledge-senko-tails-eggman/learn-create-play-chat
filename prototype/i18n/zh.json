@@ -1205,5 +1205,18 @@
   "Sound sequence": "声音序列",
   "Puzzle sequence": "图形序列",
   "Here with you": "和你在这里的人",
-  "Clubhouse floor": "俱乐部场地"
+  "Clubhouse floor": "俱乐部场地",
+  "GitHub sign-in": "GitHub 登录",
+  "Sign in with GitHub": "使用 GitHub 登录",
+  "GitHub sign-in needs setup.": "需要配置 GitHub 登录。",
+  "Use an existing playground account": "使用现有的乐园账号",
+  "Use your previous sign-in method once to link GitHub and keep your saved work.": "使用之前的登录方式验证一次，即可关联 GitHub 并保留已保存的内容。",
+  "Use an existing passkey": "使用现有的通行密钥",
+  "Continue to GitHub": "前往 GitHub",
+  "Sign in to existing account": "登录现有账号",
+  "GitHub account connected.": "已关联 GitHub 账号。",
+  "Link GitHub": "关联 GitHub",
+  "GitHub did not finish signing in. Try again.": "GitHub 登录未完成。请重试。",
+  "That GitHub account is already linked to another playground account.": "此 GitHub 账号已关联另一个乐园账号。",
+  "Sign in with your linked GitHub account.": "请使用已关联的 GitHub 账号登录。"
 }

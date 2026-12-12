@@ -19,19 +19,18 @@
 | Private study deletion | The owner can delete a notebook or whiteboard from its own page. Shared editors lose access after deletion. |
 | Private helper room and public votes | The owner can delete an individual room and its messages. Account holders can create public chat or voice rooms, cast or withdraw one vote per room, and remove a public room when it reaches ten votes. |
 | Accessibility across the app | Larger text, high contrast, reduced motion, reading spacing, readable fonts, stronger focus outlines, caption preferences, and sound preferences are consistently available. Lesson playback controls appear where lessons use them. |
-| Persistent guest and account sessions | The browser remembers the guest session. Creating an account keeps that session’s existing data. An account can sign in from another browser with its username, email, or phone number and its selected sign-in method. |
-| Google, Microsoft, Apple, and GitHub | The Account page offers provider sign-in or linking when the deployment has the provider’s OAuth credentials. See the configuration below. |
-| Pattern, pictures, sound, puzzle, and biometrics | Account creation and sign-in support a password, swipe pattern, picture sequence, sound sequence, or puzzle sequence. Signed-in users can add methods. Passkeys use the device’s own biometrics, PIN, or security key. |
-| Contact search and private messages | Find opt-in profiles by username. Verified contacts can also be found by exact email or phone. Use Message to open a private conversation. |
+| Guest and GitHub sessions | The browser remembers guest activity. Sign in with GitHub to create an account from a current guest profile or access the same linked account on another device. |
+| Existing playground accounts | Signed-in users can link GitHub from Account. Signed-out users can use their previous password, sequence, or already-enrolled passkey under **Use an existing playground account** to prove ownership and link GitHub. This keeps their original account and saved work. |
+| Profile search and private messages | Find opt-in profiles by username. Use Message to open a private conversation. |
 | Walkable social space | Enter the 3D Commons, walk around with buttons or arrow keys, and find present profiles who chose to be visible. The four clubhouse areas link to the arcade, studio, study space, and chat lounge. |
 | Logos, presence, and counts | Pick a logo and choose whether to show online status, always appear offline, or hide status. The app counts active sessions across the site and by section. Names and positions in the Commons follow the user’s visibility setting. |
 
 ## Sign-in configuration
 
-Set `LCPC_AUTH_ORIGIN` to the site’s HTTPS origin when using a custom domain or a deliberate relying-party origin. The origin determines the host that can issue and use a passkey, so enroll passkeys on the domain where people will sign in. For local passkey testing, set `LCPC_AUTH_ORIGIN=http://localhost:3000` and open that exact address.
+Set `LCPC_AUTH_ORIGIN` to the site's HTTPS origin, such as `https://learn-create-play-chat.vercel.app`.
 
-For each provider you enable, create a web/OAuth application in the provider’s console. Register `/api/account/oauth/google`, `/api/account/oauth/microsoft`, `/api/account/oauth/apple`, or `/api/account/oauth/github` at your site’s origin as appropriate. Set the corresponding `LCPC_GOOGLE_CLIENT_ID` and `LCPC_GOOGLE_CLIENT_SECRET`, `LCPC_MICROSOFT_CLIENT_ID` and `LCPC_MICROSOFT_CLIENT_SECRET`, `LCPC_APPLE_CLIENT_ID` and `LCPC_APPLE_CLIENT_SECRET`, or `LCPC_GITHUB_CLIENT_ID` and `LCPC_GITHUB_CLIENT_SECRET` in Vercel. Apple uses your Services ID and a signed, time-limited client-secret JWT. Providers without credentials appear disabled.
+Register an OAuth App in [GitHub Developer settings](https://github.com/settings/applications/new). Set the homepage to the site origin and the authorization callback URL to that origin plus `/api/account/oauth/github`. Add `LCPC_GITHUB_CLIENT_ID` and `LCPC_GITHUB_CLIENT_SECRET` to the Production environment on Vercel, then redeploy. Store the client secret as a sensitive variable. For local OAuth or legacy passkey testing, use a separate OAuth App and set `LCPC_AUTH_ORIGIN=http://localhost:3000` to match its callback and the browser address.
 
-Verified contact discovery uses Twilio Verify. Set `LCPC_VERIFY_SERVICE_ID`, `LCPC_VERIFY_ACCOUNT_ID`, and `LCPC_VERIFY_AUTH_TOKEN` after enabling the SMS or email channels you want in the Verify service. Email and phone values used for sign-in are only searchable after verification and the owner’s discovery opt-in. Public profile results display the username and logo according to the profile preferences.
+Guest access and sign-in to existing playground accounts are available while GitHub is being configured. Once configured, GitHub creates new accounts and signs users in. Existing accounts can link GitHub without transferring or deleting their data.
 
 The redesign adds tables without a destructive database migration. Use a separate preview database when exercising public room creation, deletion, identities, or moderation.

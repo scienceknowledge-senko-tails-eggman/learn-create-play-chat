@@ -27,32 +27,21 @@
       <a href="./#subjects">Continue as a guest</a>
     </header>
     <p class="tool-status" id="account-status" role="status"></p>
-    <div class="tools-layout" id="account-forms">
-      <section class="tool-card" aria-labelledby="account-create-title">
-        <h2 id="account-create-title">Create an account</h2>
-        <form class="tool-form" id="register">
-          <label>Username <input name="handle" required minlength="3" maxlength="24" autocomplete="username" pattern="[a-zA-Z0-9][a-zA-Z0-9_\-]{2,23}"></label>
-          <label>Email (optional) <input name="email" type="email" maxlength="250" autocomplete="email"></label>
-          <label>Phone with country code (optional) <input name="phone" type="tel" maxlength="22" placeholder="+973…" autocomplete="tel"></label>
-          <div data-method-picker></div>
-          <button type="submit" class="primary">Create account</button>
-        </form>
-      </section>
-      <section class="tool-card" aria-labelledby="account-login-title">
-        <h2 id="account-login-title">Sign in</h2>
-        <form class="tool-form" id="login">
-          <label>Username, email, or phone <input name="identity" required maxlength="250" autocomplete="username webauthn"></label>
-          <div data-method-picker></div>
-          <button type="submit" class="primary">Sign in</button>
-        </form>
-        <div class="tool-actions"><button class="tool-button" type="button" id="use-passkey">Sign in with a passkey</button></div>
-      </section>
-    </div>
     <section class="tool-card account-providers" aria-labelledby="account-providers-title">
-      <h2 id="account-providers-title">Connected sign-in providers</h2>
-      <p id="provider-instructions">Use an existing account or connect it to your playground profile after signing in.</p>
-      <div class="tool-actions" id="account-providers"></div>
+      <h2 id="account-providers-title">GitHub sign-in</h2>
+      <button class="primary" type="button" id="github-sign-in" disabled>Sign in with GitHub</button>
+      <p id="github-setup-status" hidden>GitHub sign-in needs setup.</p>
     </section>
+    <details class="tool-card" id="account-forms" hidden>
+      <summary>Use an existing playground account</summary>
+      <p id="account-link-help" hidden>Use your previous sign-in method once to link GitHub and keep your saved work.</p>
+      <form class="tool-form" id="login">
+        <label>Username, email, or phone <input name="identity" required maxlength="250" autocomplete="username webauthn"></label>
+        <div data-method-picker></div>
+        <button type="submit" class="primary" id="legacy-continue">Continue</button>
+      </form>
+      <div class="tool-actions"><button class="tool-button" type="button" id="use-passkey">Use an existing passkey</button></div>
+    </details>
     <section class="tool-card" id="profile-card" aria-labelledby="profile-title" hidden>
       <h2 id="profile-title">Public profile</h2>
       <p id="profile-handle"></p>
@@ -66,18 +55,9 @@
         <label><input name="allowDm" type="checkbox"> Allow new direct messages</label>
         <div class="tool-actions">
           <button type="submit" class="primary">Save profile</button>
-          <button type="button" class="tool-button" id="add-passkey">Add a passkey</button>
           <button type="button" class="tool-button" id="sign-out">Sign out</button>
         </div>
       </form>
-      <div id="contact-checks"></div>
-      <details id="additional-method">
-        <summary>Add a sign-in method</summary>
-        <form id="method-settings" class="tool-form">
-          <div data-method-picker></div>
-          <button type="submit" class="tool-button">Save sign-in method</button>
-        </form>
-      </details>
     </section>
   </main>
 </body>

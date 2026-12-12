@@ -1,4 +1,4 @@
-"""Account identity, private contact lookup, and short-lived community presence."""
+"""Account identity, profile lookup, and short-lived community presence."""
 import hashlib
 import hmac
 import re
@@ -80,12 +80,10 @@ def profile(db, user):
     row = db.execute("SELECT * FROM accounts WHERE user = ?", (user,)).fetchone()
     if not row:
         return {"account": False, "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]}
-    contacts = {r["kind"] for r in db.execute("SELECT kind FROM account_contacts WHERE user = ?", (user,))}
-    methods = [r["method"] for r in db.execute("SELECT method FROM account_keys WHERE user = ?", (user,))]
     return {
-        "account": True, "handle": row["handle"], "email": row["email"], "phone": row["phone"],
+        "account": True, "handle": row["handle"],
         "logo": row["logo"], "presence": row["presence"], "discoverable": bool(row["discoverable"]),
-        "allowDm": bool(row["allow_dm"]), "methods": methods, "verified": sorted(contacts),
+        "allowDm": bool(row["allow_dm"]),
         "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"],
     }
 
@@ -111,43 +109,7 @@ def key_hash(secret, salt):
     return hashlib.scrypt(secret.encode(), salt=bytes.fromhex(salt), n=16384, r=8, p=1).hex()
 
 
-def add_key(db, user, data):
-    method = data.get("method")
-    secret = text(data, "secret", 128)
-    if method not in METHODS:
-        raise ApiError(400, "Choose a sign-in method.")
-    if method == "password" and len(secret) < 10:
-        raise ApiError(400, "Use a password of at least 10 characters.")
-    if method != "password" and (not re.fullmatch(r"[1-9]{10,24}", secret) or len(set(secret)) < 4):
-        raise ApiError(400, "Use at least 10 entries and at least four different choices for a sequence.")
-    salt = secrets.token_hex(16)
-    db.execute("""
-        INSERT INTO account_keys VALUES (?, ?, ?, ?)
-        ON CONFLICT(user, method) DO UPDATE SET secret=excluded.secret, salt=excluded.salt
-    """, (user, method, key_hash(secret, salt), salt))
-
-
-def create(db, user, data):
-    if profile(db, user)["account"]:
-        raise ApiError(409, "This session already has an account.")
-    handle = field(data.get("handle"), "handle")
-    email = field(data["email"], "email") if data.get("email") else None
-    phone = field(data["phone"], "phone") if data.get("phone") else None
-    if db.execute("SELECT 1 FROM accounts WHERE handle = ? OR email = ? OR phone = ?", (handle, email, phone)).fetchone():
-        raise ApiError(409, "Choose a different username or use your existing account.")
-    db.execute("INSERT INTO accounts(user,handle,email,phone) VALUES (?,?,?,?)", (user, handle, email, phone))
-    add_key(db, user, data)
-    return profile(db, user), session_token(db, user)
-
-
-def save_method(db, user, data):
-    if not profile(db, user)["account"]:
-        raise ApiError(403, "Create an account before adding sign-in methods.")
-    add_key(db, user, data)
-    return profile(db, user)
-
-
-def login(db, data):
+def authenticate_legacy(db, data):
     claimed = text(data, "identity", 250).lower()
     column = "email" if "@" in claimed else "phone" if claimed.startswith("+") else "handle"
     identity = field(claimed, column)
@@ -172,7 +134,7 @@ def login(db, data):
     if not hmac.compare_digest(actual, key["secret"] if key else "0" * 128) or not key:
         return {"error": "That sign-in did not match an account."}, None, 401
     db.execute("DELETE FROM account_attempts WHERE bucket = ?", (bucket,))
-    return profile(db, user), session_token(db, user), 200
+    return {}, user, 200
 
 
 def settings(db, user, data):
@@ -225,20 +187,15 @@ def search(db, user, data):
     query = text(data, "q", 250).lower().lstrip("@")
     if len(query) < 2:
         raise ApiError(400, "Enter at least two characters.")
-    kind = "email" if "@" in query else "phone" if query.startswith("+") else "handle"
-    if kind == "handle":
-        pattern = field(query, kind) if len(query) > 2 else query
-        predicate, values = "substr(a.handle,1,?) = ?", [len(pattern), pattern]
-    else:
-        predicate, values = """EXISTS (SELECT 1 FROM account_contacts c
-            WHERE c.user = a.user AND c.kind = ? AND c.value = ?)""", [kind, field(query, kind)]
-    rows = db.execute(f"""
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,23}", query):
+        raise ApiError(400, "Search by username.")
+    rows = db.execute("""
         SELECT a.handle, a.logo, s.name, a.allow_dm AS canMessage,
         CASE WHEN a.presence = 'hidden' THEN NULL
              WHEN a.presence = 'online' AND p.seen >= ? THEN 'online' ELSE 'offline' END AS status
         FROM accounts a JOIN sessions s ON s.id = a.user LEFT JOIN site_presence p ON p.user = a.user
-        WHERE a.discoverable = 1 AND {predicate} ORDER BY a.handle LIMIT 20
-    """, (int(time.time()) - PRESENT, *values))
+        WHERE a.discoverable = 1 AND substr(a.handle,1,?) = ? ORDER BY a.handle LIMIT 20
+    """, (int(time.time()) - PRESENT, len(query), query))
     return {"people": [dict(row) for row in rows]}
 
 

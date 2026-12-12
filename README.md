@@ -10,7 +10,7 @@ I started this hobby project as a space people could fill with whatever they fin
 
 Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, build a beat, or put together a video without bringing a file. Play on a 3D table or use the keyboard board. Take notes with headings and checklists or draw together on a whiteboard. You can also walk around the 3D Commons before heading into a room with friends.
 
-Browse as a guest, or create an account to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
+Browse as a guest, or sign in with GitHub to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
 
 ## Work together
 

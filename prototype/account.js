@@ -50,7 +50,7 @@ function report(message, error = false) {
   status.textContent = t(message);
   status.toggleAttribute('data-error', error);
 }
-function methodPicker(root, creating) {
+function methodPicker(root) {
   const label = element('label', 'Sign-in method');
   const method = element('select');
   method.name = 'method';
@@ -59,14 +59,12 @@ function methodPicker(root, creating) {
   const passwordLabel = element('label', 'Password');
   const password = element('input');
   password.type = 'password';
-  password.autocomplete = creating ? 'new-password' : 'current-password';
-  password.minLength = creating ? 10 : 1;
+  password.autocomplete = 'current-password';
+  password.minLength = 1;
   password.maxLength = 128;
   passwordLabel.append(password);
 
   const sequence = element('div');
-  const hint = element('p', 'Choose at least 10 steps using four or more different tiles.');
-  hint.hidden = !creating;
   const progress = element('output');
   progress.setAttribute('role', 'status');
   const grid = element('div');
@@ -109,7 +107,7 @@ function methodPicker(root, creating) {
     steps = '';
     progress.textContent = t('{count} steps entered', { count: 0 });
   }
-  sequence.append(hint, grid, progress, button('Clear sequence', clear));
+  sequence.append(grid, progress, button('Clear sequence', clear));
   root.append(label, passwordLabel, sequence);
   function render() {
     clear();
@@ -151,40 +149,30 @@ function run(work) {
   };
 }
 
-const createMethod = methodPicker(byId('register').querySelector('[data-method-picker]'), true);
-const loginMethod = methodPicker(byId('login').querySelector('[data-method-picker]'), false);
-for (const [id, path, values] of [
-  ['register', 'create', createMethod],
-  ['login', 'login', loginMethod],
-]) {
-  byId(id).addEventListener(
-    'submit',
-    run(async () => {
-      await request('/api/session', {});
-      const fields = Object.fromEntries(new FormData(byId(id)));
-      await request('/api/account/' + path, { ...fields, ...values() });
-      location.replace('./account.html');
-    }),
-  );
+function finishLegacy(result) {
+  if (result.url) location.assign(result.url);
+  else location.replace('./account.html');
 }
+
+const loginForm = byId('login');
+const loginMethod = methodPicker(loginForm.querySelector('[data-method-picker]'));
+loginForm.addEventListener('submit', run(async () => {
+  await request('/api/session', {});
+  const fields = Object.fromEntries(new FormData(loginForm));
+  finishLegacy(await request('/api/account/login', { ...fields, ...loginMethod() }));
+}));
+
+byId('github-sign-in').addEventListener('click', run(async () => {
+  await request('/api/session', {});
+  const { url } = await request('/api/account/provider', { provider: 'github' });
+  location.assign(url);
+}));
 
 byId('sign-out').addEventListener(
   'click',
   run(async () => {
     await request('/api/account/logout', {});
     location.replace('./');
-  }),
-);
-
-const newMethod = methodPicker(byId('method-settings').querySelector('[data-method-picker]'), true);
-byId('method-settings').addEventListener(
-  'submit',
-  run(async () => {
-    await request('/api/account/method', newMethod());
-    byId('method-settings').reset();
-    byId('method-settings').querySelector('select').dispatchEvent(new Event('change'));
-    byId('additional-method').open = false;
-    report('Sign-in method saved.');
   }),
 );
 
@@ -227,37 +215,27 @@ function credentialJSON(credential) {
     clientExtensionResults: credential.getClientExtensionResults(),
   };
 }
-async function passkey(creating) {
+async function usePasskey() {
   await request('/api/session', {});
-  const { state, options } = await request('/api/account/passkey/' + (creating ? 'enroll' : 'begin'), {});
+  const { state, options } = await request('/api/account/passkey/begin', {});
   options.challenge = binary(options.challenge);
-  if (creating) options.user.id = binary(options.user.id);
-  const credential = creating
-    ? await navigator.credentials.create({ publicKey: options })
-    : await navigator.credentials.get({ publicKey: options });
-  await request('/api/account/passkey/' + (creating ? 'save' : 'finish'), {
+  const credential = await navigator.credentials.get({ publicKey: options });
+  finishLegacy(await request('/api/account/passkey/finish', {
     state,
     credential: credentialJSON(credential),
-  });
-  if (creating) report('Passkey added.');
-  else location.replace('./account.html');
+  }));
 }
-byId('add-passkey').addEventListener(
-  'click',
-  run(() => passkey(true)),
-);
-byId('use-passkey').addEventListener(
-  'click',
-  run(() => passkey(false)),
-);
+byId('use-passkey').addEventListener('click', run(usePasskey));
 const passkeyAvailable =
   window.isSecureContext && window.PublicKeyCredential && !/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname);
-for (const id of ['add-passkey', 'use-passkey']) byId(id).hidden = !passkeyAvailable;
+byId('use-passkey').hidden = !passkeyAvailable;
 
 async function load() {
   const args = new URLSearchParams(location.search);
-  if (args.has('error')) report('The provider did not finish signing in. Try again.', true);
-  if (args.has('connected')) report('Provider account connected.');
+  if (args.get('error') === 'linked') {
+    report('That GitHub account is already linked to another playground account.', true);
+  } else if (args.has('error')) report('GitHub did not finish signing in. Try again.', true);
+  if (args.has('connected')) report('GitHub account connected.');
   await request('/api/session', {});
   const [profile, options] = await Promise.all([request('/api/profile'), request('/api/account/options')]);
   byId('account-forms').hidden = profile.account;
@@ -270,46 +248,14 @@ async function load() {
     form.elements.discoverable.checked = profile.discoverable;
     form.elements.allowDm.checked = profile.allowDm;
   }
-  if (profile.account) {
-    const contacts = byId('contact-checks');
-    for (const kind of ['email', 'phone']) {
-      if (!profile[kind]) continue;
-      const title = element('p');
-      title.textContent = profile[kind] + (profile.verified.includes(kind) ? ' · ' + t('Verified') : '');
-      contacts.append(title);
-      if (!profile.verified.includes(kind)) {
-        if (!options.verification) {
-          contacts.append(element('p', 'This deployment has not connected contact verification.'));
-          continue;
-        }
-        contacts.append(
-          button(
-            kind === 'email' ? 'Verify email' : 'Verify phone',
-            run(async () => {
-              await request('/api/account/contact', { kind });
-              const code = prompt(t('Enter the verification code'));
-              if (!code) return;
-              await request('/api/account/contact', { kind, code });
-              location.reload();
-            }),
-          ),
-        );
-      }
-    }
-  }
-  const providers = { google: 'Google', microsoft: 'Microsoft', apple: 'Apple', github: 'GitHub' };
-  for (const [id, name] of Object.entries(providers)) {
-    const connected = options.connected.includes(id);
-    const link = button(
-      connected ? t('{provider} connected', { provider: name }) : name,
-      run(async () => {
-        const { url } = await request('/api/account/provider', { provider: id });
-        location.assign(url);
-      }),
-    );
-    link.disabled = connected || !options.providers[id];
-    if (!options.providers[id]) link.title = t('This provider has not been configured.');
-    byId('account-providers').append(link);
-  }
+  const configured = options.providers.github;
+  const linked = options.connected.includes('github');
+  const github = byId('github-sign-in');
+  github.disabled = !configured || linked;
+  if (linked) github.textContent = t('GitHub account connected.');
+  else if (profile.account) github.textContent = t('Link GitHub');
+  byId('github-setup-status').hidden = configured;
+  byId('account-link-help').hidden = !configured;
+  byId('legacy-continue').textContent = t(configured ? 'Continue to GitHub' : 'Sign in to existing account');
 }
 void run(load)();
