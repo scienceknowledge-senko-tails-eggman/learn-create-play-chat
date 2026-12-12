@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS lesson_progress (
 """
 
 WRITES = frozenset({
-    "/api/study/create", "/api/study/items", "/api/study/update",
+    "/api/study/create", "/api/study/items", "/api/study/update", "/api/study/draw",
     "/api/themes/save", "/api/uploads/save",
 })
 

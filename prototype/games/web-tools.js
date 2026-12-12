@@ -1,3 +1,4 @@
+import { fullscreenControl } from '../fullscreen.js';
 import { t } from '../i18n.js';
 
 const section = document.querySelector('#web-tools');
@@ -5,6 +6,7 @@ const player = document.querySelector('#game-embed-panel');
 const heading = document.querySelector('#game-embed-title');
 const mount = document.querySelector('#game-embed-mount');
 const close = document.querySelector('#close-game-embed');
+const exitFullView = fullscreenControl(player, document.querySelector('#expand-game-embed'));
 const embeds = {
   retroarch: { title: 'RetroArch Web Player', url: 'https://web.libretro.com/', permissions: 'fullscreen; gamepad' },
   ruffle: { title: 'Ruffle Flash emulator', url: 'https://ruffle.rs/demo/', permissions: 'fullscreen' },
@@ -20,6 +22,7 @@ const tabs = [...section.querySelectorAll('button[data-embed]')];
 let activeButton;
 
 function unload(returnFocus) {
+  exitFullView();
   mount.replaceChildren();
   player.hidden = true;
   for (const button of tabs) button.setAttribute('aria-expanded', 'false');
@@ -41,7 +44,7 @@ function load(button) {
   const sandbox = 'allow-scripts allow-same-origin allow-downloads'
     + (embed.popups ? ' allow-popups allow-popups-to-escape-sandbox' : '');
   frame.setAttribute('sandbox', sandbox);
-  if (embed.permissions) frame.allow = embed.permissions;
+  frame.allow = embed.permissions || 'fullscreen';
   frame.src = embed.url;
   heading.textContent = frame.title;
   player.hidden = false;

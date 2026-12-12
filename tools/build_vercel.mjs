@@ -27,6 +27,13 @@ await build({
   minify: true,
   legalComments: 'linked',
 });
+await mkdir('dist/vendor', { recursive: true });
+for (const name of ['three.module.js', 'three.core.js']) {
+  await copyFile('node_modules/three/build/' + name, 'dist/vendor/' + name);
+}
+await copyFile('node_modules/three/LICENSE', 'dist/vendor/three-LICENSE.txt');
+await copyFile('node_modules/fix-webm-duration/fix-webm-duration.js', 'dist/vendor/fix-webm-duration.js');
+await copyFile('node_modules/fix-webm-duration/LICENSE', 'dist/vendor/fix-webm-duration-LICENSE.txt');
 await mkdir('dist/computer-assets', { recursive: true });
 for (const [source, name] of [
   ['build/libv86.mjs', 'libv86.mjs'],

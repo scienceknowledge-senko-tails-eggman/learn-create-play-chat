@@ -6,6 +6,12 @@ Think of it as an online clubhouse. You might come for a game of chess, switch t
 
 I started this hobby project as a space people could fill with whatever they find fun or interesting. A game, a tool, a lesson, or an experiment can belong here just because someone would enjoy trying it with others. The playground can grow in different directions as people bring their own ideas. The site was designed with autistic people and people with ADHD in mind, and everyone is welcome.
 
+## Explore the playground
+
+Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, build a beat, or put together a video without bringing a file. Play on a 3D table or use the keyboard board. Take notes with headings and checklists or draw together on a whiteboard. You can also walk around the 3D Commons before heading into a room with friends.
+
+Browse as a guest, or create an account to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
+
 ## Work together
 
 Open **Work together** on the page you want to use, create a private room for **2, 4, 6, or 8 people**, and share the invite. The host can share their screen for guests to watch or turn on shared controls where supported so guests can join in. Room members can see one another’s pointers on the page. Microphones start off. Each activity room belongs to its page. When your group switches activities, open **Work together** on the new page and share a fresh invite.
@@ -25,19 +31,19 @@ Screen sharing uses your browser’s picker. Shared controls stay inside the sup
 
 Open **Themes** to choose a preset or design and save your own palette. A host can apply a theme to everyone in a private activity room or live learning session, including people who join later. Each person can switch back to their own theme at any time. High contrast takes priority.
 
-Choose **Save to library** in the theme editor to keep a custom palette under **My themes**. Library saves start private. You can make one invite-only, renew its link, or publish it so anyone can find, preview, and apply it. Your library is tied to your guest profile in this browser. [Browse the Theme Library](https://learn-create-play-chat.vercel.app/themes.html)
+Choose **Save to library** in the theme editor to keep a custom palette under **My themes**. Library saves start private. You can make one invite-only, renew its link, or publish it so anyone can find, preview, and apply it. Your library is tied to your guest profile or account. [Browse the Theme Library](https://learn-create-play-chat.vercel.app/themes.html)
 
 Choose **Save a copy** on a public or invited theme to get a private copy you can edit and share independently.
 
 Open **Offline** in the header while connected and choose **Download for offline use** or **Update offline download**. The download includes built-in activities and the on-device photo, audio, and video renderer. Open existing notebooks, whiteboards, and library items once online to make them available later. Use **Keep file offline** on library attachments you want to edit without a connection.
 
-Save theme edits, notes, and media as usual. In Media Studio, choose **Save edited file to My library** to sync an export privately. Saved edits and built-in lesson completions sync when the app is open again with a connection, using the same browser guest profile. If two people edit the same note, Study Space keeps the offline draft and lets you choose a version. You can review or download unsynced edits from **Offline**. Live rooms, AI services, and browsing shared libraries need a connection.
+Save theme edits, notes, and media as usual. In Media Studio, choose **Save edited file to My library** to sync an export privately. Saved edits and built-in lesson completions sync when the app is open again with a connection, using the same guest profile or account. If two people edit the same note, Study Space keeps the offline draft and lets you choose a version. You can review or download unsynced edits from **Offline**. Live rooms, AI services, and browsing shared libraries need a connection.
 
 The offline renderer uses FFmpeg WebAssembly core 0.12.10, distributed under GPL-2.0-or-later. [Renderer source and build scripts](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d)
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-Open **Shared computer** from the AI task helper. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)
+Open **Shared computer** from **More tools** or the sidebar. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)
 
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 

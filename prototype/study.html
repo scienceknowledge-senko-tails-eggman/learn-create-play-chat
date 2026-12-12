@@ -67,10 +67,15 @@
       <div class="tool-actions">
         <button class="primary" type="button" id="add-entry">Add an entry</button>
         <button class="tool-button" type="button" id="invite-editor" hidden>Invite an editor</button>
+        <button class="tool-button" type="button" id="rename-doc" hidden>Rename</button>
+        <button class="tool-button" type="button" id="export-doc">Download space</button>
+        <button class="tool-button" type="button" id="delete-doc" hidden>Delete space</button>
       </div>
       <p id="board-instructions" hidden>Drag a sticky note by its handle, or focus the handle and use the arrow keys.</p>
       <p class="study-empty" id="empty-study">Add your first note to get started.</p>
-      <div class="study-items" id="study-items" aria-label="Study notes"></div>
+      <div id="drawing-tools"></div>
+      <label id="notebook-find-label">Find in notebook <input id="notebook-find" type="search"></label>
+      <div class="study-workspace"><div class="study-items" id="study-items" aria-label="Study notes"></div></div>
     </div>
   </main>
   <dialog id="study-invite" aria-labelledby="study-invite-title">

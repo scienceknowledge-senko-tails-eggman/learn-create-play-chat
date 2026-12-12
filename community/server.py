@@ -22,6 +22,8 @@ import feedback
 import helper_ai
 import media_studio
 import practice
+import people
+import identity
 import study
 import sync_data
 import themes
@@ -158,9 +160,11 @@ def connect(path):
 
 def room_access(db, user, room_id):
     room = db.execute("""
-        SELECT rooms.*, members.after_id
+        SELECT rooms.id, rooms.name, rooms.owner,
+               CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind, members.after_id
         FROM rooms LEFT JOIN members ON members.room = rooms.id AND members.user = ?
-        WHERE rooms.id = ? AND (rooms.kind != 'individual' OR members.user IS NOT NULL)
+        LEFT JOIN direct_rooms dm ON dm.room = rooms.id
+        WHERE rooms.id = ? AND (rooms.kind IN ('shared','voice') OR members.user IS NOT NULL)
     """, (user, room_id)).fetchone()
     if room is None:
         raise ApiError(404, "This room is unavailable.")
@@ -169,27 +173,44 @@ def room_access(db, user, room_id):
 
 def list_rooms(db, user):
     return [dict(row) for row in db.execute("""
-        SELECT rooms.id, rooms.name, rooms.kind,
+        SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name,
+               CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind,
+               profile.handle, profile.logo,
+               CASE WHEN profile.presence = 'hidden' THEN NULL
+                    WHEN profile.presence = 'online' AND live.seen >= unixepoch() - 45 THEN 'online'
+                    WHEN profile.user IS NOT NULL THEN 'offline' END AS presence,
                rooms.owner IS ? AS owned, hidden.room IS NOT NULL AS hidden
         FROM rooms
         LEFT JOIN members ON members.room = rooms.id AND members.user = ?
         LEFT JOIN hidden ON hidden.room = rooms.id AND hidden.user = ?
-        WHERE rooms.kind != 'individual' OR members.user IS NOT NULL
+        LEFT JOIN direct_rooms dm ON dm.room = rooms.id
+        LEFT JOIN sessions peer ON peer.id = CASE WHEN dm.first_user = members.user
+             THEN dm.second_user ELSE dm.first_user END
+        LEFT JOIN accounts profile ON profile.user = peer.id
+        LEFT JOIN site_presence live ON live.user = peer.id
+        WHERE rooms.kind IN ('shared','voice') OR members.user IS NOT NULL
         ORDER BY rooms.rowid
     """, (user, user, user))]
 
 
-def add_message(db, room_id, name, body, kind):
-    db.execute("INSERT INTO messages (room, author, body, kind, created) VALUES (?, ?, ?, ?, ?)",
-               (room_id, name, body, kind, int(time.time() * 1000)))
+def add_message(db, room_id, name, body, kind, user=None):
+    result = db.execute("INSERT INTO messages (room, author, body, kind, created) VALUES (?, ?, ?, ?, ?) RETURNING id",
+                        (room_id, name, body, kind, int(time.time() * 1000))).fetchone()
+    if user:
+        db.execute("INSERT INTO message_profiles VALUES (?,?)", (result["id"], user))
 
 
 def read_messages(db, user, data):
     room = room_access(db, user, text(data, "room", 100))
     after = max(cursor(data), room["after_id"] or 0)
     return {"messages": [dict(row) for row in db.execute("""
-        SELECT id, author, body, kind, created FROM messages
-        WHERE room = ? AND id > ? ORDER BY id LIMIT 100
+        SELECT m.id, m.author, m.body, m.kind, m.created, a.handle, a.logo,
+               CASE WHEN a.presence = 'online' AND p.seen >= unixepoch() - 45 THEN 'online'
+                    WHEN a.presence = 'offline' OR a.presence = 'online' THEN 'offline' END AS presence
+        FROM messages m LEFT JOIN message_profiles profile ON profile.message = m.id
+        LEFT JOIN accounts a ON a.user = profile.user AND a.discoverable = 1
+        LEFT JOIN site_presence p ON p.user = a.user
+        WHERE m.room = ? AND m.id > ? ORDER BY m.id LIMIT 100
     """, (room["id"], after))]}
 
 
@@ -199,7 +220,7 @@ def post_message(db, user, data):
     if data.get("helper") is not None:
         raise ApiError(400, "Reload the page to use the live AI helper.")
     name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
-    add_message(db, room["id"], name, body, "person")
+    add_message(db, room["id"], name, body, "person", user)
     return read_messages(db, user, data)
 
 
@@ -209,6 +230,51 @@ def private_room(db, user, data):
     db.execute("INSERT INTO rooms VALUES (?, ?, 'individual', ?)", (room_id, name, user))
     db.execute("INSERT INTO members VALUES (?, ?, 0)", (room_id, user))
     return {"room": room_id}
+
+
+def public_room(db, user, data):
+    if not people.profile(db, user)["account"]:
+        raise ApiError(403, "Sign in to start a public room.")
+    kind = data.get("kind")
+    if kind not in ("shared", "voice"):
+        raise ApiError(400, "Choose a public chat or voice room.")
+    room = secrets.token_urlsafe(12)
+    db.execute("INSERT INTO rooms VALUES (?,?,?,?)", (room, text(data, "name", 60), kind, user))
+    return {"room": room}
+
+
+def delete_room(db, user, data):
+    room = room_access(db, user, text(data, "room", 100))
+    room_id = room["id"]
+    if room["kind"] == "individual" and room["owner"] != user:
+        raise ApiError(403, "Only the owner can delete this room.")
+    if room["kind"] == "direct":
+        raise ApiError(403, "Direct messages can be hidden.")
+    if room["kind"] in ("shared", "voice"):
+        if not people.profile(db, user)["account"]:
+            raise ApiError(403, "Sign in to vote on a public room.")
+        if data.get("remove") is True:
+            db.execute("DELETE FROM room_votes WHERE room = ? AND user = ?", (room_id, user))
+        else:
+            db.execute("INSERT OR IGNORE INTO room_votes VALUES (?,?)", (room_id, user))
+        total = db.execute("SELECT COUNT(*) FROM room_votes WHERE room = ?", (room_id,)).fetchone()[0]
+        if total < 10:
+            return {"deleted": False, "votes": total, "voted": data.get("remove") is not True}
+        db.execute("INSERT OR IGNORE INTO archived_rooms VALUES (?)", (room_id,))
+    db.execute("DELETE FROM message_profiles WHERE message IN (SELECT id FROM messages WHERE room = ?)", (room_id,))
+    for table in ("members", "invites", "hidden", "messages", "peers", "room_votes"):
+        db.execute(f"DELETE FROM {table} WHERE room = ?", (room_id,))
+    db.execute("DELETE FROM rooms WHERE id = ?", (room_id,))
+    return {"deleted": True, "rooms": list_rooms(db, user)}
+
+
+def vote_status(db, user, data):
+    room = room_access(db, user, text(data, "room", 100))
+    if room["kind"] not in ("shared", "voice"):
+        raise ApiError(404, "This room has no public vote.")
+    result = db.execute("SELECT COUNT(*) AS votes, COALESCE(MAX(user = ?),0) AS voted FROM room_votes WHERE room = ?",
+                        (user, room["id"])).fetchone()
+    return dict(result)
 
 
 def make_invite(db, user, data):
@@ -350,6 +416,10 @@ GET_ROUTES = {
     **themes.GET_ROUTES,
     "/api/rooms": lambda db, user, data: {"rooms": list_rooms(db, user)},
     "/api/messages": read_messages,
+    "/api/account/options": lambda db, user, data: identity.options(db, user),
+    "/api/profile": lambda db, user, data: people.profile(db, user),
+    "/api/people/search": people.search,
+    "/api/rooms/votes": vote_status,
 }
 POST_ROUTES = {
     **practice.POST_ROUTES,
@@ -365,6 +435,12 @@ POST_ROUTES = {
     "/api/invites": make_invite,
     "/api/invites/accept": accept_invite,
     "/api/hidden": hide_room,
+    "/api/presence": people.ping,
+    "/api/profile/settings": people.settings,
+    "/api/account/method": people.save_method,
+    "/api/direct/start": people.direct,
+    "/api/rooms/create": public_room,
+    "/api/rooms/delete": delete_room,
     "/api/voice/join": voice_join,
     "/api/voice/poll": voice_poll,
     "/api/voice/frame": voice_frame,
@@ -418,8 +494,10 @@ class Handler(SimpleHTTPRequestHandler):
         except CookieError:
             return None
         cookie = jar.get(COOKIE)
+        if cookie and cookie.value.startswith("a_"):
+            return people.account_session(db, cookie.value)
         if cookie and re.fullmatch(r"[\w-]{43}", cookie.value):
-            session = db.execute("SELECT id, name FROM sessions WHERE id = ?",
+            session = db.execute("SELECT id, name FROM sessions WHERE id = ? AND NOT EXISTS (SELECT 1 FROM accounts WHERE user = sessions.id)",
                                  (secret_hash(cookie.value),)).fetchone()
             if session:
                 return session
@@ -433,9 +511,10 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         ensure_secure = (self.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
                          or self.headers.get("Host", "").split(":")[0].endswith(".chatgpt.site"))
-        if token:
+        if token is not None:
             security = "; Secure" if ensure_secure else ""
-            self.send_header("Set-Cookie", f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=2592000{security}")
+            age = people.LIFETIME if token else 0
+            self.send_header("Set-Cookie", f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={age}{security}")
         self.end_headers()
         self.wfile.write(content)
 
@@ -444,7 +523,24 @@ class Handler(SimpleHTTPRequestHandler):
             with closing(self.connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE" if self.command == "POST" else "BEGIN")
                 session = self.normalize_session(db)
-                if url.path == "/api/session" and self.command == "POST":
+                status = 200
+                if url.path == "/api/account/login" and self.command == "POST":
+                    response, token, status = people.login(db, data)
+                elif url.path == "/api/account/provider" and self.command == "POST" and session:
+                    response, token = identity.provider_start(db, session["id"], data, identity.base_origin(self)), None
+                elif url.path in ("/api/account/passkey/enroll", "/api/account/passkey/begin",
+                                  "/api/account/passkey/save", "/api/account/passkey/finish") and session and self.command == "POST":
+                    response, token = identity.passkey(db, session["id"], url.path.rsplit("/", 1)[-1],
+                                                       data, identity.base_origin(self))
+                elif url.path == "/api/account/create" and self.command == "POST" and session:
+                    response, token = people.create(db, session["id"], data)
+                elif url.path == "/api/account/logout" and self.command == "POST":
+                    jar = SimpleCookie(self.headers.get("Cookie", ""))
+                    current = jar.get(COOKIE)
+                    if current and current.value.startswith("a_"):
+                        db.execute("DELETE FROM account_sessions WHERE digest = ?", (secret_hash(current.value),))
+                    response, token = {}, ""
+                elif url.path == "/api/session" and self.command == "POST":
                     token = None
                     if session:
                         name = session["name"]
@@ -454,7 +550,8 @@ class Handler(SimpleHTTPRequestHandler):
                         name = "Guest " + secrets.token_hex(2).upper()
                         user = secret_hash(token)
                         db.execute("INSERT INTO sessions VALUES (?, ?)", (user, name))
-                    response = {"name": name, "scope": sync_data.session_scope(user)}
+                    response = {"name": name, "scope": sync_data.session_scope(user),
+                                "account": people.profile(db, user)["account"]}
                 else:
                     token = None
                     if url.path not in routes:
@@ -463,7 +560,7 @@ class Handler(SimpleHTTPRequestHandler):
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
                     response = sync_data.run(db, session["id"] if session else None, url.path, routes[url.path],
                                              data, self.headers.get("X-LCPC-Operation"), self.headers.get("X-LCPC-Scope"))
-            self.json_response(200, response, token)
+            self.json_response(status, response, token)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
         except sqlite3.Error:
@@ -493,7 +590,7 @@ class Handler(SimpleHTTPRequestHandler):
                         db.execute("BEGIN IMMEDIATE")
                         room_access(db, user, room_id)
                         name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
-                        add_message(db, room_id, name, message, "person")
+                        add_message(db, room_id, name, message, "person", user)
                         add_message(db, room_id, helper_ai.PROVIDERS[provider], reply, "helper")
                         response = read_messages(db, user, data)
                 else:
@@ -613,10 +710,62 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.json_response(200, {"status": "ready"})
 
+    def contact_api(self, data):
+        try:
+            with closing(self.connect()) as db:
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Sign in to verify a contact.")
+                user = session["id"]
+                profile = people.profile(db, user)
+                if not profile["account"]:
+                    raise ApiError(403, "Create an account before verifying a contact.")
+            kind = data.get("kind")
+            code = text(data, "code", 8) if "code" in data else None
+            value = identity.verify_contact(profile, kind, code)
+            if code:
+                with closing(self.connect()) as db, db:
+                    db.execute("BEGIN IMMEDIATE")
+                    db.execute("""INSERT INTO account_contacts VALUES (?,?,?)
+                                  ON CONFLICT(user,kind) DO UPDATE SET value=excluded.value""", (user,kind,value))
+            self.json_response(200, {"verified": bool(code)})
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
+
+    def oauth_callback(self, url):
+        provider = url.path.rsplit("/", 1)[-1]
+        params = {key: values[-1] for key, values in parse_qs(url.query).items()}
+        try:
+            with closing(self.connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Sign-in session expired.")
+                user = session["id"]
+                nonce = identity.read_challenge(db, user, provider, text(params, "state", 80))
+            subject = identity.exchange(provider, text(params, "code", 512), nonce, identity.base_origin(self))
+            with closing(self.connect()) as db, db:
+                db.execute("BEGIN IMMEDIATE")
+                token = identity.connect_provider(db, user, provider, subject)
+            self.send_response(303)
+            self.send_header("Location", "/account.html?connected=1")
+            scheme = self.headers.get("X-Forwarded-Proto", "").split(",")[0]
+            secure = "" if identity.base_origin(self).startswith("http:") and scheme != "https" else "; Secure"
+            self.send_header("Set-Cookie", f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={people.LIFETIME}{secure}")
+        except (ApiError, sqlite3.Error, ValueError):
+            self.send_response(303)
+            self.send_header("Location", "/account.html?error=provider")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+
     def do_GET(self):
         url = urlsplit(self.path)
         if url.path == "/api/health":
             self.health()
+        elif url.path.startswith("/api/account/oauth/"):
+            self.oauth_callback(url)
         elif url.path == "/api/feedback":
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path.startswith("/api/uploads/files/"):
@@ -656,7 +805,9 @@ class Handler(SimpleHTTPRequestHandler):
             except ApiError as error:
                 self.json_response(error.status, {"error": str(error)})
                 return
-        if url.path == "/api/feedback":
+        if url.path == "/api/account/contact":
+            self.contact_api(data)
+        elif url.path == "/api/feedback":
             self.feedback_api(data)
         elif url.path == "/api/helper":
             self.helper_api(data)
@@ -675,9 +826,10 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
+        db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
     captions = Captions(RUNTIME)
     with ThreadingHTTPServer(("0.0.0.0", args.port), Handler) as server:
         server.database = args.database

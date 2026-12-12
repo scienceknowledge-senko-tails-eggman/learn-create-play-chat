@@ -36,11 +36,13 @@ TOOLS = {
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
+    "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
     "computer.html": ("Shared computer", "Boot a virtual computer in your browser and share it with people you invite."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
 }
 FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
-PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK
+ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from another device.")}
+PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
 
 def route(name):
@@ -78,6 +80,7 @@ def add_navigation(page, name, prefix):
         *links(TOOLS),
         '</div></details>',
         *links(FEEDBACK),
+        *links(ACCOUNT),
         '</nav>',
         '<div class="site-header-tools" data-header-tools></div>',
     ))
@@ -86,6 +89,11 @@ def add_navigation(page, name, prefix):
         page = page.replace('    <p id="godot-status"', f'    <p>{original[1].strip()}</p>\n    <p id="godot-status"', 1)
 
     page = re.sub(r'<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>', lambda _: nav, page, count=1, flags=re.S)
+    rail = "\n".join(('<aside class="playground-sidebar" aria-label="Explore the playground">',
+                      '<a class="sidebar-brand" href="' + prefix + '">Playground</a>',
+                      '<div class="sidebar-presence" data-site-presence role="status"></div>',
+                      '<nav aria-label="All sections">', *links(PUBLIC_PAGES), '</nav></aside>'))
+    page = page.replace('</header>', '</header>\n' + rail, 1)
     motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'
     if 'data-accessibility="reduced-motion"' not in page:
         if '<div class="preferences-panel">' in page:
@@ -101,10 +109,20 @@ def add_navigation(page, name, prefix):
       </details>"""
             marker = '</div>\n  </header>' if name == "games/godot/index.html" else '</header>'
             page = page.replace(marker, f'{preferences}\n    {marker}', 1)
+    shared_controls = (
+        ("reading-spacing", "More reading space"), ("readable-font", "Easy-to-read font"),
+        ("strong-focus", "Stronger focus outlines"), ("prefer-captions", "Prefer captions"),
+        ("quiet-effects", "Mute sound effects"), ("music-off", "Disable background music"),
+    )
+    controls = "".join(f'<label><input type="checkbox" data-accessibility="{key}"> {label}</label>'
+                       for key, label in shared_controls)
+    page = page.replace('<div class="preferences-panel">', '<div class="preferences-panel">' + controls, 1)
     if 'accessibility.css' not in page:
         page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
-    return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n</head>', 1)
+    return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
+                        f'  <script type="module" src="{prefix}presence.js"></script>\n</head>', 1)
 
 
 def add_discovery_files(destination):
@@ -178,7 +196,7 @@ def build(platform):
     pages = (*AVAILABLE, "community.html", "task.html")
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
-        pages = (*AVAILABLE, *(f"{route}.html" for route in SERVER_PAGES), "feedback.html", "computer.html", "themes.html")
+        pages = tuple(name for name in PUBLIC_PAGES if "/" not in name)
         files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".json", ".ico", ".png", ".webmanifest")}
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
@@ -199,6 +217,8 @@ def build(platform):
         godot_page.write_text(add_activity(page, "../../"), encoding="utf-8")
         return
 
+    for route_name in ("account.html", "commons.html"):
+        (destination / route_name).write_text(redirect_page(PUBLIC_SITE + route_name), encoding="utf-8")
     godot = destination / "games" / "godot"
     godot.mkdir()
     (godot / "index.html").write_text(redirect_page(PUBLIC_SITE + "games/godot/"), encoding="utf-8")

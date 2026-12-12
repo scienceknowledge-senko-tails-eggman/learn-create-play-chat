@@ -1,12 +1,12 @@
 import { readApiResponse } from './api-response.js';
-import { readSaved, readQueue, writeSaved, writeQueue, removeQueue } from './offline-store.js';
+import { readSaved, readQueue, removeSaved, writeSaved, writeQueue, removeQueue } from './offline-store.js';
 
 export const supportsSync = document.documentElement.hasAttribute('data-vercel') && 'indexedDB' in window;
 const scopeKey = 'lcpc:sync-scope';
 let scope;
 try { scope = localStorage.getItem(scopeKey); } catch { /* Optional browser storage. */ }
 const changes = [
-  '/api/study/create', '/api/study/items', '/api/study/update', '/api/themes/save', '/api/uploads/save',
+  '/api/study/create', '/api/study/items', '/api/study/update', '/api/study/draw', '/api/themes/save', '/api/uploads/save',
 ];
 
 function notify() { window.dispatchEvent(new Event('lcpc-sync')); }
@@ -49,6 +49,12 @@ export async function replaceStudyDraft(doc, item) {
   notify();
 }
 
+function withDrawing(base, result) {
+  const drawings = base.drawings || [];
+  return { ...base, drawings: result.removed ? drawings.filter(mark => mark.id !== result.removed)
+    : [...drawings.filter(mark => mark.id !== result.drawing.id), result.drawing] };
+}
+
 function showLocal(key, base, pending) {
   for (const op of pending) {
     const [path, result] = [op.path, op.preview];
@@ -57,6 +63,8 @@ function showLocal(key, base, pending) {
     } else if (key === op.group && result) {
       if (path === '/api/study/update' && base) {
         base = { ...base, items: upsert(base.items, result.item) };
+      } else if (path === '/api/study/draw' && base) {
+        base = withDrawing(base, result);
       } else if (path.startsWith('/api/study/')) {
         base = result;
       } else if (path === '/api/uploads/save') {
@@ -102,6 +110,9 @@ async function saveWrite(path, data, value, owner) {
   if (path === '/api/study/update') {
     const base = await get(group);
     if (base) await put(group, { ...base, items: upsert(base.items, value.item) });
+  } else if (path === '/api/study/draw') {
+    const base = await get(group);
+    if (base) await put(group, withDrawing(base, value));
   } else if (path.startsWith('/api/study/')) {
     await put(group, value);
     if (path === '/api/study/create') {
@@ -118,6 +129,10 @@ async function saveWrite(path, data, value, owner) {
 
 async function preview(path, data, group, operations) {
   const base = await readView(group, operations);
+  if (path === '/api/study/draw' && base) {
+    if (data.shape === 'erase') return { removed:data.mark };
+    return { drawing:{id:data.newId, shape:data.shape, color:data.color, points:data.points} };
+  }
   if (path === '/api/study/create') {
     return { doc: data.newId, name: data.name, kind: data.kind, owner: true, items: [], people: [] };
   }
@@ -232,11 +247,30 @@ export async function offlineRequest(path, data, options) {
       throw new Error('Open this item online before using it offline.');
     }
   }
+  if (scope && data && ['/api/study/delete','/api/study/rename','/api/study/remove-item'].includes(path)) {
+    const owner = scope;
+    const value = await send(path, data, options);
+    const group = scoped('study:' + data.doc, owner);
+    const listKey = scoped('study-list', owner);
+    try {
+      const cached = await readSaved(listKey);
+      if (path === '/api/study/delete') {
+        const drafts = (await readQueue()).filter(op => op.scope === owner && op.group === 'study:' + data.doc);
+        await Promise.all([removeSaved(group), ...drafts.map(op => removeQueue(op.sequence))]);
+        if (cached) await writeSaved(listKey, { docs: cached.docs.filter(doc => doc.id !== data.doc) });
+      } else {
+        await writeSaved(group, value);
+        if (cached && path === '/api/study/rename') await writeSaved(listKey, { docs: upsert(cached.docs, studySummary(value)) });
+      }
+    } catch { /* A successful server edit remains saved if local storage is full. */ }
+    return value;
+  }
   if (!changes.includes(path) || data === undefined) return send(path, data, options);
   if (!scope) await session();
   if (!scope) return send(path, data, options);
 
-  if (path === '/api/study/create' || path === '/api/study/items' || (path === '/api/uploads/save' && !data.id)) {
+  if (path === '/api/study/create' || path === '/api/study/items' ||
+      (path === '/api/study/draw' && data.shape !== 'erase') || (path === '/api/uploads/save' && !data.id)) {
     data = { ...data, newId: crypto.randomUUID() };
   }
   if (path === '/api/uploads/save') data = { ...data, fileIds: data.files.map(() => crypto.randomUUID()) };

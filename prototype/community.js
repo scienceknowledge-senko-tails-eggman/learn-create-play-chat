@@ -8,7 +8,7 @@ const onVercel = document.documentElement.hasAttribute('data-vercel');
 const byId = (id) => document.getElementById(id);
 const status = byId('community-status');
 const showHidden = byId('show-hidden');
-const lists = { shared: byId('shared-rooms'), voice: byId('voice-rooms'), individual: byId('individual-rooms') };
+const lists = { shared: byId('shared-rooms'), voice: byId('voice-rooms'), individual: byId('individual-rooms'), direct: byId('direct-rooms') };
 const messageList = byId('messages');
 const emptyChat = byId('empty-chat');
 const messageInput = byId('message-input');
@@ -31,11 +31,12 @@ const leave = byId('leave-voice');
 const voiceStatus = byId('voice-status');
 const participants = byId('voice-members');
 
-const roomKinds = { shared: t('Shared chat'), voice: t('Voice room'), individual: t('Individual room') };
-const icons = { shared: '#', voice: '♪', individual: '•' };
+const roomKinds = { shared: t('Shared chat'), voice: t('Voice room'), individual: t('Individual room'), direct: t('Direct message') };
+const icons = { shared: '#', voice: '♪', individual: '•', direct: '✉' };
 const time = new Intl.DateTimeFormat(appLanguage, { hour: 'numeric', minute: '2-digit' });
 
 let rooms = [];
+let hasAccount = false;
 let current = null;
 let messageCursor = 0;
 let version = 0;
@@ -77,9 +78,10 @@ function renderRoomList() {
     if (room.hidden && !showHidden.checked) continue;
     const button = node('button', undefined, 'room-item');
     button.type = 'button';
-    const icon = node('span', icons[room.kind], 'room-icon');
+    const icon = node('span', room.logo || icons[room.kind], 'room-icon');
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, node('span', room.kind === 'individual' ? room.name : t(room.name)));
+    if (room.presence) button.append(node('span', t(room.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
     if (room.hidden) button.append(node('span', t('Hidden'), 'room-hidden-label'));
     button.setAttribute('aria-current', String(room.id === current?.id));
     button.addEventListener('click', () => openRoom(room.id, true));
@@ -120,10 +122,15 @@ function updateRoomHeader() {
   const detail = {
     shared: t('Everyone with access to Community can read messages in this room.'),
     voice: t('Join the call or use the text chat. The microphone and camera start off.'),
+    direct: t('Only the two people in this conversation can read its messages.'),
     individual: t('Only room members can read this conversation. Guests see messages from when they join.'),
   };
   byId('room-description').textContent = current ? detail[current.kind] : t('Open a room from the list to get started.');
-  byId('invite-room').hidden = !current?.owned;
+  const isPrivate = current?.kind === 'individual';
+  byId('invite-room').hidden = !current?.owned || !isPrivate;
+  byId('delete-room').hidden = !current?.owned || !isPrivate;
+  byId('vote-room').hidden = !hasAccount || !['shared','voice'].includes(current?.kind);
+  if (!byId('vote-room').hidden) refreshVotes(current.id).catch(() => {});
   byId('hide-room').hidden = !current;
   byId('hide-room').textContent = current?.hidden ? t('Restore room') : t('Hide room');
 }
@@ -168,7 +175,10 @@ function showMessages(messages) {
     const meta = node('div', undefined, 'message-meta');
     const stamp = node('time', time.format(message.created));
     stamp.dateTime = new Date(message.created).toISOString();
-    meta.append(node('strong', message.kind === 'helper' ? t(message.author) : message.author), stamp);
+    const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
+      : message.kind === 'helper' ? t(message.author) : message.author;
+    meta.append(node('strong', author), stamp);
+    if (message.presence) meta.append(node('span', t(message.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
     const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
     entry.append(meta, node('p', body, 'message-body'));
     messageList.append(entry);
@@ -183,7 +193,12 @@ async function refreshMessages(activeVersion) {
     const { messages } = await request('/api/messages?' + params);
     if (version === activeVersion) showMessages(messages);
   } catch (error) {
-    if (version === activeVersion) report(error);
+    if (version === activeVersion && error.status === 404) {
+      try {
+        await loadRooms();
+        openRoom(rooms.find(item => !item.hidden)?.id);
+      } catch (failure) { report(failure); }
+    } else if (version === activeVersion) report(error);
   } finally {
     if (version === activeVersion) {
       const delay = hostedPreview ? 10000 : onVercel ? 4000 : 1050;
@@ -422,6 +437,7 @@ join.addEventListener('click', launch(async () => {
     camera.hidden = false;
     leave.hidden = false;
     voiceStatus.textContent = t('You joined muted.');
+    if (document.documentElement.hasAttribute('data-prefer-captions')) showCaptions(true);
   } catch (error) {
     if (voice === session) {
       resetVoice();
@@ -487,6 +503,65 @@ leave.addEventListener('click', () => {
 });
 window.addEventListener('pagehide', resetVoice);
 
+async function refreshVotes(id) {
+  const votes = await request('/api/rooms/votes?room=' + encodeURIComponent(id));
+  if (current?.id !== id) return;
+  const button = byId('vote-room');
+  button.dataset.voted = String(Boolean(votes.voted));
+  button.textContent = t(votes.voted ? 'Withdraw vote ({count}/10)' : 'Vote to delete ({count}/10)', { count:votes.votes });
+}
+byId('delete-room').addEventListener('click', launch(async () => {
+  const room = current?.id;
+  if (!room || !confirm(t('Delete this private room and its messages?'))) return;
+  const result = await request('/api/rooms/delete', { room });
+  rooms = result.rooms;
+  openRoom(rooms.find(item => !item.hidden)?.id, true);
+  report(new Error('Room deleted.'));
+}));
+byId('vote-room').addEventListener('click', launch(async () => {
+  const id = current?.id;
+  if (!id) return;
+  const result = await request('/api/rooms/delete', {room:id, remove:byId('vote-room').dataset.voted === 'true'});
+  if (result.deleted) {
+    rooms = result.rooms;
+    openRoom(rooms.find(item=>!item.hidden)?.id,true);
+  } else await refreshVotes(id);
+}));
+byId('new-public').addEventListener('click', () => byId('public-dialog').showModal());
+byId('close-public').addEventListener('click', () => byId('public-dialog').close());
+byId('public-form').addEventListener('submit', launch(async event => {
+  event.preventDefault();
+  const {room} = await request('/api/rooms/create', Object.fromEntries(new FormData(event.currentTarget)));
+  await loadRooms();
+  byId('public-dialog').close();
+  openRoom(room, true);
+}));
+async function findPeople(query) {
+  const result = await request('/api/people/search?' + new URLSearchParams({q:query}));
+  const list = byId('people-results');
+  list.replaceChildren();
+  for (const person of result.people) {
+    const item = node('li', person.logo + ' ' + person.name + ' (@' + person.handle + ')');
+    if (person.status) item.append(node('span', ' · ' + t(person.status === 'online' ? 'Online' : 'Offline')));
+    if (person.canMessage) {
+      const msg = node('button',t('Message'),'secondary');
+      msg.type='button';
+      msg.addEventListener('click', launch(async () => {
+        const {room} = await request('/api/direct/start',{handle:person.handle});
+        await loadRooms();
+        openRoom(room,true);
+      }));
+      item.append(msg);
+    }
+    list.append(item);
+  }
+  if (!result.people.length) list.append(node('li',t('No matching profiles.')));
+}
+byId('find-people').addEventListener('submit', launch(async event => {
+  event.preventDefault();
+  await findPeople(event.currentTarget.elements.query.value);
+}));
+
 async function openFromLink() {
   const fragment = location.hash.slice(1);
   const invite = new URLSearchParams(fragment).get('invite');
@@ -502,6 +577,13 @@ async function openFromLink() {
     }
   }
 
+  const person = new URLSearchParams(fragment).get('person');
+  if (person && hasAccount) {
+    byId('find-people').elements.query.value = person;
+    await findPeople(person);
+    byId('find-people').elements.query.focus();
+    return;
+  }
   if (fragment === 'helper') {
     const own = rooms.find((room) => room.kind === 'individual' && room.owned && !room.hidden);
     if (own) openRoom(own.id);
@@ -512,7 +594,10 @@ async function openFromLink() {
 }
 
 const startup = launch(async () => {
-  const { name } = await request('/api/session', {});
+  const { name, account } = await request('/api/session', {});
+  hasAccount = account;
+  byId('people-section').hidden = !account;
+  byId('new-public').hidden = !account;
   byId('profile-button').textContent = name;
   byId('profile-button').disabled = false;
   byId('new-room').disabled = false;

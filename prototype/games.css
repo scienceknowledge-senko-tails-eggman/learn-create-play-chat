@@ -89,3 +89,37 @@
 .godot-main h1 { margin-block: 0 8px; }
 .godot-embed { min-height: 545px; height: 79dvh; }
 [data-high-contrast] .web-tool-card { background: #fff; border-color: #222; }
+.game-depth-option { display:inline-flex; gap:.55em; align-items:center; font-weight:680; padding-block:.35rem; }
+.board-depth { perspective: 1050px; padding-block: 10px 24px; }
+.board-depth :is(.sudoku-board,.chess-board) {
+  transform: rotateX(12deg); transform-origin: center center;
+  background: #513b77; border: 6px solid #503969; border-radius: 11px;
+  box-shadow: 0 10px #322447, 0 19px 25px #3d28633d;
+  transform-style: preserve-3d;
+}
+.board-depth :is(.chess-cell,.sudoku-cell) { text-shadow: 0 2px #ffffff91,0 3px #220d4432; transition: transform .14s ease; }
+.board-depth :is(.chess-cell,.sudoku-cell):not(:disabled):is(:hover,[aria-pressed=true]) {
+  z-index: 2; transform: translateZ(13px) translateY(-2px); box-shadow: 0 4px #503379;
+}
+.board-depth .chess-cell[data-last=true]:not(:empty) { animation: piece-arrive .35s ease both; }
+.board-depth .card { box-shadow: 0 4px #493166, 0 7px 9px #37205a3a; transition: transform .18s ease; }
+.board-depth .card:is(:hover,[aria-pressed=true]) { transform: translateY(-5px) rotateX(-15deg); }
+@keyframes piece-arrive { from { transform: translateZ(19px) translateY(-5px); } to { transform: translateZ(0); } }
+[data-high-contrast] .board-depth :is(.chess-board,.sudoku-board) { box-shadow: none; }
+@media (max-width: 450px) {
+  .board-depth :is(.chess-board,.sudoku-board) { border-width: 3px; transform: rotateX(7deg); }
+}
+.game-embed-panel:fullscreen,.godot-player:fullscreen,.viewport-panel {
+  inset: 0; padding: 12px; background: var(--theme-surface,#fff);
+  width: 100%; height: 100%; max-width: none; display:flex; flex-direction:column; overflow: auto;
+}
+.viewport-panel { position: fixed; z-index: 100; height: 100dvh; }
+:is(.game-embed-panel,.godot-player):is(:fullscreen,.viewport-panel) :is(#game-embed-mount,#godot-frame) {
+  flex: 1 0 0; min-height: 70vh; display:flex; align-items: stretch;
+}
+:is(.game-embed-panel,.godot-player):is(:fullscreen,.viewport-panel) .game-embed { flex:1; width:100%; height:auto; max-height:none; }
+.tabletop-panel { margin-block:12px; padding:12px; background:#f3edff; border-radius:12px; color:#292044; }
+.tabletop-panel summary { font-weight:750; }
+.tabletop-panel p { font-size:.9rem; }
+#tabletop-world { height:clamp(220px,42vw,455px); overflow:hidden; border-radius:12px; touch-action:none; }
+#tabletop-world canvas { display:block; cursor:grab; }

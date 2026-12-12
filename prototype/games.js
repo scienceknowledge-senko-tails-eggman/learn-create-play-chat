@@ -6,6 +6,15 @@ import { newSeed, validSeed, sudoku, sudokuPeers, deal, suits, pile, matching,
 
 const get = (id) => document.getElementById(id);
 const board = get('game-board');
+const depth = get('game-3d');
+if (depth) {
+  try { depth.checked = localStorage.getItem('lcpc:games:3d') !== 'off'; } catch { /* Use the shown setting. */ }
+  board.classList.toggle('board-depth',depth.checked);
+  depth.addEventListener('change', () => {
+    board.classList.toggle('board-depth',depth.checked);
+    try { localStorage.setItem('lcpc:games:3d', depth.checked ? 'on' : 'off'); } catch { /* This view still updates. */ }
+  });
+}
 const status = get('game-status');
 const mode = get('play-mode');
 const undo = get('undo');
@@ -129,6 +138,7 @@ function chessController(code) {
         const cell = button(piece ? chessGlyphs[piece.color][piece.type] : '', 'chess-cell', () => choose(index));
         cell.dataset.cell = index;
         cell.dataset.square = square;
+        if (piece) cell.dataset.piece = piece.color + piece.type;
         cell.dataset.dark = dark;
         cell.dataset.last = String(last?.to === square || last?.from === square);
         cell.dataset.legal = String(legal.some((move) => move.to === square));
@@ -498,3 +508,20 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 });
 window.addEventListener('hashchange', showRoute);
 showRoute();
+
+const table = get('tabletop');
+if (document.documentElement.hasAttribute('data-vercel') && table) {
+  let room;
+  table.addEventListener('toggle', () => {
+    if (!table.open) {
+      room?.destroy();
+      room = undefined;
+      return;
+    }
+    import('./games-table.js').then(({createTable}) => {
+      if (table.open && !room) room = createTable(get('tabletop-world'), board);
+    }).catch(() => {
+      get('tabletop-world').textContent = t('3D graphics are unavailable here. Use the keyboard board below.');
+    });
+  });
+} else if (table) table.hidden = true;

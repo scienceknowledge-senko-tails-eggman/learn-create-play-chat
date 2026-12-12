@@ -1,4 +1,7 @@
+import { fullscreenControl } from '../../fullscreen.js';
 import { t } from '../../i18n.js';
+
+fullscreenControl(document.querySelector('.godot-player'), document.querySelector('#expand-godot'));
 
 const status = document.querySelector('#godot-status');
 

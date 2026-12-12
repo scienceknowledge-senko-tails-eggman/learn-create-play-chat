@@ -78,7 +78,7 @@ class Connection:
 
 APP_SCHEMA = (
     server.SCHEMA + server.practice.SCHEMA + server.study.SCHEMA
-    + server.feedback.SCHEMA + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
+    + server.people.SCHEMA + server.identity.SCHEMA + server.feedback.SCHEMA + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
     + "CREATE TABLE IF NOT EXISTS app_schema (id INTEGER PRIMARY KEY, version INTEGER NOT NULL);"
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
@@ -113,7 +113,9 @@ class Database:
                     version = db.execute("SELECT version FROM app_schema WHERE id = 1").fetchone()
                     if version and version["version"] > SCHEMA_VERSION:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
-                    if version and version["version"] == SCHEMA_VERSION:
+                    # The playground tables are additive. Existing deployments can still read the base schema.
+                    playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='study_marks'").fetchone()
+                    if version and version["version"] == SCHEMA_VERSION and playground:
                         self.ready = True
                         return
                 with db:
@@ -123,6 +125,7 @@ class Database:
                             db.execute(statement)
                     server.uploads.migrate(db)
                     db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
+                    db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
                     db.execute("""
                         INSERT INTO app_schema VALUES (1, ?)
                         ON CONFLICT(id) DO UPDATE SET version = excluded.version

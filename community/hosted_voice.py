@@ -15,7 +15,7 @@ from server import room_access
 ACTIVITY_PAGES = frozenset({
     "/", "/games.html", "/games/godot/", "/uploads.html", "/media.html", "/study.html",
     "/languages.html", "/religion.html", "/sessions.html", "/task.html", "/feedback.html", "/community.html",
-    "/computer.html", "/themes.html",
+    "/computer.html", "/themes.html", "/commons.html", "/account.html",
 })
 ACTIVITY_LIMITS = (2, 4, 6, 8)
 INVITE_LIFETIME = 4 * 3600

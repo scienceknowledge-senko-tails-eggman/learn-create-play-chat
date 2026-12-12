@@ -1,6 +1,7 @@
 """Notebook and whiteboard membership, invites, and versioned edits."""
 import hashlib
 import math
+import json
 import secrets
 import time
 
@@ -19,6 +20,10 @@ CREATE TABLE IF NOT EXISTS study_items (
     y REAL NOT NULL, revision INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS study_items_doc ON study_items (doc);
+CREATE TABLE IF NOT EXISTS study_marks (
+    id TEXT PRIMARY KEY, doc TEXT NOT NULL, shape TEXT NOT NULL, color TEXT NOT NULL, points TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS study_marks_doc ON study_marks (doc);
 CREATE TABLE IF NOT EXISTS study_invites (
     secret TEXT PRIMARY KEY, doc TEXT NOT NULL, expires INTEGER NOT NULL
 );
@@ -55,8 +60,10 @@ def state(db, user, data):
         SELECT s.name FROM study_members m JOIN sessions s ON s.id = m.user
         WHERE m.doc = ? ORDER BY m.rowid
     """, (doc["id"],))
+    drawings = [{"id": mark["id"], "shape": mark["shape"], "color": mark["color"], "points": json.loads(mark["points"])}
+                for mark in db.execute("SELECT id,shape,color,points FROM study_marks WHERE doc=? ORDER BY rowid", (doc["id"],))]
     return {
-        "doc": doc["id"], "name": doc["name"], "kind": doc["kind"], "owner": user == doc["owner"],
+        "drawings": drawings, "doc": doc["id"], "name": doc["name"], "kind": doc["kind"], "owner": user == doc["owner"],
         "items": [dict(row) for row in items], "people": [row["name"] for row in people],
     }
 
@@ -137,6 +144,61 @@ def update(db, user, data):
     return {"item": {"id": item["id"], "body": body, "x": x, "y": y, "revision": revision + 1}}
 
 
+def rename(db, user, data):
+    doc = access(db, user, data)
+    if doc["owner"] != user:
+        raise ApiError(403, "Only the owner can rename this study space.")
+    db.execute("UPDATE study_docs SET name=? WHERE id=?", (text(data, "name", 80), doc["id"]))
+    return state(db, user, data)
+
+
+def delete(db, user, data):
+    doc = access(db, user, data)
+    if doc["owner"] != user:
+        raise ApiError(403, "Only the owner can delete this study space.")
+    for table in ("study_members", "study_items", "study_invites", "study_marks"):
+        db.execute(f"DELETE FROM {table} WHERE doc=?", (doc["id"],))
+    db.execute("DELETE FROM study_docs WHERE id=?", (doc["id"],))
+    return {"deleted": doc["id"]}
+
+
+def remove_item(db, user, data):
+    doc = access(db, user, data)
+    removed = db.execute("DELETE FROM study_items WHERE doc=? AND id=? AND revision=?",
+                         (doc["id"], text(data,"item",65), data.get("revision"))).rowcount
+    if not removed:
+        raise ApiError(409, "The entry changed. Review the latest version before deleting.")
+    return state(db, user, data)
+
+
+def draw(db, user, data):
+    doc = access(db, user, data)
+    if doc["kind"] != "whiteboard":
+        raise ApiError(400, "Open a whiteboard to draw.")
+    action = data.get("shape")
+    if action == "erase":
+        mark = text(data, "mark", 65)
+        db.execute("DELETE FROM study_marks WHERE doc=? AND id=?", (doc["id"], mark))
+        return {"removed": mark}
+    if action not in ("pen", "box", "ellipse", "arrow"):
+        raise ApiError(400, "Choose a drawing tool.")
+    color = text(data, "color", 7)
+    if len(color) != 7 or color[0] != "#" or not all(letter in "0123456789abcdefABCDEF" for letter in color[1:]):
+        raise ApiError(400, "Choose a drawing color.")
+    points = data.get("points")
+    if not isinstance(points, list) or not 2 <= len(points) <= (220 if action == "pen" else 2):
+        raise ApiError(400, "Draw within the whiteboard.")
+    if any(not isinstance(point, list) or len(point) != 2 for point in points):
+        raise ApiError(400, "Draw within the whiteboard.")
+    points = [[round(coordinate(v), 4) for v in point] for point in points]
+    count = db.execute("SELECT COUNT(*) FROM study_marks WHERE doc=?", (doc["id"],)).fetchone()[0]
+    if count >= 400:
+        raise ApiError(409, "This board has reached its drawing limit.")
+    mark = identifier(data["newId"]) if "newId" in data else secrets.token_urlsafe(12)
+    db.execute("INSERT INTO study_marks VALUES (?,?,?,?,?)", (mark, doc["id"], action, color, json.dumps(points)))
+    return {"drawing": {"id": mark, "shape": action, "color": color, "points": points}}
+
+
 GET_ROUTES = {
     "/api/study/docs": list_docs,
     "/api/study/state": state,
@@ -147,4 +209,8 @@ POST_ROUTES = {
     "/api/study/join": join,
     "/api/study/items": new_item,
     "/api/study/update": update,
+    "/api/study/rename": rename,
+    "/api/study/delete": delete,
+    "/api/study/remove-item": remove_item,
+    "/api/study/draw": draw,
 }

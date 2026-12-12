@@ -68,3 +68,17 @@
 @media (max-width: 550px) {
   .study-items.sticky-board { --sticky-width: min(175px, 100% - 20px); }
 }
+.study-workspace { overflow: auto; max-width: 100%; }
+.study-items.sticky-board { width: calc(100% * var(--board-zoom, 1)); min-height: calc(660px * var(--board-zoom, 1)); }
+.study-drawing { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:crosshair; }
+.study-drawing [data-mark] { pointer-events: stroke; }
+.study-drawing[data-tool=erase] [data-mark]:hover { opacity:.42; }
+.board-tools { flex-wrap:wrap; margin-block: 12px; }
+.board-tools input { width: 2.8rem; min-height: 40px; }
+#notebook-find-label { display:block; margin-block:12px; }
+#notebook-find { margin-inline-start:.5rem; min-height:34px; max-width:100%; }
+.notebook-preview { margin-block:10px; background:#f5f0ff; border-radius:10px; padding:12px; color:#28213e; overflow-wrap:anywhere; }
+.notebook-preview :is(p,h3,h4,h5) { margin:.35rem 0; }
+.notebook-preview label { font-weight:400; display:flex; align-items:center; gap:.5rem; }
+.notebook-format { flex-wrap:wrap; margin-block:0 .6rem; }
+.remove-note { margin-block-start:.4rem; }
