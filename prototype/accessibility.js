@@ -4,6 +4,7 @@ for (const control of document.querySelectorAll('[data-accessibility]')) {
   const key = 'one-step:accessibility:' + setting;
   function apply() {
     document.documentElement.toggleAttribute('data-' + setting, control.checked);
+    window.dispatchEvent(new CustomEvent('lcpc-accessibility', { detail: setting }));
   }
   const system = setting === 'reduced-motion' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   let saved;

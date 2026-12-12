@@ -65,6 +65,17 @@
           <div id="individual-rooms" class="room-list"></div>
           <button class="secondary new-room" id="new-room" type="button" disabled>+ New helper room</button>
         </section>
+        <section class="room-section" id="people-section" aria-labelledby="direct-heading" hidden>
+          <h3 id="direct-heading">Direct messages</h3>
+          <div id="direct-rooms" class="room-list"></div>
+          <form id="find-people" class="tool-form">
+            <label>Find people <input name="query" placeholder="Username, email, or phone" required minlength="2" maxlength="250"></label>
+            <button class="secondary" type="submit">Search</button>
+          </form>
+          <ul id="people-results" aria-live="polite"></ul>
+          <a href="./account.html">Profile and privacy</a>
+        </section>
+        <button class="secondary new-room" id="new-public" type="button" hidden>New public room</button>
       </aside>
 
       <section class="room-panel" aria-labelledby="room-title">
@@ -76,6 +87,8 @@
           </div>
           <div class="room-actions">
             <button class="secondary" id="invite-room" type="button" hidden>Invite someone</button>
+            <button class="secondary" id="delete-room" type="button" hidden>Delete room</button>
+            <button class="secondary" id="vote-room" type="button" hidden>Vote to delete</button>
             <button class="secondary" id="hide-room" type="button" hidden>Hide room</button>
           </div>
         </header>
@@ -145,6 +158,15 @@
       <input id="profile-input" type="text" maxlength="36" required>
       <p class="dialog-error" data-dialog-error role="status"></p>
       <div class="dialog-actions"><button class="secondary" type="button" data-close>Cancel</button><button class="primary" type="submit">Save name</button></div>
+    </form>
+  </dialog>
+  <dialog id="public-dialog" aria-labelledby="public-dialog-title">
+    <form class="tool-form" id="public-form">
+      <h2 id="public-dialog-title">New public room</h2>
+      <label>Room name <input name="name" maxlength="60" required dir="auto"></label>
+      <label>Room type <select name="kind"><option value="shared">Shared chat</option><option value="voice">Voice room</option></select></label>
+      <p data-dialog-error role="status"></p>
+      <div class="tool-actions"><button class="primary" type="submit">Create room</button><button class="secondary" type="button" id="close-public">Cancel</button></div>
     </form>
   </dialog>
   <dialog id="new-dialog" aria-labelledby="new-title">

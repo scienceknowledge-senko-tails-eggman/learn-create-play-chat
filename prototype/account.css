@@ -1,0 +1,6 @@
+.account-providers { margin-block: 18px; }
+.sign-in-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 16rem; gap: .5rem; touch-action: none; margin-block: .5rem; }
+.sign-in-grid button { aspect-ratio: 1; font-size: 1.25rem; }
+.tool-form output { display: inline-block; margin-inline-end: .5rem; }
+#profile-settings input[type=checkbox] { width: auto; min-height: 0; }
+#profile-settings { max-width: 40rem; }

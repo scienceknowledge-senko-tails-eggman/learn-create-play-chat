@@ -25,6 +25,7 @@ const completionSound = new Audio('./media/complete.ogg');
 completionSound.preload = 'none';
 completionSound.volume = 0.3;
 const completedInPage = new Set();
+let releaseModel;
 
 let lessons = [];
 let currentLesson = null;
@@ -45,7 +46,8 @@ function renderCards() {
     const card = element('a', undefined, 'subject-card');
     card.href = '#lesson-' + lesson.id;
     const image = element('img', undefined, 'subject-art ' + lesson.color);
-    image.src = mediaPath(lesson, 'webp');
+    image.src = document.documentElement.hasAttribute('data-vercel')
+      ? './media/lesson-thumbs/' + lesson.id + '.webp' : mediaPath(lesson,'webp');
     image.loading = 'lazy';
     image.alt = '';
     image.width = 768;
@@ -127,7 +129,7 @@ function completionControls(lesson, format) {
     markLessonProgress(lesson.id, format);
     showComplete(true, moveFocus);
     renderProgress(lesson);
-    if (effects.checked) {
+    if (effects.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
       completionSound.currentTime = 0;
       completionSound.play().catch(() => {
         audioStatus.textContent = t('The completion sound could not play.');
@@ -140,6 +142,8 @@ function completionControls(lesson, format) {
 }
 
 function updatePage(moveFocus) {
+  releaseModel?.();
+  releaseModel = undefined;
   if (location.hash === '#lesson-mechanics') history.replaceState(null, '', '#lesson-robotics');
   const hash = location.hash;
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
@@ -185,7 +189,21 @@ function renderPicture(lesson) {
   picture.width = 768;
   picture.height = 432;
   figure.append(picture, element('figcaption', t(lesson.picture)));
-  lessonPanel.append(element('h3', t('See the idea')), figure, element('p', t(lesson.idea)));
+  lessonPanel.append(element('h3', t('See the idea')));
+  const lab = element('div');
+  lessonPanel.append(lab, figure, element('p', t(lesson.idea)));
+  if (document.documentElement.hasAttribute('data-vercel')) {
+    import('./lesson-lab.js').then(({addLessonModel}) => {
+      if (!lab.isConnected) return;
+      releaseModel = addLessonModel(lab, lesson);
+      if (lab.childElementCount) {
+        const reference = element('details', undefined, 'lesson-reference');
+        reference.append(element('summary', t('Reference illustration')));
+        figure.replaceWith(reference);
+        reference.append(figure);
+      }
+    }).catch(() => {});
+  }
   lessonPanel.append(element('p', t(lesson.example)));
   const downloads = element('div', undefined, 'tool-actions');
   downloads.append(downloadLink(mediaPath(lesson, 'webp'), t('Download picture')));
@@ -220,55 +238,79 @@ function renderVideo(lesson, complete) {
   lessonPanel.append(element('h3', t('Watch the idea')), video, downloads, transcript);
 }
 
-function makeRobotModel() {
-  const model = element('div', undefined, 'robot-model');
-  const track = element('div', undefined, 'robot-track');
-  track.setAttribute('aria-hidden', 'true');
-  const robot = element('img');
-  robot.src = './media/robot.webp';
-  robot.alt = '';
-  track.append(robot, element('span', undefined, 'robot-obstacle'));
-
-  const run = element('button', t('Run the robot'), 'activity-choice');
-  run.type = 'button';
-  const position = element('p', t('Use the button to try the stop rule.'), 'robot-position');
-  position.setAttribute('role', 'status');
-  run.addEventListener('click', () => {
-    const stopped = track.classList.toggle('robot-stopped');
-    run.textContent = stopped ? t('Reset the robot') : t('Run the robot');
-    position.textContent = stopped ? t('The sensor detects the block. The robot stops before it hits the block.') : t('The robot is ready to move again.');
-  });
-  model.append(track, run, position);
-  return model;
-}
-
 function renderActivity(lesson, complete) {
-  const options = element('div', undefined, 'activity-options');
-  options.setAttribute('role', 'group');
-  options.setAttribute('aria-labelledby', 'activity-prompt');
   const prompt = element('p', t(lesson.prompt));
-  prompt.id = 'activity-prompt';
-  const feedback = element('div', undefined, 'activity-feedback');
+  const instructions = element('p', t('Drag a tile onto the workbench, or select a tile and use the Place button.'));
+  const tray = element('div', undefined, 'lesson-tile-tray');
+  const surface = element('div', undefined, 'lesson-drop-surface');
+  const placed = element('div', t('Drop a tile here'), 'lesson-placed');
+  const feedback = element('p', undefined, 'activity-feedback');
   feedback.setAttribute('role', 'status');
-
-  for (const [index, [label, explanation]] of lesson.choices.entries()) {
-    const button = element('button', t(label), 'activity-choice');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', 'false');
-    button.addEventListener('click', () => {
-      for (const option of options.children) {
-        option.setAttribute('aria-pressed', String(option === button));
-      }
-      feedback.textContent = t(explanation);
-      feedback.classList.add('revealed');
-      if (index === lesson.correct) complete();
-    });
-    options.append(button);
+  let selected = -1;
+  const tiles = [];
+  const place = element('button', t('Place selected tile'), 'activity-choice');
+  place.type = 'button';
+  place.disabled = true;
+  function choose(index) {
+    selected = index;
+    tiles.forEach((tile, n) => tile.setAttribute('aria-pressed', String(n === index)));
+    place.disabled = false;
   }
-
-  lessonPanel.append(element('h3', t('Try the idea')));
-  if (lesson.id === 'robotics') lessonPanel.append(makeRobotModel());
-  lessonPanel.append(prompt, options, feedback);
+  function apply(index) {
+    if (!lesson.choices[index]) return;
+    choose(index);
+    placed.textContent = t(lesson.choices[index][0]);
+    surface.dataset.result = index === lesson.correct ? 'correct' : 'retry';
+    feedback.textContent = t(lesson.choices[index][1]);
+    if (index === lesson.correct) complete();
+  }
+  for (const [index, [label]] of lesson.choices.entries()) {
+    const tile = element('button', t(label), 'activity-choice lesson-tile');
+    tile.type = 'button';
+    tile.setAttribute('aria-pressed', 'false');
+    tile.addEventListener('click', () => choose(index));
+    let ghost;
+    let pointer;
+    let origin;
+    tile.addEventListener('pointerdown', event => {
+      if (event.button !== 0) return;
+      origin = [event.clientX, event.clientY];
+      pointer = event.pointerId;
+      tile.setPointerCapture(pointer);
+    });
+    tile.addEventListener('pointermove', event => {
+      if (event.pointerId !== pointer) return;
+      if (!ghost && Math.hypot(event.clientX-origin[0],event.clientY-origin[1]) > 8) {
+        ghost = element('span', t(label), 'lesson-drag-ghost');
+        ghost.setAttribute('aria-hidden','true');
+        document.body.append(ghost);
+        choose(index);
+      }
+      if (ghost) {
+        ghost.style.left = event.clientX + 'px';
+        ghost.style.top = event.clientY + 'px';
+      }
+    });
+    tile.addEventListener('pointerup', event => {
+      if (ghost) {
+        const target = document.elementFromPoint(event.clientX,event.clientY);
+        if (surface.contains(target)) apply(index);
+        ghost.remove();
+        ghost = undefined;
+      }
+      pointer = undefined;
+    });
+    tile.addEventListener('lostpointercapture', () => {
+      pointer = undefined;
+      ghost?.remove();
+      ghost = undefined;
+    });
+    tiles.push(tile);
+    tray.append(tile);
+  }
+  place.addEventListener('click', () => apply(selected));
+  surface.append(placed,place);
+  lessonPanel.append(element('h3', t('Try the idea')),prompt,instructions,tray,surface,feedback);
 }
 
 const renderFormat = { picture: renderPicture, video: renderVideo, activity: renderActivity };
@@ -276,6 +318,8 @@ for (const button of formatButtons) {
   button.addEventListener('click', () => {
     if (!currentLesson || button.getAttribute('aria-pressed') === 'true') return;
     formatButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+    releaseModel?.();
+    releaseModel = undefined;
     lessonPanel.querySelector('video')?.pause();
     lessonPanel.replaceChildren();
     const format = button.dataset.format;
@@ -292,9 +336,16 @@ for (const button of formatButtons) {
   });
 }
 
+window.addEventListener('lcpc-accessibility', event => {
+  if (event.detail === 'quiet-effects' && document.documentElement.hasAttribute('data-quiet-effects')) completionSound.pause();
+  if (event.detail === 'music-off' && document.documentElement.hasAttribute('data-music-off')) {
+    music.checked=false;
+    backgroundMusic.pause();
+  }
+});
 music.addEventListener('change', async () => {
   audioStatus.textContent = '';
-  if (!music.checked) {
+  if (!music.checked || document.documentElement.hasAttribute('data-music-off')) {
     backgroundMusic.pause();
     return;
   }

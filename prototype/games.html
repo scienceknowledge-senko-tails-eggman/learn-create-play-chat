@@ -51,7 +51,13 @@
       </div>
       <p id="game-instructions"></p>
       <p id="game-status" role="status" aria-atomic="true"></p>
-      <div id="game-board"></div>
+      <div class="game-actions"><label class="game-depth-option"><input type="checkbox" id="game-3d" checked> 3D board</label></div>
+      <details class="tabletop-panel" id="tabletop" data-vercel-only>
+        <summary>Play at the 3D table</summary>
+        <p>Tap a piece or tile to play. Drag to rotate the view. The keyboard board stays available below.</p>
+        <div id="tabletop-world"></div>
+      </details>
+      <div id="game-board" class="board-depth"></div>
       <div class="game-actions">
         <button type="button" class="game-button" id="new-game">New game</button>
         <button type="button" class="game-button" id="undo" hidden>Undo</button>
@@ -94,6 +100,7 @@
       <section id="game-embed-panel" class="game-embed-panel" aria-labelledby="game-embed-title" hidden>
         <div class="game-heading">
           <h3 id="game-embed-title" tabindex="-1"></h3>
+          <button id="expand-game-embed" class="game-button" type="button">Fill the window</button>
           <button id="close-game-embed" class="game-button" type="button">Close tool</button>
         </div>
         <div id="game-embed-mount"></div>

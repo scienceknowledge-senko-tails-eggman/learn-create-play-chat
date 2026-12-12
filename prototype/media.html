@@ -34,9 +34,32 @@
   <main class="shell studio-main" id="main" tabindex="-1">
     <header class="studio-header hero-copy">
       <h1>Media Studio</h1>
-      <p>Edit photos, sound, music, and video. Adjust the controls yourself or describe the changes you want to AI.</p>
+      <p>Start with a blank canvas, build a beat or video, or edit a file. You can also bring in advanced browser tools.</p>
     </header>
+    <section class="studio-shell media-start" aria-labelledby="blank-title">
+      <h2 id="blank-title">Start a project</h2>
+      <div id="blank-projects"></div>
+    </section>
     <div id="media-studio"></div>
+    <section class="studio-shell media-start" aria-labelledby="creative-apps-title">
+      <h2 id="creative-apps-title">Advanced editors</h2>
+      <p>These tools load from their own websites. Download a result there to bring it back into the studio.</p>
+      <div class="tool-actions creative-apps">
+        <button type="button" class="tool-button" data-creative-app="photopea">Photopea for images</button>
+        <button type="button" class="tool-button" data-creative-app="omniclip">OmniClip for video</button>
+        <button type="button" class="tool-button" data-creative-app="beepbox">BeepBox for music</button>
+        <button type="button" class="tool-button" data-creative-app="audiomass">AudioMass for sound</button>
+      </div>
+      <section id="creative-embed" aria-labelledby="creative-embed-title" hidden>
+        <h3 id="creative-embed-title" tabindex="-1"></h3>
+        <div class="tool-actions">
+          <button class="tool-button" type="button" id="creative-embed-expand">Fill the window</button>
+          <button class="tool-button" type="button" id="creative-embed-close">Close editor</button>
+          <a class="tool-button" id="creative-embed-link" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        </div>
+        <div id="creative-embed-mount"></div>
+      </section>
+    </section>
   </main>
 </body>
 </html>

@@ -1,7 +1,9 @@
+import { notebookTools, saveFile, whiteboard } from './study-tools.js';
 import { request } from './api.js';
 import { t } from './i18n.js';
 import { pendingWork, replaceStudyDraft } from './offline-sync.js';
 
+let drawing;
 const onVercel = document.documentElement.hasAttribute('data-vercel');
 
 const byId = (id) => document.getElementById(id);
@@ -234,6 +236,21 @@ function createEditor(doc, item, index) {
   );
   applyItem(editor, item);
   if (doc.kind === 'whiteboard') addMoveHandle(editor);
+  else {
+    const tools=notebookTools(input);
+    card.insertBefore(tools.toolbar,input);
+    card.insertBefore(tools.preview,conflictBox);
+    editor.preview=tools.format;
+  }
+  const remove=labelButton(t('Remove entry'),async () => {
+    if (!confirm(t('Remove this entry from the study space?'))) return;
+    try {
+      const result=await request(api+'remove-item',{doc:doc.doc,item:item.id,revision:editor.revision});
+      if (current?.doc===doc.doc) render(result);
+    } catch (error) { report(t(error.message),true); }
+  });
+  remove.classList.add('remove-note');
+  card.append(remove);
   let stored;
   try { stored = JSON.parse(localStorage.getItem(draftKey(editor)) || sessionStorage.getItem(draftKey(editor))); } catch { /* Start with the saved version. */ }
   if (stored && (stored.body !== item.body || stored.x !== item.x || stored.y !== item.y)) {
@@ -251,6 +268,9 @@ function render(doc, focus = false) {
   if (current?.doc !== doc.doc) {
     editors = new Map();
     itemArea.replaceChildren();
+    drawing=undefined;
+    byId('drawing-tools').replaceChildren();
+    byId('notebook-find').value='';
   }
   current = doc;
   const board = doc.kind === 'whiteboard';
@@ -261,10 +281,27 @@ function render(doc, focus = false) {
   byId('doc-members').textContent = doc.people.length <= 1 ? t('Private to you')
     : t('Shared with {n} people in this space', { n: doc.people.length });
   byId('invite-editor').hidden = !doc.owner;
+  byId('delete-doc').hidden = !doc.owner;
+  byId('rename-doc').hidden = !doc.owner;
+  byId('notebook-find-label').hidden = board;
+  if (board && !drawing) {
+    drawing=whiteboard(itemArea,byId('drawing-tools'),async payload => {
+      writes++;
+      try { return await request(api+'draw',{doc:doc.doc,...payload}); }
+      catch (error) { report(t(error.message),true); return null; }
+      finally { writes--; }
+    });
+  }
+  drawing?.render(doc.drawings||[]);
   byId('add-entry').textContent = board ? t('Add a sticky note') : t('Add an entry');
   byId('board-instructions').hidden = !board;
-  byId('empty-study').hidden = doc.items.length > 0;
+  byId('empty-study').hidden = doc.items.length > 0 || board;
   itemArea.classList.toggle('sticky-board', board);
+  const live=new Set(doc.items.map(item=>item.id));
+  for (const [id,edit] of editors) if (!live.has(id)) {
+    edit.card.remove();
+    editors.delete(id);
+  }
   doc.items.forEach((item, index) => {
     const editor = editors.get(item.id);
     if (!editor) {
@@ -359,7 +396,10 @@ async function poll() {
       if (active === navigation && current?.doc === docId && !writes) { render(data); await reviewOfflineConflicts(); }
     }
   } catch (error) {
-    if (active === navigation) report(t(error.message), true);
+    if (active === navigation) {
+      if (error.status === 404) location.hash='#';
+      else report(t(error.message), true);
+    }
   } finally {
     setTimeout(poll, onVercel ? 3000 : 800);
   }
@@ -371,6 +411,31 @@ byId('study-form').addEventListener('submit', action(byId('create-doc'), async (
   history.replaceState(null, '', '#space=' + doc.doc);
   render(doc, true);
 }));
+byId('notebook-find').addEventListener('input',event=>{
+  const query=event.target.value.trim().toLocaleLowerCase();
+  for (const editor of editors.values()) editor.card.hidden=!editor.input.value.toLocaleLowerCase().includes(query);
+});
+byId('rename-doc').addEventListener('click', action(byId('rename-doc'),async()=>{
+  const doc=current;
+  if (!doc) return;
+  const name=prompt(t('Name this study space'),doc.name)?.trim();
+  if (!name || name===doc.name) return;
+  const result=await request(api+'rename',{doc:doc.doc,name});
+  if (current?.doc===doc.doc) render(result);
+}));
+byId('delete-doc').addEventListener('click', action(byId('delete-doc'),async()=>{
+  const doc=current;
+  if (!doc || !confirm(t('Delete this study space for everyone with access?'))) return;
+  await request(api+'delete',{doc:doc.doc});
+  if (current?.doc===doc.doc) location.hash='#';
+}));
+byId('export-doc').addEventListener('click',()=>{
+  if (!current) return;
+  const doc={...current,items:current.items.map(item=>({...item,body:editors.get(item.id)?.input.value??item.body}))};
+  if (drawing && doc.kind==='whiteboard') drawing.export(doc);
+  else saveFile(new Blob(['# '+doc.name+'\n\n',doc.items.map(item=>item.body).join('\n\n---\n\n')],{type:'text/markdown'}),doc.name+'.md');
+});
+
 byId('add-entry').addEventListener('click', action(byId('add-entry'), async () => {
   const id = current.doc;
   const result = await request(api + 'items', { doc: id });

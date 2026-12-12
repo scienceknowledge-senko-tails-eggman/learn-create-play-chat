@@ -1,0 +1,6 @@
+.commons-layout { display:grid; grid-template-columns: minmax(0,3fr) minmax(200px,1fr); gap:16px; }
+#commons-canvas { height: clamp(265px,42vw,505px); border-radius:14px; overflow:hidden; background:#eae1ff; touch-action:none; }
+#commons-canvas canvas { display:block; }
+#commons-movement { flex-wrap:wrap; }
+.commons-portals, #commons-people { padding-inline-start: 1.15rem; line-height: 1.75; }
+@media (max-width:720px) { .commons-layout { grid-template-columns:minmax(0,1fr); } }

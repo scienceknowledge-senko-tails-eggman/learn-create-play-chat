@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · 3D Commons</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./commons.css">
+  <script type="module" src="./commons.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main"><a class="nav-link" href="./">Learn</a></nav>
+      <details class="preferences"><summary>Accessibility</summary><div class="preferences-panel">
+        <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+        <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+      </div></details>
+    </div>
+  </header>
+  <main class="shell tools-shell" id="main">
+    <header class="tools-header"><h1>3D Commons</h1>
+      <p>Walk around the clubhouse and meet up before jumping into a game, studio, or room together.</p>
+    </header>
+    <div class="commons-layout">
+      <section class="tool-card" aria-labelledby="commons-world">
+        <h2 id="commons-world">Clubhouse floor</h2>
+        <div id="commons-canvas" tabindex="0" aria-label="Use arrow keys to walk around the Commons"></div>
+        <p role="status" id="commons-status"></p>
+        <div class="tool-actions" id="commons-movement" aria-label="Movement">
+          <button type="button" class="tool-button" data-walk="0,-2">North</button>
+          <button type="button" class="tool-button" data-walk="-2,0">West</button>
+          <button type="button" class="tool-button" data-walk="2,0">East</button>
+          <button type="button" class="tool-button" data-walk="0,2">South</button>
+        </div>
+      </section>
+      <aside class="tool-card" aria-labelledby="commons-nearby">
+        <h2 id="commons-nearby">Here with you</h2>
+        <ul id="commons-people"></ul>
+        <p id="commons-empty">Visible players appear here when they enter the Commons.</p>
+        <a href="./account.html">Choose profile visibility</a>
+        <h3>Go somewhere together</h3>
+        <ul class="commons-portals">
+          <li><a href="./games.html">Arcade</a></li>
+          <li><a href="./media.html">Studio</a></li>
+          <li><a href="./study.html">Study Space</a></li>
+          <li><a href="./community.html">Chat lounge</a></li>
+        </ul>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

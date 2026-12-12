@@ -28,6 +28,7 @@ async function transaction(store, method, ...args) {
 
 export const readSaved = key => transaction('saved', 'get', key);
 export const writeSaved = (key, value) => transaction('saved', 'put', value, key);
+export const removeSaved = key => transaction('saved', 'delete', key);
 export const readQueue = () => transaction('queue', 'getAll');
 export const writeQueue = value => transaction('queue', 'put', value);
 export const removeQueue = key => transaction('queue', 'delete', key);
