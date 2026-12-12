@@ -5,7 +5,7 @@ import json
 import os
 import secrets
 import time
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode, urlsplit
 from urllib.request import Request, urlopen
 
@@ -136,6 +136,12 @@ def device_start():
         raise ApiError(503, "GitHub terminal sign-in needs setup.")
     try:
         result = fetch_json("https://github.com/login/device/code", data={"client_id": client, "scope": "read:user"})
+        if isinstance(result, dict):
+            error = result.get("error")
+            if error == "device_flow_disabled":
+                raise ApiError(503, "Device Flow is disabled on the GitHub OAuth app for this site.")
+            if error in ("incorrect_client_credentials", "invalid_client", "Not Found"):
+                raise ApiError(503, "GitHub did not recognize the OAuth client ID for this site.")
         code, user_code = result["device_code"], result["user_code"]
         expires, interval = result["expires_in"], result["interval"]
         if (not isinstance(code, str) or not 1 <= len(code) <= 200
@@ -144,8 +150,14 @@ def device_start():
                 or type(interval) is not int or not 1 <= interval <= 60):
             raise ValueError("Invalid device response")
         return code, user_code, expires, interval
-    except (KeyError, TypeError, ValueError, URLError) as error:
-        raise ApiError(503, "GitHub could not start terminal sign-in. Check that Device Flow is enabled.") from error
+    except HTTPError as error:
+        if error.code == 404:
+            raise ApiError(503, "GitHub did not find an OAuth app with that client ID. Check the GitHub OAuth app settings.") from error
+        raise ApiError(502, "GitHub could not start terminal sign-in. Try again in a moment.") from error
+    except (TimeoutError, URLError) as error:
+        raise ApiError(502, "The site could not reach GitHub for terminal sign-in. Try again in a moment.") from error
+    except (KeyError, TypeError, ValueError) as error:
+        raise ApiError(502, "GitHub sent an unexpected response when starting terminal sign-in.") from error
 
 
 def device_poll(db, user, state):
