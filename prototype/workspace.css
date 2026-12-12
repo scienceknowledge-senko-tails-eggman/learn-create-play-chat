@@ -92,13 +92,7 @@
   .workspace-location { font-size: .86rem; }
 }
 
-@view-transition { navigation: auto; }
-@keyframes workspace-out { to { opacity: 0; } }
-@keyframes workspace-in { from { opacity: 0; } }
-::view-transition-old(root) { animation: workspace-out .09s ease-in both; }
-::view-transition-new(root) { animation: workspace-in .18s .09s ease-out both; }
-[data-reduced-motion]::view-transition-old(root), [data-reduced-motion]::view-transition-new(root) { animation: none; }
-@media (prefers-reduced-motion: reduce) {
-  @view-transition { navigation: none; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+@keyframes workspace-in { from { opacity: .7; } }
+@media (prefers-reduced-motion: no-preference) {
+  [data-workspace-ready]:not([data-reduced-motion]) main { animation: workspace-in .18s ease-out; }
 }
