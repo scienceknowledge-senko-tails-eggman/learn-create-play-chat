@@ -12,7 +12,7 @@ Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, bui
 
 Browse as a guest, or sign in with GitHub to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
 
-You can also browse the learning library, list your notebooks, and check progress from a terminal. Use the optional CLI AI helper when you want a suggestion, or stay with the regular commands. [Terminal and learning workspace guide](docs/terminal-and-learning.md)
+Open the playground terminal in your browser to browse learning topics, list notebooks, check progress, or ask for an AI suggestion. To use your own terminal, copy one setup command for macOS, Linux, or Windows. It gets the CLI and installs Node.js in your user folder if needed. [Open Terminal](https://learn-create-play-chat.vercel.app/terminal.html) · [Terminal and learning workspace guide](docs/terminal-and-learning.md)
 
 ## Work together
 

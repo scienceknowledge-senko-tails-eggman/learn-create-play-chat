@@ -33,10 +33,12 @@
       <p id="github-setup-status" hidden>GitHub sign-in needs setup.</p>
       <details id="terminal-access">
         <summary>Use the playground from a terminal</summary>
-        <p>CLI sign-in uses GitHub Device Flow when it is enabled. Browse learning topics, list your notebooks, or check progress without AI. Use the AI helper from the terminal when you want help.</p>
-        <p><a href="./cli.mjs" download="lcpc.mjs">Download the CLI</a></p>
-        <p>With Node.js installed, open the download folder in your terminal and run <code>node lcpc.mjs login</code>. Run <code>node lcpc.mjs help</code> to see the commands.</p>
-        <p hidden id="terminal-setup-status">Terminal sign-in needs GitHub Device Flow to be enabled.</p>
+        <p>Open the terminal in your browser or use automatic setup for your own terminal. Browse topics, list notebooks, and check progress. Use AI when you want a suggestion.</p>
+        <div class="tool-actions">
+          <a class="tool-button" href="./terminal.html">Open browser terminal</a>
+          <a class="tool-button" href="./terminal.html#own-terminal">Set up my own terminal</a>
+        </div>
+        <p hidden id="terminal-setup-status">Sign-in from your own terminal needs GitHub Device Flow to be enabled.</p>
       </details>
     </section>
     <details class="tool-card" id="account-forms" hidden>

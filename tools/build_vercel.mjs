@@ -5,6 +5,18 @@ import { build } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 await build({
+  entryPoints: ['prototype/cli.mjs'],
+  outfile: 'dist/cli.mjs',
+  bundle: true,
+  format: 'esm',
+  platform: 'node',
+  target: 'node20',
+});
+const installers = ['install-cli.sh', 'install-cli.ps1'];
+const installerChecksums = await Promise.all(installers.map(async name =>
+  [name, createHash('sha256').update(await readFile('dist/' + name)).digest('hex')]));
+await writeFile('dist/terminal-install.json', JSON.stringify(Object.fromEntries(installerChecksums)));
+await build({
   entryPoints: {
     'voice-live': 'deploy/vercel/voice.js',
     'activity-live': 'deploy/vercel/activity.js',

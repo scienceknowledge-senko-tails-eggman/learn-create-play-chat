@@ -2,22 +2,28 @@
 
 ## Terminal access
 
-Download the CLI from the Account page and open the download folder in your terminal. You need Node.js 20 or later. The GitHub OAuth app must have Device Flow enabled. If you have an existing playground account, link GitHub on the Account page first so you can use the same saved work. [Account and CLI download](https://learn-create-play-chat.vercel.app/account.html)
+Open **Terminal** under **More tools** and use the command prompt or the shortcut buttons. The browser terminal uses your current playground session and works without any downloads. Sign in with GitHub there to access the same notebooks and progress across devices. [Open Terminal](https://learn-create-play-chat.vercel.app/terminal.html)
+
+To use your own terminal, choose **Copy setup command** for your system. Paste it into Terminal on macOS or Linux, or PowerShell on Windows. The setup script gets the CLI and starts an interactive prompt. If you already have Node.js 20 or newer, setup uses it. On supported 64-bit Intel and ARM systems, setup can download a verified Node.js runtime into your user folder. You can also download the setup script from the page to review it.
+
+On first use, setup opens the GitHub device page when your system has a browser available and shows the code to enter. Approve the playground to finish signing in. Setup reuses your terminal session the next time you run it. If you already have a playground account, link GitHub on the Account page before your first terminal sign-in so you can use the same saved work. The GitHub OAuth app needs Device Flow enabled. [Account](https://learn-create-play-chat.vercel.app/account.html) · [GitHub device authorization](https://github.com/login/device)
 
 ```sh
-node lcpc.mjs login
-node lcpc.mjs whoami
-node lcpc.mjs library robotics
-node lcpc.mjs notebooks
-node lcpc.mjs progress
-node lcpc.mjs logout
+help
+whoami
+library robotics
+notebooks
+progress
+ask Help me plan my first study session
+logout
+exit
 ```
 
-The login command shows a short code. Go to GitHub's device page and approve the app. The CLI stores a playground session on your device. Logout revokes that session. [GitHub device authorization](https://github.com/login/device)
+`logout` revokes the session from your personal terminal. `exit` closes its prompt and keeps you signed in. For automation, the CLI can still run individual commands with `node lcpc.mjs <command>` if you already use Node.js. [Download the standalone CLI](https://learn-create-play-chat.vercel.app/cli.mjs)
 
-Library browsing, notebook lists, and progress work without AI. Use `node lcpc.mjs ask "Help me plan my first study session"` to call the site's helper if its AI model is configured. For your own OpenAI-compatible model, set `LCPC_AI_URL` to the full chat completions URL and `LCPC_AI_MODEL` to the model ID. For example, a local Ollama server typically uses `http://127.0.0.1:11434/v1/chat/completions`. When your provider requires a key, set `LCPC_AI_KEY` in your terminal. With a custom endpoint, the CLI sends your question directly to that endpoint.
+Library browsing, notebook lists, and progress work without AI. `ask` can use the site's helper if its AI model is configured. In your own terminal, set `LCPC_AI_URL` to the full chat completions URL for your OpenAI-compatible model and `LCPC_AI_MODEL` to its model ID. For example, a local Ollama server typically uses `http://127.0.0.1:11434/v1/chat/completions`. When your provider requires a key, set `LCPC_AI_KEY`. With a custom endpoint, the CLI sends your question directly to that endpoint.
 
-The Account page shows your most recently active interface. Sharing it with other people is optional. Choose **Show when online** and **Share whether I am using the website or CLI when I appear online** to share the indicator. Recent CLI commands count as activity and the indicator expires after a short period of inactivity.
+The Account page shows your most recently active interface. The browser terminal counts as website activity. Commands you run from your own terminal count as CLI activity. Choose **Show when online** and **Share whether I am using the website or CLI when I appear online** to share the indicator. The indicator expires after a short period of inactivity.
 
 ## Music and learning
 

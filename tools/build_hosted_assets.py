@@ -38,6 +38,7 @@ TOOLS = {
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
+    "terminal.html": ("Terminal", "Run playground commands here or set up the CLI in your own terminal."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
     "computer.html": ("Shared computer", "Boot a virtual computer in your browser and share it with people you invite."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
@@ -201,6 +202,7 @@ def build(platform):
     if platform == "vercel":
         pages = tuple(name for name in PUBLIC_PAGES if "/" not in name)
         files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".mjs", ".json", ".ico", ".png", ".webmanifest")}
+        files.update(("install-cli.sh", "install-cli.ps1"))
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
     if platform == "vercel":
