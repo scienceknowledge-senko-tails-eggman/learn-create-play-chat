@@ -199,12 +199,14 @@ def sound_filters(edits, duration):
     return ",".join(filters)
 
 
-def render(data, *, max_file=MAX_FILE, binaries=None):
+def render(data, *, max_file=MAX_FILE, max_source=MAX_FILE, binaries=None):
     kind = kind_for(data)
     edits = settings_for(kind, data.get("settings", {}))
     ffmpeg, ffprobe = binaries or ("ffmpeg", "ffprobe")
+    name, original = prepare({"files": [data.get("file")]})["files"][0]
+    if len(original) > max_source:
+        raise ApiError(413, f"The source file must be {max_source // (1024 * 1024)} MiB or smaller.")
     with render_slot(), TemporaryDirectory(prefix="one-step-media-") as directory:
-        name, original = prepare({"files": [data.get("file")]})["files"][0]
         extension, mime = OUTPUT[kind]
         source = Path(directory) / "input"
         output = Path(directory) / f"output.{extension}"

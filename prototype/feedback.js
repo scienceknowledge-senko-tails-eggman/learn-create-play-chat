@@ -133,7 +133,9 @@ form.addEventListener('submit', async (event) => {
     submission = undefined;
     keepDraft();
     confirmedIssue = issue.number;
-    if (!firstPage.some(item => item.number === issue.number)) pendingIssues.set(issue.number, issue);
+    if (issue.state === 'open' && !firstPage.some(item => item.number === issue.number)) {
+      pendingIssues.set(issue.number, issue);
+    }
     displayIssues(firstPageWithConfirmations());
     describe(listStatus, '');
     submitStatus.removeAttribute('data-error');

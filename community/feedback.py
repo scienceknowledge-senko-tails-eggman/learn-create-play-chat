@@ -89,9 +89,10 @@ class Feedback:
         result = {"github": self.github + "/issues", "canSubmit": bool(self.token), "ready": True,
                   "issues": [], "hasMore": False}
         try:
-            raw, links = self.call_github({"state": "all", "sort": "created", "direction": "desc",
+            raw, links = self.call_github({"state": "open", "sort": "created", "direction": "desc",
                                            "per_page": PAGE_SIZE, "page": page})
-            result["issues"] = [self.public_issue(issue) for issue in raw if "pull_request" not in issue]
+            result["issues"] = [self.public_issue(issue) for issue in raw
+                                if issue["state"] == "open" and "pull_request" not in issue]
             result["hasMore"] = 'rel="next"' in links
         except HTTPError as error:
             if error.code != 404:

@@ -44,15 +44,17 @@ function focusAt(index) {
   board.querySelector('[data-cell="' + index + '"]')?.focus({ preventScroll: true });
 }
 
-function boardFocus(event, index, size, onSelect) {
+function boardFocus(event, index, size, onSelect, canSelect = () => true) {
   const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -size, ArrowDown: size };
   const offset = offsets[event.key];
   if (!offset) return;
   event.preventDefault();
-  const next = index + offset;
-  if (next >= 0 && next < size * size && (Math.abs(offset) !== 1 || Math.floor(index / size) === Math.floor(next / size))) {
+  for (let next = index + offset; next >= 0 && next < size * size; next += offset) {
+    if (Math.abs(offset) === 1 && Math.floor(index / size) !== Math.floor(next / size)) return;
+    if (!canSelect(next)) continue;
     onSelect(next);
     focusAt(next);
+    return;
   }
 }
 
@@ -261,7 +263,8 @@ function sudokuController(challenge) {
         const conflict = value && sudokuPeers[index].some((other) => entries[other] === value);
         const cell = button(value || '', 'sudoku-cell', () => select(index));
         cell.dataset.cell = index;
-        cell.dataset.given = String(Boolean(puzzle[index]));
+        cell.disabled = Boolean(puzzle[index]);
+        cell.dataset.given = String(cell.disabled);
         cell.dataset.conflict = String(Boolean(conflict));
         cell.dataset.horizontal = String(row % 3 === 2 && row < 8);
         cell.dataset.vertical = String(col % 3 === 2 && col < 8);
@@ -271,7 +274,7 @@ function sudokuController(challenge) {
         }) + (puzzle[index] ? ', ' + t('Given') : conflict ? ', ' + t('Conflict') : ''));
         pressed(cell, selected === index);
         cell.addEventListener('keydown', (event) => {
-          boardFocus(event, index, 9, select);
+          boardFocus(event, index, 9, select, (next) => !puzzle[next]);
           if (/^[1-9]$/.test(event.key) || ['Backspace', 'Delete', '0'].includes(event.key)) {
             event.preventDefault();
             place(/^[1-9]$/.test(event.key) ? Number(event.key) : 0);
@@ -297,6 +300,7 @@ function sudokuController(challenge) {
   };
 
   function select(index) {
+    if (puzzle[index]) return;
     selected = index;
     instance.render(true);
   }

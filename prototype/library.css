@@ -291,7 +291,6 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
 .activity-feedback:empty { margin-top: 0; }
 .activity-feedback.revealed { animation: settle .22s ease-out; }
 @keyframes settle { from { opacity: .55; } to { opacity: 1; } }
-[data-reduced-motion] *, [data-reduced-motion] *::before { animation: none !important; transition: none !important; }
 
 .lesson-progress { margin: 0; color: var(--muted); font-size: .9rem; }
 .format-done { font-size: .82rem; }
@@ -350,9 +349,6 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
   .subject-grid { grid-template-columns: 1fr; }
   .subject-card { min-height: auto; }
   .preferences summary { padding-inline: 8px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before { animation: none !important; transition: none !important; }
 }
 
 .site-header nav { flex-wrap: wrap; }

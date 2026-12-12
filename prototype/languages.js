@@ -145,7 +145,8 @@ function comparable(value) {
 
 function writing(record, meaning, words) {
   const form = element('form', undefined, 'practice-write');
-  const label = element('label', t('Write this phrase: {meaning}', { meaning: t(meaning) }));
+  const language = new Intl.DisplayNames(appLanguage, { type: 'language' }).of(picker.value);
+  const label = element('label', t('Translate into {language}: {meaning}', { language, meaning: t(meaning) }));
   label.htmlFor = 'writing-answer';
   const answer = element('textarea');
   answer.id = 'writing-answer';

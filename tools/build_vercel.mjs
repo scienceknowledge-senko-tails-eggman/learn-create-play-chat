@@ -51,7 +51,7 @@ const worker = await readFile('deploy/vercel/offline-worker.js', 'utf8');
 const vercelConfig = await readFile('vercel.json', 'utf8');
 const pack = [];
 for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**'] })) {
-  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|svg|mp4|mp3|ogg|woff2|wasm)$/.test(file)) pack.push('/' + file);
+  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm)$/.test(file)) pack.push('/' + file);
 }
 pack.sort();
 const hash = createHash('sha256').update(worker).update(vercelConfig);

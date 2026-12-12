@@ -57,7 +57,8 @@ for (const [code, name] of Object.entries(languages)) {
   option.dir = direction(code);
   picker.append(option);
 }
-document.querySelector('.site-header nav')?.append(picker);
+const headerTools = document.querySelector('[data-header-tools]') || document.querySelector('.site-header nav');
+headerTools?.append(picker);
 picker.addEventListener('change', () => {
   const url = new URL(location.href);
   try {

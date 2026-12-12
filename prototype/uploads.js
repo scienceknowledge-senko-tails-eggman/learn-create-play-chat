@@ -353,13 +353,16 @@ form.addEventListener('submit', async (event) => {
   const retainedSize = (editing?.files ?? []).filter((file) => keep.includes(file.id))
     .reduce((sum, file) => sum + file.size, 0);
   if (files.length + keep.length > 5) return announce('You can attach up to 5 files.');
-  if (document.documentElement.hasAttribute('data-vercel')
-    && files.reduce((sum, file) => sum + file.size, 0) > 3 * bytes) {
+  const newSize = files.reduce((sum, file) => sum + file.size, 0);
+  const onVercel = document.documentElement.hasAttribute('data-vercel');
+  if (onVercel && newSize > 3 * bytes) {
     return announce('New attachments can total up to 3 MiB per save.');
   }
-  if (files.some((file) => file.size > 10 * bytes)) return announce('Each file must be 10 MB or smaller.');
-  if (retainedSize + files.reduce((sum, file) => sum + file.size, 0) > 12 * bytes) {
-    return announce('Attachments can total up to 12 MB per entry.');
+  if (!onVercel && files.some((file) => file.size > 10 * bytes)) {
+    return announce('Each file must be 10 MB or smaller.');
+  }
+  if (retainedSize + newSize > 12 * bytes) {
+    return announce('Attachments can total up to 12 MiB per entry.');
   }
   const data = { kind: fields.kind.value, subject: fields.subject.value, topic: fields.topic.value,
     content: fields.content.value, public: fields.visibility.value === 'public' };

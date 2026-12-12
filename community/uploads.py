@@ -117,7 +117,7 @@ def prepare(data):
         size += len(content)
         decoded.append((name, content))
     if size > MAX_TOTAL:
-        raise ApiError(400, "Attachments can total up to 12 MB per entry.")
+        raise ApiError(400, "Attachments can total up to 12 MiB per entry.")
     return {**data, "files": decoded}
 
 
@@ -232,7 +232,7 @@ def save_entry(db, user, data):
     if len(keep) + len(incoming) > MAX_FILES:
         raise ApiError(400, "You can attach up to 5 files.")
     if size > MAX_TOTAL:
-        raise ApiError(400, "Attachments can total up to 12 MB per entry.")
+        raise ApiError(400, "Attachments can total up to 12 MiB per entry.")
     if not (content or keep or incoming):
         raise ApiError(400, "Add some content or attach a file.")
     used = db.execute("""

@@ -41,7 +41,7 @@
 :is(.chess-cell, .sudoku-cell, .card):focus-visible { z-index: 1; outline-offset: -3px; }
 .sudoku-board { grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 464px; }
 .sudoku-cell { background: white; border-inline-end: 1px solid #d6cde5; border-block-end: 1px solid #d6cde5; font: 650 clamp(.9rem, 4vw, 1.45rem)/1 system-ui; }
-.sudoku-cell[data-given="true"] { background: #eee8f7; font-weight: 820; }
+.sudoku-cell[data-given="true"] { background: #eee8f7; font-weight: 820; cursor: default; }
 .sudoku-cell[data-vertical="true"] { border-inline-end: 2px solid #503875; }
 .sudoku-cell[data-horizontal="true"] { border-block-end: 2px solid #503875; }
 .sudoku-cell[data-conflict="true"] { color: #8d2029; text-decoration: underline double; }
