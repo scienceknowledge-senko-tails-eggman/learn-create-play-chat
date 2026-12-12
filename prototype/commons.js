@@ -74,7 +74,7 @@ try {
   for (let i = -22; i <= 22; i += 4) {
     view.scene.add(box('#ece5fc', i, 0.02, 0, 3.85, 0.08, 3.85), box('#ece5fc', 0, 0.021, i, 3.85, 0.08, 3.85));
   }
-  const buildings = sections.map(building);
+  const buildings = sections.map((section, index) => building(section, index));
   view.scene.add(...buildings);
   linkModels(view, buildings);
   for (const x of [-19, -5, 5, 19])

@@ -99,7 +99,9 @@ def add_navigation(page, name, prefix):
       <button type="button" class="workspace-control" id="workspace-topbar" aria-expanded="true" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Top bar</span></button>
       <button type="button" class="workspace-control" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
     </div>'''
-    page = re.sub(r'(<header class="[^"]*site-header[^\"]*")', lambda match: bar + '\n' + match[1] + ' id="workspace-header"', page, count=1)
+    header_class = "header site-header" if name == "task.html" else "site-header"
+    page = page.replace(f'<header class="{header_class}">',
+                        f'{bar}\n<header class="{header_class}" id="workspace-header">', 1)
     rail = "\n".join(('<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Explore the playground">',
                       '<a class="sidebar-brand" href="' + prefix + '">Playground</a>',
                       '<div class="sidebar-presence" data-site-presence role="status"></div>',
