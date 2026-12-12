@@ -52,7 +52,8 @@ LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲",
 METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
 SECTIONS = frozenset({
     "home", "games", "commons", "community", "computer", "feedback", "languages",
-    "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards", "cli",
+    "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards",
+    "terminal", "cli",
 })
 LIFETIME = 90 * 86400
 PRESENT = 45

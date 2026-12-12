@@ -242,7 +242,20 @@ async function load() {
   if (args.get('error') === 'linked') {
     report('That GitHub account is already linked to another playground account.', true);
   } else if (args.has('error')) report('GitHub did not finish signing in. Try again.', true);
-  if (args.has('connected')) report('GitHub account connected.');
+  if (args.has('connected') || args.has('error')) {
+    let returnToTerminal;
+    try {
+      returnToTerminal = sessionStorage.getItem('lcpc:terminal-sign-in') === '1';
+      sessionStorage.removeItem('lcpc:terminal-sign-in');
+    } catch { /* The Account page still works without session storage. */ }
+    if (args.has('connected')) {
+      if (returnToTerminal) {
+        location.replace('./terminal.html');
+        return;
+      }
+      report('GitHub account connected.');
+    }
+  }
   await request('/api/session', {});
   const [profile, options] = await Promise.all([request('/api/profile'), request('/api/account/options')]);
   byId('account-forms').hidden = profile.account;

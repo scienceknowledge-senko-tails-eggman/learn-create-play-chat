@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · Terminal</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./terminal.css">
+  <script type="module" src="./terminal.js"></script>
+  <script type="module" src="./terminal-setup.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main"><a class="nav-link" href="./">Learn</a></nav>
+    </div>
+  </header>
+  <main class="shell tools-shell" id="main">
+    <header class="tools-header">
+      <h1>Playground terminal</h1>
+      <p>Find a topic, see your notebooks, or check your progress with a command. Ask the AI helper when you want a suggestion.</p>
+      <a href="#own-terminal">Use my own terminal</a>
+    </header>
+    <section class="tool-card terminal-card" aria-labelledby="web-terminal-heading">
+      <div class="terminal-heading">
+        <div>
+          <h2 id="web-terminal-heading">Use in this browser</h2>
+          <p id="terminal-account" role="status">Connecting to the playground…</p>
+        </div>
+        <button id="terminal-login" class="tool-button" type="button" hidden>Sign in with GitHub</button>
+      </div>
+      <div class="tool-actions" aria-label="Try a command">
+        <button class="tool-button" type="button" data-command="library">Browse topics</button>
+        <button class="tool-button" type="button" data-command="notebooks">My notebooks</button>
+        <button class="tool-button" type="button" data-command="progress">My progress</button>
+        <button class="tool-button" type="button" data-command="ask">Ask AI</button>
+        <button class="tool-button" type="button" data-command="help">Help</button>
+        <button class="tool-button" type="button" data-command="clear">Clear output</button>
+      </div>
+      <div class="terminal-display" id="terminal-output" role="log" aria-label="Command output">
+        <pre>Try a button above or type help.</pre>
+      </div>
+      <form class="tool-form terminal-form" id="terminal-form">
+        <label for="terminal-command">Command</label>
+        <div class="terminal-input-row">
+          <input id="terminal-command" name="command" dir="ltr" type="text" maxlength="1504" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="library robotics">
+          <button class="primary" type="submit">Run</button>
+        </div>
+      </form>
+      <p class="tool-status" id="terminal-status" role="status"></p>
+    </section>
+    <section class="tool-card terminal-card" aria-labelledby="own-terminal">
+      <h2 id="own-terminal">Use your own terminal</h2>
+      <p>Copy the setup command for your device and paste it into Terminal or PowerShell. Setup gets the CLI, adds Node.js to your user folder if needed, and starts GitHub sign-in if you’re new to the terminal.</p>
+      <div id="terminal-installers" class="terminal-installers">
+        <div data-installer="unix">
+          <h3>macOS or Linux</h3>
+          <div class="tool-actions">
+            <button class="primary" type="button" data-copy disabled>Copy setup command</button>
+            <a class="tool-button" href="./install-cli.sh" download>Download setup script</a>
+          </div>
+          <details><summary>Show setup command</summary>
+            <label>Paste into Terminal <textarea rows="3" readonly dir="ltr" data-setup-command></textarea></label>
+          </details>
+        </div>
+        <div data-installer="windows">
+          <h3>Windows</h3>
+          <div class="tool-actions">
+            <button class="primary" type="button" data-copy disabled>Copy setup command</button>
+            <a class="tool-button" href="./install-cli.ps1" download>Download setup script</a>
+          </div>
+          <details><summary>Show setup command</summary>
+            <label>Paste into PowerShell <textarea rows="3" readonly dir="ltr" data-setup-command></textarea></label>
+          </details>
+        </div>
+      </div>
+      <p class="tool-status" id="terminal-setup-status" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
