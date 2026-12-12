@@ -28,9 +28,10 @@
     <div class="commons-layout">
       <section class="tool-card" aria-labelledby="commons-world">
         <h2 id="commons-world">Clubhouse floor</h2>
-        <div id="commons-canvas" tabindex="0" aria-label="Use arrow keys to walk around the Commons"></div>
+        <div id="commons-canvas"></div>
         <p role="status" id="commons-status"></p>
-        <div class="tool-actions" id="commons-movement" aria-label="Movement">
+        <p id="commons-walk-help">Use the movement buttons to walk. Press the arrow keys while a movement button is focused.</p>
+        <div class="tool-actions" id="commons-movement" role="group" aria-label="Movement" aria-describedby="commons-walk-help">
           <button type="button" class="tool-button" data-walk="0,-2">North</button>
           <button type="button" class="tool-button" data-walk="-2,0">West</button>
           <button type="button" class="tool-button" data-walk="2,0">East</button>

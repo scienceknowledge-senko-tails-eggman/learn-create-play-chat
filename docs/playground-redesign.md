@@ -28,7 +28,7 @@
 
 ## Sign-in configuration
 
-Set `LCPC_AUTH_ORIGIN` to the site’s HTTPS origin when using a custom domain or a deliberate relying-party origin. The origin determines the host that can issue and use a passkey, so enroll passkeys on the domain where people will sign in. Use `http://localhost` for local browser testing.
+Set `LCPC_AUTH_ORIGIN` to the site’s HTTPS origin when using a custom domain or a deliberate relying-party origin. The origin determines the host that can issue and use a passkey, so enroll passkeys on the domain where people will sign in. For local passkey testing, set `LCPC_AUTH_ORIGIN=http://localhost:3000` and open that exact address.
 
 For each provider you enable, create a web/OAuth application in the provider’s console. Register `/api/account/oauth/google`, `/api/account/oauth/microsoft`, `/api/account/oauth/apple`, or `/api/account/oauth/github` at your site’s origin as appropriate. Set the corresponding `LCPC_GOOGLE_CLIENT_ID` and `LCPC_GOOGLE_CLIENT_SECRET`, `LCPC_MICROSOFT_CLIENT_ID` and `LCPC_MICROSOFT_CLIENT_SECRET`, `LCPC_APPLE_CLIENT_ID` and `LCPC_APPLE_CLIENT_SECRET`, or `LCPC_GITHUB_CLIENT_ID` and `LCPC_GITHUB_CLIENT_SECRET` in Vercel. Apple uses your Services ID and a signed, time-limited client-secret JWT. Providers without credentials appear disabled.
 

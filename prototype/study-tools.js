@@ -35,10 +35,10 @@ export function notebookTools(input) {
     if (preview.hidden) return;
     preview.replaceChildren(
       ...input.value.split('\n').map((line, index) => {
-        const heading = /^(#{1,3})\s+(.*)$/.exec(line);
-        const task = /^- \[([ xX])\]\s*(.*)$/.exec(line);
+        const heading = /^(#{1,3})\s/.exec(line);
+        const task = /^- \[([ xX])\]/.exec(line);
         const row = document.createElement(heading ? 'h' + (heading[1].length + 2) : 'p');
-        if (heading) row.textContent = heading[2];
+        if (heading) row.textContent = line.slice(heading[0].length).trimStart();
         else if (task) {
           const label = document.createElement('label');
           const checkbox = document.createElement('input');
@@ -50,7 +50,7 @@ export function notebookTools(input) {
             input.value = lines.join('\n');
             input.dispatchEvent(new Event('input', { bubbles: true }));
           });
-          label.append(checkbox, document.createTextNode(task[2]));
+          label.append(checkbox, document.createTextNode(line.slice(task[0].length).trimStart()));
           row.append(label);
         } else {
           const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/);
@@ -184,11 +184,7 @@ export function whiteboard(root, editor, update) {
     shrink = button('Zoom out', () => resize(0.8));
   const undo = button('Undo my drawing', () => {
     const mark = added.at(-1);
-    if (mark)
-      erase(mark).then(() => {
-        added.pop();
-        undo.disabled = !added.length;
-      });
+    if (mark) void erase(mark);
   });
   undo.disabled = true;
   bar.append(
@@ -239,12 +235,16 @@ export function whiteboard(root, editor, update) {
     }
   }
   async function erase(mark) {
-    if (await update({ shape: 'erase', mark })) render(drawings.filter((item) => item.id !== mark));
+    if (!await update({ shape: 'erase', mark })) return;
+    const index = added.indexOf(mark);
+    if (index !== -1) added.splice(index, 1);
+    undo.disabled = !added.length;
+    render(drawings.filter((item) => item.id !== mark));
   }
   image.addEventListener('pointerdown', (e) => {
     if (e.button !== 0 || drawPending) return;
     if (mode === 'erase') {
-      if (e.target.dataset.mark) erase(e.target.dataset.mark);
+      if (e.target.dataset.mark) void erase(e.target.dataset.mark);
       return;
     }
     image.focus({ preventScroll: true });
@@ -260,7 +260,7 @@ export function whiteboard(root, editor, update) {
     if (e.pointerId !== active) return;
     active = undefined;
     advance(point(e));
-    finish();
+    void finish();
   });
   image.addEventListener('lostpointercapture', () => {
     if (active === undefined) return;
@@ -291,7 +291,7 @@ export function whiteboard(root, editor, update) {
       e.preventDefault();
       if (points) {
         advance(position);
-        finish();
+        void finish();
       } else points = [position, position];
     } else if (e.key === 'Escape') {
       points = undefined;

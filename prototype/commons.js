@@ -73,7 +73,7 @@ function walk(dx, dy) {
 for (const button of document.querySelectorAll('[data-walk]')) {
   button.addEventListener('click', () => walk(...button.dataset.walk.split(',').map(Number)));
 }
-canvas.addEventListener('keydown', (event) => {
+document.querySelector('#commons-movement').addEventListener('keydown', (event) => {
   const move = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
@@ -124,5 +124,5 @@ async function refresh() {
     /* The local Commons stays available if the connection drops. */
   }
 }
-refresh();
-setInterval(refresh, 3200);
+void refresh();
+setInterval(() => void refresh(), 3200);

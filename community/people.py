@@ -95,8 +95,11 @@ def field(value, kind):
         value = value.strip().lower()
         if kind == "handle" and re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,23}", value):
             return value
-        if kind == "email" and len(value) <= 250 and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", value):
-            return value
+        if kind == "email" and len(value) <= 250 and not any(c.isspace() for c in value):
+            local, separator, domain = value.partition("@")
+            domain_name, _, extension = domain.rpartition(".")
+            if local and separator and "@" not in domain and domain_name and extension:
+                return value
         if kind == "phone":
             value = re.sub(r"[ ()-]", "", value)
             if re.fullmatch(r"\+[1-9][0-9]{7,14}", value):

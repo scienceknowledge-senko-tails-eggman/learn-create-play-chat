@@ -57,11 +57,15 @@ def options(db, user):
 def base_origin(handler):
     configured = os.environ.get("LCPC_AUTH_ORIGIN", "")
     if configured:
-        return configured.rstrip("/")
+        origin = urlsplit(configured)
+        loopback = origin.hostname in ("localhost", "127.0.0.1") and not os.environ.get("VERCEL")
+        if (origin.hostname and not origin.username and origin.path in ("", "/")
+                and not origin.query and not origin.fragment
+                and (origin.scheme == "https" or (loopback and origin.scheme == "http"))):
+            return configured.rstrip("/")
+        raise ApiError(503, "Configure the sign-in origin for this deployment.")
     host = handler.headers.get("Host", "")
     hostname = urlsplit("//" + host).hostname
-    if hostname in ("localhost", "127.0.0.1"):
-        return "http://" + host
     if not hostname or not (hostname.endswith(".vercel.app") or hostname.endswith(".chatgpt.site")):
         raise ApiError(503, "Configure the sign-in origin for this deployment.")
     return "https://" + host

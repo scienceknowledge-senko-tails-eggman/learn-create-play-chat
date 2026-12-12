@@ -210,7 +210,7 @@ function encoded(value) {
   return btoa(String.fromCharCode(...new Uint8Array(value)))
     .replaceAll('+', '-')
     .replaceAll('/', '_')
-    .replace(/=+$/, '');
+    .replaceAll('=', '');
 }
 function credentialJSON(credential) {
   if (!credential) throw new Error('A passkey was not selected.');
@@ -312,4 +312,4 @@ async function load() {
     byId('account-providers').append(link);
   }
 }
-run(load)();
+void run(load)();
