@@ -1205,5 +1205,18 @@
   "Sound sequence": "Séquence sonore",
   "Puzzle sequence": "Séquence de formes",
   "Here with you": "Ici avec toi",
-  "Clubhouse floor": "Plan du club"
+  "Clubhouse floor": "Plan du club",
+  "GitHub sign-in": "Connexion avec GitHub",
+  "Sign in with GitHub": "Se connecter avec GitHub",
+  "GitHub sign-in needs setup.": "La connexion avec GitHub doit être configurée.",
+  "Use an existing playground account": "Utiliser un compte existant du terrain de jeu",
+  "Use your previous sign-in method once to link GitHub and keep your saved work.": "Utilise une fois ton ancienne méthode de connexion pour associer GitHub et conserver ton travail.",
+  "Use an existing passkey": "Utiliser une clé d’accès existante",
+  "Continue to GitHub": "Continuer vers GitHub",
+  "Sign in to existing account": "Se connecter au compte existant",
+  "GitHub account connected.": "Compte GitHub associé.",
+  "Link GitHub": "Associer GitHub",
+  "GitHub did not finish signing in. Try again.": "La connexion avec GitHub a échoué. Réessaie.",
+  "That GitHub account is already linked to another playground account.": "Ce compte GitHub est déjà associé à un autre compte du terrain de jeu.",
+  "Sign in with your linked GitHub account.": "Connecte-toi avec ton compte GitHub associé."
 }

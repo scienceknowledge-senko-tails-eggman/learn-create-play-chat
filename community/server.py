@@ -437,7 +437,6 @@ POST_ROUTES = {
     "/api/hidden": hide_room,
     "/api/presence": people.ping,
     "/api/profile/settings": people.settings,
-    "/api/account/method": people.save_method,
     "/api/direct/start": people.direct,
     "/api/rooms/create": public_room,
     "/api/rooms/delete": delete_room,
@@ -518,22 +517,35 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(content)
 
+    def legacy_sign_in(self, db, session, account):
+        if identity.github_linked(db, account):
+            raise ApiError(409, "Sign in with your linked GitHub account.")
+        if identity.github_credentials():
+            return identity.github_start(db, session["id"], identity.base_origin(self), account), None
+        return people.profile(db, account), people.session_token(db, account)
+
     def api(self, url, routes, data):
         try:
             with closing(self.connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE" if self.command == "POST" else "BEGIN")
                 session = self.normalize_session(db)
                 status = 200
-                if url.path == "/api/account/login" and self.command == "POST":
-                    response, token, status = people.login(db, data)
+                if url.path == "/api/account/login" and self.command == "POST" and session:
+                    response, account, status = people.authenticate_legacy(db, data)
+                    token = None
+                    if account:
+                        response, token = self.legacy_sign_in(db, session, account)
                 elif url.path == "/api/account/provider" and self.command == "POST" and session:
-                    response, token = identity.provider_start(db, session["id"], data, identity.base_origin(self)), None
-                elif url.path in ("/api/account/passkey/enroll", "/api/account/passkey/begin",
-                                  "/api/account/passkey/save", "/api/account/passkey/finish") and session and self.command == "POST":
-                    response, token = identity.passkey(db, session["id"], url.path.rsplit("/", 1)[-1],
-                                                       data, identity.base_origin(self))
-                elif url.path == "/api/account/create" and self.command == "POST" and session:
-                    response, token = people.create(db, session["id"], data)
+                    if data.get("provider") != "github":
+                        raise ApiError(404, "Sign in with GitHub.")
+                    user = session["id"]
+                    account = user if people.profile(db, user)["account"] else None
+                    response, token = identity.github_start(db, user, identity.base_origin(self), account), None
+                elif url.path == "/api/account/passkey/begin" and session and self.command == "POST":
+                    response, token = identity.passkey_start(db, session["id"], identity.base_origin(self)), None
+                elif url.path == "/api/account/passkey/finish" and session and self.command == "POST":
+                    account = identity.passkey_account(db, session["id"], data, identity.base_origin(self))
+                    response, token = self.legacy_sign_in(db, session, account)
                 elif url.path == "/api/account/logout" and self.command == "POST":
                     jar = SimpleCookie(self.headers.get("Cookie", ""))
                     current = jar.get(COOKIE)
@@ -710,32 +722,7 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.json_response(200, {"status": "ready"})
 
-    def contact_api(self, data):
-        try:
-            with closing(self.connect()) as db:
-                session = self.normalize_session(db)
-                if not session:
-                    raise ApiError(401, "Sign in to verify a contact.")
-                user = session["id"]
-                profile = people.profile(db, user)
-                if not profile["account"]:
-                    raise ApiError(403, "Create an account before verifying a contact.")
-            kind = data.get("kind")
-            code = text(data, "code", 8) if "code" in data else None
-            value = identity.verify_contact(profile, kind, code)
-            if code:
-                with closing(self.connect()) as db, db:
-                    db.execute("BEGIN IMMEDIATE")
-                    db.execute("""INSERT INTO account_contacts VALUES (?,?,?)
-                                  ON CONFLICT(user,kind) DO UPDATE SET value=excluded.value""", (user,kind,value))
-            self.json_response(200, {"verified": bool(code)})
-        except ApiError as error:
-            self.json_response(error.status, {"error": str(error)})
-        except sqlite3.Error:
-            self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
-
     def oauth_callback(self, url):
-        provider = url.path.rsplit("/", 1)[-1]
         params = {key: values[-1] for key, values in parse_qs(url.query).items()}
         try:
             with closing(self.connect()) as db, db:
@@ -744,19 +731,20 @@ class Handler(SimpleHTTPRequestHandler):
                 if not session:
                     raise ApiError(401, "Sign-in session expired.")
                 user = session["id"]
-                nonce = identity.read_challenge(db, user, provider, text(params, "state", 80))
-            subject = identity.exchange(provider, text(params, "code", 512), nonce, identity.base_origin(self))
+                state = json.loads(identity.read_challenge(db, user, "github", text(params, "state", 80)))
+            subject = identity.github_subject(text(params, "code", 512), state["verifier"], identity.base_origin(self))
             with closing(self.connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
-                token = identity.connect_provider(db, user, provider, subject)
+                token = identity.connect_github(db, user, subject, state["account"])
             self.send_response(303)
             self.send_header("Location", "/account.html?connected=1")
             scheme = self.headers.get("X-Forwarded-Proto", "").split(",")[0]
             secure = "" if identity.base_origin(self).startswith("http:") and scheme != "https" else "; Secure"
             self.send_header("Set-Cookie", f"{COOKIE}={token}; Path=/; HttpOnly; SameSite=Lax; Max-Age={people.LIFETIME}{secure}")
-        except (ApiError, sqlite3.Error, ValueError):
+        except (ApiError, KeyError, sqlite3.Error, ValueError) as error:
+            reason = "linked" if isinstance(error, ApiError) and error.status == 409 else "github"
             self.send_response(303)
-            self.send_header("Location", "/account.html?error=provider")
+            self.send_header("Location", "/account.html?error=" + reason)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
 
@@ -764,7 +752,7 @@ class Handler(SimpleHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == "/api/health":
             self.health()
-        elif url.path.startswith("/api/account/oauth/"):
+        elif url.path == identity.GITHUB_CALLBACK:
             self.oauth_callback(url)
         elif url.path == "/api/feedback":
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
@@ -805,9 +793,7 @@ class Handler(SimpleHTTPRequestHandler):
             except ApiError as error:
                 self.json_response(error.status, {"error": str(error)})
                 return
-        if url.path == "/api/account/contact":
-            self.contact_api(data)
-        elif url.path == "/api/feedback":
+        if url.path == "/api/feedback":
             self.feedback_api(data)
         elif url.path == "/api/helper":
             self.helper_api(data)

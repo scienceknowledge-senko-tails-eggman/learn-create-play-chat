@@ -1205,5 +1205,18 @@
   "Sound sequence": "تسلسل الأصوات",
   "Puzzle sequence": "تسلسل الأشكال",
   "Here with you": "الموجودون معك",
-  "Clubhouse floor": "أرضية النادي"
+  "Clubhouse floor": "أرضية النادي",
+  "GitHub sign-in": "تسجيل الدخول عبر GitHub",
+  "Sign in with GitHub": "سجّل الدخول عبر GitHub",
+  "GitHub sign-in needs setup.": "يلزم إعداد تسجيل الدخول عبر GitHub.",
+  "Use an existing playground account": "استخدم حسابك الحالي في ساحة الإبداع",
+  "Use your previous sign-in method once to link GitHub and keep your saved work.": "استخدم طريقة الدخول السابقة مرة واحدة لربط GitHub والاحتفاظ بأعمالك المحفوظة.",
+  "Use an existing passkey": "استخدم مفتاح مرور حاليًا",
+  "Continue to GitHub": "المتابعة إلى GitHub",
+  "Sign in to existing account": "سجّل الدخول إلى حسابك الحالي",
+  "GitHub account connected.": "تم ربط حساب GitHub.",
+  "Link GitHub": "ربط GitHub",
+  "GitHub did not finish signing in. Try again.": "لم يكتمل تسجيل الدخول عبر GitHub. حاول مجددًا.",
+  "That GitHub account is already linked to another playground account.": "حساب GitHub هذا مرتبط بالفعل بحساب آخر في ساحة الإبداع.",
+  "Sign in with your linked GitHub account.": "سجّل الدخول باستخدام حساب GitHub المرتبط."
 }
