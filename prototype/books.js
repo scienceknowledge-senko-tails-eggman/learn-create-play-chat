@@ -118,8 +118,8 @@ byId('book-import').addEventListener('submit',action(async () => {
 byId('book-prev').addEventListener('click',action(() => turn(index - 1)));
 byId('book-next').addEventListener('click',action(() => turn(index + 1)));
 pageNumber.addEventListener('change',action(() => turn((Number(pageNumber.value) || 1) - 1)));
-byId('book-stage').addEventListener('keydown',event => {
-  if (event.target === event.currentTarget && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+reader.addEventListener('keydown',event => {
+  if (event.target.matches('#book-prev, #book-next') && ['ArrowLeft','ArrowRight'].includes(event.key)) {
     action(() => turn(index + (event.key === 'ArrowLeft' ? -1 : 1)))(event);
   }
 });

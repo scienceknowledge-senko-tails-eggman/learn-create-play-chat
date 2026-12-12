@@ -47,14 +47,14 @@
       </section>
       <section class="tool-card book-reader" id="book-reader" aria-labelledby="book-title" hidden>
         <h2 id="book-title" dir="auto">Book reader</h2>
-        <div class="book-stage" id="book-stage" tabindex="0" role="group" aria-label="Book pages. Use left and right arrow keys to turn pages.">
+        <div class="book-stage" id="book-stage">
           <div class="book-spine" aria-hidden="true"></div>
           <div class="book-page" id="book-page" dir="auto"></div>
         </div>
         <div class="tool-actions book-toolbar">
-          <button class="tool-button" type="button" id="book-prev">Previous page</button>
+          <button class="tool-button" type="button" id="book-prev" aria-keyshortcuts="ArrowLeft ArrowRight">Previous page</button>
           <label>Page <input type="number" min="1" id="book-page-number"></label>
-          <button class="tool-button" type="button" id="book-next">Next page</button>
+          <button class="tool-button" type="button" id="book-next" aria-keyshortcuts="ArrowLeft ArrowRight">Next page</button>
         </div>
         <p id="book-count" role="status"></p>
         <div class="tool-actions">

@@ -38,7 +38,8 @@ async function login() {
   await request('session', {});
   const start = await request('account/device/start', {});
   console.log('Open https://github.com/login/device and enter this code');
-  console.log(start.userCode);
+  if (!/^[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(start.userCode)) throw new Error('GitHub returned an invalid device code.');
+  process.stdout.write(encodeURIComponent(start.userCode) + '\n');
   let delay = start.interval;
   const deadline = Date.now() + start.expiresIn * 1000;
   while (Date.now() < deadline) {
@@ -113,9 +114,14 @@ try {
     if (!/^one_step_session=c_[A-Za-z0-9_-]{43}$/.test(cookie)) throw new Error('Run node lcpc.mjs login first.');
     if (command !== 'logout') await request('presence', { section:'cli' });
     const result = await commands[command]();
-    console.log(typeof result === 'string' ? result : JSON.stringify(result, null, 2));
+    const output = typeof result === 'string' ? result : JSON.stringify(result, null, 2);
+    const printable = [...output].filter(character => {
+      const code = character.codePointAt(0);
+      return code === 9 || code === 10 || (code >= 32 && (code < 127 || code > 159));
+    });
+    process.stdout.write(printable.join('') + '\n');
   }
 } catch (error) {
-  console.error(error.message);
+  process.stderr.write(JSON.stringify({ error:error.message }) + '\n');
   process.exitCode = 1;
 }
