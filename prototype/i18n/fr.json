@@ -1218,5 +1218,20 @@
   "Link GitHub": "Associer GitHub",
   "GitHub did not finish signing in. Try again.": "La connexion avec GitHub a échoué. Réessaie.",
   "That GitHub account is already linked to another playground account.": "Ce compte GitHub est déjà associé à un autre compte du terrain de jeu.",
-  "Sign in with your linked GitHub account.": "Connecte-toi avec ton compte GitHub associé."
+  "Sign in with your linked GitHub account.": "Connecte-toi avec ton compte GitHub associé.",
+  "Use the playground from a terminal": "Utiliser la plateforme depuis un terminal",
+  "Download the CLI": "Télécharger la CLI",
+  "Active in CLI outside the website": "Actif dans la CLI en dehors du site",
+  "Active on the website": "Actif sur le site",
+  "No recent activity": "Aucune activité récente",
+  "Share whether I am using the website or CLI when I appear online": "Indiquer si j’utilise le site ou la CLI quand j’apparais en ligne",
+  "CLI outside the website": "CLI en dehors du site",
+  "Website GUI": "Interface du site",
+  "Music": "Musique",
+  "3D books": "Livres en 3D",
+  "Dashboards": "Tableaux de bord",
+  "Read as a 3D book": "Lire comme un livre en 3D",
+  "Explore lesson data": "Explorer les données du cours",
+  "Next page": "Page suivante",
+  "Previous page": "Page précédente"
 }

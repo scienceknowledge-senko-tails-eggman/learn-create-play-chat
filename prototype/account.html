@@ -31,6 +31,13 @@
       <h2 id="account-providers-title">GitHub sign-in</h2>
       <button class="primary" type="button" id="github-sign-in" disabled>Sign in with GitHub</button>
       <p id="github-setup-status" hidden>GitHub sign-in needs setup.</p>
+      <details id="terminal-access">
+        <summary>Use the playground from a terminal</summary>
+        <p>GitHub Device Flow signs you in to the CLI. Browse learning topics, list your notebooks, or check progress without AI. Use the AI helper from the terminal when you want help.</p>
+        <p><a href="./cli.mjs" download="lcpc.mjs">Download the CLI</a></p>
+        <p>With Node.js installed, open the download folder in your terminal and run <code>node lcpc.mjs login</code>. Run <code>node lcpc.mjs help</code> to see the commands.</p>
+        <p hidden id="terminal-setup-status">Terminal sign-in needs GitHub Device Flow to be enabled.</p>
+      </details>
     </section>
     <details class="tool-card" id="account-forms" hidden>
       <summary>Use an existing playground account</summary>
@@ -45,12 +52,14 @@
     <section class="tool-card" id="profile-card" aria-labelledby="profile-title" hidden>
       <h2 id="profile-title">Public profile</h2>
       <p id="profile-handle"></p>
+      <p id="profile-interface" role="status"></p>
       <form class="tool-form" id="profile-settings">
         <label>Display name <input name="name" required maxlength="36"></label>
         <label>Logo <select name="logo"></select></label>
         <label>Presence indicator <select name="presence">
           <option value="hidden">Hide my status</option><option value="online">Show when online</option><option value="offline">Always appear offline</option>
         </select></label>
+        <label><input name="shareInterface" type="checkbox"> Share whether I am using the website or CLI when I appear online</label>
         <label><input name="discoverable" type="checkbox"> Let people find my profile</label>
         <label><input name="allowDm" type="checkbox"> Allow new direct messages</label>
         <div class="tool-actions">

@@ -82,6 +82,9 @@ function renderRoomList() {
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, node('span', room.kind === 'individual' ? room.name : t(room.name)));
     if (room.presence) button.append(node('span', t(room.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
+    if (room.interface) {
+      button.append(node('span', t(room.interface === 'cli' ? 'CLI outside the website' : 'Website GUI'), 'room-hidden-label'));
+    }
     if (room.hidden) button.append(node('span', t('Hidden'), 'room-hidden-label'));
     button.setAttribute('aria-current', String(room.id === current?.id));
     button.addEventListener('click', () => openRoom(room.id, true));
@@ -536,13 +539,26 @@ byId('public-form').addEventListener('submit', launch(async event => {
   byId('public-dialog').close();
   openRoom(room, true);
 }));
+let activeSearch = '';
+let searchSequence = 0;
+
 async function findPeople(query) {
+  activeSearch = query;
+  const revision = ++searchSequence;
   const result = await request('/api/people/search?' + new URLSearchParams({q:query}));
+  if (revision !== searchSequence) return;
   const list = byId('people-results');
+  if (list.contains(document.activeElement)) return;
+  const rendered = JSON.stringify(result.people);
+  if (list.dataset.profiles === rendered) return;
+  list.dataset.profiles = rendered;
   list.replaceChildren();
   for (const person of result.people) {
     const item = node('li', person.logo + ' ' + person.name + ' (@' + person.handle + ')');
     if (person.status) item.append(node('span', ' · ' + t(person.status === 'online' ? 'Online' : 'Offline')));
+    if (person.interface) {
+      item.append(node('span', ' · ' + t(person.interface === 'cli' ? 'CLI outside the website' : 'Website GUI')));
+    }
     if (person.canMessage) {
       const msg = node('button',t('Message'),'secondary');
       msg.type='button';
@@ -557,6 +573,17 @@ async function findPeople(query) {
   }
   if (!result.people.length) list.append(node('li',t('No matching profiles.')));
 }
+setInterval(() => {
+  if (document.hidden) return;
+  if (activeSearch) findPeople(activeSearch).catch(() => {});
+  if (rooms.some(room => room.kind === 'direct') && !lists.direct.contains(document.activeElement)) {
+    request('/api/rooms').then(result => {
+      const old = JSON.stringify(rooms);
+      rooms = result.rooms;
+      if (old !== JSON.stringify(rooms)) renderRoomList();
+    }).catch(() => {});
+  }
+}, 5000);
 byId('find-people').addEventListener('submit', launch(async event => {
   event.preventDefault();
   await findPeople(event.currentTarget.elements.query.value);

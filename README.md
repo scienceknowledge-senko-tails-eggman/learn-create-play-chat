@@ -12,6 +12,8 @@ Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, bui
 
 Browse as a guest, or sign in with GitHub to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
 
+You can also browse the learning library, list your notebooks, and check progress from a terminal. Use the optional CLI AI helper when you want a suggestion, or stay with the regular commands. [Terminal and learning workspace guide](docs/terminal-and-learning.md)
+
 ## Work together
 
 Open **Work together** on the page you want to use, create a private room for **2, 4, 6, or 8 people**, and share the invite. The host can share their screen for guests to watch or turn on shared controls where supported so guests can join in. Room members can see one another’s pointers on the page. Microphones start off. Each activity room belongs to its page. When your group switches activities, open **Work together** on the new page and share a fresh invite.

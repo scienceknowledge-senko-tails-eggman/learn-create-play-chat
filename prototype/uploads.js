@@ -234,6 +234,7 @@ function openDetail(entry, focus = true) {
   byId('entry-visibility').textContent = t(entry.public ? 'Public' : 'Private');
   byId('entry-counts').textContent = counts(entry);
   byId('entry-content').textContent = entry.content;
+  byId('entry-as-book').hidden = !entry.content || !document.documentElement.hasAttribute('data-vercel');
   byId('entry-content').hidden = !entry.content;
   if (refreshFiles) {
     const list = byId('attachment-list');
@@ -472,3 +473,14 @@ window.addEventListener('lcpc-sync', () => {
 });
 selectScope(scope);
 showRoute();
+
+
+byId('entry-as-book').addEventListener('click', () => {
+  if (!current?.content) return;
+  try {
+    sessionStorage.setItem('lcpc:topic-book', JSON.stringify({ title:current.topic, body:current.content }));
+    location.assign('./books.html?source=topic');
+  } catch {
+    announce('This topic could not be opened as a book.');
+  }
+});

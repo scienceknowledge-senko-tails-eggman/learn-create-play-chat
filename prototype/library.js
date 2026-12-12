@@ -215,7 +215,8 @@ function renderVideo(lesson, complete) {
   video.controls = true;
   video.playsInline = true;
   video.preload = 'metadata';
-  video.poster = mediaPath(lesson, 'webp');
+  video.poster = document.documentElement.hasAttribute('data-vercel')
+    ? './media/lesson-thumbs/' + lesson.id + '.webp' : mediaPath(lesson, 'webp');
   video.src = mediaPath(lesson, 'mp4');
   video.addEventListener('ended', () => complete());
   video.setAttribute('aria-label', t('Video: {title}', { title: t(lesson.title) }));
@@ -332,6 +333,15 @@ for (const button of formatButtons) {
       lessonPanel.append(source);
     }
     lessonPanel.append(container);
+    if (document.documentElement.hasAttribute('data-vercel')) {
+      const tools = element('div', undefined, 'tool-actions');
+      for (const [route,label] of [['books','Read as a 3D book'],['dashboards','Explore lesson data']]) {
+        const link = element('a', t(label), 'tool-button');
+        link.href = './' + route + '.html?lesson=' + encodeURIComponent(currentLesson.id);
+        tools.append(link);
+      }
+      lessonPanel.append(tools);
+    }
     lessonPanel.hidden = false;
   });
 }
@@ -342,6 +352,10 @@ window.addEventListener('lcpc-accessibility', event => {
     music.checked=false;
     backgroundMusic.pause();
   }
+});
+window.addEventListener('lcpc-provider-music', () => {
+  music.checked = false;
+  backgroundMusic.pause();
 });
 music.addEventListener('change', async () => {
   audioStatus.textContent = '';

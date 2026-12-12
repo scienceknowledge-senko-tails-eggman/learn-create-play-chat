@@ -185,6 +185,7 @@ byId('profile-settings').addEventListener(
       logo: form.elements.logo.value,
       presence: form.elements.presence.value,
       discoverable: form.elements.discoverable.checked,
+      shareInterface: form.elements.shareInterface.checked,
       allowDm: form.elements.allowDm.checked,
     });
     report('Profile saved.');
@@ -230,6 +231,12 @@ const passkeyAvailable =
   window.isSecureContext && window.PublicKeyCredential && !/^\d+\.\d+\.\d+\.\d+$/.test(location.hostname);
 byId('use-passkey').hidden = !passkeyAvailable;
 
+function showInterface(profile) {
+  const label = profile.currentInterface === 'cli' ? 'Active in CLI outside the website'
+    : profile.currentInterface === 'gui' ? 'Active on the website' : 'No recent activity';
+  if (byId('profile-interface').textContent !== t(label)) byId('profile-interface').textContent = t(label);
+}
+
 async function load() {
   const args = new URLSearchParams(location.search);
   if (args.get('error') === 'linked') {
@@ -246,8 +253,14 @@ async function load() {
     for (const logo of logos) form.elements.logo.add(new Option(logo, logo));
     for (const field of ['name', 'logo', 'presence']) form.elements[field].value = profile[field];
     form.elements.discoverable.checked = profile.discoverable;
+    form.elements.shareInterface.checked = profile.shareInterface;
+    showInterface(profile);
+    setInterval(() => {
+      if (!document.hidden) request('/api/profile').then(showInterface).catch(() => {});
+    }, 5000);
     form.elements.allowDm.checked = profile.allowDm;
   }
+  byId('terminal-setup-status').hidden = options.device;
   const configured = options.providers.github;
   const linked = options.connected.includes('github');
   const github = byId('github-sign-in');
