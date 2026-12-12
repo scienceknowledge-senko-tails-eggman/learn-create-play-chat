@@ -148,6 +148,7 @@ function updatePage(moveFocus) {
   const hash = location.hash;
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
   if (!nextLesson) {
+    delete document.documentElement.dataset.experienceMode;
     if (currentLesson) document.title = t('Learn Create Play Chat · Community playground');
     currentLesson = null;
     showDiscussion(null);
@@ -165,6 +166,7 @@ function updatePage(moveFocus) {
   }
 
   currentLesson = nextLesson;
+  document.documentElement.dataset.experienceMode = 'lesson';
   showDiscussion({ lesson: nextLesson.id });
   lessonHeader.className = 'lesson-header ' + currentLesson.color;
   document.querySelector('#lesson-subject').textContent = t(currentLesson.subject);
@@ -324,6 +326,7 @@ for (const button of formatButtons) {
     lessonPanel.querySelector('video')?.pause();
     lessonPanel.replaceChildren();
     const format = button.dataset.format;
+    document.documentElement.dataset.experienceMode = format;
     const { container, complete } = completionControls(currentLesson, format);
     renderFormat[format](currentLesson, complete);
     if (currentLesson.source) {

@@ -90,10 +90,13 @@ export function createTable(mount, board) {
     dispose();
     const chess = board.querySelector('.chess-board');
     const sudoku = board.querySelector('.sudoku-board');
+    view.scene.background = new THREE.Color(chess ? '#e5c59d' : sudoku ? '#cbe1f5' : '#a9ccad');
     if (chess || sudoku) {
       const count = chess ? 8 : 9;
       const cells = board.querySelectorAll('[data-cell]');
-      pieces.add(box('#43325e', 0, -0.24, 0, count + 0.42, 0.35, count + 0.42));
+      pieces.add(box(chess ? '#674630' : '#365f86', 0, -0.24, 0, count + 0.42, 0.35, count + 0.42));
+      const darkTile = chess ? '#af8056' : '#9abfda';
+      const lightTile = chess ? pale : '#e2f2ff';
       for (const [i, control] of [...cells].entries()) {
         const row = Math.floor(i / count),
           col = i % count;
@@ -101,7 +104,7 @@ export function createTable(mount, board) {
           z = row - (count - 1) / 2;
         const selected = control.getAttribute('aria-pressed') === 'true';
         const dark = chess ? (row + col) % 2 : (Math.floor(row / 3) + Math.floor(col / 3)) % 2;
-        const color = selected ? gold : control.dataset.legal === 'true' ? green : dark ? '#ab9ad0' : pale;
+        const color = selected ? gold : control.dataset.legal === 'true' ? green : dark ? darkTile : lightTile;
         const base = tile(control, x, z, 0.97, 0.97, color);
         const value = control.dataset.piece;
         if (value) {

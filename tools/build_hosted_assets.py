@@ -92,10 +92,20 @@ def add_navigation(page, name, prefix):
         page = page.replace('    <p id="godot-status"', f'    <p>{original[1].strip()}</p>\n    <p id="godot-status"', 1)
 
     page = re.sub(r'<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>', lambda _: nav, page, count=1, flags=re.S)
-    rail = "\n".join(('<aside class="playground-sidebar" aria-label="Explore the playground">',
+    label = escape(PUBLIC_PAGES[name][0])
+    bar = f'''<div class="workspace-bar">
+      <button type="button" class="workspace-control" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Sections</span></button>
+      <span class="workspace-location">{label}</span>
+      <button type="button" class="workspace-control" id="workspace-topbar" aria-expanded="true" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Top bar</span></button>
+      <button type="button" class="workspace-control" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
+    </div>'''
+    page = re.sub(r'(<header class="[^"]*site-header[^\"]*")', lambda match: bar + '\n' + match[1] + ' id="workspace-header"', page, count=1)
+    rail = "\n".join(('<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Explore the playground">',
                       '<a class="sidebar-brand" href="' + prefix + '">Playground</a>',
                       '<div class="sidebar-presence" data-site-presence role="status"></div>',
-                      '<nav aria-label="All sections">', *links(PUBLIC_PAGES), '</nav></aside>'))
+                      '<nav aria-label="All sections">', *links(PRIMARY), '<span class="sidebar-group">More tools</span>',
+                      *links(TOOLS), *links(FEEDBACK), *links(ACCOUNT), '</nav></aside>',
+                      '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close sections" tabindex="-1" hidden></button>'))
     page = page.replace('</header>', '</header>\n' + rail, 1)
     motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'
     if 'data-accessibility="reduced-motion"' not in page:
@@ -125,6 +135,9 @@ def add_navigation(page, name, prefix):
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
+                        f'  <script type="module" src="{prefix}workspace.js"></script>\n'
                         f'  <script type="module" src="{prefix}presence.js"></script>\n'
                         f'  <script type="module" src="{prefix}music.js"></script>\n</head>', 1)
 
@@ -154,7 +167,8 @@ def add_activity(page, prefix="./"):
 
 def render_vercel(name):
     page = (SOURCE / name).read_text(encoding="utf-8")
-    page = page.replace('<html lang="en">', '<html lang="en" data-vercel>')
+    experience = "home" if name == "index.html" else name.removesuffix(".html")
+    page = page.replace('<html lang="en">', f'<html lang="en" data-vercel data-experience="{experience}">')
     if name == "community.html":
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
@@ -216,7 +230,7 @@ def build(platform):
         shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
     if platform == "vercel":
         godot_page = destination / "games" / "godot" / "index.html"
-        page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel>')
+        page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')
         name = "games/godot/index.html"
         page = add_navigation(add_metadata(page, name), name, "../../")
         godot_page.write_text(add_activity(page, "../../"), encoding="utf-8")

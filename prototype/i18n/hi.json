@@ -1256,5 +1256,14 @@
   "Try a button above or type help.": "ऊपर कोई बटन चुनें या help लिखें।",
   "Using a guest profile.": "आप अतिथि प्रोफ़ाइल का इस्तेमाल कर रहे हैं।",
   "Copied. Paste into Terminal.": "कॉपी हो गया। टर्मिनल में पेस्ट करें।",
-  "Copied. Paste into PowerShell.": "कॉपी हो गया। PowerShell में पेस्ट करें।"
+  "Copied. Paste into PowerShell.": "कॉपी हो गया। PowerShell में पेस्ट करें।",
+  "Sections": "अनुभाग",
+  "Top bar": "ऊपरी पट्टी",
+  "Focus": "फ़ोकस",
+  "Close sections": "अनुभाग बंद करें",
+  "Explore in 3D": "3D में देखें",
+  "Rotate view": "दृश्य घुमाएँ",
+  "Show illustration": "चित्र दिखाएँ",
+  "Back to studio": "स्टूडियो में लौटें",
+  "Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.": "रोबोट बनाएँ, संगीत रचें, शतरंज खेलें या आराम करें। अकेले आएँ या किसी दोस्त के साथ।"
 }

@@ -45,27 +45,31 @@
       </nav>
     </header>
     <section id="game" class="game-panel" aria-labelledby="game-title">
-      <div class="game-heading">
-        <h2 id="game-title" tabindex="-1">Chess</h2>
-        <label class="game-mode"><span>Play mode</span><select id="play-mode"></select></label>
+      <div class="game-console">
+        <div class="game-heading">
+          <h2 id="game-title" tabindex="-1">Chess</h2>
+          <label class="game-mode"><span>Play mode</span><select id="play-mode"></select></label>
+        </div>
+        <p id="game-instructions"></p>
+        <p id="game-status" role="status" aria-atomic="true"></p>
+        <label class="game-depth-option"><input type="checkbox" id="game-3d" checked> 3D board</label>
+        <div class="game-actions">
+          <button type="button" class="game-button" id="new-game">New game</button>
+          <button type="button" class="game-button" id="undo" hidden>Undo</button>
+          <button type="button" class="game-button" id="hint" hidden>Ask the computer</button>
+          <button type="button" class="game-button" id="share-game">Share game link</button>
+        </div>
+        <label id="share-field" hidden><span>Share link</span><input id="game-url" readonly dir="ltr"></label>
+        <p id="share-status" role="status"></p>
       </div>
-      <p id="game-instructions"></p>
-      <p id="game-status" role="status" aria-atomic="true"></p>
-      <div class="game-actions"><label class="game-depth-option"><input type="checkbox" id="game-3d" checked> 3D board</label></div>
-      <details class="tabletop-panel" id="tabletop" data-vercel-only>
-        <summary>Play at the 3D table</summary>
-        <p>Tap a piece or tile to play. Drag to rotate the view. The keyboard board stays available below.</p>
-        <div id="tabletop-world"></div>
-      </details>
-      <div id="game-board" class="board-depth"></div>
-      <div class="game-actions">
-        <button type="button" class="game-button" id="new-game">New game</button>
-        <button type="button" class="game-button" id="undo" hidden>Undo</button>
-        <button type="button" class="game-button" id="hint" hidden>Ask the computer</button>
-        <button type="button" class="game-button" id="share-game">Share game link</button>
+      <div class="game-stage">
+        <details class="tabletop-panel" id="tabletop" data-vercel-only>
+          <summary>Play at the 3D table</summary>
+          <p>Tap a piece or tile to play. Drag to rotate the view. The keyboard board stays available below.</p>
+          <div id="tabletop-world"></div>
+        </details>
+        <div id="game-board" class="board-depth"></div>
       </div>
-      <label id="share-field" hidden><span>Share link</span><input id="game-url" readonly dir="ltr"></label>
-      <p id="share-status" role="status"></p>
     </section>
     <section id="web-tools" class="game-panel" aria-labelledby="web-tools-title">
       <h2 id="web-tools-title">Web tools and emulators</h2>

@@ -57,6 +57,23 @@ export function textSprite(text, accent = '#341f58') {
   return sprite;
 }
 
+export function linkModels(view, models) {
+  let start;
+  view.canvas.addEventListener('pointerdown', event => {
+    if (event.button === 0) start = [event.clientX, event.clientY];
+  });
+  view.canvas.addEventListener('pointerup', event => {
+    if (!start) return;
+    const distance = Math.hypot(event.clientX - start[0], event.clientY - start[1]);
+    start = undefined;
+    if (distance > 8 || event.button !== 0) return;
+    let hit = view.pick(event.clientX, event.clientY, models);
+    while (hit && !hit.userData.destination) hit = hit.parent;
+    if (hit) location.assign(hit.userData.destination);
+  });
+  view.canvas.addEventListener('pointercancel', () => { start = undefined; });
+}
+
 export function stage(
   container,
   { background = '#eae1ff', size = 8, target = [0, 1, 0], angle = 0.65, pitch = 0.58 } = {},
