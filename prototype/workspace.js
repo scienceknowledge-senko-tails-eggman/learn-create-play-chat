@@ -36,28 +36,32 @@ function render() {
 }
 
 function update(changes) {
-  preferences[device()] = { ...current, ...changes };
+  preferences[device()] = { ...preferences[device()], ...current, ...changes };
   try { localStorage.setItem(key, JSON.stringify(preferences)); }
   catch { /* The preference stays active on this page. */ }
   render();
 }
 
 function closeSections() {
-  update({ sidebar:false });
+  update({ sidebar:false, restore:null });
   sections.focus();
 }
 
 sections.addEventListener('click', () => {
   if (current.sidebar) closeSections();
   else {
-    update({ sidebar:true });
+    update({ sidebar:true, restore:null });
     if (!wide.matches) sidebar.querySelector('[aria-current]')?.focus();
   }
 });
-topbar.addEventListener('click', () => update({ header:!current.header }));
+topbar.addEventListener('click', () => update({ header:!current.header, restore:null }));
 focus.addEventListener('click', () => {
-  if (current.sidebar || current.header) update({ sidebar:false, header:false });
-  else update({ sidebar:wide.matches, header:true });
+  if (current.sidebar || current.header) {
+    update({ sidebar:false, header:false, restore:current });
+  } else {
+    const previous = preferences[device()]?.restore || { sidebar:wide.matches, header:true };
+    update({ ...previous, restore:null });
+  }
 });
 shade.addEventListener('click', closeSections);
 document.addEventListener('keydown', event => {
