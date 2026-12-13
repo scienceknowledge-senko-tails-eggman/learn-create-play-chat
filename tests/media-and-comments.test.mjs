@@ -21,6 +21,15 @@ test('media URLs preserve packaged paths and local blobs', () => {
   }
 });
 
+test('practice playback ignores the page route and preserves local recordings', () => {
+  const moduleURL = 'https://club.example/app/languages.js';
+  const path = practiceAudioPath('en', 'hello');
+  assert.equal(localMediaURL(path, moduleURL), 'https://club.example/app/media/practice/en-hello.mp3');
+  const recording = 'blob:https://club.example/recording';
+  assert.equal(localMediaURL(recording, moduleURL), recording);
+  assert.throws(() => localMediaURL('blob:https://other.example/recording', moduleURL), TypeError);
+});
+
 test('practice audio covers the entire catalog and rejects unknown keys', async () => {
   const catalog = JSON.parse(await readFile(new URL('../prototype/language-practice.json', import.meta.url)));
   for (const [language, record] of Object.entries(catalog)) {

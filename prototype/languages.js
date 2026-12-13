@@ -53,7 +53,8 @@ function audioPlayer(url, label) {
   const player = element('audio', undefined, 'practice-audio');
   player.controls = true;
   player.preload = 'metadata';
-  player.src = localMediaURL(url);
+  // Packaged audio lives beside this module, independent of the page URL.
+  player.src = localMediaURL(url, import.meta.url);
   player.setAttribute('aria-label', label);
   return player;
 }
