@@ -27,6 +27,7 @@ completionSound.preload = 'none';
 completionSound.volume = 0.3;
 const completedInPage = new Set();
 let releaseModel;
+let refreshCompletion;
 
 let lessons = [];
 let currentLesson = null;
@@ -41,6 +42,38 @@ function element(tag, text, className) {
 function mediaPath(lesson, extension) {
   return './media/' + lesson.id + '.' + extension;
 }
+
+function setupIdeas() {
+  const link = document.querySelector('#idea-link');
+  const shuffle = document.querySelector('#shuffle-idea');
+  const choices = [
+    ['Play chess', './games.html#chess'],
+    ['Solve a Sudoku', './games.html#sudoku'],
+    ['Play Solitaire', './games.html#solitaire'],
+  ];
+  if (document.documentElement.hasAttribute('data-vercel')) {
+    choices.push(['Make a beat', './media.html'], ['Listen to music', './music.html'],
+      ['Explore the Commons', './commons.html']);
+  }
+  const topics = lessons.map(lesson => [lesson.title, '#lesson-' + lesson.id]);
+  // Alternate lessons and other activities so the larger library never dominates.
+  let pool = Math.random() < .5 ? topics : choices;
+  const decks = new Map([[topics, []], [choices, []]]);
+  function suggest() {
+    const deck = decks.get(pool);
+    if (!deck.length) deck.push(...pool);
+    const [[title, href]] = deck.splice(Math.floor(Math.random() * deck.length), 1);
+    link.href = href;
+    link.textContent = t(title);
+    pool = pool === topics ? choices : topics;
+  }
+  if (!topics.length) return;
+  suggest();
+  shuffle.addEventListener('click', suggest);
+  document.querySelector('.idea-strip').hidden = false;
+}
+
+const cardProgress = new Map();
 
 function renderCards() {
   for (const lesson of lessons) {
@@ -61,9 +94,14 @@ function renderCards() {
     );
     const arrow = element('span', '→', 'card-arrow');
     arrow.setAttribute('aria-hidden', 'true');
-    card.append(image, info, arrow);
+    const footer = element('span', undefined, 'card-footer');
+    const progress = element('span', undefined, 'card-progress');
+    cardProgress.set(lesson, progress);
+    footer.append(progress, arrow);
+    card.append(image, info, footer);
     categories.querySelector('[data-category="' + lesson.category + '"]').append(card);
   }
+  refreshCards();
   categories.hidden = false;
 }
 
@@ -78,6 +116,16 @@ function isComplete(lesson, format) {
     return localStorage.getItem(key) === 'yes';
   } catch {
     return false;
+  }
+}
+
+function refreshCards() {
+  for (const [lesson, progress] of cardProgress) {
+    const n = [...formatButtons].filter(button => isComplete(lesson, button.dataset.format)).length;
+    progress.hidden = !n;
+    progress.classList.toggle('finished', n === formatButtons.length);
+    progress.textContent = n === formatButtons.length ? '✓ ' + t('Lesson complete')
+      : t('{n} of {total} formats complete', { n, total: formatButtons.length });
   }
 }
 
@@ -116,10 +164,31 @@ function completionControls(lesson, format) {
 
   function showComplete(animate, moveFocus) {
     check.hidden = false;
-    label.textContent = message;
     container.classList.add('step-finished');
     if (animate) status.classList.add('completed-now');
     if (markButton) markButton.hidden = true;
+    const next = [...formatButtons].find(button => !isComplete(lesson, button.dataset.format));
+    const target = next?.dataset.format || 'subjects';
+    if (container.dataset.next === target) return;
+    container.dataset.next = target;
+    label.textContent = next ? message : t('Lesson complete');
+    container.querySelector('[data-followup]')?.remove();
+    if (next) {
+      const action = element('button', next.firstChild.textContent.trim(), 'activity-choice');
+      action.type = 'button';
+      action.dataset.followup = '';
+      action.addEventListener('click', () => {
+        next.click();
+        next.focus();
+        next.scrollIntoView({ block: 'center' });
+      });
+      container.append(action);
+    } else {
+      const back = element('a', t('All subjects'), 'back-link');
+      back.href = '#subjects';
+      back.dataset.followup = '';
+      container.append(back);
+    }
     if (moveFocus) status.focus();
   }
 
@@ -138,11 +207,15 @@ function completionControls(lesson, format) {
     }
   }
 
-  if (isComplete(lesson, format)) showComplete(false, false);
+  refreshCompletion = () => {
+    if (isComplete(lesson, format)) showComplete(false, false);
+  };
+  refreshCompletion();
   return { container, complete };
 }
 
 function updatePage(moveFocus) {
+  refreshCompletion = undefined;
   releaseModel?.();
   releaseModel = undefined;
   if (location.hash === '#lesson-mechanics') history.replaceState(null, '', '#lesson-robotics');
@@ -155,6 +228,7 @@ function updatePage(moveFocus) {
     showDiscussion(null);
     lessonPage.hidden = true;
     lessonPanel.replaceChildren();
+    refreshCards();
     library.hidden = false;
     if (hash === '#subjects') {
       const subjects = document.querySelector('#subjects');
@@ -449,6 +523,7 @@ async function initialize() {
     lessons = await response.json();
     renderCards();
     updatePage(false);
+    setupIdeas();
   } catch {
     const error = document.querySelector('#load-error');
     error.textContent = t('The lesson list could not load. Refresh the page to try again.');
@@ -457,5 +532,14 @@ async function initialize() {
 }
 initialize();
 
-window.addEventListener('lcpc-progress', () => { if (currentLesson) renderProgress(currentLesson); });
+function refreshProgress() {
+  if (currentLesson) {
+    renderProgress(currentLesson);
+    refreshCompletion?.();
+  } else refreshCards();
+}
+window.addEventListener('lcpc-progress', refreshProgress);
+window.addEventListener('storage', event => {
+  if (event.key?.startsWith('one-step:complete:')) refreshProgress();
+});
 syncLessonProgress();
