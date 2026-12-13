@@ -13,7 +13,7 @@ const practiceFiles = new Map();
 for (const language of ['en', 'ar', 'es', 'fr', 'zh', 'hi', 'pt']) {
   const files = new Map();
   for (const phrase of ['hello', 'thanks', 'repeat', 'slow', 'help', 'understand']) {
-    files.set(phrase, `./media/practice/${language}-${phrase}.mp3`);
+    files.set(phrase, new URL(`./media/practice/${language}-${phrase}.mp3`, import.meta.url).href);
   }
   practiceFiles.set(language, files);
 }
