@@ -30,6 +30,13 @@ class FileResponseTests(unittest.TestCase):
         self.assertIn("sandbox", response.getheader("Content-Security-Policy"))
         self.assertEqual(response.read(), data)
 
+    def test_attachment_name_stays_on_one_header_line(self):
+        response = self.response(b"data", "café\r\nX-Test: one\nfile.txt")
+        self.assertIsNone(response.getheader("X-Test"))
+        self.assertTrue(response.getheader("Content-Disposition").endswith(
+            "caf%C3%A9X-Test%3A%20onefile.txt"))
+        self.assertEqual(response.read(), b"data")
+
     def test_invalid_media_is_never_sent(self):
         for options in ({"preview": True}, {"rendered": True}):
             response = self.response(b"invalid media", "photo.jpg", **options)

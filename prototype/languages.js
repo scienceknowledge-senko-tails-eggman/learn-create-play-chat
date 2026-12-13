@@ -1,4 +1,5 @@
 import { appLanguage, direction, t } from './i18n.js';
+import { localMediaURL } from './media-url.js';
 import { downloadLink } from './file-download.js';
 
 const byId = (id) => document.getElementById(id);
@@ -52,7 +53,7 @@ function audioPlayer(url, label) {
   const player = element('audio', undefined, 'practice-audio');
   player.controls = true;
   player.preload = 'metadata';
-  player.src = url;
+  player.src = localMediaURL(url);
   player.setAttribute('aria-label', label);
   return player;
 }
