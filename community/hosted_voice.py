@@ -16,6 +16,7 @@ ACTIVITY_PAGES = frozenset({
     "/", "/games.html", "/games/godot/", "/uploads.html", "/media.html", "/study.html",
     "/languages.html", "/religion.html", "/sessions.html", "/task.html", "/feedback.html", "/community.html",
     "/computer.html", "/themes.html", "/commons.html", "/account.html", "/books.html", "/youtube.html",
+    "/music.html",
 })
 ACTIVITY_LIMITS = (2, 4, 6, 8)
 INVITE_LIFETIME = 4 * 3600
@@ -98,7 +99,11 @@ def join_activity(db, user, data):
 
 def activity_grant(db, user, info, secret):
     host = hmac.compare_digest(info["owner"], signed(secret, b"activity-owner:", user.encode()).decode())
-    sources = ("microphone", "screen_share", "screen_share_audio") if host else ("microphone",)
+    sources = ("microphone",)
+    if host:
+        sources += ("screen_share_audio",)
+        if info["page"] != "/music.html":
+            sources += ("screen_share",)
     return {"host": host, "capacity": info["capacity"], "page": info["page"],
             **room_grant(db, user, "activity-" + info["room"], info["capacity"], sources,
                          {"role": "host" if host else "guest"})}

@@ -1278,5 +1278,20 @@
   "YouTube player": "Reproductor de YouTube",
   "Close player": "Cerrar reproductor",
   "Find a video on YouTube": "Buscar un video en YouTube",
-  "Video source": "Fuente del video"
+  "Video source": "Fuente del video",
+  "Listening Room": "Sala de escucha",
+  "Open listening room": "Abrir sala de escucha",
+  "Listen together": "Escuchar juntos",
+  "Choose music": "Elige música",
+  "Choose a track": "Elige una pista",
+  "Play an audio file": "Reproducir un archivo de audio",
+  "Listen to room music": "Escuchar la música de la sala",
+  "Mute room music": "Silenciar la música de la sala",
+  "Open player overlay": "Abrir el reproductor flotante",
+  "Close overlay": "Cerrar el reproductor flotante",
+  "My volume": "Mi volumen",
+  "Share selected track": "Compartir pista seleccionada",
+  "Share tab audio": "Compartir audio de la pestaña",
+  "Stop sharing music": "Dejar de compartir música",
+  "Play a track on your own or invite friends to hear it with you.": "Reproduce una pista por tu cuenta o invita a tus amigos a escucharla contigo."
 }

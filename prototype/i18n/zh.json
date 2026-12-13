@@ -1278,5 +1278,20 @@
   "YouTube player": "YouTube 播放器",
   "Close player": "关闭播放器",
   "Find a video on YouTube": "在 YouTube 查找视频",
-  "Video source": "视频来源"
+  "Video source": "视频来源",
+  "Listening Room": "听歌房",
+  "Open listening room": "打开听歌房",
+  "Listen together": "一起听",
+  "Choose music": "选择音乐",
+  "Choose a track": "选择曲目",
+  "Play an audio file": "播放音频文件",
+  "Listen to room music": "收听房间音乐",
+  "Mute room music": "将房间音乐静音",
+  "Open player overlay": "打开播放器浮层",
+  "Close overlay": "关闭浮层",
+  "My volume": "我的音量",
+  "Share selected track": "分享所选曲目",
+  "Share tab audio": "分享标签页音频",
+  "Stop sharing music": "停止分享音乐",
+  "Play a track on your own or invite friends to hear it with you.": "独自播放曲目，或邀请朋友一起听。"
 }

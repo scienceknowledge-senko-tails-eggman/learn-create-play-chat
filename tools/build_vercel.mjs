@@ -32,7 +32,7 @@ await build({
     name: 'site-translations',
     setup(build) {
       build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
-      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/(theme|api)\.js$/ }, ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }));
+      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/(theme|api|music-room)\.js$/ }, ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }));
     },
   }],
   target: ['es2022'],

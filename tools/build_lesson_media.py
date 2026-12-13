@@ -330,6 +330,20 @@ def write_audio(path, duration, notes):
                         "-i", str(wave_path), "-c:a", "libvorbis", str(path)], check=True)
 
 
+def build_listening_tracks():
+    window_chords = ((130.81, 196, 246.94, 329.63), (110, 164.81, 261.63, 329.63),
+                     (87.31, 174.61, 220, 261.63), (98, 146.83, 246.94, 293.66))
+    notes = [(measure * 3.6 + step * .45, window_chords[measure % 4][tone], 1.55, .19)
+             for measure in range(8) for step, tone in enumerate((0, 1, 2, 3, 2, 1, 3, 2))]
+    write_audio(MEDIA / "window-light.ogg", 28.8, notes)
+
+    night_chords = ((146.83, 220, 261.63, 349.23), (116.54, 174.61, 233.08, 349.23),
+                    (130.81, 196, 261.63, 329.63), (110, 164.81, 220, 329.63))
+    notes = [(measure * 3.2 + step * .4, night_chords[measure % 4][tone], .82, .18)
+             for measure in range(8) for step, tone in enumerate((0, 1, 0, 2, 1, 3, 2, 1))]
+    write_audio(MEDIA / "after-hours.ogg", 25.6, notes)
+
+
 def build():
     MEDIA.mkdir(exist_ok=True)
     for lesson in json.loads((ROOT / "lessons.json").read_text(encoding="utf-8")):
@@ -349,6 +363,7 @@ def build():
     ]
     write_audio(MEDIA / "music.ogg", 16, sequence)
     write_audio(MEDIA / "complete.ogg", .78, [(0, 392, .36, .23), (.13, 523.25, .43, .21), (.26, 659.25, .5, .17)])
+    build_listening_tracks()
 
 
 if __name__ == "__main__":

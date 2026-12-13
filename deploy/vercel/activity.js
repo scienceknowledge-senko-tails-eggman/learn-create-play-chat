@@ -1,4 +1,4 @@
-import { Room, RoomEvent, Track } from 'livekit-client';
+import { AudioPresets, Room, RoomEvent, Track } from 'livekit-client';
 import * as Y from 'yjs';
 import { request } from '../../prototype/api.js';
 import { t } from '../../prototype/i18n.js';
@@ -10,6 +10,7 @@ const invite = new URL(location.href).searchParams.get('together');
 const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
+const music = page === '/music.html' ? (await import('../../prototype/music-room.js')).musicRoom : null;
 const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -221,6 +222,10 @@ get('transfer').addEventListener('click', () => {
 function updateMode() {
   if (!connection) return;
   const allow = connection.host ? editing.checked : connection.editable;
+  if (music) {
+    get('mode').textContent = t(connection.host ? 'Choose a track to share with the room.' : 'The host chooses the music. Use Listen to room music to hear it.');
+    return;
+  }
   get('mode').textContent = t(computer
     ? (allow ? 'Guest mouse and keyboard control is on.' : 'Guests can watch and point. The host controls the computer.')
     : (allow ? 'Live editing and play are enabled.' : 'Watching and screen sharing. The host controls editing and play.'));
@@ -250,6 +255,10 @@ function synchronize(to) {
   if (!connection?.host) return;
   send({ kind: 'mode', editable: editing.checked, permission: connection.permission }, true, to);
   send({ kind: 'theme', theme: connection.theme }, true, to);
+  if (music) {
+    send({ kind: 'music', state:music.state() }, true, to);
+    return;
+  }
   if (computer) return;
   sendControls(to);
   if (connection.draft && editing.checked) transmitDraft(Y.encodeStateAsUpdate(connection.draft), true, to);
@@ -345,6 +354,8 @@ function onData(bytes, peer, _, dataTopic) {
     connection.editable = packet.editable === true;
     connection.permission = typeof packet.permission === 'string' ? packet.permission : null;
     updateMode();
+  } else if (music && packet.kind === 'music' && !connection.host && host) {
+    music.receive(packet.state);
   } else if (computer && packet.kind === 'computer-input' && connection.host && !host && editing.checked &&
       connection.computerTrack?.readyState === 'live' && connection.permission && packet.permission === connection.permission) {
     computer.receive(peer.identity, packet.input);
@@ -382,6 +393,10 @@ function people() {
 function attach(track, _, peer) {
   const screen = [Track.Source.ScreenShare, Track.Source.ScreenShareAudio].includes(track.source);
   if (screen && !fromHost(peer)) return;
+  if (music && screen) {
+    if (track.source === Track.Source.ScreenShareAudio && track.kind === Track.Kind.Audio) music.attach(track);
+    return;
+  }
   if (!screen && track.source !== Track.Source.Microphone) return;
   const element = track.attach();
   if (track.kind === Track.Kind.Video) {
@@ -399,6 +414,7 @@ function attach(track, _, peer) {
 }
 
 function detach(track) {
+  if (music && track.source === Track.Source.ScreenShareAudio) music.detach(track);
   const element = tracks.get(track);
   if (element) {
     track.detach(element);
@@ -416,6 +432,7 @@ async function leave(show = true) {
   updateRoomTheme('activity', null);
   active.computerTrack?.stop();
   computer?.disconnect();
+  music?.disconnect();
   stopController();
   active.draft?.destroy();
   for (const cursor of active.cursors.values()) {
@@ -470,6 +487,7 @@ async function start(invitation) {
         const cursor = active.cursors.get(peer.identity);
         if (cursor) { clearTimeout(cursor.timer); cursor.node.remove(); active.cursors.delete(peer.identity); }
         if (!active.host && fromHost(peer)) {
+          music?.receive(null);
           active.theme = null;
           updateRoomTheme('activity', null);
           controls.replaceChildren();
@@ -518,9 +536,18 @@ async function start(invitation) {
     }
     get('lobby').hidden = true;
     get('room').hidden = false;
-    get('screen').hidden = !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
+    get('screen').hidden = !!music || !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
     get('control-toggle').hidden = !grant.host || !supportsControls;
     editing.disabled = !!computer;
+    music?.connect({
+      host: grant.host,
+      publish: track => room.localParticipant.publishTrack(track, {
+        name:'room-music', source:Track.Source.ScreenShareAudio, audioPreset:AudioPresets.musicHighQualityStereo,
+        forceStereo:true, dtx:false,
+      }),
+      unpublish: track => room.localParticipant.unpublishTrack(track),
+      send: state => { if (connection === active && active.host) send({ kind:'music', state }); },
+    });
     updateRoomTheme('activity', active.invite, active.theme, active.host ? publishTheme : null);
     people();
     updateMode();
@@ -587,7 +614,7 @@ async function toggleComputer(active, enabled) {
 }
 get('screen').addEventListener('click', async () => {
   const active = connection;
-  if (!active?.host) return;
+  if (!active?.host || music) return;
   get('screen').disabled = true;
   try {
     const enabled = get('screen').getAttribute('aria-pressed') !== 'true';

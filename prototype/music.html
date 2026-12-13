@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · Listening Room</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./music-room.css">
+  <script type="module" src="./music-room.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main"><a class="nav-link" href="./">Learn</a></nav>
+    </div>
+  </header>
+  <main class="shell tools-shell listening-room" id="main" tabindex="-1">
+    <header class="tools-header listening-header">
+      <div>
+        <h1>Listening Room</h1>
+        <p>Play a track on your own or invite friends to hear it with you.</p>
+      </div>
+      <button class="primary" type="button" data-open-activity>Listen together</button>
+    </header>
+
+    <div class="listening-layout">
+      <section class="listening-deck" aria-labelledby="now-playing-title" data-music-display>
+        <div class="listening-art" aria-hidden="true">
+          <div class="listening-vinyl"><span></span></div>
+          <div class="listening-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="listening-controls">
+          <p class="listening-state" data-music-state>Ready to play</p>
+          <h2 id="now-playing-title" data-music-title dir="auto">Choose a track</h2>
+          <div class="listening-time" data-music-timeline hidden>
+            <span data-music-time>0:00</span>
+            <input type="range" min="0" max="0" value="0" step="1" aria-label="Seek in track" data-music-seek>
+            <span data-music-duration>0:00</span>
+          </div>
+          <div class="tool-actions listening-actions">
+            <button class="primary" type="button" data-music-play disabled>Play</button>
+            <button class="primary" type="button" data-music-listen hidden>Listen to room music</button>
+            <button class="tool-button" type="button" id="open-music-overlay">Open player overlay</button>
+          </div>
+          <label class="listening-volume">My volume <input type="range" min="0" max="100" value="65" data-music-volume></label>
+          <div id="music-broadcast" class="tool-actions" hidden>
+            <button class="primary" type="button" id="share-music" disabled>Share selected track</button>
+            <button class="tool-button" type="button" id="share-tab-audio">Share tab audio</button>
+            <button class="tool-button" type="button" id="stop-music-share" hidden>Stop sharing music</button>
+          </div>
+          <p class="listening-message" data-music-message role="status"></p>
+        </div>
+      </section>
+
+      <section class="tool-card listening-sources" id="listening-sources" aria-labelledby="listen-sources-title">
+        <h2 id="listen-sources-title">Choose music</h2>
+        <div class="listening-track-list" role="group" aria-label="Built-in tracks">
+          <button class="listening-track" type="button" data-listening-track="music.ogg" aria-pressed="false"><span aria-hidden="true"></span><strong>Playground Ambient</strong></button>
+          <button class="listening-track" type="button" data-listening-track="window-light.ogg" aria-pressed="false"><span aria-hidden="true"></span><strong>Window Light</strong></button>
+          <button class="listening-track" type="button" data-listening-track="after-hours.ogg" aria-pressed="false"><span aria-hidden="true"></span><strong>After Hours</strong></button>
+        </div>
+        <label class="listening-file">Play an audio file <input type="file" id="listening-file" accept="audio/*,.m4a,.opus"></label>
+        <details class="listening-providers">
+          <summary>Spotify, SoundCloud, and Apple Music</summary>
+          <form class="tool-form" id="listening-provider-form">
+            <label for="listening-link">Music link</label>
+            <input id="listening-link" name="link" type="url" dir="ltr" maxlength="2048" required>
+            <button class="tool-button" type="submit">Open provider player</button>
+          </form>
+          <p>To share provider playback, use Share tab audio and choose the tab playing music when your browser offers tab audio.</p>
+          <label id="listening-saved-label" hidden>Saved music <select id="listening-saved"><option value="">Choose a saved track</option></select></label>
+          <div class="music-frame" id="listening-provider"></div>
+        </details>
+      </section>
+    </div>
+
+    <audio id="listening-local" preload="metadata" hidden></audio>
+    <audio id="listening-remote" muted hidden></audio>
+    <dialog class="listening-overlay" id="music-player-overlay" aria-labelledby="overlay-music-title" data-music-display>
+      <form method="dialog" class="listening-overlay-close"><button class="tool-button" autofocus>Close overlay</button></form>
+      <div class="listening-art" aria-hidden="true">
+        <div class="listening-vinyl"><span></span></div>
+        <div class="listening-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="listening-controls">
+        <p class="listening-state" data-music-state>Ready to play</p>
+        <h2 id="overlay-music-title" data-music-title dir="auto">Choose a track</h2>
+        <div class="listening-time" data-music-timeline hidden>
+          <span data-music-time>0:00</span>
+          <input type="range" min="0" max="0" value="0" step="1" aria-label="Seek in track" data-music-seek>
+          <span data-music-duration>0:00</span>
+        </div>
+        <div class="tool-actions listening-actions">
+          <button class="primary" type="button" data-music-play disabled>Play</button>
+          <button class="primary" type="button" data-music-listen hidden>Listen to room music</button>
+        </div>
+        <label class="listening-volume">My volume <input type="range" min="0" max="100" value="65" data-music-volume></label>
+        <p class="listening-message" data-music-message role="status"></p>
+      </div>
+    </dialog>
+  </main>
+</body>
+</html>
