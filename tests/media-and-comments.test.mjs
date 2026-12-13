@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from '../prototype/games/chess-engine.js';
-import { localMediaURL } from '../prototype/media-url.js';
+import { readFile } from 'node:fs/promises';
+import { localMediaURL, practiceAudioPath } from '../prototype/media-url.js';
 
 test('PGN comments replace every brace', () => {
   const chess = new Chess();
@@ -18,4 +19,22 @@ test('media URLs preserve packaged paths and local blobs', () => {
     'blob:https://other.example/id', 'http://club.example/a']) {
     assert.throws(() => localMediaURL(url, base), TypeError);
   }
+});
+
+test('practice audio covers the entire catalog and rejects unknown keys', async () => {
+  const catalog = JSON.parse(await readFile(new URL('../prototype/language-practice.json', import.meta.url)));
+  for (const [language, record] of Object.entries(catalog)) {
+    for (const [id] of record.phrases) {
+      assert.equal(practiceAudioPath(language, id), `./media/practice/${language}-${id}.mp3`);
+    }
+  }
+  assert.throws(() => practiceAudioPath('../other', 'hello'), TypeError);
+  assert.throws(() => practiceAudioPath('en', 'other'), TypeError);
+});
+
+test('chess accepts annotated moves and preserves PGN parsing', () => {
+  const chess = new Chess();
+  chess.loadPgn('1. e4! e5 2. Nf3?! Nc6');
+  assert.deepEqual(chess.history(), ['e4', 'e5', 'Nf3', 'Nc6']);
+  assert.equal(chess.move('Bb5' + '!'.repeat(10000)).san, 'Bb5');
 });

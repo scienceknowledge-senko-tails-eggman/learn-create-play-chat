@@ -1,4 +1,4 @@
-import { readApiResponse } from './api-response.js';
+import { fetchApi, readApiResponse } from './api-response.js';
 import { offlineRequest, supportsSync } from './offline-sync.js';
 
 export async function request(path, data, options = {}) {
@@ -9,6 +9,6 @@ export async function request(path, data, options = {}) {
     body: JSON.stringify(data),
     ...options,
   };
-  const response = await fetch(path, config);
+  const response = await fetchApi(path, config);
   return readApiResponse(response);
 }

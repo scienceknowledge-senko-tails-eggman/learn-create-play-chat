@@ -7,3 +7,11 @@ export async function readApiResponse(response) {
   error.status = response.ok ? 502 : response.status;
   throw error;
 }
+
+// Both direct requests and replayed offline edits must stay on local API routes.
+export function fetchApi(path, config) {
+  if (typeof path !== 'string' || !/^\/api\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*(?:\?[^#\r\n]*)?$/.test(path)) {
+    throw new TypeError('Invalid API path');
+  }
+  return fetch(new URL(path, location.origin), { ...config, mode: 'same-origin', redirect: 'error' });
+}

@@ -28,7 +28,7 @@ export class VoiceRoom {
     this.after = cursor;
     this.captionAfter = captionCursor;
     this.callbacks.captionsAvailable(captionsAvailable);
-    this.poll();
+    this.poll().catch(() => this.callbacks.connectionError());
   }
 
   playFrame({ sender, audio }) {

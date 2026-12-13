@@ -50,7 +50,7 @@ function persist() {
 
 function luminance(hex) {
   const rgb = hex.slice(1).match(/../g).map(value => {
-    const channel = parseInt(value, 16) / 255;
+    const channel = Number.parseInt(value, 16) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
   });
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
@@ -64,8 +64,8 @@ export function paintTheme(target, palette) {
   const accentLight = luminance(palette.accent);
   const surfaceInk = foreground(surfaceLight);
   const tint = '#' + palette.surface.slice(1).match(/../g).map((channel, index) => {
-    const accent = parseInt(palette.accent.slice(1 + 2 * index, 3 + 2 * index), 16);
-    return Math.round(parseInt(channel, 16) * 0.89 + accent * 0.11).toString(16).padStart(2, '0');
+    const accent = Number.parseInt(palette.accent.slice(1 + 2 * index, 3 + 2 * index), 16);
+    return Math.round(Number.parseInt(channel, 16) * 0.89 + accent * 0.11).toString(16).padStart(2, '0');
   }).join('');
   const values = {
     canvas: palette.canvas, surface: palette.surface, accent: palette.accent,

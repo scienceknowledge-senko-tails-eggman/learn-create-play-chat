@@ -93,7 +93,11 @@ def add_navigation(page, name, prefix):
         original = re.search(r'<nav aria-label="Main">(.*?)</nav>', page, flags=re.S)
         page = page.replace('    <p id="godot-status"', f'    <p>{original[1].strip()}</p>\n    <p id="godot-status"', 1)
 
-    page = re.sub(r'<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>', lambda _: nav, page, count=1, flags=re.S)
+    for opening in re.finditer(r"<nav\b[^>]*>", page):
+        if 'aria-label="Main"' in opening[0]:
+            end = page.index("</nav>", opening.end()) + len("</nav>")
+            page = page[:opening.start()] + nav + page[end:]
+            break
     label = escape(PUBLIC_PAGES[name][0])
     bar = f'''<div class="workspace-bar">
       <button type="button" class="workspace-control" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Sections</span></button>

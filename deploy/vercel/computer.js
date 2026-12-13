@@ -45,6 +45,7 @@ function render() {
   local.hidden = !ready;
   watch.hidden = !watching;
   surface.hidden = !ready && !watching;
+  surface.tabIndex = canInput() ? 0 : -1;
   hints.hidden = !ready && !(watching && permission);
 }
 

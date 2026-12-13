@@ -11,8 +11,7 @@ class VoiceCapture extends AudioWorkletProcessor {
   }
 
   process(inputs) {
-    const input = inputs[0][0];
-    if (!input) return true;
+    const input = inputs[0]?.[0] ?? [];
     for (const sample of input) {
       this.sum += sample;
       this.count += 1;

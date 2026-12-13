@@ -7,3 +7,19 @@ export function localMediaURL(value, base = location.href) {
   }
   return url.href;
 }
+
+// Select packaged files by key. Neither the picker nor the lesson data supplies a URL.
+const practiceFiles = new Map();
+for (const language of ['en', 'ar', 'es', 'fr', 'zh', 'hi', 'pt']) {
+  const files = new Map();
+  for (const phrase of ['hello', 'thanks', 'repeat', 'slow', 'help', 'understand']) {
+    files.set(phrase, `./media/practice/${language}-${phrase}.mp3`);
+  }
+  practiceFiles.set(language, files);
+}
+
+export function practiceAudioPath(language, phrase) {
+  const path = practiceFiles.get(language)?.get(phrase);
+  if (!path) throw new TypeError('Unknown practice audio');
+  return path;
+}
