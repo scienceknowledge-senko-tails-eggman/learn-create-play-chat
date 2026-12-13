@@ -53,7 +53,7 @@ METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
 SECTIONS = frozenset({
     "home", "games", "commons", "community", "computer", "feedback", "languages",
     "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards",
-    "terminal", "youtube", "cli",
+    "terminal", "youtube", "music", "cli",
 })
 LIFETIME = 90 * 86400
 PRESENT = 45

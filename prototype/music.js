@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
+import { musicFrame, musicLinksKey, musicTrackFor, savedMusicLinks } from './music-sources.js';
 
-const key = 'lcpc:background-playlists';
 const root = document.querySelector('[data-header-tools]');
 const choice = document.createElement('button');
 choice.type = 'button';
@@ -14,7 +14,8 @@ dialog.className = 'site-theme-dialog music-dialog';
 dialog.setAttribute('aria-labelledby', 'music-heading');
 dialog.innerHTML = `
   <h2 id="music-heading">${t('Background music')}</h2>
-  <p>${t('Add a track or playlist from SoundCloud, Spotify, or Apple Music. Playback uses the provider’s player.')}</p>
+  <div class="tool-actions"><a class="tool-button" data-listening-room>${t('Open listening room')}</a></div>
+  <p>${t('Add a track or playlist from SoundCloud, Spotify, or Apple Music.')}</p>
   <form class="tool-form">
     <label>${t('Track or playlist links')}<textarea name="links" rows="3" maxlength="12000" required></textarea></label>
     <label>${t('Import playlist links from a text or M3U file')}<input name="playlist" type="file" accept=".txt,.m3u,.m3u8,text/plain"></label>
@@ -28,47 +29,13 @@ dialog.innerHTML = `
     <form method="dialog"><button class="tool-button">${t('Close')}</button></form>
   </div>`;
 document.body.append(dialog);
+dialog.querySelector('[data-listening-room]').href = new URL('./music.html', import.meta.url);
 const form = dialog.querySelector('.tool-form');
 const list = dialog.querySelector('.music-list');
 const status = dialog.querySelector('[role="status"]');
 const player = dialog.querySelector('.music-frame');
 const stop = dialog.querySelector('[data-stop]');
-let tracks;
-try {
-  tracks = JSON.parse(localStorage.getItem(key) || '[]');
-} catch {
-  tracks = [];
-}
-if (!Array.isArray(tracks)) tracks = [];
-
-function trackFor(value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    return null;
-  }
-  if (url.protocol !== 'https:' || url.username || url.password) return null;
-  const parts = url.pathname.split('/').filter(Boolean);
-  if (url.hostname === 'open.spotify.com') {
-    const [kind, id] = parts.filter(part => !part.startsWith('intl-'));
-    if (!['playlist', 'track', 'album'].includes(kind) || !/^[a-zA-Z0-9]{22}$/.test(id)) return null;
-    const path = kind + '/' + id;
-    return { name:'Spotify', url:'https://open.spotify.com/' + path, embed:'https://open.spotify.com/embed/' + path };
-  }
-  if (url.hostname === 'music.apple.com' || url.hostname === 'embed.music.apple.com') {
-    if (parts.length < 3 || !['playlist', 'album', 'song'].includes(parts[1])) return null;
-    const source = new URL('https://music.apple.com');
-    source.pathname = url.pathname;
-    if (url.searchParams.has('i')) source.searchParams.set('i', url.searchParams.get('i'));
-    return { name:'Apple Music', url:source.href, embed:source.href.replace('music.apple.com', 'embed.music.apple.com') };
-  }
-  if (['soundcloud.com','www.soundcloud.com'].includes(url.hostname) && parts.length >= 2) {
-    const source = 'https://soundcloud.com/' + parts.join('/');
-    return { name:'SoundCloud', url:source, embed:'https://w.soundcloud.com/player/?' + new URLSearchParams({ url:source }) };
-  }
-  return null;
-}
+let tracks = savedMusicLinks();
 
 function stopMusic() {
   player.replaceChildren();
@@ -79,25 +46,22 @@ function play(track) {
     status.textContent = t('Turn on background music in Accessibility to use the player.');
     return;
   }
-  const frame = document.createElement('iframe');
-  frame.src = track.embed;
-  frame.title = t('{provider} music player', { provider:track.name });
-  frame.allow = 'autoplay; encrypted-media';
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
-  frame.sandbox = 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox';
-  player.replaceChildren(frame);
+  player.replaceChildren(musicFrame(track));
   window.dispatchEvent(new Event('lcpc-provider-music'));
   stop.hidden = false;
   status.textContent = '';
 }
 function save() {
-  try { localStorage.setItem(key, JSON.stringify(tracks)); }
+  try {
+    localStorage.setItem(musicLinksKey, JSON.stringify(tracks));
+    window.dispatchEvent(new Event('lcpc-music-library'));
+  }
   catch { status.textContent = t('Music links could not be saved on this device.'); }
 }
 function render() {
   list.replaceChildren();
   for (const url of tracks) {
-    const track = trackFor(url);
+    const track = musicTrackFor(url);
     if (!track) continue;
     const row = document.createElement('li');
     const link = document.createElement('a');
@@ -127,7 +91,7 @@ function render() {
 }
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const links = form.elements.links.value.split(/\r?\n/).map(line => trackFor(line.trim())).filter(Boolean);
+  const links = form.elements.links.value.split(/\r?\n/).map(line => musicTrackFor(line.trim())).filter(Boolean);
   if (!links.length) {
     status.textContent = t('Add a full link to a supported track, album, or playlist.');
     return;
@@ -153,6 +117,7 @@ form.elements.playlist.addEventListener('change', async () => {
 window.addEventListener('lcpc-accessibility', event => {
   if (event.detail === 'music-off' && document.documentElement.hasAttribute('data-music-off')) stopMusic();
 });
+window.addEventListener('lcpc-listening-room-play', stopMusic);
 choice.addEventListener('click', () => {
   render();
   dialog.showModal();

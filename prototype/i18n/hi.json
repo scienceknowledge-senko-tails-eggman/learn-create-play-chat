@@ -1278,5 +1278,20 @@
   "YouTube player": "YouTube प्लेयर",
   "Close player": "प्लेयर बंद करें",
   "Find a video on YouTube": "YouTube पर वीडियो खोजें",
-  "Video source": "वीडियो स्रोत"
+  "Video source": "वीडियो स्रोत",
+  "Listening Room": "सुनने का कमरा",
+  "Open listening room": "सुनने का कमरा खोलें",
+  "Listen together": "साथ सुनें",
+  "Choose music": "संगीत चुनें",
+  "Choose a track": "ट्रैक चुनें",
+  "Play an audio file": "ऑडियो फ़ाइल चलाएँ",
+  "Listen to room music": "कमरे का संगीत सुनें",
+  "Mute room music": "कमरे का संगीत म्यूट करें",
+  "Open player overlay": "प्लेयर ओवरले खोलें",
+  "Close overlay": "ओवरले बंद करें",
+  "My volume": "मेरी आवाज़ की मात्रा",
+  "Share selected track": "चुना हुआ ट्रैक साझा करें",
+  "Share tab audio": "टैब का ऑडियो साझा करें",
+  "Stop sharing music": "संगीत साझा करना बंद करें",
+  "Play a track on your own or invite friends to hear it with you.": "अकेले कोई ट्रैक चलाएँ या दोस्तों को साथ सुनने के लिए बुलाएँ।"
 }

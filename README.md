@@ -12,6 +12,8 @@ Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, bui
 
 Choose **Watch a video** in any built-in lesson to see a YouTube video on that topic. **Custom video** opens the original playground clip with its captions and transcript. Under **More tools**, open **YouTube** to watch a lesson video or paste a video or playlist link. [Open YouTube tools](https://learn-create-play-chat.vercel.app/youtube.html)
 
+Open **Listening Room** from **Music** or **More tools**. Play a built-in track or a file from your device, then use **Listen together** to start a private room and share the music. Guests choose when to start listening and set their own volume. The animated overlay follows play and pause and respects **Reduce motion**. [Open Listening Room](https://learn-create-play-chat.vercel.app/music.html)
+
 Choose **Explore in 3D** on the home page to rotate a miniature clubhouse and select a room. **Sections** and **Top bar** open or close independently. **Focus** collapses both to give the current activity more space. Select it again to restore the previous layout. These choices stay with your browser as you move around the site. Choose **Reduce motion** in **Accessibility** to keep transitions still.
 
 Browse as a guest, or sign in with GitHub to keep your profile and private work across browsers. Accounts can choose a logo, decide how they appear online, find other people, and send direct messages. [Redesign feature checklist and account setup](docs/playground-redesign.md)
@@ -30,6 +32,7 @@ Open **Work together** on the page you want to use, create a private room for **
 | Use the Godot web editor, RetroArch, Ruffle, or itch.io | Share the tool on screen and work or play together while the host handles controls inside the embedded tool. |
 | Learn a subject or practice a language | Use shared lesson controls, screen-share a lesson, scripture, or language exercise, or join a self-paced or competitive learning session. |
 | Watch YouTube or read 3D books | Open **Work together** and share your tab with the room. For a video, select tab audio in your browser's sharing picker when available. |
+| Listen to music | Share a built-in track or a local audio file. For Spotify, SoundCloud, or Apple Music, choose **Share tab audio** when your browser and provider offer it. |
 | Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
 | Use a virtual computer | Start a Buildroot Linux terminal or a FreeDOS desktop with Xcom, or boot your own compatible x86 image. Invite people to watch the display, point with separate cursors, or send mouse and keyboard input when you enable it. |
 | Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |

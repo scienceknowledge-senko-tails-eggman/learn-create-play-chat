@@ -1278,5 +1278,20 @@
   "YouTube player": "مشغّل يوتيوب",
   "Close player": "أغلق المشغّل",
   "Find a video on YouTube": "ابحث عن فيديو على يوتيوب",
-  "Video source": "مصدر الفيديو"
+  "Video source": "مصدر الفيديو",
+  "Listening Room": "غرفة الاستماع",
+  "Open listening room": "افتح غرفة الاستماع",
+  "Listen together": "استمعوا معًا",
+  "Choose music": "اختر الموسيقى",
+  "Choose a track": "اختر مقطوعة",
+  "Play an audio file": "شغّل ملفًا صوتيًا",
+  "Listen to room music": "استمع إلى موسيقى الغرفة",
+  "Mute room music": "اكتم موسيقى الغرفة",
+  "Open player overlay": "افتح المشغّل العائم",
+  "Close overlay": "أغلق المشغّل العائم",
+  "My volume": "مستوى الصوت لديّ",
+  "Share selected track": "شارك المقطوعة المحددة",
+  "Share tab audio": "شارك صوت علامة التبويب",
+  "Stop sharing music": "أوقف مشاركة الموسيقى",
+  "Play a track on your own or invite friends to hear it with you.": "شغّل مقطوعة بمفردك أو ادعُ أصدقاءك للاستماع معك."
 }
