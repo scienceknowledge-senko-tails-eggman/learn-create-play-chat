@@ -25,7 +25,12 @@
       ]
     ],
     "category": "science-technology",
-    "correct": 0
+    "correct": 0,
+    "youtube": {
+      "id": "kM9ASKAni_s",
+      "title": "Computer Science Basics: Algorithms",
+      "channel": "LearnFree"
+    }
   },
   {
     "id": "robotics",
@@ -53,7 +58,12 @@
       ]
     ],
     "correct": 0,
-    "category": "science-technology"
+    "category": "science-technology",
+    "youtube": {
+      "id": "RmIpfdcwID8",
+      "title": "Building Obstacle Avoiding Robot Arduino using 3 Ultrasonic Sensors",
+      "channel": "Lee Curiosity"
+    }
   },
   {
     "id": "engineering",
@@ -81,7 +91,12 @@
       ]
     ],
     "category": "science-technology",
-    "correct": 0
+    "correct": 0,
+    "youtube": {
+      "id": "lBdXir1-bV8",
+      "title": "Why Do Bridges Use Triangles? | Engineering for Kids",
+      "channel": "Think Like Future Builders"
+    }
   },
   {
     "id": "math",
@@ -109,7 +124,12 @@
       ]
     ],
     "category": "science-technology",
-    "correct": 1
+    "correct": 1,
+    "youtube": {
+      "id": "N1X0vf5PUz4",
+      "title": "Intro to equivalent fractions | Fractions | 4th grade | Khan Academy",
+      "channel": "Khan Academy"
+    }
   },
   {
     "id": "science",
@@ -137,7 +157,12 @@
       ]
     ],
     "category": "science-technology",
-    "correct": 0
+    "correct": 0,
+    "youtube": {
+      "id": "JQ4WduVp9k4",
+      "title": "States of matter for kids - What are the states of matter? Solid, liquid and gas",
+      "channel": "Smile and Learn - English"
+    }
   },
   {
     "id": "autism",
@@ -169,7 +194,12 @@
       "https://www.autism.org.uk/advice-and-guidance/topics/sensory-differences/sensory-differences"
     ],
     "category": "people-everyday",
-    "correct": 0
+    "correct": 0,
+    "youtube": {
+      "id": "QMpyDF0Pvf8",
+      "title": "AUTISM AND SENSORY PROCESSING|Purple Ella",
+      "channel": "PurpleElla | Autism & ADHD Coach"
+    }
   },
   {
     "id": "adhd",
@@ -201,7 +231,12 @@
       "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd"
     ],
     "category": "people-everyday",
-    "correct": 1
+    "correct": 1,
+    "youtube": {
+      "id": "hlObsAeFNVk",
+      "title": "How to Do Something That Should Be Easy (But...Is...Not)",
+      "channel": "How to ADHD"
+    }
   },
   {
     "id": "healthcare",
@@ -233,7 +268,12 @@
       "MedlinePlus · Talking with your doctor",
       "https://medlineplus.gov/talkingwithyourdoctor.html"
     ],
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "BincCVl-YsI",
+      "title": "5 Ways to Make the Most of Your Doctor Visit",
+      "channel": "National Institute on Aging"
+    }
   },
   {
     "id": "philosophy",
@@ -261,7 +301,12 @@
       ]
     ],
     "correct": 1,
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "NKEhdsnKKHs",
+      "title": "How to Argue - Philosophical Reasoning: Crash Course Philosophy #2",
+      "channel": "CrashCourse"
+    }
   },
   {
     "id": "education",
@@ -289,7 +334,12 @@
       ]
     ],
     "correct": 1,
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "Pjrqc6UMDKM",
+      "title": "Study Strategies: Retrieval Practice",
+      "channel": "The Learning Scientists"
+    }
   },
   {
     "id": "farming",
@@ -317,7 +367,12 @@
       ]
     ],
     "correct": 0,
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "w77zPAtVTuI",
+      "title": "Bean Time-Lapse - 25 days | Soil cross section",
+      "channel": "GPhase"
+    }
   },
   {
     "id": "color-vision",
@@ -349,7 +404,12 @@
       "National Eye Institute · Color blindness",
       "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness"
     ],
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "Hui87z2Vx8o",
+      "title": "Web Accessibility Perspectives: Colors with Good Contrast",
+      "channel": "W3C Web Accessibility Initiative (WAI)"
+    }
   },
   {
     "id": "hearing-access",
@@ -381,7 +441,12 @@
       "World Health Organization · Deafness and hearing loss",
       "https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss"
     ],
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "iWO5N3n1DXU",
+      "title": "Web Accessibility Perspectives: Video Captions",
+      "channel": "W3C Web Accessibility Initiative (WAI)"
+    }
   },
   {
     "id": "vision-access",
@@ -413,6 +478,11 @@
       "National Eye Institute · Low vision",
       "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/low-vision"
     ],
-    "category": "people-everyday"
+    "category": "people-everyday",
+    "youtube": {
+      "id": "F3A1VffiOH4",
+      "title": "Web Accessibility Perspectives: Text to Speech - Audio Described Version",
+      "channel": "W3C Web Accessibility Initiative (WAI)"
+    }
   }
 ]

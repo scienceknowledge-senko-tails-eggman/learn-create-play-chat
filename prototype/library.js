@@ -2,6 +2,7 @@ import { appLanguage, languages, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 import { downloadLink } from './file-download.js';
 import { markLessonProgress, syncLessonProgress } from './learning-progress.js';
+import { youtubeFrame, youtubeSelection, youtubeWatchUrl } from './youtube-player.js';
 
 const showDiscussion = document.documentElement.hasAttribute('data-pages')
   ? () => {} : createDiscussion(document.querySelector('#entry-discussion'));
@@ -212,7 +213,7 @@ function renderPicture(lesson) {
   lessonPanel.append(downloads);
 }
 
-function renderVideo(lesson, complete) {
+function renderCustomVideo(root, lesson, complete) {
   const video = element('video');
   video.controls = true;
   video.playsInline = true;
@@ -238,7 +239,61 @@ function renderVideo(lesson, complete) {
   const downloads = element('div', undefined, 'tool-actions');
   downloads.append(downloadLink(mediaPath(lesson, 'mp4'), t('Download video')),
     downloadLink(captions.src, t('Download captions'), lesson.id + '-' + appLanguage + '.vtt'));
-  lessonPanel.append(element('h3', t('Watch the idea')), video, downloads, transcript);
+  root.append(video, downloads, transcript);
+}
+
+function renderVideo(lesson, complete) {
+  const selection = youtubeSelection(lesson.youtube?.id);
+  const heading = element('h3', t('Watch the idea'));
+  const player = element('section', undefined, 'lesson-video-choice');
+  player.setAttribute('aria-label', t('Lesson video'));
+  lessonPanel.append(heading);
+  if (!selection) {
+    renderCustomVideo(player, lesson, complete);
+    lessonPanel.append(player);
+    return;
+  }
+
+  const options = element('div', undefined, 'tool-actions lesson-video-options');
+  options.setAttribute('role', 'group');
+  options.setAttribute('aria-label', t('Video source'));
+  const youtube = element('button', 'YouTube', 'tool-button');
+  const custom = element('button', t('Custom video'), 'tool-button');
+  youtube.type = custom.type = 'button';
+  options.append(youtube, custom);
+  lessonPanel.append(options, player);
+
+  function choose(useYouTube) {
+    youtube.setAttribute('aria-pressed', String(useYouTube));
+    custom.setAttribute('aria-pressed', String(!useYouTube));
+    player.querySelector('video')?.pause();
+    player.replaceChildren();
+    if (!useYouTube) {
+      renderCustomVideo(player, lesson, complete);
+      return;
+    }
+
+    const { title, channel } = lesson.youtube;
+    const credits = element('p', `${title} · ${channel}`, 'youtube-credit');
+    const actions = element('div', undefined, 'tool-actions');
+    const link = element('a', t('Open on YouTube'), 'tool-button');
+    link.href = youtubeWatchUrl(selection);
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    actions.append(link);
+    if (document.documentElement.hasAttribute('data-vercel')) {
+      const watch = element('a', t('Watch together'), 'tool-button');
+      watch.href = './youtube.html?lesson=' + encodeURIComponent(lesson.id);
+      actions.append(watch);
+    }
+    const embed = element('div', undefined, 'youtube-stage');
+    embed.append(youtubeFrame(selection, title));
+    player.append(credits, embed, actions);
+  }
+
+  youtube.addEventListener('click', () => { if (youtube.getAttribute('aria-pressed') !== 'true') choose(true); });
+  custom.addEventListener('click', () => { if (custom.getAttribute('aria-pressed') !== 'true') choose(false); });
+  choose(navigator.onLine);
 }
 
 function renderActivity(lesson, complete) {

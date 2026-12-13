@@ -32,6 +32,7 @@ PRIMARY = {
 }
 TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
+    "youtube.html": ("YouTube", "Watch lesson videos, open YouTube links, and share a private viewing room."),
     "dashboards.html": ("Dashboards", "Make editable spreadsheets and charts, or explore data from a lesson."),
     "media.html": ("Media Studio", "Edit photos, sound, music, and video in your browser, then download or share the result."),
     "uploads.html": ("Community learning library", "Explore topics and posts from the community, or save and share your own learning material."),
