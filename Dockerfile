@@ -12,7 +12,7 @@ RUN case "$TARGETARCH" in \
         *) echo "Unsupported build architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac \
     && mkdir -p /opt/llama /opt/models \
-    && curl --fail --location --retry 3 \
+    && curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 \
         "https://github.com/ggml-org/llama.cpp/releases/download/b13098/llama-b13098-bin-ubuntu-${release_arch}.tar.gz" \
         -o /tmp/llama.tar.gz \
     && printf '%s  /tmp/llama.tar.gz\n' "$sha" | sha256sum --check \
@@ -21,8 +21,9 @@ RUN case "$TARGETARCH" in \
     && /opt/llama/llama-server --version
 
 COPY community ./community
-RUN curl --fail --location --retry 3 --max-time 180 \
+RUN curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --max-time 180 \
         https://alphacephei.com/vosk/models/vosk-model-small-en-us-0.15.zip -o /tmp/vosk.zip \
+    && echo '30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498  /tmp/vosk.zip' | sha256sum --check \
     && LEARN_CAPTIONS_ARCHIVE=/tmp/vosk.zip python community/setup_captions.py \
     && rm /tmp/vosk.zip \
     && chmod -R a+rX /app/.community \
@@ -33,7 +34,7 @@ COPY tools/start_hosted.py tools/database_snapshots.py ./tools/
 RUN chmod -R a+rX /app/prototype /app/community /app/tools
 
 # Keep the large model in the final filesystem layer.
-RUN curl --fail --location --retry 3 \
+RUN curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 \
       'https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf?download=true' \
       -o /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf \
     && echo '6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e  /opt/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' | sha256sum --check \

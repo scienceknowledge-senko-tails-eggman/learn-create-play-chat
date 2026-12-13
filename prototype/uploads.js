@@ -439,22 +439,22 @@ for (const [button, value] of [[publicEntries, 'public'], [myEntries, 'mine']]) 
   button.addEventListener('click', () => {
     selectScope(value);
     announce('');
-    loadEntries();
+    return loadEntries();
   });
 }
 filters.addEventListener('submit', (event) => {
   event.preventDefault();
   announce('');
-  loadEntries();
+  return loadEntries();
 });
 filters.elements.sort.addEventListener('change', () => {
   announce('');
-  loadEntries();
+  return loadEntries();
 });
 more.addEventListener('click', () => loadEntries(true));
 filters.elements.kind.addEventListener('change', () => {
   announce('');
-  loadEntries();
+  return loadEntries();
 });
 fields.visibility.addEventListener('change', updateVisibility);
 fields.kind.addEventListener('change', updateKind);
@@ -469,10 +469,10 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 });
 window.addEventListener('hashchange', showRoute);
 window.addEventListener('lcpc-sync', () => {
-  if (scope === 'mine' && !browser.hidden) loadEntries();
+  if (scope === 'mine' && !browser.hidden) return loadEntries();
 });
 selectScope(scope);
-showRoute();
+showRoute().catch(failure);
 
 
 byId('entry-as-book').addEventListener('click', () => {
