@@ -137,6 +137,11 @@ export function createDiscussion(root, getSession) {
     input.value = '';
     empty.hidden = more.hidden = true;
     announce();
-    if (target) return load();
+    if (target) {
+      const active = version;
+      load().catch(error => {
+        if (active === version) announce(error.message);
+      });
+    }
   };
 }

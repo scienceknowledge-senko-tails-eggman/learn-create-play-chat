@@ -1,3 +1,5 @@
+export {};
+
 const root = document.documentElement;
 const sidebar = document.getElementById('workspace-sidebar');
 const header = document.getElementById('workspace-header');
@@ -18,7 +20,7 @@ function device() {
   return wide.matches ? 'wide' : 'narrow';
 }
 
-function render() {
+function renderWorkspaceNavigation() {
   const state = { ...defaults[device()], ...preferences[device()] };
   current = { sidebar:state.sidebar === true, header:state.header === true };
   const focused = !current.sidebar && !current.header;
@@ -39,7 +41,7 @@ function update(changes) {
   preferences[device()] = { ...preferences[device()], ...current, ...changes };
   try { localStorage.setItem(key, JSON.stringify(preferences)); }
   catch { /* The preference stays active on this page. */ }
-  render();
+  renderWorkspaceNavigation();
 }
 
 function closeSections() {
@@ -71,13 +73,13 @@ sidebar.addEventListener('click', event => {
   const link = event.target.closest('a');
   if (link && !wide.matches && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeSections();
 });
-wide.addEventListener('change', render);
+wide.addEventListener('change', renderWorkspaceNavigation);
 window.addEventListener('pageshow', () => {
   try { preferences = JSON.parse(localStorage.getItem(key)) || preferences; }
   catch { /* Preserve the last known preference. */ }
-  render();
+  renderWorkspaceNavigation();
 });
 root.setAttribute('data-workspace-ready', '');
-render();
+renderWorkspaceNavigation();
 for (const button of [sections, topbar, focus]) button.hidden = false;
 if (root.dataset.experience === 'home') import('./clubhouse-scene.js').catch(() => {});
