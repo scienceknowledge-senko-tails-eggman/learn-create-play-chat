@@ -153,7 +153,9 @@ def secret_hash(token):
 
 
 def connect(path):
-    db = sqlite3.connect(path, timeout=8)
+    # Treat CLI values as local filenames, even on SQLite builds with URI support.
+    filename = ":memory:" if path == ":memory:" else Path(path).absolute()
+    db = sqlite3.connect(filename, timeout=8, uri=False)
     db.row_factory = sqlite3.Row
     db.execute("PRAGMA foreign_keys = ON")
     return db
@@ -507,7 +509,10 @@ class Handler(SimpleHTTPRequestHandler):
         return None
 
     def json_response(self, status, payload, token=None):
-        content = json.dumps(payload, ensure_ascii=False).encode()
+        # Escape markup delimiters without changing the decoded JSON values.
+        content = json.dumps(payload, ensure_ascii=False).translate({
+            ord("<"): r"\u003c", ord(">"): r"\u003e", ord("&"): r"\u0026",
+        }).encode()
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
@@ -872,6 +877,7 @@ def main():
     parser.add_argument("--port", default=3000, type=int)
     parser.add_argument("--database", default=ROOT / ".community" / "rooms.sqlite3", type=Path)
     args = parser.parse_args()
+    args.database = args.database.absolute()
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")

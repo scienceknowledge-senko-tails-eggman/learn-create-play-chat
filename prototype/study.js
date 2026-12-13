@@ -330,7 +330,7 @@ async function openRoute(moveFocus) {
   const active = ++navigation;
   for (const editor of editors.values()) {
     clearTimeout(editor.timer);
-    save(editor);
+    save(editor).catch(error => report(t(error.message), true));
   }
   const params = new URLSearchParams(location.hash.slice(1));
   report('');
@@ -475,9 +475,9 @@ async function initialize() {
     byId('create-doc').disabled = false;
     window.addEventListener('hashchange', () => openRoute(true));
     await openRoute(false);
-    poll();
+    poll().catch(error => report(t(error.message), true));
   } catch (error) {
     report(t(error.message), true);
   }
 }
-initialize();
+initialize().catch(error => report(t(error.message), true));

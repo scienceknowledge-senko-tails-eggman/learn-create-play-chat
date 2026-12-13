@@ -316,11 +316,11 @@ function peg$parse(input, options) {
   var peg$f8 = function(comment) { return comment.trim() };
   var peg$f9 = function(line) { return line };
   var peg$f10 = function(result, comment) { return { result, comment } };
-  var peg$currPos = options.peg$currPos | 0;
+  var peg$currPos = Math.trunc(options.peg$currPos) || 0;
   var peg$posDetailsCache = [{ line: 1, column: 1 }];
   var peg$maxFailPos = peg$currPos;
   var peg$maxFailExpected = options.peg$maxFailExpected || [];
-  var peg$silentFails = options.peg$silentFails | 0;
+  var peg$silentFails = Math.trunc(options.peg$silentFails) || 0;
 
   var peg$result;
 
@@ -1605,16 +1605,16 @@ function validateFen(fen) {
         };
     }
     // 2nd criterion: move number field is a integer value > 0?
-    const moveNumber = parseInt(tokens[5], 10);
-    if (isNaN(moveNumber) || moveNumber <= 0) {
+    const moveNumber = Number.parseInt(tokens[5], 10);
+    if (Number.isNaN(moveNumber) || moveNumber <= 0) {
         return {
             ok: false,
             error: 'Invalid FEN: move number must be a positive integer',
         };
     }
     // 3rd criterion: half move counter is an integer >= 0?
-    const halfMoves = parseInt(tokens[4], 10);
-    if (isNaN(halfMoves) || halfMoves < 0) {
+    const halfMoves = Number.parseInt(tokens[4], 10);
+    if (Number.isNaN(halfMoves) || halfMoves < 0) {
         return {
             ok: false,
             error: 'Invalid FEN: half move counter number must be a non-negative integer',
@@ -1653,7 +1653,7 @@ function validateFen(fen) {
                         error: 'Invalid FEN: piece data is invalid (consecutive number)',
                     };
                 }
-                sumFields += parseInt(rows[i][k], 10);
+                sumFields += Number.parseInt(rows[i][k], 10);
                 previousWasNumber = true;
             }
             else {
@@ -1793,7 +1793,11 @@ function inferPieceType(san) {
 }
 // parses all of the decorators out of a SAN string
 function strippedSan(move) {
-    return move.replace(/=/, '').replace(/[+#]?[?!]*$/, '');
+    const san = move.replace('=', '');
+    let end = san.length;
+    while (end && (san[end - 1] === '?' || san[end - 1] === '!')) end--;
+    if (san[end - 1] === '+' || san[end - 1] === '#') end--;
+    return san.slice(0, end);
 }
 class Chess {
     _board = new Array(128);
@@ -1856,7 +1860,7 @@ class Chess {
                 square += 8;
             }
             else if (isDigit(piece)) {
-                square += parseInt(piece, 10);
+                square += Number.parseInt(piece, 10);
             }
             else {
                 const color = piece < 'a' ? WHITE : BLACK;
@@ -1878,8 +1882,8 @@ class Chess {
             this._castling.b |= BITS.QSIDE_CASTLE;
         }
         this._epSquare = tokens[3] === '-' ? EMPTY : Ox88[tokens[3]];
-        this._halfMoves = parseInt(tokens[4], 10);
-        this._moveNumber = parseInt(tokens[5], 10);
+        this._halfMoves = Number.parseInt(tokens[4], 10);
+        this._moveNumber = Number.parseInt(tokens[5], 10);
         this._hash = this._computeHash();
         this._updateSetup(fen);
         this._incPositionCount();

@@ -530,7 +530,7 @@ async function initialize() {
     error.hidden = false;
   }
 }
-initialize();
+initialize().catch(console.error);
 
 function refreshProgress() {
   if (currentLesson) {

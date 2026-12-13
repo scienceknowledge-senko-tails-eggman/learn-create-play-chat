@@ -140,7 +140,7 @@ form.addEventListener('submit', async (event) => {
     describe(listStatus, '');
     submitStatus.removeAttribute('data-error');
     submitStatus.textContent = t('Published on Learn Create Play Chat and GitHub as issue #{number}.', { number: confirmedIssue });
-    refresh(1);
+    refresh(1).catch(error => describe(listStatus, error.message, true));
   } catch (error) {
     if (error.status === 400) submission = undefined;
     form.elements.kind.disabled = false;
@@ -173,7 +173,7 @@ async function initialize() {
   } catch {
     // Start with a clean form when no draft is available.
   }
-  refresh();
+  refresh().catch(error => describe(listStatus, error.message, true));
   try {
     await request('/api/session', {});
     haveSession = true;
@@ -181,6 +181,6 @@ async function initialize() {
   } catch (error) {
     describe(submitStatus, error.message, true);
   }
-  setInterval(() => { if (!document.hidden) refresh(); }, 90000);
+  setInterval(() => { if (!document.hidden) refresh().catch(error => describe(listStatus, error.message, true)); }, 90000);
 }
-initialize();
+initialize().catch(error => describe(listStatus, error.message, true));

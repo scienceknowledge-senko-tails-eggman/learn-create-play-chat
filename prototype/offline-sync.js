@@ -1,4 +1,4 @@
-import { readApiResponse } from './api-response.js';
+import { fetchApi, readApiResponse } from './api-response.js';
 import { readSaved, readQueue, removeSaved, writeSaved, writeQueue, removeQueue } from './offline-store.js';
 
 export const supportsSync = document.documentElement.hasAttribute('data-vercel') && 'indexedDB' in window;
@@ -167,7 +167,7 @@ async function preview(path, data, group, operations) {
 }
 
 async function send(path, data, options = {}) {
-  const response = await fetch(path, data === undefined ? {} : {
+  const response = await fetchApi(path, data === undefined ? {} : {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...options.headers },
     body: JSON.stringify(data), signal: options.signal,
   }).catch(error => {

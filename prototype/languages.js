@@ -1,5 +1,5 @@
 import { appLanguage, direction, t } from './i18n.js';
-import { localMediaURL } from './media-url.js';
+import { localMediaURL, practiceAudioPath } from './media-url.js';
 import { downloadLink } from './file-download.js';
 
 const byId = (id) => document.getElementById(id);
@@ -139,7 +139,7 @@ function speak() {
 function comparable(value) {
   let normalized = value.normalize('NFKC').toLocaleLowerCase(library[picker.value].locale)
     .replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
-  if (picker.value === 'ar') normalized = normalized.replace(/[\u0640\u064b-\u065f\u0670]/g, '');
+  if (picker.value === 'ar') normalized = normalized.replace(/\u0640|[\u064b-\u065f]|\u0670/g, '');
   if (picker.value === 'zh') normalized = normalized.replace(/ /g, '');
   return normalized;
 }
@@ -194,7 +194,7 @@ function render() {
     }
     content.append(revealable(t(meaning), t('Show meaning')));
     if (mode === 'listen' || mode === 'speak') {
-      const url = './media/practice/' + picker.value + '-' + id + '.mp3';
+      const url = practiceAudioPath(picker.value, id);
       const downloads = element('div', undefined, 'tool-actions');
       downloads.append(downloadLink(url, t('Download audio')));
       content.append(audioPlayer(url, t('Pronunciation example')), downloads);
@@ -244,4 +244,4 @@ async function initialize() {
     report(t('Language practice could not load. Refresh to try again.'), true);
   }
 }
-initialize();
+initialize().catch(console.error);

@@ -10,6 +10,10 @@ const status = byId('community-status');
 const showHidden = byId('show-hidden');
 const lists = { shared: byId('shared-rooms'), voice: byId('voice-rooms'), individual: byId('individual-rooms'), direct: byId('direct-rooms') };
 const messageList = byId('messages');
+function updateMessageFocus() {
+  messageList.tabIndex = messageList.scrollHeight > messageList.clientHeight ? 0 : -1;
+}
+new ResizeObserver(updateMessageFocus).observe(messageList);
 const emptyChat = byId('empty-chat');
 const messageInput = byId('message-input');
 const helperMode = byId('helper-mode');
@@ -149,6 +153,7 @@ function openRoom(id, moveFocus = false) {
   messageCursor = 0;
   messageList.replaceChildren(emptyChat);
   messageList.scrollTop = 0;
+  updateMessageFocus();
   emptyChat.hidden = false;
   updateRoomHeader();
   renderRoomList();
@@ -165,7 +170,7 @@ function openRoom(id, moveFocus = false) {
   emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
   updateComposerNote();
   helperStatus.textContent = '';
-  if (current) refreshMessages(version);
+  if (current) refreshMessages(version).catch(report);
   if (moveFocus) byId('room-title').focus({ preventScroll: true });
 }
 
@@ -187,6 +192,7 @@ function showMessages(messages) {
     entry.append(meta, node('p', body, 'message-body'));
     messageList.append(entry);
   }
+  updateMessageFocus();
   if (nearBottom) messageList.scrollTop = messageList.scrollHeight;
 }
 
@@ -633,4 +639,4 @@ const startup = launch(async () => {
   window.addEventListener('hashchange', launch(openFromLink));
   await openFromLink();
 });
-startup();
+startup().catch(report);

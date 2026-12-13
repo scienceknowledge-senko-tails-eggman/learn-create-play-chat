@@ -109,7 +109,7 @@ function renderQuestion(session) {
   questionForm.append(textNode('p', t(question.subject), 'session-note'), group, submit);
   questionForm.addEventListener('submit', (event) => {
     event.preventDefault();
-    runRoundAction('answer', { position, choice: Number(new FormData(questionForm).get('answer')) }, submit);
+    runRoundAction('answer', { position, choice: Number(new FormData(questionForm).get('answer')) }, submit).catch(error => announce(error.message, true));
   });
   roundContent.append(questionForm);
 }
@@ -291,10 +291,10 @@ createForm.addEventListener('submit', (event) => {
   perform('create', {
     mode: new FormData(createForm).get('mode'), capacity: Number(byId('session-size').value),
     speed: byId('create-speed').checked,
-  }, byId('create-submit'));
+  }, byId('create-submit')).catch(error => announce(error.message, true));
 });
 byId('lobby-speed').addEventListener('change', (event) => {
-  perform('speed', { speed: event.target.checked }, event.target);
+  perform('speed', { speed: event.target.checked }, event.target).catch(error => announce(error.message, true));
 });
 byId('start-session').addEventListener('click', (event) => perform('start', {}, event.target, true));
 sessionTheme.addEventListener('click', () => themes?.openThemes('learning'));
@@ -321,9 +321,9 @@ async function initialize() {
     byId('create-submit').disabled = false;
     window.addEventListener('hashchange', () => openRoute(true));
     await openRoute(false);
-    poll();
+    poll().catch(error => announce(error.message, true));
   } catch (error) {
     announce(error.message, true);
   }
 }
-initialize();
+initialize().catch(error => announce(error.message, true));
