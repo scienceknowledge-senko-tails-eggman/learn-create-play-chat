@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { localizeStatic, t } from './i18n.js';
 import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
@@ -92,32 +92,33 @@ const dialog = document.createElement('dialog');
 dialog.className = 'site-theme-dialog';
 dialog.setAttribute('aria-labelledby', 'site-theme-title');
 dialog.innerHTML = `
-  <h2 id="site-theme-title">${t('Themes')}</h2>
-  <label data-choice-row>${t('Choose a theme')} <select data-choice></select></label>
+  <h2 id="site-theme-title">Themes</h2>
+  <label data-choice-row>Choose a theme <select data-choice></select></label>
   <fieldset data-custom>
-    <legend>${t('Design your theme')}</legend>
-    <label>${t('Theme name')} <input data-name maxlength="40" autocomplete="off" dir="auto"></label>
+    <legend>Design your theme</legend>
+    <label>Theme name <input data-name maxlength="40" autocomplete="off" dir="auto"></label>
     <div class="site-theme-colors">
-      <label>${t('Page color')} <input type="color" data-color="canvas"></label>
-      <label>${t('Panel color')} <input type="color" data-color="surface"></label>
-      <label>${t('Accent color')} <input type="color" data-color="accent"></label>
+      <label>Page color <input type="color" data-color="canvas"></label>
+      <label>Panel color <input type="color" data-color="surface"></label>
+      <label>Accent color <input type="color" data-color="accent"></label>
     </div>
     <div class="site-theme-actions">
-      <button type="button" data-save>${t('Save custom theme')}</button>
-      <button type="button" data-delete hidden>${t('Delete saved theme')}</button>
-      <button type="button" data-library-save>${t('Save to library')}</button>
+      <button type="button" data-save>Save custom theme</button>
+      <button type="button" data-delete hidden>Delete saved theme</button>
+      <button type="button" data-library-save>Save to library</button>
     </div>
   </fieldset>
-  <div class="site-theme-preview" aria-hidden="true"><span>${t('Preview')}</span><b>${t('Accent color')}</b></div>
-  <label class="site-theme-follow" data-follow-row hidden><input type="checkbox" data-follow> ${t('Follow the room theme automatically')}</label>
+  <div class="site-theme-preview" aria-hidden="true"><span>Preview</span><b>Accent color</b></div>
+  <label class="site-theme-follow" data-follow-row hidden><input type="checkbox" data-follow> Follow the room theme automatically</label>
   <div class="site-theme-actions">
-    <button type="button" data-personal>${t('Apply to me')}</button>
-    <button type="button" data-room-apply hidden>${t('Apply to everyone')}</button>
-    <button type="button" data-room-clear hidden>${t('Restore personal themes')}</button>
-    <a class="site-theme-library-link" href="/themes.html">${t('Theme Library')}</a>
-    <form method="dialog"><button>${t('Close')}</button></form>
+    <button type="button" data-personal>Apply to me</button>
+    <button type="button" data-room-apply hidden>Apply to everyone</button>
+    <button type="button" data-room-clear hidden>Restore personal themes</button>
+    <a class="site-theme-library-link" href="/themes.html">Theme Library</a>
+    <form method="dialog"><button>Close</button></form>
   </div>
   <p class="site-theme-status" role="status"></p>`;
+localizeStatic(dialog);
 document.body.append(dialog);
 
 const find = name => dialog.querySelector('[data-' + name + ']');
@@ -317,7 +318,7 @@ async function applyForRoom(theme, message) {
 
 roomApply.addEventListener('click', () => {
   const theme = selection();
-  if (theme) applyForRoom(theme, 'Room theme applied.');
+  if (theme) return applyForRoom(theme, 'Room theme applied.');
 });
 roomClear.addEventListener('click', () => applyForRoom(null, 'Everyone is back to their personal theme.'));
 refresh();

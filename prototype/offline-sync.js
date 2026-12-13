@@ -3,8 +3,15 @@ import { readSaved, readQueue, removeSaved, writeSaved, writeQueue, removeQueue 
 
 export const supportsSync = document.documentElement.hasAttribute('data-vercel') && 'indexedDB' in window;
 const scopeKey = 'lcpc:sync-scope';
+// The server derives the offline namespace from a SHA-256 digest.
+function parseScope(value) {
+  if (typeof value !== 'string') return undefined;
+  return /^[a-f0-9]{64}$/.exec(value)?.[0];
+}
 let scope;
-try { scope = localStorage.getItem(scopeKey); } catch { /* Optional browser storage. */ }
+try {
+  scope = parseScope(localStorage.getItem(scopeKey));
+} catch { /* Optional browser storage. */ }
 const changes = [
   '/api/study/create', '/api/study/items', '/api/study/update', '/api/study/draw', '/api/themes/save', '/api/uploads/save',
 ];
@@ -176,18 +183,22 @@ let starting;
 async function session() {
   starting ||= (async () => {
     const guest = await send('/api/session', {});
-    if (guest.scope) {
-      scope = guest.scope;
-      try { localStorage.setItem(scopeKey, scope); } catch { /* Keep this session in memory. */ }
-      await keepWork('session', guest).catch(() => {});
-    }
+    const owner = parseScope(guest.scope);
+    if (!owner) throw new Error('Invalid offline session.');
+    scope = owner;
+    try { localStorage.setItem(scopeKey, scope); } catch { /* Keep this session in memory. */ }
+    await keepWork('session', guest).catch(() => {});
     return guest;
   })().finally(() => { starting = null; });
   return starting;
 }
 
 let syncing = false;
-export async function syncPending() {
+function scheduleSync() {
+  syncPending().catch(error => console.warn('Background sync unavailable', error));
+}
+
+async function syncPending() {
   if (!supportsSync || syncing || !navigator.onLine || !scope) return;
   syncing = true;
   const run = async () => {
@@ -215,8 +226,7 @@ export async function syncPending() {
   try {
     if (navigator.locks) await navigator.locks.request('lcpc-sync', run);
     else await run();
-  } catch { /* Retry when a connection or browser storage is available again. */ }
-  finally { syncing = false; }
+  } finally { syncing = false; }
 }
 
 export async function offlineRequest(path, data, options) {
@@ -296,16 +306,16 @@ export async function offlineRequest(path, data, options) {
   }
   await writeQueue({ id, scope: owner, path, data, group, preview: optimistic });
   notify();
-  syncPending();
+  scheduleSync();
   return { ...optimistic, pending: true };
 }
 
 if (supportsSync) {
-  window.addEventListener('online', syncPending);
-  window.addEventListener('pageshow', syncPending);
+  window.addEventListener('online', scheduleSync);
+  window.addEventListener('pageshow', scheduleSync);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) syncPending();
+    if (!document.hidden) scheduleSync();
   });
-  setInterval(syncPending, 12000);
-  syncPending();
+  setInterval(scheduleSync, 12000);
+  scheduleSync();
 }

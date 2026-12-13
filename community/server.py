@@ -6,6 +6,7 @@ from contextlib import closing
 from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
+from io import BytesIO
 import json
 import re
 import secrets
@@ -636,7 +637,15 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Feedback database operation failed")
             self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
 
-    def send_file(self, content, mime, name=None, *, preview=False):
+    def send_file(self, content, name, *, preview=False, rendered=False):
+        # Only recognized media may be displayed inline. Arbitrary attachments
+        # always download as opaque bytes, regardless of their extension.
+        mime = "application/octet-stream"
+        if preview or rendered:
+            mime = uploads.media_type(name, content[:16])
+            if not mime:
+                self.json_response(404, {"error": "This file is unavailable."})
+                return
         size = len(content)
         status = 200
         content_range = None
@@ -659,7 +668,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return
         self.send_response(status)
         self.send_header("Content-Type", mime)
-        if name:
+        if not preview:
             self.send_header("Content-Disposition", "attachment; filename=download; filename*=UTF-8''" + quote(name, safe=""))
         if preview:
             self.send_header("Accept-Ranges", "bytes")
@@ -670,7 +679,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         try:
-            self.wfile.write(content)
+            with BytesIO(content) as source:
+                self.copyfile(source, self.wfile)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
@@ -682,11 +692,6 @@ class Handler(SimpleHTTPRequestHandler):
                 if not session:
                     raise ApiError(404, "This file is unavailable.")
                 file = uploads.download(db, session["id"], file_id, preview=preview)
-            mime = "application/octet-stream"
-            if preview:
-                mime = uploads.media_type(file["name"], file["content"][:16])
-                if not mime:
-                    raise ApiError(404, "This file is unavailable.")
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
             return
@@ -694,7 +699,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Upload download failed")
             self.json_response(503, {"error": "This file is temporarily unavailable."})
             return
-        self.send_file(file["content"], mime, None if preview else file["name"], preview=preview)
+        self.send_file(file["content"], file["name"], preview=preview)
 
     def studio_api(self, data, *, render=False):
         try:
@@ -703,7 +708,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if not session:
                     raise ApiError(401, "Your browser session has ended. Reload to continue.")
             if render:
-                content, mime, filename = self.render_media(data)
+                content, _, filename = self.render_media(data)
             else:
                 result = self.studio_suggestion(session["id"], data)
         except ApiError as error:
@@ -714,7 +719,7 @@ class Handler(SimpleHTTPRequestHandler):
             self.json_response(503, {"error": "The media editor is temporarily unavailable."})
             return
         if render:
-            self.send_file(content, mime, filename)
+            self.send_file(content, filename, rendered=True)
         else:
             self.json_response(200, result)
 

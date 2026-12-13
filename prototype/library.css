@@ -363,8 +363,10 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
   padding: 1rem clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--line);
   border-radius: 18px;
-  background: var(--theme-surface, #fff4d7);
+  background: #fff4d7;
 }
+[data-site-theme]:not([data-high-contrast]) .idea-strip { background: var(--theme-surface); color: var(--theme-surface-ink); }
+[data-high-contrast] .idea-strip { background: white; }
 .idea-copy { flex: 1 1 16rem; line-height: 1.5; }
 .idea-copy strong { font-size: .86rem; }
 #idea-link { color: inherit; font-size: 1.14rem; font-weight: 750; text-underline-offset: .2em; }

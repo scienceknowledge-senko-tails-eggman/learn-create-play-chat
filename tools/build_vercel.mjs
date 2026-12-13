@@ -82,7 +82,7 @@ const pack = [];
 for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**'] })) {
   if (/\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm|bcmap|ttf|pfb)$/.test(file)) pack.push('/' + file);
 }
-pack.sort();
+pack.sort((a, b) => a.localeCompare(b, 'en'));
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) hash.update(file).update(await readFile('dist' + file));
 // These VM images are served by the same-origin rewrite routes.

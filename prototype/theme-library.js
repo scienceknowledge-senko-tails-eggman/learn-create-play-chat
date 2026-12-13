@@ -70,7 +70,7 @@ byId('apply-library-theme').addEventListener('click', () => {
   if (previewed) apply(previewed);
 });
 copyButton.addEventListener('click', () => {
-  if (previewSource) saveCopy(previewSource, copyButton, message => { copyStatus.textContent = t(message); });
+  if (previewSource) return saveCopy(previewSource, copyButton, message => { copyStatus.textContent = t(message); });
 });
 preview.addEventListener('close', () => {
   if (previewLink && location.hash.slice(1) === previewLink) {
@@ -260,13 +260,13 @@ search.addEventListener('submit', event => {
   event.preventDefault();
   query = byId('theme-query').value.trim();
   start = 0;
-  list();
+  return list();
 });
-next.addEventListener('click', () => { start += pageSize; list(); });
-previous.addEventListener('click', () => { start = Math.max(0, start - pageSize); list(); });
+next.addEventListener('click', () => { start += pageSize; return list(); });
+previous.addEventListener('click', () => { start = Math.max(0, start - pageSize); return list(); });
 document.addEventListener('lcpc:library-saved', () => chooseTab('mine'));
 window.addEventListener('hashchange', openLink);
-window.addEventListener('lcpc-sync', () => { if (collection === 'mine' && navigator.onLine) list(); });
+window.addEventListener('lcpc-sync', () => { if (collection === 'mine' && navigator.onLine) return list(); });
 for (const control of [gallery, mine, byId('new-theme'), search.querySelector('button')]) control.disabled = false;
 if (location.hash === '#mine') collection = 'mine';
-list().then(openLink);
+list().then(openLink).catch(error => notice(error.message));

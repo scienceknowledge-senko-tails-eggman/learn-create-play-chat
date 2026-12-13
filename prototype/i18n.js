@@ -31,22 +31,22 @@ export function t(source, fields = {}) {
   return (translations[source] || source).replace(/\{([a-z]+)\}/gi, (match, name) => fields[name] ?? match);
 }
 
-function localizeStatic() {
-  document.title = t(document.title);
-  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+export function localizeStatic(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let next = walker.nextNode(); next; next = walker.nextNode()) {
     if (next.parentElement.closest('script, style, textarea, [data-i18n-skip]')) continue;
     const original = next.nodeValue.trim();
     if (original && translations[original]) next.nodeValue = next.nodeValue.replace(original, t(original));
   }
-  for (const node of document.body.querySelectorAll('[aria-label], [placeholder], [title]')) {
+  for (const node of root.querySelectorAll('[aria-label], [placeholder], [title]')) {
     for (const attribute of ['aria-label', 'placeholder', 'title']) {
       if (node.hasAttribute(attribute)) node.setAttribute(attribute, t(node.getAttribute(attribute)));
     }
   }
 }
 
-localizeStatic();
+document.title = t(document.title);
+localizeStatic(document.body);
 
 const picker = document.createElement('select');
 picker.className = 'language-picker';

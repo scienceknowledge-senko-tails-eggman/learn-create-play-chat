@@ -735,7 +735,10 @@ function startEditor(zip) {
 		setStatusMode('indeterminate');
 		editor.init('godot.editor').then(function () {
 			if (zip) {
-				editor.copyToFS('/tmp/preload.zip', zip);
+				// Godot's project manager reads this fixed path in its private,
+				// per-instance WebAssembly filesystem. It never touches the host OS.
+				const projectManagerArchive = '/tmp/preload.zip';
+				editor.copyToFS(projectManagerArchive, zip);
 			}
 			try {
 				// Avoid user creating project in the persistent root folder.

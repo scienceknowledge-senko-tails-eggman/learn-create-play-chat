@@ -110,4 +110,4 @@ async function initialize() {
     count.textContent = t('The religion library could not load. Refresh to try again.');
   }
 }
-initialize();
+await initialize();

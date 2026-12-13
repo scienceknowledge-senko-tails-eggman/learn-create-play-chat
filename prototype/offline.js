@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { localizeStatic, t } from './i18n.js';
 import { request } from './api.js';
 import { downloadLink } from './file-download.js';
 import { pendingWork } from './offline-sync.js';
@@ -20,16 +20,17 @@ if ('serviceWorker' in navigator && headerTools) {
   dialog.className = 'site-theme-dialog';
   dialog.setAttribute('aria-labelledby', 'offline-options-title');
   dialog.innerHTML = `
-    <h2 id="offline-options-title">${t('Use the site offline')}</h2>
-    <p>${t('Save built-in lessons and media, language practice, games, scripture, and the virtual computer to this browser.')}</p>
-    <p>${t('Save themes, notes, and media offline. Edits sync when you reconnect. Live rooms and AI tools need a connection.')}</p>
+    <h2 id="offline-options-title">Use the site offline</h2>
+    <p>Save built-in lessons and media, language practice, games, scripture, and the virtual computer to this browser.</p>
+    <p>Save themes, notes, and media offline. Edits sync when you reconnect. Live rooms and AI tools need a connection.</p>
     <div class="site-theme-actions">
-      <button type="button" data-install>${t('Download for offline use')}</button>
-      <form method="dialog"><button>${t('Close')}</button></form>
+      <button type="button" data-install>Download for offline use</button>
+      <form method="dialog"><button>Close</button></form>
     </div>
     <p role="status"></p>
     <p data-sync-status role="status"></p>
     <div data-export></div>`;
+  localizeStatic(dialog);
   document.body.append(dialog);
 
   const install = dialog.querySelector('[data-install]');
@@ -68,7 +69,7 @@ if ('serviceWorker' in navigator && headerTools) {
   launch.addEventListener('click', async () => {
     render();
     dialog.showModal();
-    showSync();
+    await showSync();
     try {
       const registration = await navigator.serviceWorker.getRegistration(root.href);
       downloaded = registration?.active?.scriptURL === new URL('offline-worker.js', root).href;

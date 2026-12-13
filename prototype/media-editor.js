@@ -289,7 +289,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     }
   });
   fields.addEventListener('input', () => { clearOutput(); announce(); keepProject(); });
-  ai.addEventListener('click', () => {
+  ai.addEventListener('click', async () => {
     const instruction = form.elements.instruction.value.trim();
     if (!current || !instruction) {
       announce('Describe the edits you want first.');
@@ -297,7 +297,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
       return;
     }
     const data = { kind: current.kind, instruction, settings: settings(), duration: current.duration };
-    perform('AI is suggesting edits…', async (signal) => {
+    await perform('AI is suggesting edits…', async (signal) => {
       const result = await assistant.suggest(data, signal);
       return () => {
         const changes = Object.entries(result.settings);
@@ -314,20 +314,20 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     });
   });
 
-  form.addEventListener('submit', (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     if (!current || !form.reportValidity()) return;
     const selected = current;
     const data = { kind: selected.kind, settings: settings() };
     clearOutput();
     if (supportsSync && !navigator.onLine) {
-      perform('Rendering your edited file…', async signal => {
+      await perform('Rendering your edited file…', async signal => {
         const renderedFile = await renderLocally(selected.file, selected.kind, data.settings, signal);
         return () => showOutput(selected, renderedFile);
       }, true);
       return;
     }
-    perform('Rendering your edited file…', async (signal) => {
+    await perform('Rendering your edited file…', async (signal) => {
       data.file = await asBase64(selected.file);
       let response;
       try {

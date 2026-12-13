@@ -120,7 +120,7 @@ export function createDiscussion(root, getSession) {
       posting = submit.disabled = false;
     }
   });
-  refresh.addEventListener('click', () => { announce(); load(); });
+  refresh.addEventListener('click', () => { announce(); return load(); });
   more.addEventListener('click', async () => {
     more.disabled = true;
     try { await load(true); } finally { more.disabled = false; }
@@ -137,6 +137,6 @@ export function createDiscussion(root, getSession) {
     input.value = '';
     empty.hidden = more.hidden = true;
     announce();
-    if (target) load();
+    if (target) return load();
   };
 }
