@@ -669,6 +669,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", mime)
         if not preview:
+            name = name.replace("\r", "").replace("\n", "")
             self.send_header("Content-Disposition", "attachment; filename=download; filename*=UTF-8''" + quote(name, safe=""))
         if preview:
             self.send_header("Accept-Ranges", "bytes")

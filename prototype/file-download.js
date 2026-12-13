@@ -1,9 +1,11 @@
 import { t } from './i18n.js';
+import { localMediaURL } from './media-url.js';
 
 export function downloadLink(url, label, filename = url.split('/').at(-1)) {
   const link = document.createElement('a');
   link.className = 'tool-button';
-  link.href = url;
+  const href = localMediaURL(url);
+  link.href = href;
   link.download = filename;
   link.textContent = label;
   let busy = false;
@@ -11,13 +13,13 @@ export function downloadLink(url, label, filename = url.split('/').at(-1)) {
 
   // Fetch the cached file in-page when offline. Native downloads may bypass the service worker.
   link.addEventListener('click', async event => {
-    if (navigator.onLine || url.startsWith('blob:')) return;
+    if (navigator.onLine || href.startsWith('blob:')) return;
     event.preventDefault();
     if (busy) return;
     busy = true;
     status?.remove();
     try {
-      const response = await fetch(url);
+      const response = await fetch(href);
       if (!response.ok) throw new Error('Download unavailable');
       const objectURL = URL.createObjectURL(await response.blob());
       const file = document.createElement('a');
