@@ -10,5 +10,11 @@ function load() {
   });
 }
 panel.addEventListener('toggle', load);
+for (const button of document.querySelectorAll('[data-open-activity]')) {
+  button.addEventListener('click', () => {
+    panel.open = true;
+    panel.querySelector('summary').focus();
+  });
+}
 if (new URL(location.href).searchParams.has('together')) panel.open = true;
 load();

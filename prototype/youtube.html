@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · YouTube</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./youtube.css">
+  <script type="module" src="./youtube.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main"><a class="nav-link" href="./games.html#web-tools">Web tools</a></nav>
+    </div>
+  </header>
+  <main class="shell tools-shell youtube-room" id="main" tabindex="-1">
+    <header class="youtube-header tools-header">
+      <div>
+        <h1>YouTube</h1>
+        <p>Watch a lesson video or open your own YouTube video or playlist.</p>
+      </div>
+      <button class="primary" type="button" data-open-activity>Watch together</button>
+    </header>
+    <div class="youtube-layout">
+      <section class="tool-card youtube-picker" aria-labelledby="youtube-picker-title">
+        <h2 id="youtube-picker-title">Choose a video</h2>
+        <form class="tool-form" id="youtube-form">
+          <label for="youtube-link">YouTube video or playlist link</label>
+          <input id="youtube-link" name="link" type="url" dir="ltr" placeholder="https://youtu.be/…" maxlength="2048" required>
+          <button class="primary" type="submit">Open player</button>
+        </form>
+        <div class="tool-form youtube-lesson-picker">
+          <label for="youtube-lesson">Lesson videos</label>
+          <select id="youtube-lesson" disabled><option value="">Choose a subject</option></select>
+        </div>
+        <div class="youtube-room-help">
+          <a href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">Find a video on YouTube</a>
+          <p>To watch with friends, create a private room, share your screen, and select this tab with tab audio if your browser offers it.</p>
+        </div>
+        <p class="tool-status" id="youtube-status" role="status"></p>
+      </section>
+      <section class="youtube-viewer" aria-labelledby="youtube-title">
+        <h2 id="youtube-title" dir="auto">YouTube player</h2>
+        <p id="youtube-source" hidden></p>
+        <div class="youtube-stage" id="youtube-stage">
+          <p id="youtube-placeholder">Choose a lesson or paste a link to start watching.</p>
+        </div>
+        <div class="tool-actions">
+          <a class="tool-button" id="youtube-open" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer" hidden>Open on YouTube</a>
+          <a class="tool-button" id="youtube-open-lesson" href="./#subjects" hidden>Open lesson</a>
+          <button class="tool-button" type="button" id="youtube-clear" hidden>Close player</button>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

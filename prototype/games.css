@@ -75,6 +75,7 @@
   border: 1px solid var(--line); border-radius: 12px; background: #f6f2fc;
 }
 .web-tool-card h3, .web-tool-card p { margin: 0; }
+html:not([data-vercel]) [data-youtube-tool] { display: none; }
 .web-tool-card p { line-height: 1.5; }
 .web-tool-card .game-actions { margin: 0; }
 .web-tool-card .game-button { display: inline-flex; align-items: center; }
