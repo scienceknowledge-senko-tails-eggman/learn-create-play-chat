@@ -2,7 +2,7 @@ import { request } from './api.js';
 import { t } from './i18n.js';
 
 const VIEW_STORAGE_KEY = 'lcpc:governance-view';
-const REFRESH_INTERVAL_MS = 15000;
+const REFRESH_INTERVAL_MS = 30000;
 
 function el(tag, text, className) {
   const node = document.createElement(tag);

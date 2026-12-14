@@ -110,7 +110,10 @@ private final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelega
         didFinishDownloadingTo location: URL
     ) {
         defer { session.finishTasksAndInvalidate() }
-        guard let http = downloadTask.response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+        guard let http = downloadTask.response as? HTTPURLResponse,
+              (200...299).contains(http.statusCode),
+              let finalURL = http.url,
+              UpdateChecker.isTrustedDownloadURL(finalURL) else {
             continuation?.resume(throwing: URLError(.badServerResponse))
             continuation = nil
             return
@@ -239,7 +242,7 @@ final class UpdateChecker: ObservableObject {
     }
 
     private func downloadAndVerifyInApp(_ update: AvailableUpdate) {
-        guard !isDownloading else { return }
+        guard !isDownloading, Self.isTrustedDownloadURL(update.downloadURL) else { return }
         isDownloading = true
         downloadProgress = 0
 
@@ -322,6 +325,17 @@ final class UpdateChecker: ObservableObject {
         }
 
         return .inAppShare
+    }
+
+    nonisolated static func isTrustedDownloadURL(_ url: URL) -> Bool {
+        guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else {
+            return false
+        }
+        return host == "learn-create-play-chat.vercel.app"
+            || host == "github.com"
+            || host == "objects.githubusercontent.com"
+            || host == "release-assets.githubusercontent.com"
+            || host.hasSuffix(".githubusercontent.com")
     }
 
     static func compareSemver(_ left: String, _ right: String) -> Int {
