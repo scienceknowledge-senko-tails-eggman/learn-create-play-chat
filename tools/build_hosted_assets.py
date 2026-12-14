@@ -100,14 +100,9 @@ def add_metadata(page, name):
 
 
 def add_navigation(page, name, prefix):
-    def links(pages):
-        for target, (label, _) in pages.items():
-            current = ' aria-current="page"' if name == target else ''
-            pillar = PAGE_PILLAR.get(target, 'learn')
-            yield f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{label}</a>'
+    active_pillar = PAGE_PILLAR.get(name, "learn")
 
     def pillar_groups():
-        active_pillar = PAGE_PILLAR.get(name, "learn")
         for pillar, heading, targets in PILLAR_GROUPS:
             items = []
             for target in targets:
@@ -126,15 +121,49 @@ def add_navigation(page, name, prefix):
                 + '</div></details>'
             )
 
+    def top_nav_filters():
+        for pillar, heading, targets in PILLAR_GROUPS:
+            pressed = "true" if pillar == active_pillar else "false"
+            yield (
+                f'<button type="button" class="top-nav-filter" data-nav-category="{pillar}" '
+                f'data-pillar="{pillar}" aria-pressed="{pressed}">'
+                f'<span>{escape(heading)}</span>'
+                f'<span class="top-nav-count">{len(targets)}</span>'
+                '</button>'
+            )
+        yield (
+            '<button type="button" class="top-nav-filter" data-nav-category="all" aria-pressed="false">'
+            '<span>All</span>'
+            f'<span class="top-nav-count">{len(PUBLIC_PAGES)}</span>'
+            '</button>'
+        )
+
+    def top_nav_groups():
+        for pillar, heading, targets in PILLAR_GROUPS:
+            items = []
+            for target in targets:
+                label, _ = PUBLIC_PAGES[target]
+                current = ' aria-current="page"' if name == target else ''
+                items.append(
+                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
+                )
+            hidden_attr = '' if pillar == active_pillar else ' hidden'
+            yield (
+                f'<div class="top-nav-group" data-pillar="{pillar}"{hidden_attr}>'
+                f'<span class="top-nav-group-label">{escape(heading)}</span>'
+                '<div class="top-nav-group-links">'
+                + "\n".join(items)
+                + '</div></div>'
+            )
+
     nav = "\n        ".join((
-        '<nav class="site-navigation" aria-label="Main">',
-        *links(PRIMARY),
-        '<details class="site-section-menu"><summary class="nav-link">More tools</summary>',
-        '<div class="site-section-links">',
-        *links(TOOLS),
-        '</div></details>',
-        *links(FEEDBACK),
-        *links(ACCOUNT),
+        f'<nav class="site-navigation" aria-label="Main" data-active-category="{active_pillar}">',
+        '<div class="top-nav-filters" role="group" aria-label="Filter tools by category">',
+        *top_nav_filters(),
+        '</div>',
+        '<div class="top-nav-groups">',
+        *top_nav_groups(),
+        '</div>',
         '</nav>',
         '<div class="site-header-tools" data-header-tools></div>',
     ))
@@ -148,7 +177,6 @@ def add_navigation(page, name, prefix):
             page = page[:opening.start()] + nav + page[end:]
             break
     label = escape(PUBLIC_PAGES[name][0])
-    active_pillar = PAGE_PILLAR.get(name, "learn")
     capsule_links = "".join(
         f'<a class="workspace-capsule-link" href="{prefix}{target_route}" data-pillar="{pillar}"'
         + (' aria-current="page"' if active_pillar == pillar else '')
