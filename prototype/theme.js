@@ -3,11 +3,17 @@ import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
-  original: { label: 'Original', canvas: '#fffbf4', surface: '#ffffff', accent: '#5b3df5' },
-  ocean: { label: 'Ocean', canvas: '#e7f3f7', surface: '#f7fdff', accent: '#086779' },
-  orchard: { label: 'Orchard', canvas: '#edf4e7', surface: '#fafff5', accent: '#3c622c' },
-  sunset: { label: 'Sunset', canvas: '#fff1e7', surface: '#fffaf4', accent: '#a44262' },
-  midnight: { label: 'Midnight', canvas: '#151425', surface: '#24213c', accent: '#c5aeff' },
+  original: { label: 'Calm Studio (Default)', canvas: '#f5f2ec', surface: '#fcfbf8', accent: '#4a558c' },
+  'deep-slate': { label: 'Deep Slate (Dark Calm)', canvas: '#141820', surface: '#1c222d', accent: '#8ca6db' },
+  'forest-dusk': { label: 'Forest Dusk (Dark Sage)', canvas: '#131b19', surface: '#1b2623', accent: '#7ec4ad' },
+  'warm-cocoa': { label: 'Warm Cocoa (Dark Cozy)', canvas: '#1a1614', surface: '#241f1c', accent: '#d9a77a' },
+  'soft-dusk': { label: 'Soft Dusk (Dark Plum)', canvas: '#1f1a26', surface: '#2a2334', accent: '#c9a3d1' },
+  midnight: { label: 'Soft Midnight (Dark)', canvas: '#141320', surface: '#1e1c2e', accent: '#a99ee6' },
+  'warm-sand': { label: 'Warm Sand (Low-Glare Light)', canvas: '#ede7dc', surface: '#f7f3eb', accent: '#6d5847' },
+  'misty-sage': { label: 'Misty Sage (Calm Light)', canvas: '#e8efe9', surface: '#f4f8f5', accent: '#366857' },
+  ocean: { label: 'Calm Ocean', canvas: '#e6eff3', surface: '#f4f9fb', accent: '#286475' },
+  orchard: { label: 'Orchard', canvas: '#edf3e8', surface: '#f8fbf5', accent: '#406332' },
+  sunset: { label: 'Soft Sunset', canvas: '#f7eee8', surface: '#fcf8f4', accent: '#944c63' },
 };
 const original = { id: 'original' };
 const storageKey = 'lcpc:themes';
@@ -321,4 +327,16 @@ roomApply.addEventListener('click', () => {
   if (theme) return applyForRoom(theme, 'Room theme applied.');
 });
 roomClear.addEventListener('click', () => applyForRoom(null, 'Everyone is back to their personal theme.'));
+
+window.addEventListener('lcpc:select-theme-preset', event => {
+  const id = event?.detail?.id;
+  if (typeof id !== 'string' || !Object.hasOwn(presets, id)) return;
+  personal = { id };
+  persist();
+  refresh();
+  window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id } }));
+});
+
+window.addEventListener('lcpc:open-theme-dialog', () => button.click());
+
 refresh();

@@ -1,28 +1,28 @@
 /* The canvas and control colors follow the selected activity. Personal themes
    still supply the colors when a theme is active. */
-[data-experience="home"] { --room-floor: #fffbf4; --room-ink: #5b3df5; --room-line: #e9e1f5; }
-[data-experience="games"] { --room-floor: #f1fcf9; --room-ink: #0b8a72; --room-line: #c7ede3; --arena: #172742; --arena-signal: #ffd966; }
-[data-experience="games"][data-experience-mode="sudoku"] { --room-floor: #eef6ff; --room-ink: #1d5fd1; --room-line: #c7defa; --arena: #132c52; --arena-signal: #9de2ff; }
-[data-experience="games"][data-experience-mode="solitaire"] { --room-floor: #eefbf5; --room-ink: #0e7c66; --room-line: #c2ebdc; --arena: #134034; --arena-signal: #d6f79c; }
-[data-experience="games"][data-experience-mode="web-tools"] { --room-floor: #f5f0ff; --room-ink: #643cf0; --room-line: #ddd0fb; --arena: #2c1a54; --arena-signal: #ffd080; }
-[data-experience="sessions"] { --room-floor: #f1fbf7; --room-ink: #0d826c; --room-line: #c9ece0; }
-[data-experience="languages"] { --room-floor: #fff8ec; --room-ink: #c75b12; --room-line: #f3dcba; }
-[data-experience="study"] { --room-floor: #fff7ee; --room-ink: #cf4e2b; --room-line: #f2d8c4; }
-[data-experience="community"] { --room-floor: #fef3f9; --room-ink: #c62c78; --room-line: #f4cce0; }
-[data-experience="media"] { --room-floor: #fff4ef; --room-ink: #dc4a2a; --room-line: #f6d3c5; }
-[data-experience="books"] { --room-floor: #f6f2ff; --room-ink: #5b3df5; --room-line: #dfd5fb; }
-[data-experience="dashboards"] { --room-floor: #eef8fc; --room-ink: #0f6f99; --room-line: #c7e3f0; }
-[data-experience="uploads"] { --room-floor: #f5f4ff; --room-ink: #5038d9; --room-line: #dcd6fa; }
-[data-experience="religion"] { --room-floor: #fff7ea; --room-ink: #a65c17; --room-line: #f0dbb8; }
-[data-experience="themes"] { --room-floor: #fef2f8; --room-ink: #cc2f7b; --room-line: #f3cbe0; }
-[data-experience="task"] { --room-floor: #f0fbf7; --room-ink: #0e826b; --room-line: #c7ebde; }
-[data-experience="terminal"] { --room-floor: #eefaf7; --room-ink: #0f7a68; --room-line: #bee6db; }
-[data-experience="commons"] { --room-floor: #f6f1ff; --room-ink: #643cf0; --room-line: #ded2fa; }
-[data-experience="computer"] { --room-floor: #eff6ff; --room-ink: #1e5cc8; --room-line: #c9defa; }
-[data-experience="godot"] { --room-floor: #eef6ff; --room-ink: #1e5cc8; --room-line: #c5defa; }
-[data-experience="feedback"] { --room-floor: #fff5f0; --room-ink: #d44b2b; --room-line: #f4d2c4; }
-[data-experience="account"] { --room-floor: #f4f2ff; --room-ink: #5b3df5; --room-line: #dbd5fa; }
-[data-experience="downloads"] { --room-floor: #f1fbf9; --room-ink: #0c8a73; --room-line: #c8ece3; }
+[data-experience="home"] { --room-floor: #f5f2ec; --room-ink: #4a558c; --room-line: #e2dcd1; }
+[data-experience="games"] { --room-floor: #eff4f2; --room-ink: #2f6b5d; --room-line: #d4e2dd; --arena: #212c3c; --arena-signal: #e8cf8e; }
+[data-experience="games"][data-experience-mode="sudoku"] { --room-floor: #eef2f6; --room-ink: #345c85; --room-line: #d3dde8; --arena: #1d2f45; --arena-signal: #b8d8ee; }
+[data-experience="games"][data-experience-mode="solitaire"] { --room-floor: #edf3f0; --room-ink: #2f6958; --room-line: #cfe0d8; --arena: #1c3a32; --arena-signal: #cfe2a7; }
+[data-experience="games"][data-experience-mode="web-tools"] { --room-floor: #f2f0f6; --room-ink: #574a85; --room-line: #dcd7e8; --arena: #2c2544; --arena-signal: #e8cfa2; }
+[data-experience="sessions"] { --room-floor: #eff4f1; --room-ink: #31695b; --room-line: #d4e2dc; }
+[data-experience="languages"] { --room-floor: #f6f2e9; --room-ink: #8a5c2c; --room-line: #e6dac8; }
+[data-experience="study"] { --room-floor: #f6f1ea; --room-ink: #94563d; --room-line: #e6d8cb; }
+[data-experience="community"] { --room-floor: #f4eff3; --room-ink: #7d4a69; --room-line: #e3d6de; }
+[data-experience="media"] { --room-floor: #f6f0ed; --room-ink: #9c5340; --room-line: #e7d8d1; }
+[data-experience="books"] { --room-floor: #f3f1f6; --room-ink: #4d558a; --room-line: #dedae8; }
+[data-experience="dashboards"] { --room-floor: #eef3f5; --room-ink: #2f647a; --room-line: #d3dfe6; }
+[data-experience="uploads"] { --room-floor: #f2f2f5; --room-ink: #4d5485; --room-line: #dddce6; }
+[data-experience="religion"] { --room-floor: #f6f1e8; --room-ink: #825b31; --room-line: #e5dac7; }
+[data-experience="themes"] { --room-floor: #f5eff3; --room-ink: #804c6a; --room-line: #e4d6df; }
+[data-experience="task"] { --room-floor: #eff4f2; --room-ink: #316b5d; --room-line: #d5e3de; }
+[data-experience="terminal"] { --room-floor: #edf3f2; --room-ink: #2b665c; --room-line: #cfe0dd; }
+[data-experience="commons"] { --room-floor: #f2f0f6; --room-ink: #574d85; --room-line: #ddd8e8; }
+[data-experience="computer"] { --room-floor: #eef2f6; --room-ink: #385b85; --room-line: #d3dde8; }
+[data-experience="godot"] { --room-floor: #eef2f6; --room-ink: #385b85; --room-line: #d3dde8; }
+[data-experience="feedback"] { --room-floor: #f6f0ed; --room-ink: #96533e; --room-line: #e6d7d0; }
+[data-experience="account"] { --room-floor: #f2f1f6; --room-ink: #4a558c; --room-line: #dcdbe8; }
+[data-experience="downloads"] { --room-floor: #eff4f3; --room-ink: #326b5e; --room-line: #d4e3df; }
 
 html[data-experience]:not([data-high-contrast], [data-site-theme]) {
   background-color: var(--room-floor);
@@ -55,27 +55,27 @@ html[data-experience]:not([data-high-contrast], [data-site-theme]) {
 }
 :where([data-experience="home"]) #library .hero-copy { display: flex; flex-direction: column; justify-content: center; align-items: start; padding: clamp(1.35rem, 3.8vw, 3.25rem); }
 :where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) #library :is(.hero, .hero-copy) {
-  background: linear-gradient(135deg, #211447 0%, #372074 56%, #5a2579 100%);
-  color: #fff8eb;
+  background: linear-gradient(135deg, #242638 0%, #32354f 58%, #423952 100%);
+  color: #f7f3eb;
 }
-:where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) #library .hero-copy > p { color: #f1e6ff; }
+:where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) #library .hero-copy > p { color: #e2dfec; }
 :where([data-experience="home"]) #library .hero h1 { max-width: 10.5ch; margin-block: 0 .18em; font-size: clamp(2.45rem, 4.9vw, 4.75rem); line-height: .94; letter-spacing: -.062em; }
 :where([data-experience="home"]) .home-actions { margin-block-end: 0; gap: 10px; }
 :where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) .home-actions .primary {
-  background: linear-gradient(135deg, #ffd45c 0%, #ffb547 100%);
-  color: #211447;
-  box-shadow: 0 8px 20px rgba(255, 196, 71, 0.34);
+  background: #ebd59f;
+  color: #221f2b;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 :where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) .home-actions .tool-button {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #fff8eb;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #f7f3eb;
 }
 :where([data-experience="home"]:not([data-high-contrast], [data-site-theme])) .home-actions .tool-button:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.18);
 }
 :where([data-experience="home"]) .home-actions .tool-button { text-decoration: none; }
-:where([data-experience="home"]) .clubhouse-visual { overflow: hidden; min-height: 300px; background: linear-gradient(135deg, #ffcf7d 0%, #ff9d7b 100%); }
+:where([data-experience="home"]) .clubhouse-visual { overflow: hidden; min-height: 300px; background: linear-gradient(135deg, #dfcfb0 0%, #d9b89c 100%); }
 :where([data-experience="home"]) .clubhouse-visual img { object-position: center 53%; }
 #clubhouse-scene { position: absolute; inset: 0; }
 #clubhouse-scene canvas { display: block; cursor: grab; touch-action: none; }
@@ -114,18 +114,18 @@ html[data-experience]:not([data-high-contrast], [data-site-theme]) {
 .destination-art { display: block; position: relative; width: 5rem; height: 4.15rem; margin: 0 auto .62rem; transform: rotate(-7deg); transform-style: preserve-3d; transition: transform .35s cubic-bezier(.25,.68,.38,1.4); }
 .playground-destinations a:is(:hover,:focus-visible) .destination-art { transform: translateY(-6px) rotate(4deg) rotateY(-12deg) scale(1.08); }
 .destination-art i { display: block; position: absolute; border-radius: .45rem; }
-[data-destination="learn"] .destination-art i { width: 3.45rem; height: 1.33rem; left: .5rem; top: 2.35rem; transform: skewY(-8deg); background: #5b3df5; box-shadow: .25rem .3rem #3a21b3; }
-[data-destination="learn"] .destination-art i:nth-child(2) { top: 1.5rem; left: .8rem; background: #ffffff; box-shadow: .25rem .3rem #bfb0f9; }
-[data-destination="learn"] .destination-art i:nth-child(3) { top: .62rem; left: .64rem; background: #ffd25a; box-shadow: .25rem .3rem #d48c2d; }
-[data-destination="create"] .destination-art i:first-child { inset: .55rem .1rem .3rem; transform: skewY(8deg); background: #f45d3d; box-shadow: .32rem .3rem #b8331a; }
-[data-destination="create"] .destination-art i:nth-child(2) { width: 2.6rem; height: 2.6rem; top: .86rem; left: .46rem; border-radius: 50%; background: repeating-radial-gradient(circle, #2a2145 0 2px, #19132e 3px 4px); }
-[data-destination="create"] .destination-art i:nth-child(3) { width: .84rem; height: .84rem; left: 1.34rem; top: 1.74rem; border-radius: 50%; background: #ffd966; }
-[data-destination="play"] .destination-art i:first-child { inset: .45rem .76rem .35rem; background: #0c9f84; box-shadow: .35rem .34rem #076c59; }
-[data-destination="play"] .destination-art i:nth-child(2) { inset: .82rem 1.03rem 1.5rem; background: #1a2442; border: 2px solid #8cf0d8; }
-[data-destination="play"] .destination-art i:nth-child(3) { width: .44rem; height: .44rem; left: 1.36rem; top: 2.95rem; background: #ffd966; box-shadow: .56rem 0 #ff9d7b, 1.36rem 0 #8ef2c4; border-radius: 50%; }
-[data-destination="chat"] .destination-art i:first-child { inset: .55rem 1rem 1.25rem .05rem; background: #db3a88; box-shadow: .28rem .31rem #9e1e5e; }
-[data-destination="chat"] .destination-art i:nth-child(2) { inset: 1.78rem .04rem .2rem 1.35rem; background: #fff4df; box-shadow: .24rem .26rem #f19ec4; }
-[data-destination="chat"] .destination-art i:nth-child(3) { width: .3rem; height: .3rem; left: 2rem; top: 2.64rem; background: #db3a88; box-shadow: .6rem 0 #db3a88, 1.2rem 0 #db3a88; border-radius: 50%; }
+[data-destination="learn"] .destination-art i { width: 3.45rem; height: 1.33rem; left: .5rem; top: 2.35rem; transform: skewY(-8deg); background: #5a67a3; box-shadow: .25rem .3rem #3a4472; }
+[data-destination="learn"] .destination-art i:nth-child(2) { top: 1.5rem; left: .8rem; background: #fcfbf8; box-shadow: .25rem .3rem #c2c9e0; }
+[data-destination="learn"] .destination-art i:nth-child(3) { top: .62rem; left: .64rem; background: #e3c88d; box-shadow: .25rem .3rem #b39258; }
+[data-destination="create"] .destination-art i:first-child { inset: .55rem .1rem .3rem; transform: skewY(8deg); background: #b86c54; box-shadow: .32rem .3rem #854835; }
+[data-destination="create"] .destination-art i:nth-child(2) { width: 2.6rem; height: 2.6rem; top: .86rem; left: .46rem; border-radius: 50%; background: repeating-radial-gradient(circle, #332e42 0 2px, #23202e 3px 4px); }
+[data-destination="create"] .destination-art i:nth-child(3) { width: .84rem; height: .84rem; left: 1.34rem; top: 1.74rem; border-radius: 50%; background: #e6cb8e; }
+[data-destination="play"] .destination-art i:first-child { inset: .45rem .76rem .35rem; background: #428273; box-shadow: .35rem .34rem #2a594e; }
+[data-destination="play"] .destination-art i:nth-child(2) { inset: .82rem 1.03rem 1.5rem; background: #222b3d; border: 2px solid #9fd4c5; }
+[data-destination="play"] .destination-art i:nth-child(3) { width: .44rem; height: .44rem; left: 1.36rem; top: 2.95rem; background: #e6cb8e; box-shadow: .56rem 0 #dba088, 1.36rem 0 #9cd6be; border-radius: 50%; }
+[data-destination="chat"] .destination-art i:first-child { inset: .55rem 1rem 1.25rem .05rem; background: #965c7e; box-shadow: .28rem .31rem #6b3d58; }
+[data-destination="chat"] .destination-art i:nth-child(2) { inset: 1.78rem .04rem .2rem 1.35rem; background: #f5ece2; box-shadow: .24rem .26rem #d1b0c2; }
+[data-destination="chat"] .destination-art i:nth-child(3) { width: .3rem; height: .3rem; left: 2rem; top: 2.64rem; background: #965c7e; box-shadow: .6rem 0 #965c7e, 1.2rem 0 #965c7e; border-radius: 50%; }
 :where([data-experience="home"]) .subjects-section { margin-block-start: 2.5rem; }
 :where([data-experience="home"]) .subject-card { box-shadow: 0 3px 0 #39214712; }
 

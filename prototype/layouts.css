@@ -1,0 +1,600 @@
+/* ==========================================================================
+   Site-Wide Switchable Design Layouts, Sensory Focus Mode & Smooth Motion
+   Layouts: sanctuary (default) | bento | dock | editorial | rail
+   ========================================================================== */
+
+@view-transition {
+  navigation: auto;
+}
+
+/* Choreographed calm entrance keyframes (disabled when reduced motion is on) */
+@keyframes stage-enter {
+  from { opacity: 0; transform: translateY(10px) scale(0.992); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes modal-pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes dock-float-in {
+  from { opacity: 0; transform: translate(-50%, 18px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@keyframes pill-breath {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(54, 114, 100, 0.25); }
+  50% { box-shadow: 0 0 0 6px rgba(54, 114, 100, 0); }
+}
+
+/* Smooth modal entrance */
+dialog[open] {
+  animation: modal-pop .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Top-bar inline 4-pillar capsule nav (visible in Sanctuary & Editorial desktop) */
+.workspace-capsule-nav {
+  display: none;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #e2dcd1);
+  background: var(--theme-tint, #efece5);
+}
+.workspace-capsule-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .38rem;
+  padding: .34rem .78rem;
+  border-radius: 999px;
+  text-decoration: none;
+  font-size: .84rem;
+  font-weight: 680;
+  color: var(--muted, #5d586b);
+  transition: background-color .18s ease, color .18s ease, transform .18s cubic-bezier(.22, 1, .36, 1);
+}
+.workspace-capsule-link::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--p-accent, var(--purple, #4a558c));
+  opacity: .55;
+  transition: opacity .18s ease, transform .18s ease;
+}
+.workspace-capsule-link:hover {
+  color: var(--text, #221f2b);
+  background: var(--theme-surface, #fcfbf8);
+}
+.workspace-capsule-link[aria-current] {
+  color: var(--text, #221f2b);
+  background: var(--theme-surface, #fcfbf8);
+  box-shadow: 0 2px 8px rgba(34, 31, 43, 0.08);
+}
+.workspace-capsule-link[aria-current]::before {
+  opacity: 1;
+  transform: scale(1.18);
+}
+
+/* Collapsible Pillar Accordions in Sidebar */
+.sidebar-pillar {
+  border-radius: 14px;
+}
+.sidebar-pillar > summary.sidebar-group {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 10px;
+  justify-content: space-between;
+  transition: background-color .15s ease;
+}
+.sidebar-pillar > summary.sidebar-group::-webkit-details-marker { display: none; }
+.sidebar-pillar > summary.sidebar-group:hover {
+  background: var(--theme-tint, #f1ede5);
+}
+.sidebar-pillar > summary.sidebar-group::after {
+  content: "›";
+  font-size: 1rem;
+  line-height: 1;
+  opacity: .65;
+  margin-inline-start: auto;
+  transform: rotate(0deg);
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+}
+.sidebar-pillar[open] > summary.sidebar-group::after {
+  transform: rotate(90deg);
+}
+.sidebar-pillar-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 3px;
+}
+.sidebar-pillar[open] .sidebar-pillar-links {
+  animation: stage-enter .2s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ==========================================================================
+   Staged One-Thing-At-A-Time Home Navigation (Reduces Autism/ADHD Overwhelm)
+   ========================================================================== */
+.home-stage-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin: 14px 0 12px;
+}
+.sanctuary-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #e2dcd1);
+  background: var(--theme-surface, #fcfbf8);
+  box-shadow: var(--shadow-soft, 0 4px 14px rgba(34, 31, 43, 0.04));
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.sanctuary-tabs::-webkit-scrollbar { display: none; }
+.sanctuary-tab {
+  flex: none;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted, #5d586b);
+  font-size: .85rem;
+  font-weight: 700;
+  transition: background-color .18s ease, color .18s ease, transform .18s ease;
+}
+.sanctuary-tab:hover {
+  color: var(--text, #221f2b);
+  background: var(--theme-tint, #f1ede5);
+}
+.sanctuary-tab[aria-selected="true"] {
+  background: var(--theme-accent, #4a558c);
+  color: var(--theme-accent-ink, #fcfbf8);
+  box-shadow: 0 3px 10px rgba(74, 85, 140, 0.22);
+}
+
+.is-stage-hidden { display: none !important; }
+.is-stage-entering {
+  animation: stage-enter .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ==========================================================================
+   Design Layout & Calm Theme Studio Dialog ("Look")
+   ========================================================================== */
+.layout-picker-dialog {
+  width: min(740px, calc(100vw - 24px));
+  max-height: min(86vh, 760px);
+  max-height: min(86dvh, 760px);
+  padding: 0;
+  border: 1px solid var(--line, #ded8cc);
+  border-radius: 24px;
+  background: var(--theme-surface, #fcfbf8);
+  color: var(--theme-surface-ink, #221f2b);
+  box-shadow: 0 24px 64px rgba(18, 16, 28, 0.28);
+  overflow: hidden;
+}
+.layout-picker-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.layout-picker-dialog::backdrop {
+  background: rgba(16, 15, 24, 0.56);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+.layout-picker-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line, #e2dcd1);
+}
+.layout-picker-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+.layout-picker-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  display: grid;
+  gap: 20px;
+}
+.layout-section-title {
+  margin: 0 0 10px;
+  font-size: .82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted, #5d586b);
+}
+.layout-options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 10px;
+}
+.layout-option-card {
+  display: grid;
+  gap: 8px;
+  text-align: start;
+  padding: 13px 14px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line, #dfd9ce);
+  background: var(--theme-tint, #f3efe7);
+  color: var(--text, #221f2b);
+  transition: transform .18s cubic-bezier(.22, 1, .36, 1), border-color .18s ease, box-shadow .18s ease;
+}
+.layout-option-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--purple, #4a558c);
+}
+.layout-option-card[aria-pressed="true"] {
+  border-color: var(--theme-accent, #4a558c);
+  background: var(--theme-accent, #4a558c);
+  color: var(--theme-accent-ink, #fcfbf8);
+  box-shadow: 0 8px 20px rgba(34, 31, 43, 0.16);
+}
+.layout-option-card strong { font-size: .95rem; }
+.layout-option-card small {
+  font-size: .8rem;
+  line-height: 1.38;
+  opacity: .86;
+}
+/* Tiny visual wireframe preview inside each layout option */
+.layout-wireframe {
+  display: grid;
+  gap: 4px;
+  height: 44px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgba(128, 128, 148, 0.14);
+}
+.layout-wireframe span {
+  display: block;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: .32;
+}
+.layout-wireframe[data-wire="sanctuary"] { grid-template-rows: 8px 1fr; }
+.layout-wireframe[data-wire="sanctuary"] span:first-child { width: 56%; margin-inline: auto; border-radius: 99px; }
+.layout-wireframe[data-wire="sanctuary"] span:last-child { width: 78%; margin-inline: auto; }
+.layout-wireframe[data-wire="bento"] { grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; }
+.layout-wireframe[data-wire="bento"] span:first-child { grid-row: 1 / -1; }
+.layout-wireframe[data-wire="dock"] { grid-template-rows: 1fr 9px; }
+.layout-wireframe[data-wire="dock"] span:last-child { width: 64%; margin-inline: auto; border-radius: 99px; opacity: .55; }
+.layout-wireframe[data-wire="editorial"] { grid-template-rows: 7px 4px 1fr; padding-inline: 14px; }
+.layout-wireframe[data-wire="editorial"] span:nth-child(2) { width: 62%; }
+.layout-wireframe[data-wire="rail"] { grid-template-columns: 22px 1fr; }
+
+.calm-theme-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr));
+  gap: 8px;
+}
+.calm-theme-swatch {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 11px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line, #dfd9ce);
+  background: var(--theme-tint, #f3efe7);
+  color: var(--text, #221f2b);
+  font-size: .83rem;
+  font-weight: 680;
+  text-align: start;
+  transition: transform .16s ease, border-color .16s ease;
+}
+.calm-theme-swatch:hover { transform: translateY(-1px); border-color: var(--purple, #4a558c); }
+.calm-theme-swatch[aria-pressed="true"] {
+  border-color: var(--theme-accent, #4a558c);
+  box-shadow: inset 0 0 0 1.5px var(--theme-accent, #4a558c);
+}
+.swatch-dots {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+.swatch-dots i {
+  display: block;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(128, 128, 148, 0.35);
+}
+.swatch-dots i + i { margin-inline-start: -5px; }
+
+.sensory-quick-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sensory-quick-btn {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #dfd9ce);
+  background: var(--theme-tint, #f3efe7);
+  color: var(--text, #221f2b);
+  font-size: .84rem;
+  font-weight: 700;
+}
+.sensory-quick-btn[aria-pressed="true"] {
+  background: var(--theme-accent, #4a558c);
+  border-color: var(--theme-accent, #4a558c);
+  color: var(--theme-accent-ink, #fcfbf8);
+}
+
+/* ==========================================================================
+   Desktop Floating Glass Dock (Used in "dock" layout)
+   ========================================================================== */
+.desktop-dock { display: none; }
+
+@media (min-width: 861px) {
+  [data-site-layout="dock"][data-workspace-ready]:not([data-focus-mode]) .desktop-dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: fixed;
+    z-index: 33;
+    inset-block-end: 16px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    padding: 7px 10px;
+    border-radius: 24px;
+    border: 1px solid var(--line, #dcd5c9);
+    background: var(--theme-surface, rgba(252, 251, 248, 0.86));
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+    box-shadow: 0 14px 40px rgba(20, 18, 30, 0.16);
+    animation: dock-float-in .32s cubic-bezier(.22, 1, .36, 1);
+  }
+  [data-site-layout="dock"][data-workspace-ready]:not([data-focus-mode]) body {
+    padding-block-end: 96px;
+  }
+}
+
+.dock-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 62px;
+  min-height: 54px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--muted, #5d586b);
+  text-decoration: none;
+  font: 700 .72rem/1.1 system-ui, -apple-system, sans-serif;
+  transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), background-color .16s ease, color .16s ease;
+}
+.dock-item svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.dock-item:hover {
+  transform: translateY(-6px) scale(1.08);
+  background: var(--p-soft, var(--theme-tint, #eaeef7));
+  color: var(--p-accent, var(--text, #221f2b));
+}
+.dock-item[aria-current] {
+  background: var(--p-soft, var(--theme-tint, #eaeef7));
+  color: var(--p-accent, var(--purple, #4a558c));
+}
+.dock-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--line, #e2dcd1);
+  margin-inline: 2px;
+}
+
+/* ==========================================================================
+   LAYOUT 1: SANCTUARY (Default — Calm, Spacious, Centered, Zero Sidebar Clutter)
+   ========================================================================== */
+@media (min-width: 1180px) {
+  [data-site-layout="sanctuary"] .workspace-capsule-nav { display: inline-flex; }
+  [data-site-layout="sanctuary"] main.shell { width: min(1040px, 100% - 56px); }
+}
+[data-site-layout="sanctuary"] #library .hero {
+  border-radius: 28px;
+  min-height: clamp(290px, 30vw, 410px);
+}
+[data-site-layout="sanctuary"] .playground-destinations a {
+  border-radius: 22px;
+  min-height: 10.2rem;
+}
+
+/* ==========================================================================
+   LAYOUT 2: BENTO STUDIO (Modern Architectural Grid + Crisp Hover Sheen)
+   ========================================================================== */
+[data-site-layout="bento"] main.shell {
+  width: min(1280px, 100% - clamp(20px, 4vw, 56px));
+}
+[data-site-layout="bento"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border-radius: 16px;
+}
+@media (min-width: 960px) {
+  [data-site-layout="bento"][data-experience="home"] #library {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > * {
+    grid-column: 1 / -1;
+    margin-block: 0;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .hero {
+    grid-column: 1 / 9;
+    min-height: 360px;
+    margin-top: 0;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .governance-announcement {
+    grid-column: 9 / -1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .playground-destinations {
+    grid-column: 1 / -1;
+    gap: 14px;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .idea-strip {
+    grid-column: 1 / -1;
+  }
+}
+[data-site-layout="bento"] .playground-destinations a {
+  position: relative;
+  overflow: hidden;
+}
+[data-site-layout="bento"] .playground-destinations a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  transform: translateX(-110%);
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+[data-site-layout="bento"] .playground-destinations a:hover::after {
+  transform: translateX(110%);
+}
+
+/* ==========================================================================
+   LAYOUT 3: CLUBHOUSE DOCK (Full-Bleed Airy Canvas + Floating Glass Dock)
+   ========================================================================== */
+[data-site-layout="dock"] main.shell {
+  width: min(1160px, 100% - clamp(22px, 4.5vw, 60px));
+}
+[data-site-layout="dock"] .workspace-bar {
+  background: transparent;
+  border-bottom-color: transparent;
+}
+@media (max-width: 860px) {
+  [data-site-layout="dock"][data-workspace-ready] .mobile-tab-bar {
+    inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px)) 12px;
+    border-radius: 26px;
+    border: 1px solid var(--line, #dcd5c9);
+    padding: .34rem .4rem;
+    box-shadow: 0 12px 32px rgba(20, 18, 30, 0.16);
+  }
+}
+
+/* ==========================================================================
+   LAYOUT 4: QUIET EDITORIAL (Warm Serif Journal & Reading Room)
+   ========================================================================== */
+@media (min-width: 1180px) {
+  [data-site-layout="editorial"] .workspace-capsule-nav { display: inline-flex; }
+}
+[data-site-layout="editorial"] main.shell {
+  width: min(940px, 100% - clamp(22px, 5vw, 64px));
+}
+[data-site-layout="editorial"] :is(h1, h2, h3, .workspace-location) {
+  font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+  letter-spacing: -.02em;
+}
+[data-site-layout="editorial"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  box-shadow: none;
+  border-radius: 12px;
+}
+[data-site-layout="editorial"] #library .hero {
+  border-radius: 14px;
+  box-shadow: none;
+  border: 1px solid var(--line, #ded8cc);
+}
+[data-site-layout="editorial"] .subject-category > h3 {
+  background: transparent;
+  border-inline-start: 0;
+  border-bottom: 1.5px solid var(--line, #dcd5c9);
+  border-radius: 0;
+  padding-inline: 0;
+}
+
+/* ==========================================================================
+   LAYOUT 5: CLASSIC WORKSPACE RAIL (Always-Ready Split Panel)
+   ========================================================================== */
+[data-site-layout="rail"] main.shell {
+  width: min(1260px, 100% - clamp(20px, 4vw, 56px));
+}
+
+/* ==========================================================================
+   SENSORY FOCUS MODE (Autism & ADHD Distraction-Free Sanctuary)
+   ========================================================================== */
+[data-focus-mode] .workspace-bar,
+[data-focus-mode] .mobile-tab-bar,
+[data-focus-mode] .desktop-dock,
+[data-focus-mode] .idea-strip,
+[data-focus-mode] .site-footer,
+[data-focus-mode] .homepage-controls-bar,
+[data-focus-mode] .governance-announcement {
+  display: none !important;
+}
+[data-focus-mode] body {
+  padding-inline-start: 0 !important;
+  padding-block: 18px 80px !important;
+}
+[data-focus-mode] main.shell {
+  width: min(860px, 100% - 28px) !important;
+  animation: stage-enter .26s cubic-bezier(.22, 1, .36, 1);
+}
+
+.focus-exit-pill {
+  position: fixed;
+  z-index: 45;
+  inset-block-end: calc(18px + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d8d2c8);
+  background: var(--theme-surface, #fcfbf8);
+  color: var(--theme-surface-ink, #221f2b);
+  font-size: .85rem;
+  font-weight: 740;
+  box-shadow: 0 10px 28px rgba(18, 16, 28, 0.18);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.focus-exit-pill::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pillar-play, #367264);
+  animation: pill-breath 2.6s ease-in-out infinite;
+}
+.focus-exit-pill:hover {
+  transform: translateY(-2px);
+}
+
+/* Strictly honor Reduce Motion across all animations */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+[data-reduced-motion] *, [data-reduced-motion] *::before, [data-reduced-motion] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

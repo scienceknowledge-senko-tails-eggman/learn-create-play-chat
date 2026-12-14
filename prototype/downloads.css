@@ -41,9 +41,9 @@
   padding: 6px 12px;
   border-radius: 999px;
   font-size: .83rem;
-  font-weight: 740;
-  background: #efeaff;
-  color: #4c2ed9;
+  font-weight: 720;
+  background: var(--theme-tint, #eaeef7);
+  color: var(--purple, #4a558c);
 }
 
 .downloads-native-banner,
@@ -56,8 +56,8 @@
   padding: 18px 20px;
   margin-bottom: 20px;
   border-radius: 20px;
-  border: 1px solid #c4ece2;
-  background: linear-gradient(135deg, #eafaf5 0%, #f1edff 100%);
+  border: 1px solid var(--line, #d4e2dd);
+  background: var(--theme-tint, #edf4f1);
 }
 
 .downloads-native-banner h3,
@@ -113,9 +113,9 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  border: 1px solid var(--line, #d9d1e4);
-  background: #fff;
-  color: var(--text, #28233a);
+  border: 1px solid var(--line, #dad3c7);
+  background: var(--theme-surface, #fcfbf8);
+  color: var(--text, #221f2b);
   font-size: .84rem;
   font-weight: 700;
   cursor: pointer;
@@ -124,14 +124,14 @@
 
 .downloads-filter-pill:hover,
 .downloads-filter-pill:focus-visible {
-  border-color: var(--purple, #5b3df5);
-  background: #efeaff;
+  border-color: var(--purple, #4a558c);
+  background: var(--theme-tint, #eaeef7);
 }
 
 .downloads-filter-pill.is-active {
-  background: #5b3df5;
-  border-color: #5b3df5;
-  color: #fff;
+  background: var(--theme-accent, #4a558c);
+  border-color: var(--theme-accent, #4a558c);
+  color: var(--theme-accent-ink, #fff);
 }
 
 @media (max-width: 680px) {
