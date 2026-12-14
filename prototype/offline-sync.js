@@ -180,16 +180,19 @@ async function send(path, data, options = {}) {
 }
 
 let starting;
-async function session() {
-  starting ||= (async () => {
-    const guest = await send('/api/session', {});
+async function session(payload = {}) {
+  const withRooms = Boolean(payload && payload.includeRooms);
+  const fetchSession = async () => {
+    const guest = await send('/api/session', withRooms ? payload : {});
     const owner = parseScope(guest.scope);
     if (!owner) throw new Error('Invalid offline session.');
     scope = owner;
     try { localStorage.setItem(scopeKey, scope); } catch { /* Keep this session in memory. */ }
-    await keepWork('session', guest).catch(() => {});
+    await keepWork('session', { name: guest.name, scope: guest.scope, account: guest.account }).catch(() => {});
     return guest;
-  })().finally(() => { starting = null; });
+  };
+  if (withRooms) return fetchSession();
+  starting ||= fetchSession().finally(() => { starting = null; });
   return starting;
 }
 
@@ -231,7 +234,7 @@ async function syncPending() {
 
 export async function offlineRequest(path, data, options) {
   if (path === '/api/session' && data !== undefined) {
-    try { return await session(); }
+    try { return await session(data); }
     catch (error) {
       const saved = error.network && await savedWork('session').catch(() => null);
       if (saved) return saved;
