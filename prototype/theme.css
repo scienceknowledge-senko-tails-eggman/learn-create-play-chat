@@ -282,20 +282,20 @@ html[data-site-theme="yellow-black"]:not([data-high-contrast]) {
   font-weight: 800;
 }
 
-/* 5. Blue & Purple (4-color cool dark theme) */
-html[data-site-theme="blue-purple"]:not([data-high-contrast]) {
-  background-color: #10162e;
+/* 5. Blue & Black (4-color deep black with crisp blue) */
+html[data-site-theme="blue-black"]:not([data-high-contrast]) {
+  background-color: #0c0e14;
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(100, 169, 255, 0.2), transparent 46%),
-    radial-gradient(circle at 84% 86%, rgba(183, 139, 250, 0.22), transparent 48%);
+    radial-gradient(circle at 18% 12%, rgba(90, 164, 255, 0.16), transparent 46%),
+    radial-gradient(circle at 84% 86%, rgba(50, 120, 224, 0.14), transparent 48%);
 }
-[data-site-theme="blue-purple"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1px solid rgba(183, 139, 250, 0.36);
-  box-shadow: 0 8px 24px rgba(8, 12, 28, 0.42);
+[data-site-theme="blue-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border: 1.5px solid rgba(90, 164, 255, 0.34);
+  box-shadow: 0 8px 24px rgba(4, 6, 12, 0.45);
 }
-[data-site-theme="blue-purple"]:not([data-high-contrast]) .primary {
-  background: linear-gradient(135deg, #64a9ff 0%, #b78bfa 100%);
-  color: #10162e;
+[data-site-theme="blue-black"]:not([data-high-contrast]) .primary {
+  background: #5aa4ff;
+  color: #0c0e14;
   font-weight: 800;
 }
 
@@ -313,20 +313,21 @@ html[data-site-theme="yellow-brown"]:not([data-high-contrast]) {
   color: #fffdf5;
 }
 
-/* 7. Green & Yellow (4-color deep forest green & warm yellow) */
-html[data-site-theme="green-yellow"]:not([data-high-contrast]) {
-  background-color: #0f2118;
+/* 7. Black & Red (4-color deep matte black & crisp red) */
+html[data-site-theme="black-red"]:not([data-high-contrast]) {
+  background-color: #100c0d;
   background-image:
-    radial-gradient(ellipse at 20% 0%, rgba(88, 199, 132, 0.16), transparent 48%),
-    radial-gradient(ellipse at 85% 90%, rgba(240, 202, 80, 0.16), transparent 46%);
+    radial-gradient(ellipse at 20% 0%, rgba(235, 84, 96, 0.16), transparent 48%),
+    radial-gradient(ellipse at 85% 90%, rgba(199, 52, 66, 0.14), transparent 46%);
 }
-[data-site-theme="green-yellow"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid rgba(88, 199, 132, 0.32);
-  box-shadow: 0 8px 24px rgba(6, 16, 10, 0.4);
+[data-site-theme="black-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border: 1.5px solid rgba(235, 84, 96, 0.36);
+  border-top: 3px solid #eb5460;
+  box-shadow: 0 8px 24px rgba(10, 4, 6, 0.45);
 }
-[data-site-theme="green-yellow"]:not([data-high-contrast]) .primary {
-  background: #f0ca50;
-  color: #0f2118;
+[data-site-theme="black-red"]:not([data-high-contrast]) .primary {
+  background: #eb5460;
+  color: #100c0d;
   font-weight: 800;
 }
 
