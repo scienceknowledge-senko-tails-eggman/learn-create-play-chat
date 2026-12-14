@@ -48,8 +48,8 @@ const CALM_THEMES = [
   { id: 'blue-black', name: 'Blue & Black', mood: 'Dark · 4 colors', colors: ['#0c0e14', '#161b28', '#5aa4ff', '#94c6ff'] },
   { id: 'yellow-white', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fcf3cf', '#ffffff', '#ebc034'] },
   { id: 'black-red', name: 'Black & Red', mood: 'Dark · 4 colors', colors: ['#100c0d', '#1e1618', '#eb5460', '#f59aa2'] },
-  { id: 'purple-white', name: 'Purple & White', mood: 'Light · 3 colors', colors: ['#ffffff', '#a67cf0', '#6838c7'] },
-  { id: 'black-grey', name: 'Black & Grey', mood: 'Dark · 4 colors', colors: ['#0d0e10', '#1b1d22', '#9fa6b2', '#cfd4dc'] },
+  { id: 'pink-white', name: 'Pink & White', mood: 'Light · 3 colors', colors: ['#ffffff', '#eb7bb0', '#c22d74'] },
+  { id: 'purple-black', name: 'Purple & Black', mood: 'Dark · 4 colors', colors: ['#0e0b14', '#1b1526', '#a879fa', '#d1b8ff'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
