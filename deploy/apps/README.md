@@ -26,7 +26,7 @@ bash provision-snapshot.sh desktop
 
 This installs `xvfb`, `x11vnc`, `x11-apps`, `openbox`, `xfonts-base`, `fonts-dejavu-core`, `ca-certificates`, `netsurf-gtk` (lightweight Linux web browser; you can also install `firefox-esr` if you want full modern JS browsing and `stream.py` will detect it), `wine`, `libgnutls30` (plus `i386` Wine/GnuTLS libs for 32-bit Windows HTTPS when available), `wine-gecko` (for `wine iexplore` and embedded web views), and `python3-websockets`.
 
-Save the snapshot with expiration `0` and set `SHARED_APPS_DESKTOP_SNAPSHOT` (or `snapshots.desktop` in `api/launch.mjs`).
+Save the snapshot with `expiration: 0` (non-expiring) and set `SHARED_APPS_DESKTOP_SNAPSHOT` (or `snapshots.desktop` in `api/launch.mjs`).
 
 ## Android snapshot (Sketchpad + Wiki reader)
 
