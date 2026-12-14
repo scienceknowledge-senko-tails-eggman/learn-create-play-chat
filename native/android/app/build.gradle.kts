@@ -1,0 +1,89 @@
+import java.util.Properties
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+val versionProps = Properties().apply {
+    val file = rootProject.file("version.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+val appVersionName = versionProps.getProperty("versionName", "1.0.0")
+val appVersionCode = versionProps.getProperty("versionCode", "1").toInt()
+
+val keystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+val keystorePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD")
+val keyAliasEnv = System.getenv("ANDROID_KEY_ALIAS")
+val keyPasswordEnv = System.getenv("ANDROID_KEY_PASSWORD")
+val hasReleaseKeystore = !keystorePath.isNullOrBlank() &&
+    !keystorePassword.isNullOrBlank() &&
+    !keyAliasEnv.isNullOrBlank() &&
+    !keyPasswordEnv.isNullOrBlank()
+
+android {
+    namespace = "app.learncreateplaychat.app"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "app.learncreateplaychat.app"
+        minSdk = 24
+        targetSdk = 35
+        versionCode = appVersionCode
+        versionName = appVersionName
+        buildConfigField("String", "SITE_URL", "\"https://learn-create-play-chat.vercel.app\"")
+        buildConfigField("String", "RELEASES_API_URL", "\"https://learn-create-play-chat.vercel.app/downloads/latest\"")
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            create("release") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = keyAliasEnv
+                keyPassword = keyPasswordEnv
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = if (hasReleaseKeystore) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
+    }
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = false
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+}
+
+dependencies {
+    implementation("androidx.core:core-ktx:1.15.0")
+    implementation("androidx.appcompat:appcompat:1.7.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("androidx.activity:activity-ktx:1.9.3")
+}

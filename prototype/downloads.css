@@ -1,0 +1,338 @@
+.downloads-section {
+  margin-block: 44px 28px;
+  padding: clamp(20px, 3.2vw, 32px);
+  border: 1px solid var(--line, #e5e0e9);
+  border-radius: 24px;
+  background: var(--theme-surface, #fff);
+}
+
+.downloads-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.downloads-header h2,
+.downloads-header h1 {
+  margin: 0 0 6px;
+}
+
+.downloads-header p {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted, #605773);
+  line-height: 1.55;
+}
+
+.downloads-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.downloads-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: .84rem;
+  font-weight: 700;
+  background: #f0eafa;
+  color: #4f319d;
+}
+
+.downloads-native-banner,
+.downloads-recommended {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  border-radius: 18px;
+  border: 1px solid #d5c7f4;
+  background: #f5f0ff;
+}
+
+.downloads-native-banner h3,
+.downloads-recommended h3 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+}
+
+.downloads-native-banner p,
+.downloads-recommended p {
+  margin: 0;
+  color: var(--muted, #53486a);
+  font-size: .93rem;
+}
+
+.downloads-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 16px;
+}
+
+.download-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--line, #e5e0e9);
+  border-radius: 18px;
+  background: var(--theme-bg, #faf9f6);
+}
+
+.download-card.is-detected {
+  border-color: var(--purple, #5334a3);
+  box-shadow: 0 0 0 2px #5334a322;
+}
+
+.download-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.download-card h3 {
+  margin: 0;
+  font-size: 1.16rem;
+}
+
+.download-badge {
+  font-size: .76rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e9e0fb;
+  color: #472a91;
+  white-space: nowrap;
+}
+
+.download-summary {
+  margin: 0;
+  font-size: .9rem;
+  line-height: 1.45;
+  color: var(--muted, #605773);
+}
+
+.download-arch-list {
+  display: grid;
+  gap: 8px;
+}
+
+.download-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #d9d1e4);
+  background: #fff;
+  color: var(--text, #28233a);
+  text-decoration: none;
+  font-weight: 660;
+  font-size: .9rem;
+  transition: transform .16s ease, border-color .16s ease, background-color .16s ease;
+}
+
+.download-link:hover,
+.download-link:focus-visible {
+  border-color: var(--purple, #5334a3);
+  background: #f5f0ff;
+  transform: translateY(-1px);
+}
+
+.download-link.is-primary {
+  background: #5838ab;
+  border-color: #5838ab;
+  color: #fff;
+}
+
+.download-link.is-primary:hover,
+.download-link.is-primary:focus-visible {
+  background: #472a91;
+  border-color: #472a91;
+  color: #fff;
+}
+
+.download-link-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.download-link-arch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.arch-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: .74rem;
+  font-weight: 800;
+  letter-spacing: .03em;
+  text-transform: uppercase;
+  background: #eee7fc;
+  color: #472a91;
+}
+
+.download-link.is-primary .arch-tag {
+  background: #ffffff28;
+  color: #fff;
+}
+
+.download-link-sub {
+  font-size: .78rem;
+  font-weight: 500;
+  opacity: .84;
+}
+
+.download-size {
+  font-size: .8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: .9;
+}
+
+.download-auto-note {
+  margin: auto 0 0;
+  font-size: .8rem;
+  color: var(--muted, #605773);
+}
+
+.download-extra {
+  margin-top: 6px;
+  font-size: .85rem;
+}
+
+.download-extra summary {
+  font-weight: 660;
+  color: var(--purple, #5334a3);
+}
+
+.download-extra-list {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.checksum-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid var(--line, #e5e0e9);
+  font-size: .78rem;
+}
+
+.checksum-row code {
+  flex: 1 1 200px;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.downloads-status {
+  margin: 0;
+  color: var(--muted, #605773);
+  font-size: .95rem;
+}
+
+.downloads-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line, #e5e0e9);
+  font-size: .9rem;
+  color: var(--muted, #605773);
+}
+
+.downloads-notes-card {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-surface, #fff);
+}
+
+.downloads-notes-card h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+
+.downloads-notes-body {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: inherit;
+  line-height: 1.55;
+  color: var(--muted, #53486a);
+}
+
+.downloads-tips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.downloads-tip {
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-surface, #fff);
+}
+
+.downloads-tip h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+}
+
+.downloads-tip p {
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.5;
+  color: var(--muted, #605773);
+}
+
+.downloads-altstore-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.downloads-altstore-row input {
+  flex: 1 1 240px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d9d1e4);
+  background: var(--theme-bg, #faf9f6);
+  font-size: .84rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .download-link { transition: none; }
+  .download-link:hover,
+  .download-link:focus-visible { transform: none; }
+}

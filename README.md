@@ -57,6 +57,8 @@ Open **Shared apps** from **More tools**. Choose Linux apps (Text editor, Calcul
 
 **Run your own APK** is experimental. Choose a trusted standalone APK up to 3 MiB. The site sends it to a temporary Vercel Sandbox, translates single-DEX or multi-DEX bytecode with dex2jar, and opens its launcher activity in Robolectric with optional network access and keyboard/touch forwarding. Apps depending on native Android libraries, Google Play services, device hardware, or WebView rendering may still fail. Use **Share app** to let others watch or control the session.
 
+Open **Native apps** from the home page or **More tools** to download native builds for **Windows, macOS, Linux, Android, and iOS** in both **x64** and **ARM64** directly from the site without opening GitHub. Every native app syncs live with the main site and includes automatic updates backed by GitHub Releases. [Open Native Apps](https://learn-create-play-chat.vercel.app/downloads.html)
+
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 
 ## Contribute however you like

@@ -1,0 +1,21 @@
+{
+  "name": "learn-create-play-chat-desktop",
+  "productName": "Learn Create Play Chat",
+  "version": "1.0.0",
+  "description": "Native desktop app for Learn Create Play Chat synced with the main site and GitHub Releases auto-updater.",
+  "main": "src/main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64 --arm64 --publish never",
+    "dist:mac": "electron-builder --mac --x64 --arm64 --publish never",
+    "dist:linux": "electron-builder --linux --x64 --arm64 --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^35.2.0",
+    "electron-builder": "^26.0.12"
+  }
+}

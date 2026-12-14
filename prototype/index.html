@@ -13,6 +13,8 @@
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./discussion.css">
   <link rel="stylesheet" href="./youtube.css">
+  <link rel="stylesheet" href="./downloads.css">
+  <script src="./downloads.js" type="module"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -50,6 +52,7 @@
           <p>Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.</p>
           <div class="tool-actions home-actions">
             <a class="primary" href="#subjects">Explore subjects <span aria-hidden="true">↓</span></a>
+            <a class="tool-button" href="#native-apps">Get native apps</a>
             <a class="tool-button" href="./account.html">Sign in or create an account</a>
           </div>
         </div>
@@ -98,6 +101,27 @@
         </div>
         <p id="load-error" role="alert" hidden></p>
       </section>
+
+      <section class="downloads-section" id="native-apps" data-downloads-root data-downloads-view="section" aria-labelledby="native-apps-heading">
+        <div class="downloads-header">
+          <div>
+            <p class="section-kicker">Windows · macOS · Linux · Android · iOS</p>
+            <h2 id="native-apps-heading" tabindex="-1">Download native apps</h2>
+            <p>Pull the latest x64 and ARM64 builds directly from this page without opening GitHub. Every app syncs live with the main site and checks for updates automatically.</p>
+          </div>
+          <div class="downloads-meta">
+            <span class="downloads-pill" data-downloads-version hidden></span>
+            <span class="downloads-pill" data-downloads-updated hidden></span>
+          </div>
+        </div>
+        <div data-downloads-body>
+          <p class="downloads-status" role="status">Loading latest release files…</p>
+        </div>
+        <div class="downloads-footer-bar">
+          <span>Every download streams directly from this site with x64 and ARM64 options.</span>
+          <a class="tool-button" href="./downloads.html">All downloads, checksums &amp; install guide <span aria-hidden="true">→</span></a>
+        </div>
+      </section>
     </div>
 
     <article id="lesson" hidden>
@@ -136,6 +160,7 @@
 
   <footer class="shell site-footer">
     <span>Learn Create Play Chat</span>
+    <a href="./downloads.html">Native apps</a>
     <a href="./feedback.html">Suggest something to add</a>
     <a href="./community.html#helper">Open the task helper <span aria-hidden="true">→</span></a>
   </footer>
