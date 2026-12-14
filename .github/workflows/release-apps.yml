@@ -128,7 +128,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: ubuntu-latest
+          - runner: ubuntu-24.04
             eb_arch: x64
             linux_arch: x86_64
             snap_arch: amd64
@@ -194,7 +194,7 @@ jobs:
         run: |
           set -euo pipefail
           SNAP_WORK="$(mktemp -d)"
-          trap 'rm -rf "$SNAP_WORK"' EXIT
+          trap 'sudo rm -rf "$SNAP_WORK"' EXIT
           mkdir -p "$SNAP_WORK/snap"
           cp native/desktop/snap/snapcraft.yaml "$SNAP_WORK/snap/snapcraft.yaml"
           cp -a native/desktop/snap/assets "$SNAP_WORK/assets"
