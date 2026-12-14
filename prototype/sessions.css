@@ -2,9 +2,9 @@
 .session-status { margin: 0; color: #873c3a; }
 .session-status:not(:empty) { margin: 12px 0; }
 .session-intro {
-  border: 1px solid #e5daef;
+  border: 1px solid var(--line, #d8e1f0);
   border-radius: 22px;
-  background: #eee7fc;
+  background: var(--theme-surface, #ffffff);
   padding: clamp(23px, 5vw, 47px);
   margin: 22px 0 16px;
 }
@@ -34,7 +34,7 @@
   font: inherit;
   color: var(--text);
   background: #fff;
-  border: 1px solid #ad9abe;
+  border: 1px solid var(--line, #d8e1f0);
   border-radius: 10px;
   padding: 8px 10px;
   min-height: 43px;
@@ -53,7 +53,7 @@
   border: 1px solid var(--line);
   cursor: pointer;
 }
-.session-modes label:has(:checked), .round-question label:has(:checked) { background: #f1eafa; border-color: #8766b8; }
+.session-modes label:has(:checked), .round-question label:has(:checked) { background: var(--theme-tint, #ebf0f8); border-color: var(--theme-accent, #2855c7); }
 .session-modes label span { display: grid; gap: 2px; }
 .session-modes small { color: var(--muted); }
 .session-modes input, .speed-choice input, .round-question input { accent-color: var(--purple); }

@@ -626,16 +626,16 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
     margin-inline-end: auto;
     padding: .42rem .9rem;
     border-radius: 999px;
-    border: 1px solid var(--line, #e2dcd1);
-    background: var(--theme-surface, rgba(253, 251, 247, 0.88));
+    border: 1px solid var(--line, #d8e1f0);
+    background: var(--theme-surface, #ffffff);
     -webkit-backdrop-filter: blur(14px);
     backdrop-filter: blur(14px);
-    box-shadow: 0 6px 18px rgba(18, 16, 28, 0.08);
+    box-shadow: 0 6px 18px rgba(24, 32, 50, 0.07);
   }
   [data-site-layout="dock"] .workspace-control {
-    background: var(--theme-surface, rgba(253, 251, 247, 0.88));
-    border-color: var(--line, #e2dcd1);
-    box-shadow: 0 4px 14px rgba(18, 16, 28, 0.06);
+    background: var(--theme-surface, #ffffff);
+    border-color: var(--line, #d8e1f0);
+    box-shadow: 0 4px 14px rgba(24, 32, 50, 0.05);
   }
   /* Transform sidebar into a centered Launchpad 2x2 App Grid modal on Desktop! */
   [data-site-layout="dock"][data-workspace-sidebar] .playground-sidebar {
