@@ -80,8 +80,58 @@ function jsonResponse(payload, status = 200, cacheControl = 'public, s-maxage=30
   });
 }
 
-async function handleRequest(request) {
+const GITHUB_OWNER_WASM = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
+const GITHUB_REPO_WASM = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
+const WASM_RELEASE_TAG = process.env.WASM_ASSETS_TAG || 'web-wasm-assets';
+const ALLOWED_WASM_ASSETS = new Map([
+  ['ffmpeg-core.wasm', 'application/wasm'],
+  ['godot.editor.wasm.gz', 'application/gzip'],
+]);
+
+async function handleWasmAsset(request, wasmName, isHead) {
+  const contentType = ALLOWED_WASM_ASSETS.get(wasmName);
+  if (!contentType) {
+    return jsonResponse({ error: 'Asset not found.' }, 404, 'no-store');
+  }
+  const upstreamUrl = `https://github.com/${GITHUB_OWNER_WASM}/${GITHUB_REPO_WASM}/releases/download/${WASM_RELEASE_TAG}/${encodeURIComponent(wasmName)}`;
+  const headers = {
+    Accept: 'application/octet-stream',
+    'User-Agent': 'learn-create-play-chat-wasm-proxy',
+  };
+  const range = request.headers.get('range');
+  if (range) headers.Range = range;
+
+  const upstream = await fetch(upstreamUrl, {
+    method: isHead ? 'HEAD' : 'GET',
+    headers,
+    redirect: 'follow',
+  });
+  if (!upstream.ok && upstream.status !== 206) {
+    return jsonResponse({ error: 'Static asset temporarily unavailable.' }, 502, 'no-store');
+  }
+  const responseHeaders = new Headers({
+    'Content-Type': contentType,
+    'Accept-Ranges': 'bytes',
+    'Cache-Control': 'public, s-maxage=31536000, max-age=31536000, immutable',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+    'X-Content-Type-Options': 'nosniff',
+  });
+  for (const key of ['content-length', 'content-range', 'etag']) {
+    const val = upstream.headers.get(key);
+    if (val) responseHeaders.set(key, val);
+  }
+  return new Response(isHead ? null : upstream.body, {
+    status: upstream.status,
+    headers: responseHeaders,
+  });
+}
+
+async function handleRequest(request, isHead = false) {
   const url = new URL(request.url);
+  const wasmParam = url.searchParams.get('wasm');
+  if (wasmParam) {
+    return handleWasmAsset(request, wasmParam, isHead);
+  }
   const assetParam = url.searchParams.get('asset');
   const format = url.searchParams.get('format');
 
@@ -163,9 +213,9 @@ async function handleRequest(request) {
 }
 
 export async function GET(request) {
-  return handleRequest(request);
+  return handleRequest(request, false);
 }
 
 export async function HEAD(request) {
-  return handleRequest(request);
+  return handleRequest(request, true);
 }

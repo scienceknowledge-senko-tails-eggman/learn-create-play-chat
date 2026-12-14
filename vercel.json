@@ -44,12 +44,13 @@
     { "source": "/downloads/altstore.json", "destination": "/api/releases?format=altstore" },
     { "source": "/downloads/ios-manifest.plist", "destination": "/api/releases?format=ios-manifest" },
     { "source": "/downloads/file/:asset", "destination": "/api/releases?asset=:asset" },
-    { "source": "/media-engine/ffmpeg-core.wasm", "destination": "/api/wasm-assets?asset=ffmpeg-core.wasm" },
+    { "source": "/media-engine/ffmpeg-core.wasm", "destination": "/api/releases?wasm=ffmpeg-core.wasm" },
     { "source": "/media-engine/ffmpeg-core.js", "destination": "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js" },
-    { "source": "/games/godot/editor/godot.editor.wasm.gz", "destination": "/api/wasm-assets?asset=godot.editor.wasm.gz" },
+    { "source": "/games/godot/editor/godot.editor.wasm.gz", "destination": "/api/releases?wasm=godot.editor.wasm.gz" },
     { "source": "/games/godot/editor/:file([^/]+\\.(?:js|woff2|png|svg|txt))", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/games/godot/editor/:file" },
     { "source": "/media/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/media/:path*" },
     { "source": "/i18n/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/i18n/:path*" },
+    { "source": "/vendor/livekit-client.mjs", "destination": "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.esm.mjs" },
     { "source": "/vendor/three.module.js", "destination": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.module.js" },
     { "source": "/vendor/three.core.js", "destination": "https://cdn.jsdelivr.net/npm/three@0.183.2/build/three.core.js" },
     { "source": "/vendor/fflate.mjs", "destination": "https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js" },
@@ -65,10 +66,9 @@
   "functions": {
     "api/launch.mjs": { "maxDuration": 60, "includeFiles": "deploy/apps/stream.py" },
     "api/releases.mjs": { "maxDuration": 60 },
-    "api/wasm-assets.mjs": { "maxDuration": 60 },
     "api/index.py": {
       "maxDuration": 90,
-      "excludeFiles": "{native/**,prototype/games/**,prototype/media/**,prototype/i18n/**,deploy/vercel/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
+      "excludeFiles": "{native/**,prototype/games/**,prototype/media/**,prototype/i18n/**,prototype/*.html,prototype/*.js,prototype/*.css,prototype/*.png,prototype/*.ico,prototype/*.mjs,prototype/*.sh,prototype/*.ps1,prototype/*.webmanifest,deploy/**,tools/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
     }
   }
 }

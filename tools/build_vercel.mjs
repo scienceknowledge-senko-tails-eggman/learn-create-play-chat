@@ -31,6 +31,7 @@ await build({
   plugins: [{
     name: 'site-translations',
     setup(build) {
+      build.onResolve({ filter: /^livekit-client$/ }, () => ({ path: '/vendor/livekit-client.mjs', external: true }));
       build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
       build.onResolve(
         { filter: /^\.\.\/\.\.\/prototype\/(theme|api|music-room|homepage-customizer|device-badge)\.js$/ },
@@ -71,6 +72,7 @@ const vercelConfig = await readFile('vercel.json', 'utf8');
 const packDiskMap = new Map([
   ['/media-engine/ffmpeg-core.js', require.resolve('@ffmpeg/core')],
   ['/media-engine/ffmpeg-core.wasm', require.resolve('@ffmpeg/core/wasm')],
+  ['/vendor/livekit-client.mjs', 'node_modules/livekit-client/dist/livekit-client.esm.mjs'],
   ['/vendor/three.module.js', 'node_modules/three/build/three.module.js'],
   ['/vendor/three.core.js', 'node_modules/three/build/three.core.js'],
   ['/vendor/fflate.mjs', 'node_modules/fflate/esm/browser.js'],
