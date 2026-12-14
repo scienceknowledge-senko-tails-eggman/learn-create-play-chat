@@ -1,4 +1,4 @@
-"""Community governance, live voting (10 approve / 10 reject), and GitHub/Vercel sync."""
+"""Community governance, live voting (10 approve / 10 reject), confirmation countdown, history logs, and GitHub/Vercel sync."""
 from contextlib import closing
 from datetime import datetime, timezone
 import json
@@ -15,6 +15,7 @@ from api_validation import ApiError, text
 import people
 
 VOTE_THRESHOLD = 10
+DEFAULT_CONFIRMATION_SECONDS = 300
 SYNC_CACHE_SECONDS = 20
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
 PROPOSAL_KINDS = ("feature", "bug", "other")
@@ -47,6 +48,10 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     deploy_state TEXT NOT NULL DEFAULT 'idle',
     head_sha TEXT,
     sync_note TEXT,
+    confirm_until INTEGER,
+    pending_outcome TEXT,
+    final_outcome TEXT,
+    finalized_at INTEGER,
     created INTEGER NOT NULL,
     updated INTEGER NOT NULL
 );
@@ -55,12 +60,49 @@ CREATE TABLE IF NOT EXISTS governance_votes (
     proposal_id TEXT NOT NULL,
     voter TEXT NOT NULL,
     vote TEXT NOT NULL,
+    voter_label TEXT NOT NULL DEFAULT 'Community member',
+    confirmed INTEGER NOT NULL DEFAULT 0,
     created INTEGER NOT NULL,
     PRIMARY KEY (proposal_id, voter),
     FOREIGN KEY (proposal_id) REFERENCES governance_proposals(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS governance_votes_lookup ON governance_votes (proposal_id, vote);
+CREATE TABLE IF NOT EXISTS governance_logs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    proposal_id TEXT NOT NULL,
+    event TEXT NOT NULL,
+    actor_label TEXT NOT NULL,
+    previous_vote TEXT,
+    new_vote TEXT,
+    approvals INTEGER NOT NULL,
+    rejections INTEGER NOT NULL,
+    detail TEXT,
+    created INTEGER NOT NULL,
+    FOREIGN KEY (proposal_id) REFERENCES governance_proposals(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS governance_logs_proposal ON governance_logs (proposal_id, id DESC);
+CREATE INDEX IF NOT EXISTS governance_logs_recent ON governance_logs (id DESC);
 """
+
+
+def migrate(db):
+    proposal_cols = {row["name"] for row in db.execute("PRAGMA table_info(governance_proposals)").fetchall()}
+    for col, definition in (
+        ("confirm_until", "INTEGER"),
+        ("pending_outcome", "TEXT"),
+        ("final_outcome", "TEXT"),
+        ("finalized_at", "INTEGER"),
+    ):
+        if proposal_cols and col not in proposal_cols:
+            db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {col} {definition}")
+
+    vote_cols = {row["name"] for row in db.execute("PRAGMA table_info(governance_votes)").fetchall()}
+    for col, definition in (
+        ("voter_label", "TEXT NOT NULL DEFAULT 'Community member'"),
+        ("confirmed", "INTEGER NOT NULL DEFAULT 0"),
+    ):
+        if vote_cols and col not in vote_cols:
+            db.execute(f"ALTER TABLE governance_votes ADD COLUMN {col} {definition}")
 
 
 def parse_proposal_marker(body):
@@ -145,141 +187,102 @@ def format_attribution(requester_name, ai_name, privacy):
     }
 
 
-def compute_proposal_state(proposal, approvals, rejections):
+def _state_payload(status, status_label, progress_pct, approve_pct, reject_pct, stage, *,
+                   overrode_owner=False, can_vote=True, confirming=False, seconds_remaining=0):
+    return {
+        "status": status,
+        "statusLabel": status_label,
+        "progressPct": progress_pct,
+        "approvalPct": approve_pct,
+        "rejectionPct": reject_pct,
+        "stage": stage,
+        "overrodeOwner": overrode_owner,
+        "canVote": can_vote,
+        "confirming": confirming,
+        "secondsRemaining": max(0, int(seconds_remaining)),
+    }
+
+
+def compute_proposal_state(proposal, approvals, rejections, *, now=None):
+    current_time = int(time.time()) if now is None else int(now)
     approve_pct = min(100, round(approvals * 100 / VOTE_THRESHOLD))
     reject_pct = min(100, round(rejections * 100 / VOTE_THRESHOLD))
     owner_decision = proposal["owner_decision"]
     github_state = proposal["github_state"] or "open"
     deploy_state = proposal["deploy_state"] or "idle"
+    pending_outcome = proposal["pending_outcome"]
+    confirm_until = proposal["confirm_until"]
+    final_outcome = proposal["final_outcome"]
 
-    overrode_owner = False
-    if rejections >= VOTE_THRESHOLD:
-        overrode_owner = owner_decision == "approved" or github_state == "merged"
+    if final_outcome == "denied":
+        overrode = owner_decision == "approved" or github_state == "merged"
         stage = (
             "Denied by community (overrode owner decision)"
-            if overrode_owner
-            else "Denied by community (10/10 rejections)"
+            if overrode
+            else "Denied by community (10/10 rejections confirmed)"
         )
-        return {
-            "status": "denied",
-            "statusLabel": "Denied",
-            "progressPct": 100,
-            "approvalPct": approve_pct,
-            "rejectionPct": reject_pct,
-            "stage": stage,
-            "overrodeOwner": overrode_owner,
-            "canVote": False,
-        }
+        return _state_payload("denied", "Denied", 100, approve_pct, reject_pct, stage,
+                              overrode_owner=overrode, can_vote=False)
 
-    if approvals >= VOTE_THRESHOLD:
-        overrode_owner = owner_decision == "denied"
+    if final_outcome == "approved":
+        overrode = owner_decision == "denied"
         if github_state == "merged":
             if deploy_state == "live":
-                return {
-                    "status": "approved",
-                    "statusLabel": "Approved · Live",
-                    "progressPct": 100,
-                    "approvalPct": approve_pct,
-                    "rejectionPct": reject_pct,
-                    "stage": "Live on site for everyone (synced with GitHub & Vercel)",
-                    "overrodeOwner": overrode_owner,
-                    "canVote": False,
-                }
+                return _state_payload("approved", "Approved · Live", 100, approve_pct, reject_pct,
+                                      "Live on site for everyone (synced with GitHub & Vercel)",
+                                      overrode_owner=overrode, can_vote=False)
             if deploy_state in ("queued", "in_progress"):
-                return {
-                    "status": "in_progress",
-                    "statusLabel": "In Progress · Deploying",
-                    "progressPct": 85,
-                    "approvalPct": approve_pct,
-                    "rejectionPct": reject_pct,
-                    "stage": "Merged on GitHub · Deploying live update to site",
-                    "overrodeOwner": overrode_owner,
-                    "canVote": False,
-                }
-            return {
-                "status": "approved",
-                "statusLabel": "Approved · Syncing",
-                "progressPct": 95,
-                "approvalPct": approve_pct,
-                "rejectionPct": reject_pct,
-                "stage": "Merged on GitHub · Finalizing live site sync",
-                "overrodeOwner": overrode_owner,
-                "canVote": False,
-            }
+                return _state_payload("in_progress", "In Progress · Deploying", 85, approve_pct, reject_pct,
+                                      "Merged on GitHub · Deploying live update to site",
+                                      overrode_owner=overrode, can_vote=False)
+            return _state_payload("approved", "Approved · Syncing", 95, approve_pct, reject_pct,
+                                  "Merged on GitHub · Finalizing live site sync",
+                                  overrode_owner=overrode, can_vote=False)
         stage = (
             "Approved by community (overrode owner) · Applying to GitHub & site"
-            if overrode_owner
-            else "Approved by community (10/10) · Applying to GitHub & site"
+            if overrode
+            else "Approved by community (10/10 confirmed) · Applying to GitHub & site"
         )
-        return {
-            "status": "approved",
-            "statusLabel": "Approved",
-            "progressPct": 65,
-            "approvalPct": approve_pct,
-            "rejectionPct": reject_pct,
-            "stage": stage,
-            "overrodeOwner": overrode_owner,
-            "canVote": False,
-        }
+        return _state_payload("approved", "Approved", 70, approve_pct, reject_pct, stage,
+                              overrode_owner=overrode, can_vote=False)
+
+    if pending_outcome in ("approved", "denied") and confirm_until:
+        remaining = max(0, int(confirm_until) - current_time)
+        action_word = "apply" if pending_outcome == "approved" else "decline"
+        label = "Confirming Approval" if pending_outcome == "approved" else "Confirming Rejection"
+        stage = f"Threshold reached! Confirm or switch vote before timer ends to {action_word}."
+        return _state_payload("in_progress", label, 55, approve_pct, reject_pct, stage,
+                              can_vote=True, confirming=True, seconds_remaining=remaining)
 
     vote_progress = round((max(approvals, rejections) / VOTE_THRESHOLD) * 50)
     if github_state == "merged":
         if deploy_state == "live":
-            return {
-                "status": "approved",
-                "statusLabel": "Live · Owner Applied",
-                "progressPct": 100,
-                "approvalPct": approve_pct,
-                "rejectionPct": reject_pct,
-                "stage": "Applied by owner · Community can still override with 10 rejections",
-                "overrodeOwner": False,
-                "canVote": True,
-            }
-        return {
-            "status": "in_progress",
-            "statusLabel": "In Progress · Deploying",
-            "progressPct": 80,
-            "approvalPct": approve_pct,
-            "rejectionPct": reject_pct,
-            "stage": "Deploying owner change · Community voting remains open",
-            "overrodeOwner": False,
-            "canVote": True,
-        }
+            return _state_payload("approved", "Live · Applied", 100, approve_pct, reject_pct,
+                                  "Applied on GitHub & live on site · Community can still override with 10 rejections",
+                                  can_vote=True)
+        return _state_payload("in_progress", "In Progress · Deploying", 80, approve_pct, reject_pct,
+                              "Deploying change · Community voting remains open",
+                              can_vote=True)
 
     if owner_decision == "denied" or github_state == "closed":
-        return {
-            "status": "denied",
-            "statusLabel": "Owner Denied · Override Open",
-            "progressPct": max(10, vote_progress),
-            "approvalPct": approve_pct,
-            "rejectionPct": reject_pct,
-            "stage": "Owner declined · Reach 10 approvals to override and apply",
-            "overrodeOwner": False,
-            "canVote": True,
-        }
+        return _state_payload("denied", "Owner Denied · Override Open", max(10, vote_progress), approve_pct, reject_pct,
+                              "Declined · Reach 10 approvals to override and apply",
+                              can_vote=True)
 
     if owner_decision == "approved":
-        return {
-            "status": "in_progress",
-            "statusLabel": "In Progress · Owner Approved",
-            "progressPct": max(60, vote_progress),
-            "approvalPct": approve_pct,
-            "rejectionPct": reject_pct,
-            "stage": "Owner approved · Community can confirm or override with 10 rejections",
-            "overrodeOwner": False,
-            "canVote": True,
-        }
+        return _state_payload("in_progress", "In Progress · Owner Approved", max(60, vote_progress), approve_pct, reject_pct,
+                              "Owner approved · Community can confirm or override with 10 rejections",
+                              can_vote=True)
 
-    return {
-        "status": "in_progress",
-        "statusLabel": "In Progress · Voting",
-        "progressPct": vote_progress,
-        "approvalPct": approve_pct,
-        "rejectionPct": reject_pct,
-        "stage": f"Open for community vote ({approvals}/{VOTE_THRESHOLD} approve · {rejections}/{VOTE_THRESHOLD} reject)",
-        "overrodeOwner": False,
-        "canVote": True,
-    }
+    return _state_payload(
+        "in_progress",
+        "In Progress · Voting",
+        vote_progress,
+        approve_pct,
+        reject_pct,
+        f"Open for community vote ({approvals}/{VOTE_THRESHOLD} approve · {rejections}/{VOTE_THRESHOLD} reject)",
+        can_vote=True,
+    )
 
 
 def _parse_iso_timestamp(raw):
@@ -292,7 +295,7 @@ def _parse_iso_timestamp(raw):
 
 
 class Governance:
-    def __init__(self, database, connection=None):
+    def __init__(self, database, connection=None, confirmation_seconds=None):
         self.database = database
         self.connection = connection
         self.repo = os.getenv(
@@ -305,6 +308,12 @@ class Governance:
             os.getenv("LCPC_GOVERNANCE_TOKEN", "").strip()
             or os.getenv("ONE_STEP_GITHUB_ISSUES_TOKEN", "").strip()
         )
+        if confirmation_seconds is None:
+            try:
+                confirmation_seconds = max(0, int(os.getenv("LCPC_CONFIRMATION_SECONDS", str(DEFAULT_CONFIRMATION_SECONDS))))
+            except ValueError:
+                confirmation_seconds = DEFAULT_CONFIRMATION_SECONDS
+        self.confirmation_seconds = confirmation_seconds
         self.github = "https://github.com/" + self.repo
         self.api_base = "https://api.github.com/repos/" + self.repo
         self.owner_handles = {
@@ -330,23 +339,28 @@ class Governance:
         db.row_factory = sqlite3.Row
         return db
 
-    def call_github(self, path, *, method="GET", params=None, payload=None):
+    def call_github(self, path, *, method="GET", params=None, payload=None, use_auth=True):
         url = self.api_base + path + ("?" + urlencode(params) if params else "")
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
             "User-Agent": "LearnCreatePlayChat-Governance",
         }
-        if self.token:
+        if use_auth and self.token:
             headers["Authorization"] = "Bearer " + self.token
         data = None
         if payload is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(payload).encode()
         req = Request(url, data=data, headers=headers, method=method)
-        with urlopen(req, timeout=8) as response:
-            raw = response.read()
-            return json.loads(raw.decode("utf-8")) if raw else {}
+        try:
+            with urlopen(req, timeout=8) as response:
+                raw = response.read()
+                return json.loads(raw.decode("utf-8")) if raw else {}
+        except HTTPError as error:
+            if method == "GET" and use_auth and self.token and error.code in (401, 403):
+                return self.call_github(path, method=method, params=params, payload=payload, use_auth=False)
+            raise
 
     def is_owner(self, db, user):
         if not user:
@@ -362,6 +376,23 @@ class Governance:
             if linked and linked["subject"] in self.owner_github_ids:
                 return True
         return False
+
+    def _voter_label(self, db, user):
+        profile = people.profile(db, user)
+        handle = profile.get("handle")
+        if handle:
+            return "@" + handle
+        return profile.get("name") or "Community member"
+
+    def _record_log(self, db, proposal_id, event, actor_label, approvals, rejections, *,
+                    previous_vote=None, new_vote=None, detail=None, now=None):
+        ts = int(time.time()) if now is None else int(now)
+        db.execute("""
+            INSERT INTO governance_logs (
+                proposal_id, event, actor_label, previous_vote, new_vote,
+                approvals, rejections, detail, created
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (proposal_id, event, actor_label[:60], previous_vote, new_vote, approvals, rejections, detail, ts))
 
     def _fetch_deploy_state(self, sha, github_state):
         if not sha:
@@ -409,7 +440,7 @@ class Governance:
         summary = cleaned_body[:400]
         github_url = f"{self.github}/{'pull' if is_pr else 'issues'}/{number}"
 
-        existing = db.execute("SELECT id, privacy, requester_name, ai_name, source FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
+        existing = db.execute("SELECT id FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if existing:
             db.execute("""
                 UPDATE governance_proposals
@@ -426,8 +457,9 @@ class Governance:
             INSERT INTO governance_proposals (
                 id, source, github_number, github_kind, github_url, title, summary, kind,
                 requester_name, ai_name, privacy, owner_decision, owner_decided_at,
-                github_state, deploy_state, head_sha, sync_note, created, updated
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, NULL, ?, ?)
+                github_state, deploy_state, head_sha, sync_note,
+                confirm_until, pending_outcome, final_outcome, finalized_at, created, updated
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, ?, ?)
         """, (
             proposal_id,
             "github_pr" if is_pr else "github_issue",
@@ -446,6 +478,9 @@ class Governance:
             created,
             updated,
         ))
+        attr = format_attribution(requester[:60], ai_name[:60] if ai_name else None, privacy)
+        event_detail = f"Synced from GitHub {'PR' if is_pr else 'Issue'} #{number} ({github_state})"
+        self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0, detail=event_detail, now=created)
 
     def sync_from_github(self, db, *, force=False):
         now = time.monotonic()
@@ -456,7 +491,7 @@ class Governance:
         try:
             if not force and time.monotonic() - self.last_sync < SYNC_CACHE_SECONDS:
                 return
-            pulls = self.call_github("/pulls", params={"state": "all", "sort": "updated", "direction": "desc", "per_page": 10})
+            pulls = self.call_github("/pulls", params={"state": "all", "sort": "updated", "direction": "desc", "per_page": 12})
             issues = self.call_github("/issues", params={"state": "open", "sort": "updated", "direction": "desc", "per_page": 15})
             with db:
                 db.execute("BEGIN IMMEDIATE")
@@ -482,8 +517,9 @@ class Governance:
                 INSERT INTO governance_proposals (
                     id, source, github_number, github_kind, github_url, title, summary, kind,
                     requester_name, ai_name, privacy, owner_decision, owner_decided_at,
-                    github_state, deploy_state, head_sha, sync_note, created, updated
-                ) VALUES (?, 'feedback', ?, 'issue', ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 'open', 'idle', '', NULL, ?, ?)
+                    github_state, deploy_state, head_sha, sync_note,
+                    confirm_until, pending_outcome, final_outcome, finalized_at, created, updated
+                ) VALUES (?, 'feedback', ?, 'issue', ?, ?, ?, ?, ?, ?, ?, NULL, NULL, 'open', 'idle', '', NULL, NULL, NULL, NULL, NULL, ?, ?)
                 ON CONFLICT(id) DO UPDATE SET
                     title = excluded.title,
                     summary = excluded.summary,
@@ -505,6 +541,9 @@ class Governance:
                 now,
                 now,
             ))
+            attr = format_attribution(requester_name, ai_name, clean_privacy)
+            self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0,
+                             detail=f"Submitted via site Feedback (#{int(issue_number)})", now=now)
         return proposal_id
 
     def create_local_proposal(self, db, user, data):
@@ -527,9 +566,13 @@ class Governance:
                 INSERT INTO governance_proposals (
                     id, source, github_number, github_kind, github_url, title, summary, kind,
                     requester_name, ai_name, privacy, owner_decision, owner_decided_at,
-                    github_state, deploy_state, head_sha, sync_note, created, updated
-                ) VALUES (?, 'feedback', NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, 'open', 'idle', '', NULL, ?, ?)
+                    github_state, deploy_state, head_sha, sync_note,
+                    confirm_until, pending_outcome, final_outcome, finalized_at, created, updated
+                ) VALUES (?, 'feedback', NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, 'open', 'idle', '', NULL, NULL, NULL, NULL, NULL, ?, ?)
             """, (proposal_id, title, summary, kind, requester, ai_name or None, privacy, now, now))
+            attr = format_attribution(requester, ai_name or None, privacy)
+            self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0,
+                             detail="Submitted via site proposal form", now=now)
         return self._serialize_one(db, proposal_id, user)
 
     def _apply_pr_outcome(self, db, proposal, outcome, number):
@@ -555,7 +598,7 @@ class Governance:
                     """, (note, int(time.time()), proposal["id"]))
                 return note
             except (HTTPError, URLError, TimeoutError, ValueError):
-                return "Approved by community (10/10); waiting for GitHub checks before auto-merge."
+                return "Approved by community (10/10 confirmed); waiting for GitHub checks before auto-merge."
 
         if proposal["github_state"] == "merged":
             try:
@@ -566,11 +609,11 @@ class Governance:
                 )
                 return "Community overrode owner approval; revert workflow dispatched on GitHub."
             except (HTTPError, URLError, TimeoutError, ValueError):
-                return "Community overrode owner approval (10/10 rejections); marked for revert."
+                return "Community overrode owner approval (10/10 rejections confirmed); marked for revert."
 
         try:
             self.call_github(f"/pulls/{int(number)}", method="PATCH", payload={"state": "closed"})
-            note = "Closed automatically on GitHub after 10 community rejections."
+            note = "Closed automatically on GitHub after 10 confirmed community rejections."
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("""
@@ -580,14 +623,14 @@ class Governance:
                 """, (note, int(time.time()), proposal["id"]))
             return note
         except (HTTPError, URLError, TimeoutError, ValueError):
-            return "Denied by community (10/10 rejections)."
+            return "Denied by community (10/10 rejections confirmed)."
 
     def _apply_issue_outcome(self, db, proposal, outcome, number):
         if outcome != "denied":
-            return "Approved by community (10/10) and labeled ready on GitHub."
+            return "Approved by community (10/10 confirmed) and labeled ready on GitHub."
         try:
             self.call_github(f"/issues/{int(number)}", method="PATCH", payload={"state": "closed"})
-            note = "Closed on GitHub after 10 community rejections."
+            note = "Closed on GitHub after 10 confirmed community rejections."
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("""
@@ -597,7 +640,7 @@ class Governance:
                 """, (note, int(time.time()), proposal["id"]))
             return note
         except (HTTPError, URLError, TimeoutError, ValueError):
-            return "Denied by community (10/10 rejections)."
+            return "Denied by community (10/10 rejections confirmed)."
 
     def _sync_outcome_to_github(self, db, proposal, outcome, approvals, rejections, overrode_owner):
         number = proposal["github_number"]
@@ -607,10 +650,10 @@ class Governance:
         label = "community-approved" if outcome == "approved" else "community-denied"
         override_text = " (overrode owner decision)" if overrode_owner else ""
         comment_body = (
-            f"### Community Vote Result: **{outcome.upper()}**{override_text}\n\n"
+            f"### Community Vote Confirmed: **{outcome.upper()}**{override_text}\n\n"
             f"- Approvals: **{approvals}/{VOTE_THRESHOLD}**\n"
             f"- Rejections: **{rejections}/{VOTE_THRESHOLD}**\n"
-            f"- Synced automatically from Learn Create Play Chat.\n"
+            f"- Confirmation countdown completed; synced automatically from Learn Create Play Chat.\n"
         )
         try:
             self.call_github(f"/issues/{int(number)}/comments", method="POST", payload={"body": comment_body})
@@ -640,17 +683,106 @@ class Governance:
         """, (proposal_id,)).fetchone()
         return int(row["approvals"] or 0), int(row["rejections"] or 0)
 
-    def _serialize_one(self, db, proposal_id, user):
+    def _finalize_one(self, db, proposal, approvals, rejections, now):
+        outcome = proposal["pending_outcome"]
+        if outcome == "approved" and approvals < VOTE_THRESHOLD:
+            return False
+        if outcome == "denied" and rejections < VOTE_THRESHOLD:
+            return False
+        overrode = (
+            (outcome == "approved" and proposal["owner_decision"] == "denied")
+            or (outcome == "denied" and (proposal["owner_decision"] == "approved" or proposal["github_state"] == "merged"))
+        )
+        event = "finalized_approved" if outcome == "approved" else "finalized_denied"
+        detail = (
+            f"Countdown completed — community {outcome} ({approvals} approve / {rejections} reject)"
+            + (" · Overrode owner decision" if overrode else "")
+        )
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("""
+                UPDATE governance_proposals
+                SET final_outcome = ?, finalized_at = ?, confirm_until = NULL, pending_outcome = NULL, updated = ?
+                WHERE id = ? AND final_outcome IS NULL
+            """, (outcome, now, now, proposal["id"]))
+            self._record_log(db, proposal["id"], event, "Community vote", approvals, rejections, detail=detail, now=now)
+        self._sync_outcome_to_github(db, proposal, outcome, approvals, rejections, overrode)
+        return True
+
+    def finalize_due(self, db, *, now=None):
+        current_time = int(time.time()) if now is None else int(now)
+        due_rows = db.execute("""
+            SELECT * FROM governance_proposals
+            WHERE final_outcome IS NULL AND pending_outcome IS NOT NULL AND confirm_until IS NOT NULL AND confirm_until <= ?
+        """, (current_time,)).fetchall()
+        finalized = 0
+        for proposal in due_rows:
+            approvals, rejections = self._vote_counts(db, proposal["id"])
+            if self._finalize_one(db, proposal, approvals, rejections, current_time):
+                finalized += 1
+        return finalized
+
+    def _serialize_logs(self, rows):
+        return [
+            {
+                "id": int(row["id"]),
+                "proposalId": row["proposal_id"],
+                "proposalTitle": row["proposal_title"] if "proposal_title" in row.keys() else None,
+                "event": row["event"],
+                "actor": row["actor_label"],
+                "previousVote": row["previous_vote"],
+                "newVote": row["new_vote"],
+                "approvals": int(row["approvals"]),
+                "rejections": int(row["rejections"]),
+                "detail": row["detail"],
+                "created": int(row["created"]),
+            }
+            for row in rows
+        ]
+
+    def _serialize_one(self, db, proposal_id, user, *, now=None):
         proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if not proposal:
             raise ApiError(404, "That proposed change was not found.")
-        approvals, rejections = self._vote_counts(db, proposal_id)
-        my_vote_row = db.execute(
-            "SELECT vote FROM governance_votes WHERE proposal_id = ? AND voter = ?",
-            (proposal_id, user),
-        ).fetchone() if user else None
-        state = compute_proposal_state(proposal, approvals, rejections)
+        vote_rows = db.execute("""
+            SELECT voter, vote, voter_label, confirmed, created
+            FROM governance_votes
+            WHERE proposal_id = ?
+            ORDER BY created DESC
+        """, (proposal_id,)).fetchall()
+
+        approvers = []
+        rejectors = []
+        my_vote = None
+        my_confirmed = False
+        confirmed_count = 0
+        for row in vote_rows:
+            entry = {
+                "label": row["voter_label"] or "Community member",
+                "confirmed": bool(row["confirmed"]),
+                "created": int(row["created"]),
+            }
+            if row["confirmed"]:
+                confirmed_count += 1
+            if row["vote"] == "approve":
+                approvers.append(entry)
+            elif row["vote"] == "reject":
+                rejectors.append(entry)
+            if user and row["voter"] == user:
+                my_vote = row["vote"]
+                my_confirmed = bool(row["confirmed"])
+
+        approvals = len(approvers)
+        rejections = len(rejectors)
+        state = compute_proposal_state(proposal, approvals, rejections, now=now)
         attribution = format_attribution(proposal["requester_name"], proposal["ai_name"], proposal["privacy"])
+        log_rows = db.execute("""
+            SELECT * FROM governance_logs
+            WHERE proposal_id = ?
+            ORDER BY id DESC
+            LIMIT 30
+        """, (proposal_id,)).fetchall()
+
         return {
             "id": proposal["id"],
             "source": proposal["source"],
@@ -663,93 +795,187 @@ class Governance:
             "attribution": attribution,
             "approvals": approvals,
             "rejections": rejections,
+            "approvers": approvers,
+            "rejectors": rejectors,
+            "confirmedCount": confirmed_count,
             "threshold": VOTE_THRESHOLD,
-            "myVote": my_vote_row["vote"] if my_vote_row else None,
+            "myVote": my_vote,
+            "myConfirmed": my_confirmed,
             "ownerDecision": proposal["owner_decision"],
             "githubState": proposal["github_state"],
             "deployState": proposal["deploy_state"],
             "syncNote": proposal["sync_note"],
+            "confirmUntil": proposal["confirm_until"],
+            "pendingOutcome": proposal["pending_outcome"],
+            "finalOutcome": proposal["final_outcome"],
+            "finalizedAt": proposal["finalized_at"],
+            "logs": self._serialize_logs(log_rows),
             "created": proposal["created"],
             "updated": proposal["updated"],
             **state,
         }
 
-    def list_proposals(self, db, user, *, sync=True):
+    def list_proposals(self, db, user, *, sync=True, now=None):
         if sync:
             self.sync_from_github(db)
+        self.finalize_due(db, now=now)
         rows = db.execute("""
             SELECT id FROM governance_proposals
             ORDER BY
-                CASE WHEN github_state = 'open' THEN 0 ELSE 1 END,
+                CASE WHEN final_outcome IS NULL AND pending_outcome IS NOT NULL THEN 0
+                     WHEN github_state = 'open' AND final_outcome IS NULL THEN 1
+                     ELSE 2 END,
                 updated DESC
             LIMIT 25
         """).fetchall()
-        proposals = [self._serialize_one(db, row["id"], user) for row in rows]
+        proposals = [self._serialize_one(db, row["id"], user, now=now) for row in rows]
+        history_rows = db.execute("""
+            SELECT l.*, p.title AS proposal_title
+            FROM governance_logs l
+            JOIN governance_proposals p ON p.id = l.proposal_id
+            ORDER BY l.id DESC
+            LIMIT 50
+        """).fetchall()
         return {
             "threshold": VOTE_THRESHOLD,
+            "confirmationSeconds": self.confirmation_seconds,
             "isOwner": self.is_owner(db, user),
             "github": self.github,
             "canAutoSyncGithub": bool(self.token),
             "proposals": proposals,
+            "historyLogs": self._serialize_logs(history_rows),
         }
 
-    def cast_vote(self, db, user, data):
+    def _update_countdown_after_vote(self, db, proposal, approvals, rejections, now):
+        pending = proposal["pending_outcome"]
+        desired = "approved" if approvals >= VOTE_THRESHOLD else "denied" if rejections >= VOTE_THRESHOLD else None
+
+        if pending and desired != pending:
+            db.execute("""
+                UPDATE governance_proposals
+                SET confirm_until = NULL, pending_outcome = NULL, updated = ?
+                WHERE id = ?
+            """, (now, proposal["id"]))
+            self._record_log(
+                db, proposal["id"], "countdown_cancelled", "Community vote", approvals, rejections,
+                detail=f"Confirmation countdown cancelled because {pending} votes dropped below {VOTE_THRESHOLD}.",
+                now=now,
+            )
+            pending = None
+
+        if desired and not pending:
+            confirm_until = now + self.confirmation_seconds
+            db.execute("""
+                UPDATE governance_proposals
+                SET confirm_until = ?, pending_outcome = ?, updated = ?
+                WHERE id = ?
+            """, (confirm_until, desired, now, proposal["id"]))
+            self._record_log(
+                db, proposal["id"], "countdown_started", "Community vote", approvals, rejections,
+                detail=f"Reached {VOTE_THRESHOLD}/{VOTE_THRESHOLD} for {desired}; {self.confirmation_seconds}s confirmation countdown started.",
+                now=now,
+            )
+
+    def cast_vote(self, db, user, data, *, now=None):
+        current_time = int(time.time()) if now is None else int(now)
         proposal_id = text(data, "proposalId", 80)
         choice = data.get("vote")
-        if choice not in ("approve", "reject", "clear"):
-            raise ApiError(400, "Choose approve, reject, or clear.")
+        if choice not in ("approve", "reject", "clear", "confirm"):
+            raise ApiError(400, "Choose approve, reject, confirm, or clear.")
+
+        self.finalize_due(db, now=current_time)
         proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if not proposal:
             raise ApiError(404, "That proposed change was not found.")
-        before_approvals, before_rejections = self._vote_counts(db, proposal_id)
-        if before_approvals >= VOTE_THRESHOLD or before_rejections >= VOTE_THRESHOLD:
-            raise ApiError(409, "Community voting has already reached the 10-vote threshold.")
+        if proposal["final_outcome"]:
+            raise ApiError(409, "Community voting has already finalized after the confirmation countdown.")
 
-        now = int(time.time())
+        actor_label = self._voter_label(db, user)
+        existing_vote = db.execute(
+            "SELECT vote, confirmed FROM governance_votes WHERE proposal_id = ? AND voter = ?",
+            (proposal_id, user),
+        ).fetchone()
+        previous_vote = existing_vote["vote"] if existing_vote else None
+
+        if choice == "confirm":
+            if not existing_vote:
+                raise ApiError(400, "Cast an approve or reject vote before confirming your selection.")
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "UPDATE governance_votes SET confirmed = 1, voter_label = ?, created = ? WHERE proposal_id = ? AND voter = ?",
+                    (actor_label, current_time, proposal_id, user),
+                )
+                approvals, rejections = self._vote_counts(db, proposal_id)
+                self._record_log(
+                    db, proposal_id, "vote_confirmed", actor_label, approvals, rejections,
+                    previous_vote=previous_vote, new_vote=previous_vote,
+                    detail=f"{actor_label} confirmed their {previous_vote} vote.",
+                    now=current_time,
+                )
+            return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
+
         with db:
             db.execute("BEGIN IMMEDIATE")
             if choice == "clear":
                 db.execute("DELETE FROM governance_votes WHERE proposal_id = ? AND voter = ?", (proposal_id, user))
+                event = "vote_cleared"
+                detail = f"{actor_label} cleared their previous {previous_vote} vote." if previous_vote else f"{actor_label} cleared their vote."
+                new_vote = None
             else:
                 db.execute("""
-                    INSERT INTO governance_votes (proposal_id, voter, vote, created)
-                    VALUES (?, ?, ?, ?)
-                    ON CONFLICT(proposal_id, voter) DO UPDATE SET vote = excluded.vote, created = excluded.created
-                """, (proposal_id, user, choice, now))
-            db.execute("UPDATE governance_proposals SET updated = ? WHERE id = ?", (now, proposal_id))
+                    INSERT INTO governance_votes (proposal_id, voter, vote, voter_label, confirmed, created)
+                    VALUES (?, ?, ?, ?, 0, ?)
+                    ON CONFLICT(proposal_id, voter) DO UPDATE SET
+                        vote = excluded.vote,
+                        voter_label = excluded.voter_label,
+                        confirmed = 0,
+                        created = excluded.created
+                """, (proposal_id, user, choice, actor_label, current_time))
+                if previous_vote and previous_vote != choice:
+                    event = "vote_changed"
+                    detail = f"{actor_label} switched vote from {previous_vote} to {choice}."
+                else:
+                    event = "vote_cast"
+                    detail = f"{actor_label} voted to {choice}."
+                new_vote = choice
+            db.execute("UPDATE governance_proposals SET updated = ? WHERE id = ?", (current_time, proposal_id))
+            approvals, rejections = self._vote_counts(db, proposal_id)
+            self._record_log(
+                db, proposal_id, event, actor_label, approvals, rejections,
+                previous_vote=previous_vote, new_vote=new_vote, detail=detail, now=current_time,
+            )
+            self._update_countdown_after_vote(db, proposal, approvals, rejections, current_time)
 
-        approvals, rejections = self._vote_counts(db, proposal_id)
-        if approvals >= VOTE_THRESHOLD and before_approvals < VOTE_THRESHOLD:
-            overrode = proposal["owner_decision"] == "denied"
-            self._sync_outcome_to_github(db, proposal, "approved", approvals, rejections, overrode)
-        elif rejections >= VOTE_THRESHOLD and before_rejections < VOTE_THRESHOLD:
-            overrode = proposal["owner_decision"] == "approved" or proposal["github_state"] == "merged"
-            self._sync_outcome_to_github(db, proposal, "denied", approvals, rejections, overrode)
+        self.finalize_due(db, now=current_time)
+        return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
 
-        return {"proposal": self._serialize_one(db, proposal_id, user)}
-
-    def owner_action(self, db, user, data):
+    def owner_action(self, db, user, data, *, now=None):
+        current_time = int(time.time()) if now is None else int(now)
         if not self.is_owner(db, user):
             raise ApiError(403, "Only the site owner can record an owner decision. Community voting is open to everyone.")
         proposal_id = text(data, "proposalId", 80)
         decision = data.get("decision")
         if decision not in ("approved", "denied", "clear"):
             raise ApiError(400, "Choose approved, denied, or clear.")
+        self.finalize_due(db, now=current_time)
         proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if not proposal:
             raise ApiError(404, "That proposed change was not found.")
-        approvals, rejections = self._vote_counts(db, proposal_id)
-        if approvals >= VOTE_THRESHOLD or rejections >= VOTE_THRESHOLD:
-            raise ApiError(409, "The community has already reached 10 votes on this change and cannot be overridden.")
+        if proposal["final_outcome"]:
+            raise ApiError(409, "The community has already finalized this vote and cannot be overridden.")
 
-        now = int(time.time())
         value = None if decision == "clear" else decision
+        actor_label = self._voter_label(db, user)
         with db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""
                 UPDATE governance_proposals
                 SET owner_decision = ?, owner_decided_at = ?, updated = ?
                 WHERE id = ?
-            """, (value, now if value else None, now, proposal_id))
+            """, (value, current_time if value else None, current_time, proposal_id))
+            approvals, rejections = self._vote_counts(db, proposal_id)
+            detail = f"Owner recorded decision: {value or 'cleared'} (community can still override with 10 votes)."
+            self._record_log(db, proposal_id, "owner_action", actor_label, approvals, rejections, detail=detail, now=current_time)
 
-        return {"proposal": self._serialize_one(db, proposal_id, user)}
+        return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}

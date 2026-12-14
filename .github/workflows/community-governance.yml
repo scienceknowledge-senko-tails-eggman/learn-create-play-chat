@@ -76,24 +76,25 @@ jobs:
               approvals = int(item.get("approvals", 0))
               rejections = int(item.get("rejections", 0))
               gh_state = item.get("githubState", "open")
-              if not number or not kind:
+              final_outcome = item.get("finalOutcome")
+              if not number or not kind or not final_outcome:
                   continue
 
-              if approvals >= threshold and kind == "pr":
+              if final_outcome == "approved" and kind == "pr":
                   if gh_state == "closed":
                       gh("pr", "reopen", str(number))
                   if gh_state != "merged":
-                      print(f"Community approved PR #{number} ({approvals}/{threshold}) — merging")
+                      print(f"Community confirmed PR #{number} ({approvals}/{threshold}) — merging")
                       res = gh("pr", "merge", str(number), "--squash")
                       if res.returncode != 0:
                           print(f"Direct merge deferred for PR #{number}: {res.stderr.strip()}")
-              elif rejections >= threshold:
+              elif final_outcome == "denied":
                   if kind == "pr" and gh_state == "open":
-                      print(f"Community denied PR #{number} ({rejections}/{threshold}) — closing")
-                      gh("pr", "close", str(number), "--comment", f"Closed automatically after reaching {rejections}/{threshold} community rejections.")
+                      print(f"Community confirmed denial of PR #{number} ({rejections}/{threshold}) — closing")
+                      gh("pr", "close", str(number), "--comment", f"Closed automatically after {rejections}/{threshold} confirmed community rejections.")
                   elif kind == "issue" and gh_state == "open":
-                      print(f"Community denied Issue #{number} ({rejections}/{threshold}) — closing")
-                      gh("issue", "close", str(number), "--comment", f"Closed automatically after reaching {rejections}/{threshold} community rejections.")
+                      print(f"Community confirmed denial of Issue #{number} ({rejections}/{threshold}) — closing")
+                      gh("issue", "close", str(number), "--comment", f"Closed automatically after {rejections}/{threshold} confirmed community rejections.")
 
           if action == "revert-pr" and pr_input.isdigit():
               print(f"Checking merged PR #{pr_input} for community override revert notice")

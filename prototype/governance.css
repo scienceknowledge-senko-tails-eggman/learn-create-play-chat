@@ -365,6 +365,131 @@
   color: var(--muted, #605773);
 }
 
+.proposal-countdown {
+  display: grid;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  border: 1px solid #e7c978;
+  background: #fff9e6;
+  color: #5c3b00;
+  font-size: .84rem;
+}
+
+.proposal-countdown-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.proposal-countdown-timer {
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #f5df9c;
+  color: #4a2e00;
+}
+
+.proposal-details {
+  border-top: 1px solid var(--line, #e5e0e9);
+  padding-top: 8px;
+  font-size: .82rem;
+}
+
+.proposal-details summary {
+  font-weight: 680;
+  color: #4f319d;
+}
+
+.proposal-voters {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.voter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+
+.voter-group-label {
+  font-weight: 700;
+  color: var(--text, #28233a);
+}
+
+.voter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.voter-chip.is-approve {
+  background: #ddf6ea;
+  color: #126646;
+}
+
+.voter-chip.is-reject {
+  background: #fde6e6;
+  color: #8f1d1d;
+}
+
+.governance-log-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.governance-log-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid var(--line, #e5e0e9);
+  font-size: .8rem;
+}
+
+.governance-log-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.governance-log-title {
+  font-weight: 700;
+  color: var(--text, #28233a);
+}
+
+.governance-log-detail {
+  color: var(--muted, #554b6a);
+}
+
+.governance-log-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .75rem;
+  color: var(--muted, #605773);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .proposal-meter-fill,
   .vote-btn-fill {
