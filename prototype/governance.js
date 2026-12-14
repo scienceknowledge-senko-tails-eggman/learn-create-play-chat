@@ -118,7 +118,7 @@ function mountGovernance(root) {
   const countdownNodes = new Map();
 
   const restoreBar = el('div', undefined, 'governance-hidden-restore');
-  const restoreBtn = el('button', t('Show live changes & community voting'), 'tool-button');
+  const restoreBtn = el('button', t('Show site changes & votes'), 'tool-button');
   restoreBtn.type = 'button';
   restoreBar.append(restoreBtn);
   root.after(restoreBar);
@@ -127,15 +127,15 @@ function mountGovernance(root) {
   const barTitle = el('div', undefined, 'governance-bar-title');
   const dot = el('span', undefined, 'governance-live-dot');
   dot.setAttribute('aria-hidden', 'true');
-  const heading = el('h2', t('Live Site Changes & Community Voting'));
+  const heading = el('h2', t('Site Changes & Votes'));
   heading.id = 'governance-heading';
-  const rulePill = el('span', t('10 approvals applies · 10 rejections declines · Countdown confirmation'), 'governance-rule-pill');
+  const rulePill = el('span', t('10 Yes votes apply it · 10 No votes cancel it · Timer to confirm'), 'governance-rule-pill');
   barTitle.append(dot, heading, rulePill);
 
   const controls = el('div', undefined, 'governance-bar-controls');
-  const proposeLink = el('a', t('Propose a change'), 'tool-button');
+  const proposeLink = el('a', t('Suggest a change'), 'tool-button');
   proposeLink.href = './feedback.html';
-  const toggleMinBtn = el('button', t('Minimize'), 'tool-button');
+  const toggleMinBtn = el('button', t('Smaller'), 'tool-button');
   toggleMinBtn.type = 'button';
   const hideBtn = el('button', t('Hide'), 'tool-button');
   hideBtn.type = 'button';
@@ -146,7 +146,7 @@ function mountGovernance(root) {
   const body = el('div', undefined, 'governance-body');
   const toolbar = el('div', undefined, 'governance-toolbar');
   const filtersWrap = el('div', undefined, 'governance-filters');
-  const statusLine = el('p', t('Loading live changes & votes…'), 'governance-status');
+  const statusLine = el('p', t('Loading votes…'), 'governance-status');
   statusLine.setAttribute('role', 'status');
   const listWrap = el('div', undefined, 'governance-list');
   const historyWrap = el('div', undefined, 'governance-history');
@@ -154,10 +154,10 @@ function mountGovernance(root) {
 
   const filterDefs = [
     ['all', t('All')],
-    ['in_progress', t('In Progress')],
+    ['in_progress', t('Open')],
     ['approved', t('Approved')],
-    ['denied', t('Denied')],
-    ['history', t('Changes History & Logs')],
+    ['denied', t('Not approved')],
+    ['history', t('Past Votes & History')],
   ];
   const filterButtons = new Map();
   for (const [key, label] of filterDefs) {
@@ -175,7 +175,7 @@ function mountGovernance(root) {
     filtersWrap.append(btn);
   }
 
-  const refreshBtn = el('button', t('Refresh live status'), 'tool-button');
+  const refreshBtn = el('button', t('Refresh'), 'tool-button');
   refreshBtn.type = 'button';
   refreshBtn.addEventListener('click', () => {
     loadGovernance().catch(() => {});
@@ -189,7 +189,7 @@ function mountGovernance(root) {
     restoreBar.hidden = viewMode !== 'hidden';
     miniSummary.hidden = viewMode !== 'minimized';
     body.hidden = viewMode !== 'expanded';
-    toggleMinBtn.textContent = viewMode === 'minimized' ? t('Expand') : t('Minimize');
+    toggleMinBtn.textContent = viewMode === 'minimized' ? t('Open') : t('Smaller');
     toggleMinBtn.setAttribute('aria-expanded', viewMode === 'expanded' ? 'true' : 'false');
   }
 
@@ -272,8 +272,8 @@ function mountGovernance(root) {
     const box = el('div', undefined, 'proposal-countdown');
     const topRow = el('div', undefined, 'proposal-countdown-row');
     const actionText = proposal.pendingOutcome === 'approved'
-      ? t('Confirmation countdown before applying change:')
-      : t('Confirmation countdown before declining change:');
+      ? t('Timer before applying this change:')
+      : t('Timer before canceling this change:');
     const remaining = proposal.confirmUntil
       ? Math.max(0, proposal.confirmUntil - Math.floor(Date.now() / 1000))
       : proposal.secondsRemaining || 0;
@@ -283,7 +283,7 @@ function mountGovernance(root) {
 
     const hint = el(
       'span',
-      t('You can still switch your vote mid-vote or confirm your selection before the timer ends.'),
+      t('You can still change your vote or confirm it before the timer ends.'),
     );
     box.append(topRow, hint);
 
@@ -291,8 +291,8 @@ function mountGovernance(root) {
       const confirmBtn = el(
         'button',
         proposal.myConfirmed
-          ? `✓ ${t('Selection confirmed')} (${proposal.confirmedCount} ${t('confirmed')})`
-          : `${t('Confirm my selection')} (${proposal.myVote})`,
+          ? `✓ ${t('Vote confirmed')} (${proposal.confirmedCount} ${t('confirmed')})`
+          : `${t('Confirm my vote')} (${proposal.myVote})`,
         'tool-button',
       );
       confirmBtn.type = 'button';

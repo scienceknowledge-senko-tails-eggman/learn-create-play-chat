@@ -1,6 +1,6 @@
 /* The canvas and control colors follow the selected activity. Personal themes
    still supply the colors when a theme is active. */
-[data-experience="home"] { --room-floor: #f5f2ec; --room-ink: #4a558c; --room-line: #e2dcd1; }
+[data-experience="home"] { --room-floor: #f6f8fc; --room-ink: #2653c7; --room-line: #dbe2f0; }
 [data-experience="games"] { --room-floor: #eff4f2; --room-ink: #2f6b5d; --room-line: #d4e2dd; --arena: #212c3c; --arena-signal: #e8cf8e; }
 [data-experience="games"][data-experience-mode="sudoku"] { --room-floor: #eef2f6; --room-ink: #345c85; --room-line: #d3dde8; --arena: #1d2f45; --arena-signal: #b8d8ee; }
 [data-experience="games"][data-experience-mode="solitaire"] { --room-floor: #edf3f0; --room-ink: #2f6958; --room-line: #cfe0d8; --arena: #1c3a32; --arena-signal: #cfe2a7; }

@@ -2,37 +2,42 @@
 (() => {
   const html = document.documentElement;
   const PRESETS = {
-    original: { canvas: '#f5f0e6', surface: '#fdfbf7', accent: '#3f528c', secondary: '#c46d50', rail: '#ede6d8' },
-    'synth-dusk': { canvas: '#120b24', surface: '#1d1338', accent: '#ff5ca8', secondary: '#3ce8d8', rail: '#0d071b' },
-    'forest-hearth': { canvas: '#131b15', surface: '#1c281f', accent: '#e8a44c', secondary: '#6fb583', rail: '#0e1510' },
-    'obsidian-gold': { canvas: '#0b0b0d', surface: '#151518', accent: '#d8b36a', secondary: '#8e95a5', rail: '#08080a' },
-    'nordic-aurora': { canvas: '#0d1b2a', surface: '#15283d', accent: '#4ee1c1', secondary: '#7cb8ff', rail: '#091420' },
-    'terracotta-night': { canvas: '#1e1316', surface: '#2c1c21', accent: '#e67a52', secondary: '#45b7b8', rail: '#160d10' },
-    'bauhaus-pop': { canvas: '#f4f1ea', surface: '#ffffff', accent: '#1d4ed8', secondary: '#d93829', rail: '#ebe5d8' },
-    'matcha-zen': { canvas: '#e5ede4', surface: '#f6faf5', accent: '#2b6147', secondary: '#a66838', rail: '#d8e5d7' },
-    'pastel-candy': { canvas: '#f3eefa', surface: '#ffffff', accent: '#c73e7a', secondary: '#229b8e', rail: '#e9dff7' },
-    'retro-paper': { canvas: '#eae0cc', surface: '#f6efe0', accent: '#1f3a5f', secondary: '#a63429', rail: '#dfd2b8' },
+    original: { canvas: '#f6f8fc', surface: '#ffffff', accent: '#2653c7', secondary: '#2653c7', extra: '#1f6e48', rail: '#edf1f8' },
+    'black-white': { canvas: '#101012', surface: '#1b1b1f', accent: '#f4f4f6', secondary: '#a8a8b3', extra: '#d4d4dc', rail: '#08080a' },
+    red: { canvas: '#2b0912', surface: '#45111f', accent: '#e8565e', secondary: '#f5a6ac', extra: '#c72c41', rail: '#1e060c' },
+    green: { canvas: '#e4f2e8', surface: '#f4fbf6', accent: '#1f6e48', secondary: '#489f71', extra: '#145235', rail: '#d5eadb' },
+    'red-yellow': { canvas: '#2c130d', surface: '#421d14', accent: '#f0c24b', secondary: '#e25b4a', extra: '#f7d97e', rail: '#1f0d09' },
+    'blue-purple': { canvas: '#10162e', surface: '#1b2447', accent: '#64a9ff', secondary: '#b78bfa', extra: '#8ec5ff', rail: '#0b0f22' },
+    'yellow-brown': { canvas: '#f9ecc4', surface: '#fffdf5', accent: '#6b4121', secondary: '#c88726', extra: '#8f5b2e', rail: '#f2dfaa' },
+    'blue-green': { canvas: '#0b1c24', surface: '#132e3a', accent: '#3ed19a', secondary: '#64b6e8', extra: '#2ea884', rail: '#07141a' },
+    'pink-blue': { canvas: '#f8e5ee', surface: '#ffffff', accent: '#bf3270', secondary: '#2974cc', extra: '#228b72', rail: '#f2d4e3' },
+    'black-orange-blue': { canvas: '#13151b', surface: '#1e222c', accent: '#f08c3a', secondary: '#5ba6f5', extra: '#e8c568', rail: '#0d0e13' },
   };
   const ALIASES = {
-    'nordic-fjord': 'nordic-aurora',
-    'kyoto-matcha': 'forest-hearth',
-    'espresso-vinyl': 'terracotta-night',
-    'plum-velvet': 'synth-dusk',
-    'abyssal-coral': 'obsidian-gold',
-    'matcha-paper': 'matcha-zen',
-    mediterranean: 'bauhaus-pop',
-    'sakura-ink': 'pastel-candy',
-    'desert-clay': 'retro-paper',
-    'deep-slate': 'nordic-aurora',
-    'forest-dusk': 'forest-hearth',
-    'warm-cocoa': 'terracotta-night',
-    'soft-dusk': 'synth-dusk',
-    midnight: 'obsidian-gold',
-    'warm-sand': 'retro-paper',
-    'misty-sage': 'matcha-zen',
-    ocean: 'bauhaus-pop',
-    orchard: 'matcha-zen',
-    sunset: 'pastel-candy',
+    'synth-dusk': 'blue-purple',
+    'forest-hearth': 'blue-green',
+    'obsidian-gold': 'black-white',
+    'nordic-aurora': 'blue-green',
+    'terracotta-night': 'red-yellow',
+    'bauhaus-pop': 'original',
+    'matcha-zen': 'green',
+    'pastel-candy': 'pink-blue',
+    'retro-paper': 'yellow-brown',
+    'nordic-fjord': 'blue-green',
+    'kyoto-matcha': 'green',
+    'espresso-vinyl': 'red-yellow',
+    'plum-velvet': 'blue-purple',
+    'abyssal-coral': 'black-orange-blue',
+    'deep-slate': 'black-white',
+    'forest-dusk': 'blue-green',
+    'warm-cocoa': 'red-yellow',
+    'soft-dusk': 'blue-purple',
+    midnight: 'blue-purple',
+    'warm-sand': 'yellow-brown',
+    'misty-sage': 'green',
+    ocean: 'original',
+    orchard: 'green',
+    sunset: 'pink-blue',
   };
   const VALID_LAYOUTS = new Set(['sanctuary', 'bento', 'dock', 'editorial', 'rail']);
   const A11Y_FLAGS = [
@@ -53,7 +58,7 @@
     return c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   };
   const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  const inkFor = lum => (contrast(lum, 0) >= contrast(lum, 1) ? '#17151f' : '#f6f5f9');
+  const inkFor = lum => (contrast(lum, 0) >= contrast(lum, 1) ? '#141418' : '#f7f7fa');
   const mixHex = (base, accent, weight) => {
     const b = base.slice(1).match(/../g);
     const a = accent.slice(1).match(/../g);
@@ -84,12 +89,14 @@
     const surfaceInk = inkFor(surfaceL);
     const tint = mixHex(palette.surface, palette.accent, 0.14);
     const secondary = palette.secondary || mixHex(palette.accent, surfaceInk, 0.25);
+    const extra = palette.extra || secondary;
     const rail = palette.rail || mixHex(palette.canvas, palette.surface, 0.35);
     const props = {
       canvas: palette.canvas,
       surface: palette.surface,
       accent: palette.accent,
       secondary,
+      extra,
       rail,
       'canvas-ink': inkFor(canvasL),
       'surface-ink': surfaceInk,

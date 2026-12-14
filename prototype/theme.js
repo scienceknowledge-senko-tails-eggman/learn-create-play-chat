@@ -3,37 +3,42 @@ import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
-  original: { label: 'Warm Studio (Default)', canvas: '#f5f0e6', surface: '#fdfbf7', accent: '#3f528c', secondary: '#c46d50', rail: '#ede6d8' },
-  'synth-dusk': { label: 'Retro Synthwave (Dark · Neon Pink & Cyan)', canvas: '#120b24', surface: '#1d1338', accent: '#ff5ca8', secondary: '#3ce8d8', rail: '#0d071b' },
-  'forest-hearth': { label: 'Woodland Cabin (Dark · Pine & Campfire Amber)', canvas: '#131b15', surface: '#1c281f', accent: '#e8a44c', secondary: '#6fb583', rail: '#0e1510' },
-  'obsidian-gold': { label: 'Noir Atelier (Dark · Pitch Black & Brushed Gold)', canvas: '#0b0b0d', surface: '#151518', accent: '#d8b36a', secondary: '#8e95a5', rail: '#08080a' },
-  'nordic-aurora': { label: 'Arctic Aurora (Dark · Frosted Navy & Mint)', canvas: '#0d1b2a', surface: '#15283d', accent: '#4ee1c1', secondary: '#7cb8ff', rail: '#091420' },
-  'terracotta-night': { label: 'Marrakesh Night (Dark · Espresso, Clay & Teal)', canvas: '#1e1316', surface: '#2c1c21', accent: '#e67a52', secondary: '#45b7b8', rail: '#160d10' },
-  'bauhaus-pop': { label: 'Bauhaus Print (Light · Graphic Cobalt & Red)', canvas: '#f4f1ea', surface: '#ffffff', accent: '#1d4ed8', secondary: '#d93829', rail: '#ebe5d8' },
-  'matcha-zen': { label: 'Kyoto Tea House (Light · Matcha & Cedar)', canvas: '#e5ede4', surface: '#f6faf5', accent: '#2b6147', secondary: '#a66838', rail: '#d8e5d7' },
-  'pastel-candy': { label: 'Soft Cloud Pop (Light · Berry & Mint Cloud)', canvas: '#f3eefa', surface: '#ffffff', accent: '#c73e7a', secondary: '#229b8e', rail: '#e9dff7' },
-  'retro-paper': { label: 'Vintage Parchment (Light · Sepia, Ink & Seal)', canvas: '#eae0cc', surface: '#f6efe0', accent: '#1f3a5f', secondary: '#a63429', rail: '#dfd2b8' },
+  original: { label: 'White & Blue (Default · 3 colors)', canvas: '#f6f8fc', surface: '#ffffff', accent: '#2653c7', secondary: '#2653c7', extra: '#1f6e48', rail: '#edf1f8' },
+  'black-white': { label: 'Black & White (Dark · 3 colors)', canvas: '#101012', surface: '#1b1b1f', accent: '#f4f4f6', secondary: '#a8a8b3', extra: '#d4d4dc', rail: '#08080a' },
+  red: { label: 'Red (Dark · 4 red shades)', canvas: '#2b0912', surface: '#45111f', accent: '#e8565e', secondary: '#f5a6ac', extra: '#c72c41', rail: '#1e060c' },
+  green: { label: 'Green (Light · 4 green shades)', canvas: '#e4f2e8', surface: '#f4fbf6', accent: '#1f6e48', secondary: '#489f71', extra: '#145235', rail: '#d5eadb' },
+  'red-yellow': { label: 'Red & Yellow (Dark · 4 colors)', canvas: '#2c130d', surface: '#421d14', accent: '#f0c24b', secondary: '#e25b4a', extra: '#f7d97e', rail: '#1f0d09' },
+  'blue-purple': { label: 'Blue & Purple (Dark · 4 colors)', canvas: '#10162e', surface: '#1b2447', accent: '#64a9ff', secondary: '#b78bfa', extra: '#8ec5ff', rail: '#0b0f22' },
+  'yellow-brown': { label: 'Yellow & Brown (Light · 4 colors)', canvas: '#f9ecc4', surface: '#fffdf5', accent: '#6b4121', secondary: '#c88726', extra: '#8f5b2e', rail: '#f2dfaa' },
+  'blue-green': { label: 'Dark Blue & Green (Dark · 4 colors)', canvas: '#0b1c24', surface: '#132e3a', accent: '#3ed19a', secondary: '#64b6e8', extra: '#2ea884', rail: '#07141a' },
+  'pink-blue': { label: 'Pink, Blue & Green (Light · 5 colors)', canvas: '#f8e5ee', surface: '#ffffff', accent: '#bf3270', secondary: '#2974cc', extra: '#228b72', rail: '#f2d4e3' },
+  'black-orange-blue': { label: 'Black, Orange & Blue (Dark · 5 colors)', canvas: '#13151b', surface: '#1e222c', accent: '#f08c3a', secondary: '#5ba6f5', extra: '#e8c568', rail: '#0d0e13' },
 };
 const legacyAliases = {
-  'nordic-fjord': 'nordic-aurora',
-  'kyoto-matcha': 'forest-hearth',
-  'espresso-vinyl': 'terracotta-night',
-  'plum-velvet': 'synth-dusk',
-  'abyssal-coral': 'obsidian-gold',
-  'matcha-paper': 'matcha-zen',
-  mediterranean: 'bauhaus-pop',
-  'sakura-ink': 'pastel-candy',
-  'desert-clay': 'retro-paper',
-  'deep-slate': 'nordic-aurora',
-  'forest-dusk': 'forest-hearth',
-  'warm-cocoa': 'terracotta-night',
-  'soft-dusk': 'synth-dusk',
-  midnight: 'obsidian-gold',
-  'warm-sand': 'retro-paper',
-  'misty-sage': 'matcha-zen',
-  ocean: 'bauhaus-pop',
-  orchard: 'matcha-zen',
-  sunset: 'pastel-candy',
+  'synth-dusk': 'blue-purple',
+  'forest-hearth': 'blue-green',
+  'obsidian-gold': 'black-white',
+  'nordic-aurora': 'blue-green',
+  'terracotta-night': 'red-yellow',
+  'bauhaus-pop': 'original',
+  'matcha-zen': 'green',
+  'pastel-candy': 'pink-blue',
+  'retro-paper': 'yellow-brown',
+  'nordic-fjord': 'blue-green',
+  'kyoto-matcha': 'green',
+  'espresso-vinyl': 'red-yellow',
+  'plum-velvet': 'blue-purple',
+  'abyssal-coral': 'black-orange-blue',
+  'deep-slate': 'black-white',
+  'forest-dusk': 'blue-green',
+  'warm-cocoa': 'red-yellow',
+  'soft-dusk': 'blue-purple',
+  midnight: 'blue-purple',
+  'warm-sand': 'yellow-brown',
+  'misty-sage': 'green',
+  ocean: 'original',
+  orchard: 'green',
+  sunset: 'pink-blue',
 };
 const original = { id: 'original' };
 const storageKey = 'lcpc:themes';
@@ -85,7 +90,7 @@ function luminance(hex) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#17151f' : '#f6f5f9';
+const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#141418' : '#f7f7fa';
 
 function mixHex(base, accent, weight) {
   return '#' + base.slice(1).match(/../g).map((channel, index) => {
@@ -99,12 +104,13 @@ export function paintTheme(target, palette) {
   const surfaceLight = luminance(palette.surface);
   const accentLight = luminance(palette.accent);
   const surfaceInk = foreground(surfaceLight);
-  const tint = mixHex(palette.surface, palette.accent, 0.13);
+  const tint = mixHex(palette.surface, palette.accent, 0.14);
   const secondary = palette.secondary || mixHex(palette.accent, surfaceInk, 0.25);
+  const extra = palette.extra || secondary;
   const rail = palette.rail || mixHex(palette.canvas, palette.surface, 0.35);
   const values = {
     canvas: palette.canvas, surface: palette.surface, accent: palette.accent,
-    secondary, rail,
+    secondary, extra, rail,
     'canvas-ink': foreground(canvasLight),
     'surface-ink': surfaceInk,
     'accent-ink': foreground(accentLight),
