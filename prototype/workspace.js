@@ -42,14 +42,14 @@ const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
 const CALM_THEMES = [
   { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f6f8fc', '#ffffff', '#2653c7'] },
   { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#101012', '#1b1b1f', '#f4f4f6'] },
-  { id: 'red', name: 'Red', mood: 'Dark · 4 red shades', colors: ['#2b0912', '#45111f', '#e8565e', '#f5a6ac'] },
+  { id: 'white-red', name: 'White & Red', mood: 'Light · 4 colors', colors: ['#fcf6f6', '#ffffff', '#c42838', '#e5636d'] },
   { id: 'green', name: 'Green', mood: 'Light · 4 green shades', colors: ['#e4f2e8', '#f4fbf6', '#1f6e48', '#489f71'] },
-  { id: 'red-yellow', name: 'Red & Yellow', mood: 'Dark · 4 colors', colors: ['#2c130d', '#421d14', '#f0c24b', '#e25b4a'] },
+  { id: 'yellow-black', name: 'Yellow & Black', mood: 'Dark · 4 colors', colors: ['#11110e', '#1e1d17', '#f2c94c', '#ffe082'] },
   { id: 'blue-purple', name: 'Blue & Purple', mood: 'Dark · 4 colors', colors: ['#10162e', '#1b2447', '#64a9ff', '#b78bfa'] },
   { id: 'yellow-brown', name: 'Yellow & Brown', mood: 'Light · 4 colors', colors: ['#f9ecc4', '#fffdf5', '#6b4121', '#c88726'] },
-  { id: 'blue-green', name: 'Dark Blue & Green', mood: 'Dark · 4 colors', colors: ['#0b1c24', '#132e3a', '#3ed19a', '#64b6e8'] },
-  { id: 'pink-blue', name: 'Pink, Blue & Green', mood: 'Light · 5 colors', colors: ['#f8e5ee', '#ffffff', '#bf3270', '#2974cc', '#228b72'] },
-  { id: 'black-orange-blue', name: 'Black, Orange & Blue', mood: 'Dark · 5 colors', colors: ['#13151b', '#1e222c', '#f08c3a', '#5ba6f5', '#e8c568'] },
+  { id: 'green-yellow', name: 'Green & Yellow', mood: 'Dark · 4 colors', colors: ['#0f2118', '#183325', '#f0ca50', '#58c784'] },
+  { id: 'pink-purple-white', name: 'Pink, Purple & White', mood: 'Light · 5 colors', colors: ['#faf1f7', '#ffffff', '#be3276', '#6d42c7', '#a97ae8'] },
+  { id: 'black-grey', name: 'Black & Grey', mood: 'Dark · 4 colors', colors: ['#0d0e10', '#1b1d22', '#9fa6b2', '#cfd4dc'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
