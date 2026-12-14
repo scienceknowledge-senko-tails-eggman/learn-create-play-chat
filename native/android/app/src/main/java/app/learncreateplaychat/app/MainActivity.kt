@@ -46,6 +46,12 @@ class MainActivity : AppCompatActivity() {
     private val siteUri: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val trustedAuthHosts = setOf("github.com", "api.github.com")
 
+    private val installPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        updater.resumePendingInstall()
+    }
+
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -81,7 +87,9 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        updater = AppUpdater(this)
+        updater = AppUpdater(this) { intent ->
+            installPermissionLauncher.launch(intent)
+        }
 
         val root = FrameLayout(this)
         swipeRefresh = SwipeRefreshLayout(this).apply {

@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 
 import {
   buildAltStoreSource,
+  buildIosOtaManifest,
   buildReleaseManifest,
   classifyAsset,
   guessMimeType,
@@ -14,7 +15,14 @@ import {
 } from '../api/_releases.mjs';
 
 const require = createRequire(import.meta.url);
-const { compareSemver, pickSiteDownloadAsset } = require('../native/desktop/src/updater-helpers.cjs');
+const {
+  compareSemver,
+  isSafeUpdateFilename,
+  isTrustedDownloadUrl,
+  pickAutoInstallAsset,
+  pickSiteDownloadAsset,
+  resolveMacAppBundlePath,
+} = require('../native/desktop/src/updater-helpers.cjs');
 
 const SAMPLE_RELEASE = {
   tag_name: 'v1.0.0',
@@ -25,7 +33,9 @@ const SAMPLE_RELEASE = {
     { name: 'LearnCreatePlayChat-windows-x64-setup.exe', size: 80_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-windows-x64-setup.exe' },
     { name: 'LearnCreatePlayChat-windows-arm64-setup.exe', size: 78_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-windows-arm64-setup.exe' },
     { name: 'LearnCreatePlayChat-macos-arm64.dmg', size: 95_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-arm64.dmg' },
+    { name: 'LearnCreatePlayChat-macos-arm64.zip', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-arm64.zip' },
     { name: 'LearnCreatePlayChat-macos-x64.dmg', size: 98_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-x64.dmg' },
+    { name: 'LearnCreatePlayChat-macos-x64.zip', size: 94_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-x64.zip' },
     { name: 'LearnCreatePlayChat-linux-x86_64.AppImage', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.AppImage' },
     { name: 'LearnCreatePlayChat-linux-arm64.AppImage', size: 90_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.AppImage' },
     { name: 'LearnCreatePlayChat-linux-x86_64.flatpak', size: 94_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.flatpak' },
@@ -78,7 +88,7 @@ test('release manifest covers all 5 platforms with x64 and arm64 same-origin dow
   assert.equal(classifyAsset({ name: 'latest.yml', size: 400 }), null);
 });
 
-test('AltStore source points directly to same-origin IPA download', () => {
+test('AltStore source and iOS OTA manifest point directly to same-origin IPA download', () => {
   const manifest = buildReleaseManifest(SAMPLE_RELEASE);
   const source = buildAltStoreSource(manifest, 'https://learn-create-play-chat.vercel.app');
   assert.equal(source.apps[0].bundleIdentifier, 'app.learncreateplaychat.app');
@@ -86,6 +96,13 @@ test('AltStore source points directly to same-origin IPA download', () => {
     source.apps[0].versions[0].downloadURL,
     'https://learn-create-play-chat.vercel.app/downloads/file/LearnCreatePlayChat-ios-arm64.ipa',
   );
+  assert.equal(manifest.otaManifestUrl, '/downloads/ios-manifest.plist');
+  assert.equal(manifest.signedIpa, false);
+
+  const plist = buildIosOtaManifest(manifest, 'https://learn-create-play-chat.vercel.app');
+  assert.match(plist, /<string>app\.learncreateplaychat\.app<\/string>/);
+  assert.match(plist, /LearnCreatePlayChat-ios-arm64\.ipa/);
+  assert.match(plist, /<string>1\.0\.0<\/string>/);
 });
 
 test('asset filename and GitHub download URL guards block traversal and SSRF', () => {
@@ -122,6 +139,18 @@ test('desktop updater compares semver and picks matching site download', () => {
     pickSiteDownloadAsset(manifest, 'linux', 'x64', { SNAP: '/snap/learn-create-play-chat/1' }).kind,
     'snap',
   );
+  assert.equal(pickAutoInstallAsset(manifest, 'darwin', 'arm64', {}).kind, 'zip');
+  assert.equal(pickAutoInstallAsset(manifest, 'linux', 'arm64', {}, 'rpm').kind, 'rpm');
+  assert.equal(pickAutoInstallAsset(manifest, 'linux', 'x64', {}, 'arch').kind, 'arch');
+  assert.equal(
+    resolveMacAppBundlePath('/Applications/Learn Create Play Chat.app/Contents/MacOS/Learn Create Play Chat'),
+    '/Applications/Learn Create Play Chat.app',
+  );
+  assert.equal(isSafeUpdateFilename('LearnCreatePlayChat-macos-arm64.zip'), true);
+  assert.equal(isSafeUpdateFilename('../evil.zip'), false);
+  assert.equal(isTrustedDownloadUrl('https://learn-create-play-chat.vercel.app/downloads/file/a.zip', 'https://learn-create-play-chat.vercel.app'), true);
+  assert.equal(isTrustedDownloadUrl('https://release-assets.githubusercontent.com/abc', 'https://learn-create-play-chat.vercel.app'), true);
+  assert.equal(isTrustedDownloadUrl('https://evil.example/a.zip', 'https://learn-create-play-chat.vercel.app'), false);
 });
 
 test('native app manifests stay aligned with native/app-config.json', async () => {

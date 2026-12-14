@@ -286,23 +286,59 @@ jobs:
         run: xcodegen generate
       - name: Build iOS ARM64 IPA and ARM64/x64 Simulator bundles
         working-directory: native/ios
+        env:
+          IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
+          IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
         run: |
           set -euo pipefail
           mkdir -p "$GITHUB_WORKSPACE/release-ios"
 
-          xcodebuild -project LearnCreatePlayChat.xcodeproj \
-            -scheme LearnCreatePlayChat \
-            -configuration Release \
-            -sdk iphoneos \
-            -arch arm64 \
-            -derivedDataPath build/device \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
-          mkdir -p build/ipa/Payload
-          cp -R build/device/Build/Products/Release-iphoneos/LearnCreatePlayChat.app build/ipa/Payload/
-          (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-arm64.ipa" Payload)
+          if [ -n "${IOS_P12_BASE64:-}" ] && [ -n "${IOS_P12_PASSWORD:-}" ] && [ -n "${IOS_PROVISIONING_PROFILE_BASE64:-}" ]; then
+            KEYCHAIN_PATH="$RUNNER_TEMP/lcpc-ios.keychain-db"
+            KEYCHAIN_PASS="$(openssl rand -hex 24)"
+            security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            echo "$IOS_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+            security import "$RUNNER_TEMP/cert.p12" -P "$IOS_P12_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security list-keychain -d user -s "$KEYCHAIN_PATH"
+            mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+            echo "$IOS_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/lcpc.mobileprovision"
+            PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$HOME/Library/MobileDevice/Provisioning Profiles/lcpc.mobileprovision")")
+            mv "$HOME/Library/MobileDevice/Provisioning Profiles/lcpc.mobileprovision" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+            TEAM_ID=$(/usr/libexec/PlistBuddy -c 'Print :TeamIdentifier:0' /dev/stdin <<< "$(security cms -D -i "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision")")
+            SIGN_IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | awk -F'"' '/Apple Distribution|iPhone Distribution/{print $2; exit}')
+            xcodebuild -project LearnCreatePlayChat.xcodeproj \
+              -scheme LearnCreatePlayChat \
+              -configuration Release \
+              -sdk iphoneos \
+              -arch arm64 \
+              -derivedDataPath build/device \
+              CODE_SIGN_STYLE=Manual \
+              DEVELOPMENT_TEAM="$TEAM_ID" \
+              CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
+              PROVISIONING_PROFILE_SPECIFIER="$PROFILE_UUID" \
+              build
+            mkdir -p build/ipa/Payload
+            cp -R build/device/Build/Products/Release-iphoneos/LearnCreatePlayChat.app build/ipa/Payload/
+            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-arm64.ipa" Payload)
+            printf 'signed=true\n' > "$GITHUB_WORKSPACE/release-ios/ios-signed.txt"
+          else
+            xcodebuild -project LearnCreatePlayChat.xcodeproj \
+              -scheme LearnCreatePlayChat \
+              -configuration Release \
+              -sdk iphoneos \
+              -arch arm64 \
+              -derivedDataPath build/device \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+            mkdir -p build/ipa/Payload
+            cp -R build/device/Build/Products/Release-iphoneos/LearnCreatePlayChat.app build/ipa/Payload/
+            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-arm64.ipa" Payload)
+          fi
 
           xcodebuild -project LearnCreatePlayChat.xcodeproj \
             -scheme LearnCreatePlayChat \
@@ -373,11 +409,11 @@ jobs:
           https://learn-create-play-chat.vercel.app/downloads.html
 
           ### Included builds (x64 & ARM64)
-          - **Windows**: \`x64\` & \`ARM64\` NSIS installers (\`.exe\`) with automatic background updates
-          - **macOS**: \`ARM64\` (Apple Silicon) & \`x64\` (Intel) \`.dmg\` & \`.zip\`
-          - **Linux**: \`x64\` & \`ARM64\` auto-updating \`.AppImage\`, \`.flatpak\`, \`.snap\`, \`.deb\`, \`.rpm\`, and Arch \`.pkg.tar.zst\` packages
-          - **Android**: \`ARM64\` & \`x64\` signed \`.apk\` builds with built-in SHA-256 verified auto-updater
-          - **iOS**: \`ARM64\` \`.ipa\` (with AltStore/SideStore auto-update feed at \`/downloads/altstore.json\`) plus \`ARM64\` & \`x64\` iOS Simulator builds
+          - **Windows**: \`x64\` & \`ARM64\` NSIS installers (\`.exe\`) with silent auto-install & relaunch
+          - **macOS**: \`ARM64\` (Apple Silicon) & \`x64\` (Intel) \`.dmg\` & \`.zip\` with in-place \`.app\` replacement auto-updater
+          - **Linux**: \`x64\` & \`ARM64\` auto-installing \`.AppImage\`, \`.flatpak\`, \`.snap\`, \`.deb\`, \`.rpm\`, and Arch \`.pkg.tar.zst\` packages
+          - **Android**: \`ARM64\` & \`x64\` signed \`.apk\` builds with in-app SHA-256 verified \`PackageInstaller\` auto-updater & relaunch
+          - **iOS**: \`ARM64\` \`.ipa\` (with 1-tap TrollStore / SideStore / AltStore / Feather / OTA installer handoff & \`/downloads/altstore.json\` auto-update feed) plus \`ARM64\` & \`x64\` iOS Simulator builds
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then

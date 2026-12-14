@@ -3,6 +3,7 @@ import {
   GITHUB_REPO,
   SITE_URL,
   buildAltStoreSource,
+  buildIosOtaManifest,
   buildReleaseManifest,
   isAllowedGitHubDownloadUrl,
   isSafeAssetName,
@@ -107,6 +108,18 @@ async function handleRequest(request) {
   if (format === 'altstore') {
     const origin = url.origin && url.origin.startsWith('http') ? url.origin : SITE_URL;
     return jsonResponse(buildAltStoreSource(state.manifest, origin));
+  }
+
+  if (format === 'ios-manifest') {
+    const origin = url.origin && url.origin.startsWith('http') ? url.origin : SITE_URL;
+    return new Response(buildIosOtaManifest(state.manifest, origin), {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+        'X-Content-Type-Options': 'nosniff',
+      },
+    });
   }
 
   if (!assetParam) {

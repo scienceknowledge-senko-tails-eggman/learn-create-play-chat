@@ -7,32 +7,32 @@ const PLATFORM_META = {
   windows: {
     id: 'windows',
     name: 'Windows',
-    summary: 'Native desktop installer with automatic background updates.',
-    autoUpdate: 'Built-in auto-updater (NSIS)',
+    summary: 'Native desktop installer with silent background auto-install & relaunch.',
+    autoUpdate: 'Silent auto-install & relaunch (NSIS)',
   },
   macos: {
     id: 'macos',
     name: 'macOS',
     summary: 'Native Apple Silicon (ARM64) and Intel (x64) desktop apps.',
-    autoUpdate: 'Built-in update checker + direct site installer',
+    autoUpdate: 'In-place auto-install & relaunch (.app replacement)',
   },
   linux: {
     id: 'linux',
     name: 'Linux',
     summary: 'AppImage, Flatpak, Snap, Debian (.deb), Fedora/RPM (.rpm), and Arch (.pkg.tar.zst).',
-    autoUpdate: 'Built-in auto-updater (AppImage) + site update checker',
+    autoUpdate: 'Auto-install & relaunch (AppImage, Flatpak, Snap, .deb, .rpm, Arch)',
   },
   android: {
     id: 'android',
     name: 'Android',
-    summary: 'Signed native Android APKs with built-in SHA-256 verified auto-updater.',
-    autoUpdate: 'Built-in APK auto-updater',
+    summary: 'Signed native Android APKs with in-app SHA-256 verified PackageInstaller updater.',
+    autoUpdate: 'In-app PackageInstaller auto-updater & relaunch',
   },
   ios: {
     id: 'ios',
     name: 'iOS',
     summary: 'Native iPhone & iPad app (.ipa) plus ARM64 & x64 Simulator builds.',
-    autoUpdate: 'Built-in update checker + AltStore/SideStore source',
+    autoUpdate: 'Direct TrollStore / SideStore / AltStore / OTA 1-tap install + instant site sync',
   },
 };
 
@@ -264,7 +264,9 @@ export function buildReleaseManifest(ghRelease, checksumMap = new Map()) {
     platforms[key] = { ...meta, assets: [] };
   }
 
-  for (const rawAsset of Array.isArray(ghRelease?.assets) ? ghRelease.assets : []) {
+  const rawAssets = Array.isArray(ghRelease?.assets) ? ghRelease.assets : [];
+  const signedIpa = rawAssets.some((item) => item?.name === 'ios-signed.txt');
+  for (const rawAsset of rawAssets) {
     const classified = classifyAsset(rawAsset, checksumMap);
     if (!classified) continue;
     platforms[classified.platform].assets.push(classified);
@@ -286,8 +288,73 @@ export function buildReleaseManifest(ghRelease, checksumMap = new Map()) {
     notes: typeof ghRelease?.body === 'string' ? ghRelease.body : '',
     syncedSiteUrl: SITE_URL,
     altStoreSourceUrl: '/downloads/altstore.json',
+    otaManifestUrl: '/downloads/ios-manifest.plist',
+    signedIpa,
     platforms,
   };
+}
+
+function escapeXml(value) {
+  return String(value || '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('\'', '&apos;');
+}
+
+export function buildIosOtaManifest(manifest, origin = SITE_URL) {
+  const base = stripTrailingSlashes(origin);
+  const iosAssets = manifest?.platforms?.ios?.assets || [];
+  const ipa = iosAssets.find((asset) => asset.kind === 'ipa');
+  const ipaUrl = ipa ? `${base}${ipa.downloadUrl}` : `${base}/downloads/file/LearnCreatePlayChat-ios-arm64.ipa`;
+  const iconUrl = `${base}/app-icon-512.png`;
+  const version = manifest?.version || '1.0.0';
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>items</key>
+  <array>
+    <dict>
+      <key>assets</key>
+      <array>
+        <dict>
+          <key>kind</key>
+          <string>software-package</string>
+          <key>url</key>
+          <string>${escapeXml(ipaUrl)}</string>
+        </dict>
+        <dict>
+          <key>kind</key>
+          <string>display-image</string>
+          <key>url</key>
+          <string>${escapeXml(iconUrl)}</string>
+        </dict>
+        <dict>
+          <key>kind</key>
+          <string>full-size-image</string>
+          <key>url</key>
+          <string>${escapeXml(iconUrl)}</string>
+        </dict>
+      </array>
+      <key>metadata</key>
+      <dict>
+        <key>bundle-identifier</key>
+        <string>app.learncreateplaychat.app</string>
+        <key>bundle-version</key>
+        <string>${escapeXml(version)}</string>
+        <key>kind</key>
+        <string>software</string>
+        <key>title</key>
+        <string>Learn Create Play Chat</string>
+      </dict>
+    </dict>
+  </array>
+</dict>
+</plist>
+`;
 }
 
 export function buildAltStoreSource(manifest, origin = SITE_URL) {
