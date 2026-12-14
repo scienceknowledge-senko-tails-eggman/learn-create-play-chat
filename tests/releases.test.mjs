@@ -28,8 +28,16 @@ const SAMPLE_RELEASE = {
     { name: 'LearnCreatePlayChat-macos-x64.dmg', size: 98_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-x64.dmg' },
     { name: 'LearnCreatePlayChat-linux-x86_64.AppImage', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.AppImage' },
     { name: 'LearnCreatePlayChat-linux-arm64.AppImage', size: 90_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.AppImage' },
+    { name: 'LearnCreatePlayChat-linux-x86_64.flatpak', size: 94_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.flatpak' },
+    { name: 'LearnCreatePlayChat-linux-aarch64.flatpak', size: 91_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-aarch64.flatpak' },
+    { name: 'LearnCreatePlayChat-linux-amd64.snap', size: 96_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-amd64.snap' },
+    { name: 'LearnCreatePlayChat-linux-arm64.snap', size: 93_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.snap' },
     { name: 'LearnCreatePlayChat-linux-amd64.deb', size: 70_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-amd64.deb' },
     { name: 'LearnCreatePlayChat-linux-arm64.deb', size: 68_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.deb' },
+    { name: 'LearnCreatePlayChat-linux-x86_64.rpm', size: 72_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.rpm' },
+    { name: 'LearnCreatePlayChat-linux-aarch64.rpm', size: 69_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-aarch64.rpm' },
+    { name: 'LearnCreatePlayChat-linux-x86_64.pkg.tar.zst', size: 71_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x86_64.pkg.tar.zst' },
+    { name: 'LearnCreatePlayChat-linux-aarch64.pkg.tar.zst', size: 67_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-aarch64.pkg.tar.zst' },
     { name: 'LearnCreatePlayChat-android-arm64.apk', size: 6_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-android-arm64.apk' },
     { name: 'LearnCreatePlayChat-android-x64.apk', size: 6_200_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-android-x64.apk' },
     { name: 'LearnCreatePlayChat-ios-arm64.ipa', size: 4_500_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-ios-arm64.ipa' },
@@ -59,6 +67,12 @@ test('release manifest covers all 5 platforms with x64 and arm64 same-origin dow
 
   const androidArm = manifest.platforms.android.assets.find((item) => item.arch === 'arm64');
   assert.equal(androidArm.sha256, sum);
+  const linuxKinds = new Set(manifest.platforms.linux.assets.map((item) => item.kind));
+  assert.deepEqual(
+    [...linuxKinds].sort(),
+    ['appimage', 'arch', 'deb', 'flatpak', 'rpm', 'snap'],
+  );
+  assert.equal(manifest.platforms.linux.assets.length, 12);
   assert.equal(classifyAsset({ name: 'latest.yml', size: 400 }), null);
 });
 
@@ -83,6 +97,10 @@ test('asset filename and GitHub download URL guards block traversal and SSRF', (
   assert.equal(isAllowedGitHubDownloadUrl('http://github.com/a/b'), false);
   assert.equal(isAllowedGitHubDownloadUrl('https://example.com/file.exe'), false);
   assert.equal(guessMimeType('app.apk'), 'application/vnd.android.package-archive');
+  assert.equal(guessMimeType('app.rpm'), 'application/x-rpm');
+  assert.equal(guessMimeType('app.flatpak'), 'application/vnd.flatpak');
+  assert.equal(guessMimeType('app.snap'), 'application/vnd.snap');
+  assert.equal(guessMimeType('app.pkg.tar.zst'), 'application/zstd');
 });
 
 test('desktop updater compares semver and picks matching site download', () => {
@@ -94,6 +112,14 @@ test('desktop updater compares semver and picks matching site download', () => {
   const chosen = pickSiteDownloadAsset(manifest);
   assert.ok(chosen);
   assert.ok(chosen.downloadUrl.startsWith('/downloads/file/'));
+  assert.equal(
+    pickSiteDownloadAsset(manifest, 'linux', 'arm64', { FLATPAK_ID: 'app.learncreateplaychat.app' }).kind,
+    'flatpak',
+  );
+  assert.equal(
+    pickSiteDownloadAsset(manifest, 'linux', 'x64', { SNAP: '/snap/learn-create-play-chat/1' }).kind,
+    'snap',
+  );
 });
 
 test('native app manifests stay aligned with native/app-config.json', async () => {
@@ -101,8 +127,10 @@ test('native app manifests stay aligned with native/app-config.json', async () =
   const desktopPkg = JSON.parse(await readFile(new URL('../native/desktop/package.json', import.meta.url), 'utf8'));
   const androidProps = await readFile(new URL('../native/android/version.properties', import.meta.url), 'utf8');
   const iosProject = await readFile(new URL('../native/ios/project.yml', import.meta.url), 'utf8');
+  const snapcraft = await readFile(new URL('../native/desktop/snap/snapcraft.yaml', import.meta.url), 'utf8');
 
   assert.equal(desktopPkg.version, config.version);
   assert.match(androidProps, new RegExp(`versionName=${config.version.replaceAll('.', '\\.')}`));
   assert.match(iosProject, new RegExp(`MARKETING_VERSION:\\s*"${config.version.replaceAll('.', '\\.')}"`));
+  assert.match(snapcraft, new RegExp(`version:\\s*'${config.version.replaceAll('.', '\\.')}'`));
 });

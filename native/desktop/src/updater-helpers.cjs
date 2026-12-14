@@ -24,11 +24,26 @@ function archKey(arch = process.arch) {
   return arch === 'arm64' ? 'arm64' : 'x64';
 }
 
-function pickSiteDownloadAsset(releaseData, platform = process.platform, arch = process.arch) {
+function pickSiteDownloadAsset(
+  releaseData,
+  platform = process.platform,
+  arch = process.arch,
+  env = process.env,
+) {
   const entry = releaseData?.platforms?.[platformKey(platform)];
   if (!entry) return null;
   const targetArch = archKey(arch);
   const candidates = Array.isArray(entry.assets) ? entry.assets : [];
+  if (platform === 'linux') {
+    if (env?.FLATPAK_ID) {
+      const flatpak = candidates.find((item) => item.arch === targetArch && item.kind === 'flatpak');
+      if (flatpak) return flatpak;
+    }
+    if (env?.SNAP) {
+      const snap = candidates.find((item) => item.arch === targetArch && item.kind === 'snap');
+      if (snap) return snap;
+    }
+  }
   return candidates.find((item) => item.arch === targetArch && item.primary)
     || candidates.find((item) => item.arch === targetArch)
     || candidates[0]

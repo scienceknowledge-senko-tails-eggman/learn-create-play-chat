@@ -19,8 +19,8 @@ const PLATFORM_META = {
   linux: {
     id: 'linux',
     name: 'Linux',
-    summary: 'Auto-updating AppImage and Debian/Ubuntu (.deb) packages.',
-    autoUpdate: 'Built-in auto-updater (AppImage)',
+    summary: 'AppImage, Flatpak, Snap, Debian (.deb), Fedora/RPM (.rpm), and Arch (.pkg.tar.zst).',
+    autoUpdate: 'Built-in auto-updater (AppImage) + site update checker',
   },
   android: {
     id: 'android',
@@ -71,29 +71,85 @@ const ASSET_RULES = [
     }),
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64)\.AppImage$/i,
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.AppImage$/i,
     build: (rawArch) => {
-      const arch = rawArch === 'arm64' ? 'arm64' : 'x64';
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'appimage',
-        label: `Linux AppImage (${arch.toUpperCase()})`,
+        label: `Linux AppImage (${arch.toUpperCase()} · auto-updating)`,
         shortLabel: '.AppImage',
         primary: true,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64)\.deb$/i,
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.flatpak$/i,
     build: (rawArch) => {
-      const arch = rawArch === 'arm64' ? 'arm64' : 'x64';
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'flatpak',
+        label: `Linux Flatpak (${arch.toUpperCase()})`,
+        shortLabel: '.flatpak',
+        primary: true,
+      };
+    },
+  },
+  {
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.snap$/i,
+    build: (rawArch) => {
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'snap',
+        label: `Linux Snap (${arch.toUpperCase()})`,
+        shortLabel: '.snap',
+        primary: false,
+      };
+    },
+  },
+  {
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.deb$/i,
+    build: (rawArch) => {
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'deb',
-        label: `Linux Debian / Ubuntu (${arch.toUpperCase()} .deb)`,
+        label: `Debian / Ubuntu (${arch.toUpperCase()} .deb)`,
         shortLabel: '.deb package',
+        primary: false,
+      };
+    },
+  },
+  {
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.rpm$/i,
+    build: (rawArch) => {
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'rpm',
+        label: `Fedora / RHEL / openSUSE (${arch.toUpperCase()} .rpm)`,
+        shortLabel: '.rpm package',
+        primary: false,
+      };
+    },
+  },
+  {
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.pkg\.tar\.zst$/i,
+    build: (rawArch) => {
+      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'arch',
+        label: `Arch / Manjaro / EndeavourOS (${arch.toUpperCase()} .pkg.tar.zst)`,
+        shortLabel: 'Arch .pkg.tar.zst',
         primary: false,
       };
     },
@@ -268,6 +324,10 @@ export function guessMimeType(filename) {
   if (lower.endsWith('.exe')) return 'application/vnd.microsoft.portable-executable';
   if (lower.endsWith('.dmg')) return 'application/x-apple-diskimage';
   if (lower.endsWith('.deb')) return 'application/vnd.debian.binary-package';
+  if (lower.endsWith('.rpm')) return 'application/x-rpm';
+  if (lower.endsWith('.flatpak')) return 'application/vnd.flatpak';
+  if (lower.endsWith('.snap')) return 'application/vnd.snap';
+  if (lower.endsWith('.pkg.tar.zst') || lower.endsWith('.zst')) return 'application/zstd';
   if (lower.endsWith('.apk')) return 'application/vnd.android.package-archive';
   if (lower.endsWith('.ipa')) return 'application/octet-stream';
   if (lower.endsWith('.zip')) return 'application/zip';

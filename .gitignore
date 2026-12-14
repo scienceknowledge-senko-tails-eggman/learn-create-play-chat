@@ -14,6 +14,15 @@ __pycache__/
 /deploy/vercel/bin/
 /native/desktop/node_modules/
 /native/desktop/dist/
+/native/desktop/flatpak/unpacked/
+/native/desktop/flatpak/build-dir/
+/native/desktop/flatpak/repo/
+/native/desktop/flatpak/.flatpak-builder/
+/native/desktop/snap/unpacked/
+/native/desktop/snap/parts/
+/native/desktop/snap/prime/
+/native/desktop/snap/stage/
+/native/desktop/snap/*.snap
 /native/android/.gradle/
 /native/android/build/
 /native/android/app/build/

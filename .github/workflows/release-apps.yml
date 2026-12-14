@@ -124,8 +124,22 @@ jobs:
 
   desktop-linux:
     needs: prepare
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            eb_arch: x64
+            linux_arch: x86_64
+            snap_arch: amd64
+            unpacked_dir: dist/linux-unpacked
+          - runner: ubuntu-24.04-arm
+            eb_arch: arm64
+            linux_arch: aarch64
+            snap_arch: arm64
+            unpacked_dir: dist/linux-arm64-unpacked
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -135,24 +149,69 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: native/desktop/package-lock.json
+      - name: Install Linux packaging tools (rpm, Arch, Flatpak, Snap)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libarchive-tools zstd flatpak flatpak-builder
+          sudo snap install snapcraft --classic
       - name: Sync native version
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
       - name: Install desktop dependencies
         working-directory: native/desktop
         run: npm ci
-      - name: Build Linux x64 and ARM64 AppImage and deb packages
+      - name: Build AppImage, deb, and rpm (${{ matrix.eb_arch }})
         working-directory: native/desktop
-        run: npx electron-builder --linux --x64 --arm64 --publish never
+        run: npx electron-builder --linux AppImage deb rpm --${{ matrix.eb_arch }} --publish never
+      - name: Build Arch Linux package (.pkg.tar.zst)
+        run: |
+          mkdir -p release-linux
+          bash native/desktop/scripts/build-arch-pkg.sh \
+            "native/desktop/${{ matrix.unpacked_dir }}" \
+            "${{ matrix.linux_arch }}" \
+            "${{ needs.prepare.outputs.version }}" \
+            release-linux
+      - name: Build Flatpak bundle (.flatpak)
+        run: |
+          set -euo pipefail
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y --noninteractive flathub \
+            org.freedesktop.Platform//24.08 \
+            org.freedesktop.Sdk//24.08 \
+            org.electronjs.Electron2.BaseApp//24.08
+          rm -rf native/desktop/flatpak/unpacked native/desktop/flatpak/build-dir native/desktop/flatpak/repo
+          cp -a "native/desktop/${{ matrix.unpacked_dir }}" native/desktop/flatpak/unpacked
+          flatpak-builder --user --force-clean --disable-rofiles-fuse \
+            --repo=native/desktop/flatpak/repo \
+            native/desktop/flatpak/build-dir \
+            native/desktop/flatpak/app.learncreateplaychat.app.yml
+          flatpak build-bundle \
+            --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
+            native/desktop/flatpak/repo \
+            "release-linux/LearnCreatePlayChat-linux-${{ matrix.linux_arch }}.flatpak" \
+            app.learncreateplaychat.app
+      - name: Build Snap package (.snap)
+        run: |
+          set -euo pipefail
+          SNAP_WORK="$(mktemp -d)"
+          trap 'rm -rf "$SNAP_WORK"' EXIT
+          mkdir -p "$SNAP_WORK/snap"
+          cp native/desktop/snap/snapcraft.yaml "$SNAP_WORK/snap/snapcraft.yaml"
+          cp -a native/desktop/snap/assets "$SNAP_WORK/assets"
+          cp -a "native/desktop/${{ matrix.unpacked_dir }}" "$SNAP_WORK/unpacked"
+          (cd "$SNAP_WORK" && sudo snapcraft pack --destructive-mode)
+          cp "$SNAP_WORK"/*.snap "release-linux/LearnCreatePlayChat-linux-${{ matrix.snap_arch }}.snap"
       - name: Collect Linux release files
         run: |
           mkdir -p release-linux
           cp native/desktop/dist/LearnCreatePlayChat-linux-*.AppImage release-linux/
           cp native/desktop/dist/LearnCreatePlayChat-linux-*.deb release-linux/
+          cp native/desktop/dist/LearnCreatePlayChat-linux-*.rpm release-linux/
           cp native/desktop/dist/latest-linux*.yml release-linux/ 2>/dev/null || true
           ls -lh release-linux/
       - uses: actions/upload-artifact@v4
         with:
-          name: release-linux
+          name: release-linux-${{ matrix.eb_arch }}
           path: release-linux/*
           if-no-files-found: error
 
@@ -307,7 +366,7 @@ jobs:
           ### Included builds (x64 & ARM64)
           - **Windows**: \`x64\` & \`ARM64\` NSIS installers (\`.exe\`) with automatic background updates
           - **macOS**: \`ARM64\` (Apple Silicon) & \`x64\` (Intel) \`.dmg\` & \`.zip\`
-          - **Linux**: \`x64\` & \`ARM64\` auto-updating \`.AppImage\` & \`.deb\` packages
+          - **Linux**: \`x64\` & \`ARM64\` auto-updating \`.AppImage\`, \`.flatpak\`, \`.snap\`, \`.deb\`, \`.rpm\`, and Arch \`.pkg.tar.zst\` packages
           - **Android**: \`ARM64\` & \`x64\` signed \`.apk\` builds with built-in SHA-256 verified auto-updater
           - **iOS**: \`ARM64\` \`.ipa\` (with AltStore/SideStore auto-update feed at \`/downloads/altstore.json\`) plus \`ARM64\` & \`x64\` iOS Simulator builds
           EOF
