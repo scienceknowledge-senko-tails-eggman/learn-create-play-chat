@@ -110,28 +110,45 @@ export function validHomepageConfig(raw) {
   return normalizeConfig(raw);
 }
 
+function cleanPlainText(value, maxLen, fallback = '') {
+  if (typeof value !== 'string') return fallback;
+  return value.replace(/[<>]/g, '').trim().slice(0, maxLen) || fallback;
+}
+
+function normalizeHeroStyle(value) {
+  if (value === 'compact') return 'compact';
+  if (value === 'minimal') return 'minimal';
+  return 'standard';
+}
+
 function normalizeConfig(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const validSections = Object.keys(SECTION_LABELS);
+  const validOptions = Object.keys(OPTION_CATALOG);
   const sections = [];
-  for (const id of Array.isArray(src.sections) ? src.sections : DEFAULT_CONFIG.sections) {
-    if (validSections.includes(id) && !sections.includes(id)) sections.push(id);
+  const rawSections = Array.isArray(src.sections) ? src.sections : DEFAULT_CONFIG.sections;
+  for (const id of rawSections) {
+    const canonical = validSections.find((key) => key === id);
+    if (canonical && !sections.includes(canonical)) sections.push(canonical);
   }
   for (const id of validSections) {
     if (!sections.includes(id)) sections.push(id);
   }
-  const hiddenSections = Array.isArray(src.hiddenSections)
-    ? src.hiddenSections.filter((id) => validSections.includes(id))
-    : [...DEFAULT_CONFIG.hiddenSections];
-  const shortcuts = Array.isArray(src.shortcuts)
-    ? src.shortcuts.filter((id) => Object.hasOwn(OPTION_CATALOG, id)).slice(0, 20)
-    : [...DEFAULT_CONFIG.shortcuts];
-  const accent = typeof src.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(src.accent) ? src.accent : '';
+  const rawHidden = Array.isArray(src.hiddenSections) ? src.hiddenSections : DEFAULT_CONFIG.hiddenSections;
+  const hiddenSections = validSections.filter((key) => rawHidden.includes(key));
+  const rawShortcuts = Array.isArray(src.shortcuts) ? src.shortcuts : DEFAULT_CONFIG.shortcuts;
+  const shortcuts = [];
+  for (const id of rawShortcuts) {
+    const canonical = validOptions.find((key) => key === id);
+    if (canonical && !shortcuts.includes(canonical) && shortcuts.length < 20) shortcuts.push(canonical);
+  }
+  const accentMatch = typeof src.accent === 'string' ? /^#[0-9a-fA-F]{6}$/.exec(src.accent) : null;
+  const accent = accentMatch ? accentMatch[0].toLowerCase() : '';
   return {
-    headline: typeof src.headline === 'string' ? src.headline.slice(0, 80) : '',
-    subtitle: typeof src.subtitle === 'string' ? src.subtitle.slice(0, 160) : '',
-    note: typeof src.note === 'string' ? src.note.slice(0, 240) : '',
-    heroStyle: ['standard', 'compact', 'minimal'].includes(src.heroStyle) ? src.heroStyle : 'standard',
+    headline: cleanPlainText(src.headline, 80),
+    subtitle: cleanPlainText(src.subtitle, 160),
+    note: cleanPlainText(src.note, 240),
+    heroStyle: normalizeHeroStyle(src.heroStyle),
     sections,
     hiddenSections,
     shortcuts,
@@ -140,40 +157,61 @@ function normalizeConfig(raw) {
   };
 }
 
-function readJsonStorage(key) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-
 const LAYOUT_ID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const INVITE_TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/;
 
 function sanitizeSyncRef(raw) {
   if (!raw || typeof raw !== 'object') return null;
-  const id = typeof raw.id === 'string' && LAYOUT_ID_RE.test(raw.id) ? raw.id : '';
-  if (!id) return null;
-  const invite = typeof raw.invite === 'string' && INVITE_TOKEN_RE.test(raw.invite) ? raw.invite : '';
-  const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 50) : 'Shared main page';
-  const ownerLabel = typeof raw.ownerLabel === 'string' ? raw.ownerLabel.trim().slice(0, 40) : 'Community member';
-  return { id, invite, name, ownerLabel };
+  const idMatch = typeof raw.id === 'string' ? LAYOUT_ID_RE.exec(raw.id) : null;
+  if (!idMatch) return null;
+  const inviteMatch = typeof raw.invite === 'string' ? INVITE_TOKEN_RE.exec(raw.invite) : null;
+  return {
+    id: idMatch[0],
+    invite: inviteMatch ? inviteMatch[0] : '',
+    name: cleanPlainText(raw.name, 50, 'Shared main page'),
+    ownerLabel: cleanPlainText(raw.ownerLabel, 40, 'Community member'),
+  };
 }
 
-function writeJsonStorage(key, value) {
+function readLocalConfig() {
   try {
-    if (value === null) {
-      localStorage.removeItem(key);
+    const raw = localStorage.getItem(LOCAL_KEY);
+    return normalizeConfig(raw ? JSON.parse(raw) : DEFAULT_CONFIG);
+  } catch {
+    return normalizeConfig(DEFAULT_CONFIG);
+  }
+}
+
+function saveLocalConfig(config) {
+  try {
+    const safe = normalizeConfig(config);
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(safe));
+  } catch {
+    // Still works in-memory for the active session.
+  }
+}
+
+function readSyncRef() {
+  try {
+    const raw = localStorage.getItem(SYNC_KEY);
+    return raw ? sanitizeSyncRef(JSON.parse(raw)) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveSyncRef(ref) {
+  try {
+    if (!ref) {
+      localStorage.removeItem(SYNC_KEY);
       return;
     }
-    const safe = key === SYNC_KEY ? sanitizeSyncRef(value) : normalizeConfig(value);
+    const safe = sanitizeSyncRef(ref);
     if (!safe) {
-      localStorage.removeItem(key);
+      localStorage.removeItem(SYNC_KEY);
       return;
     }
-    localStorage.setItem(key, JSON.stringify(safe));
+    localStorage.setItem(SYNC_KEY, JSON.stringify(safe));
   } catch {
     // Still works in-memory for the active session.
   }
@@ -225,8 +263,8 @@ function initHomepageCustomizer() {
   const previewSlot = document.getElementById('homepage-preview-slot');
   const shortcutsSection = document.getElementById('homepage-shortcuts');
 
-  let localConfig = normalizeConfig(readJsonStorage(LOCAL_KEY) || DEFAULT_CONFIG);
-  let syncedRef = readJsonStorage(SYNC_KEY);
+  let localConfig = readLocalConfig();
+  let syncedRef = readSyncRef();
   let activeConfig = localConfig;
   let previewLayout = null;
   let sessionReady = false;
@@ -366,7 +404,7 @@ function initHomepageCustomizer() {
         keepPartyBtn.type = 'button';
         keepPartyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(roomState.config);
-          writeJsonStorage(LOCAL_KEY, localConfig);
+          saveLocalConfig(localConfig);
           renderTopBars();
         });
         const ownBtn = el('button', t('Use my own'), 'tool-button');
@@ -384,9 +422,9 @@ function initHomepageCustomizer() {
         detachBtn.type = 'button';
         detachBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(activeConfig);
-          writeJsonStorage(LOCAL_KEY, localConfig);
+          saveLocalConfig(localConfig);
           syncedRef = null;
-          writeJsonStorage(SYNC_KEY, null);
+          saveSyncRef(null);
           applyConfig(localConfig);
         });
         pill.append(detachBtn);
@@ -407,13 +445,13 @@ function initHomepageCustomizer() {
         const followBtn = el('button', t('Sync live with this main page'), 'primary');
         followBtn.type = 'button';
         followBtn.addEventListener('click', () => {
-          syncedRef = {
+          syncedRef = sanitizeSyncRef({
             id: previewLayout.id,
             invite: previewLayout.invite || '',
             name: previewLayout.name,
             ownerLabel: previewLayout.ownerLabel,
-          };
-          writeJsonStorage(SYNC_KEY, syncedRef);
+          });
+          saveSyncRef(syncedRef);
           const next = normalizeConfig(previewLayout.config);
           previewLayout = null;
           clearLayoutQueryParams();
@@ -423,9 +461,9 @@ function initHomepageCustomizer() {
         copyBtn.type = 'button';
         copyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(previewLayout.config);
-          writeJsonStorage(LOCAL_KEY, localConfig);
+          saveLocalConfig(localConfig);
           syncedRef = null;
-          writeJsonStorage(SYNC_KEY, null);
+          saveSyncRef(null);
           previewLayout = null;
           clearLayoutQueryParams();
           applyConfig(localConfig);
@@ -511,10 +549,10 @@ function initHomepageCustomizer() {
 
     const updateLive = () => {
       localConfig = normalizeConfig(draft);
-      writeJsonStorage(LOCAL_KEY, localConfig);
+      saveLocalConfig(localConfig);
       if (syncedRef) {
         syncedRef = null;
-        writeJsonStorage(SYNC_KEY, null);
+        saveSyncRef(null);
       }
       if (roomState.invite && roomState.publish) {
         roomState.ignored = false;
@@ -767,9 +805,9 @@ function initHomepageCustomizer() {
         applyBtn.addEventListener('click', () => {
           currentEditingId = item.id;
           localConfig = normalizeConfig(item.config);
-          writeJsonStorage(LOCAL_KEY, localConfig);
+          saveLocalConfig(localConfig);
           syncedRef = null;
-          writeJsonStorage(SYNC_KEY, null);
+          saveSyncRef(null);
           applyConfig(localConfig);
           activeTab = 'customize';
           renderDialogTab();
@@ -907,8 +945,8 @@ function initHomepageCustomizer() {
         const syncBtn = el('button', t('Sync live'), 'primary');
         syncBtn.type = 'button';
         syncBtn.addEventListener('click', () => {
-          syncedRef = { id: item.id, invite: '', name: item.name, ownerLabel: item.ownerLabel };
-          writeJsonStorage(SYNC_KEY, syncedRef);
+          syncedRef = sanitizeSyncRef({ id: item.id, invite: '', name: item.name, ownerLabel: item.ownerLabel });
+          saveSyncRef(syncedRef);
           applyConfig(item.config);
           dialog.close();
         });
@@ -916,9 +954,9 @@ function initHomepageCustomizer() {
         copyBtn.type = 'button';
         copyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(item.config);
-          writeJsonStorage(LOCAL_KEY, localConfig);
+          saveLocalConfig(localConfig);
           syncedRef = null;
-          writeJsonStorage(SYNC_KEY, null);
+          saveSyncRef(null);
           applyConfig(localConfig);
           dialog.close();
         });
@@ -949,9 +987,9 @@ function initHomepageCustomizer() {
       if (syncedRef.invite) query.set('invite', syncedRef.invite);
       const result = await request('/api/homepage/get?' + query.toString());
       if (result?.layout) {
-        syncedRef.name = result.layout.name;
-        syncedRef.ownerLabel = result.layout.ownerLabel;
-        writeJsonStorage(SYNC_KEY, syncedRef);
+        const nextName = cleanPlainText(result.layout.name, 50, syncedRef.name);
+        const nextOwner = cleanPlainText(result.layout.ownerLabel, 40, syncedRef.ownerLabel);
+        syncedRef = { ...syncedRef, name: nextName, ownerLabel: nextOwner };
         applyConfig(result.layout.config);
       }
     } catch {
