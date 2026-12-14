@@ -7,183 +7,183 @@ const PLATFORM_META = {
   windows: {
     id: 'windows',
     name: 'Windows',
-    summary: 'Native desktop installer with silent background auto-install & relaunch.',
-    autoUpdate: 'Silent auto-install & relaunch (NSIS)',
+    summary: 'Silent auto-updating installer',
+    autoUpdate: 'Auto-install & relaunch (NSIS)',
   },
   macos: {
     id: 'macos',
     name: 'macOS',
-    summary: 'Native Apple Silicon (ARM64) and Intel (x64) desktop apps.',
-    autoUpdate: 'In-place auto-install & relaunch (.app replacement)',
+    summary: 'Apple Silicon (ARM64) & Intel (x64)',
+    autoUpdate: 'In-place .app auto-updater & relaunch',
   },
   linux: {
     id: 'linux',
     name: 'Linux',
-    summary: 'AppImage, Flatpak, Snap, Debian (.deb), Fedora/RPM (.rpm), and Arch (.pkg.tar.zst).',
-    autoUpdate: 'Auto-install & relaunch (AppImage, Flatpak, Snap, .deb, .rpm, Arch)',
+    summary: 'AppImage, Flatpak, Snap, .deb, .rpm, Arch',
+    autoUpdate: 'Native package auto-install & relaunch',
   },
   android: {
     id: 'android',
     name: 'Android',
-    summary: 'Signed native Android APKs with in-app SHA-256 verified PackageInstaller updater.',
-    autoUpdate: 'In-app PackageInstaller auto-updater & relaunch',
+    summary: 'Signed APK with in-app updater',
+    autoUpdate: 'SHA-256 verified PackageInstaller auto-updater',
   },
   ios: {
     id: 'ios',
     name: 'iOS',
-    summary: 'Native iPhone & iPad app (.ipa) plus ARM64 & x64 Simulator builds.',
-    autoUpdate: 'Direct TrollStore / SideStore / AltStore / OTA 1-tap install + instant site sync',
+    summary: 'iPhone & iPad (.ipa) + Mac Simulator',
+    autoUpdate: '1-tap SideStore / AltStore / TrollStore / OTA + live site sync',
   },
 };
 
 const ASSET_RULES = [
   {
-    match: /^LearnCreatePlayChat-windows-(x64|arm64)-setup\.exe$/i,
+    match: /^(?:LCPC-win|LearnCreatePlayChat-windows)-(x64|arm64)(?:-setup)?\.exe$/i,
     build: (arch) => ({
       platform: 'windows',
       arch,
       kind: 'installer',
-      label: `Windows Installer (${arch.toUpperCase()} .exe)`,
-      shortLabel: '.exe installer',
+      label: 'Installer (.exe)',
+      shortLabel: 'Installer (.exe)',
       primary: true,
     }),
   },
   {
-    match: /^LearnCreatePlayChat-macos-(x64|arm64)\.dmg$/i,
+    match: /^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)\.dmg$/i,
     build: (arch) => ({
       platform: 'macos',
       arch,
       kind: 'dmg',
-      label: `macOS Disk Image (${arch === 'arm64' ? 'Apple Silicon ARM64' : 'Intel x64'} .dmg)`,
-      shortLabel: '.dmg disk image',
+      label: 'Disk Image (.dmg)',
+      shortLabel: 'Disk Image (.dmg)',
       primary: true,
     }),
   },
   {
-    match: /^LearnCreatePlayChat-macos-(x64|arm64)\.zip$/i,
+    match: /^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)\.zip$/i,
     build: (arch) => ({
       platform: 'macos',
       arch,
       kind: 'zip',
-      label: `macOS Archive (${arch === 'arm64' ? 'Apple Silicon ARM64' : 'Intel x64'} .zip)`,
-      shortLabel: '.zip archive',
+      label: 'Archive (.zip)',
+      shortLabel: 'Archive (.zip)',
       primary: false,
     }),
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.AppImage$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.AppImage$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'appimage',
-        label: `Linux AppImage (${arch.toUpperCase()} · auto-updating)`,
-        shortLabel: '.AppImage',
+        label: 'AppImage',
+        shortLabel: 'AppImage',
         primary: true,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.flatpak$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.flatpak$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'flatpak',
-        label: `Linux Flatpak (${arch.toUpperCase()})`,
-        shortLabel: '.flatpak',
+        label: 'Flatpak',
+        shortLabel: 'Flatpak',
         primary: true,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.snap$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.snap$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'snap',
-        label: `Linux Snap (${arch.toUpperCase()})`,
-        shortLabel: '.snap',
+        label: 'Snap',
+        shortLabel: 'Snap',
         primary: false,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.deb$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.deb$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'deb',
-        label: `Debian / Ubuntu (${arch.toUpperCase()} .deb)`,
-        shortLabel: '.deb package',
+        label: 'Debian / Ubuntu (.deb)',
+        shortLabel: 'Debian (.deb)',
         primary: false,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.rpm$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.rpm$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'rpm',
-        label: `Fedora / RHEL / openSUSE (${arch.toUpperCase()} .rpm)`,
-        shortLabel: '.rpm package',
+        label: 'Fedora / RPM (.rpm)',
+        shortLabel: 'Fedora (.rpm)',
         primary: false,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64|aarch64)\.pkg\.tar\.zst$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.pkg\.tar\.zst$/i,
     build: (rawArch) => {
       const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
       return {
         platform: 'linux',
         arch,
         kind: 'arch',
-        label: `Arch / Manjaro / EndeavourOS (${arch.toUpperCase()} .pkg.tar.zst)`,
-        shortLabel: 'Arch .pkg.tar.zst',
+        label: 'Arch (.pkg.tar.zst)',
+        shortLabel: 'Arch (.pkg.tar.zst)',
         primary: false,
       };
     },
   },
   {
-    match: /^LearnCreatePlayChat-android-(arm64|x64)\.apk$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-android-(arm64|x64)\.apk$/i,
     build: (arch) => ({
       platform: 'android',
       arch,
       kind: 'apk',
-      label: `Android APK (${arch === 'arm64' ? 'ARM64 devices' : 'x64 devices & emulators'})`,
-      shortLabel: '.apk',
+      label: 'Android (.apk)',
+      shortLabel: 'Android (.apk)',
       primary: true,
     }),
   },
   {
-    match: /^LearnCreatePlayChat-ios-(arm64)\.ipa$/i,
+    match: /^(?:LCPC|LearnCreatePlayChat)-ios-(arm64)\.ipa$/i,
     build: (arch) => ({
       platform: 'ios',
       arch,
       kind: 'ipa',
-      label: 'iOS App (ARM64 .ipa · iPhone & iPad)',
-      shortLabel: '.ipa (iPhone/iPad)',
+      label: 'iPhone / iPad (.ipa)',
+      shortLabel: 'iPhone / iPad (.ipa)',
       primary: true,
     }),
   },
   {
-    match: /^LearnCreatePlayChat-ios-simulator-(arm64|x64)\.zip$/i,
+    match: /^(?:LCPC-ios-sim|LearnCreatePlayChat-ios-simulator)-(arm64|x64)\.zip$/i,
     build: (arch) => ({
       platform: 'ios',
       arch,
       kind: 'simulator',
-      label: `iOS Simulator (${arch === 'arm64' ? 'Apple Silicon ARM64' : 'Intel x64'} .zip)`,
-      shortLabel: 'Simulator .zip',
+      label: 'Simulator (.zip)',
+      shortLabel: 'Simulator (.zip)',
       primary: arch === 'x64',
     }),
   },

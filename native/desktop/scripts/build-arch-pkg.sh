@@ -78,7 +78,10 @@ depend = mesa
 EOF
 
 mkdir -p "$OUT_DIR"
-OUT_FILE="$(cd "$OUT_DIR" && pwd)/LearnCreatePlayChat-linux-${ARCH}.pkg.tar.zst"
+OUT_ARCH="$ARCH"
+if [ "$ARCH" = "x86_64" ]; then OUT_ARCH="x64"; fi
+if [ "$ARCH" = "aarch64" ]; then OUT_ARCH="arm64"; fi
+OUT_FILE="$(cd "$OUT_DIR" && pwd)/LCPC-linux-${OUT_ARCH}.pkg.tar.zst"
 
 (
   cd "$PKG_ROOT"
