@@ -3,16 +3,16 @@ import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
-  original: { label: 'White & Blue (Default · 3 colors)', canvas: '#f6f8fc', surface: '#ffffff', accent: '#2653c7', secondary: '#2653c7', extra: '#1f6e48', rail: '#edf1f8' },
-  'black-white': { label: 'Black & White (Dark · 3 colors)', canvas: '#101012', surface: '#1b1b1f', accent: '#f4f4f6', secondary: '#a8a8b3', extra: '#d4d4dc', rail: '#08080a' },
-  'white-red': { label: 'White & Red (Light · 4 colors)', canvas: '#fcf6f6', surface: '#ffffff', accent: '#c42838', secondary: '#e5636d', extra: '#9e1c2a', rail: '#f6e8e9' },
-  green: { label: 'Green (Light · 4 green shades)', canvas: '#e4f2e8', surface: '#f4fbf6', accent: '#1f6e48', secondary: '#489f71', extra: '#145235', rail: '#d5eadb' },
-  'yellow-black': { label: 'Yellow & Black (Dark · 4 colors)', canvas: '#11110e', surface: '#1e1d17', accent: '#f2c94c', secondary: '#ffe082', extra: '#d4a62a', rail: '#0a0a08' },
-  'blue-black': { label: 'Blue & Black (Dark · 4 colors)', canvas: '#0c0e14', surface: '#161b28', accent: '#5aa4ff', secondary: '#94c6ff', extra: '#3278e0', rail: '#080a0f' },
-  'yellow-white': { label: 'Yellow & White (Light · 3 colors)', canvas: '#fcf3cf', surface: '#ffffff', accent: '#ebc034', secondary: '#d9a81e', extra: '#f5d76e', rail: '#f6e7ad' },
-  'black-red': { label: 'Black & Red (Dark · 4 colors)', canvas: '#100c0d', surface: '#1e1618', accent: '#eb5460', secondary: '#f59aa2', extra: '#c73442', rail: '#0a0708' },
-  'pink-white': { label: 'Pink & White (Light · 3 colors)', canvas: '#fceef5', surface: '#ffffff', accent: '#c22d74', secondary: '#eb7bb0', extra: '#9e1f5c', rail: '#f6ddea' },
-  'purple-black': { label: 'Purple & Black (Dark · 4 colors)', canvas: '#0e0b14', surface: '#1b1526', accent: '#a879fa', secondary: '#d1b8ff', extra: '#7d4ee0', rail: '#09070d' },
+  original: { label: 'White & Blue (Light · 3 colors)', canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
+  'black-white': { label: 'Black & White (Dark · 3 colors)', canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
+  'white-red': { label: 'White & Red (Light · 3 colors)', canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
+  green: { label: 'Green (Light · 3 colors)', canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },
+  'yellow-black': { label: 'Yellow & Black (Dark · 3 colors)', canvas: '#131310', surface: '#201f19', accent: '#ebc348', rail: '#0b0b09' },
+  'blue-black': { label: 'Blue & Black (Dark · 3 colors)', canvas: '#0e1118', surface: '#181e2b', accent: '#5ba2f7', rail: '#090b10' },
+  'yellow-white': { label: 'Yellow & White (Light · 3 colors)', canvas: '#fbf2d0', surface: '#ffffff', accent: '#e6b92e', rail: '#f5e6b3' },
+  'black-red': { label: 'Black & Red (Dark · 3 colors)', canvas: '#130e0f', surface: '#21181a', accent: '#e65560', rail: '#0b0809' },
+  'pink-white': { label: 'Pink & White (Light · 3 colors)', canvas: '#fbeff5', surface: '#ffffff', accent: '#bc3173', rail: '#f5dfea' },
+  'purple-black': { label: 'Purple & Black (Dark · 3 colors)', canvas: '#110e17', surface: '#1e182a', accent: '#a97cf5', rail: '#0a080f' },
 };
 const legacyAliases = {
   'purple-white': 'pink-white',
@@ -70,6 +70,9 @@ export function validTheme(value) {
   const clean = { id: 'custom', name: value.name.trim(), canvas: value.canvas, surface: value.surface, accent: value.accent };
   if (typeof value.secondary === 'string' && /^#[0-9a-f]{6}$/i.test(value.secondary)) {
     clean.secondary = value.secondary;
+  }
+  if (typeof value.extra === 'string' && /^#[0-9a-f]{6}$/i.test(value.extra)) {
+    clean.extra = value.extra;
   }
   return clean;
 }
@@ -196,6 +199,20 @@ const activeRoom = () => rooms.get(preferredRoom) || rooms.get('activity') || ro
 const paletteFor = theme => presets[theme.id] || theme;
 const optionFor = theme => theme.id === 'custom' ? 'custom:' + theme.name : theme.id;
 
+const THEME_PROPS = [
+  'canvas', 'surface', 'accent', 'secondary', 'extra', 'rail',
+  'canvas-ink', 'surface-ink', 'accent-ink', 'canvas-link', 'surface-link',
+  'tint', 'bg', 'scheme',
+];
+
+function clearThemeProps(target) {
+  for (const prop of THEME_PROPS) target.style.removeProperty('--theme-' + prop);
+  if (target === html) {
+    html.style.removeProperty('background-color');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', presets.original.canvas);
+  }
+}
+
 function refresh() {
   const room = activeRoom();
   const theme = room?.follow && room.theme ? room.theme : personal;
@@ -204,8 +221,7 @@ function refresh() {
     paintTheme(html, paletteFor(theme));
   } else {
     delete html.dataset.siteTheme;
-    html.style.removeProperty('background-color');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', presets.original.canvas);
+    clearThemeProps(html);
   }
   find('follow-row').hidden = !room;
   followed.checked = room?.follow ?? true;

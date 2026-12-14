@@ -2,16 +2,16 @@
 (() => {
   const html = document.documentElement;
   const PRESETS = {
-    original: { canvas: '#f6f8fc', surface: '#ffffff', accent: '#2653c7', secondary: '#2653c7', extra: '#1f6e48', rail: '#edf1f8' },
-    'black-white': { canvas: '#101012', surface: '#1b1b1f', accent: '#f4f4f6', secondary: '#a8a8b3', extra: '#d4d4dc', rail: '#08080a' },
-    'white-red': { canvas: '#fcf6f6', surface: '#ffffff', accent: '#c42838', secondary: '#e5636d', extra: '#9e1c2a', rail: '#f6e8e9' },
-    green: { canvas: '#e4f2e8', surface: '#f4fbf6', accent: '#1f6e48', secondary: '#489f71', extra: '#145235', rail: '#d5eadb' },
-    'yellow-black': { canvas: '#11110e', surface: '#1e1d17', accent: '#f2c94c', secondary: '#ffe082', extra: '#d4a62a', rail: '#0a0a08' },
-    'blue-black': { canvas: '#0c0e14', surface: '#161b28', accent: '#5aa4ff', secondary: '#94c6ff', extra: '#3278e0', rail: '#080a0f' },
-    'yellow-white': { canvas: '#fcf3cf', surface: '#ffffff', accent: '#ebc034', secondary: '#d9a81e', extra: '#f5d76e', rail: '#f6e7ad' },
-    'black-red': { canvas: '#100c0d', surface: '#1e1618', accent: '#eb5460', secondary: '#f59aa2', extra: '#c73442', rail: '#0a0708' },
-    'pink-white': { canvas: '#fceef5', surface: '#ffffff', accent: '#c22d74', secondary: '#eb7bb0', extra: '#9e1f5c', rail: '#f6ddea' },
-    'purple-black': { canvas: '#0e0b14', surface: '#1b1526', accent: '#a879fa', secondary: '#d1b8ff', extra: '#7d4ee0', rail: '#09070d' },
+    original: { canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
+    'black-white': { canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
+    'white-red': { canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
+    green: { canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },
+    'yellow-black': { canvas: '#131310', surface: '#201f19', accent: '#ebc348', rail: '#0b0b09' },
+    'blue-black': { canvas: '#0e1118', surface: '#181e2b', accent: '#5ba2f7', rail: '#090b10' },
+    'yellow-white': { canvas: '#fbf2d0', surface: '#ffffff', accent: '#e6b92e', rail: '#f5e6b3' },
+    'black-red': { canvas: '#130e0f', surface: '#21181a', accent: '#e65560', rail: '#0b0809' },
+    'pink-white': { canvas: '#fbeff5', surface: '#ffffff', accent: '#bc3173', rail: '#f5dfea' },
+    'purple-black': { canvas: '#110e17', surface: '#1e182a', accent: '#a97cf5', rail: '#0a080f' },
   };
   const ALIASES = {
     'purple-white': 'pink-white',
