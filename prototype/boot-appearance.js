@@ -3,27 +3,36 @@
   const html = document.documentElement;
   const PRESETS = {
     original: { canvas: '#f5f0e6', surface: '#fdfbf7', accent: '#3f528c', secondary: '#c46d50', rail: '#ede6d8' },
-    'nordic-fjord': { canvas: '#1b2330', surface: '#242f40', accent: '#6ec6ca', secondary: '#e5b869', rail: '#151c27' },
-    'kyoto-matcha': { canvas: '#151d17', surface: '#1f2a22', accent: '#93c47d', secondary: '#e08e6d', rail: '#101712' },
-    'espresso-vinyl': { canvas: '#1f1814', surface: '#2b221c', accent: '#e5a95e', secondary: '#d2765a', rail: '#17110e' },
-    'plum-velvet': { canvas: '#1e1526', surface: '#2b1f36', accent: '#e091b5', secondary: '#e8c98f', rail: '#160f1d' },
-    'abyssal-coral': { canvas: '#0e1a2b', surface: '#16263d', accent: '#f08a6c', secondary: '#6fd4c1', rail: '#0a1320' },
-    'matcha-paper': { canvas: '#e7efe8', surface: '#f6faf6', accent: '#2b614e', secondary: '#b87d3b', rail: '#dce7de' },
-    mediterranean: { canvas: '#f4efe4', surface: '#ffffff', accent: '#1e5b94', secondary: '#d4882a', rail: '#e9e2d2' },
-    'sakura-ink': { canvas: '#f8eff1', surface: '#fff9fa', accent: '#8c3b5e', secondary: '#4b7a65', rail: '#f0e1e5' },
-    'desert-clay': { canvas: '#f2e5d5', surface: '#fbf5ec', accent: '#a84a2d', secondary: '#2c7a7b', rail: '#e8d7c2' },
+    'synth-dusk': { canvas: '#120b24', surface: '#1d1338', accent: '#ff5ca8', secondary: '#3ce8d8', rail: '#0d071b' },
+    'forest-hearth': { canvas: '#131b15', surface: '#1c281f', accent: '#e8a44c', secondary: '#6fb583', rail: '#0e1510' },
+    'obsidian-gold': { canvas: '#0b0b0d', surface: '#151518', accent: '#d8b36a', secondary: '#8e95a5', rail: '#08080a' },
+    'nordic-aurora': { canvas: '#0d1b2a', surface: '#15283d', accent: '#4ee1c1', secondary: '#7cb8ff', rail: '#091420' },
+    'terracotta-night': { canvas: '#1e1316', surface: '#2c1c21', accent: '#e67a52', secondary: '#45b7b8', rail: '#160d10' },
+    'bauhaus-pop': { canvas: '#f4f1ea', surface: '#ffffff', accent: '#1d4ed8', secondary: '#d93829', rail: '#ebe5d8' },
+    'matcha-zen': { canvas: '#e5ede4', surface: '#f6faf5', accent: '#2b6147', secondary: '#a66838', rail: '#d8e5d7' },
+    'pastel-candy': { canvas: '#f3eefa', surface: '#ffffff', accent: '#c73e7a', secondary: '#229b8e', rail: '#e9dff7' },
+    'retro-paper': { canvas: '#eae0cc', surface: '#f6efe0', accent: '#1f3a5f', secondary: '#a63429', rail: '#dfd2b8' },
   };
   const ALIASES = {
-    'deep-slate': 'nordic-fjord',
-    'forest-dusk': 'kyoto-matcha',
-    'warm-cocoa': 'espresso-vinyl',
-    'soft-dusk': 'plum-velvet',
-    midnight: 'abyssal-coral',
-    'warm-sand': 'desert-clay',
-    'misty-sage': 'matcha-paper',
-    ocean: 'mediterranean',
-    orchard: 'matcha-paper',
-    sunset: 'sakura-ink',
+    'nordic-fjord': 'nordic-aurora',
+    'kyoto-matcha': 'forest-hearth',
+    'espresso-vinyl': 'terracotta-night',
+    'plum-velvet': 'synth-dusk',
+    'abyssal-coral': 'obsidian-gold',
+    'matcha-paper': 'matcha-zen',
+    mediterranean: 'bauhaus-pop',
+    'sakura-ink': 'pastel-candy',
+    'desert-clay': 'retro-paper',
+    'deep-slate': 'nordic-aurora',
+    'forest-dusk': 'forest-hearth',
+    'warm-cocoa': 'terracotta-night',
+    'soft-dusk': 'synth-dusk',
+    midnight: 'obsidian-gold',
+    'warm-sand': 'retro-paper',
+    'misty-sage': 'matcha-zen',
+    ocean: 'bauhaus-pop',
+    orchard: 'matcha-zen',
+    sunset: 'pastel-candy',
   };
   const VALID_LAYOUTS = new Set(['sanctuary', 'bento', 'dock', 'editorial', 'rail']);
   const A11Y_FLAGS = [
@@ -73,7 +82,7 @@
     const surfaceL = hexLuminance(palette.surface);
     const accentL = hexLuminance(palette.accent);
     const surfaceInk = inkFor(surfaceL);
-    const tint = mixHex(palette.surface, palette.accent, 0.13);
+    const tint = mixHex(palette.surface, palette.accent, 0.14);
     const secondary = palette.secondary || mixHex(palette.accent, surfaceInk, 0.25);
     const rail = palette.rail || mixHex(palette.canvas, palette.surface, 0.35);
     const props = {
@@ -109,7 +118,7 @@
   if (focusOn) html.setAttribute('data-focus-mode', '');
 
   const isWide = typeof matchMedia === 'function' && matchMedia('(min-width: 1180px)').matches;
-  const docked = layout === 'rail' || layout === 'bento';
+  const docked = layout === 'rail';
   let navPrefs = {};
   try { navPrefs = JSON.parse(read('lcpc:workspace-nav-v3') || '{}') || {}; } catch { navPrefs = {}; }
   const devPrefs = navPrefs[isWide ? 'wide' : 'narrow'] || {};

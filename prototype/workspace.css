@@ -577,20 +577,17 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 }
 [data-high-contrast] .workspace-control { border-color: #222; }
 
-/* Only push body on wide desktop when rail or bento layout keeps the sidebar docked */
+/* Only push body on wide desktop when rail layout keeps the sidebar permanently docked */
 @media (min-width: 1180px) {
-  [data-workspace-sidebar][data-site-layout="rail"] body,
-  [data-workspace-sidebar][data-site-layout="bento"] body {
+  [data-workspace-sidebar][data-site-layout="rail"] body {
     padding-inline-start: var(--workspace-rail);
   }
-  [data-workspace-sidebar][data-site-layout="rail"] .playground-sidebar,
-  [data-workspace-sidebar][data-site-layout="bento"] .playground-sidebar {
+  [data-workspace-sidebar][data-site-layout="rail"] .playground-sidebar {
     width: var(--workspace-rail);
     inset-block: 0;
-    box-shadow: 4px 0 22px rgba(20, 18, 30, 0.05);
+    box-shadow: 4px 0 22px rgba(20, 18, 30, 0.08);
   }
-  [data-site-layout="rail"] .sidebar-close-btn,
-  [data-site-layout="bento"] .sidebar-close-btn {
+  [data-site-layout="rail"] .sidebar-close-btn {
     display: none;
   }
   [data-workspace-sidebar] .site-header .site-navigation,

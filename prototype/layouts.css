@@ -470,69 +470,124 @@ dialog[open] {
 }
 
 /* ==========================================================================
-   LAYOUT 2: BENTO STUDIO — Sharp Command Strip + Framed Bento Card Rail
+   LAYOUT 2: BENTO STUDIO — Dot-Grid Mosaic Board, NO Left Rail, Top Mega-Drawer
    ========================================================================== */
+html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
+  background-color: #f3f0e8;
+  background-image: radial-gradient(rgba(34, 31, 43, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
 [data-site-layout="bento"] main.shell {
-  width: min(1280px, 100% - clamp(20px, 4vw, 56px));
+  width: min(1320px, 100% - clamp(20px, 4vw, 56px));
 }
 [data-site-layout="bento"][data-workspace-ready] .workspace-bar {
   border-radius: 0;
-  border-block-end: 1.5px solid var(--line, #ded8cc);
-  padding-inline: clamp(.75rem, 2vw, 1.4rem);
+  border-block-end: 2px solid var(--line, #d8d1c5);
+  padding: .45rem clamp(.75rem, 2vw, 1.5rem);
 }
 [data-site-layout="bento"] .workspace-control {
   border-radius: 10px;
-  border-color: var(--line, #e2dcd1);
+  border: 1.5px solid var(--line, #d8d1c5);
 }
-[data-site-layout="bento"] .playground-sidebar {
-  background: var(--theme-canvas, #f5f0e6);
-  padding: .8rem .75rem;
-  gap: .65rem;
-}
-[data-site-layout="bento"] .sidebar-pillar {
-  padding: 6px;
-  border: 1px solid var(--line, #ded8cc);
-  border-radius: 15px;
-  background: var(--theme-surface, #fdfbf7);
-}
-[data-site-layout="bento"] .playground-sidebar .nav-link {
-  border-radius: 9px;
-}
-[data-site-layout="bento"] .playground-sidebar .nav-link::before {
-  border-radius: 2px;
+@media (min-width: 1180px) {
+  [data-site-layout="bento"] .workspace-capsule-nav {
+    display: inline-flex;
+    border-radius: 12px;
+    padding: 3px;
+    border: 1.5px solid var(--line, #d8d1c5);
+  }
+  [data-site-layout="bento"] .workspace-capsule-link {
+    border-radius: 8px;
+    font-weight: 760;
+    letter-spacing: -.01em;
+  }
+  /* Top full-width 4-column Bento Mega-Drawer drops from under the header */
+  [data-site-layout="bento"][data-workspace-sidebar] .playground-sidebar {
+    inset: var(--workspace-bar) 16px auto 16px;
+    width: auto;
+    max-height: min(74vh, 560px);
+    border: 2px solid var(--line, #d8d1c5);
+    border-top: 0;
+    border-radius: 0 0 22px 22px;
+    padding: 1rem 1.25rem 1.35rem;
+    box-shadow: 0 22px 54px rgba(18, 16, 28, 0.22);
+    animation: stage-enter .2s cubic-bezier(.22, 1, .36, 1);
+  }
+  [data-site-layout="bento"] .sidebar-nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .85rem;
+  }
+  [data-site-layout="bento"] .sidebar-pillar {
+    padding: 8px;
+    border: 1.5px solid var(--line, #dcd5c9);
+    border-radius: 14px;
+    background: var(--theme-tint, #f1ede5);
+  }
 }
 [data-site-layout="bento"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
   border-radius: 16px;
+  border-width: 1.5px;
+  box-shadow: 0 4px 0 var(--line, #ddd6c8);
 }
 @media (min-width: 960px) {
+  /* True Asymmetric Bento Mosaic: Hero (7 cols) beside 2x2 Destination Quad (5 cols)! */
   [data-site-layout="bento"][data-experience="home"] #library {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
   }
   [data-site-layout="bento"][data-experience="home"] #library > * {
     grid-column: 1 / -1;
     margin-block: 0;
   }
   [data-site-layout="bento"][data-experience="home"] #library > .hero {
-    grid-column: 1 / 9;
-    min-height: 360px;
+    grid-column: 1 / 8;
+    grid-template-columns: 1fr;
+    min-height: 410px;
     margin-top: 0;
   }
-  [data-site-layout="bento"][data-experience="home"] #library > .governance-announcement {
-    grid-column: 9 / -1;
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+  [data-site-layout="bento"][data-experience="home"] #library > .hero .hero-copy {
+    padding: 1.6rem 1.8rem;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .hero .clubhouse-visual {
+    min-height: 210px;
   }
   [data-site-layout="bento"][data-experience="home"] #library > .playground-destinations {
-    grid-column: 1 / -1;
-    gap: 14px;
+    grid-column: 8 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-block: 0;
+    align-content: stretch;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .playground-destinations a {
+    min-height: 196px;
+  }
+  [data-site-layout="bento"][data-experience="home"] #library > .governance-announcement {
+    grid-column: 1 / 8;
   }
   [data-site-layout="bento"][data-experience="home"] #library > .idea-strip {
-    grid-column: 1 / -1;
+    grid-column: 8 / -1;
+    margin-block: 0;
+    align-content: center;
+  }
+  [data-site-layout="bento"] .subject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  [data-site-layout="bento"] .subject-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    min-height: 132px;
+  }
+  [data-site-layout="bento"] .subject-art {
+    width: 140px;
+    height: 100%;
+    min-height: 98px;
+    flex: none;
+    aspect-ratio: 4 / 3;
   }
 }
 [data-site-layout="bento"] .playground-destinations a {
@@ -543,7 +598,7 @@ dialog[open] {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.22) 50%, transparent 65%);
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.24) 50%, transparent 65%);
   transform: translateX(-110%);
   transition: transform .55s cubic-bezier(.22, 1, .36, 1);
   pointer-events: none;
@@ -710,30 +765,58 @@ dialog[open] {
 }
 
 /* ==========================================================================
-   LAYOUT 5: WORKSPACE RAIL — Contrast-Tinted Pro Rail + Compact Studio Bar
+   LAYOUT 5: WORKSPACE RAIL — Deep Pro IDE Split Sidebar + Compact Studio Chrome
    ========================================================================== */
 [data-site-layout="rail"] main.shell {
-  width: min(1260px, 100% - clamp(20px, 4vw, 56px));
+  width: min(1280px, 100% - clamp(18px, 3.5vw, 48px));
 }
 [data-site-layout="rail"][data-workspace-ready] .workspace-bar {
-  min-height: 3rem;
-  padding-block: .28rem;
+  min-height: 2.85rem;
+  padding-block: .24rem;
   background: var(--theme-surface, #fdfbf7);
+  border-block-end: 1px solid var(--line, #dcd5c9);
 }
 [data-site-layout="rail"] .workspace-control {
-  border-radius: 8px;
-  min-height: 2.15rem;
+  border-radius: 7px;
+  min-height: 2.05rem;
+  font-size: .8rem;
 }
-[data-site-layout="rail"] .playground-sidebar {
-  background: var(--theme-rail, #ede6d8);
-  border-inline-end: 1.5px solid var(--line, #dcd5c9);
+[data-site-layout="rail"]:not([data-site-theme], [data-high-contrast]) .playground-sidebar {
+  background: #1d202d;
+  color: #eef0f6;
+  border-inline-end: 1px solid #2e3245;
+  --muted: #b4b9cc;
+  --line: #32374d;
+  --theme-tint: #282c3e;
+  --theme-surface-ink: #eef0f6;
+}
+[data-site-layout="rail"]:not([data-site-theme], [data-high-contrast]) .playground-sidebar .nav-link {
+  color: #dcdfec;
+}
+[data-site-layout="rail"]:not([data-site-theme], [data-high-contrast]) .playground-sidebar .nav-link:hover,
+[data-site-layout="rail"]:not([data-site-theme], [data-high-contrast]) .playground-sidebar .nav-link[aria-current] {
+  background: #2f354d;
+  color: #ffffff;
+}
+[data-site-layout="rail"][data-site-theme]:not([data-high-contrast]) .playground-sidebar {
+  background: var(--theme-rail, var(--theme-canvas));
+  border-inline-end: 1.5px solid var(--line);
 }
 [data-site-layout="rail"] .playground-sidebar .nav-link {
-  border-radius: 8px;
-  padding: .42rem .6rem;
+  border-radius: 7px;
+  padding: .38rem .58rem;
+  font-size: .84rem;
 }
 [data-site-layout="rail"] .playground-sidebar .nav-link[aria-current] {
-  box-shadow: inset 4px 0 var(--theme-accent, var(--p-accent, #3f528c));
+  box-shadow: inset 4px 0 var(--theme-accent, #7e97e6);
+}
+[data-site-layout="rail"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
+  border-radius: 10px;
+  box-shadow: none;
+}
+[data-site-layout="rail"] #library .hero {
+  border-radius: 12px;
+  min-height: 250px;
 }
 
 /* ==========================================================================
