@@ -258,11 +258,12 @@ def add_navigation(page, name, prefix):
         page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
     page = page.replace("<head>", f'<head>\n  <script src="{prefix}boot-appearance.js"></script>', 1)
-    page = page.replace("<body>", '<body>\n  <div class="route-progress-bar" id="route-progress-bar" aria-hidden="true"></div>', 1)
+    page = page.replace("<body>", '<body>\n  <div class="site-wallpaper-layer" id="site-wallpaper-layer" aria-hidden="true"></div>\n  <div class="route-progress-bar" id="route-progress-bar" aria-hidden="true"></div>', 1)
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}layouts.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}custom-look.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}device-badge.css">\n'
                         f'  <script type="module" src="{prefix}workspace.js"></script>\n'

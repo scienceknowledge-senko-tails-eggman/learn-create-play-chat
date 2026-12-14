@@ -1,4 +1,10 @@
-export {};
+import {
+  applyCustomLook,
+  buildCustomColorBuilder,
+  buildSkinMotionPanel,
+  buildWallpaperPanel,
+  loadCustomLook,
+} from './custom-look.js';
 
 const root = document.documentElement;
 const sidebar = document.getElementById('workspace-sidebar');
@@ -55,6 +61,7 @@ const CALM_THEMES = [
 let preferences = readJson(NAV_KEY, {});
 let siteLayout = readLayout();
 let focusMode = readBool(FOCUS_KEY, false);
+let customLook = loadCustomLook();
 let current = { sidebar: false, header: false };
 let refreshHomeStage = null;
 
@@ -409,12 +416,12 @@ function createThemeSwatchButton(theme, onPick) {
 function createLookStudioDialog() {
   const dialog = document.createElement('dialog');
   dialog.className = 'layout-picker-dialog';
-  dialog.setAttribute('aria-label', 'Design layouts and calm themes');
+  dialog.setAttribute('aria-label', 'Colors, wallpaper, skin, and layout');
 
   const head = document.createElement('div');
   head.className = 'layout-picker-head';
   const title = document.createElement('h2');
-  title.textContent = 'Colors & Page Layout';
+  title.textContent = 'Look, Wallpapers & Skins';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'quick-jump-close';
@@ -422,48 +429,38 @@ function createLookStudioDialog() {
   closeBtn.addEventListener('click', () => dialog.close());
   head.append(title, closeBtn);
 
+  /* 4 clean tabs so the studio stays calm and uncluttered */
+  const tabBar = document.createElement('div');
+  tabBar.className = 'look-studio-tabs';
+  tabBar.setAttribute('role', 'tablist');
+
   const body = document.createElement('div');
   body.className = 'layout-picker-body';
 
-  // 1. Design Layouts
-  const layoutSection = document.createElement('section');
-  const layoutHeading = document.createElement('h3');
-  layoutHeading.className = 'layout-section-title';
-  layoutHeading.textContent = 'Choose a page layout';
-  const layoutGrid = document.createElement('div');
-  layoutGrid.className = 'layout-options-grid';
-
   const layoutCards = [];
-  const syncDialogState = () => {
-    const activeTheme = root.dataset.siteTheme || 'original';
-    for (const card of layoutCards) {
-      card.setAttribute('aria-pressed', String(card.dataset.layoutId === siteLayout));
-    }
-    for (const sw of themeSwatches) {
-      sw.setAttribute('aria-pressed', String(sw.dataset.themeId === activeTheme));
-    }
-    focusQuickBtn.setAttribute('aria-pressed', String(focusMode));
-    motionQuickBtn.setAttribute('aria-pressed', String(root.hasAttribute('data-reduced-motion')));
+  const themeSwatches = [];
+
+  const handleLookChange = () => {
+    applyCustomLook(customLook, true);
+    syncDialogState();
   };
 
-  for (const layout of SITE_LAYOUTS) {
-    const card = createLayoutOptionCard(layout, id => {
-      setSiteLayout(id);
-      syncDialogState();
-    });
-    layoutCards.push(card);
-    layoutGrid.append(card);
-  }
-  layoutSection.append(layoutHeading, layoutGrid);
+  const handleResetAll = () => {
+    setSiteLayout('sanctuary');
+    setFocusMode(false);
+    applyCustomLook(customLook, true);
+    window.dispatchEvent(new CustomEvent('lcpc:select-theme-preset', { detail: { id: 'original' } }));
+    syncDialogState();
+  };
 
-  // 2. Color Themes
-  const themeSection = document.createElement('section');
+  /* Tab 1: Colors (10 Simple Themes + Make Your Own 4-Color Theme) */
+  const colorsPanel = document.createElement('div');
+  colorsPanel.className = 'look-panel';
   const themeHeading = document.createElement('h3');
   themeHeading.className = 'layout-section-title';
-  themeHeading.textContent = 'Choose a color theme (3, 4, or 5 colors)';
+  themeHeading.textContent = 'Choose a color theme';
   const swatchGrid = document.createElement('div');
   swatchGrid.className = 'calm-theme-swatches';
-  const themeSwatches = [];
   for (const preset of CALM_THEMES) {
     const sw = createThemeSwatchButton(preset, id => {
       window.dispatchEvent(new CustomEvent('lcpc:select-theme-preset', { detail: { id } }));
@@ -472,9 +469,24 @@ function createLookStudioDialog() {
     themeSwatches.push(sw);
     swatchGrid.append(sw);
   }
-  themeSection.append(themeHeading, swatchGrid);
+  colorsPanel.append(themeHeading, swatchGrid, buildCustomColorBuilder());
 
-  // 3. Focus & Comfort Quick Controls
+  /* Tab 2: Layout + Focus Mode */
+  const layoutPanel = document.createElement('div');
+  layoutPanel.className = 'look-panel';
+  const layoutHeading = document.createElement('h3');
+  layoutHeading.className = 'layout-section-title';
+  layoutHeading.textContent = 'Choose a page layout';
+  const layoutGrid = document.createElement('div');
+  layoutGrid.className = 'layout-options-grid';
+  for (const layout of SITE_LAYOUTS) {
+    const card = createLayoutOptionCard(layout, id => {
+      setSiteLayout(id);
+      syncDialogState();
+    });
+    layoutCards.push(card);
+    layoutGrid.append(card);
+  }
   const sensorySection = document.createElement('section');
   const sensoryHeading = document.createElement('h3');
   sensoryHeading.className = 'layout-section-title';
@@ -506,20 +518,58 @@ function createLookStudioDialog() {
     syncDialogState();
   });
 
-  const customThemeBtn = document.createElement('button');
-  customThemeBtn.type = 'button';
-  customThemeBtn.className = 'sensory-quick-btn';
-  customThemeBtn.textContent = 'Make your own colors…';
-  customThemeBtn.addEventListener('click', () => {
-    dialog.close();
-    window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
-  });
-
-  sensoryRow.append(focusQuickBtn, motionQuickBtn, customThemeBtn);
+  sensoryRow.append(focusQuickBtn, motionQuickBtn);
   sensorySection.append(sensoryHeading, sensoryRow);
+  layoutPanel.append(layoutHeading, layoutGrid, sensorySection);
 
-  body.append(layoutSection, themeSection, sensorySection);
-  dialog.append(head, body);
+  /* Tab 3: Wallpaper (7 built-in + custom photo upload + blur/fade) */
+  const wpBuilt = buildWallpaperPanel(customLook, handleLookChange);
+
+  /* Tab 4: Skin & Motion (7 skins + 5 animation styles + corners + reset) */
+  const smBuilt = buildSkinMotionPanel(customLook, handleLookChange, handleResetAll);
+
+  const tabs = [
+    ['colors', 'Colors', colorsPanel],
+    ['wallpaper', 'Wallpaper', wpBuilt.panel],
+    ['skin', 'Skin & Motion', smBuilt.panel],
+    ['layout', 'Layout', layoutPanel],
+  ];
+  const tabBtns = new Map();
+
+  const selectTab = activeId => {
+    for (const [id, , panelEl] of tabs) {
+      panelEl.hidden = id !== activeId;
+      tabBtns.get(id)?.setAttribute('aria-selected', String(id === activeId));
+    }
+  };
+
+  for (const [id, label, panelEl] of tabs) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'look-studio-tab';
+    btn.setAttribute('role', 'tab');
+    btn.textContent = label;
+    btn.addEventListener('click', () => selectTab(id));
+    tabBtns.set(id, btn);
+    tabBar.append(btn);
+    body.append(panelEl);
+  }
+
+  function syncDialogState() {
+    const activeTheme = root.dataset.siteTheme || 'original';
+    for (const card of layoutCards) {
+      card.setAttribute('aria-pressed', String(card.dataset.layoutId === siteLayout));
+    }
+    for (const sw of themeSwatches) {
+      sw.setAttribute('aria-pressed', String(sw.dataset.themeId === activeTheme));
+    }
+    focusQuickBtn.setAttribute('aria-pressed', String(focusMode));
+    motionQuickBtn.setAttribute('aria-pressed', String(root.hasAttribute('data-reduced-motion')));
+    wpBuilt.sync();
+    smBuilt.sync();
+  }
+
+  dialog.append(head, tabBar, body);
   document.body.append(dialog);
 
   dialog.addEventListener('click', event => {
@@ -527,7 +577,9 @@ function createLookStudioDialog() {
   });
   window.addEventListener('lcpc:theme-changed', syncDialogState);
 
+  selectTab('colors');
   dialog.openStudio = () => {
+    customLook = loadCustomLook();
     syncDialogState();
     dialog.showModal();
   };
@@ -780,10 +832,13 @@ window.addEventListener('pageshow', () => {
   preferences = readJson(NAV_KEY, preferences);
   siteLayout = readLayout();
   focusMode = readBool(FOCUS_KEY, false);
+  customLook = loadCustomLook();
+  applyCustomLook(customLook, false);
   renderWorkspaceNavigation();
 });
 
 root.setAttribute('data-workspace-ready', '');
+applyCustomLook(customLook, false);
 renderWorkspaceNavigation();
 mountHomeStages();
 for (const button of [sections, topbar, focus, jumpBtn, lookBtn, partyBtn]) {

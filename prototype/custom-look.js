@@ -1,0 +1,478 @@
+/* Custom wallpapers, skins, animations, and custom theme builder for Look Studio. */
+
+const LOOK_KEY = 'lcpc:custom-look';
+const WALLPAPER_IMG_KEY = 'lcpc:custom-wallpaper-img';
+const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+
+export const WALLPAPERS = [
+  { id: 'none', name: 'None', desc: 'Clean solid color' },
+  { id: 'dots', name: 'Soft Dots', desc: 'Light dot pattern' },
+  { id: 'grid', name: 'Grid', desc: 'Clean lines' },
+  { id: 'waves', name: 'Waves', desc: 'Slow soft waves' },
+  { id: 'stars', name: 'Stars', desc: 'Gentle starry sky' },
+  { id: 'aurora', name: 'Glow Sky', desc: 'Soft moving glow' },
+  { id: 'stripes', name: 'Stripes', desc: 'Soft slanted lines' },
+];
+
+export const SKINS = [
+  { id: 'default', name: 'Default', desc: 'Clean normal cards' },
+  { id: 'glass', name: 'Glass', desc: 'See-through frosted blur' },
+  { id: 'retro', name: 'Retro', desc: 'Sharp pixel corners' },
+  { id: 'paper', name: 'Paper', desc: 'Flat book style' },
+  { id: 'neon', name: 'Neon Glow', desc: 'Glowing color edges' },
+  { id: 'soft', name: 'Soft Pill', desc: 'Extra round clouds' },
+  { id: 'comic', name: 'Bold Comic', desc: 'Thick outline & shadow' },
+];
+
+export const MOTIONS = [
+  { id: 'calm', name: 'Calm', desc: 'Gentle smooth motion' },
+  { id: 'bouncy', name: 'Bouncy', desc: 'Playful spring bounce' },
+  { id: 'floating', name: 'Floating', desc: 'Slow soft floating' },
+  { id: 'glow', name: 'Pulse Glow', desc: 'Soft breathing glow' },
+  { id: 'off', name: 'Off', desc: 'No animations' },
+];
+
+export const RADII = [
+  { id: 'sharp', name: 'Sharp' },
+  { id: 'normal', name: 'Normal' },
+  { id: 'round', name: 'Very Round' },
+];
+
+const DEFAULT_LOOK = {
+  wallpaper: 'none',
+  skin: 'default',
+  motion: 'calm',
+  radius: 'normal',
+  blur: 4,
+  dim: 50,
+};
+
+const VALID_WALLPAPERS = new Set([...WALLPAPERS.map(w => w.id), 'photo']);
+const VALID_SKINS = new Set(SKINS.map(s => s.id));
+const VALID_MOTIONS = new Set(MOTIONS.map(m => m.id));
+const VALID_RADII = new Set(RADII.map(r => r.id));
+
+function safeRead(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+
+function safeWrite(key, value) {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadCustomLook() {
+  let raw = {};
+  try { raw = JSON.parse(safeRead(LOOK_KEY) || '{}') || {}; } catch { raw = {}; }
+  const blur = Number.isFinite(Number(raw.blur)) ? Math.min(16, Math.max(0, Number(raw.blur))) : DEFAULT_LOOK.blur;
+  const dim = Number.isFinite(Number(raw.dim)) ? Math.min(85, Math.max(10, Number(raw.dim))) : DEFAULT_LOOK.dim;
+  return {
+    wallpaper: VALID_WALLPAPERS.has(raw.wallpaper) ? raw.wallpaper : DEFAULT_LOOK.wallpaper,
+    skin: VALID_SKINS.has(raw.skin) ? raw.skin : DEFAULT_LOOK.skin,
+    motion: VALID_MOTIONS.has(raw.motion) ? raw.motion : DEFAULT_LOOK.motion,
+    radius: VALID_RADII.has(raw.radius) ? raw.radius : DEFAULT_LOOK.radius,
+    blur,
+    dim,
+  };
+}
+
+export function loadSavedPhotoUrl() {
+  const saved = safeRead(WALLPAPER_IMG_KEY);
+  return saved && SAFE_DATA_IMAGE_RE.test(saved) ? saved : '';
+}
+
+export function applyCustomLook(look, persist = false) {
+  const html = document.documentElement;
+  const photo = loadSavedPhotoUrl();
+  const wallpaper = look.wallpaper === 'photo' && !photo ? 'none' : look.wallpaper;
+
+  if (wallpaper === 'none') delete html.dataset.siteWallpaper;
+  else html.dataset.siteWallpaper = wallpaper;
+
+  if (look.skin === 'default') delete html.dataset.siteSkin;
+  else html.dataset.siteSkin = look.skin;
+
+  if (look.motion === 'calm') delete html.dataset.siteMotion;
+  else html.dataset.siteMotion = look.motion;
+
+  if (look.radius === 'normal') delete html.dataset.siteRadius;
+  else html.dataset.siteRadius = look.radius;
+
+  html.style.setProperty('--wallpaper-blur', `${look.blur}px`);
+  html.style.setProperty('--wallpaper-dim', String((look.dim / 100).toFixed(2)));
+  if (wallpaper === 'photo' && photo) {
+    html.style.setProperty('--wallpaper-image', `url("${photo}")`);
+  } else {
+    html.style.removeProperty('--wallpaper-image');
+  }
+
+  if (persist) {
+    safeWrite(LOOK_KEY, JSON.stringify({ ...look, wallpaper }));
+  }
+}
+
+function compressImageFile(file) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('Please pick an image file (JPG, PNG, or WebP).'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read that image.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Could not open that image.'));
+      img.onload = () => {
+        const maxSide = 1440;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Browser could not resize this image.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
+        if (!SAFE_DATA_IMAGE_RE.test(dataUrl)) {
+          reject(new Error('Image format not supported.'));
+          return;
+        }
+        resolve(dataUrl);
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function makeChoiceCard(item, hasPreview, onPick) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'look-choice-card';
+  btn.dataset.choiceId = item.id;
+
+  if (hasPreview) {
+    const preview = document.createElement('span');
+    preview.className = 'wallpaper-preview-box';
+    preview.dataset.wp = item.id;
+    preview.setAttribute('aria-hidden', 'true');
+    btn.append(preview);
+  }
+  const label = document.createElement('span');
+  label.textContent = item.name;
+  btn.append(label);
+
+  if (item.desc) {
+    const small = document.createElement('small');
+    small.textContent = item.desc;
+    btn.append(small);
+  }
+  btn.addEventListener('click', () => onPick(item.id));
+  return btn;
+}
+
+export function buildWallpaperPanel(lookState, onChange) {
+  const panel = document.createElement('div');
+  panel.className = 'look-panel';
+
+  const heading = document.createElement('h3');
+  heading.className = 'layout-section-title';
+  heading.textContent = 'Pick a wallpaper';
+
+  const grid = document.createElement('div');
+  grid.className = 'look-choice-grid';
+  const cards = [];
+  for (const wp of WALLPAPERS) {
+    const card = makeChoiceCard(wp, true, id => {
+      lookState.wallpaper = id;
+      onChange();
+    });
+    cards.push(card);
+    grid.append(card);
+  }
+
+  /* Custom photo wallpaper uploader */
+  const uploadBox = document.createElement('div');
+  uploadBox.className = 'look-upload-box';
+
+  const uploadHeading = document.createElement('h3');
+  uploadHeading.className = 'layout-section-title';
+  uploadHeading.textContent = 'Use your own photo as wallpaper';
+
+  const row = document.createElement('div');
+  row.className = 'look-upload-row';
+
+  const fileInput = document.createElement('input');
+  fileInput.type = 'file';
+  fileInput.accept = 'image/jpeg,image/png,image/webp';
+  fileInput.hidden = true;
+
+  const uploadBtn = document.createElement('button');
+  uploadBtn.type = 'button';
+  uploadBtn.className = 'primary';
+  uploadBtn.textContent = 'Choose photo';
+  uploadBtn.addEventListener('click', () => fileInput.click());
+
+  const usePhotoBtn = document.createElement('button');
+  usePhotoBtn.type = 'button';
+  usePhotoBtn.className = 'tool-button';
+  usePhotoBtn.textContent = 'Use saved photo';
+  usePhotoBtn.addEventListener('click', () => {
+    if (loadSavedPhotoUrl()) {
+      lookState.wallpaper = 'photo';
+      onChange();
+    }
+  });
+
+  const removePhotoBtn = document.createElement('button');
+  removePhotoBtn.type = 'button';
+  removePhotoBtn.className = 'tool-button';
+  removePhotoBtn.textContent = 'Remove photo';
+  removePhotoBtn.addEventListener('click', () => {
+    safeWrite(WALLPAPER_IMG_KEY, null);
+    if (lookState.wallpaper === 'photo') lookState.wallpaper = 'none';
+    status.textContent = 'Photo removed.';
+    onChange();
+  });
+
+  const status = document.createElement('p');
+  status.className = 'look-status';
+  status.setAttribute('role', 'status');
+
+  fileInput.addEventListener('change', async () => {
+    const file = fileInput.files?.[0];
+    fileInput.value = '';
+    if (!file) return;
+    status.textContent = 'Saving photo…';
+    try {
+      const dataUrl = await compressImageFile(file);
+      if (!safeWrite(WALLPAPER_IMG_KEY, dataUrl)) {
+        status.textContent = 'Photo is too big for browser storage. Try a smaller picture.';
+        return;
+      }
+      lookState.wallpaper = 'photo';
+      status.textContent = 'Photo wallpaper applied! Saved on this device.';
+      onChange();
+    } catch (err) {
+      status.textContent = err?.message || 'Could not use that photo.';
+    }
+  });
+
+  row.append(fileInput, uploadBtn, usePhotoBtn, removePhotoBtn);
+
+  /* Blur & Fade sliders so text stays easy to read */
+  const sliders = document.createElement('div');
+  sliders.className = 'look-sliders';
+
+  const blurLabel = document.createElement('label');
+  blurLabel.className = 'look-slider-label';
+  const blurText = document.createElement('span');
+  const blurRange = document.createElement('input');
+  blurRange.type = 'range';
+  blurRange.min = '0';
+  blurRange.max = '16';
+  blurRange.step = '1';
+  blurRange.addEventListener('input', () => {
+    lookState.blur = Number(blurRange.value);
+    onChange();
+  });
+  blurLabel.append(blurText, blurRange);
+
+  const dimLabel = document.createElement('label');
+  dimLabel.className = 'look-slider-label';
+  const dimText = document.createElement('span');
+  const dimRange = document.createElement('input');
+  dimRange.type = 'range';
+  dimRange.min = '10';
+  dimRange.max = '85';
+  dimRange.step = '5';
+  dimRange.addEventListener('input', () => {
+    lookState.dim = Number(dimRange.value);
+    onChange();
+  });
+  dimLabel.append(dimText, dimRange);
+
+  sliders.append(blurLabel, dimLabel);
+  uploadBox.append(uploadHeading, row, sliders, status);
+  panel.append(heading, grid, uploadBox);
+
+  const sync = () => {
+    const hasPhoto = Boolean(loadSavedPhotoUrl());
+    for (const card of cards) {
+      card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.wallpaper));
+    }
+    usePhotoBtn.hidden = !hasPhoto;
+    usePhotoBtn.setAttribute('aria-pressed', String(lookState.wallpaper === 'photo'));
+    removePhotoBtn.hidden = !hasPhoto;
+    blurRange.value = String(lookState.blur);
+    dimRange.value = String(lookState.dim);
+    blurText.textContent = `Photo blur: ${lookState.blur}px`;
+    dimText.textContent = `Photo fade (helps reading): ${lookState.dim}%`;
+  };
+
+  return { panel, sync };
+}
+
+export function buildSkinMotionPanel(lookState, onChange, onResetAll) {
+  const panel = document.createElement('div');
+  panel.className = 'look-panel';
+
+  /* 1. Custom Skins */
+  const skinSection = document.createElement('section');
+  const skinHead = document.createElement('h3');
+  skinHead.className = 'layout-section-title';
+  skinHead.textContent = 'Pick a skin (card & button style)';
+  const skinGrid = document.createElement('div');
+  skinGrid.className = 'look-choice-grid';
+  const skinCards = [];
+  for (const skin of SKINS) {
+    const card = makeChoiceCard(skin, false, id => {
+      lookState.skin = id;
+      onChange();
+    });
+    skinCards.push(card);
+    skinGrid.append(card);
+  }
+  skinSection.append(skinHead, skinGrid);
+
+  /* 2. Custom Animations */
+  const motionSection = document.createElement('section');
+  const motionHead = document.createElement('h3');
+  motionHead.className = 'layout-section-title';
+  motionHead.textContent = 'Pick animation style';
+  const motionGrid = document.createElement('div');
+  motionGrid.className = 'look-choice-grid';
+  const motionCards = [];
+  for (const motion of MOTIONS) {
+    const card = makeChoiceCard(motion, false, id => {
+      lookState.motion = id;
+      onChange();
+    });
+    motionCards.push(card);
+    motionGrid.append(card);
+  }
+  motionSection.append(motionHead, motionGrid);
+
+  /* 3. Card Corners & Reset */
+  const cornerSection = document.createElement('section');
+  const cornerHead = document.createElement('h3');
+  cornerHead.className = 'layout-section-title';
+  cornerHead.textContent = 'Card corners & reset';
+  const row = document.createElement('div');
+  row.className = 'sensory-quick-row';
+  const radiusBtns = [];
+  for (const r of RADII) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sensory-quick-btn';
+    btn.dataset.radiusId = r.id;
+    btn.textContent = r.name;
+    btn.addEventListener('click', () => {
+      lookState.radius = r.id;
+      onChange();
+    });
+    radiusBtns.push(btn);
+    row.append(btn);
+  }
+
+  const resetBtn = document.createElement('button');
+  resetBtn.type = 'button';
+  resetBtn.className = 'tool-button';
+  resetBtn.textContent = 'Reset all to default';
+  resetBtn.addEventListener('click', () => {
+    Object.assign(lookState, DEFAULT_LOOK);
+    safeWrite(WALLPAPER_IMG_KEY, null);
+    onResetAll();
+  });
+  row.append(resetBtn);
+  cornerSection.append(cornerHead, row);
+
+  panel.append(skinSection, motionSection, cornerSection);
+
+  const sync = () => {
+    for (const c of skinCards) c.setAttribute('aria-pressed', String(c.dataset.choiceId === lookState.skin));
+    for (const c of motionCards) c.setAttribute('aria-pressed', String(c.dataset.choiceId === lookState.motion));
+    for (const b of radiusBtns) b.setAttribute('aria-pressed', String(b.dataset.radiusId === lookState.radius));
+  };
+
+  return { panel, sync };
+}
+
+export function buildCustomColorBuilder() {
+  const box = document.createElement('section');
+  box.className = 'custom-color-builder';
+
+  const heading = document.createElement('h3');
+  heading.className = 'layout-section-title';
+  heading.textContent = 'Make your own custom color theme';
+
+  const pickers = document.createElement('div');
+  pickers.className = 'custom-color-pickers';
+
+  const makePicker = (labelText, defaultHex) => {
+    const label = document.createElement('label');
+    label.textContent = labelText;
+    const input = document.createElement('input');
+    input.type = 'color';
+    input.value = defaultHex;
+    label.append(input);
+    pickers.append(label);
+    return input;
+  };
+
+  const canvasInput = makePicker('Background', '#161b28');
+  const surfaceInput = makePicker('Cards', '#22293d');
+  const accentInput = makePicker('Main button', '#5aa4ff');
+  const secondaryInput = makePicker('Second color', '#f08c3a');
+
+  const actions = document.createElement('div');
+  actions.className = 'look-upload-row';
+
+  const nameInput = document.createElement('input');
+  nameInput.type = 'text';
+  nameInput.maxLength = 30;
+  nameInput.placeholder = 'Name your theme (optional)';
+  nameInput.setAttribute('aria-label', 'Theme name');
+
+  const applyBtn = document.createElement('button');
+  applyBtn.type = 'button';
+  applyBtn.className = 'primary';
+  applyBtn.textContent = 'Apply my colors';
+  applyBtn.addEventListener('click', () => {
+    window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', {
+      detail: {
+        name: nameInput.value.trim() || 'My Theme',
+        canvas: canvasInput.value,
+        surface: surfaceInput.value,
+        accent: accentInput.value,
+        secondary: secondaryInput.value,
+      },
+    }));
+    status.textContent = 'Your custom colors are now active!';
+  });
+
+  const moreBtn = document.createElement('button');
+  moreBtn.type = 'button';
+  moreBtn.className = 'tool-button';
+  moreBtn.textContent = 'Open Theme Library…';
+  moreBtn.addEventListener('click', () => {
+    window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
+  });
+
+  const status = document.createElement('p');
+  status.className = 'look-status';
+  status.setAttribute('role', 'status');
+
+  actions.append(nameInput, applyBtn, moreBtn);
+  box.append(heading, pickers, actions, status);
+  return box;
+}
