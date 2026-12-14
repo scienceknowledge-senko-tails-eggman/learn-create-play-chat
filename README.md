@@ -34,7 +34,7 @@ Open **Work together** on the page you want to use, create a private room for **
 | Watch YouTube or read 3D books | Open **Work together** and share your tab with the room. For a video, select tab audio in your browser's sharing picker when available. |
 | Listen to music | Share a built-in track or a local audio file. For Spotify, SoundCloud, or Apple Music, choose **Share tab audio** when your browser and provider offer it. |
 | Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
-| Use a virtual computer | Start a Buildroot Linux terminal or a FreeDOS desktop with Xcom, or boot your own compatible x86 image. Invite people to watch the display, point with separate cursors, or send mouse and keyboard input when you enable it. |
+| Use a virtual computer | Start a Buildroot Linux terminal, Android 4.4 (x86), or a FreeDOS desktop with Xcom, or boot your own compatible x86 image. Invite people to watch the display, point with separate cursors, or send mouse and keyboard input when you enable it. |
 | Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |
 
 Screen sharing uses your browser’s picker. Shared controls stay inside the supported features listed above. Guests can watch third-party embeds through screen sharing.
@@ -53,7 +53,7 @@ The offline renderer uses FFmpeg WebAssembly core 0.12.10, distributed under GPL
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-Open **Shared computer** from **More tools** or the sidebar. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)
+Open **Shared computer** from **More tools** or the sidebar. For Android, select **Android 4.4 (x86)**, start the computer, click the display and press Enter on the first Live CD option. The host needs an internet connection to load the image in parts from the v86 project. Booting can take several minutes. Use **Work together** and **Share computer** to invite others. The host runs the offline VM in their browser and can share just the virtual display. The guest operating system has one mouse and keyboard. The colored cursors show where each person is pointing. You can bring a BIOS-bootable x86 ISO or raw disk image, including compatible older Windows installs. Windows media is supplied by the host. Disk changes last until the VM is closed. [v86 emulator and operating system compatibility](https://github.com/copy/v86) · [Buildroot](https://buildroot.org/) · [FreeDOS](https://www.freedos.org/)
 
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 

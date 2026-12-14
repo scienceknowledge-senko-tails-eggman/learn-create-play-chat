@@ -21,6 +21,17 @@ const systems = {
     bzimage: { url: assets + 'buildroot-bzimage.bin' },
     cmdline: 'tsc=reliable random.trust_cpu=on',
   },
+  android: {
+    memory_size: 512 * 1024 * 1024,
+    cdrom: {
+      url: assets + 'android/.iso',
+      size: 247463936,
+      async: true,
+      fixed_chunk_size: 1024 * 1024,
+      use_parts: true,
+    },
+    boot_order: 0x123,
+  },
   freedos: { fda: { url: assets + 'xcom144.img' } },
 };
 
@@ -117,7 +128,11 @@ form.addEventListener('submit', async event => {
     await waitForBoot(machine);
     input = createComputerInput(machine, canvas);
     ready = true;
-    setStatus('Computer is running.');
+    if (system.value === 'android') {
+      setStatus('Android loads over the internet. Click the display and press Enter to start the first Live CD option. Startup can take several minutes.');
+    } else {
+      setStatus('Computer is running.');
+    }
   } catch {
     await stopComputer();
     setStatus('Could not start the computer. Check the boot files and try again.');

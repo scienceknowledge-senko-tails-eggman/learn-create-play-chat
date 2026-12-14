@@ -11,6 +11,10 @@
   ],
   "rewrites": [
     {
+      "source": "/computer-assets/android/:part([0-9]+-[0-9]+).iso",
+      "destination": "https://i.copy.sh/android_x86_nonsse3_4.4r1_20140904/:part.iso"
+    },
+    {
       "source": "/computer-assets/buildroot-bzimage.bin",
       "destination": "https://i.copy.sh/buildroot-bzimage.bin"
     },
