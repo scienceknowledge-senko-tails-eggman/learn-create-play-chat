@@ -56,15 +56,6 @@ for (const name of ['cmaps', 'standard_fonts', 'wasm']) {
 await copyFile('node_modules/pdfjs-dist/LICENSE', 'dist/vendor/pdf/LICENSE.txt');
 await copyFile('node_modules/fix-webm-duration/fix-webm-duration.js', 'dist/vendor/fix-webm-duration.js');
 await copyFile('node_modules/fix-webm-duration/LICENSE', 'dist/vendor/fix-webm-duration-LICENSE.txt');
-await mkdir('dist/computer-assets', { recursive: true });
-for (const [source, name] of [
-  ['build/libv86.mjs', 'libv86.mjs'],
-  ['build/v86.wasm', 'v86.wasm'],
-  ['build/v86-fallback.wasm', 'v86-fallback.wasm'],
-  ['LICENSE', 'v86-LICENSE.txt'],
-]) {
-  await copyFile(require.resolve('v86/' + source), 'dist/computer-assets/' + name);
-}
 await mkdir('dist/media-engine', { recursive: true });
 await copyFile(require.resolve('@ffmpeg/core'), 'dist/media-engine/ffmpeg-core.js');
 await copyFile(require.resolve('@ffmpeg/core/wasm'), 'dist/media-engine/ffmpeg-core.wasm');
@@ -85,10 +76,6 @@ for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**']
 pack.sort((a, b) => a.localeCompare(b, 'en'));
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) hash.update(file).update(await readFile('dist' + file));
-// These VM images are served by the same-origin rewrite routes.
-for (const { source } of JSON.parse(vercelConfig).rewrites) {
-  if (source.startsWith('/computer-assets/')) pack.push(source);
-}
 const version = hash.digest('hex').slice(0, 16);
 await writeFile('dist/offline-worker.js',
   `const packVersion = ${JSON.stringify(version)};\nconst packFiles = ${JSON.stringify(pack)};\n${worker}`);

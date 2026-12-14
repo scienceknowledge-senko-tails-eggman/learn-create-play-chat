@@ -11,26 +11,6 @@
   ],
   "rewrites": [
     {
-      "source": "/computer-assets/android/:part([0-9]+-[0-9]+).iso",
-      "destination": "https://i.copy.sh/android_x86_nonsse3_4.4r1_20140904/:part.iso"
-    },
-    {
-      "source": "/computer-assets/buildroot-bzimage.bin",
-      "destination": "https://i.copy.sh/buildroot-bzimage.bin"
-    },
-    {
-      "source": "/computer-assets/xcom144.img",
-      "destination": "https://i.copy.sh/xcom144.img"
-    },
-    {
-      "source": "/computer-assets/seabios.bin",
-      "destination": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/seabios.bin"
-    },
-    {
-      "source": "/computer-assets/vgabios.bin",
-      "destination": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/vgabios.bin"
-    },
-    {
       "source": "/api/:route(.*)",
       "destination": "/api/index?__route=:route"
     }

@@ -21,7 +21,7 @@ if ('serviceWorker' in navigator && headerTools) {
   dialog.setAttribute('aria-labelledby', 'offline-options-title');
   dialog.innerHTML = `
     <h2 id="offline-options-title">Use the site offline</h2>
-    <p>Save built-in lessons and media, language practice, games, scripture, and the virtual computer to this browser.</p>
+    <p>Save built-in lessons and media, language practice, games, and scripture to this browser.</p>
     <p>Save themes, notes, and media offline. Edits sync when you reconnect. Live rooms and AI tools need a connection.</p>
     <div class="site-theme-actions">
       <button type="button" data-install>Download for offline use</button>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Create Play Chat · Shared computer</title>
+  <title>Learn Create Play Chat · Shared apps</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./accessibility.css">
@@ -19,7 +19,7 @@
       <nav aria-label="Main">
         <a class="nav-link" href="./community.html">Community</a>
         <a class="nav-link" href="./task.html">AI task helper</a>
-        <a class="nav-link" href="./computer.html" aria-current="page">Shared computer</a>
+        <a class="nav-link" href="./computer.html" aria-current="page">Shared apps</a>
       </nav>
       <details class="preferences">
         <summary>Accessibility</summary>
@@ -33,58 +33,36 @@
 
   <main class="shell tools-shell" id="computer-main" data-computer tabindex="-1">
     <header class="tools-header">
-      <h1>Shared computer</h1>
-      <p>Connect a modern computer or start a browser VM, or open Work together to invite people to watch, point, and take control when you allow it.</p>
+      <h1>Shared apps</h1>
+      <p>Open an app, then choose Work together to invite friends. You can turn guest control on or off for the room.</p>
     </header>
-    <section class="tool-card computer-card" aria-labelledby="computer-title">
-      <h2 id="computer-title">Virtual machine</h2>
-      <form id="computer-boot" class="tool-form">
-        <label for="computer-system">Operating system</label>
-        <select id="computer-system">
-          <optgroup label="Modern · requires your own remote machine">
-            <option value="remote-linux">Linux desktop (64-bit)</option>
-            <option value="remote-android">Android device or emulator</option>
-            <option value="remote-windows">Windows desktop (64-bit)</option>
-          </optgroup>
-          <optgroup label="Classic · runs in this browser">
-          <option value="linux">Buildroot Linux (terminal)</option>
-          <option value="android">Android 4.4 (x86)</option>
-          <option value="freedos">FreeDOS with Xcom (desktop)</option>
-          <option value="custom">My own x86 boot files</option>
-          </optgroup>
-        </select>
-        <fieldset id="remote-fields" hidden disabled>
-          <legend>Connect with noVNC</legend>
-          <p id="remote-help"></p>
-          <label>Secure VNC WebSocket URL
-            <input id="remote-url" type="url" placeholder="wss://host.example/websockify" required autocomplete="off">
-          </label>
-          <label>Username (if required)<input id="remote-user" autocomplete="off"></label>
-          <label>Password (if required)<input id="remote-pass" type="password" autocomplete="off"></label>
-          <p>Only connect to a machine you trust. Guests see the shared display. Giving control lets them operate the entire remote desktop. Changes can persist after disconnecting.</p>
-        </fieldset>
-        <fieldset id="computer-files" hidden>
-          <legend>Boot files</legend>
-          <label for="computer-iso">Bootable CD image (.iso)</label>
-          <input type="file" id="computer-iso" accept=".iso">
-          <label for="computer-disk">Raw hard disk image (.img, .raw)</label>
-          <input type="file" id="computer-disk" accept=".img,.raw">
-          <p>Choose an ISO, a disk image, or both. Use images you have permission to run. The VM supports compatible BIOS-bootable x86 systems, including some older Windows versions.</p>
-        </fieldset>
-        <button type="submit" class="primary" disabled>Start computer</button>
+    <section class="tool-card computer-card">
+      <form id="computer-boot" novalidate>
+        <div class="app-grid">
+          <button value="editor"><span aria-hidden="true">Aa</span><strong>Text editor</strong><small>Linux</small></button>
+          <button value="calculator"><span aria-hidden="true">±</span><strong>Calculator</strong><small>Linux</small></button>
+          <button value="notepad"><span aria-hidden="true">✎</span><strong>Notepad</strong><small>Windows · Wine</small></button>
+          <button value="android"><span aria-hidden="true">▣</span><strong>Android app</strong><small>Host’s Android runtime</small></button>
+        </div>
+        <details id="app-host" open>
+          <summary>Docker host</summary>
+          <p>Enter the gateway and access key from your Docker host. Only the room owner needs these. Linux and Windows files are temporary.</p>
+          <div class="host-fields">
+            <label>Gateway URL<input type="url" id="remote-url" placeholder="https://apps.example.org" autocomplete="off"></label>
+            <label>Access key<input type="password" id="remote-pass" autocomplete="off"></label>
+          </div>
+        </details>
       </form>
       <div class="tool-actions">
-        <button id="computer-stop" type="button" class="tool-button" hidden>Stop computer</button>
+        <button id="computer-stop" type="button" class="tool-button" hidden>Close app</button>
       </div>
       <p id="computer-status" role="status"></p>
-      <div id="computer-surface" aria-label="Virtual computer display" aria-describedby="computer-keys" hidden>
-        <div id="computer-local" hidden><div></div><canvas></canvas></div>
+      <div id="computer-surface" aria-label="Shared app display" aria-describedby="computer-keys" hidden>
         <div id="remote-display" hidden></div>
         <div id="computer-watch" hidden></div>
         <div id="computer-cursors" aria-hidden="true"></div>
       </div>
       <p id="computer-keys" hidden>Click the display to use the mouse and keyboard. Press Ctrl+Escape to return to the page.</p>
-      <p id="computer-storage">Boot files stay in your browser. Changes are temporary and the guest computer runs offline.</p>
     </section>
   </main>
 </body>

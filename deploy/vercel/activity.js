@@ -54,8 +54,8 @@ panel.innerHTML = `
     <p data-status role="status"></p>
   </div>`;
 if (computer) {
-  panel.querySelector('[data-screen]').textContent = 'Share computer';
-  panel.querySelector('[data-control-toggle]').lastChild.textContent = ' Allow guests to control the computer';
+  panel.querySelector('[data-screen]').textContent = 'Share app';
+  panel.querySelector('[data-control-toggle]').lastChild.textContent = ' Allow guests to control the app';
 }
 localizeStatic(panel);
 const get = attr => panel.querySelector(`[data-${attr}]`);
@@ -232,7 +232,7 @@ function updateMode() {
     return;
   }
   get('mode').textContent = t(computer
-    ? (allow ? 'Guest mouse and keyboard control is on.' : 'Guests can watch and point. The host controls the computer.')
+    ? (allow ? 'Guest mouse and keyboard control is on.' : 'Guests can watch and point. The host controls the app.')
     : (allow ? 'Live editing and play are enabled.' : 'Watching and screen sharing. The host controls editing and play.'));
   if (computer && !connection.host) computer.allowGuestInput(allow ? connection.permission : null);
   get('draft').hidden = !connection.draft || (!connection.host && !allow);
@@ -453,7 +453,7 @@ async function leave(show = true) {
   get('mic').setAttribute('aria-pressed', 'false');
   get('mic').textContent = t('Turn on microphone');
   get('screen').setAttribute('aria-pressed', 'false');
-  get('screen').textContent = t(computer ? 'Share computer' : 'Share screen');
+  get('screen').textContent = t(computer ? 'Share app' : 'Share screen');
   get('audio').hidden = true;
   if (show) status('You left the activity.');
   await active.room.disconnect().catch(() => {});
@@ -570,7 +570,7 @@ async function start(invitation) {
 function screenState(enabled) {
   get('screen').setAttribute('aria-pressed', String(enabled));
   get('screen').textContent = t(computer
-    ? (enabled ? 'Stop sharing computer' : 'Share computer')
+    ? (enabled ? 'Stop sharing app' : 'Share app')
     : (enabled ? 'Stop sharing screen' : 'Share screen'));
 }
 
@@ -629,7 +629,7 @@ get('screen').addEventListener('click', async () => {
       if (connection === active) screenState(enabled);
     }
   } catch (error) {
-    status(computer ? error.message || 'Could not share the computer.' : 'Screen sharing did not start. Check your browser permissions.');
+    status(computer ? error.message || 'Could not share the app.' : 'Screen sharing did not start. Check your browser permissions.');
   }
   finally { get('screen').disabled = false; }
 });

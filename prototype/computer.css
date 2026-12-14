@@ -1,7 +1,23 @@
 .computer-card { margin-bottom: 2rem; }
-#computer-boot { max-width: 32rem; }
-#computer-files label, #computer-files input { display: block; margin-block: .55rem; }
-#computer-files input { max-width: 100%; }
+.app-grid, .host-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; }
+.app-grid button {
+  display:grid; text-align:start; gap:.45rem; padding:1.2rem;
+  border:1px solid var(--line); border-radius:1.2rem;
+  color:var(--theme-surface-ink,var(--text)); background:var(--theme-surface,white);
+}
+.app-grid span {
+  display:grid; place-items:center; width:3.4rem; height:3.4rem; margin-bottom:.7rem;
+  border-radius:1rem; font-size:1.9rem; font-weight:bold;
+  color:var(--theme-accent-ink,white); background:var(--theme-accent,var(--purple));
+}
+.app-grid button:is(:hover,:focus-visible) { outline:2px solid var(--theme-accent,var(--purple)); }
+@media (prefers-reduced-motion:no-preference) {
+  .app-grid span { transition:transform .2s; }
+  .app-grid button:hover span { transform:translateY(-4px) rotate(-6deg); }
+}
+#app-host { margin-block:1.5rem; }
+#app-host summary { font-weight:bold; }
+.host-fields input { width:100%; display:block; margin-top:.5rem; padding:.75rem; border:1px solid var(--line); border-radius:.6rem; background:var(--theme-surface,white); color:var(--theme-surface-ink,var(--text)); }
 #computer-surface {
   position: relative;
   width: fit-content;
@@ -26,7 +42,5 @@
   background: var(--cursor-color, #6642a6);
 }
 
-#remote-fields { min-width: 0; }
-#remote-fields input { display: block; width: 100%; box-sizing: border-box; margin: .35rem 0 .85rem; }
 #remote-display { pointer-events: none; }
 #remote-display > div { overflow: hidden !important; }

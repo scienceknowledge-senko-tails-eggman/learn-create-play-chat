@@ -19,15 +19,19 @@ for (let i = 0; i < 10; i++) {
 }
 for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') symbols['Key' + letter] = letter.toLowerCase().charCodeAt(0);
 
-export function connectDesktop(target, url, credentials, disconnected) {
-  const client = new RFB(target, url, { credentials, shared: true });
+export const hasKey = code => typeof code === "string" && Object.hasOwn(symbols, code);
+
+export function connectDesktop(target, url, token, disconnected) {
+  const socket = new WebSocket(url);
+  socket.addEventListener('open', () => socket.send(token), { once: true });
+  const client = new RFB(target, socket);
   client.focusOnClick = false;
   let x = 0;
   let y = 0;
   let mask = 0;
   let closed = false;
   const connected = new Promise((resolve, reject) => {
-    const timer = setTimeout(reject, 30000);
+    const timer = setTimeout(reject, 90000);
     client.addEventListener('connect', () => {
       clearTimeout(timer);
       resolve(target.querySelector('canvas'));

@@ -42,7 +42,7 @@ TOOLS = {
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
     "terminal.html": ("Terminal", "Run playground commands here or set up the CLI in your own terminal."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
-    "computer.html": ("Shared computer", "Boot a virtual computer in your browser and share it with people you invite."),
+    "computer.html": ("Shared apps", "Run a Docker app with friends using a shared screen and controls."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
 }
 FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
