@@ -15,3 +15,14 @@ javac -d . -cp 'lib/*' Sketchpad.java
 ```
 
 The Android view handles touch events and draws through Android Canvas with native graphics. AWT bridges pixels and input to Xvfb. The runtime launches the compiled view, with no APK installer or device services.
+
+## Standalone APK preview
+
+Create a separate build sandbox from the Android snapshot. Install aapt and android-framework-res. Copy apk-pom.xml, ConvertApk.java and Sketchpad.java to /vercel. Inside that directory run
+
+```sh
+mvn -B -f apk-pom.xml dependency:copy-dependencies -DoutputDirectory=dex
+javac -d . -cp 'lib/*:dex/*' Sketchpad.java ConvertApk.java
+```
+
+Save the clean snapshot before uploading any APK and set apkSnapshot in api/launch.mjs. Each launch uses a new nonpersistent sandbox with outbound networking disabled. The 3 MiB limit allows room for base64 in the Vercel function request. The loader reads the manifest with aapt, translates one DEX file with dex2jar, and starts the launcher activity in Robolectric. It does not verify publisher signatures.

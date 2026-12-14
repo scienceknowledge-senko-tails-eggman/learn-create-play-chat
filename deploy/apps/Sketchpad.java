@@ -1,6 +1,10 @@
 package community.shared;
 
+import android.app.Activity;
 import android.content.Context;
+import android.os.Looper;
+import org.robolectric.Robolectric;
+import org.robolectric.Shadows;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -115,7 +119,20 @@ public class Sketchpad {
 
     // X11 transports the Android view's pixels and pointer events to the shared display.
     @Test public void runApp() throws Exception {
-        DrawingView view = new DrawingView(RuntimeEnvironment.getApplication());
+        String launcher = System.getProperty("shared.launcher");
+        View view;
+        if (launcher == null) {
+            view = new DrawingView(RuntimeEnvironment.getApplication());
+        } else {
+            String apk = new java.io.File("upload.apk").getAbsolutePath();
+            RuntimeEnvironment.getApplication().getAssets().addAssetPath(apk);
+            Class<? extends Activity> type = Class.forName(launcher).asSubclass(Activity.class);
+            Activity activity = Robolectric.buildActivity(type).setup().get();
+            view = activity.findViewById(android.R.id.content);
+            int exact = View.MeasureSpec.EXACTLY;
+            view.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, exact),
+                         View.MeasureSpec.makeMeasureSpec(HEIGHT, exact));
+        }
         view.layout(0, 0, WIDTH, HEIGHT);
         Bitmap frame = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(frame);
@@ -144,6 +161,10 @@ public class Sketchpad {
         long start = 0;
         boolean firstFrame = true;
         while (true) {
+            if (launcher != null) {
+                Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(50));
+                canvas.drawColor(Color.WHITE);
+            }
             view.draw(canvas);
             synchronized (image) { frame.getPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT); }
             screen.repaint();
@@ -151,7 +172,9 @@ public class Sketchpad {
                 java.nio.file.Files.createFile(java.nio.file.Path.of("/tmp/sketch-ready"));
                 firstFrame = false;
             }
-            MouseEvent event = events.take();
+            MouseEvent event = launcher == null ? events.take() :
+                    events.poll(50, java.util.concurrent.TimeUnit.MILLISECONDS);
+            if (event == null) continue;
             do {
                 int action = switch (event.getID()) {
                     case MouseEvent.MOUSE_PRESSED -> MotionEvent.ACTION_DOWN;

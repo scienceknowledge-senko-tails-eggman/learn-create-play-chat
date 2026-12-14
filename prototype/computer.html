@@ -44,6 +44,13 @@
           <button value="notepad"><span aria-hidden="true">✎</span><strong>Notepad</strong><small>Windows · Wine</small></button>
           <button value="android"><span aria-hidden="true">▣</span><strong>Sketchpad</strong><small>Android 15 · Robolectric</small></button>
         </div>
+        <details class="apk-import">
+          <summary>Run your own APK · Experimental</summary>
+          <p>Choose a trusted standalone Android app up to 3 MiB. Simple touch apps with one DEX file work best. Google Play services, native libraries and internet access are unavailable.</p>
+          <label>APK file <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+          <button type="submit" class="primary" value="apk"><strong>Run APK</strong></button>
+          <p>Run APK sends the file to a temporary Vercel sandbox. Guests see the app when you share it.</p>
+        </details>
         <p>Apps run in temporary Vercel sessions for up to 10 minutes. Closing the app discards its files.</p>
       </form>
       <div class="tool-actions">

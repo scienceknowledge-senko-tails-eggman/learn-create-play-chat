@@ -2,6 +2,8 @@
 import asyncio
 import hmac
 import os
+import re
+import zipfile
 import subprocess
 import sys
 import time
@@ -49,15 +51,33 @@ async def stream(ws):
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
+def apk_command():
+    with zipfile.ZipFile("upload.apk") as apk:
+        names = apk.namelist()
+        if ("AndroidManifest.xml" not in names or "classes.dex" not in names
+                or sum(entry.file_size for entry in apk.infolist()) > 32 * 1024 * 1024
+                or any(re.fullmatch(r"classes[0-9]+\.dex", name) for name in names)):
+            raise ValueError("Unsupported APK layout")
+    info = subprocess.check_output(["aapt", "dump", "badging", "upload.apk"], timeout=4)
+    launcher = re.search(rb"^launchable-activity: name='([a-zA-Z0-9_.$]+)'", info, re.MULTILINE)
+    if not launcher:
+        raise ValueError("Missing launcher activity")
+    subprocess.run(["java", "-Xmx512m", "-cp", ".:dex/*", "ConvertApk"], check=True, timeout=12)
+    return ["java", "-Xmx768m", "-Dshared.launcher=" + launcher[1].decode(),
+            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
+            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*:upload.jar", "community.shared.Sketchpad"]
+
+
 async def main():
+    command = apk_command() if sys.argv[1] == "apk" else APPS[sys.argv[1]]
     subprocess.Popen(["Xvfb", ":99", "-screen", "0", "1024x720x24", "-nolisten", "tcp"])
     for _ in range(100):
         if os.path.exists("/tmp/.X11-unix/X99"):
             break
         time.sleep(.05)
     subprocess.Popen(["openbox"])
-    app = subprocess.Popen(APPS[sys.argv[1]])
-    if sys.argv[1] == "android":
+    app = subprocess.Popen(command)
+    if sys.argv[1] in ("android", "apk"):
         for _ in range(300):
             if app.poll() is not None:
                 raise RuntimeError("Sketchpad exited during startup")
@@ -75,4 +95,8 @@ async def main():
         await asyncio.to_thread(vnc.wait)
 
 
-asyncio.run(main())
+try:
+    asyncio.run(main())
+except Exception:
+    open("/tmp/app-failed", "w").close()
+    raise

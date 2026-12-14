@@ -72,15 +72,32 @@ async function stopComputer() {
   await session.destroy().catch(() => {});
 }
 
+function encodeApk(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (booting || machine || guest || !event.submitter?.value) return;
-  const title = event.submitter.querySelector('strong').textContent;
+  const app = event.submitter.value;
+  const file = root.querySelector('#apk-file').files[0];
+  if (app === 'apk' && (!file?.size || !/\.apk$/i.test(file.name) || file.size > 3 * 1024 * 1024)) {
+    setStatus('Choose a standalone APK up to 3 MiB.');
+    return;
+  }
+  const title = app === 'apk' ? file.name : event.submitter.querySelector('strong').textContent;
   booting = true;
   setStatus('Opening ' + title + '…');
   render();
   try {
-    const response = await appRequest({ app: event.submitter.value });
+    const data = { app };
+    if (app === 'apk') data.apk = await encodeApk(file);
+    const response = await appRequest(data);
     const result = await response.json();
     if (!response.ok) {
       setStatus(result.error || 'Could not start the app.');

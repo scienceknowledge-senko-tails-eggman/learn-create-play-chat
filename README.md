@@ -53,7 +53,9 @@ The offline renderer uses FFmpeg WebAssembly core 0.12.10, distributed under GPL
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-Open **Shared apps** from **More tools**. Choose the Linux text editor, calculator or Windows Notepad through Wine. Use **Work together → Share app** to stream the app to invited guests and optionally grant control. The launcher follows your theme. Apps run in isolated Vercel Sandboxes with a 10-minute limit. Closing the app discards its files. Sketchpad runs an Android 15 custom view through Robolectric. Draw with the mouse or touch, choose a color, erase, undo or clear the shared canvas. This runtime supports the bundled sketchpad only.
+Open **Shared apps** from **More tools**. Choose the Linux text editor, calculator or Windows Notepad through Wine. Use **Work together → Share app** to stream the app to invited guests and optionally grant control. The launcher follows your theme. Apps run in isolated Vercel Sandboxes with a 10-minute limit. Closing the app discards its files. Sketchpad runs an Android 15 custom view through Robolectric. Draw with the mouse or touch, choose a color, erase, undo or clear the shared canvas.
+
+**Run your own APK** is experimental. Choose a trusted standalone APK up to 3 MiB. The site sends it to a temporary network-isolated Vercel Sandbox and opens its launcher activity using dex2jar and Robolectric. Simple single-DEX touch apps are the best fit. Apps depending on native Android libraries, Google Play services, multiple screens, device hardware or internet access may fail. Use **Share app** to let others watch or control the session.
 
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 

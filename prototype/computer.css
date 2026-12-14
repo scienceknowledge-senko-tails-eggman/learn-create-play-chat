@@ -42,3 +42,8 @@
 
 #remote-display { pointer-events: none; }
 #remote-display > div { overflow: hidden !important; }
+
+.apk-import { margin-block: 1.4rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; }
+.apk-import summary { font-weight: bold; }
+.apk-import input { max-width: 100%; margin-block: .7rem; }
+.apk-import .primary { margin-inline-start: .5rem; }
