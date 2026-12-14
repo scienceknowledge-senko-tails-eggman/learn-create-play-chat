@@ -205,7 +205,19 @@ export const computer = {
   capture() {
     if (!ready) throw new Error('Start the app before sharing it.');
     if (!canvas.captureStream) throw new Error('This browser cannot share the app display.');
-    return canvas.captureStream(18).getVideoTracks()[0];
+    const source = canvas;
+    const track = source.captureStream(18).getVideoTracks()[0];
+    // A quiet VNC display may never paint a first frame for a new viewer.
+    const refresh = setInterval(() => {
+      if (source !== canvas || track.readyState === 'ended') {
+        clearInterval(refresh);
+        return;
+      }
+      if (source.width && source.height) {
+        source.getContext('2d').drawImage(source, 0, 0, 1, 1, 0, 0, 1, 1);
+      }
+    }, 1000);
+    return track;
   },
   watch(video) {
     remoteVideo = video;
