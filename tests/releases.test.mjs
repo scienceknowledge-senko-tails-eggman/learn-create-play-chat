@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+import {
+  buildAltStoreSource,
+  buildReleaseManifest,
+  classifyAsset,
+  guessMimeType,
+  isAllowedGitHubDownloadUrl,
+  isSafeAssetName,
+  parseChecksums,
+} from '../api/_releases.mjs';
+
+const require = createRequire(import.meta.url);
+const { compareSemver, pickSiteDownloadAsset } = require('../native/desktop/src/updater-helpers.cjs');
+
+const SAMPLE_RELEASE = {
+  tag_name: 'v1.0.0',
+  name: 'Learn Create Play Chat v1.0.0',
+  published_at: '2026-12-14T10:00:00Z',
+  body: 'Initial native release.',
+  assets: [
+    { name: 'LearnCreatePlayChat-windows-x64-setup.exe', size: 80_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-windows-x64-setup.exe' },
+    { name: 'LearnCreatePlayChat-windows-arm64-setup.exe', size: 78_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-windows-arm64-setup.exe' },
+    { name: 'LearnCreatePlayChat-macos-arm64.dmg', size: 95_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-arm64.dmg' },
+    { name: 'LearnCreatePlayChat-macos-x64.dmg', size: 98_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-macos-x64.dmg' },
+    { name: 'LearnCreatePlayChat-linux-x64.AppImage', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x64.AppImage' },
+    { name: 'LearnCreatePlayChat-linux-arm64.AppImage', size: 90_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.AppImage' },
+    { name: 'LearnCreatePlayChat-linux-x64.deb', size: 70_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-x64.deb' },
+    { name: 'LearnCreatePlayChat-linux-arm64.deb', size: 68_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-linux-arm64.deb' },
+    { name: 'LearnCreatePlayChat-android-arm64.apk', size: 6_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-android-arm64.apk' },
+    { name: 'LearnCreatePlayChat-android-x64.apk', size: 6_200_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-android-x64.apk' },
+    { name: 'LearnCreatePlayChat-ios-arm64.ipa', size: 4_500_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-ios-arm64.ipa' },
+    { name: 'LearnCreatePlayChat-ios-simulator-arm64.zip', size: 4_400_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-ios-simulator-arm64.zip' },
+    { name: 'LearnCreatePlayChat-ios-simulator-x64.zip', size: 4_450_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/LearnCreatePlayChat-ios-simulator-x64.zip' },
+    { name: 'latest.yml', size: 400, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/latest.yml' },
+    { name: 'SHA256SUMS.txt', size: 1200, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.0/SHA256SUMS.txt' },
+  ],
+};
+
+test('release manifest covers all 5 platforms with x64 and arm64 same-origin downloads', () => {
+  const sum = 'a'.repeat(64);
+  const checksums = parseChecksums(`${sum}  LearnCreatePlayChat-android-arm64.apk\n`);
+  const manifest = buildReleaseManifest(SAMPLE_RELEASE, checksums);
+
+  assert.equal(manifest.version, '1.0.0');
+  for (const platform of ['windows', 'macos', 'linux', 'android', 'ios']) {
+    const assets = manifest.platforms[platform].assets;
+    const arches = new Set(assets.map((item) => item.arch));
+    assert.ok(arches.has('x64'), `${platform} should include x64`);
+    assert.ok(arches.has('arm64'), `${platform} should include arm64`);
+    for (const asset of assets) {
+      assert.ok(asset.downloadUrl.startsWith('/downloads/file/'), 'download URL must stay same-origin');
+      assert.ok(!asset.downloadUrl.includes('github.com'), 'download URL must not expose github.com');
+    }
+  }
+
+  const androidArm = manifest.platforms.android.assets.find((item) => item.arch === 'arm64');
+  assert.equal(androidArm.sha256, sum);
+  assert.equal(classifyAsset({ name: 'latest.yml', size: 400 }), null);
+});
+
+test('AltStore source points directly to same-origin IPA download', () => {
+  const manifest = buildReleaseManifest(SAMPLE_RELEASE);
+  const source = buildAltStoreSource(manifest, 'https://learn-create-play-chat.vercel.app');
+  assert.equal(source.apps[0].bundleIdentifier, 'app.learncreateplaychat.app');
+  assert.equal(
+    source.apps[0].versions[0].downloadURL,
+    'https://learn-create-play-chat.vercel.app/downloads/file/LearnCreatePlayChat-ios-arm64.ipa',
+  );
+});
+
+test('asset filename and GitHub download URL guards block traversal and SSRF', () => {
+  assert.equal(isSafeAssetName('LearnCreatePlayChat-windows-x64-setup.exe'), true);
+  assert.equal(isSafeAssetName('../secret.txt'), false);
+  assert.equal(isSafeAssetName('dir/file.exe'), false);
+  assert.equal(isSafeAssetName(''), false);
+
+  assert.equal(isAllowedGitHubDownloadUrl('https://github.com/a/b/releases/download/v1.0.0/file.exe'), true);
+  assert.equal(isAllowedGitHubDownloadUrl('https://objects.githubusercontent.com/some/path'), true);
+  assert.equal(isAllowedGitHubDownloadUrl('http://github.com/a/b'), false);
+  assert.equal(isAllowedGitHubDownloadUrl('https://example.com/file.exe'), false);
+  assert.equal(guessMimeType('app.apk'), 'application/vnd.android.package-archive');
+});
+
+test('desktop updater compares semver and picks matching site download', () => {
+  assert.equal(compareSemver('1.2.0', '1.1.9'), 1);
+  assert.equal(compareSemver('v1.0.0', '1.0.0'), 0);
+  assert.equal(compareSemver('1.0.0', '2.0.0'), -1);
+
+  const manifest = buildReleaseManifest(SAMPLE_RELEASE);
+  const chosen = pickSiteDownloadAsset(manifest);
+  assert.ok(chosen);
+  assert.ok(chosen.downloadUrl.startsWith('/downloads/file/'));
+});
+
+test('native app manifests stay aligned with native/app-config.json', async () => {
+  const config = JSON.parse(await readFile(new URL('../native/app-config.json', import.meta.url), 'utf8'));
+  const desktopPkg = JSON.parse(await readFile(new URL('../native/desktop/package.json', import.meta.url), 'utf8'));
+  const androidProps = await readFile(new URL('../native/android/version.properties', import.meta.url), 'utf8');
+  const iosProject = await readFile(new URL('../native/ios/project.yml', import.meta.url), 'utf8');
+
+  assert.equal(desktopPkg.version, config.version);
+  assert.match(androidProps, new RegExp(`versionName=${config.version.replaceAll('.', '\\.')}`));
+  assert.match(iosProject, new RegExp(`MARKETING_VERSION:\\s*"${config.version.replaceAll('.', '\\.')}"`));
+});

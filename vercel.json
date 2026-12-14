@@ -11,6 +11,9 @@
   ],
   "rewrites": [
     { "source": "/app-session", "destination": "/api/launch" },
+    { "source": "/downloads/latest", "destination": "/api/releases" },
+    { "source": "/downloads/altstore.json", "destination": "/api/releases?format=altstore" },
+    { "source": "/downloads/file/:asset", "destination": "/api/releases?asset=:asset" },
     {
       "source": "/api/:route(.*)",
       "destination": "/api/index?__route=:route"
@@ -18,9 +21,10 @@
   ],
   "functions": {
     "api/launch.mjs": { "maxDuration": 60, "includeFiles": "deploy/apps/stream.py" },
+    "api/releases.mjs": { "maxDuration": 60 },
     "api/index.py": {
       "maxDuration": 90,
-      "excludeFiles": "{prototype/games/**,prototype/media/**,dist/**,worker/**,node_modules/**}"
+      "excludeFiles": "{native/**,prototype/games/**,prototype/media/**,dist/**,worker/**,node_modules/**}"
     }
   }
 }

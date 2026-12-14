@@ -12,3 +12,17 @@ __pycache__/
 /dist/
 /node_modules/
 /deploy/vercel/bin/
+/native/desktop/node_modules/
+/native/desktop/dist/
+/native/android/.gradle/
+/native/android/build/
+/native/android/app/build/
+/native/android/local.properties
+/native/android/*.jks
+/native/android/*.keystore
+/native/ios/build/
+/native/ios/DerivedData/
+/native/ios/*.xcodeproj/
+/native/ios/*.xcarchive/
+/native/ios/*.ipa
+

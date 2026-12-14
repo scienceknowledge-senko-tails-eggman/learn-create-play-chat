@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · Offline</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #f8f6fc;
+      color: #251749;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #191426; color: #f4f0ff; }
+      .card { background: #241d36; border-color: #3a3054; }
+      p { color: #c7bddc; }
+    }
+    .card {
+      width: min(460px, 100%);
+      padding: 32px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 1px solid #e5ddf3;
+      box-shadow: 0 18px 40px #25174918;
+      text-align: center;
+    }
+    .mark {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 18px;
+      border-radius: 16px;
+      background: #6040ae;
+      display: flex;
+      align-items: end;
+      justify-content: center;
+      gap: 4px;
+      padding: 13px;
+      box-sizing: border-box;
+    }
+    .mark i {
+      width: 6px;
+      border-radius: 3px;
+      background: #fff;
+      display: block;
+    }
+    .mark i:nth-child(1) { height: 11px; }
+    .mark i:nth-child(2) { height: 18px; }
+    .mark i:nth-child(3) { height: 26px; }
+    h1 { margin: 0 0 10px; font-size: 1.55rem; letter-spacing: -.03em; }
+    p { margin: 0 0 22px; line-height: 1.55; color: #5b5170; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font: inherit;
+      font-weight: 700;
+      background: #6040ae;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:hover { background: #50319f; }
+    .status { margin-top: 14px; font-size: .88rem; min-height: 1.2em; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
+    <h1>Unable to reach the playground</h1>
+    <p>Check your internet connection. Learn Create Play Chat syncs live with the main site and will reconnect as soon as you are back online.</p>
+    <button type="button" id="retry">Try again</button>
+    <p class="status" id="status" role="status"></p>
+  </main>
+  <script>
+    const status = document.getElementById('status');
+    const retry = () => {
+      status.textContent = 'Reconnecting…';
+      window.lcpcNative?.retryConnection();
+    };
+    document.getElementById('retry').addEventListener('click', retry);
+    window.addEventListener('online', retry);
+  </script>
+</body>
+</html>

@@ -41,6 +41,7 @@ TOOLS = {
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
     "terminal.html": ("Terminal", "Run playground commands here or set up the CLI in your own terminal."),
+    "downloads.html": ("Native apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
     "computer.html": ("Shared apps", "Run a Docker app with friends using a shared screen and controls."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
