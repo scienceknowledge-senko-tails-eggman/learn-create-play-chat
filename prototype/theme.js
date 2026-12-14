@@ -145,13 +145,16 @@ export function paintTheme(target, palette) {
   }
 }
 
+const hasUnifiedLook = Boolean(document.getElementById('workspace-look'));
 const button = document.createElement('button');
 button.type = 'button';
 button.className = 'site-theme-button';
 button.textContent = t('Themes');
 button.setAttribute('aria-haspopup', 'dialog');
-const headerTools = document.querySelector('[data-header-tools]') || document.querySelector('.site-header nav');
-headerTools?.append(button);
+if (!hasUnifiedLook) {
+  const headerTools = document.querySelector('[data-header-tools]') || document.querySelector('.site-header nav');
+  headerTools?.append(button);
+}
 
 const dialog = document.createElement('dialog');
 dialog.className = 'site-theme-dialog';
@@ -333,6 +336,7 @@ export function applyPersonalTheme(value) {
   if (room) room.follow = false;
   persist();
   refresh();
+  window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id: theme.id } }));
 }
 
 find('personal').addEventListener('click', () => {

@@ -469,7 +469,27 @@ function createLookStudioDialog() {
     themeSwatches.push(sw);
     swatchGrid.append(sw);
   }
-  colorsPanel.append(themeHeading, swatchGrid, buildCustomColorBuilder());
+  const themeLinksRow = document.createElement('div');
+  themeLinksRow.className = 'sensory-quick-row';
+  themeLinksRow.style.marginTop = '12px';
+
+  const libraryLink = document.createElement('a');
+  libraryLink.className = 'sensory-quick-btn';
+  libraryLink.href = './themes.html';
+  libraryLink.textContent = 'Theme Library';
+  libraryLink.style.textDecoration = 'none';
+
+  const roomSyncBtn = document.createElement('button');
+  roomSyncBtn.type = 'button';
+  roomSyncBtn.className = 'sensory-quick-btn';
+  roomSyncBtn.textContent = 'Room theme sync';
+  roomSyncBtn.addEventListener('click', () => {
+    dialog.close();
+    window.dispatchEvent(new CustomEvent('lcpc:open-theme-dialog'));
+  });
+
+  themeLinksRow.append(libraryLink, roomSyncBtn);
+  colorsPanel.append(themeHeading, swatchGrid, buildCustomColorBuilder(), themeLinksRow);
 
   /* Tab 2: Layout + Focus Mode */
   const layoutPanel = document.createElement('div');

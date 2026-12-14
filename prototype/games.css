@@ -1,16 +1,16 @@
 .game-main { max-width: 870px; padding-block: 24px 58px; }
 .game-hero, .game-panel { border: 1px solid var(--line); border-radius: 20px; padding: clamp(14px, 5vw, 34px); }
-.game-hero { background: #eae3fa; }
-.game-panel { background: #fff; margin-block-start: 16px; }
+.game-hero { background: var(--theme-surface, #ffffff); }
+.game-panel { background: var(--theme-surface, #ffffff); margin-block-start: 16px; }
 .game-hero h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4rem); }
 .game-hero p { line-height: 1.5; color: var(--muted); }
 .game-hero nav, .game-actions, .sudoku-keys { display: flex; flex-wrap: wrap; gap: 7px; }
 .game-link, .game-button, .game-mode select, #game-url {
-  color: var(--text); background: #fff; border: 1px solid #9786b4; border-radius: 9px;
+  color: var(--text); background: var(--theme-surface, #ffffff); border: 1px solid var(--line, #d8e1f0); border-radius: 9px;
   font: inherit; padding: 8px 12px; text-decoration: none; min-height: 42px;
 }
-.game-link:hover, .game-button:hover { background: #ede6f9; }
-.game-link[aria-current] { color: #fff; background: #5738a6; border-color: #5738a6; }
+.game-link:hover, .game-button:hover { background: var(--theme-tint, #ebf0f8); border-color: var(--theme-accent, #2855c7); }
+.game-link[aria-current] { color: var(--theme-accent-ink, #ffffff); background: var(--theme-accent, #2855c7); border-color: var(--theme-accent, #2855c7); }
 .game-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 .game-heading h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); }
 .game-mode { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; max-width: 100%; }

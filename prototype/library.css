@@ -2,24 +2,33 @@
   color-scheme: light;
   font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #182032;
-  background: #f6f8fc;
+  background: #f5f7fb;
   --text: #182032;
+  --ink: #182032;
   --muted: #525d75;
-  --purple: #2653c7;
-  --line: #dbe2f0;
+  --purple: #2855c7;
+  --green: #2855c7;
+  --line: #d8e1f0;
   --surface: #ffffff;
-  --theme-bg: #eef2fa;
-  /* Simple clear area colors: Learn · Create · Play · Chat */
-  --pillar-learn: #2653c7;
-  --pillar-learn-soft: #e9effc;
-  --pillar-create: #c75b39;
-  --pillar-create-soft: #fceee9;
-  --pillar-play: #1f6e48;
-  --pillar-play-soft: #e6f4ec;
-  --pillar-chat: #9e3d76;
-  --pillar-chat-soft: #f9eaf3;
+  --theme-canvas: #f5f7fb;
+  --theme-surface: #ffffff;
+  --theme-tint: #ebf0f8;
+  --theme-bg: #ebf0f8;
+  --theme-accent: #2855c7;
+  --theme-accent-ink: #ffffff;
+  --theme-surface-ink: #182032;
+  --theme-canvas-ink: #182032;
+  /* Unified crisp White & Blue accent across all areas by default */
+  --pillar-learn: #2855c7;
+  --pillar-learn-soft: #e8effc;
+  --pillar-create: #2855c7;
+  --pillar-create-soft: #e8effc;
+  --pillar-play: #2855c7;
+  --pillar-play-soft: #e8effc;
+  --pillar-chat: #2855c7;
+  --pillar-chat-soft: #e8effc;
   --shadow-soft: 0 6px 20px rgba(24, 32, 50, 0.05);
-  --shadow-hover: 0 12px 28px rgba(38, 83, 199, 0.1);
+  --shadow-hover: 0 12px 28px rgba(40, 85, 199, 0.1);
 }
 
 * { box-sizing: border-box; }
@@ -63,9 +72,9 @@ button { color: inherit; }
   align-items: end;
   justify-content: center;
   gap: 3px;
-  background: linear-gradient(135deg, #4a558c 0%, #7d597b 58%, #b0654c 100%);
+  background: linear-gradient(135deg, #2855c7 0%, #4472e8 100%);
   border-radius: 11px;
-  box-shadow: 0 4px 12px rgba(74, 85, 140, 0.22);
+  box-shadow: 0 4px 12px rgba(40, 85, 199, 0.22);
   transition: transform .22s cubic-bezier(.22, 1, .36, 1);
 }
 .brand:hover .brand-mark { transform: rotate(-4deg) scale(1.05); }
