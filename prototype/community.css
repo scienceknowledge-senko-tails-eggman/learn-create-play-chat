@@ -13,8 +13,8 @@
   gap: 15px;
   margin: 20px 0 30px;
 }
-.room-sidebar, .room-panel { background: #fff; border: 1px solid var(--line); border-radius: 18px; min-width: 0; }
-.room-sidebar { padding: 16px 13px; background: #f2eef8; }
+.room-sidebar, .room-panel { background: var(--theme-surface, #fcfbf8); border: 1px solid var(--line); border-radius: 20px; min-width: 0; box-shadow: var(--shadow-soft, 0 6px 20px rgba(34, 31, 43, 0.05)); }
+.room-sidebar { padding: 16px 13px; background: var(--theme-tint, #f1ede5); }
 .sidebar-top, .room-section { padding-inline: 5px; }
 .sidebar-top h2 { margin: 0 0 8px; font-size: 1.26rem; }
 .hidden-toggle { display: flex; align-items: center; gap: 7px; min-height: 34px; font-size: .86rem; color: #46375c; }
@@ -32,10 +32,10 @@
 .room-icon { width: 20px; flex: none; text-align: center; font-weight: 760; color: #674898; }
 .room-hidden-label { margin-left: auto; color: #5c4c71; font-size: .75rem; }
 .secondary {
-  border: 1px solid #d9cbe8; border-radius: 9px; min-height: 42px;
-  padding: 7px 11px; background: #fff; color: #51368b; font-weight: 680;
+  border: 1px solid var(--line, #d8d2c8); border-radius: 11px; min-height: 42px;
+  padding: 7px 12px; background: var(--theme-surface, #fcfbf8); color: var(--purple, #4a558c); font-weight: 680;
 }
-.secondary:hover { background: #f0eafa; }
+.secondary:hover { background: var(--theme-tint, #eaeef7); }
 .secondary:disabled, .primary:disabled { opacity: .65; cursor: wait; }
 .new-room { margin-top: 7px; }
 .primary { border: 0; justify-content: center; }
@@ -60,8 +60,8 @@
 .composer label, dialog label { color: #46375c; font-weight: 670; font-size: .88rem; }
 .compose-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 9px; }
 .composer textarea, dialog input, .helper-modes select {
-  font: inherit; color: var(--text); background: white;
-  border: 1px solid #bcabc9; border-radius: 9px; padding: 8px 10px;
+  font: inherit; color: var(--text); background: var(--theme-surface, #fcfbf8);
+  border: 1px solid var(--line, #d2cbc0); border-radius: 11px; padding: 8px 10px;
 }
 .composer textarea { width: 100%; resize: vertical; min-height: 55px; }
 .helper-modes { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }

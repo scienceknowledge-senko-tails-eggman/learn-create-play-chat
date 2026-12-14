@@ -17,11 +17,11 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   contain-intrinsic-size: auto 420px;
 }
 
-/* Pillar color mapping helper */
-[data-pillar="learn"] { --p-accent: var(--pillar-learn, #5b3df5); --p-soft: var(--pillar-learn-soft, #efeaff); }
-[data-pillar="create"] { --p-accent: var(--pillar-create, #f45d3d); --p-soft: var(--pillar-create-soft, #fff0e9); }
-[data-pillar="play"] { --p-accent: var(--pillar-play, #0c9f84); --p-soft: var(--pillar-play-soft, #e3faf5); }
-[data-pillar="chat"] { --p-accent: var(--pillar-chat, #db3a88); --p-soft: var(--pillar-chat-soft, #fdeaf3); }
+/* Calm Pillar color mapping helper */
+[data-pillar="learn"] { --p-accent: var(--pillar-learn, #4a558c); --p-soft: var(--pillar-learn-soft, #eaeef7); }
+[data-pillar="create"] { --p-accent: var(--pillar-create, #b0654c); --p-soft: var(--pillar-create-soft, #f6ece7); }
+[data-pillar="play"] { --p-accent: var(--pillar-play, #367264); --p-soft: var(--pillar-play-soft, #e6f2ef); }
+[data-pillar="chat"] { --p-accent: var(--pillar-chat, #885272); --p-soft: var(--pillar-chat-soft, #f4ebf0); }
 
 .workspace-bar, .playground-sidebar, .workspace-shade, .mobile-tab-bar { display: none; }
 .is-search-hidden { display: none !important; }
@@ -30,17 +30,18 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 [data-workspace-ready] .workspace-bar {
   display: flex;
   align-items: center;
-  gap: clamp(.35rem, 1vw, .6rem);
+  gap: clamp(.3rem, .9vw, .55rem);
   position: sticky;
   z-index: 32;
   inset-block-start: 0;
   min-height: var(--workspace-bar);
   padding: .4rem clamp(.65rem, 2.2vw, 1.5rem);
-  border-block-end: 1px solid var(--line, #e9e1f5);
-  background: var(--theme-surface, rgba(255, 252, 246, 0.88));
+  border-block-end: 1px solid var(--line, #e2dcd1);
+  background: var(--theme-surface, rgba(252, 251, 248, 0.88));
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
-  color: var(--theme-surface-ink, #1f1638);
+  color: var(--theme-surface-ink, #221f2b);
+  transition: background-color .22s ease, border-color .22s ease;
 }
 
 .workspace-mobile-brand {
@@ -178,6 +179,12 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   border-radius: 50%;
   border-style: solid;
   background: radial-gradient(circle, currentColor 2.2px, transparent 2.5px);
+}
+.workspace-icon[data-icon="look"] {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, currentColor 50%, transparent 50%);
 }
 
 /* Vibrant Four-Pillar App Sidebar (Desktop Rail + Mobile Sheet) */
@@ -570,16 +577,22 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 }
 [data-high-contrast] .workspace-control { border-color: #222; }
 
-/* Desktop Wide Layout (>= 1180px) */
+/* Only push body on wide desktop when rail or bento layout keeps the sidebar docked */
 @media (min-width: 1180px) {
-  [data-workspace-sidebar] body { padding-inline-start: var(--workspace-rail); }
-  [data-workspace-sidebar] .playground-sidebar {
+  [data-workspace-sidebar][data-site-layout="rail"] body,
+  [data-workspace-sidebar][data-site-layout="bento"] body {
+    padding-inline-start: var(--workspace-rail);
+  }
+  [data-workspace-sidebar][data-site-layout="rail"] .playground-sidebar,
+  [data-workspace-sidebar][data-site-layout="bento"] .playground-sidebar {
     width: var(--workspace-rail);
     inset-block: 0;
-    box-shadow: 4px 0 24px rgba(31, 22, 56, 0.04);
+    box-shadow: 4px 0 22px rgba(20, 18, 30, 0.05);
   }
-  .sidebar-close-btn { display: none; }
-  /* When sidebar is visible, hide duplicate brand and nav links inside the expandable Tools bar */
+  [data-site-layout="rail"] .sidebar-close-btn,
+  [data-site-layout="bento"] .sidebar-close-btn {
+    display: none;
+  }
   [data-workspace-sidebar] .site-header .site-navigation,
   [data-workspace-sidebar] .site-header .brand { display: none; }
   [data-workspace-header] .site-live-count { display: inline; }
@@ -596,7 +609,8 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   .workspace-party-btn,
   .workspace-focus-btn,
   .workspace-jump-label,
-  .workspace-kbd {
+  .workspace-kbd,
+  .workspace-capsule-nav {
     display: none;
   }
   .workspace-mobile-brand { display: inline-flex; }
@@ -605,10 +619,11 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
     min-width: 2.35rem;
     border-radius: 999px;
   }
+  .workspace-look-btn,
   .workspace-tools-btn {
-    padding-inline: .6rem;
-    background: var(--theme-surface, #fff);
-    border-color: var(--line, #e2d9f3);
+    padding-inline: .58rem;
+    background: var(--theme-surface, #fcfbf8);
+    border-color: var(--line, #ded8cc);
   }
   .workspace-location { font-size: .95rem; }
 
@@ -654,21 +669,18 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
     border-color: rgba(12, 159, 132, 0.45);
     color: #086e5b;
   }
-  /* 2-column colorful feature tile grid inside the mobile sheet */
-  .sidebar-pillar {
+  /* 2-column calm feature tile grid inside each mobile accordion */
+  .sidebar-pillar-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .45rem;
-  }
-  .sidebar-group {
-    grid-column: 1 / -1;
-    padding-bottom: .1rem;
+    padding-top: .35rem;
   }
   .playground-sidebar .nav-link {
     min-height: 44px;
     padding: .55rem .72rem;
-    border: 1px solid var(--line, #ebe4f6);
-    background: var(--theme-tint, #faf8ff);
+    border: 1px solid var(--line, #e2dcd1);
+    background: var(--theme-tint, #f1ede5);
     border-radius: 14px;
     font-size: .85rem;
     box-shadow: none;

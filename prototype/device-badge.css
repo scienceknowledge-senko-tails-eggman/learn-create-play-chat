@@ -140,8 +140,8 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid var(--line, #e5e0e9);
-  background: var(--theme-bg, #faf9f6);
+  border: 1px solid var(--line, #e2dcd1);
+  background: var(--theme-tint, #f1ede5);
 }
 
 .device-privacy-preview-label {
@@ -177,9 +177,9 @@
 .device-privacy-field select {
   padding: 7px 10px;
   border-radius: 10px;
-  border: 1px solid var(--line, #d9d1e4);
-  background: var(--theme-bg, #faf9f6);
-  color: var(--text, #28233a);
+  border: 1px solid var(--line, #d8d2c8);
+  background: var(--theme-tint, #f1ede5);
+  color: var(--text, #221f2b);
   font-size: .88rem;
 }
 

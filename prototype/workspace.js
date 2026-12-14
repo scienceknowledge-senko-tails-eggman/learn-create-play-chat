@@ -6,28 +6,95 @@ const header = document.getElementById('workspace-header');
 const sections = document.getElementById('workspace-sections');
 const topbar = document.getElementById('workspace-topbar');
 const focus = document.getElementById('workspace-focus');
+const focusExit = document.getElementById('workspace-focus-exit');
 const shade = document.getElementById('workspace-shade');
 const jumpBtn = document.getElementById('workspace-jump');
+const lookBtn = document.getElementById('workspace-look');
 const partyBtn = document.getElementById('workspace-party');
 const mobileExploreBtn = document.getElementById('mobile-explore-btn');
 const sidebarCloseBtn = document.getElementById('workspace-sidebar-close');
+const mobileSheetLook = document.getElementById('mobile-sheet-look');
+const mobileSheetFocus = document.getElementById('mobile-sheet-focus');
 const mobileSheetParty = document.getElementById('mobile-sheet-party');
 const mobileSheetTools = document.getElementById('mobile-sheet-tools');
+const dockAppsBtn = document.getElementById('dock-apps-btn');
+const dockLookBtn = document.getElementById('dock-look-btn');
+const dockFocusBtn = document.getElementById('dock-focus-btn');
 const sidebarSearch = document.getElementById('workspace-search');
 const sidebarEmpty = document.getElementById('workspace-search-empty');
 const activityPanel = document.querySelector('[data-activity-launch]');
 
 const wide = matchMedia('(min-width: 1180px)');
-const key = 'lcpc:workspace-nav-v2';
-const defaults = { wide: { sidebar: true, header: false }, narrow: { sidebar: false, header: false } };
-let preferences = {};
-let current;
+const NAV_KEY = 'lcpc:workspace-nav-v3';
+const LAYOUT_KEY = 'lcpc:site-layout';
+const FOCUS_KEY = 'lcpc:sensory-focus';
+const STAGE_KEY = 'lcpc:home-stage';
 
-try { preferences = JSON.parse(localStorage.getItem(key)) || {}; }
-catch { /* Navigation still works without storage. */ }
+const SITE_LAYOUTS = [
+  { id: 'sanctuary', name: 'Calm Sanctuary', desc: 'Uncluttered centered flow, one calm area at a time (Autism & ADHD friendly).' },
+  { id: 'bento', name: 'Bento Studio', desc: 'Modern asymmetric tile grid with crisp hover motion and docked rail.' },
+  { id: 'dock', name: 'Clubhouse Dock', desc: 'Open canvas with a floating bottom glass dock that bounces on hover.' },
+  { id: 'editorial', name: 'Quiet Editorial', desc: 'Warm serif reading room with generous margins and hairline dividers.' },
+  { id: 'rail', name: 'Workspace Rail', desc: 'Classic always-open grouped sidebar and full-width workspace.' },
+];
+const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
+
+const CALM_THEMES = [
+  { id: 'original', name: 'Calm Studio', colors: ['#f5f2ec', '#fcfbf8', '#4a558c'] },
+  { id: 'deep-slate', name: 'Deep Slate', colors: ['#141820', '#1c222d', '#8ca6db'] },
+  { id: 'forest-dusk', name: 'Forest Dusk', colors: ['#131b19', '#1b2623', '#7ec4ad'] },
+  { id: 'warm-cocoa', name: 'Warm Cocoa', colors: ['#1a1614', '#241f1c', '#d9a77a'] },
+  { id: 'soft-dusk', name: 'Soft Dusk', colors: ['#1f1a26', '#2a2334', '#c9a3d1'] },
+  { id: 'midnight', name: 'Soft Midnight', colors: ['#141320', '#1e1c2e', '#a99ee6'] },
+  { id: 'warm-sand', name: 'Warm Sand', colors: ['#ede7dc', '#f7f3eb', '#6d5847'] },
+  { id: 'misty-sage', name: 'Misty Sage', colors: ['#e8efe9', '#f4f8f5', '#366857'] },
+];
+
+let preferences = readJson(NAV_KEY, {});
+let siteLayout = readLayout();
+let focusMode = readBool(FOCUS_KEY, false);
+let current = { sidebar: false, header: false };
+let refreshHomeStage = null;
+
+function readJson(storageKey, fallback) {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || fallback; }
+  catch { return fallback; }
+}
+
+function readBool(storageKey, fallback) {
+  try {
+    const val = localStorage.getItem(storageKey);
+    return val === null ? fallback : val === 'on';
+  } catch {
+    return fallback;
+  }
+}
+
+function readLayout() {
+  try {
+    const saved = localStorage.getItem(LAYOUT_KEY);
+    if (saved && VALID_LAYOUTS.has(saved)) return saved;
+  } catch { /* fallback below */ }
+  return 'sanctuary';
+}
+
+function writeStorage(storageKey, value) {
+  try { localStorage.setItem(storageKey, value); }
+  catch { /* keep in memory */ }
+}
 
 function device() {
   return wide.matches ? 'wide' : 'narrow';
+}
+
+function layoutUsesDockedRail(layoutId) {
+  return layoutId === 'rail' || layoutId === 'bento';
+}
+
+function defaultNavState() {
+  return wide.matches
+    ? { sidebar: layoutUsesDockedRail(siteLayout), header: false }
+    : { sidebar: false, header: false };
 }
 
 function syncPartyButton() {
@@ -39,33 +106,60 @@ function syncPartyButton() {
 }
 
 function renderWorkspaceNavigation() {
-  const state = { ...defaults[device()], ...preferences[device()] };
-  current = { sidebar: state.sidebar === true, header: state.header === true };
-  const focused = !current.sidebar && !current.header;
+  root.dataset.siteLayout = siteLayout;
+  root.toggleAttribute('data-focus-mode', focusMode);
+  if (focusExit) focusExit.hidden = !focusMode;
+
+  const state = { ...defaultNavState(), ...preferences[device()] };
+  current = {
+    sidebar: focusMode ? false : state.sidebar === true,
+    header: focusMode ? false : state.header === true,
+  };
+  const sidebarIsOverlay = !wide.matches || !layoutUsesDockedRail(siteLayout);
+
   root.toggleAttribute('data-workspace-sidebar', current.sidebar);
   root.toggleAttribute('data-workspace-header', current.header);
   if (sidebar) sidebar.hidden = !current.sidebar;
   if (header) header.hidden = !current.header;
-  if (shade) shade.hidden = wide.matches || !current.sidebar;
+  if (shade) shade.hidden = !sidebarIsOverlay || !current.sidebar;
+
   for (const surface of document.querySelectorAll('main, .site-header, .site-footer, [data-activity-launch]')) {
     surface.inert = Boolean(shade && !shade.hidden);
   }
   sections?.setAttribute('aria-expanded', String(current.sidebar));
   mobileExploreBtn?.setAttribute('aria-expanded', String(current.sidebar));
   topbar?.setAttribute('aria-expanded', String(current.header));
-  focus?.setAttribute('aria-pressed', String(focused));
+  focus?.setAttribute('aria-pressed', String(focusMode));
+  mobileSheetFocus?.classList.toggle('is-active', focusMode);
   syncPartyButton();
 }
 
 function update(changes) {
   preferences[device()] = { ...preferences[device()], ...current, ...changes };
-  try { localStorage.setItem(key, JSON.stringify(preferences)); }
-  catch { /* The preference stays active on this page. */ }
+  writeStorage(NAV_KEY, JSON.stringify(preferences));
   renderWorkspaceNavigation();
 }
 
+function setFocusMode(enabled) {
+  focusMode = Boolean(enabled);
+  writeStorage(FOCUS_KEY, focusMode ? 'on' : 'off');
+  renderWorkspaceNavigation();
+}
+
+function setSiteLayout(nextLayout) {
+  if (!VALID_LAYOUTS.has(nextLayout)) return;
+  siteLayout = nextLayout;
+  writeStorage(LAYOUT_KEY, nextLayout);
+  if (wide.matches) {
+    preferences.wide = { ...preferences.wide, sidebar: layoutUsesDockedRail(nextLayout) };
+    writeStorage(NAV_KEY, JSON.stringify(preferences));
+  }
+  renderWorkspaceNavigation();
+  refreshHomeStage?.(true);
+}
+
 function closeSections(returnFocus = true) {
-  update({ sidebar: false, restore: null });
+  update({ sidebar: false });
   if (returnFocus) {
     const target = wide.matches ? sections : (mobileExploreBtn || sections);
     target?.focus();
@@ -73,8 +167,9 @@ function closeSections(returnFocus = true) {
 }
 
 function openSections() {
-  update({ sidebar: true, restore: null });
-  if (!wide.matches) {
+  if (focusMode) setFocusMode(false);
+  update({ sidebar: true });
+  if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
     (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseBtn)?.focus();
   }
 }
@@ -88,31 +183,27 @@ function toggleParty() {
   }
 }
 
-sections?.addEventListener('click', () => {
-  if (current.sidebar) closeSections();
-  else openSections();
-});
-
-mobileExploreBtn?.addEventListener('click', () => {
-  if (current.sidebar) closeSections();
-  else openSections();
-});
-
+sections?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
+mobileExploreBtn?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
+dockAppsBtn?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
 sidebarCloseBtn?.addEventListener('click', () => closeSections());
-
-topbar?.addEventListener('click', () => update({ header: !current.header, restore: null }));
-
-focus?.addEventListener('click', () => {
-  if (current.sidebar || current.header) {
-    update({ sidebar: false, header: false, restore: current });
-  } else {
-    const previous = preferences[device()]?.restore || { sidebar: wide.matches, header: false };
-    update({ ...previous, restore: null });
-  }
+topbar?.addEventListener('click', () => update({ header: !current.header }));
+focus?.addEventListener('click', () => setFocusMode(!focusMode));
+dockFocusBtn?.addEventListener('click', () => setFocusMode(!focusMode));
+focusExit?.addEventListener('click', () => {
+  setFocusMode(false);
+  focus?.focus();
 });
-
 partyBtn?.addEventListener('click', toggleParty);
 
+mobileSheetLook?.addEventListener('click', () => {
+  closeSections(false);
+  openLookStudio();
+});
+mobileSheetFocus?.addEventListener('click', () => {
+  closeSections(false);
+  setFocusMode(!focusMode);
+});
 mobileSheetParty?.addEventListener('click', () => {
   closeSections(false);
   if (activityPanel) {
@@ -121,16 +212,15 @@ mobileSheetParty?.addEventListener('click', () => {
     activityPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 });
-
 mobileSheetTools?.addEventListener('click', () => {
-  update({ sidebar: false, header: true, restore: null });
+  update({ sidebar: false, header: true });
   header?.querySelector('select, button, summary')?.focus();
 });
 
 activityPanel?.addEventListener('toggle', syncPartyButton);
 shade?.addEventListener('click', () => closeSections());
 
-/* Live sidebar filter */
+/* Live sidebar filter (auto-opens matching pillar accordions) */
 function filterSidebar(query) {
   if (!sidebar) return;
   const term = query.trim().toLowerCase();
@@ -144,6 +234,7 @@ function filterSidebar(query) {
       if (match && !link.hidden) pillarVisible += 1;
     }
     pillar.classList.toggle('is-search-hidden', pillarVisible === 0);
+    if (term && pillarVisible > 0) pillar.open = true;
     visibleCount += pillarVisible;
   }
   if (sidebarEmpty) sidebarEmpty.hidden = visibleCount > 0;
@@ -151,7 +242,295 @@ function filterSidebar(query) {
 
 sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value));
 
-/* Quick-Jump Command Palette (Cmd/Ctrl+K) */
+/* ==========================================================================
+   Staged One-Thing-At-A-Time Home Hub (Reduces Autism/ADHD Visual Overload)
+   ========================================================================== */
+const HOME_STAGES = [
+  { id: 'start', label: 'Start', sections: new Set(['hero', 'shortcuts', 'destinations']) },
+  { id: 'subjects', label: 'Subjects', sections: new Set(['subjects']) },
+  { id: 'votes', label: 'Votes & Logs', sections: new Set(['governance']) },
+  { id: 'apps', label: 'Native Apps', sections: new Set(['downloads']) },
+  { id: 'all', label: 'Show All', sections: null },
+];
+
+function mountHomeStages() {
+  if (root.dataset.experience !== 'home') return;
+  const library = document.getElementById('library');
+  if (!library || library.querySelector('.home-stage-bar')) return;
+
+  const controlsBar = document.getElementById('homepage-controls-bar');
+  const stageBar = document.createElement('div');
+  stageBar.className = 'home-stage-bar';
+
+  const tablist = document.createElement('div');
+  tablist.className = 'sanctuary-tabs';
+  tablist.setAttribute('role', 'tablist');
+  tablist.setAttribute('aria-label', 'Home sections');
+
+  let activeStage = readInitialStage();
+  const buttons = new Map();
+
+  function readInitialStage() {
+    try {
+      const saved = sessionStorage.getItem(STAGE_KEY);
+      if (saved && HOME_STAGES.some(s => s.id === saved)) return saved;
+    } catch { /* ignore */ }
+    return (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'start';
+  }
+
+  function applyStage(stageId, animate = false) {
+    activeStage = stageId;
+    try { sessionStorage.setItem(STAGE_KEY, stageId); } catch { /* ignore */ }
+    const stageDef = HOME_STAGES.find(s => s.id === stageId) || HOME_STAGES[0];
+
+    for (const [id, btn] of buttons) {
+      btn.setAttribute('aria-selected', String(id === stageDef.id));
+    }
+    for (const sectionEl of library.querySelectorAll('[data-home-section]')) {
+      const key = sectionEl.dataset.homeSection;
+      const show = !stageDef.sections || stageDef.sections.has(key);
+      sectionEl.classList.toggle('is-stage-hidden', !show);
+      if (show && animate) {
+        sectionEl.classList.remove('is-stage-entering');
+        void sectionEl.offsetWidth;
+        sectionEl.classList.add('is-stage-entering');
+      }
+    }
+  }
+
+  for (const stage of HOME_STAGES) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sanctuary-tab';
+    btn.setAttribute('role', 'tab');
+    btn.textContent = stage.label;
+    btn.addEventListener('click', () => applyStage(stage.id, true));
+    buttons.set(stage.id, btn);
+    tablist.append(btn);
+  }
+
+  stageBar.append(tablist);
+  if (controlsBar) {
+    controlsBar.insertAdjacentElement('afterend', stageBar);
+  } else {
+    library.prepend(stageBar);
+  }
+
+  // Smoothly switch stage when clicking in-page hero links (#subjects or #native-apps)
+  library.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href^="#"]');
+    if (!anchor) return;
+    const hash = anchor.getAttribute('href');
+    if (hash === '#subjects' && activeStage !== 'subjects' && activeStage !== 'all') {
+      applyStage('subjects', true);
+    } else if (hash === '#native-apps' && activeStage !== 'apps' && activeStage !== 'all') {
+      applyStage('apps', true);
+    }
+  });
+
+  refreshHomeStage = (fromLayoutSwitch = false) => {
+    if (fromLayoutSwitch) {
+      const preferred = (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'start';
+      applyStage(preferred, true);
+    } else {
+      applyStage(activeStage, false);
+    }
+  };
+
+  if (location.hash === '#subjects') activeStage = 'subjects';
+  else if (location.hash === '#native-apps') activeStage = 'apps';
+  applyStage(activeStage, false);
+}
+
+/* ==========================================================================
+   Look & Calm Themes Studio Dialog (5 Design Layouts + Darker Calm Themes)
+   ========================================================================== */
+let lookDialog = null;
+
+function createLayoutOptionCard(layout, onPick) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'layout-option-card';
+  btn.dataset.layoutId = layout.id;
+  btn.setAttribute('aria-pressed', String(layout.id === siteLayout));
+
+  const wire = document.createElement('div');
+  wire.className = 'layout-wireframe';
+  wire.dataset.wire = layout.id;
+  wire.setAttribute('aria-hidden', 'true');
+  const bars = layout.id === 'editorial' || layout.id === 'bento' ? 3 : 2;
+  for (let i = 0; i < bars; i += 1) wire.append(document.createElement('span'));
+
+  const title = document.createElement('strong');
+  title.textContent = layout.name;
+  const desc = document.createElement('small');
+  desc.textContent = layout.desc;
+
+  btn.append(wire, title, desc);
+  btn.addEventListener('click', () => onPick(layout.id));
+  return btn;
+}
+
+function createThemeSwatchButton(theme, onPick) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'calm-theme-swatch';
+  btn.dataset.themeId = theme.id;
+
+  const dots = document.createElement('span');
+  dots.className = 'swatch-dots';
+  dots.setAttribute('aria-hidden', 'true');
+  for (const hex of theme.colors) {
+    const dot = document.createElement('i');
+    dot.style.background = hex;
+    dots.append(dot);
+  }
+  const label = document.createElement('span');
+  label.textContent = theme.name;
+  btn.append(dots, label);
+  btn.addEventListener('click', () => onPick(theme.id));
+  return btn;
+}
+
+function createLookStudioDialog() {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'layout-picker-dialog';
+  dialog.setAttribute('aria-label', 'Design layouts and calm themes');
+
+  const head = document.createElement('div');
+  head.className = 'layout-picker-head';
+  const title = document.createElement('h2');
+  title.textContent = 'Look, Layouts & Calm Themes';
+  const closeBtn = document.createElement('button');
+  closeBtn.type = 'button';
+  closeBtn.className = 'quick-jump-close';
+  closeBtn.textContent = 'Close';
+  closeBtn.addEventListener('click', () => dialog.close());
+  head.append(title, closeBtn);
+
+  const body = document.createElement('div');
+  body.className = 'layout-picker-body';
+
+  // 1. Design Layouts
+  const layoutSection = document.createElement('section');
+  const layoutHeading = document.createElement('h3');
+  layoutHeading.className = 'layout-section-title';
+  layoutHeading.textContent = 'Choose a Design Layout (transforms the entire site)';
+  const layoutGrid = document.createElement('div');
+  layoutGrid.className = 'layout-options-grid';
+
+  const layoutCards = [];
+  const syncDialogState = () => {
+    const activeTheme = root.dataset.siteTheme || 'original';
+    for (const card of layoutCards) {
+      card.setAttribute('aria-pressed', String(card.dataset.layoutId === siteLayout));
+    }
+    for (const sw of themeSwatches) {
+      sw.setAttribute('aria-pressed', String(sw.dataset.themeId === activeTheme));
+    }
+    focusQuickBtn.setAttribute('aria-pressed', String(focusMode));
+    motionQuickBtn.setAttribute('aria-pressed', String(root.hasAttribute('data-reduced-motion')));
+  };
+
+  for (const layout of SITE_LAYOUTS) {
+    const card = createLayoutOptionCard(layout, id => {
+      setSiteLayout(id);
+      syncDialogState();
+    });
+    layoutCards.push(card);
+    layoutGrid.append(card);
+  }
+  layoutSection.append(layoutHeading, layoutGrid);
+
+  // 2. Darker & Calmer Themes
+  const themeSection = document.createElement('section');
+  const themeHeading = document.createElement('h3');
+  themeHeading.className = 'layout-section-title';
+  themeHeading.textContent = 'Calmer & Darker Themes';
+  const swatchGrid = document.createElement('div');
+  swatchGrid.className = 'calm-theme-swatches';
+  const themeSwatches = [];
+  for (const preset of CALM_THEMES) {
+    const sw = createThemeSwatchButton(preset, id => {
+      window.dispatchEvent(new CustomEvent('lcpc:select-theme-preset', { detail: { id } }));
+      syncDialogState();
+    });
+    themeSwatches.push(sw);
+    swatchGrid.append(sw);
+  }
+  themeSection.append(themeHeading, swatchGrid);
+
+  // 3. Sensory & Focus Comfort Quick Controls
+  const sensorySection = document.createElement('section');
+  const sensoryHeading = document.createElement('h3');
+  sensoryHeading.className = 'layout-section-title';
+  sensoryHeading.textContent = 'Focus & Sensory Comfort';
+  const sensoryRow = document.createElement('div');
+  sensoryRow.className = 'sensory-quick-row';
+
+  const focusQuickBtn = document.createElement('button');
+  focusQuickBtn.type = 'button';
+  focusQuickBtn.className = 'sensory-quick-btn';
+  focusQuickBtn.textContent = 'Sensory Focus Mode';
+  focusQuickBtn.addEventListener('click', () => {
+    setFocusMode(!focusMode);
+    syncDialogState();
+  });
+
+  const motionQuickBtn = document.createElement('button');
+  motionQuickBtn.type = 'button';
+  motionQuickBtn.className = 'sensory-quick-btn';
+  motionQuickBtn.textContent = 'Reduce Motion';
+  motionQuickBtn.addEventListener('click', () => {
+    const box = document.querySelector('[data-accessibility="reduced-motion"]');
+    if (box) {
+      box.checked = !box.checked;
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+    } else {
+      root.toggleAttribute('data-reduced-motion');
+    }
+    syncDialogState();
+  });
+
+  const customThemeBtn = document.createElement('button');
+  customThemeBtn.type = 'button';
+  customThemeBtn.className = 'sensory-quick-btn';
+  customThemeBtn.textContent = 'Custom Theme Colors…';
+  customThemeBtn.addEventListener('click', () => {
+    dialog.close();
+    window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
+  });
+
+  sensoryRow.append(focusQuickBtn, motionQuickBtn, customThemeBtn);
+  sensorySection.append(sensoryHeading, sensoryRow);
+
+  body.append(layoutSection, themeSection, sensorySection);
+  dialog.append(head, body);
+  document.body.append(dialog);
+
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) dialog.close();
+  });
+  window.addEventListener('lcpc:theme-changed', syncDialogState);
+
+  dialog.openStudio = () => {
+    syncDialogState();
+    dialog.showModal();
+  };
+  return dialog;
+}
+
+function openLookStudio() {
+  if (!lookDialog) lookDialog = createLookStudioDialog();
+  lookDialog.openStudio();
+}
+
+lookBtn?.addEventListener('click', openLookStudio);
+dockLookBtn?.addEventListener('click', openLookStudio);
+
+/* ==========================================================================
+   Quick-Jump Command Palette (Cmd/Ctrl+K)
+   ========================================================================== */
 const PILLAR_LABELS = {
   all: 'All',
   learn: 'Learn',
@@ -287,9 +666,10 @@ function createQuickJumpDialog() {
   const foot = document.createElement('div');
   foot.className = 'quick-jump-foot';
   const actions = [
+    ['Look & Layouts', openLookStudio],
     ...(activityPanel ? [['Work together', toggleParty]] : []),
-    ['Themes & Tools', () => update({ header: !current.header, restore: null })],
-    ['Toggle Focus mode', () => focus?.click()],
+    ['Tools & Accessibility', () => update({ header: !current.header })],
+    ['Sensory Focus Mode', () => setFocusMode(!focusMode)],
   ];
   for (const [label, handler] of actions) {
     const btn = document.createElement('button');
@@ -351,28 +731,35 @@ document.addEventListener('keydown', event => {
     else openQuickJump();
     return;
   }
-  if (event.key === 'Escape' && current.sidebar && !wide.matches && !document.querySelector('dialog[open]')) {
-    closeSections();
+  if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+    if (current.sidebar && (!wide.matches || !layoutUsesDockedRail(siteLayout))) {
+      closeSections();
+    } else if (focusMode) {
+      setFocusMode(false);
+    }
   }
 });
 
 sidebar?.addEventListener('click', event => {
   const link = event.target.closest('a');
-  if (link && !wide.matches && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+  const overlay = !wide.matches || !layoutUsesDockedRail(siteLayout);
+  if (link && overlay && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
     closeSections(false);
   }
 });
 
 wide.addEventListener('change', renderWorkspaceNavigation);
 window.addEventListener('pageshow', () => {
-  try { preferences = JSON.parse(localStorage.getItem(key)) || preferences; }
-  catch { /* Preserve the last known preference. */ }
+  preferences = readJson(NAV_KEY, preferences);
+  siteLayout = readLayout();
+  focusMode = readBool(FOCUS_KEY, false);
   renderWorkspaceNavigation();
 });
 
 root.setAttribute('data-workspace-ready', '');
 renderWorkspaceNavigation();
-for (const button of [sections, topbar, focus, jumpBtn, partyBtn]) {
+mountHomeStages();
+for (const button of [sections, topbar, focus, jumpBtn, lookBtn, partyBtn]) {
   if (button) button.hidden = false;
 }
 if (!activityPanel && partyBtn) partyBtn.hidden = true;

@@ -107,6 +107,7 @@ def add_navigation(page, name, prefix):
             yield f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{label}</a>'
 
     def pillar_groups():
+        active_pillar = PAGE_PILLAR.get(name, "learn")
         for pillar, heading, targets in PILLAR_GROUPS:
             items = []
             for target in targets:
@@ -116,11 +117,13 @@ def add_navigation(page, name, prefix):
                 items.append(
                     f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>{escape(label)}</a>'
                 )
+            open_attr = ' open' if pillar == active_pillar else ''
             yield (
-                f'<section class="sidebar-pillar" data-pillar="{pillar}" aria-label="{escape(heading)}">'
-                f'<span class="sidebar-group">{escape(heading)}</span>'
+                f'<details class="sidebar-pillar" data-pillar="{pillar}"{open_attr}>'
+                f'<summary class="sidebar-group">{escape(heading)}</summary>'
+                '<div class="sidebar-pillar-links">'
                 + "\n".join(items)
-                + '</section>'
+                + '</div></details>'
             )
 
     nav = "\n        ".join((
@@ -146,12 +149,25 @@ def add_navigation(page, name, prefix):
             break
     label = escape(PUBLIC_PAGES[name][0])
     active_pillar = PAGE_PILLAR.get(name, "learn")
+    capsule_links = "".join(
+        f'<a class="workspace-capsule-link" href="{prefix}{target_route}" data-pillar="{pillar}"'
+        + (' aria-current="page"' if active_pillar == pillar else '')
+        + f'>{cap_label}</a>'
+        for pillar, cap_label, target_route in (
+            ("learn", "Learn", ""),
+            ("create", "Create", "media.html"),
+            ("play", "Play", "games.html"),
+            ("chat", "Chat", "community.html"),
+        )
+    )
     bar = f'''<div class="workspace-bar">
       <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
       <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
       <span class="workspace-location" data-pillar="{active_pillar}">{label}</span>
-      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Jump to…</span><kbd class="workspace-kbd">⌘K</kbd></button>
-      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>
+      <nav class="workspace-capsule-nav" aria-label="Primary areas">{capsule_links}</nav>
+      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Jump…</span><kbd class="workspace-kbd">⌘K</kbd></button>
+      <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
+      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Party</span></button>
       <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span></button>
       <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
     </div>'''
@@ -168,8 +184,10 @@ def add_navigation(page, name, prefix):
         '<div class="sidebar-presence" data-site-presence role="status"></div>',
         '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Filter all 22 tools…" aria-label="Filter sections and tools" autocomplete="off"></div>',
         '<div class="mobile-sheet-actions">',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-look">Look &amp; Themes</button>',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-focus">Focus Mode</button>',
         '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-party">Work together</button>',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Themes &amp; Tools</button>',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Settings &amp; Tools</button>',
         '</div>',
         '<nav class="sidebar-nav" aria-label="All sections">',
         *pillar_groups(),
@@ -185,12 +203,27 @@ def add_navigation(page, name, prefix):
         ("chat", "Chat", "community.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z"/></svg>'),
     )
     tab_links = []
+    dock_links = []
     for pillar, tab_label, target_route, icon_svg in mobile_tabs:
         active_attr = ' aria-current="page"' if active_pillar == pillar else ''
         tab_links.append(
             f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
         )
+        dock_links.append(
+            f'<a class="dock-item" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
+        )
+    dock_bar = (
+        '<nav class="desktop-dock" aria-label="Clubhouse Dock">\n'
+        + "\n".join(dock_links)
+        + '\n<span class="dock-divider" aria-hidden="true"></span>'
+        '<button type="button" class="dock-item" id="dock-apps-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span>All Tools</span></button>'
+        '<button type="button" class="dock-item" id="dock-look-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 12l6-4"/></svg><span>Look</span></button>'
+        '<button type="button" class="dock-item" id="dock-focus-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg><span>Focus</span></button>'
+        '\n</nav>'
+    )
+    focus_exit = '<button type="button" class="focus-exit-pill" id="workspace-focus-exit" hidden>Exit Focus Mode</button>'
     mobile_bar = (
+        dock_bar + '\n' + focus_exit + '\n'
         '<nav class="mobile-tab-bar" aria-label="Mobile navigation">\n'
         + "\n".join(tab_links)
         + '\n<button type="button" class="mobile-tab mobile-tab-explore" id="mobile-explore-btn" aria-expanded="false" aria-controls="workspace-sidebar">'
@@ -227,6 +260,7 @@ def add_navigation(page, name, prefix):
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}layouts.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}device-badge.css">\n'
                         f'  <script type="module" src="{prefix}workspace.js"></script>\n'
