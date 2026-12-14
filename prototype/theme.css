@@ -147,7 +147,8 @@ html[data-site-theme]:not([data-high-contrast]) {
   .downloads-pill, .downloads-native-banner, .downloads-recommended, .downloads-filter-bar,
   .downloads-filter-pill, .downloads-platform-card, .downloads-file-row, .downloads-guide-box,
   .device-privacy-card, .device-privacy-preview, .playground-destinations a, .layout-option-card,
-  .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn
+  .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn,
+  .top-nav-filter, .site-navigation[data-active-category="all"] .top-nav-group
 ) {
   background: var(--theme-tint);
   color: var(--theme-surface-ink);
@@ -188,7 +189,8 @@ html[data-site-theme]:not([data-high-contrast]) {
   .homepage-tab-btn[aria-selected="true"], .governance-filter[aria-pressed="true"],
   .downloads-filter-pill.is-active, .sanctuary-tab[aria-selected="true"],
   .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"],
-  .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"]
+  .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"],
+  .top-nav-filter[aria-pressed="true"]
 ) {
   background: var(--theme-accent);
   color: var(--theme-accent-ink);

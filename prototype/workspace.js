@@ -857,6 +857,30 @@ window.addEventListener('pageshow', () => {
   renderWorkspaceNavigation();
 });
 
+function wireTopNavCategoryFilters() {
+  const nav = document.querySelector('.site-navigation');
+  if (!nav) return;
+  const filterBtns = [...nav.querySelectorAll('.top-nav-filter[data-nav-category]')];
+  const groups = [...nav.querySelectorAll('.top-nav-group[data-pillar]')];
+  if (!filterBtns.length || !groups.length) return;
+
+  const setCategory = category => {
+    nav.dataset.activeCategory = category;
+    for (const btn of filterBtns) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.navCategory === category));
+    }
+    for (const group of groups) {
+      group.hidden = category !== 'all' && group.dataset.pillar !== category;
+    }
+  };
+
+  for (const btn of filterBtns) {
+    btn.addEventListener('click', () => setCategory(btn.dataset.navCategory || 'learn'));
+  }
+}
+
+wireTopNavCategoryFilters();
+
 root.setAttribute('data-workspace-ready', '');
 applyCustomLook(customLook, false);
 renderWorkspaceNavigation();
