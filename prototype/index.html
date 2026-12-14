@@ -15,8 +15,10 @@
   <link rel="stylesheet" href="./youtube.css">
   <link rel="stylesheet" href="./downloads.css">
   <link rel="stylesheet" href="./governance.css">
+  <link rel="stylesheet" href="./homepage-customizer.css">
   <script src="./downloads.js" type="module"></script>
   <script src="./governance.js" type="module"></script>
+  <script src="./homepage-customizer.js" type="module"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -48,9 +50,12 @@
 
   <main class="shell" id="main" tabindex="-1">
     <div id="library">
-      <section class="governance-announcement" data-governance-root aria-labelledby="governance-heading"></section>
+      <div class="homepage-controls-bar" id="homepage-controls-bar"></div>
+      <div id="homepage-preview-slot"></div>
 
-      <section class="hero" aria-labelledby="library-title">
+      <section class="governance-announcement" data-home-section="governance" data-governance-root aria-labelledby="governance-heading"></section>
+
+      <section class="hero" data-home-section="hero" aria-labelledby="library-title">
         <div class="hero-copy">
           <h1 id="library-title" tabindex="-1">Make yourself at home.</h1>
           <p>Build a robot, make a beat, play chess, or just hang out. Come on your own or bring a friend.</p>
@@ -71,13 +76,15 @@
         </div>
       </section>
 
-      <section class="playground-destinations" aria-label="Things to do">
+      <section class="homepage-shortcuts-section" id="homepage-shortcuts" data-home-section="shortcuts" aria-label="Pinned shortcuts" hidden></section>
+
+      <section class="playground-destinations" data-home-section="destinations" aria-label="Things to do">
         <a href="#subjects" data-destination="learn"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Learn by doing</strong><small>3D lessons and hands-on challenges</small></a>
         <a href="./media.html" data-destination="create"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Make something</strong><small>Drawing, music, and video editing</small></a>
         <a href="./games.html" data-destination="play"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Play a round</strong><small>Chess, Sudoku, Solitaire, and web games</small></a>
         <a href="./commons.html" data-destination="chat"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Meet up</strong><small>Walk around the 3D Commons together</small></a>
       </section>
-      <div class="idea-strip" hidden>
+      <div class="idea-strip" data-home-section="ideas" hidden>
         <div class="idea-copy">
           <strong>Looking for an idea?</strong>
           <div aria-live="polite" aria-atomic="true">
@@ -88,7 +95,7 @@
           <span class="idea-die" aria-hidden="true">⚄</span>Shuffle ideas
         </button>
       </div>
-      <section class="subjects-section" aria-labelledby="subjects">
+      <section class="subjects-section" data-home-section="subjects" aria-labelledby="subjects">
         <div class="section-heading">
           <h2 id="subjects" tabindex="-1">Explore subjects</h2>
           <p>Built for autistic learners and learners with ADHD.</p>
@@ -106,7 +113,7 @@
         <p id="load-error" role="alert" hidden></p>
       </section>
 
-      <section class="downloads-section" id="native-apps" data-downloads-root data-downloads-view="section" aria-labelledby="native-apps-heading">
+      <section class="downloads-section" id="native-apps" data-home-section="downloads" data-downloads-root data-downloads-view="section" aria-labelledby="native-apps-heading">
         <div class="downloads-header">
           <div>
             <p class="section-kicker">Windows · macOS · Linux · Android · iOS</p>

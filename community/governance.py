@@ -413,7 +413,7 @@ class Governance:
             pass
         return "live" if github_state == "merged" else "idle"
 
-    def _upsert_github_item(self, db, raw, *, is_pr):
+    def _upsert_github_item(self, db, raw, *, is_pr, check_deploy=True):
         number = int(raw["number"])
         proposal_id = f"gh-pr-{number}" if is_pr else f"gh-issue-{number}"
         labels = [label.get("name", "") for label in raw.get("labels", []) if isinstance(label, dict)]
@@ -434,7 +434,10 @@ class Governance:
             github_state = raw.get("state", "open")
             head_sha = ""
 
-        deploy_state = self._fetch_deploy_state(head_sha, github_state) if is_pr and github_state == "merged" else "idle"
+        if is_pr and github_state == "merged":
+            deploy_state = self._fetch_deploy_state(head_sha, github_state) if check_deploy else "live"
+        else:
+            deploy_state = "idle"
         created = _parse_iso_timestamp(raw.get("created_at"))
         updated = _parse_iso_timestamp(raw.get("updated_at"))
         summary = cleaned_body[:400]
@@ -495,11 +498,11 @@ class Governance:
             issues = self.call_github("/issues", params={"state": "open", "sort": "updated", "direction": "desc", "per_page": 15})
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                for pr in pulls if isinstance(pulls, list) else ():
-                    self._upsert_github_item(db, pr, is_pr=True)
+                for idx, pr in enumerate(pulls if isinstance(pulls, list) else ()):
+                    self._upsert_github_item(db, pr, is_pr=True, check_deploy=idx < 3)
                 for issue in issues if isinstance(issues, list) else ():
                     if "pull_request" not in issue:
-                        self._upsert_github_item(db, issue, is_pr=False)
+                        self._upsert_github_item(db, issue, is_pr=False, check_deploy=False)
             self.last_sync = time.monotonic()
         except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error):
             pass

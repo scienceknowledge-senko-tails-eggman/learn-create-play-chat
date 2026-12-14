@@ -79,12 +79,13 @@ class Connection:
 APP_SCHEMA = (
     server.SCHEMA + server.practice.SCHEMA + server.study.SCHEMA
     + server.people.SCHEMA + server.identity.SCHEMA + server.feedback.SCHEMA + server.governance.SCHEMA
+    + server.homepage_layouts.SCHEMA
     + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
     + "CREATE TABLE IF NOT EXISTS app_schema (id INTEGER PRIMARY KEY, version INTEGER NOT NULL);"
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 
 class Database:
@@ -117,7 +118,8 @@ class Database:
                     # The playground tables are additive. Existing deployments can still read the base schema.
                     playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
                     gov_logs = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_logs'").fetchone()
-                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs:
+                    hp_layouts = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='homepage_layouts'").fetchone()
+                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs and hp_layouts:
                         self.ready = True
                         return
                 with db:

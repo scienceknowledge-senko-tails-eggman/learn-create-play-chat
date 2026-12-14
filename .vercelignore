@@ -1,0 +1,14 @@
+native/
+tests/
+docs/
+worker/
+.github/
+.community/
+Dockerfile
+render.yaml
+README.md
+deploy/apps/*.java
+deploy/apps/*.xml
+deploy/apps/README.md
+deploy/apps/provision-snapshot.sh
+prototype/games/godot/editor/godot.editor.wasm.gz

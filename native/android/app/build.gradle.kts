@@ -43,6 +43,8 @@ android {
                 storePassword = keystorePassword
                 keyAlias = keyAliasEnv
                 keyPassword = keyPasswordEnv
+                enableV1Signing = true
+                enableV2Signing = true
             }
         }
     }
