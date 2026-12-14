@@ -84,7 +84,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 
 class Database:
@@ -116,8 +116,8 @@ class Database:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
                     # The playground tables are additive. Existing deployments can still read the base schema.
                     playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
-                    gov_table = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_proposals'").fetchone()
-                    if version and version["version"] == SCHEMA_VERSION and playground and gov_table:
+                    gov_logs = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_logs'").fetchone()
+                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs:
                         self.ready = True
                         return
                 with db:
@@ -126,6 +126,7 @@ class Database:
                         if statement.strip():
                             db.execute(statement)
                     server.uploads.migrate(db)
+                    server.governance.migrate(db)
                     db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
                     db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
                     db.execute("""

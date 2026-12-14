@@ -43,6 +43,25 @@ function saveViewPreference(mode) {
   }
 }
 
+function formatCountdown(seconds) {
+  const clamped = Math.max(0, Math.floor(seconds));
+  const mins = Math.floor(clamped / 60);
+  const secs = clamped % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
+
+function formatTimestamp(epochSeconds) {
+  if (!epochSeconds) return '';
+  const date = new Date(epochSeconds * 1000);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
 function kindLabel(proposal) {
   if (proposal.githubKind === 'pr' && proposal.githubNumber) {
     return `PR #${proposal.githubNumber}`;
@@ -52,12 +71,51 @@ function kindLabel(proposal) {
   return t('Site change');
 }
 
+function renderVoterGroup(label, voters, cls) {
+  const row = el('div', undefined, 'voter-group');
+  row.append(el('span', `${label} (${voters.length}):`, 'voter-group-label'));
+  if (!voters.length) {
+    row.append(el('span', t('None yet'), 'governance-log-detail'));
+    return row;
+  }
+  for (const voter of voters) {
+    const suffix = voter.confirmed ? ' ✓' : '';
+    row.append(el('span', `${voter.label}${suffix}`, `voter-chip ${cls}`));
+  }
+  return row;
+}
+
+function renderLogList(logs, includeProposalTitle) {
+  const ul = el('ul', undefined, 'governance-log-list');
+  for (const entry of logs) {
+    const li = el('li', undefined, 'governance-log-item');
+    const main = el('div', undefined, 'governance-log-main');
+    if (includeProposalTitle && entry.proposalTitle) {
+      main.append(el('span', entry.proposalTitle, 'governance-log-title'));
+    }
+    const textLine = entry.detail || `${entry.actor}: ${entry.event}`;
+    main.append(el('span', textLine, 'governance-log-detail'));
+
+    const meta = el('span', undefined, 'governance-log-meta');
+    meta.append(
+      el('span', `+${entry.approvals} / -${entry.rejections}`),
+      el('span', formatTimestamp(entry.created)),
+    );
+    li.append(main, meta);
+    ul.append(li);
+  }
+  return ul;
+}
+
 function mountGovernance(root) {
   let viewMode = readViewPreference();
   let activeFilter = 'all';
   let latestData = null;
   let sessionReady = false;
   let busyId = null;
+  let finalizePending = false;
+  const openDetailsIds = new Set();
+  const countdownNodes = new Map();
 
   const restoreBar = el('div', undefined, 'governance-hidden-restore');
   const restoreBtn = el('button', t('Show live changes & community voting'), 'tool-button');
@@ -71,7 +129,7 @@ function mountGovernance(root) {
   dot.setAttribute('aria-hidden', 'true');
   const heading = el('h2', t('Live Site Changes & Community Voting'));
   heading.id = 'governance-heading';
-  const rulePill = el('span', t('10 approvals applies · 10 rejections declines · Overrides owner'), 'governance-rule-pill');
+  const rulePill = el('span', t('10 approvals applies · 10 rejections declines · Countdown confirmation'), 'governance-rule-pill');
   barTitle.append(dot, heading, rulePill);
 
   const controls = el('div', undefined, 'governance-bar-controls');
@@ -91,12 +149,15 @@ function mountGovernance(root) {
   const statusLine = el('p', t('Loading live changes & votes…'), 'governance-status');
   statusLine.setAttribute('role', 'status');
   const listWrap = el('div', undefined, 'governance-list');
+  const historyWrap = el('div', undefined, 'governance-history');
+  historyWrap.hidden = true;
 
   const filterDefs = [
     ['all', t('All')],
     ['in_progress', t('In Progress')],
     ['approved', t('Approved')],
     ['denied', t('Denied')],
+    ['history', t('Changes History & Logs')],
   ];
   const filterButtons = new Map();
   for (const [key, label] of filterDefs) {
@@ -120,7 +181,7 @@ function mountGovernance(root) {
     loadGovernance().catch(() => {});
   });
   toolbar.append(filtersWrap, refreshBtn);
-  body.append(toolbar, statusLine, listWrap);
+  body.append(toolbar, statusLine, listWrap, historyWrap);
   root.replaceChildren(bar, miniSummary, body);
 
   function applyViewMode() {
@@ -162,7 +223,9 @@ function mountGovernance(root) {
     renderProposals();
     try {
       await ensureSession();
-      const nextVote = proposal.myVote === desiredVote ? 'clear' : desiredVote;
+      const nextVote = desiredVote === 'confirm'
+        ? 'confirm'
+        : (proposal.myVote === desiredVote ? 'clear' : desiredVote);
       const result = await request('/api/governance/vote', {
         proposalId: proposal.id,
         vote: nextVote,
@@ -172,6 +235,7 @@ function mountGovernance(root) {
           item.id === result.proposal.id ? result.proposal : item);
       }
       statusLine.textContent = '';
+      loadGovernance().catch(() => {});
     } catch (error) {
       statusLine.textContent = error?.message || t('Could not record your vote right now.');
     } finally {
@@ -204,6 +268,43 @@ function mountGovernance(root) {
     }
   }
 
+  function renderCountdownBox(proposal) {
+    const box = el('div', undefined, 'proposal-countdown');
+    const topRow = el('div', undefined, 'proposal-countdown-row');
+    const actionText = proposal.pendingOutcome === 'approved'
+      ? t('Confirmation countdown before applying change:')
+      : t('Confirmation countdown before declining change:');
+    const remaining = proposal.confirmUntil
+      ? Math.max(0, proposal.confirmUntil - Math.floor(Date.now() / 1000))
+      : proposal.secondsRemaining || 0;
+    const timerBadge = el('span', formatCountdown(remaining), 'proposal-countdown-timer');
+    countdownNodes.set(proposal.id, { node: timerBadge, confirmUntil: proposal.confirmUntil });
+    topRow.append(el('strong', actionText), timerBadge);
+
+    const hint = el(
+      'span',
+      t('You can still switch your vote mid-vote or confirm your selection before the timer ends.'),
+    );
+    box.append(topRow, hint);
+
+    if (proposal.myVote) {
+      const confirmBtn = el(
+        'button',
+        proposal.myConfirmed
+          ? `✓ ${t('Selection confirmed')} (${proposal.confirmedCount} ${t('confirmed')})`
+          : `${t('Confirm my selection')} (${proposal.myVote})`,
+        'tool-button',
+      );
+      confirmBtn.type = 'button';
+      confirmBtn.disabled = proposal.myConfirmed || busyId === proposal.id;
+      confirmBtn.addEventListener('click', () => {
+        handleVote(proposal, 'confirm').catch(() => {});
+      });
+      box.append(confirmBtn);
+    }
+    return box;
+  }
+
   function renderProposalCard(proposal, isOwner) {
     const card = el('article', undefined, 'proposal-card');
 
@@ -228,6 +329,10 @@ function mountGovernance(root) {
       const summary = el('p', proposal.summary.length > 180 ? `${proposal.summary.slice(0, 177)}…` : proposal.summary, 'proposal-summary');
       summary.dir = 'auto';
       card.append(summary);
+    }
+
+    if (proposal.confirming && proposal.confirmUntil) {
+      card.append(renderCountdownBox(proposal));
     }
 
     const rollout = el('div', undefined, 'proposal-rollout');
@@ -280,6 +385,30 @@ function mountGovernance(root) {
     votes.append(approveBtn, rejectBtn);
     card.append(votes);
 
+    const logs = Array.isArray(proposal.logs) ? proposal.logs : [];
+    const details = el('details', undefined, 'proposal-details');
+    if (openDetailsIds.has(proposal.id)) details.open = true;
+    details.addEventListener('toggle', () => {
+      if (details.open) openDetailsIds.add(proposal.id);
+      else openDetailsIds.delete(proposal.id);
+    });
+    details.append(
+      el(
+        'summary',
+        `${t('Vote log & history')} (${proposal.approvals} ${t('approved')} · ${proposal.rejections} ${t('rejected')} · ${logs.length} ${t('events')})`,
+      ),
+    );
+    const votersWrap = el('div', undefined, 'proposal-voters');
+    votersWrap.append(
+      renderVoterGroup(t('Approved by'), proposal.approvers || [], 'is-approve'),
+      renderVoterGroup(t('Rejected by'), proposal.rejectors || [], 'is-reject'),
+    );
+    details.append(votersWrap);
+    if (logs.length) {
+      details.append(renderLogList(logs, false));
+    }
+    card.append(details);
+
     if (isOwner && proposal.canVote) {
       const ownerBar = el('div', undefined, 'proposal-owner-bar');
       ownerBar.append(el('span', t('Owner shortcut (community can override with 10 votes):')));
@@ -300,7 +429,7 @@ function mountGovernance(root) {
     }
 
     const footer = el('div', undefined, 'proposal-footer');
-    footer.append(el('span', proposal.canVote ? t('Live sync · Site, GitHub & Vercel') : t('Community threshold reached')));
+    footer.append(el('span', proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized')));
     const ghUrl = safeGitHubUrl(proposal.githubUrl);
     if (ghUrl) {
       const link = el('a', `${t('Follow on GitHub')} →`);
@@ -314,6 +443,7 @@ function mountGovernance(root) {
   }
 
   function renderProposals() {
+    countdownNodes.clear();
     const proposals = latestData?.proposals || [];
     const activeCount = proposals.filter((item) => item.status === 'in_progress').length;
     const lead = proposals[0];
@@ -328,6 +458,22 @@ function mountGovernance(root) {
       miniSummary.append(el('span', t('No proposed site changes yet. Submit one in Feedback!')));
     }
 
+    if (activeFilter === 'history') {
+      listWrap.hidden = true;
+      historyWrap.hidden = false;
+      const historyLogs = latestData?.historyLogs || [];
+      historyWrap.replaceChildren();
+      if (!historyLogs.length) {
+        statusLine.textContent = t('No site change history logs recorded yet.');
+        return;
+      }
+      statusLine.textContent = t('Full reference log of site changes, approvals, rejections, and mid-vote switches.');
+      historyWrap.append(renderLogList(historyLogs, true));
+      return;
+    }
+
+    listWrap.hidden = false;
+    historyWrap.hidden = true;
     const visible = activeFilter === 'all'
       ? proposals
       : proposals.filter((item) => item.status === activeFilter);
@@ -340,8 +486,25 @@ function mountGovernance(root) {
       return;
     }
     statusLine.textContent = '';
-    for (const proposal of visible.slice(0, 6)) {
+    for (const proposal of visible.slice(0, 8)) {
       listWrap.append(renderProposalCard(proposal, Boolean(latestData?.isOwner)));
+    }
+  }
+
+  function tickCountdowns() {
+    if (!countdownNodes.size) return;
+    const nowSec = Math.floor(Date.now() / 1000);
+    let expired = false;
+    for (const { node, confirmUntil } of countdownNodes.values()) {
+      const left = Math.max(0, confirmUntil - nowSec);
+      node.textContent = formatCountdown(left);
+      if (left === 0) expired = true;
+    }
+    if (expired && !finalizePending) {
+      finalizePending = true;
+      loadGovernance().catch(() => {}).finally(() => {
+        finalizePending = false;
+      });
     }
   }
 
@@ -362,6 +525,7 @@ function mountGovernance(root) {
   globalThis.addEventListener('lcpc:governance-refresh', () => {
     loadGovernance().catch(() => {});
   });
+  setInterval(tickCountdowns, 1000);
   setInterval(() => {
     if (!document.hidden && viewMode !== 'hidden') {
       loadGovernance().catch(() => {});

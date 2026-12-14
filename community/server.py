@@ -671,6 +671,9 @@ class Handler(SimpleHTTPRequestHandler):
                         response = service.owner_action(db, user, data)
                     elif path == "/api/governance/propose":
                         response = {"proposal": service.create_local_proposal(db, user, data)}
+                    elif path == "/api/governance/finalize":
+                        service.finalize_due(db)
+                        response = service.list_proposals(db, user, sync=False)
                     else:
                         raise ApiError(404, "This governance action is unavailable.")
             self.json_response(200, response)
@@ -925,6 +928,7 @@ def main():
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
+        governance.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
         db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
     captions = Captions(RUNTIME)
