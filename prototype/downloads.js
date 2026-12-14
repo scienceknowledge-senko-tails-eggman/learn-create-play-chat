@@ -191,11 +191,37 @@ function renderPlatformCard(platform, detectedOs, isFullView) {
 
 function renderAltStoreBox(container, manifest) {
   const sourceUrl = new URL(manifest.altStoreSourceUrl || '/downloads/altstore.json', location.origin).toString();
+  const iosIpa = (manifest.platforms?.ios?.assets || []).find((item) => item.kind === 'ipa');
+  const ipaUrl = iosIpa ? new URL(iosIpa.downloadUrl, location.origin).toString() : '';
+  const otaUrl = new URL(manifest.otaManifestUrl || '/downloads/ios-manifest.plist', location.origin).toString();
+
   const card = el('section', undefined, 'downloads-notes-card');
   card.append(
-    el('h2', t('iOS automatic updates (AltStore / SideStore)')),
-    el('p', t('Add this site feed URL in AltStore or SideStore so iOS receives automatic native app updates directly from this site without opening GitHub.'), 'downloads-status'),
+    el('h2', t('iOS 1-tap install & automatic updates')),
+    el('p', t('On iPhone and iPad, site updates sync automatically in the background. For native .ipa updates without manual file handling, install via SideStore, AltStore, TrollStore, or signed OTA:'), 'downloads-status'),
   );
+
+  const quickActions = el('div', undefined, 'tool-actions');
+  if (manifest.signedIpa) {
+    const otaLink = el('a', t('Install Directly on iPhone (OTA)'), 'primary');
+    otaLink.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(otaUrl)}`;
+    quickActions.append(otaLink);
+  }
+  const sideStoreLink = el('a', t('Add Auto-Updates in SideStore'), 'primary');
+  sideStoreLink.href = `sidestore://source?url=${encodeURIComponent(sourceUrl)}`;
+  quickActions.append(sideStoreLink);
+
+  const altStoreLink = el('a', t('Add Auto-Updates in AltStore'), 'tool-button');
+  altStoreLink.href = `altstore://source?url=${encodeURIComponent(sourceUrl)}`;
+  quickActions.append(altStoreLink);
+
+  if (ipaUrl) {
+    const trollLink = el('a', t('1-Tap Install via TrollStore'), 'tool-button');
+    trollLink.href = `apple-magnifier://install?url=${encodeURIComponent(ipaUrl)}`;
+    quickActions.append(trollLink);
+  }
+  card.append(quickActions);
+
   const row = el('div', undefined, 'downloads-altstore-row');
   const input = el('input');
   input.type = 'text';

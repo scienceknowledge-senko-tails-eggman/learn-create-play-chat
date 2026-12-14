@@ -1,24 +1,35 @@
 package app.learncreateplaychat.app
 
 import android.app.Activity
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageInstaller
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.LinearLayout
+import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.core.content.FileProvider
 import org.json.JSONObject
 import java.io.File
+import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 
-class AppUpdater(private val activity: Activity) {
+class AppUpdater(
+    private val activity: Activity,
+    private val requestInstallPermission: (Intent) -> Unit
+) {
 
     private val executor = Executors.newSingleThreadExecutor()
+    @Volatile
+    private var pendingApkFile: File? = null
 
     fun preferredArch(): String {
         val abis = Build.SUPPORTED_ABIS ?: emptyArray()
@@ -28,6 +39,18 @@ class AppUpdater(private val activity: Activity) {
             return "x64"
         }
         return "arm64"
+    }
+
+    fun resumePendingInstall() {
+        val apkFile = pendingApkFile ?: return
+        if (!apkFile.exists()) {
+            pendingApkFile = null
+            return
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || activity.packageManager.canRequestPackageInstalls()) {
+            pendingApkFile = null
+            commitPackageInstallerSession(apkFile)
+        }
     }
 
     fun checkForUpdates(manual: Boolean = false) {
@@ -75,9 +98,9 @@ class AppUpdater(private val activity: Activity) {
                     if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                     AlertDialog.Builder(activity)
                         .setTitle("Update Available (v$latestVersion)")
-                        .setMessage("A newer native version of Learn Create Play Chat is ready. Download and install now?")
-                        .setPositiveButton("Update Now") { _, _ ->
-                            downloadAndInstall(fullUrl, fileName, expectedSha)
+                        .setMessage("Learn Create Play Chat v$latestVersion is ready. Download, verify, and install automatically now?")
+                        .setPositiveButton("Install Update") { _, _ ->
+                            downloadAndInstall(fullUrl, fileName, expectedSha, latestVersion)
                         }
                         .setNegativeButton("Later", null)
                         .show()
@@ -96,8 +119,33 @@ class AppUpdater(private val activity: Activity) {
         }
     }
 
-    private fun downloadAndInstall(urlString: String, fileName: String, expectedSha: String) {
-        Toast.makeText(activity, "Downloading update…", Toast.LENGTH_SHORT).show()
+    private fun downloadAndInstall(
+        urlString: String,
+        fileName: String,
+        expectedSha: String,
+        latestVersion: String
+    ) {
+        val density = activity.resources.displayMetrics.density
+        val pad = (20 * density).toInt()
+        val statusText = TextView(activity).apply {
+            text = "Downloading v$latestVersion…"
+        }
+        val progressBar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
+            isIndeterminate = true
+            max = 100
+        }
+        val container = LinearLayout(activity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(pad, pad, pad, pad)
+            addView(statusText)
+            addView(progressBar)
+        }
+        val progressDialog = AlertDialog.Builder(activity)
+            .setTitle("Installing Update")
+            .setView(container)
+            .setCancelable(false)
+            .show()
+
         executor.execute {
             try {
                 val updatesDir = File(activity.cacheDir, "updates").apply { mkdirs() }
@@ -111,7 +159,11 @@ class AppUpdater(private val activity: Activity) {
                 if (connection.responseCode !in 200..299) {
                     throw IllegalStateException("Download HTTP ${connection.responseCode}")
                 }
+                val totalLength = connection.contentLengthLong
                 val digest = MessageDigest.getInstance("SHA-256")
+                var downloaded = 0L
+                var lastPct = -1
+
                 connection.inputStream.use { input ->
                     FileOutputStream(targetFile).use { output ->
                         val buffer = ByteArray(16 * 1024)
@@ -120,6 +172,18 @@ class AppUpdater(private val activity: Activity) {
                             if (count <= 0) break
                             output.write(buffer, 0, count)
                             digest.update(buffer, 0, count)
+                            downloaded += count
+                            if (totalLength > 0) {
+                                val pct = ((downloaded * 100) / totalLength).toInt().coerceIn(0, 100)
+                                if (pct != lastPct) {
+                                    lastPct = pct
+                                    activity.runOnUiThread {
+                                        progressBar.isIndeterminate = false
+                                        progressBar.progress = pct
+                                        statusText.text = "Downloading v$latestVersion… $pct%"
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -130,9 +194,15 @@ class AppUpdater(private val activity: Activity) {
                         throw SecurityException("Checksum mismatch")
                     }
                 }
-                activity.runOnUiThread { installApk(targetFile) }
+                activity.runOnUiThread {
+                    statusText.text = "Applying update…"
+                    progressBar.isIndeterminate = true
+                    progressDialog.dismiss()
+                    installApk(targetFile)
+                }
             } catch (_: Exception) {
                 activity.runOnUiThread {
+                    progressDialog.dismiss()
                     Toast.makeText(
                         activity,
                         "Update download failed. Please try again later.",
@@ -147,21 +217,65 @@ class AppUpdater(private val activity: Activity) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             !activity.packageManager.canRequestPackageInstalls()
         ) {
+            pendingApkFile = apkFile
             AlertDialog.Builder(activity)
-                .setTitle("Allow App Installs")
-                .setMessage("Enable installing unknown apps for Learn Create Play Chat to apply updates automatically.")
+                .setTitle("Allow Automatic Updates")
+                .setMessage("Enable installing updates for Learn Create Play Chat once. Installation will resume automatically as soon as you return.")
                 .setPositiveButton("Open Settings") { _, _ ->
                     val intent = Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:${activity.packageName}")
                     )
-                    activity.startActivity(intent)
+                    requestInstallPermission(intent)
                 }
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton("Cancel") { _, _ ->
+                    pendingApkFile = null
+                }
                 .show()
             return
         }
 
+        commitPackageInstallerSession(apkFile)
+    }
+
+    private fun commitPackageInstallerSession(apkFile: File) {
+        executor.execute {
+            try {
+                val packageInstaller = activity.packageManager.packageInstaller
+                val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
+                    setAppPackageName(activity.packageName)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+                    }
+                }
+                val sessionId = packageInstaller.createSession(params)
+                packageInstaller.openSession(sessionId).use { session ->
+                    session.openWrite("base.apk", 0, apkFile.length()).use { out ->
+                        FileInputStream(apkFile).use { input ->
+                            input.copyTo(out)
+                        }
+                        session.fsync(out)
+                    }
+                    val callbackIntent = Intent(activity, InstallResultReceiver::class.java)
+                    val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+                    val pendingIntent = PendingIntent.getBroadcast(
+                        activity,
+                        sessionId,
+                        callbackIntent,
+                        flags
+                    )
+                    session.commit(pendingIntent.intentSender)
+                }
+            } catch (_: Exception) {
+                activity.runOnUiThread {
+                    fallbackActionViewInstall(apkFile)
+                }
+            }
+        }
+    }
+
+    private fun fallbackActionViewInstall(apkFile: File) {
         val apkUri = FileProvider.getUriForFile(
             activity,
             "${activity.packageName}.fileprovider",
