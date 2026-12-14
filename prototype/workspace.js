@@ -31,23 +31,25 @@ const FOCUS_KEY = 'lcpc:sensory-focus';
 const STAGE_KEY = 'lcpc:home-stage';
 
 const SITE_LAYOUTS = [
-  { id: 'sanctuary', name: 'Calm Sanctuary', desc: 'Uncluttered centered flow, one calm area at a time (Autism & ADHD friendly).' },
-  { id: 'bento', name: 'Bento Studio', desc: 'Modern asymmetric tile grid with crisp hover motion and docked rail.' },
-  { id: 'dock', name: 'Clubhouse Dock', desc: 'Open canvas with a floating bottom glass dock that bounces on hover.' },
-  { id: 'editorial', name: 'Quiet Editorial', desc: 'Warm serif reading room with generous margins and hairline dividers.' },
-  { id: 'rail', name: 'Workspace Rail', desc: 'Classic always-open grouped sidebar and full-width workspace.' },
+  { id: 'sanctuary', name: 'Calm Sanctuary', desc: 'Floating pill top island, detached glass drawer, and one-section-at-a-time home.' },
+  { id: 'bento', name: 'Bento Studio', desc: 'Architectural command strip, framed Bento card rail, and 12-col tile grid.' },
+  { id: 'dock', name: 'Clubhouse Dock', desc: 'Transparent corner status, floating bottom glass dock, and centered 2x2 App Launchpad.' },
+  { id: 'editorial', name: 'Quiet Editorial', desc: 'Literary serif masthead, underlined chapter nav, and ruled table-of-contents drawer.' },
+  { id: 'rail', name: 'Workspace Rail', desc: 'Contrast-tinted pro vertical rail and compact studio toolbar.' },
 ];
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
 
 const CALM_THEMES = [
-  { id: 'original', name: 'Calm Studio', colors: ['#f5f2ec', '#fcfbf8', '#4a558c'] },
-  { id: 'deep-slate', name: 'Deep Slate', colors: ['#141820', '#1c222d', '#8ca6db'] },
-  { id: 'forest-dusk', name: 'Forest Dusk', colors: ['#131b19', '#1b2623', '#7ec4ad'] },
-  { id: 'warm-cocoa', name: 'Warm Cocoa', colors: ['#1a1614', '#241f1c', '#d9a77a'] },
-  { id: 'soft-dusk', name: 'Soft Dusk', colors: ['#1f1a26', '#2a2334', '#c9a3d1'] },
-  { id: 'midnight', name: 'Soft Midnight', colors: ['#141320', '#1e1c2e', '#a99ee6'] },
-  { id: 'warm-sand', name: 'Warm Sand', colors: ['#ede7dc', '#f7f3eb', '#6d5847'] },
-  { id: 'misty-sage', name: 'Misty Sage', colors: ['#e8efe9', '#f4f8f5', '#366857'] },
+  { id: 'original', name: 'Warm Studio', mood: 'Light · Linen & Indigo', colors: ['#f5f0e6', '#fdfbf7', '#3f528c', '#c46d50'] },
+  { id: 'nordic-fjord', name: 'Nordic Fjord', mood: 'Dark · Arctic Slate & Teal', colors: ['#1b2330', '#242f40', '#6ec6ca', '#e5b869'] },
+  { id: 'kyoto-matcha', name: 'Kyoto Matcha', mood: 'Dark · Moss & Bamboo', colors: ['#151d17', '#1f2a22', '#93c47d', '#e08e6d'] },
+  { id: 'espresso-vinyl', name: 'Espresso Vinyl', mood: 'Dark · Roast & Honey', colors: ['#1f1814', '#2b221c', '#e5a95e', '#d2765a'] },
+  { id: 'plum-velvet', name: 'Plum Velvet', mood: 'Dark · Aubergine & Rose', colors: ['#1e1526', '#2b1f36', '#e091b5', '#e8c98f'] },
+  { id: 'abyssal-coral', name: 'Abyssal Coral', mood: 'Dark · Navy & Reef', colors: ['#0e1a2b', '#16263d', '#f08a6c', '#6fd4c1'] },
+  { id: 'matcha-paper', name: 'Sage Botanical', mood: 'Light · Pine & Ochre', colors: ['#e7efe8', '#f6faf6', '#2b614e', '#b87d3b'] },
+  { id: 'mediterranean', name: 'Amalfi Stone', mood: 'Light · Cobalt & Citrus', colors: ['#f4efe4', '#ffffff', '#1e5b94', '#d4882a'] },
+  { id: 'sakura-ink', name: 'Kyoto Blossom', mood: 'Light · Plum & Tea', colors: ['#f8eff1', '#fff9fa', '#8c3b5e', '#4b7a65'] },
+  { id: 'desert-clay', name: 'Terracotta', mood: 'Light · Sienna & Turquoise', colors: ['#f2e5d5', '#fbf5ec', '#a84a2d', '#2c7a7b'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
@@ -168,6 +170,9 @@ function closeSections(returnFocus = true) {
 
 function openSections() {
   if (focusMode) setFocusMode(false);
+  if (siteLayout === 'dock' && wide.matches && sidebar) {
+    for (const pillar of sidebar.querySelectorAll('.sidebar-pillar')) pillar.open = true;
+  }
   update({ sidebar: true });
   if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
     (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseBtn)?.focus();
@@ -377,17 +382,25 @@ function createThemeSwatchButton(theme, onPick) {
   btn.className = 'calm-theme-swatch';
   btn.dataset.themeId = theme.id;
 
-  const dots = document.createElement('span');
-  dots.className = 'swatch-dots';
-  dots.setAttribute('aria-hidden', 'true');
+  const strip = document.createElement('span');
+  strip.className = 'swatch-strip';
+  strip.setAttribute('aria-hidden', 'true');
   for (const hex of theme.colors) {
-    const dot = document.createElement('i');
-    dot.style.background = hex;
-    dots.append(dot);
+    const bar = document.createElement('i');
+    bar.style.background = hex;
+    strip.append(bar);
   }
+  const meta = document.createElement('span');
+  meta.className = 'swatch-meta';
   const label = document.createElement('span');
   label.textContent = theme.name;
-  btn.append(dots, label);
+  meta.append(label);
+
+  const mood = document.createElement('span');
+  mood.className = 'swatch-mood';
+  mood.textContent = theme.mood;
+
+  btn.append(strip, meta, mood);
   btn.addEventListener('click', () => onPick(theme.id));
   return btn;
 }
@@ -446,7 +459,7 @@ function createLookStudioDialog() {
   const themeSection = document.createElement('section');
   const themeHeading = document.createElement('h3');
   themeHeading.className = 'layout-section-title';
-  themeHeading.textContent = 'Calmer & Darker Themes';
+  themeHeading.textContent = '10 Signature Palettes (5 Dark · 5 Light)';
   const swatchGrid = document.createElement('div');
   swatchGrid.className = 'calm-theme-swatches';
   const themeSwatches = [];
@@ -748,8 +761,21 @@ sidebar?.addEventListener('click', event => {
   }
 });
 
+/* Smooth page-transition progress bar when navigating between internal pages */
+document.addEventListener('click', event => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href]');
+  if (!link || link.target === '_blank' || link.hasAttribute('download')) return;
+  let dest;
+  try { dest = new URL(link.href, location.href); } catch { return; }
+  if (dest.origin !== location.origin) return;
+  if (dest.pathname === location.pathname && dest.search === location.search) return;
+  root.classList.add('is-navigating');
+});
+
 wide.addEventListener('change', renderWorkspaceNavigation);
 window.addEventListener('pageshow', () => {
+  root.classList.remove('is-navigating');
   preferences = readJson(NAV_KEY, preferences);
   siteLayout = readLayout();
   focusMode = readBool(FOCUS_KEY, false);

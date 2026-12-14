@@ -3,17 +3,28 @@ import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
-  original: { label: 'Calm Studio (Default)', canvas: '#f5f2ec', surface: '#fcfbf8', accent: '#4a558c' },
-  'deep-slate': { label: 'Deep Slate (Dark Calm)', canvas: '#141820', surface: '#1c222d', accent: '#8ca6db' },
-  'forest-dusk': { label: 'Forest Dusk (Dark Sage)', canvas: '#131b19', surface: '#1b2623', accent: '#7ec4ad' },
-  'warm-cocoa': { label: 'Warm Cocoa (Dark Cozy)', canvas: '#1a1614', surface: '#241f1c', accent: '#d9a77a' },
-  'soft-dusk': { label: 'Soft Dusk (Dark Plum)', canvas: '#1f1a26', surface: '#2a2334', accent: '#c9a3d1' },
-  midnight: { label: 'Soft Midnight (Dark)', canvas: '#141320', surface: '#1e1c2e', accent: '#a99ee6' },
-  'warm-sand': { label: 'Warm Sand (Low-Glare Light)', canvas: '#ede7dc', surface: '#f7f3eb', accent: '#6d5847' },
-  'misty-sage': { label: 'Misty Sage (Calm Light)', canvas: '#e8efe9', surface: '#f4f8f5', accent: '#366857' },
-  ocean: { label: 'Calm Ocean', canvas: '#e6eff3', surface: '#f4f9fb', accent: '#286475' },
-  orchard: { label: 'Orchard', canvas: '#edf3e8', surface: '#f8fbf5', accent: '#406332' },
-  sunset: { label: 'Soft Sunset', canvas: '#f7eee8', surface: '#fcf8f4', accent: '#944c63' },
+  original: { label: 'Warm Studio (Default)', canvas: '#f5f0e6', surface: '#fdfbf7', accent: '#3f528c', secondary: '#c46d50', rail: '#ede6d8' },
+  'nordic-fjord': { label: 'Nordic Fjord (Dark · Slate & Ice Teal)', canvas: '#1b2330', surface: '#242f40', accent: '#6ec6ca', secondary: '#e5b869', rail: '#151c27' },
+  'kyoto-matcha': { label: 'Kyoto Matcha (Dark · Moss & Jade)', canvas: '#151d17', surface: '#1f2a22', accent: '#93c47d', secondary: '#e08e6d', rail: '#101712' },
+  'espresso-vinyl': { label: 'Espresso Vinyl (Dark · Roast & Honey)', canvas: '#1f1814', surface: '#2b221c', accent: '#e5a95e', secondary: '#d2765a', rail: '#17110e' },
+  'plum-velvet': { label: 'Plum Velvet (Dark · Aubergine & Rose)', canvas: '#1e1526', surface: '#2b1f36', accent: '#e091b5', secondary: '#e8c98f', rail: '#160f1d' },
+  'abyssal-coral': { label: 'Abyssal Coral (Dark · Deep Navy & Reef)', canvas: '#0e1a2b', surface: '#16263d', accent: '#f08a6c', secondary: '#6fd4c1', rail: '#0a1320' },
+  'matcha-paper': { label: 'Sage Botanical (Light · Pine & Ochre)', canvas: '#e7efe8', surface: '#f6faf6', accent: '#2b614e', secondary: '#b87d3b', rail: '#dce7de' },
+  mediterranean: { label: 'Amalfi Limestone (Light · Cobalt & Citrus)', canvas: '#f4efe4', surface: '#ffffff', accent: '#1e5b94', secondary: '#d4882a', rail: '#e9e2d2' },
+  'sakura-ink': { label: 'Kyoto Blossom (Light · Plum & Tea)', canvas: '#f8eff1', surface: '#fff9fa', accent: '#8c3b5e', secondary: '#4b7a65', rail: '#f0e1e5' },
+  'desert-clay': { label: 'Terracotta Desert (Light · Sienna & Turquoise)', canvas: '#f2e5d5', surface: '#fbf5ec', accent: '#a84a2d', secondary: '#2c7a7b', rail: '#e8d7c2' },
+};
+const legacyAliases = {
+  'deep-slate': 'nordic-fjord',
+  'forest-dusk': 'kyoto-matcha',
+  'warm-cocoa': 'espresso-vinyl',
+  'soft-dusk': 'plum-velvet',
+  midnight: 'abyssal-coral',
+  'warm-sand': 'desert-clay',
+  'misty-sage': 'matcha-paper',
+  ocean: 'mediterranean',
+  orchard: 'matcha-paper',
+  sunset: 'sakura-ink',
 };
 const original = { id: 'original' };
 const storageKey = 'lcpc:themes';
@@ -25,7 +36,10 @@ if (!document.querySelector('[data-accessibility="high-contrast"]')) {
 }
 
 export function validTheme(value) {
-  if (typeof value?.id === 'string' && Object.hasOwn(presets, value.id)) return { id: value.id };
+  if (typeof value?.id === 'string') {
+    if (Object.hasOwn(presets, value.id)) return { id: value.id };
+    if (Object.hasOwn(legacyAliases, value.id)) return { id: legacyAliases[value.id] };
+  }
   if (value?.id !== 'custom' || typeof value.name !== 'string' || !value.name.trim() ||
       [...value.name.trim()].length > 40 || !colors.every(key => typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key]))) return null;
   return { id: 'custom', name: value.name.trim(), canvas: value.canvas, surface: value.surface, accent: value.accent };
@@ -62,28 +76,40 @@ function luminance(hex) {
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
 const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#000000' : '#ffffff';
+const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#17151f' : '#f6f5f9';
+
+function mixHex(base, accent, weight) {
+  return '#' + base.slice(1).match(/../g).map((channel, index) => {
+    const target = Number.parseInt(accent.slice(1 + 2 * index, 3 + 2 * index), 16);
+    return Math.round(Number.parseInt(channel, 16) * (1 - weight) + target * weight).toString(16).padStart(2, '0');
+  }).join('');
+}
 
 export function paintTheme(target, palette) {
   const canvasLight = luminance(palette.canvas);
   const surfaceLight = luminance(palette.surface);
   const accentLight = luminance(palette.accent);
   const surfaceInk = foreground(surfaceLight);
-  const tint = '#' + palette.surface.slice(1).match(/../g).map((channel, index) => {
-    const accent = Number.parseInt(palette.accent.slice(1 + 2 * index, 3 + 2 * index), 16);
-    return Math.round(Number.parseInt(channel, 16) * 0.89 + accent * 0.11).toString(16).padStart(2, '0');
-  }).join('');
+  const tint = mixHex(palette.surface, palette.accent, 0.13);
+  const secondary = palette.secondary || mixHex(palette.accent, surfaceInk, 0.25);
+  const rail = palette.rail || mixHex(palette.canvas, palette.surface, 0.35);
   const values = {
     canvas: palette.canvas, surface: palette.surface, accent: palette.accent,
+    secondary, rail,
     'canvas-ink': foreground(canvasLight),
     'surface-ink': surfaceInk,
     'accent-ink': foreground(accentLight),
     'canvas-link': contrast(canvasLight, accentLight) >= 4.5 ? palette.accent : foreground(canvasLight),
-    'surface-link': contrast(surfaceLight, accentLight) >= 4.5 ? palette.accent : foreground(surfaceLight),
+    'surface-link': contrast(surfaceLight, accentLight) >= 4.5 ? palette.accent : surfaceInk,
     tint: contrast(luminance(tint), luminance(surfaceInk)) >= 4.5 ? tint : palette.surface,
-    scheme: foreground(canvasLight) === '#ffffff' ? 'dark' : 'light',
+    bg: tint,
+    scheme: contrast(canvasLight, 0) < contrast(canvasLight, 1) ? 'dark' : 'light',
   };
   for (const [property, value] of Object.entries(values)) target.style.setProperty('--theme-' + property, value);
+  if (target === html) {
+    html.style.backgroundColor = palette.canvas;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.canvas);
+  }
 }
 
 const button = document.createElement('button');
@@ -148,6 +174,8 @@ function refresh() {
     paintTheme(html, paletteFor(theme));
   } else {
     delete html.dataset.siteTheme;
+    html.style.removeProperty('background-color');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', presets.original.canvas);
   }
   find('follow-row').hidden = !room;
   followed.checked = room?.follow ?? true;

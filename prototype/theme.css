@@ -65,8 +65,10 @@
 html[data-site-theme]:not([data-high-contrast]) {
   color-scheme: var(--theme-scheme);
   color: var(--theme-canvas-ink);
-  background: var(--theme-canvas);
-  background-image: none;
+  background-color: var(--theme-canvas);
+  background-image:
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--theme-accent) 13%, transparent), transparent 44%),
+    radial-gradient(circle at 88% 82%, color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 12%, transparent), transparent 46%);
   --text: var(--theme-canvas-ink);
   --ink: var(--text);
   --muted: color-mix(in srgb, var(--theme-canvas-ink) 74%, var(--theme-canvas));
@@ -74,9 +76,43 @@ html[data-site-theme]:not([data-high-contrast]) {
   --green: var(--theme-accent);
   --surface: var(--theme-surface);
   --theme-bg: var(--theme-tint);
-  --line: color-mix(in srgb, var(--theme-surface-ink) 24%, var(--theme-surface));
+  --pillar-learn: var(--theme-accent);
+  --pillar-create: var(--theme-secondary, var(--theme-accent));
+  --pillar-play: color-mix(in srgb, var(--theme-accent) 60%, var(--theme-secondary, var(--theme-accent)));
+  --pillar-chat: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 72%, var(--theme-surface-ink));
+  --line: color-mix(in srgb, var(--theme-surface-ink) 22%, var(--theme-surface));
   --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.16);
   --shadow-hover: 0 14px 32px rgba(0, 0, 0, 0.24);
+}
+
+/* Signature dual-accent hero & destination harmony for each named theme */
+[data-site-theme]:not([data-high-contrast]) #library .hero {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--theme-surface) 88%, var(--theme-accent)) 0%,
+    color-mix(in srgb, var(--theme-surface) 86%, var(--theme-secondary, var(--theme-accent))) 100%);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, var(--line));
+}
+[data-site-theme]:not([data-high-contrast]) #library .hero-copy {
+  background: transparent;
+}
+[data-site-theme]:not([data-high-contrast]) [data-destination="learn"] {
+  background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-accent) 36%, var(--line));
+}
+[data-site-theme]:not([data-high-contrast]) [data-destination="create"] {
+  background: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 18%, var(--theme-surface));
+  border-color: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 38%, var(--line));
+}
+[data-site-theme]:not([data-high-contrast]) [data-destination="play"] {
+  background: color-mix(in srgb, var(--theme-accent) 11%, var(--theme-tint));
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--line));
+}
+[data-site-theme]:not([data-high-contrast]) [data-destination="chat"] {
+  background: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 12%, var(--theme-tint));
+  border-color: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 28%, var(--line));
+}
+[data-site-theme]:not([data-high-contrast]) .brand-mark {
+  background: linear-gradient(135deg, var(--theme-accent) 0%, var(--theme-secondary, var(--theme-accent)) 100%);
 }
 
 /* Keep labels paired with their surface across EVERY component and dialog, including dark themes. */
