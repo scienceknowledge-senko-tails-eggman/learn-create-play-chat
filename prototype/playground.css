@@ -37,6 +37,45 @@ html[data-vercel]:not([data-site-theme], [data-high-contrast]) {
 [data-destination="create"] { --tile: linear-gradient(160deg, #f8f0ec 0%, #f1e3dc 100%); --tile-border: rgba(176, 101, 76, 0.22); }
 [data-destination="play"] { --tile: linear-gradient(160deg, #ebf4f1 0%, #dcece7 100%); --tile-border: rgba(54, 114, 100, 0.22); }
 [data-destination="chat"] { --tile: linear-gradient(160deg, #f6eef2 0%, #eee0e8 100%); --tile-border: rgba(136, 82, 114, 0.22); }
+
+/* White & Blue theme only: bright Red, Yellow, Green, Blue for the 4 main cards left-to-right */
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(1) {
+  --tile: linear-gradient(155deg, #ff4757 0%, #e02438 100%);
+  --tile-border: #c81b31;
+  color: #ffffff;
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(2) {
+  --tile: linear-gradient(155deg, #ffe240 0%, #f5c411 100%);
+  --tile-border: #d9a906;
+  color: #18160c;
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(3) {
+  --tile: linear-gradient(155deg, #27cf63 0%, #16a34a 100%);
+  --tile-border: #11823b;
+  color: #ffffff;
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(4) {
+  --tile: linear-gradient(155deg, #2b8eff 0%, #1a66e8 100%);
+  --tile-border: #1350bf;
+  color: #ffffff;
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(-n+4) {
+  box-shadow: 0 10px 24px rgba(20, 24, 40, 0.16), inset 0 -4px rgba(0, 0, 0, 0.14);
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(1) small,
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(3) small,
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(4) small {
+  color: rgba(255, 255, 255, 0.93);
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(2) small {
+  color: #362e0e;
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(-n+4) .destination-art {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.22));
+}
+html:not([data-site-theme], [data-high-contrast]) .playground-destinations a:nth-child(3) .destination-art i:first-child {
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+}
 #library .hero { border-radius: 26px; background: var(--theme-surface, #eae7e0); }
 #library .hero-copy { background: var(--theme-surface, #eae7e0); }
 #library .hero h1 { max-width: 11ch; font-weight: 820; }
