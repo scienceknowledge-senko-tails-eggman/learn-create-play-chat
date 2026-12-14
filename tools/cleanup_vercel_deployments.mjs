@@ -64,7 +64,7 @@ for (const dep of all) {
 }
 
 const toDelete = all.filter((dep) => !keepIds.has(dep.uid));
-console.log(`Found ${all.length} deployment(s). Keeping ${keepIds.size} (active: ${activeProdId}). Deleting ${toDelete.length}.`);
+console.log(`Found ${all.length} deployment(s). Keeping ${keepIds.size}. Deleting ${toDelete.length}.`);
 
 let deleted = 0;
 let failed = 0;
