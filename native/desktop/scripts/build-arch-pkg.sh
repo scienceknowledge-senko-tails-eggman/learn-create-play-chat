@@ -48,7 +48,7 @@ StartupWMClass=learn-create-play-chat-desktop
 Categories=Education;Network;
 EOF
 
-cp "$DESKTOP_DIR/build/icon.png" "$PKG_ROOT/usr/share/icons/hicolor/512x512/apps/learn-create-play-chat.png"
+cp "$DESKTOP_DIR/build/icon-512.png" "$PKG_ROOT/usr/share/icons/hicolor/512x512/apps/learn-create-play-chat.png"
 
 INSTALLED_SIZE="$(du -sb "$PKG_ROOT" | awk '{print $1}')"
 
