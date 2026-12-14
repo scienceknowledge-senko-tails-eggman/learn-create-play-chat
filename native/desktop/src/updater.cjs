@@ -23,26 +23,6 @@ const {
 const execFileAsync = promisify(execFile);
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
 
-const MAC_BUNDLE_SWAP_SCRIPT = [
-  'PID="$1"',
-  'TARGET="$2"',
-  'SOURCE="$3"',
-  'WORKDIR="$4"',
-  'COUNT=0',
-  'while kill -0 "$PID" 2>/dev/null && [ "$COUNT" -lt 150 ]; do sleep 0.2; COUNT=$((COUNT + 1)); done',
-  'BACKUP="${TARGET}.lcpc-backup"',
-  'rm -rf "$BACKUP"',
-  'if mv "$TARGET" "$BACKUP" && mv "$SOURCE" "$TARGET"; then',
-  '  rm -rf "$BACKUP" "$WORKDIR"',
-  '  /usr/bin/xattr -dr com.apple.quarantine "$TARGET" 2>/dev/null || true',
-  '  /usr/bin/open -n "$TARGET"',
-  'else',
-  '  [ -d "$BACKUP" ] && [ ! -d "$TARGET" ] && mv "$BACKUP" "$TARGET"',
-  '  rm -rf "$WORKDIR"',
-  '  exit 1',
-  'fi',
-].join('\n');
-
 function supportsElectronAutoUpdater() {
   if (!app.isPackaged) return false;
   if (process.platform === 'win32') return true;
@@ -154,10 +134,18 @@ async function installMacUpdate(filePath, workDir) {
     targetBundle = path.join(userAppsDir, path.basename(currentBundle));
   }
 
+  const helperSource = path.join(__dirname, 'mac-swap-helper.cjs');
+  const helperCopy = path.join(workDir, 'mac-swap-helper.cjs');
+  await fs.promises.copyFile(helperSource, helperCopy);
+
   const child = spawn(
-    '/bin/sh',
-    ['-c', MAC_BUNDLE_SWAP_SCRIPT, 'lcpc-updater', String(process.pid), targetBundle, newBundle, workDir],
-    { detached: true, stdio: 'ignore' },
+    process.execPath,
+    [helperCopy, String(process.pid), targetBundle, newBundle, workDir],
+    {
+      detached: true,
+      stdio: 'ignore',
+      env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' },
+    },
   );
   child.unref();
   app.quit();
