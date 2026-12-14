@@ -32,24 +32,24 @@ const STAGE_KEY = 'lcpc:home-stage';
 
 const SITE_LAYOUTS = [
   { id: 'sanctuary', name: 'Calm Sanctuary', desc: 'Floating pill top island, detached glass drawer, and one-section-at-a-time home.' },
-  { id: 'bento', name: 'Bento Studio', desc: 'Architectural command strip, framed Bento card rail, and 12-col tile grid.' },
-  { id: 'dock', name: 'Clubhouse Dock', desc: 'Transparent corner status, floating bottom glass dock, and centered 2x2 App Launchpad.' },
+  { id: 'bento', name: 'Bento Studio', desc: 'Dot-grid mosaic board, top 4-col drop-down drawer, Hero beside 2×2 tiles & horizontal cards.' },
+  { id: 'dock', name: 'Clubhouse Dock', desc: 'Transparent corner status, floating bottom glass dock, and centered 2×2 App Launchpad.' },
   { id: 'editorial', name: 'Quiet Editorial', desc: 'Literary serif masthead, underlined chapter nav, and ruled table-of-contents drawer.' },
-  { id: 'rail', name: 'Workspace Rail', desc: 'Contrast-tinted pro vertical rail and compact studio toolbar.' },
+  { id: 'rail', name: 'Workspace Rail', desc: 'Deep-contrast permanent left pro rail, compact IDE toolbar, and sharp split panels.' },
 ];
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
 
 const CALM_THEMES = [
   { id: 'original', name: 'Warm Studio', mood: 'Light · Linen & Indigo', colors: ['#f5f0e6', '#fdfbf7', '#3f528c', '#c46d50'] },
-  { id: 'nordic-fjord', name: 'Nordic Fjord', mood: 'Dark · Arctic Slate & Teal', colors: ['#1b2330', '#242f40', '#6ec6ca', '#e5b869'] },
-  { id: 'kyoto-matcha', name: 'Kyoto Matcha', mood: 'Dark · Moss & Bamboo', colors: ['#151d17', '#1f2a22', '#93c47d', '#e08e6d'] },
-  { id: 'espresso-vinyl', name: 'Espresso Vinyl', mood: 'Dark · Roast & Honey', colors: ['#1f1814', '#2b221c', '#e5a95e', '#d2765a'] },
-  { id: 'plum-velvet', name: 'Plum Velvet', mood: 'Dark · Aubergine & Rose', colors: ['#1e1526', '#2b1f36', '#e091b5', '#e8c98f'] },
-  { id: 'abyssal-coral', name: 'Abyssal Coral', mood: 'Dark · Navy & Reef', colors: ['#0e1a2b', '#16263d', '#f08a6c', '#6fd4c1'] },
-  { id: 'matcha-paper', name: 'Sage Botanical', mood: 'Light · Pine & Ochre', colors: ['#e7efe8', '#f6faf6', '#2b614e', '#b87d3b'] },
-  { id: 'mediterranean', name: 'Amalfi Stone', mood: 'Light · Cobalt & Citrus', colors: ['#f4efe4', '#ffffff', '#1e5b94', '#d4882a'] },
-  { id: 'sakura-ink', name: 'Kyoto Blossom', mood: 'Light · Plum & Tea', colors: ['#f8eff1', '#fff9fa', '#8c3b5e', '#4b7a65'] },
-  { id: 'desert-clay', name: 'Terracotta', mood: 'Light · Sienna & Turquoise', colors: ['#f2e5d5', '#fbf5ec', '#a84a2d', '#2c7a7b'] },
+  { id: 'synth-dusk', name: 'Retro Synthwave', mood: 'Dark · Neon Grid & Pink/Cyan', colors: ['#120b24', '#1d1338', '#ff5ca8', '#3ce8d8'] },
+  { id: 'forest-hearth', name: 'Woodland Cabin', mood: 'Dark · Deep Pine & Amber', colors: ['#131b15', '#1c281f', '#e8a44c', '#6fb583'] },
+  { id: 'obsidian-gold', name: 'Noir Atelier', mood: 'Dark · OLED Black & Gold', colors: ['#0b0b0d', '#151518', '#d8b36a', '#8e95a5'] },
+  { id: 'nordic-aurora', name: 'Arctic Aurora', mood: 'Dark · Frosted Glass & Mint', colors: ['#0d1b2a', '#15283d', '#4ee1c1', '#7cb8ff'] },
+  { id: 'terracotta-night', name: 'Marrakesh Night', mood: 'Dark · Espresso, Clay & Teal', colors: ['#1e1316', '#2c1c21', '#e67a52', '#45b7b8'] },
+  { id: 'bauhaus-pop', name: 'Bauhaus Print', mood: 'Light · Graphic Ink & Cobalt', colors: ['#f4f1ea', '#ffffff', '#1d4ed8', '#d93829'] },
+  { id: 'matcha-zen', name: 'Kyoto Tea House', mood: 'Light · Bamboo & Matcha', colors: ['#e5ede4', '#f6faf5', '#2b6147', '#a66838'] },
+  { id: 'pastel-candy', name: 'Soft Cloud Pop', mood: 'Light · Pastel Sky & Berry', colors: ['#f3eefa', '#ffffff', '#c73e7a', '#229b8e'] },
+  { id: 'retro-paper', name: 'Vintage Parchment', mood: 'Light · Lined Sepia & Ink', colors: ['#eae0cc', '#f6efe0', '#1f3a5f', '#a63429'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
@@ -90,7 +90,7 @@ function device() {
 }
 
 function layoutUsesDockedRail(layoutId) {
-  return layoutId === 'rail' || layoutId === 'bento';
+  return layoutId === 'rail';
 }
 
 function defaultNavState() {
@@ -170,7 +170,7 @@ function closeSections(returnFocus = true) {
 
 function openSections() {
   if (focusMode) setFocusMode(false);
-  if (siteLayout === 'dock' && wide.matches && sidebar) {
+  if ((siteLayout === 'dock' || siteLayout === 'bento') && wide.matches && sidebar) {
     for (const pillar of sidebar.querySelectorAll('.sidebar-pillar')) pillar.open = true;
   }
   update({ sidebar: true });
