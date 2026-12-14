@@ -164,36 +164,36 @@ def add_navigation(page, name, prefix):
       <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
       <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
       <span class="workspace-location" data-pillar="{active_pillar}">{label}</span>
-      <nav class="workspace-capsule-nav" aria-label="Primary areas">{capsule_links}</nav>
-      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Jump…</span><kbd class="workspace-kbd">⌘K</kbd></button>
+      <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
+      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
       <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
-      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Party</span></button>
-      <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span></button>
+      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Together</span></button>
+      <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Settings</span></button>
       <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
     </div>'''
     header_class = "header site-header" if name == "task.html" else "site-header"
     page = page.replace(f'<header class="{header_class}">',
                         f'{bar}\n<header class="{header_class}" id="workspace-header">', 1)
     rail = "\n".join((
-        '<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Explore the playground">',
+        '<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Menu">',
         '<div class="mobile-sheet-handle" aria-hidden="true"></div>',
         '<div class="playground-sidebar-top">',
         f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Learn Create Play Chat</span></a>',
         '<button type="button" class="sidebar-close-btn" id="workspace-sidebar-close" aria-label="Close menu">✕</button>',
         '</div>',
         '<div class="sidebar-presence" data-site-presence role="status"></div>',
-        '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Filter all 22 tools…" aria-label="Filter sections and tools" autocomplete="off"></div>',
+        '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Search pages and tools…" aria-label="Search pages and tools" autocomplete="off"></div>',
         '<div class="mobile-sheet-actions">',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-look">Look &amp; Themes</button>',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-look">Colors &amp; Layout</button>',
         '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-focus">Focus Mode</button>',
         '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-party">Work together</button>',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Settings &amp; Tools</button>',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Settings</button>',
         '</div>',
-        '<nav class="sidebar-nav" aria-label="All sections">',
+        '<nav class="sidebar-nav" aria-label="All pages">',
         *pillar_groups(),
-        '<p class="sidebar-empty" id="workspace-search-empty" hidden>No matching tools found.</p>',
+        '<p class="sidebar-empty" id="workspace-search-empty" hidden>Nothing found.</p>',
         '</nav></aside>',
-        '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close sections" tabindex="-1" hidden></button>',
+        '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close menu" tabindex="-1" hidden></button>',
     ))
     page = page.replace('</header>', '</header>\n' + rail, 1)
     mobile_tabs = (
@@ -221,7 +221,7 @@ def add_navigation(page, name, prefix):
         '<button type="button" class="dock-item" id="dock-focus-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg><span>Focus</span></button>'
         '\n</nav>'
     )
-    focus_exit = '<button type="button" class="focus-exit-pill" id="workspace-focus-exit" hidden>Exit Focus Mode</button>'
+    focus_exit = '<button type="button" class="focus-exit-pill" id="workspace-focus-exit" hidden>Leave Focus</button>'
     mobile_bar = (
         dock_bar + '\n' + focus_exit + '\n'
         '<nav class="mobile-tab-bar" aria-label="Mobile navigation">\n'
@@ -247,9 +247,9 @@ def add_navigation(page, name, prefix):
             marker = '</div>\n  </header>' if name == "games/godot/index.html" else '</header>'
             page = page.replace(marker, f'{preferences}\n    {marker}', 1)
     shared_controls = (
-        ("reading-spacing", "More reading space"), ("readable-font", "Easy-to-read font"),
-        ("strong-focus", "Stronger focus outlines"), ("prefer-captions", "Prefer captions"),
-        ("quiet-effects", "Mute sound effects"), ("music-off", "Disable background music"),
+        ("reading-spacing", "More space between lines"), ("readable-font", "Simple font"),
+        ("strong-focus", "Clearer button outlines"), ("prefer-captions", "Show captions"),
+        ("quiet-effects", "Turn off sound effects"), ("music-off", "Turn off music"),
     )
     controls = "".join(f'<label><input type="checkbox" data-accessibility="{key}"> {label}</label>'
                        for key, label in shared_controls)

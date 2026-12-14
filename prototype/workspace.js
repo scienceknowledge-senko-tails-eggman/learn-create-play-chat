@@ -31,25 +31,25 @@ const FOCUS_KEY = 'lcpc:sensory-focus';
 const STAGE_KEY = 'lcpc:home-stage';
 
 const SITE_LAYOUTS = [
-  { id: 'sanctuary', name: 'Calm Sanctuary', desc: 'Floating pill top island, detached glass drawer, and one-section-at-a-time home.' },
-  { id: 'bento', name: 'Bento Studio', desc: 'Dot-grid mosaic board, top 4-col drop-down drawer, Hero beside 2×2 tiles & horizontal cards.' },
-  { id: 'dock', name: 'Clubhouse Dock', desc: 'Transparent corner status, floating bottom glass dock, and centered 2×2 App Launchpad.' },
-  { id: 'editorial', name: 'Quiet Editorial', desc: 'Literary serif masthead, underlined chapter nav, and ruled table-of-contents drawer.' },
-  { id: 'rail', name: 'Workspace Rail', desc: 'Deep-contrast permanent left pro rail, compact IDE toolbar, and sharp split panels.' },
+  { id: 'sanctuary', name: 'Simple', desc: 'Clean top bar. Shows one section at a time.' },
+  { id: 'bento', name: 'Grid', desc: 'Big box grid with a top menu.' },
+  { id: 'dock', name: 'Bottom Bar', desc: 'Floating bar at the bottom of the screen.' },
+  { id: 'editorial', name: 'Reading', desc: 'Book style with clean lines and easy text.' },
+  { id: 'rail', name: 'Side Menu', desc: 'Menu stays open on the left side.' },
 ];
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
 
 const CALM_THEMES = [
-  { id: 'original', name: 'Warm Studio', mood: 'Light · Linen & Indigo', colors: ['#f5f0e6', '#fdfbf7', '#3f528c', '#c46d50'] },
-  { id: 'synth-dusk', name: 'Retro Synthwave', mood: 'Dark · Neon Grid & Pink/Cyan', colors: ['#120b24', '#1d1338', '#ff5ca8', '#3ce8d8'] },
-  { id: 'forest-hearth', name: 'Woodland Cabin', mood: 'Dark · Deep Pine & Amber', colors: ['#131b15', '#1c281f', '#e8a44c', '#6fb583'] },
-  { id: 'obsidian-gold', name: 'Noir Atelier', mood: 'Dark · OLED Black & Gold', colors: ['#0b0b0d', '#151518', '#d8b36a', '#8e95a5'] },
-  { id: 'nordic-aurora', name: 'Arctic Aurora', mood: 'Dark · Frosted Glass & Mint', colors: ['#0d1b2a', '#15283d', '#4ee1c1', '#7cb8ff'] },
-  { id: 'terracotta-night', name: 'Marrakesh Night', mood: 'Dark · Espresso, Clay & Teal', colors: ['#1e1316', '#2c1c21', '#e67a52', '#45b7b8'] },
-  { id: 'bauhaus-pop', name: 'Bauhaus Print', mood: 'Light · Graphic Ink & Cobalt', colors: ['#f4f1ea', '#ffffff', '#1d4ed8', '#d93829'] },
-  { id: 'matcha-zen', name: 'Kyoto Tea House', mood: 'Light · Bamboo & Matcha', colors: ['#e5ede4', '#f6faf5', '#2b6147', '#a66838'] },
-  { id: 'pastel-candy', name: 'Soft Cloud Pop', mood: 'Light · Pastel Sky & Berry', colors: ['#f3eefa', '#ffffff', '#c73e7a', '#229b8e'] },
-  { id: 'retro-paper', name: 'Vintage Parchment', mood: 'Light · Lined Sepia & Ink', colors: ['#eae0cc', '#f6efe0', '#1f3a5f', '#a63429'] },
+  { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f6f8fc', '#ffffff', '#2653c7'] },
+  { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#101012', '#1b1b1f', '#f4f4f6'] },
+  { id: 'red', name: 'Red', mood: 'Dark · 4 red shades', colors: ['#2b0912', '#45111f', '#e8565e', '#f5a6ac'] },
+  { id: 'green', name: 'Green', mood: 'Light · 4 green shades', colors: ['#e4f2e8', '#f4fbf6', '#1f6e48', '#489f71'] },
+  { id: 'red-yellow', name: 'Red & Yellow', mood: 'Dark · 4 colors', colors: ['#2c130d', '#421d14', '#f0c24b', '#e25b4a'] },
+  { id: 'blue-purple', name: 'Blue & Purple', mood: 'Dark · 4 colors', colors: ['#10162e', '#1b2447', '#64a9ff', '#b78bfa'] },
+  { id: 'yellow-brown', name: 'Yellow & Brown', mood: 'Light · 4 colors', colors: ['#f9ecc4', '#fffdf5', '#6b4121', '#c88726'] },
+  { id: 'blue-green', name: 'Dark Blue & Green', mood: 'Dark · 4 colors', colors: ['#0b1c24', '#132e3a', '#3ed19a', '#64b6e8'] },
+  { id: 'pink-blue', name: 'Pink, Blue & Green', mood: 'Light · 5 colors', colors: ['#f8e5ee', '#ffffff', '#bf3270', '#2974cc', '#228b72'] },
+  { id: 'black-orange-blue', name: 'Black, Orange & Blue', mood: 'Dark · 5 colors', colors: ['#13151b', '#1e222c', '#f08c3a', '#5ba6f5', '#e8c568'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
@@ -253,9 +253,9 @@ sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value
 const HOME_STAGES = [
   { id: 'start', label: 'Start', sections: new Set(['hero', 'shortcuts', 'destinations']) },
   { id: 'subjects', label: 'Subjects', sections: new Set(['subjects']) },
-  { id: 'votes', label: 'Votes & Logs', sections: new Set(['governance']) },
-  { id: 'apps', label: 'Native Apps', sections: new Set(['downloads']) },
-  { id: 'all', label: 'Show All', sections: null },
+  { id: 'votes', label: 'Votes', sections: new Set(['governance']) },
+  { id: 'apps', label: 'Apps', sections: new Set(['downloads']) },
+  { id: 'all', label: 'All', sections: null },
 ];
 
 function mountHomeStages() {
@@ -384,6 +384,7 @@ function createThemeSwatchButton(theme, onPick) {
 
   const strip = document.createElement('span');
   strip.className = 'swatch-strip';
+  strip.style.gridTemplateColumns = `repeat(${theme.colors.length}, 1fr)`;
   strip.setAttribute('aria-hidden', 'true');
   for (const hex of theme.colors) {
     const bar = document.createElement('i');
@@ -413,7 +414,7 @@ function createLookStudioDialog() {
   const head = document.createElement('div');
   head.className = 'layout-picker-head';
   const title = document.createElement('h2');
-  title.textContent = 'Look, Layouts & Calm Themes';
+  title.textContent = 'Colors & Page Layout';
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'quick-jump-close';
@@ -428,7 +429,7 @@ function createLookStudioDialog() {
   const layoutSection = document.createElement('section');
   const layoutHeading = document.createElement('h3');
   layoutHeading.className = 'layout-section-title';
-  layoutHeading.textContent = 'Choose a Design Layout (transforms the entire site)';
+  layoutHeading.textContent = 'Choose a page layout';
   const layoutGrid = document.createElement('div');
   layoutGrid.className = 'layout-options-grid';
 
@@ -455,11 +456,11 @@ function createLookStudioDialog() {
   }
   layoutSection.append(layoutHeading, layoutGrid);
 
-  // 2. Darker & Calmer Themes
+  // 2. Color Themes
   const themeSection = document.createElement('section');
   const themeHeading = document.createElement('h3');
   themeHeading.className = 'layout-section-title';
-  themeHeading.textContent = '10 Signature Palettes (5 Dark · 5 Light)';
+  themeHeading.textContent = 'Choose a color theme (3, 4, or 5 colors)';
   const swatchGrid = document.createElement('div');
   swatchGrid.className = 'calm-theme-swatches';
   const themeSwatches = [];
@@ -473,18 +474,18 @@ function createLookStudioDialog() {
   }
   themeSection.append(themeHeading, swatchGrid);
 
-  // 3. Sensory & Focus Comfort Quick Controls
+  // 3. Focus & Comfort Quick Controls
   const sensorySection = document.createElement('section');
   const sensoryHeading = document.createElement('h3');
   sensoryHeading.className = 'layout-section-title';
-  sensoryHeading.textContent = 'Focus & Sensory Comfort';
+  sensoryHeading.textContent = 'Focus & Comfort';
   const sensoryRow = document.createElement('div');
   sensoryRow.className = 'sensory-quick-row';
 
   const focusQuickBtn = document.createElement('button');
   focusQuickBtn.type = 'button';
   focusQuickBtn.className = 'sensory-quick-btn';
-  focusQuickBtn.textContent = 'Sensory Focus Mode';
+  focusQuickBtn.textContent = 'Focus Mode (hide extra stuff)';
   focusQuickBtn.addEventListener('click', () => {
     setFocusMode(!focusMode);
     syncDialogState();
@@ -493,7 +494,7 @@ function createLookStudioDialog() {
   const motionQuickBtn = document.createElement('button');
   motionQuickBtn.type = 'button';
   motionQuickBtn.className = 'sensory-quick-btn';
-  motionQuickBtn.textContent = 'Reduce Motion';
+  motionQuickBtn.textContent = 'Stop animations';
   motionQuickBtn.addEventListener('click', () => {
     const box = document.querySelector('[data-accessibility="reduced-motion"]');
     if (box) {
@@ -508,7 +509,7 @@ function createLookStudioDialog() {
   const customThemeBtn = document.createElement('button');
   customThemeBtn.type = 'button';
   customThemeBtn.className = 'sensory-quick-btn';
-  customThemeBtn.textContent = 'Custom Theme Colors…';
+  customThemeBtn.textContent = 'Make your own colors…';
   customThemeBtn.addEventListener('click', () => {
     dialog.close();
     window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
@@ -608,8 +609,8 @@ function createQuickJumpDialog() {
   const input = document.createElement('input');
   input.type = 'search';
   input.className = 'quick-jump-input';
-  input.placeholder = 'Jump to games, studio, chat, languages, books, downloads…';
-  input.setAttribute('aria-label', 'Search all features');
+  input.placeholder = 'Search games, chat, study, music, apps…';
+  input.setAttribute('aria-label', 'Search pages and tools');
   input.autocomplete = 'off';
 
   const closeBtn = document.createElement('button');
@@ -679,10 +680,10 @@ function createQuickJumpDialog() {
   const foot = document.createElement('div');
   foot.className = 'quick-jump-foot';
   const actions = [
-    ['Look & Layouts', openLookStudio],
+    ['Colors & Layout', openLookStudio],
     ...(activityPanel ? [['Work together', toggleParty]] : []),
-    ['Tools & Accessibility', () => update({ header: !current.header })],
-    ['Sensory Focus Mode', () => setFocusMode(!focusMode)],
+    ['Settings', () => update({ header: !current.header })],
+    ['Focus Mode', () => setFocusMode(!focusMode)],
   ];
   for (const [label, handler] of actions) {
     const btn = document.createElement('button');

@@ -385,16 +385,16 @@ function initHomepageCustomizer() {
     if (controlsBar) {
       controlsBar.replaceChildren();
       const left = el('div', undefined, 'tool-actions');
-      const customizeBtn = el('button', t('Customize main page options'), 'tool-button');
+      const customizeBtn = el('button', t('Edit main page'), 'tool-button');
       customizeBtn.type = 'button';
       customizeBtn.addEventListener('click', () => openDialog('customize'));
-      const syncBtn = el('button', t('Sync with party or others'), 'tool-button');
+      const syncBtn = el('button', t('Share with friends'), 'tool-button');
       syncBtn.type = 'button';
       syncBtn.addEventListener('click', () => openDialog('community'));
       left.append(customizeBtn, syncBtn);
 
       if (roomState.invite && roomState.publish) {
-        const pushPartyBtn = el('button', t('Sync my main page to party'), 'primary');
+        const pushPartyBtn = el('button', t('Share my page with group'), 'primary');
         pushPartyBtn.type = 'button';
         pushPartyBtn.addEventListener('click', () => {
           roomState.publish(activeConfig).catch(() => {});
@@ -405,8 +405,8 @@ function initHomepageCustomizer() {
 
       if (roomState.invite && roomState.config && !roomState.ignored && !previewLayout) {
         const pill = el('div', undefined, 'homepage-sync-pill');
-        pill.append(el('span', t('Synced live with Work Together party')));
-        const keepPartyBtn = el('button', t('Save as my preference'), 'tool-button');
+        pill.append(el('span', t('Shared with your group')));
+        const keepPartyBtn = el('button', t('Save for me'), 'tool-button');
         keepPartyBtn.type = 'button';
         keepPartyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(roomState.config);
@@ -500,7 +500,7 @@ function initHomepageCustomizer() {
   const dialog = el('dialog', undefined, 'homepage-dialog');
   dialog.setAttribute('aria-labelledby', 'homepage-dialog-title');
   const dialogHead = el('div', undefined, 'homepage-dialog-head');
-  const dialogTitle = el('h2', t('Customize Main Page Options & Party Sync'));
+  const dialogTitle = el('h2', t('Edit Main Page'));
   dialogTitle.id = 'homepage-dialog-title';
   const closeBtn = el('button', t('Close'), 'tool-button');
   closeBtn.type = 'button';
@@ -515,9 +515,9 @@ function initHomepageCustomizer() {
 
   let activeTab = 'customize';
   const tabDefs = [
-    ['customize', t('Choose options & layout')],
-    ['mine', t('My saved & share links')],
-    ['community', t('Party & community sync')],
+    ['customize', t('Pick what shows')],
+    ['mine', t('Saved setups')],
+    ['community', t('Friends & community')],
   ];
   const tabButtons = new Map();
   for (const [id, label] of tabDefs) {
