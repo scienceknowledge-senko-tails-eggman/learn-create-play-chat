@@ -73,10 +73,99 @@
   font-size: .93rem;
 }
 
+.downloads-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-bg, #faf9f6);
+}
+
+.downloads-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.downloads-filter-label {
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted, #605773);
+}
+
+.downloads-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.downloads-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d9d1e4);
+  background: #fff;
+  color: var(--text, #28233a);
+  font-size: .84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.downloads-filter-pill:hover,
+.downloads-filter-pill:focus-visible {
+  border-color: var(--purple, #5334a3);
+  background: #f5f0ff;
+}
+
+.downloads-filter-pill.is-active {
+  background: #5838ab;
+  border-color: #5838ab;
+  color: #fff;
+}
+
+.downloads-filter-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: .68rem;
+  font-weight: 800;
+  background: #eee7fc;
+  color: #472a91;
+}
+
+.downloads-filter-pill.is-active .downloads-filter-tag {
+  background: #ffffff28;
+  color: #fff;
+}
+
 .downloads-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
   gap: 16px;
+}
+
+.downloads-grid.is-single {
+  grid-template-columns: 1fr;
+}
+
+.download-arch-list.is-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+}
+
+.download-link-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .download-card {
@@ -275,9 +364,12 @@
   background: var(--theme-surface, #fff);
 }
 
-.downloads-notes-card h2 {
+.downloads-notes-card h2,
+.downloads-notes-card summary {
   margin: 0 0 10px;
-  font-size: 1.2rem;
+  font-size: 1.12rem;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .downloads-notes-body {

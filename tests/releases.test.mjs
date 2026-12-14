@@ -58,6 +58,49 @@ const SAMPLE_RELEASE = {
   ],
 };
 
+const SHORT_NAME_RELEASE = {
+  tag_name: 'v1.0.2',
+  name: 'Learn Create Play Chat v1.0.2',
+  published_at: '2026-12-14T16:00:00Z',
+  body: 'Compact filenames release.',
+  assets: [
+    { name: 'LCPC-win-x64.exe', size: 80_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-win-x64.exe' },
+    { name: 'LCPC-win-arm64.exe', size: 78_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-win-arm64.exe' },
+    { name: 'LCPC-mac-arm64.dmg', size: 95_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-mac-arm64.dmg' },
+    { name: 'LCPC-mac-arm64.zip', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-mac-arm64.zip' },
+    { name: 'LCPC-mac-x64.dmg', size: 98_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-mac-x64.dmg' },
+    { name: 'LCPC-mac-x64.zip', size: 94_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-mac-x64.zip' },
+    { name: 'LCPC-linux-x64.AppImage', size: 92_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.AppImage' },
+    { name: 'LCPC-linux-arm64.AppImage', size: 90_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.AppImage' },
+    { name: 'LCPC-linux-x64.flatpak', size: 94_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.flatpak' },
+    { name: 'LCPC-linux-arm64.flatpak', size: 91_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.flatpak' },
+    { name: 'LCPC-linux-x64.snap', size: 96_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.snap' },
+    { name: 'LCPC-linux-arm64.snap', size: 93_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.snap' },
+    { name: 'LCPC-linux-x64.deb', size: 70_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.deb' },
+    { name: 'LCPC-linux-arm64.deb', size: 68_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.deb' },
+    { name: 'LCPC-linux-x64.rpm', size: 72_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.rpm' },
+    { name: 'LCPC-linux-arm64.rpm', size: 69_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.rpm' },
+    { name: 'LCPC-linux-x64.pkg.tar.zst', size: 71_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-x64.pkg.tar.zst' },
+    { name: 'LCPC-linux-arm64.pkg.tar.zst', size: 67_000_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-linux-arm64.pkg.tar.zst' },
+    { name: 'LCPC-android-arm64.apk', size: 700_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-android-arm64.apk' },
+    { name: 'LCPC-android-x64.apk', size: 710_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-android-x64.apk' },
+    { name: 'LCPC-ios-arm64.ipa', size: 1_500_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-ios-arm64.ipa' },
+    { name: 'LCPC-ios-sim-arm64.zip', size: 1_400_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-ios-sim-arm64.zip' },
+    { name: 'LCPC-ios-sim-x64.zip', size: 1_450_000, browser_download_url: 'https://github.com/org/repo/releases/download/v1.0.2/LCPC-ios-sim-x64.zip' },
+  ],
+};
+
+test('short LCPC-* release filenames classify cleanly for all 5 platforms and architectures', () => {
+  const manifest = buildReleaseManifest(SHORT_NAME_RELEASE);
+  assert.equal(manifest.version, '1.0.2');
+  assert.equal(manifest.platforms.windows.assets.length, 2);
+  assert.equal(manifest.platforms.macos.assets.length, 4);
+  assert.equal(manifest.platforms.linux.assets.length, 12);
+  assert.equal(manifest.platforms.android.assets.length, 2);
+  assert.equal(manifest.platforms.ios.assets.length, 3);
+  assert.equal(manifest.platforms.macos.assets[0].shortLabel, 'Disk Image (.dmg)');
+});
+
 test('release manifest covers all 5 platforms with x64 and arm64 same-origin downloads', () => {
   const sum = 'a'.repeat(64);
   const checksums = parseChecksums(`${sum}  LearnCreatePlayChat-android-arm64.apk\n`);

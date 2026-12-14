@@ -1,6 +1,18 @@
 import { t } from './i18n.js';
 
 const PLATFORM_ORDER = ['windows', 'macos', 'linux', 'android', 'ios'];
+const PLATFORM_LABELS = {
+  windows: 'Windows',
+  macos: 'macOS',
+  linux: 'Linux',
+  android: 'Android',
+  ios: 'iOS',
+};
+const ARCH_OPTIONS = [
+  { id: 'arm64', label: 'ARM64', hint: 'Apple Silicon / Mobile' },
+  { id: 'x64', label: 'x64', hint: 'Intel / AMD' },
+  { id: 'all', label: 'All', hint: '' },
+];
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -53,17 +65,13 @@ function createDownloadLink(asset, highlightPrimary) {
   const link = el('a', undefined, `download-link${highlightPrimary ? ' is-primary' : ''}`);
   link.href = asset.downloadUrl;
   link.setAttribute('download', asset.name);
+  link.title = asset.name;
 
-  const main = el('span', undefined, 'download-link-main');
-  const archRow = el('span', undefined, 'download-link-arch');
-  archRow.append(
+  const main = el('span', undefined, 'download-link-arch');
+  main.append(
     el('span', asset.arch === 'arm64' ? 'ARM64' : 'x64', 'arch-tag'),
-    el('span', asset.shortLabel || asset.name),
+    el('span', asset.shortLabel || asset.label || asset.name, 'download-link-title'),
   );
-  main.append(archRow);
-  if (asset.label) {
-    main.append(el('span', asset.label, 'download-link-sub'));
-  }
 
   const size = el('span', formatBytes(asset.size) || t('Download'), 'download-size');
   link.append(main, size);
@@ -77,7 +85,7 @@ function renderNativeRunningBanner(container) {
   const copy = el('div');
   copy.append(
     el('h3', t('You are using the native app')),
-    el('p', `${t('Version')} v${native.version || '1.0.0'} · ${String(native.platform || '').toUpperCase()} (${String(native.arch || '').toUpperCase()}) · ${t('Synced live with the main site')}`),
+    el('p', `v${native.version || '1.0.0'} · ${String(native.platform || '').toUpperCase()} (${String(native.arch || '').toUpperCase()})`),
   );
   const actions = el('div', undefined, 'tool-actions');
   const button = el('button', t('Check for updates'), 'primary');
@@ -107,61 +115,104 @@ function renderRecommendedBar(container, manifest, env) {
 
   const box = el('div', undefined, 'downloads-recommended');
   const copy = el('div');
+  const archLabel = chosen.arch === 'arm64' ? 'ARM64' : 'x64';
   copy.append(
-    el('h3', `${t('Recommended for your device')}: ${platform.name} (${chosen.arch === 'arm64' ? 'ARM64' : 'x64'})`),
-    el('p', `${chosen.name}${chosen.size ? ` · ${formatBytes(chosen.size)}` : ''} · ${t('Downloads directly from this site')}`),
+    el('h3', `${t('Recommended for your device')}: ${platform.name} · ${archLabel}`),
+    el('p', `${chosen.shortLabel || chosen.name}${chosen.size ? ` · ${formatBytes(chosen.size)}` : ''}`),
   );
-  const button = el('a', `${t('Download')} ${platform.name} (${chosen.arch === 'arm64' ? 'ARM64' : 'x64'})`, 'primary');
+  const button = el('a', `${t('Download')} ${chosen.shortLabel || platform.name}`, 'primary');
   button.href = chosen.downloadUrl;
   button.setAttribute('download', chosen.name);
   box.append(copy, button);
   container.append(box);
 }
 
-function renderPlatformCard(platform, detectedOs, isFullView) {
-  const card = el('article', undefined, `download-card${platform.id === detectedOs ? ' is-detected' : ''}`);
+function renderFilterBar(state, env, onChange) {
+  const bar = el('div', undefined, 'downloads-filter-bar');
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', t('Filter installers by OS and architecture'));
+
+  const osGroup = el('div', undefined, 'downloads-filter-group');
+  osGroup.append(el('span', t('Platform'), 'downloads-filter-label'));
+  const osPills = el('div', undefined, 'downloads-filter-pills');
+
+  const osItems = [
+    ...PLATFORM_ORDER.map((id) => ({ id, label: PLATFORM_LABELS[id], detected: id === env.os })),
+    { id: 'all', label: t('All'), detected: false },
+  ];
+  for (const item of osItems) {
+    const btn = el('button', item.label, `downloads-filter-pill${state.os === item.id ? ' is-active' : ''}`);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', state.os === item.id ? 'true' : 'false');
+    if (item.detected) {
+      btn.append(el('span', t('You'), 'downloads-filter-tag'));
+    }
+    btn.addEventListener('click', () => {
+      state.os = item.id;
+      if (item.id === 'ios' && state.arch === 'x64') {
+        state.arch = 'arm64';
+      }
+      onChange();
+    });
+    osPills.append(btn);
+  }
+  osGroup.append(osPills);
+
+  const archGroup = el('div', undefined, 'downloads-filter-group');
+  archGroup.append(el('span', t('Architecture'), 'downloads-filter-label'));
+  const archPills = el('div', undefined, 'downloads-filter-pills');
+
+  for (const item of ARCH_OPTIONS) {
+    const btn = el('button', item.label, `downloads-filter-pill${state.arch === item.id ? ' is-active' : ''}`);
+    btn.type = 'button';
+    btn.setAttribute('aria-pressed', state.arch === item.id ? 'true' : 'false');
+    if (item.hint) btn.title = item.hint;
+    if (item.id === env.arch) {
+      btn.append(el('span', t('You'), 'downloads-filter-tag'));
+    }
+    btn.addEventListener('click', () => {
+      state.arch = item.id;
+      onChange();
+    });
+    archPills.append(btn);
+  }
+  archGroup.append(archPills);
+
+  bar.append(osGroup, archGroup);
+  return bar;
+}
+
+function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView) {
+  const isDetected = platform.id === env.os;
+  const card = el('article', undefined, `download-card${isDetected ? ' is-detected' : ''}${isSingleOs ? ' is-single' : ''}`);
   const head = el('div', undefined, 'download-card-head');
   head.append(el('h3', platform.name));
-  if (platform.id === detectedOs) {
+  if (isDetected) {
     head.append(el('span', t('Your device'), 'download-badge'));
   }
   card.append(head, el('p', platform.summary, 'download-summary'));
 
-  const assets = Array.isArray(platform.assets) ? platform.assets : [];
-  const primaryAssets = assets.filter((item) => item.primary);
-  const extraAssets = assets.filter((item) => !item.primary);
-  const mainList = primaryAssets.length ? primaryAssets : assets;
+  const allAssets = Array.isArray(platform.assets) ? platform.assets : [];
+  const filteredAssets = selectedArch === 'all'
+    ? allAssets
+    : allAssets.filter((item) => item.arch === selectedArch);
 
-  if (mainList.length) {
-    const list = el('div', undefined, 'download-arch-list');
-    for (const asset of mainList) {
-      list.append(createDownloadLink(asset, platform.id === detectedOs));
+  if (filteredAssets.length) {
+    const list = el('div', undefined, `download-arch-list${isSingleOs ? ' is-grid' : ''}`);
+    for (const asset of filteredAssets) {
+      const highlight = isDetected && asset.primary && asset.arch === env.arch;
+      list.append(createDownloadLink(asset, highlight));
     }
     card.append(list);
   } else {
-    card.append(el('p', t('Build pending for this platform.'), 'downloads-status'));
+    card.append(el('p', t('No packages for this architecture — switch to ARM64 or All.'), 'downloads-status'));
   }
 
-  if (extraAssets.length) {
-    const details = el('details', undefined, 'download-extra');
-    if (isFullView) details.open = true;
-    const summaryLabel = platform.id === 'linux'
-      ? `${t('More Linux packages (Snap, .deb, .rpm, Arch)')} (${extraAssets.length})`
-      : `${t('More formats & architectures')} (${extraAssets.length})`;
-    details.append(el('summary', summaryLabel));
-    const extraList = el('div', undefined, 'download-extra-list');
-    for (const asset of extraAssets) {
-      extraList.append(createDownloadLink(asset, false));
-    }
-    details.append(extraList);
-    card.append(details);
-  }
-
-  if (isFullView && assets.some((item) => item.sha256)) {
+  if (isFullView && filteredAssets.some((item) => item.sha256)) {
     const sums = el('details', undefined, 'download-extra');
-    sums.append(el('summary', t('SHA-256 verification')));
+    sums.append(el('summary', t('SHA-256 checksums')));
     const sumList = el('div', undefined, 'download-extra-list');
-    for (const asset of assets) {
+    for (const asset of filteredAssets) {
       if (!asset.sha256) continue;
       const row = el('div', undefined, 'checksum-row');
       row.append(
@@ -198,7 +249,7 @@ function renderAltStoreBox(container, manifest) {
   const card = el('section', undefined, 'downloads-notes-card');
   card.append(
     el('h2', t('iOS 1-tap install & automatic updates')),
-    el('p', t('On iPhone and iPad, site updates sync automatically in the background. For native .ipa updates without manual file handling, install via SideStore, AltStore, TrollStore, or signed OTA:'), 'downloads-status'),
+    el('p', t('Install directly via SideStore, AltStore, TrollStore, or signed OTA so iOS updates automatically without manual files:'), 'downloads-status'),
   );
 
   const quickActions = el('div', undefined, 'tool-actions');
@@ -207,16 +258,16 @@ function renderAltStoreBox(container, manifest) {
     otaLink.href = `itms-services://?action=download-manifest&url=${encodeURIComponent(otaUrl)}`;
     quickActions.append(otaLink);
   }
-  const sideStoreLink = el('a', t('Add Auto-Updates in SideStore'), 'primary');
+  const sideStoreLink = el('a', t('Add to SideStore'), 'primary');
   sideStoreLink.href = `sidestore://source?url=${encodeURIComponent(sourceUrl)}`;
   quickActions.append(sideStoreLink);
 
-  const altStoreLink = el('a', t('Add Auto-Updates in AltStore'), 'tool-button');
+  const altStoreLink = el('a', t('Add to AltStore'), 'tool-button');
   altStoreLink.href = `altstore://source?url=${encodeURIComponent(sourceUrl)}`;
   quickActions.append(altStoreLink);
 
   if (ipaUrl) {
-    const trollLink = el('a', t('1-Tap Install via TrollStore'), 'tool-button');
+    const trollLink = el('a', t('Install via TrollStore'), 'tool-button');
     trollLink.href = `apple-magnifier://install?url=${encodeURIComponent(ipaUrl)}`;
     quickActions.append(trollLink);
   }
@@ -279,29 +330,44 @@ async function mountDownloads(root) {
     }
   }
 
-  body.replaceChildren();
-  renderNativeRunningBanner(body);
-  renderRecommendedBar(body, manifest, env);
+  const filterState = {
+    os: env.os,
+    arch: env.arch,
+  };
 
-  const grid = el('div', undefined, 'downloads-grid');
-  for (const key of PLATFORM_ORDER) {
-    const platform = manifest.platforms?.[key];
-    if (!platform) continue;
-    grid.append(renderPlatformCard(platform, env.os, isFullView));
-  }
-  body.append(grid);
+  function render() {
+    body.replaceChildren();
+    renderNativeRunningBanner(body);
+    renderRecommendedBar(body, manifest, env);
+    body.append(renderFilterBar(filterState, env, render));
 
-  if (isFullView) {
-    renderAltStoreBox(body, manifest);
-    if (manifest.notes) {
-      const notesCard = el('section', undefined, 'downloads-notes-card');
+    const visibleKeys = filterState.os === 'all'
+      ? PLATFORM_ORDER
+      : PLATFORM_ORDER.filter((key) => key === filterState.os);
+    const isSingleOs = visibleKeys.length === 1;
+
+    const grid = el('div', undefined, `downloads-grid${isSingleOs ? ' is-single' : ''}`);
+    for (const key of visibleKeys) {
+      const platform = manifest.platforms?.[key];
+      if (!platform) continue;
+      grid.append(renderPlatformCard(platform, env, filterState.arch, isSingleOs, isFullView));
+    }
+    body.append(grid);
+
+    if (isFullView || filterState.os === 'ios') {
+      renderAltStoreBox(body, manifest);
+    }
+    if (isFullView && manifest.notes) {
+      const notesCard = el('details', undefined, 'downloads-notes-card');
       notesCard.append(
-        el('h2', t('Release notes')),
+        el('summary', t('Release notes')),
         el('pre', manifest.notes, 'downloads-notes-body'),
       );
       body.append(notesCard);
     }
   }
+
+  render();
 }
 
 for (const root of document.querySelectorAll('[data-downloads-root]')) {

@@ -75,8 +75,8 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path release-win | Out-Null
-          Copy-Item native/desktop/dist/LearnCreatePlayChat-windows-*.exe release-win/
-          Copy-Item native/desktop/dist/LearnCreatePlayChat-windows-*.blockmap release-win/ -ErrorAction SilentlyContinue
+          Copy-Item native/desktop/dist/LCPC-win*.exe release-win/
+          Copy-Item native/desktop/dist/LCPC-win*.blockmap release-win/ -ErrorAction SilentlyContinue
           Copy-Item native/desktop/dist/latest*.yml release-win/ -ErrorAction SilentlyContinue
           Get-ChildItem release-win/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -111,9 +111,9 @@ jobs:
       - name: Collect macOS release files
         run: |
           mkdir -p release-macos
-          cp native/desktop/dist/LearnCreatePlayChat-macos-*.dmg release-macos/
-          cp native/desktop/dist/LearnCreatePlayChat-macos-*.zip release-macos/
-          cp native/desktop/dist/LearnCreatePlayChat-macos-*.blockmap release-macos/ 2>/dev/null || true
+          cp native/desktop/dist/LCPC-mac-*.dmg release-macos/
+          cp native/desktop/dist/LCPC-mac-*.zip release-macos/
+          cp native/desktop/dist/LCPC-mac-*.blockmap release-macos/ 2>/dev/null || true
           cp native/desktop/dist/latest-mac*.yml release-macos/ 2>/dev/null || true
           ls -lh release-macos/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -188,7 +188,7 @@ jobs:
           flatpak build-bundle \
             --runtime-repo=https://flathub.org/repo/flathub.flatpakrepo \
             native/desktop/flatpak/repo \
-            "release-linux/LearnCreatePlayChat-linux-${{ matrix.linux_arch }}.flatpak" \
+            "release-linux/LCPC-linux-${{ matrix.eb_arch }}.flatpak" \
             app.learncreateplaychat.app
       - name: Build Snap package (.snap)
         run: |
@@ -200,13 +200,13 @@ jobs:
           cp -a native/desktop/snap/assets "$SNAP_WORK/assets"
           cp -a "native/desktop/${{ matrix.unpacked_dir }}" "$SNAP_WORK/unpacked"
           (cd "$SNAP_WORK" && sudo snapcraft pack --destructive-mode)
-          cp "$SNAP_WORK"/*.snap "release-linux/LearnCreatePlayChat-linux-${{ matrix.snap_arch }}.snap"
+          cp "$SNAP_WORK"/*.snap "release-linux/LCPC-linux-${{ matrix.eb_arch }}.snap"
       - name: Collect Linux release files
         run: |
           mkdir -p release-linux
-          cp native/desktop/dist/LearnCreatePlayChat-linux-*.AppImage release-linux/
-          cp native/desktop/dist/LearnCreatePlayChat-linux-*.deb release-linux/
-          cp native/desktop/dist/LearnCreatePlayChat-linux-*.rpm release-linux/
+          cp native/desktop/dist/LCPC-linux-*.AppImage release-linux/
+          cp native/desktop/dist/LCPC-linux-*.deb "release-linux/LCPC-linux-${{ matrix.eb_arch }}.deb"
+          cp native/desktop/dist/LCPC-linux-*.rpm "release-linux/LCPC-linux-${{ matrix.eb_arch }}.rpm"
           cp native/desktop/dist/latest-linux*.yml release-linux/ 2>/dev/null || true
           ls -lh release-linux/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -252,12 +252,12 @@ jobs:
       - name: Collect Android APKs
         run: |
           mkdir -p release-android
-          cp native/android/app/build/outputs/apk/release/*arm64-v8a*.apk release-android/LearnCreatePlayChat-android-arm64.apk
-          cp native/android/app/build/outputs/apk/release/*x86_64*.apk release-android/LearnCreatePlayChat-android-x64.apk
+          cp native/android/app/build/outputs/apk/release/*arm64-v8a*.apk release-android/LCPC-android-arm64.apk
+          cp native/android/app/build/outputs/apk/release/*x86_64*.apk release-android/LCPC-android-x64.apk
           APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)
           if [ -n "$APKSIGNER" ]; then
-            "$APKSIGNER" verify --verbose release-android/LearnCreatePlayChat-android-arm64.apk
-            "$APKSIGNER" verify --verbose release-android/LearnCreatePlayChat-android-x64.apk
+            "$APKSIGNER" verify --verbose release-android/LCPC-android-arm64.apk
+            "$APKSIGNER" verify --verbose release-android/LCPC-android-x64.apk
           fi
           ls -lh release-android/
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -322,7 +322,7 @@ jobs:
               build
             mkdir -p build/ipa/Payload
             cp -R build/device/Build/Products/Release-iphoneos/LearnCreatePlayChat.app build/ipa/Payload/
-            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-arm64.ipa" Payload)
+            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LCPC-ios-arm64.ipa" Payload)
             printf 'signed=true\n' > "$GITHUB_WORKSPACE/release-ios/ios-signed.txt"
           else
             xcodebuild -project LearnCreatePlayChat.xcodeproj \
@@ -337,7 +337,7 @@ jobs:
               build
             mkdir -p build/ipa/Payload
             cp -R build/device/Build/Products/Release-iphoneos/LearnCreatePlayChat.app build/ipa/Payload/
-            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-arm64.ipa" Payload)
+            (cd build/ipa && zip -qry "$GITHUB_WORKSPACE/release-ios/LCPC-ios-arm64.ipa" Payload)
           fi
 
           xcodebuild -project LearnCreatePlayChat.xcodeproj \
@@ -349,7 +349,7 @@ jobs:
             -derivedDataPath build/sim-arm64 \
             CODE_SIGNING_ALLOWED=NO \
             build
-          (cd build/sim-arm64/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-simulator-arm64.zip" LearnCreatePlayChat.app)
+          (cd build/sim-arm64/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/release-ios/LCPC-ios-sim-arm64.zip" LearnCreatePlayChat.app)
 
           xcodebuild -project LearnCreatePlayChat.xcodeproj \
             -scheme LearnCreatePlayChat \
@@ -360,7 +360,7 @@ jobs:
             -derivedDataPath build/sim-x64 \
             CODE_SIGNING_ALLOWED=NO \
             build
-          (cd build/sim-x64/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/release-ios/LearnCreatePlayChat-ios-simulator-x64.zip" LearnCreatePlayChat.app)
+          (cd build/sim-x64/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/release-ios/LCPC-ios-sim-x64.zip" LearnCreatePlayChat.app)
 
           ls -lh "$GITHUB_WORKSPACE/release-ios/"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -391,7 +391,7 @@ jobs:
       - name: Generate SHA256SUMS.txt
         working-directory: release-assets
         run: |
-          sha256sum LearnCreatePlayChat-* > SHA256SUMS.txt
+          sha256sum LCPC-* > SHA256SUMS.txt
           cat SHA256SUMS.txt
           ls -lh
       - name: Publish GitHub Release
@@ -399,21 +399,38 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
+          BASE: https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/download
         run: |
           set -euo pipefail
           cat <<EOF > release-notes.md
-          Native apps for **Learn Create Play Chat v${VERSION}** — synced live with https://learn-create-play-chat.vercel.app/ and equipped with automatic update support.
+          **Learn Create Play Chat v${VERSION}** — synced live with https://learn-create-play-chat.vercel.app/ with full auto-install updaters.
 
-          ### Direct downloads (no GitHub redirect required)
-          Download any platform and architecture directly from the main site:
-          https://learn-create-play-chat.vercel.app/downloads.html
+          > **Not sure which file to pick?** Open https://learn-create-play-chat.vercel.app/downloads.html — it auto-detects your OS & CPU and filters installers for you.
 
-          ### Included builds (x64 & ARM64)
-          - **Windows**: \`x64\` & \`ARM64\` NSIS installers (\`.exe\`) with silent auto-install & relaunch
-          - **macOS**: \`ARM64\` (Apple Silicon) & \`x64\` (Intel) \`.dmg\` & \`.zip\` with in-place \`.app\` replacement auto-updater
-          - **Linux**: \`x64\` & \`ARM64\` auto-installing \`.AppImage\`, \`.flatpak\`, \`.snap\`, \`.deb\`, \`.rpm\`, and Arch \`.pkg.tar.zst\` packages
-          - **Android**: \`ARM64\` & \`x64\` signed \`.apk\` builds with in-app SHA-256 verified \`PackageInstaller\` auto-updater & relaunch
-          - **iOS**: \`ARM64\` \`.ipa\` (with 1-tap TrollStore / SideStore / AltStore / Feather / OTA installer handoff & \`/downloads/altstore.json\` auto-update feed) plus \`ARM64\` & \`x64\` iOS Simulator builds
+          ### Quick Pick by OS & Architecture
+
+          | Platform | ARM64 (Apple Silicon / Mobile) | x64 (Intel / AMD) | Auto-Updater |
+          | :--- | :--- | :--- | :--- |
+          | **Windows** | [\`LCPC-win-arm64.exe\`](${BASE}/${TAG}/LCPC-win-arm64.exe) | [\`LCPC-win-x64.exe\`](${BASE}/${TAG}/LCPC-win-x64.exe) | Silent install & relaunch |
+          | **macOS** | [\`LCPC-mac-arm64.dmg\`](${BASE}/${TAG}/LCPC-mac-arm64.dmg) | [\`LCPC-mac-x64.dmg\`](${BASE}/${TAG}/LCPC-mac-x64.dmg) | In-place \`.app\` swap & relaunch |
+          | **Android** | [\`LCPC-android-arm64.apk\`](${BASE}/${TAG}/LCPC-android-arm64.apk) | [\`LCPC-android-x64.apk\`](${BASE}/${TAG}/LCPC-android-x64.apk) | In-app \`PackageInstaller\` |
+          | **iOS** | [\`LCPC-ios-arm64.ipa\`](${BASE}/${TAG}/LCPC-ios-arm64.ipa) | — | TrollStore / SideStore / AltStore / OTA |
+          | **Linux (AppImage)** | [\`LCPC-linux-arm64.AppImage\`](${BASE}/${TAG}/LCPC-linux-arm64.AppImage) | [\`LCPC-linux-x86_64.AppImage\`](${BASE}/${TAG}/LCPC-linux-x86_64.AppImage) | Auto-replace & relaunch |
+
+          <details>
+          <summary><strong>More Linux packages (Flatpak, Snap, Debian .deb, Fedora .rpm, Arch) &amp; macOS/iOS archives</strong></summary>
+
+          | Format | ARM64 | x64 |
+          | :--- | :--- | :--- |
+          | **Flatpak** | [\`LCPC-linux-arm64.flatpak\`](${BASE}/${TAG}/LCPC-linux-arm64.flatpak) | [\`LCPC-linux-x64.flatpak\`](${BASE}/${TAG}/LCPC-linux-x64.flatpak) |
+          | **Snap** | [\`LCPC-linux-arm64.snap\`](${BASE}/${TAG}/LCPC-linux-arm64.snap) | [\`LCPC-linux-x64.snap\`](${BASE}/${TAG}/LCPC-linux-x64.snap) |
+          | **Debian / Ubuntu** | [\`LCPC-linux-arm64.deb\`](${BASE}/${TAG}/LCPC-linux-arm64.deb) | [\`LCPC-linux-x64.deb\`](${BASE}/${TAG}/LCPC-linux-x64.deb) |
+          | **Fedora / RPM** | [\`LCPC-linux-arm64.rpm\`](${BASE}/${TAG}/LCPC-linux-arm64.rpm) | [\`LCPC-linux-x64.rpm\`](${BASE}/${TAG}/LCPC-linux-x64.rpm) |
+          | **Arch / Manjaro** | [\`LCPC-linux-arm64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-arm64.pkg.tar.zst) | [\`LCPC-linux-x64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-x64.pkg.tar.zst) |
+          | **macOS Archive** | [\`LCPC-mac-arm64.zip\`](${BASE}/${TAG}/LCPC-mac-arm64.zip) | [\`LCPC-mac-x64.zip\`](${BASE}/${TAG}/LCPC-mac-x64.zip) |
+          | **iOS Simulator** | [\`LCPC-ios-sim-arm64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-arm64.zip) | [\`LCPC-ios-sim-x64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-x64.zip) |
+
+          </details>
           EOF
 
           if gh release view "$TAG" >/dev/null 2>&1; then

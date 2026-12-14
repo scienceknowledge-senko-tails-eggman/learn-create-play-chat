@@ -26,7 +26,7 @@ win:
       arch:
         - x64
         - arm64
-  artifactName: LearnCreatePlayChat-windows-${arch}-setup.${ext}
+  artifactName: LCPC-win-${arch}.${ext}
 
 nsis:
   oneClick: false
@@ -51,7 +51,7 @@ mac:
       arch:
         - x64
         - arm64
-  artifactName: LearnCreatePlayChat-macos-${arch}.${ext}
+  artifactName: LCPC-mac-${arch}.${ext}
 
 dmg:
   title: Learn Create Play Chat
@@ -75,4 +75,4 @@ linux:
       arch:
         - x64
         - arm64
-  artifactName: LearnCreatePlayChat-linux-${arch}.${ext}
+  artifactName: LCPC-linux-${arch}.${ext}
