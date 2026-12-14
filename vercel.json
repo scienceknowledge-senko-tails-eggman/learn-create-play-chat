@@ -31,7 +31,7 @@
     "api/wasm-assets.mjs": { "maxDuration": 60 },
     "api/index.py": {
       "maxDuration": 90,
-      "excludeFiles": "{native/**,prototype/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
+      "excludeFiles": "{native/**,prototype/games/**,prototype/media/**,prototype/i18n/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
     }
   }
 }
