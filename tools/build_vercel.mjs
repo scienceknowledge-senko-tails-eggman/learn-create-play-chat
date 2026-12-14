@@ -1,4 +1,4 @@
-import { chmod, copyFile, cp, glob, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { glob, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { build, transform } from 'esbuild';
@@ -32,33 +32,16 @@ await build({
     name: 'site-translations',
     setup(build) {
       build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
-      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/(theme|api|music-room|homepage-customizer)\.js$/ }, ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }));
+      build.onResolve(
+        { filter: /^\.\.\/\.\.\/prototype\/(theme|api|music-room|homepage-customizer|device-badge)\.js$/ },
+        ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }),
+      );
     },
   }],
   target: ['es2022'],
   minify: true,
   legalComments: 'linked',
 });
-await mkdir('dist/vendor', { recursive: true });
-for (const name of ['three.module.js', 'three.core.js']) {
-  await copyFile('node_modules/three/build/' + name, 'dist/vendor/' + name);
-}
-await copyFile('node_modules/three/LICENSE', 'dist/vendor/three-LICENSE.txt');
-await copyFile('node_modules/fflate/esm/browser.js', 'dist/vendor/fflate.mjs');
-await copyFile('node_modules/fflate/LICENSE', 'dist/vendor/fflate-LICENSE.txt');
-await mkdir('dist/vendor/pdf', { recursive: true });
-for (const name of ['pdf.mjs', 'pdf.worker.mjs']) {
-  await copyFile('node_modules/pdfjs-dist/build/' + name, 'dist/vendor/pdf/' + name);
-}
-for (const name of ['cmaps', 'standard_fonts', 'wasm']) {
-  await cp('node_modules/pdfjs-dist/' + name, 'dist/vendor/pdf/' + name, { recursive: true });
-}
-await copyFile('node_modules/pdfjs-dist/LICENSE', 'dist/vendor/pdf/LICENSE.txt');
-await copyFile('node_modules/fix-webm-duration/fix-webm-duration.js', 'dist/vendor/fix-webm-duration.js');
-await copyFile('node_modules/fix-webm-duration/LICENSE', 'dist/vendor/fix-webm-duration-LICENSE.txt');
-await mkdir('dist/media-engine', { recursive: true });
-await copyFile(require.resolve('@ffmpeg/core'), 'dist/media-engine/ffmpeg-core.js');
-const ffmpegWasmPath = require.resolve('@ffmpeg/core/wasm');
 
 // Minify static browser JS & CSS assets in dist/ to shrink deployments and speed up page loads.
 const minifySkip = new Set(['cli.mjs', 'offline-worker.js', 'activity-live.js', 'voice-live.js', 'computer-live.js']);
@@ -71,24 +54,43 @@ for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chu
   await writeFile(fullPath, result.code, 'utf8');
 }
 
-if (process.platform === 'linux' && process.arch === 'x64') {
-  const destination = 'deploy/vercel/bin/ffprobe';
-  await mkdir('deploy/vercel/bin', { recursive: true });
-  await copyFile(require.resolve('@ffprobe-installer/linux-x64/ffprobe'), destination);
-  await chmod(destination, 0o755);
-}
-
+// Build the offline ServiceWorker manifest across both dist/ and GitHub/CDN-offloaded assets
+// (all served same-origin with HTTP 200 via vercel.json Edge rewrites).
 const worker = await readFile('deploy/vercel/offline-worker.js', 'utf8');
 const vercelConfig = await readFile('vercel.json', 'utf8');
-const pack = ['/media-engine/ffmpeg-core.wasm'];
+const packDiskMap = new Map([
+  ['/media-engine/ffmpeg-core.js', require.resolve('@ffmpeg/core')],
+  ['/media-engine/ffmpeg-core.wasm', require.resolve('@ffmpeg/core/wasm')],
+  ['/vendor/three.module.js', 'node_modules/three/build/three.module.js'],
+  ['/vendor/three.core.js', 'node_modules/three/build/three.core.js'],
+  ['/vendor/fflate.mjs', 'node_modules/fflate/esm/browser.js'],
+  ['/vendor/fix-webm-duration.js', 'node_modules/fix-webm-duration/fix-webm-duration.js'],
+  ['/vendor/pdf/pdf.mjs', 'node_modules/pdfjs-dist/build/pdf.mjs'],
+  ['/vendor/pdf/pdf.worker.mjs', 'node_modules/pdfjs-dist/build/pdf.worker.mjs'],
+]);
+
+const ASSET_EXT_RE = /\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm|bcmap|ttf|pfb)$/;
 for await (const file of glob('**/*', { cwd: 'dist', exclude: ['games/godot/**'] })) {
-  if (/\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm|bcmap|ttf|pfb)$/.test(file)) pack.push('/' + file);
+  if (ASSET_EXT_RE.test(file)) packDiskMap.set('/' + file, 'dist/' + file);
 }
-pack.sort((a, b) => a.localeCompare(b, 'en'));
+for await (const file of glob('**/*', { cwd: 'prototype/media' })) {
+  if (ASSET_EXT_RE.test(file)) packDiskMap.set('/media/' + file, 'prototype/media/' + file);
+}
+for await (const file of glob('**/*', { cwd: 'prototype/i18n' })) {
+  if (ASSET_EXT_RE.test(file)) packDiskMap.set('/i18n/' + file, 'prototype/i18n/' + file);
+}
+for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
+  for await (const file of glob('**/*', { cwd: 'node_modules/pdfjs-dist/' + dir })) {
+    if (ASSET_EXT_RE.test(file)) {
+      packDiskMap.set(`/vendor/pdf/${dir}/${file}`, `node_modules/pdfjs-dist/${dir}/${file}`);
+    }
+  }
+}
+
+const pack = [...packDiskMap.keys()].sort((a, b) => a.localeCompare(b, 'en'));
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) {
-  const diskPath = file === '/media-engine/ffmpeg-core.wasm' ? ffmpegWasmPath : 'dist' + file;
-  hash.update(file).update(await readFile(diskPath));
+  hash.update(file).update(await readFile(packDiskMap.get(file)));
 }
 const version = hash.digest('hex').slice(0, 16);
 await writeFile('dist/offline-worker.js',

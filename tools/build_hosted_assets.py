@@ -235,9 +235,17 @@ def build(platform):
         add_discovery_files(destination)
     for name in files:
         shutil.copy2(SOURCE / name, destination / name)
-    ignore = shutil.ignore_patterns("godot.editor.wasm.gz") if platform == "vercel" else shutil.ignore_patterns("godot")
-    for directory in ("i18n", "media", "games"):
-        shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
+    if platform == "vercel":
+        # Media, i18n, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
+        ignore = shutil.ignore_patterns(
+            "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",
+            "GODOT-COPYRIGHT.txt", "GODOT-LICENSE.txt", "INTER-LICENSE.txt", "favicon.png", "logo.svg",
+        )
+        shutil.copytree(SOURCE / "games", destination / "games", ignore=ignore)
+    else:
+        ignore = shutil.ignore_patterns("godot")
+        for directory in ("i18n", "media", "games"):
+            shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
     if platform == "vercel":
         godot_page = destination / "games" / "godot" / "index.html"
         page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')

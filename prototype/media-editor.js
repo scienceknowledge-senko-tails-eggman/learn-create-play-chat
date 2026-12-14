@@ -82,7 +82,11 @@ function renderLocally(file, kind, settings, signal) {
     }
     const cancel = () => finish('Media rendering was canceled.');
     worker.onmessage = ({ data }) => finish(data.error, data.file);
-    worker.onerror = () => finish('Download the offline media tools before editing without a connection.');
+    worker.onerror = () => finish(
+      navigator.onLine
+        ? 'Could not load the browser media engine. Refresh and try again.'
+        : 'Download the offline media tools before editing without a connection.',
+    );
     signal.addEventListener('abort', cancel, { once: true });
     worker.postMessage({ file, kind, settings });
   });
@@ -320,7 +324,7 @@ export function createMediaEditor(root, { getSession, onUse } = {}) {
     const selected = current;
     const data = { kind: selected.kind, settings: settings() };
     clearOutput();
-    if (supportsSync && !navigator.onLine) {
+    if (onVercel || (supportsSync && !navigator.onLine)) {
       await perform('Rendering your edited file…', async signal => {
         const renderedFile = await renderLocally(selected.file, selected.kind, data.settings, signal);
         return () => showOutput(selected, renderedFile);

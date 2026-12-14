@@ -8,9 +8,6 @@
   "scripts": {
     "build": "python3 tools/build_hosted_assets.py --platform vercel && node tools/build_vercel.mjs"
   },
-  "optionalDependencies": {
-    "@ffprobe-installer/linux-x64": "5.2.0"
-  },
   "devDependencies": {
     "esbuild": "0.28.2"
   },
