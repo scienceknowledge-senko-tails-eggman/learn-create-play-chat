@@ -68,6 +68,6 @@ I haven’t chosen a license for my own contributions yet. Bundled third-party c
 ## Contributors
 
 - **OpenAI Codex** contributed implementation, testing, and documentation. [Codex on GitHub](https://github.com/codex)
-- **Antigravity** (Google DeepMind) contributed Shared Apps network support, sandbox snapshot provisioning, multi-DEX APK support, testing, and documentation.
+- **Google Antigravity** contributed Shared Apps network support, sandbox snapshot provisioning, multi-DEX APK support, testing, and documentation. [Antigravity on GitHub](https://github.com/google-antigravity)
 
 That’s my story, or maybe just the project’s story so far. See you around.
