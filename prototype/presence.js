@@ -48,7 +48,7 @@ if (section !== 'commons') {
   let lastPing = 0;
   const refresh = () => {
     const now = Date.now();
-    if (!navigator.onLine || document.hidden || now - lastInput > 35000 || now - lastPing < 5000) return;
+    if (!navigator.onLine || document.hidden || now - lastInput > 40000 || now - lastPing < 20000) return;
     lastPing = now;
     updatePresence().catch(() => {});
   };
@@ -58,6 +58,6 @@ if (section !== 'commons') {
   };
   for (const event of ['focus', 'pointerdown', 'keydown']) window.addEventListener(event, markInput, { passive: true });
   refresh();
-  setInterval(refresh, 25000);
+  setInterval(refresh, 35000);
   window.addEventListener('online', refresh);
 }

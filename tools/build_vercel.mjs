@@ -43,7 +43,7 @@ await build({
   legalComments: 'linked',
 });
 
-// Minify static browser JS & CSS assets in dist/ to shrink deployments and speed up page loads.
+// Minify static browser JS, CSS, and JSON assets in dist/ to shrink deployments and speed up page loads.
 const minifySkip = new Set(['cli.mjs', 'offline-worker.js', 'activity-live.js', 'voice-live.js', 'computer-live.js']);
 for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chunks/**', 'games/godot/editor/**'] })) {
   if (minifySkip.has(file)) continue;
@@ -52,6 +52,11 @@ for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chu
   const loader = file.endsWith('.css') ? 'css' : 'js';
   const result = await transform(source, { loader, minify: true, target: 'es2022', legalComments: 'none' });
   await writeFile(fullPath, result.code, 'utf8');
+}
+for await (const file of glob('*.{json,webmanifest}', { cwd: 'dist' })) {
+  const fullPath = 'dist/' + file;
+  const parsed = JSON.parse(await readFile(fullPath, 'utf8'));
+  await writeFile(fullPath, JSON.stringify(parsed), 'utf8');
 }
 
 // Build the offline ServiceWorker manifest across both dist/ and GitHub/CDN-offloaded assets

@@ -119,6 +119,40 @@ class AppUpdater(
         }
     }
 
+    private fun isTrustedHttpsUrl(url: URL): Boolean {
+        if (!url.protocol.equals("https", ignoreCase = true)) return false
+        val host = url.host?.lowercase() ?: return false
+        val siteHost = runCatching { URL(BuildConfig.SITE_URL).host?.lowercase() }.getOrNull()
+        return host == siteHost ||
+            host == "github.com" ||
+            host == "objects.githubusercontent.com" ||
+            host == "release-assets.githubusercontent.com" ||
+            host.endsWith(".githubusercontent.com")
+    }
+
+    private fun openTrustedConnection(initialUrl: String): HttpURLConnection {
+        var current = URL(initialUrl)
+        repeat(5) {
+            if (!isTrustedHttpsUrl(current)) {
+                throw SecurityException("Untrusted update host")
+            }
+            val conn = (current.openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 60_000
+                instanceFollowRedirects = false
+            }
+            val code = conn.responseCode
+            if (code in 301..308) {
+                val loc = conn.getHeaderField("Location") ?: throw IllegalStateException("Empty redirect")
+                conn.disconnect()
+                current = URL(current, loc)
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects")
+    }
+
     private fun downloadAndInstall(
         urlString: String,
         fileName: String,
@@ -151,11 +185,7 @@ class AppUpdater(
                 val updatesDir = File(activity.cacheDir, "updates").apply { mkdirs() }
                 val safeName = fileName.replace(Regex("[^A-Za-z0-9._-]"), "_")
                 val targetFile = File(updatesDir, safeName)
-                val connection = (URL(urlString).openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 60_000
-                    instanceFollowRedirects = true
-                }
+                val connection = openTrustedConnection(urlString)
                 if (connection.responseCode !in 200..299) {
                     throw IllegalStateException("Download HTTP ${connection.responseCode}")
                 }

@@ -398,6 +398,8 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      webviewTag: false,
+      backgroundThrottling: true,
       spellcheck: true,
     },
   });
@@ -414,6 +416,10 @@ function createWindow() {
       shell.openExternal(url).catch(() => {});
     }
     return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-attach-webview', (event) => {
+    event.preventDefault();
   });
 
   mainWindow.webContents.on('will-navigate', (event, url) => {

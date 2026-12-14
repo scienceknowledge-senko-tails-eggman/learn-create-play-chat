@@ -89,7 +89,7 @@ OUT_FILE="$(cd "$OUT_DIR" && pwd)/LCPC-linux-${OUT_ARCH}.pkg.tar.zst"
     --format=mtree \
     --options='!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link' \
     .PKGINFO opt usr
-  LANG=C bsdtar --zstd -cf "$OUT_FILE" .PKGINFO .MTREE opt usr
+  LANG=C bsdtar --zstd --options zstd:compression-level=19 -cf "$OUT_FILE" .PKGINFO .MTREE opt usr
 )
 
 echo "Built Arch package: $OUT_FILE ($(du -h "$OUT_FILE" | awk '{print $1}'))"
