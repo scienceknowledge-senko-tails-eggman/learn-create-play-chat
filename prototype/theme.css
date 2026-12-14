@@ -118,11 +118,11 @@ html[data-site-theme]:not([data-high-contrast]) {
 /* Keep labels paired with their surface across EVERY component and dialog, including dark themes. */
 [data-site-theme]:not([data-high-contrast]) :is(
   .site-header, .skip-link, .preferences-panel, .subject-card, .lesson-panel, .page .card, .room-panel,
-  .tool-card, .game-panel, .session-card, .studio-shell, .activity-panel, .tradition-card, .scripture-section,
+  .tool-card, .game-panel, .game-console, .session-card, .studio-shell, .activity-panel, .tradition-card, .scripture-section,
   .study-note, dialog, .entry-card, .feedback-item, .sticky-board,
   .homepage-dialog, .homepage-shortcuts-section, .governance-announcement, .downloads-section,
   .device-privacy-dialog, .quick-jump-dialog, .layout-picker-dialog, .playground-sidebar,
-  .workspace-bar, .mobile-tab-bar, .dock-bar, .sanctuary-tabs
+  .workspace-bar, .mobile-tab-bar, .desktop-dock, .sanctuary-tabs
 ) {
   background: var(--theme-surface);
   color: var(--theme-surface-ink);
@@ -147,7 +147,7 @@ html[data-site-theme]:not([data-high-contrast]) {
   .downloads-pill, .downloads-native-banner, .downloads-recommended, .downloads-filter-bar,
   .downloads-filter-pill, .downloads-platform-card, .downloads-file-row, .downloads-guide-box,
   .device-privacy-card, .device-privacy-preview, .playground-destinations a, .layout-option-card,
-  .bento-tile, .sanctuary-panel-card
+  .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn
 ) {
   background: var(--theme-tint);
   color: var(--theme-surface-ink);
@@ -160,12 +160,26 @@ html[data-site-theme]:not([data-high-contrast]) {
 [data-site-theme]:not([data-high-contrast]) :is(
   .hero-copy > p, .lesson-header > p, .studio-header > p, .section-kicker, .card-subject, .card-arrow,
   .room-kind, .room-item, .room-icon, .room-section h3, .room-hidden-label, .hidden-toggle,
-  .room-description, .room-empty, .composer label, .voice-intro p, .composer-note,
+  .room-description, .room-empty, .message-meta strong, .composer label, .voice-intro p, .composer-note,
   .tool-status, .session-status, .studio-hint, .game-status, .reply-mode,
   .governance-bar h2, .governance-mini-summary, .governance-mini-progress, .proposal-attribution,
   .proposal-summary, .proposal-stage, .proposal-pct, .playground-destinations small,
   .downloads-header p, .downloads-recommended p, .downloads-native-banner p
 ) { color: var(--text); }
+
+[data-site-theme]:not([data-high-contrast]) :is(.community-status, dialog .dialog-error, .tool-status[data-error]) {
+  color: color-mix(in srgb, #e55353 68%, var(--theme-surface-ink));
+}
+
+[data-site-theme]:not([data-high-contrast]) :is(.voice-symbol, .camera-grid figure) {
+  background: var(--theme-surface);
+  color: var(--theme-accent);
+  border-color: var(--line);
+}
+
+[data-site-theme]:not([data-high-contrast]) .message {
+  border-bottom-color: var(--line);
+}
 
 [data-site-theme]:not([data-high-contrast]) :is(
   .primary, .submit, .brand-mark, .brand-icon, .reply-icon,
@@ -173,7 +187,8 @@ html[data-site-theme]:not([data-high-contrast]) {
   .game-link[aria-current], .format-buttons [aria-pressed="true"], .tool-button[aria-pressed="true"],
   .homepage-tab-btn[aria-selected="true"], .governance-filter[aria-pressed="true"],
   .downloads-filter-pill.is-active, .sanctuary-tab[aria-selected="true"],
-  .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"]
+  .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"],
+  .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"]
 ) {
   background: var(--theme-accent);
   color: var(--theme-accent-ink);
@@ -217,153 +232,135 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 /* ==========================================================================
-   DISTINCT VISUAL STYLES FOR EACH SIMPLE COLOR THEME (3, 4, and 5 colors)
+   DISTINCT VISUAL STYLES FOR EACH SIMPLE 3-COLOR THEME
    ========================================================================== */
 
-/* 1. Black & White (3-color crisp monochrome) */
+/* 1. Black & White (Dark · 3 colors) */
 html[data-site-theme="black-white"]:not([data-high-contrast]) {
-  background-color: #101012;
+  background-color: var(--theme-canvas);
   background-image: none;
 }
 [data-site-theme="black-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a, .workspace-bar, .playground-sidebar) {
-  border: 1px solid #35353d;
+  border: 1px solid color-mix(in srgb, var(--theme-surface-ink) 20%, var(--theme-surface));
   box-shadow: none;
 }
 
-/* 2. White & Red (4 colors · clean white with rich classic red) */
+/* 2. White & Red (Light · 3 colors) */
 html[data-site-theme="white-red"]:not([data-high-contrast]) {
-  background-color: #fcf6f6;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 14% 12%, rgba(196, 40, 56, 0.08), transparent 44%),
-    radial-gradient(circle at 86% 86%, rgba(229, 99, 109, 0.09), transparent 44%);
+    radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 44%),
+    radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--theme-accent) 6%, transparent), transparent 44%);
 }
 [data-site-theme="white-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid #ecc6ca;
-  box-shadow: 0 6px 20px rgba(158, 28, 42, 0.07);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-surface));
+  box-shadow: 0 6px 20px rgba(158, 28, 42, 0.06);
 }
 [data-site-theme="white-red"]:not([data-high-contrast]) #library .hero {
-  background: linear-gradient(135deg, #fff5f6 0%, #fce8ea 100%);
-  border-color: #e6b2b8;
-}
-[data-site-theme="white-red"]:not([data-high-contrast]) .primary {
-  background: #c42838;
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--theme-surface) 0%, var(--theme-tint) 100%);
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
 }
 
-/* 3. Green (4 shades of green inside one calm green theme) */
+/* 3. Green (Light · 3 colors) */
 html[data-site-theme="green"]:not([data-high-contrast]) {
-  background-color: #e4f2e8;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 12% 14%, rgba(72, 159, 113, 0.16), transparent 46%),
-    radial-gradient(circle at 86% 84%, rgba(31, 110, 72, 0.12), transparent 46%);
+    radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--theme-accent) 10%, transparent), transparent 46%),
+    radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--theme-accent) 8%, transparent), transparent 46%);
 }
 [data-site-theme="green"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border-color: #b4d9c2;
-  box-shadow: 0 6px 20px rgba(20, 82, 53, 0.08);
+  border-color: color-mix(in srgb, var(--theme-accent) 26%, var(--theme-surface));
+  box-shadow: 0 6px 20px rgba(20, 82, 53, 0.07);
 }
 [data-site-theme="green"]:not([data-high-contrast]) #library .hero {
-  background: linear-gradient(135deg, #d7ecde 0%, #eaf6ee 100%);
-  border-color: #9ccbb0;
+  background: linear-gradient(135deg, var(--theme-tint) 0%, var(--theme-surface) 100%);
+  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
 }
 
-/* 4. Yellow & Black (4-color bold dark matte black & warm yellow) */
+/* 4. Yellow & Black (Dark · 3 colors) */
 html[data-site-theme="yellow-black"]:not([data-high-contrast]) {
-  background-color: #11110e;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 15% 15%, rgba(242, 201, 76, 0.13), transparent 44%);
+    radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--theme-accent) 11%, transparent), transparent 44%);
 }
 [data-site-theme="yellow-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid rgba(242, 201, 76, 0.36);
-  border-top: 3px solid #f2c94c;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
+  border-top: 2.5px solid var(--theme-accent);
 }
 [data-site-theme="yellow-black"]:not([data-high-contrast]) .primary {
-  background: #f2c94c;
-  color: #11110e;
   font-weight: 800;
 }
 
-/* 5. Blue & Black (4-color deep black with crisp blue) */
+/* 5. Blue & Black (Dark · 3 colors) */
 html[data-site-theme="blue-black"]:not([data-high-contrast]) {
-  background-color: #0c0e14;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(90, 164, 255, 0.16), transparent 46%),
-    radial-gradient(circle at 84% 86%, rgba(50, 120, 224, 0.14), transparent 48%);
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 46%),
+    radial-gradient(circle at 84% 86%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 48%);
 }
 [data-site-theme="blue-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid rgba(90, 164, 255, 0.34);
-  box-shadow: 0 8px 24px rgba(4, 6, 12, 0.45);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
+  box-shadow: 0 8px 24px rgba(4, 6, 12, 0.4);
 }
 [data-site-theme="blue-black"]:not([data-high-contrast]) .primary {
-  background: #5aa4ff;
-  color: #0c0e14;
   font-weight: 800;
 }
 
-/* 6. Yellow & White (3-color bright warm yellow & crisp white) */
+/* 6. Yellow & White (Light · 3 colors) */
 html[data-site-theme="yellow-white"]:not([data-high-contrast]) {
-  background-color: #fcf3cf;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 15% 12%, rgba(235, 192, 52, 0.18), transparent 44%),
-    radial-gradient(circle at 86% 84%, rgba(217, 168, 30, 0.14), transparent 46%);
+    radial-gradient(circle at 15% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 44%),
+    radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 46%);
 }
 [data-site-theme="yellow-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid #e6cf85;
-  box-shadow: 0 6px 18px rgba(176, 134, 18, 0.08);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, var(--theme-surface));
+  box-shadow: 0 6px 18px rgba(176, 134, 18, 0.07);
 }
 [data-site-theme="yellow-white"]:not([data-high-contrast]) .primary {
-  background: #ebc034;
-  color: #141418;
   font-weight: 800;
 }
 
-/* 7. Black & Red (4-color deep matte black & crisp red) */
+/* 7. Black & Red (Dark · 3 colors) */
 html[data-site-theme="black-red"]:not([data-high-contrast]) {
-  background-color: #100c0d;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(ellipse at 20% 0%, rgba(235, 84, 96, 0.16), transparent 48%),
-    radial-gradient(ellipse at 85% 90%, rgba(199, 52, 66, 0.14), transparent 46%);
+    radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 48%),
+    radial-gradient(ellipse at 85% 90%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 46%);
 }
 [data-site-theme="black-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid rgba(235, 84, 96, 0.36);
-  border-top: 3px solid #eb5460;
-  box-shadow: 0 8px 24px rgba(10, 4, 6, 0.45);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
+  border-top: 2.5px solid var(--theme-accent);
+  box-shadow: 0 8px 24px rgba(10, 4, 6, 0.4);
 }
 [data-site-theme="black-red"]:not([data-high-contrast]) .primary {
-  background: #eb5460;
-  color: #100c0d;
   font-weight: 800;
 }
 
-/* 8. Pink & White (3 colors · two pinks + clean white) */
+/* 8. Pink & White (Light · 3 colors) */
 html[data-site-theme="pink-white"]:not([data-high-contrast]) {
-  background-color: #fceef5;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(235, 123, 176, 0.16), transparent 44%),
-    radial-gradient(circle at 86% 86%, rgba(194, 45, 116, 0.12), transparent 44%);
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 44%),
+    radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 44%);
 }
 [data-site-theme="pink-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid #edc0d6;
-  box-shadow: 0 6px 20px rgba(194, 45, 116, 0.08);
-}
-[data-site-theme="pink-white"]:not([data-high-contrast]) .primary {
-  background: linear-gradient(135deg, #c22d74 0%, #eb7bb0 100%);
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-surface));
+  box-shadow: 0 6px 20px rgba(194, 45, 116, 0.06);
 }
 
-/* 9. Purple & Black (4-color deep matte black & crisp purple) */
+/* 9. Purple & Black (Dark · 3 colors) */
 html[data-site-theme="purple-black"]:not([data-high-contrast]) {
-  background-color: #0e0b14;
+  background-color: var(--theme-canvas);
   background-image:
-    radial-gradient(circle at 18% 12%, rgba(168, 121, 250, 0.16), transparent 46%),
-    radial-gradient(circle at 84% 86%, rgba(125, 78, 224, 0.14), transparent 48%);
+    radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 46%),
+    radial-gradient(circle at 84% 86%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 48%);
 }
 [data-site-theme="purple-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid rgba(168, 121, 250, 0.36);
-  border-top: 3px solid #a879fa;
-  box-shadow: 0 8px 24px rgba(6, 4, 12, 0.45);
+  border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
+  border-top: 2.5px solid var(--theme-accent);
+  box-shadow: 0 8px 24px rgba(6, 4, 12, 0.4);
 }
 [data-site-theme="purple-black"]:not([data-high-contrast]) .primary {
-  background: #a879fa;
-  color: #0e0b14;
   font-weight: 800;
 }

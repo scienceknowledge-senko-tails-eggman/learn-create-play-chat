@@ -46,16 +46,16 @@ const SITE_LAYOUTS = [
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
 
 const CALM_THEMES = [
-  { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f6f8fc', '#ffffff', '#2653c7'] },
-  { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#101012', '#1b1b1f', '#f4f4f6'] },
-  { id: 'white-red', name: 'White & Red', mood: 'Light · 4 colors', colors: ['#fcf6f6', '#ffffff', '#c42838', '#e5636d'] },
-  { id: 'green', name: 'Green', mood: 'Light · 4 green shades', colors: ['#e4f2e8', '#f4fbf6', '#1f6e48', '#489f71'] },
-  { id: 'yellow-black', name: 'Yellow & Black', mood: 'Dark · 4 colors', colors: ['#11110e', '#1e1d17', '#f2c94c', '#ffe082'] },
-  { id: 'blue-black', name: 'Blue & Black', mood: 'Dark · 4 colors', colors: ['#0c0e14', '#161b28', '#5aa4ff', '#94c6ff'] },
-  { id: 'yellow-white', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fcf3cf', '#ffffff', '#ebc034'] },
-  { id: 'black-red', name: 'Black & Red', mood: 'Dark · 4 colors', colors: ['#100c0d', '#1e1618', '#eb5460', '#f59aa2'] },
-  { id: 'pink-white', name: 'Pink & White', mood: 'Light · 3 colors', colors: ['#ffffff', '#eb7bb0', '#c22d74'] },
-  { id: 'purple-black', name: 'Purple & Black', mood: 'Dark · 4 colors', colors: ['#0e0b14', '#1b1526', '#a879fa', '#d1b8ff'] },
+  { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
+  { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#111214', '#1c1d21', '#f2f3f5'] },
+  { id: 'white-red', name: 'White & Red', mood: 'Light · 3 colors', colors: ['#fbf5f5', '#ffffff', '#be2b3a'] },
+  { id: 'green', name: 'Green', mood: 'Light · 3 colors', colors: ['#e8f3ec', '#f7fcf9', '#226d49'] },
+  { id: 'yellow-black', name: 'Yellow & Black', mood: 'Dark · 3 colors', colors: ['#131310', '#201f19', '#ebc348'] },
+  { id: 'blue-black', name: 'Blue & Black', mood: 'Dark · 3 colors', colors: ['#0e1118', '#181e2b', '#5ba2f7'] },
+  { id: 'yellow-white', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fbf2d0', '#ffffff', '#e6b92e'] },
+  { id: 'black-red', name: 'Black & Red', mood: 'Dark · 3 colors', colors: ['#130e0f', '#21181a', '#e65560'] },
+  { id: 'pink-white', name: 'Pink & White', mood: 'Light · 3 colors', colors: ['#fbeff5', '#ffffff', '#bc3173'] },
+  { id: 'purple-black', name: 'Purple & Black', mood: 'Dark · 3 colors', colors: ['#110e17', '#1e182a', '#a97cf5'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
@@ -579,7 +579,7 @@ function createLookStudioDialog() {
 
   selectTab('colors');
   dialog.openStudio = () => {
-    customLook = loadCustomLook();
+    Object.assign(customLook, loadCustomLook());
     syncDialogState();
     dialog.showModal();
   };
@@ -832,7 +832,7 @@ window.addEventListener('pageshow', () => {
   preferences = readJson(NAV_KEY, preferences);
   siteLayout = readLayout();
   focusMode = readBool(FOCUS_KEY, false);
-  customLook = loadCustomLook();
+  Object.assign(customLook, loadCustomLook());
   applyCustomLook(customLook, false);
   renderWorkspaceNavigation();
 });

@@ -413,7 +413,12 @@ export function buildCustomColorBuilder() {
 
   const heading = document.createElement('h3');
   heading.className = 'layout-section-title';
-  heading.textContent = 'Make your own custom color theme';
+  heading.textContent = 'Make your own custom theme (3, 4, or 5 colors)';
+
+  const countRow = document.createElement('div');
+  countRow.className = 'sensory-quick-row';
+  let colorCount = 3;
+  const countBtns = [];
 
   const pickers = document.createElement('div');
   pickers.className = 'custom-color-pickers';
@@ -426,13 +431,35 @@ export function buildCustomColorBuilder() {
     input.value = defaultHex;
     label.append(input);
     pickers.append(label);
-    return input;
+    return { label, input };
   };
 
-  const canvasInput = makePicker('Background', '#161b28');
-  const surfaceInput = makePicker('Cards', '#22293d');
-  const accentInput = makePicker('Main button', '#5aa4ff');
-  const secondaryInput = makePicker('Second color', '#f08c3a');
+  const canvasP = makePicker('1. Background', '#141824');
+  const surfaceP = makePicker('2. Cards', '#1f2638');
+  const accentP = makePicker('3. Main color', '#5ba2f7');
+  const secondaryP = makePicker('4. Second color', '#f0c24b');
+  const extraP = makePicker('5. Extra color', '#48c78e');
+
+  const syncCount = () => {
+    secondaryP.label.hidden = colorCount < 4;
+    extraP.label.hidden = colorCount < 5;
+    for (const b of countBtns) b.setAttribute('aria-pressed', String(Number(b.dataset.count) === colorCount));
+  };
+
+  for (const n of [3, 4, 5]) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sensory-quick-btn';
+    btn.dataset.count = String(n);
+    btn.textContent = `${n} colors`;
+    btn.addEventListener('click', () => {
+      colorCount = n;
+      syncCount();
+    });
+    countBtns.push(btn);
+    countRow.append(btn);
+  }
+  syncCount();
 
   const actions = document.createElement('div');
   actions.className = 'look-upload-row';
@@ -440,7 +467,7 @@ export function buildCustomColorBuilder() {
   const nameInput = document.createElement('input');
   nameInput.type = 'text';
   nameInput.maxLength = 30;
-  nameInput.placeholder = 'Name your theme (optional)';
+  nameInput.placeholder = 'Theme name (optional)';
   nameInput.setAttribute('aria-label', 'Theme name');
 
   const applyBtn = document.createElement('button');
@@ -448,22 +475,22 @@ export function buildCustomColorBuilder() {
   applyBtn.className = 'primary';
   applyBtn.textContent = 'Apply my colors';
   applyBtn.addEventListener('click', () => {
-    window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', {
-      detail: {
-        name: nameInput.value.trim() || 'My Theme',
-        canvas: canvasInput.value,
-        surface: surfaceInput.value,
-        accent: accentInput.value,
-        secondary: secondaryInput.value,
-      },
-    }));
+    const detail = {
+      name: nameInput.value.trim() || 'My Theme',
+      canvas: canvasP.input.value,
+      surface: surfaceP.input.value,
+      accent: accentP.input.value,
+    };
+    if (colorCount >= 4) detail.secondary = secondaryP.input.value;
+    if (colorCount >= 5) detail.extra = extraP.input.value;
+    window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', { detail }));
     status.textContent = 'Your custom colors are now active!';
   });
 
   const moreBtn = document.createElement('button');
   moreBtn.type = 'button';
   moreBtn.className = 'tool-button';
-  moreBtn.textContent = 'Open Theme Library…';
+  moreBtn.textContent = 'Theme Library…';
   moreBtn.addEventListener('click', () => {
     window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
   });
@@ -473,6 +500,6 @@ export function buildCustomColorBuilder() {
   status.setAttribute('role', 'status');
 
   actions.append(nameInput, applyBtn, moreBtn);
-  box.append(heading, pickers, actions, status);
+  box.append(heading, countRow, pickers, actions, status);
   return box;
 }

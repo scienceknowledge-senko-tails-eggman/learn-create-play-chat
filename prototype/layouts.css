@@ -252,9 +252,9 @@ dialog[open] {
   text-align: start;
   padding: 13px 14px;
   border-radius: 16px;
-  border: 1.5px solid var(--line, #dfd9ce);
-  background: var(--theme-tint, #f3efe7);
-  color: var(--text, #221f2b);
+  border: 1.5px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--text, #182032);
   transition: transform .18s cubic-bezier(.22, 1, .36, 1), border-color .18s ease, box-shadow .18s ease;
 }
 .layout-option-card:hover {
@@ -309,9 +309,9 @@ dialog[open] {
   gap: 6px;
   padding: 10px 12px;
   border-radius: 15px;
-  border: 1.5px solid var(--line, #dfd9ce);
-  background: var(--theme-tint, #f3efe7);
-  color: var(--text, #221f2b);
+  border: 1.5px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--text, #182032);
   font-size: .83rem;
   font-weight: 700;
   text-align: start;
@@ -352,9 +352,9 @@ dialog[open] {
   min-height: 40px;
   padding: 7px 14px;
   border-radius: 999px;
-  border: 1px solid var(--line, #dfd9ce);
-  background: var(--theme-tint, #f3efe7);
-  color: var(--text, #221f2b);
+  border: 1px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--text, #182032);
   font-size: .84rem;
   font-weight: 700;
 }
@@ -441,11 +441,11 @@ dialog[open] {
 @media (min-width: 861px) {
   [data-site-layout="sanctuary"][data-workspace-ready] .workspace-bar {
     top: 10px;
-    width: min(1040px, calc(100% - 32px));
+    width: min(1160px, calc(100% - 28px));
     margin: 10px auto 0;
     border-radius: 999px;
     border: 1px solid var(--line, #e2dcd1);
-    padding: .38rem .85rem;
+    padding: .36rem .75rem;
     box-shadow: 0 10px 28px rgba(20, 18, 30, 0.08);
   }
   [data-site-layout="sanctuary"][data-workspace-sidebar] .playground-sidebar {

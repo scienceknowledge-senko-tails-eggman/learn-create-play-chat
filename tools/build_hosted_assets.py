@@ -263,7 +263,6 @@ def add_navigation(page, name, prefix):
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}layouts.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}custom-look.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}device-badge.css">\n'
                         f'  <script type="module" src="{prefix}workspace.js"></script>\n'
@@ -284,6 +283,7 @@ def add_discovery_files(destination):
 def add_activity(page, prefix="./"):
     return page.replace("</head>", f"""  <link rel="stylesheet" href="{prefix}activity.css">
   <link rel="stylesheet" href="{prefix}theme.css">
+  <link rel="stylesheet" href="{prefix}custom-look.css">
   <script type="module" src="{prefix}theme.js"></script>
   <script type="module" src="{prefix}offline.js"></script>
   <script type="module" src="{prefix}activity-loader.js"></script>

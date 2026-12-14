@@ -3,11 +3,11 @@
    Zero heavy static assets; adapts cleanly to every light & dark theme.
    ========================================================================== */
 
-/* Fixed wallpaper backdrop behind the entire page */
+/* Fixed wallpaper backdrop — sits at z-index: 0 ON TOP of html background and BEHIND page content (z-index: 1+) */
 .site-wallpaper-layer {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: 0;
   pointer-events: none;
   overflow: hidden;
   display: none;
@@ -15,6 +15,13 @@
 
 html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) .site-wallpaper-layer {
   display: block;
+}
+
+html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) :is(
+  .site-header, main, .site-footer, [data-activity-launch]
+) {
+  position: relative;
+  z-index: 1;
 }
 
 .site-wallpaper-layer::before,
@@ -27,16 +34,16 @@ html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contr
 
 /* Soft Dots */
 html[data-site-wallpaper="dots"]:not([data-high-contrast]) .site-wallpaper-layer::before {
-  background-image: radial-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 26%, transparent) 1.5px, transparent 1.6px);
-  background-size: 22px 22px;
+  background-image: radial-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 38%, transparent) 2px, transparent 2.2px);
+  background-size: 24px 24px;
 }
 
 /* Studio Grid */
 html[data-site-wallpaper="grid"]:not([data-high-contrast]) .site-wallpaper-layer::before {
   background-image:
-    linear-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 12%, transparent) 1px, transparent 1px),
-    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 12%, transparent) 1px, transparent 1px);
-  background-size: 30px 30px;
+    linear-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 20%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 
 /* Soft Diagonal Stripes */
@@ -44,7 +51,7 @@ html[data-site-wallpaper="stripes"]:not([data-high-contrast]) .site-wallpaper-la
   background-image: repeating-linear-gradient(
     -45deg,
     transparent 0 18px,
-    color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 8%, transparent) 18px 26px
+    color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 10%, transparent) 18px 28px
   );
 }
 
@@ -57,32 +64,32 @@ html[data-site-wallpaper="stripes"]:not([data-high-contrast]) .site-wallpaper-la
 
 html[data-site-wallpaper="waves"]:not([data-high-contrast]) .site-wallpaper-layer::before {
   background-image:
-    radial-gradient(ellipse 68% 45% at 15% 18%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 24%, transparent), transparent 62%),
-    radial-gradient(ellipse 64% 48% at 86% 78%, color-mix(in srgb, var(--theme-secondary, var(--pillar-create, #c75b39)) 22%, transparent), transparent 62%),
-    repeating-radial-gradient(circle at 50% 120%, transparent 0 38px, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 8%, transparent) 38px 40px);
+    radial-gradient(ellipse 68% 45% at 15% 18%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 32%, transparent), transparent 62%),
+    radial-gradient(ellipse 64% 48% at 86% 78%, color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 28%, transparent), transparent 62%),
+    repeating-radial-gradient(circle at 50% 115%, transparent 0 36px, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 36px 39px);
   animation: wallpaper-drift 18s ease-in-out infinite;
 }
 
 /* Starry Sky / Soft Sparkles */
 html[data-site-wallpaper="stars"]:not([data-high-contrast]) .site-wallpaper-layer::before {
   background-image:
-    radial-gradient(2px 2px at 14% 22%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 65%, transparent), transparent),
-    radial-gradient(1.5px 1.5px at 38% 12%, color-mix(in srgb, var(--theme-secondary, #489f71) 70%, transparent), transparent),
-    radial-gradient(2px 2px at 66% 28%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 60%, transparent), transparent),
-    radial-gradient(1.5px 1.5px at 84% 18%, color-mix(in srgb, var(--theme-secondary, #c75b39) 65%, transparent), transparent),
-    radial-gradient(2px 2px at 24% 68%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 55%, transparent), transparent),
-    radial-gradient(1.5px 1.5px at 56% 74%, color-mix(in srgb, var(--theme-secondary, #489f71) 65%, transparent), transparent),
-    radial-gradient(2px 2px at 78% 62%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 60%, transparent), transparent),
-    radial-gradient(1.5px 1.5px at 92% 84%, color-mix(in srgb, var(--theme-secondary, #c75b39) 60%, transparent), transparent);
-  background-size: 320px 260px;
+    radial-gradient(2.5px 2.5px at 14% 22%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 85%, transparent), transparent),
+    radial-gradient(2px 2px at 38% 12%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 66% 28%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 80%, transparent), transparent),
+    radial-gradient(2px 2px at 84% 18%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 24% 68%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 75%, transparent), transparent),
+    radial-gradient(2px 2px at 56% 74%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 78% 62%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 80%, transparent), transparent),
+    radial-gradient(2px 2px at 92% 84%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent);
+  background-size: 260px 220px;
 }
 
-/* Soft Aurora Glow */
+/* Soft Glow Sky */
 html[data-site-wallpaper="aurora"]:not([data-high-contrast]) .site-wallpaper-layer::before {
   background-image:
-    radial-gradient(ellipse 70% 50% at 20% 10%, color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 30%, transparent), transparent 60%),
-    radial-gradient(ellipse 65% 48% at 82% 22%, color-mix(in srgb, var(--theme-secondary, #1f6e48) 26%, transparent), transparent 58%),
-    radial-gradient(ellipse 60% 44% at 50% 92%, color-mix(in srgb, var(--theme-extra, var(--theme-accent, #9e3d76)) 24%, transparent), transparent 62%);
+    radial-gradient(ellipse 72% 52% at 18% 10%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 38%, transparent), transparent 60%),
+    radial-gradient(ellipse 68% 48% at 82% 24%, color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 32%, transparent), transparent 58%),
+    radial-gradient(ellipse 62% 46% at 50% 92%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 28%, transparent), transparent 62%);
   animation: wallpaper-drift 14s ease-in-out infinite;
 }
 
@@ -96,23 +103,8 @@ html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-laye
   transform: scale(1.06);
 }
 html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-layer::after {
-  background: var(--theme-canvas, #f6f8fc);
-  opacity: var(--wallpaper-dim, 0.55);
-}
-
-/* Make main canvas slightly translucent when a custom wallpaper is active so it shines through */
-html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]),
-html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) body {
-  background-color: transparent !important;
-  background-image: none !important;
-}
-html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast])::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  background: var(--theme-canvas, #f6f8fc);
-  pointer-events: none;
+  background: var(--theme-canvas, #f5f7fb);
+  opacity: var(--wallpaper-dim, 0.50);
 }
 
 /* ==========================================================================
@@ -263,12 +255,16 @@ html[data-site-motion="off"] *::after {
 }
 
 /* ==========================================================================
-   Look Studio Tabbed Controls (Colors · Layout · Wallpaper · Skin & Motion)
+   Look Studio Tabbed Controls (Colors · Wallpaper · Skin & Motion · Layout)
    ========================================================================== */
+.layout-picker-head { flex: none; }
 .look-studio-tabs {
+  flex: none;
   display: flex;
+  align-items: stretch;
   gap: 6px;
-  padding: 12px 20px 0;
+  min-height: 46px;
+  padding: 6px 20px 0;
   border-bottom: 1px solid var(--line, #dbe2f0);
   overflow-x: auto;
   scrollbar-width: none;
@@ -276,19 +272,40 @@ html[data-site-motion="off"] *::after {
 .look-studio-tabs::-webkit-scrollbar { display: none; }
 .look-studio-tab {
   flex: none;
-  padding: 9px 14px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px 10px;
   border: 0;
-  border-bottom: 2.5px solid transparent;
+  border-bottom: 3px solid transparent;
   background: transparent;
   color: var(--muted, #525d75);
   font-size: .88rem;
   font-weight: 740;
+  line-height: 1.2;
   transition: color .15s ease, border-color .15s ease;
 }
 .look-studio-tab:hover { color: var(--text, #182032); }
 .look-studio-tab[aria-selected="true"] {
-  color: var(--theme-accent, var(--purple, #2653c7));
-  border-bottom-color: var(--theme-accent, var(--purple, #2653c7));
+  color: var(--theme-surface-link, var(--purple, #2855c7));
+  border-bottom-color: var(--theme-accent, var(--purple, #2855c7));
+}
+
+/* Keep all top Settings header controls visually unified across light & dark themes */
+.site-header-tools :is(button, select),
+.site-header .preferences summary {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--theme-surface-ink, var(--text, #182032));
+  font-size: .86rem;
+  font-weight: 680;
+}
+.site-header-tools .header-device-pill {
+  border-color: transparent;
+  background: transparent;
+  padding: 2px 6px;
 }
 
 .look-panel { display: grid; gap: 18px; }
