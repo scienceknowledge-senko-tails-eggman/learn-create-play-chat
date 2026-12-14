@@ -8,7 +8,17 @@ const fileFields = root.querySelector('#computer-files');
 const stop = root.querySelector('#computer-stop');
 const surface = root.querySelector('#computer-surface');
 const local = root.querySelector('#computer-local');
-const canvas = local.querySelector('canvas');
+const browserCanvas = local.querySelector('canvas');
+let canvas = browserCanvas;
+const desktop = root.querySelector('#remote-display');
+const fields = root.querySelector('#remote-fields');
+const address = root.querySelector('#remote-url');
+const password = root.querySelector('#remote-pass');
+const remoteHelp = {
+  'remote-linux': 'Use a running Linux desktop such as Ubuntu 24.04 LTS with a VNC server behind a secure WebSocket gateway.',
+  'remote-android': 'Use a running Android device or emulator with a VNC bridge. A tap maps to a click and a swipe to a drag.',
+  'remote-windows': 'Use a licensed Windows 11 desktop with a VNC server and secure WebSocket gateway. An RDP address alone cannot connect.',
+};
 const watch = root.querySelector('#computer-watch');
 const hints = root.querySelector('#computer-keys');
 const cursorLayer = root.querySelector('#computer-cursors');
@@ -53,14 +63,50 @@ function render() {
   form.hidden = guest || !!machine || booting;
   stop.hidden = !machine;
   stop.disabled = booting;
-  local.hidden = !ready;
+  local.hidden = !ready || canvas !== browserCanvas;
+  desktop.hidden = !ready || canvas === browserCanvas;
   watch.hidden = !watching;
   surface.hidden = !ready && !watching;
   surface.tabIndex = canInput() ? 0 : -1;
   hints.hidden = !ready && !(watching && permission);
 }
 
-system.addEventListener('change', () => { fileFields.hidden = system.value !== 'custom'; });
+function selectSystem() {
+  const help = remoteHelp[system.value];
+  fields.hidden = fields.disabled = !help;
+  fileFields.hidden = system.value !== 'custom';
+  root.querySelector('#computer-storage').hidden = !!help || guest;
+  root.querySelector('#remote-help').textContent = help || '';
+  form.querySelector('button[type="submit"]').textContent = t(help ? 'Connect' : 'Start computer');
+  stop.textContent = t(help ? 'Disconnect' : 'Stop computer');
+  password.value = '';
+  setStatus('');
+}
+system.addEventListener('change', selectSystem);
+selectSystem();
+
+async function startDesktop() {
+  const url = new URL(address.value);
+  if (url.protocol !== 'wss:' || url.username || url.password || url.hash) {
+    setStatus('Enter a secure wss:// address and use the separate login fields.');
+    return;
+  }
+  const { connectDesktop } = await import('./remote-desktop.js');
+  const session = connectDesktop(desktop, url.href, {
+    username: root.querySelector('#remote-user').value, password: password.value,
+  }, () => {
+    if (machine === session && ready) {
+      void stopComputer();
+      setStatus('Remote desktop disconnected.');
+    }
+  });
+  password.value = '';
+  machine = session;
+  canvas = await session.connected;
+  input = createComputerInput(session, canvas, session);
+  ready = true;
+  setStatus('Remote desktop connected.');
+}
 
 function waitForBoot(vm) {
   return new Promise((resolve, reject) => {
@@ -82,6 +128,9 @@ function waitForBoot(vm) {
 async function stopComputer() {
   if (!machine) return;
   const vm = machine;
+  input?.release(localIdentity);
+  for (const identity of guestsWithInput.keys()) input?.release(identity);
+  canvas = browserCanvas;
   machine = undefined;
   ready = false;
   input = undefined;
@@ -105,6 +154,7 @@ form.addEventListener('submit', async event => {
   setStatus('Starting the virtual computer…');
   render();
   try {
+    if (remoteHelp[system.value]) return await startDesktop();
     const library = assets + 'libv86.mjs';
     const { V86 } = await import(library);
     const media = custom ? {
@@ -135,7 +185,8 @@ form.addEventListener('submit', async event => {
     }
   } catch {
     await stopComputer();
-    setStatus('Could not start the computer. Check the boot files and try again.');
+    setStatus(remoteHelp[system.value] ? 'Connection failed. Check the secure VNC WebSocket address and login.' :
+      'Could not start the computer. Check the boot files and try again.');
   } finally {
     booting = false;
     render();
@@ -143,7 +194,7 @@ form.addEventListener('submit', async event => {
 });
 stop.addEventListener('click', async () => {
   await stopComputer();
-  setStatus('Computer stopped.');
+  setStatus(remoteHelp[system.value] ? 'Remote desktop disconnected.' : 'Computer stopped.');
 });
 
 function canInput() {

@@ -34,18 +34,35 @@
   <main class="shell tools-shell" id="computer-main" data-computer tabindex="-1">
     <header class="tools-header">
       <h1>Shared computer</h1>
-      <p>Start a virtual computer, or open Work together to invite people to watch, point, and take control when you allow it.</p>
+      <p>Connect a modern computer or start a browser VM, or open Work together to invite people to watch, point, and take control when you allow it.</p>
     </header>
     <section class="tool-card computer-card" aria-labelledby="computer-title">
       <h2 id="computer-title">Virtual machine</h2>
       <form id="computer-boot" class="tool-form">
         <label for="computer-system">Operating system</label>
         <select id="computer-system">
+          <optgroup label="Modern · requires your own remote machine">
+            <option value="remote-linux">Linux desktop (64-bit)</option>
+            <option value="remote-android">Android device or emulator</option>
+            <option value="remote-windows">Windows desktop (64-bit)</option>
+          </optgroup>
+          <optgroup label="Classic · runs in this browser">
           <option value="linux">Buildroot Linux (terminal)</option>
           <option value="android">Android 4.4 (x86)</option>
           <option value="freedos">FreeDOS with Xcom (desktop)</option>
           <option value="custom">My own x86 boot files</option>
+          </optgroup>
         </select>
+        <fieldset id="remote-fields" hidden disabled>
+          <legend>Connect with noVNC</legend>
+          <p id="remote-help"></p>
+          <label>Secure VNC WebSocket URL
+            <input id="remote-url" type="url" placeholder="wss://host.example/websockify" required autocomplete="off">
+          </label>
+          <label>Username (if required)<input id="remote-user" autocomplete="off"></label>
+          <label>Password (if required)<input id="remote-pass" type="password" autocomplete="off"></label>
+          <p>Only connect to a machine you trust. Guests see the shared display. Giving control lets them operate the entire remote desktop. Changes can persist after disconnecting.</p>
+        </fieldset>
         <fieldset id="computer-files" hidden>
           <legend>Boot files</legend>
           <label for="computer-iso">Bootable CD image (.iso)</label>
@@ -62,6 +79,7 @@
       <p id="computer-status" role="status"></p>
       <div id="computer-surface" aria-label="Virtual computer display" aria-describedby="computer-keys" hidden>
         <div id="computer-local" hidden><div></div><canvas></canvas></div>
+        <div id="remote-display" hidden></div>
         <div id="computer-watch" hidden></div>
         <div id="computer-cursors" aria-hidden="true"></div>
       </div>

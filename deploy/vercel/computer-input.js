@@ -20,13 +20,14 @@ export const hasKey = code => keys.has(code);
 const normalized = value => Number.isFinite(value) && value >= 0 && value <= 1;
 const clamp = value => Math.min(96, Math.max(-96, value));
 
-export function createComputerInput(machine, canvas) {
+export function createComputerInput(machine, canvas, desktop) {
   const held = new Map();
   const pointers = new Map();
   let drag;
   let buttons = 0;
 
   function key(code, down) {
+    if (desktop) return desktop.key(code, down);
     const scan = keys.get(code);
     machine.keyboard_send_scancodes([...(scan >= 0x100 ? [0xe0] : []), (scan & 0x7f) | (down ? 0 : 0x80)]);
   }
@@ -35,6 +36,7 @@ export function createComputerInput(machine, canvas) {
   function mouse(next) {
     if (buttons === next) return;
     buttons = next;
+    if (desktop) return desktop.buttons(next);
     machine.bus.send('mouse-click', [!!(next & 1), !!(next & 4), !!(next & 2)]);
   }
 
@@ -75,7 +77,9 @@ export function createComputerInput(machine, canvas) {
       pointers.set(identity, [a, b]);
       if (drag && drag !== identity) return;
       const { width, height } = canvas;
-      if (machine.absolute_pointer_enabled) {
+      if (desktop) {
+        desktop.move(a, b);
+      } else if (machine.absolute_pointer_enabled) {
         machine.bus.send('mouse-absolute', [a * width, b * height, width, height]);
       } else if (previous) {
         machine.bus.send('mouse-delta', [clamp((a - previous[0]) * width), clamp((previous[1] - b) * height)]);
@@ -83,6 +87,7 @@ export function createComputerInput(machine, canvas) {
       drag = c ? identity : undefined;
       mouse(c);
     } else if (kind === 'wheel' && (a === 1 || a === -1) && (!drag || drag === identity)) {
+      if (desktop) return desktop.wheel(a);
       machine.bus.send('mouse-wheel', [a, 0]);
     }
   }

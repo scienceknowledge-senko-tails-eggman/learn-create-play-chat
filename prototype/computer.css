@@ -25,3 +25,8 @@
   transform: translate(.2rem, .2rem);
   background: var(--cursor-color, #6642a6);
 }
+
+#remote-fields { min-width: 0; }
+#remote-fields input { display: block; width: 100%; box-sizing: border-box; margin: .35rem 0 .85rem; }
+#remote-display { pointer-events: none; }
+#remote-display > div { overflow: hidden !important; }
