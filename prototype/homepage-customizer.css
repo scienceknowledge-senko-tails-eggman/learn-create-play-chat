@@ -1,0 +1,317 @@
+.homepage-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.homepage-sync-pill {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: #f0eafa;
+  border: 1px solid #d5c7f4;
+  color: #462b8f;
+  font-size: .85rem;
+  font-weight: 660;
+}
+
+.homepage-preview-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  margin-block: 16px;
+  border-radius: 16px;
+  border: 1px solid #cbb7f2;
+  background: #f4eeff;
+  color: #2b1d4e;
+}
+
+.homepage-shortcuts-section {
+  margin-block: 22px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-surface, #ffffff);
+}
+
+.homepage-shortcuts-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.homepage-shortcuts-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.homepage-personal-note {
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f6f2ff;
+  border-inline-start: 4px solid var(--home-accent, var(--purple, #5334a3));
+  color: var(--text, #28233a);
+  font-size: .94rem;
+  line-height: 1.5;
+}
+
+.homepage-shortcuts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 10px;
+}
+
+.homepage-shortcut-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-bg, #faf9f6);
+  text-decoration: none;
+  color: var(--text, #28233a);
+  transition: transform .16s ease, border-color .16s ease;
+}
+
+.homepage-shortcut-card:hover,
+.homepage-shortcut-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--home-accent, var(--purple, #5334a3));
+}
+
+.homepage-shortcut-card strong {
+  font-size: .94rem;
+}
+
+.homepage-shortcut-card small {
+  font-size: .8rem;
+  color: var(--muted, #605773);
+}
+
+#library[data-hero-style="compact"] .hero {
+  min-height: 220px;
+}
+
+#library[data-hero-style="compact"] .hero h1 {
+  font-size: clamp(2rem, 4vw, 3.2rem);
+}
+
+#library[data-hero-style="minimal"] .hero {
+  grid-template-columns: 1fr;
+  min-height: 0;
+}
+
+#library[data-hero-style="minimal"] .hero-visual {
+  display: none;
+}
+
+#library[data-home-accent] .primary {
+  background: var(--home-accent);
+  border-color: var(--home-accent);
+}
+
+.homepage-dialog {
+  width: min(760px, calc(100% - 24px));
+  max-height: min(88vh, 840px);
+  padding: 0;
+  border: 1px solid var(--line, #d9d1e4);
+  border-radius: 22px;
+  background: var(--theme-surface, #ffffff);
+  color: var(--text, #28233a);
+  box-shadow: 0 24px 60px #22144438;
+}
+
+.homepage-dialog::backdrop {
+  background: #1b123066;
+}
+
+.homepage-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--line, #e5e0e9);
+}
+
+.homepage-dialog-head h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.homepage-dialog-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 22px 0;
+}
+
+.homepage-tab-btn {
+  min-height: 38px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #dcd4ea);
+  background: var(--theme-bg, #faf9f6);
+  color: var(--text, #28233a);
+  font-weight: 660;
+  font-size: .86rem;
+}
+
+.homepage-tab-btn[aria-selected="true"] {
+  background: #5838ab;
+  border-color: #5838ab;
+  color: #fff;
+}
+
+.homepage-dialog-body {
+  padding: 16px 22px 22px;
+  overflow-y: auto;
+  max-height: calc(min(88vh, 840px) - 120px);
+  display: grid;
+  gap: 16px;
+}
+
+.homepage-field-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.homepage-field {
+  display: grid;
+  gap: 5px;
+  font-size: .9rem;
+  font-weight: 650;
+}
+
+.homepage-field input[type="text"],
+.homepage-field textarea,
+.homepage-field select {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #d6cee4);
+  background: var(--theme-bg, #faf9f6);
+  color: var(--text, #28233a);
+  font: inherit;
+  font-weight: 500;
+}
+
+.homepage-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.homepage-section-list {
+  display: grid;
+  gap: 7px;
+}
+
+.homepage-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-bg, #faf9f6);
+}
+
+.homepage-section-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: .9rem;
+  font-weight: 620;
+}
+
+.homepage-section-arrows {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.homepage-shortcut-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.homepage-shortcut-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d8d0e4);
+  background: var(--theme-bg, #faf9f6);
+  font-size: .84rem;
+  font-weight: 620;
+}
+
+.homepage-layout-list {
+  display: grid;
+  gap: 10px;
+}
+
+.homepage-layout-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  border: 1px solid var(--line, #e5e0e9);
+  background: var(--theme-bg, #faf9f6);
+}
+
+.homepage-layout-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.homepage-layout-meta small {
+  color: var(--muted, #605773);
+  font-size: .8rem;
+}
+
+.homepage-save-box {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid #d5c7f4;
+  background: #f6f1ff;
+}
+
+.homepage-accent-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homepage-shortcut-card {
+    transition: none;
+  }
+  .homepage-shortcut-card:hover,
+  .homepage-shortcut-card:focus-visible {
+    transform: none;
+  }
+}

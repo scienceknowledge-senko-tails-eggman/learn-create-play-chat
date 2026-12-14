@@ -3,6 +3,7 @@ import * as Y from 'yjs';
 import { request } from '../../prototype/api.js';
 import { localizeStatic, t } from '../../prototype/i18n.js';
 import { openThemes, updateRoomTheme, validTheme } from '../../prototype/theme.js';
+import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../prototype/homepage-customizer.js';
 import { hostControls, describeControls, applyControl, renderControls, directionalControls } from './activity-controls.js';
 
 const root = document.querySelector('main');
@@ -31,6 +32,7 @@ panel.innerHTML = `
         <button type="button" data-audio hidden>Play room audio</button>
         <button type="button" data-leave>Leave activity</button>
         <button type="button" data-themes>Themes</button>
+        <button type="button" data-homepage hidden>Sync main page</button>
       </div>
       <label data-control-toggle hidden><input type="checkbox" data-edit> Allow guests to edit or play</label>
       <p data-people></p>
@@ -53,6 +55,9 @@ panel.innerHTML = `
     </div>
     <p data-status role="status"></p>
   </div>`;
+if (page === '/') {
+  get('homepage').hidden = false;
+}
 if (computer) {
   panel.querySelector('[data-screen]').textContent = 'Share app';
   panel.querySelector('[data-control-toggle]').lastChild.textContent = ' Allow guests to control the app';
@@ -94,6 +99,20 @@ async function publishTheme(theme) {
   try { await deliver({ kind: 'theme', theme }, true); }
   catch (error) { active.theme = previous; throw error; }
   if (connection === active) updateRoomTheme('activity', active.invite, theme, publishTheme);
+}
+
+async function publishHomepage(config) {
+  const active = connection;
+  if (!active || (!active.host && !active.editable)) throw new Error('Host or shared control required');
+  const clean = validHomepageConfig(config);
+  if (!clean) return;
+  const previous = active.homepage;
+  active.homepage = clean;
+  try { await deliver({ kind: 'homepage', homepage: clean }, true); }
+  catch (error) { active.homepage = previous; throw error; }
+  if (connection === active) {
+    updateRoomHomepage(active.invite, clean, active.host || active.editable ? publishHomepage : null);
+  }
 }
 
 function fromHost(peer) {
@@ -260,6 +279,9 @@ function synchronize(to) {
   if (!connection?.host) return;
   send({ kind: 'mode', editable: editing.checked, permission: connection.permission }, true, to);
   send({ kind: 'theme', theme: connection.theme }, true, to);
+  if (page === '/' && connection.homepage) {
+    send({ kind: 'homepage', homepage: connection.homepage }, true, to);
+  }
   if (music) {
     send({ kind: 'music', state:music.state() }, true, to);
     return;
@@ -355,6 +377,14 @@ function onData(bytes, peer, _, dataTopic) {
     if (packet.theme !== null && !theme) return;
     connection.theme = theme;
     updateRoomTheme('activity', connection.invite, theme);
+  } else if (packet.kind === 'homepage' && page === '/' && (host || connection.editable)) {
+    const layout = validHomepageConfig(packet.homepage);
+    if (!layout) return;
+    connection.homepage = layout;
+    updateRoomHomepage(connection.invite, layout, connection.host || connection.editable ? publishHomepage : null);
+    if (connection.host && !host) {
+      send({ kind: 'homepage', homepage: layout }, true);
+    }
   } else if (packet.kind === 'mode' && !connection.host && host) {
     connection.editable = packet.editable === true;
     connection.permission = typeof packet.permission === 'string' ? packet.permission : null;
@@ -364,7 +394,10 @@ function onData(bytes, peer, _, dataTopic) {
   } else if (computer && packet.kind === 'computer-input' && connection.host && !host && editing.checked &&
       connection.computerTrack?.readyState === 'live' && connection.permission && packet.permission === connection.permission) {
     computer.receive(peer.identity, packet.input);
-  } else if (computer) {
+  } else if (page === '/') {
+  get('homepage').hidden = false;
+}
+if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
       Number.isInteger(packet.revision) && Array.isArray(packet.entries) && packet.entries.length <= 96) {
@@ -435,6 +468,7 @@ async function leave(show = true) {
   const active = connection;
   connection = null;
   updateRoomTheme('activity', null);
+  if (page === '/') updateRoomHomepage(null);
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
@@ -471,7 +505,7 @@ async function start(invitation) {
     if (grant.page !== page) throw new Error('Open the original invitation on the activity page.');
     const room = new Room({ adaptiveStream: true, dynacast: true });
     connection = { room, host: grant.host, capacity: grant.capacity, invite: grant.invite || invitation,
-      cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false, theme: null };
+      cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false, theme: null, homepage: null };
     const active = connection;
     computer?.connect({
       host: grant.host,
@@ -495,6 +529,10 @@ async function start(invitation) {
           music?.receive(null);
           active.theme = null;
           updateRoomTheme('activity', null);
+          if (page === '/') {
+            active.homepage = null;
+            updateRoomHomepage(null);
+          }
           controls.replaceChildren();
           active.editable = false;
           updateMode();
@@ -554,6 +592,9 @@ async function start(invitation) {
       send: state => { if (connection === active && active.host) send({ kind:'music', state }); },
     });
     updateRoomTheme('activity', active.invite, active.theme, active.host ? publishTheme : null);
+    if (page === '/') {
+      updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
+    }
     people();
     updateMode();
     if (!grant.host) send({ kind: 'join' });
@@ -657,6 +698,7 @@ get('copy').addEventListener('click', async () => {
 });
 get('leave').addEventListener('click', () => leave());
 get('themes').addEventListener('click', () => openThemes('activity'));
+get('homepage').addEventListener('click', () => openHomepageCustomizer('community'));
 get('create').addEventListener('click', () => start());
 get('join').addEventListener('click', () => start(invite));
 if (invite) {

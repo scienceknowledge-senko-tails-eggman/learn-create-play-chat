@@ -2,6 +2,7 @@ appId: app.learncreateplaychat.app
 productName: Learn Create Play Chat
 copyright: Learn Create Play Chat
 asar: true
+afterPack: scripts/adhoc-sign-mac.cjs
 directories:
   buildResources: build
   output: dist

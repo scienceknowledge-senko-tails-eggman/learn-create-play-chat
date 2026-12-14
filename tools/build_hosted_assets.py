@@ -234,7 +234,7 @@ def build(platform):
         add_discovery_files(destination)
     for name in files:
         shutil.copy2(SOURCE / name, destination / name)
-    ignore = None if platform == "vercel" else shutil.ignore_patterns("godot")
+    ignore = shutil.ignore_patterns("godot.editor.wasm.gz") if platform == "vercel" else shutil.ignore_patterns("godot")
     for directory in ("i18n", "media", "games"):
         shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
     if platform == "vercel":

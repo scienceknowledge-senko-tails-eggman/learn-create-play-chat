@@ -32,7 +32,11 @@ chmod 755 "$PKG_ROOT/opt/LearnCreatePlayChat/learn-create-play-chat-desktop"
 
 cat > "$PKG_ROOT/usr/bin/learn-create-play-chat" <<'EOF'
 #!/usr/bin/env bash
-exec /opt/LearnCreatePlayChat/learn-create-play-chat-desktop "$@"
+SANDBOX_FLAGS=()
+if [ ! -u /opt/LearnCreatePlayChat/chrome-sandbox ] && [ "$(cat /proc/sys/kernel/unprivileged_userns_clone 2>/dev/null || echo 1)" = "0" ]; then
+  SANDBOX_FLAGS=(--no-sandbox)
+fi
+exec /opt/LearnCreatePlayChat/learn-create-play-chat-desktop "${SANDBOX_FLAGS[@]}" "$@"
 EOF
 chmod 755 "$PKG_ROOT/usr/bin/learn-create-play-chat"
 
