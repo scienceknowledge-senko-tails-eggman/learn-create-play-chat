@@ -212,7 +212,7 @@ def get_layout(db, user, data):
         return {"layout": _serialize(row, include_invite=is_owner)}
     invite = data.get("invite", "")
     if row["visibility"] == "invite" and isinstance(invite, str) and INVITE_RE.fullmatch(invite) and row["invite"] == invite:
-        return {"layout": _serialize(row)}
+        return {"layout": _serialize(row, include_invite=True)}
     raise _unavailable()
 
 

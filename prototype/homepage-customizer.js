@@ -409,7 +409,7 @@ function initHomepageCustomizer() {
         followBtn.addEventListener('click', () => {
           syncedRef = {
             id: previewLayout.id,
-            invite: previewLayout.inviteParam || '',
+            invite: previewLayout.invite || '',
             name: previewLayout.name,
             ownerLabel: previewLayout.ownerLabel,
           };
@@ -938,7 +938,7 @@ function initHomepageCustomizer() {
     if (safeInvite) query.set('invite', safeInvite);
     const result = await request('/api/homepage/get?' + query.toString());
     if (!result?.layout) throw new Error(t('That shared homepage layout is unavailable.'));
-    previewLayout = { ...result.layout, inviteParam: safeInvite };
+    previewLayout = result.layout;
     applyConfig(result.layout.config);
   }
 

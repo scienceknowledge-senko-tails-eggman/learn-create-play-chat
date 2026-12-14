@@ -51,7 +51,7 @@ class HomepageLayoutTests(unittest.TestCase):
         # With the invite token, they can sync live with it.
         fetched = homepage_layouts.get_layout(self.db, "u2", {"id": saved["id"], "invite": saved["invite"]})["layout"]
         self.assertEqual(fetched["name"], "Games & Chat Party")
-        self.assertNotIn("invite", fetched)
+        self.assertEqual(fetched["invite"], saved["invite"])
 
         # Updating the layout updates what synced followers fetch.
         homepage_layouts.save(self.db, "u1", {
