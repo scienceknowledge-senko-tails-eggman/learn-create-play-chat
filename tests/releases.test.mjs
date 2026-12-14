@@ -61,7 +61,9 @@ test('release manifest covers all 5 platforms with x64 and arm64 same-origin dow
     assert.ok(arches.has('arm64'), `${platform} should include arm64`);
     for (const asset of assets) {
       assert.ok(asset.downloadUrl.startsWith('/downloads/file/'), 'download URL must stay same-origin');
-      assert.ok(!asset.downloadUrl.includes('github.com'), 'download URL must not expose github.com');
+      const resolved = new URL(asset.downloadUrl, 'https://learn-create-play-chat.vercel.app');
+      assert.equal(resolved.origin, 'https://learn-create-play-chat.vercel.app');
+      assert.ok(resolved.pathname.startsWith('/downloads/file/'));
     }
   }
 

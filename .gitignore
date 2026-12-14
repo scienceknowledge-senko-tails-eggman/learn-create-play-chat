@@ -31,7 +31,7 @@ __pycache__/
 /native/android/*.keystore
 /native/ios/build/
 /native/ios/DerivedData/
-/native/ios/*.xcodeproj/
+/native/ios/*.xcodeproj/xcuserdata/
 /native/ios/*.xcarchive/
 /native/ios/*.ipa
 

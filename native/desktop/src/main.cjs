@@ -34,8 +34,16 @@ function loadConfig() {
   };
 }
 
+function stripTrailingSlashes(value) {
+  let result = String(value || '');
+  while (result.endsWith('/')) result = result.slice(0, -1);
+  return result;
+}
+
 const config = loadConfig();
-const SITE_URL = (process.env.LCPC_SITE_URL || config.siteUrl || 'https://learn-create-play-chat.vercel.app').replace(/\/+$/, '');
+const SITE_URL = stripTrailingSlashes(
+  process.env.LCPC_SITE_URL || config.siteUrl || 'https://learn-create-play-chat.vercel.app',
+);
 const SITE_ORIGIN = new URL(SITE_URL).origin;
 const TRUSTED_AUTH_HOSTS = new Set(['github.com', 'api.github.com']);
 const ALLOWED_PERMISSIONS = new Set([
