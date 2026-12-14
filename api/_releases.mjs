@@ -71,26 +71,32 @@ const ASSET_RULES = [
     }),
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|arm64)\.AppImage$/i,
-    build: (arch) => ({
-      platform: 'linux',
-      arch,
-      kind: 'appimage',
-      label: `Linux AppImage (${arch.toUpperCase()})`,
-      shortLabel: '.AppImage',
-      primary: true,
-    }),
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64)\.AppImage$/i,
+    build: (rawArch) => {
+      const arch = rawArch === 'arm64' ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'appimage',
+        label: `Linux AppImage (${arch.toUpperCase()})`,
+        shortLabel: '.AppImage',
+        primary: true,
+      };
+    },
   },
   {
-    match: /^LearnCreatePlayChat-linux-(x64|arm64)\.deb$/i,
-    build: (arch) => ({
-      platform: 'linux',
-      arch,
-      kind: 'deb',
-      label: `Linux Debian / Ubuntu (${arch.toUpperCase()} .deb)`,
-      shortLabel: '.deb package',
-      primary: false,
-    }),
+    match: /^LearnCreatePlayChat-linux-(x64|x86_64|amd64|arm64)\.deb$/i,
+    build: (rawArch) => {
+      const arch = rawArch === 'arm64' ? 'arm64' : 'x64';
+      return {
+        platform: 'linux',
+        arch,
+        kind: 'deb',
+        label: `Linux Debian / Ubuntu (${arch.toUpperCase()} .deb)`,
+        shortLabel: '.deb package',
+        primary: false,
+      };
+    },
   },
   {
     match: /^LearnCreatePlayChat-android-(arm64|x64)\.apk$/i,
