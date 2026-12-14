@@ -18,9 +18,10 @@ const faces = {
 };
 let sound;
 function tone(index) {
-  if (document.documentElement.hasAttribute('data-quiet-effects') || !window.AudioContext) return;
+  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (document.documentElement.hasAttribute('data-quiet-effects') || !AudioCtx) return;
   try {
-    sound ||= new AudioContext();
+    sound ||= new AudioCtx();
     sound.resume();
     const pitch = sound.createOscillator();
     const volume = sound.createGain();

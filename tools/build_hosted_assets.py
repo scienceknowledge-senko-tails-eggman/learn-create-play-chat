@@ -59,6 +59,9 @@ def add_metadata(page, name):
     details = PUBLIC_PAGES.get(name)
     description = details[1] if details else "Open the lessons, activities, and work saved on this browser."
     tags = [
+        '<meta name="referrer" content="no-referrer">',
+        '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
+        '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
         '<link rel="icon" href="/favicon.ico" sizes="any">',
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
         '<link rel="manifest" href="/manifest.webmanifest">',
