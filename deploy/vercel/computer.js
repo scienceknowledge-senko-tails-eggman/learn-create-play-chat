@@ -5,10 +5,18 @@ import { createComputerInput, hasKey } from './computer-input.js';
 const root = document.querySelector('[data-computer]');
 const form = root.querySelector('#computer-boot');
 const stop = root.querySelector('#computer-stop');
+const networkLive = root.querySelector('#computer-network-live');
+const networkSelect = root.querySelector('#computer-network-select');
 const surface = root.querySelector('#computer-surface');
 let canvas;
 const desktop = root.querySelector('#remote-display');
 let activeLaunch;
+let activeTitle = '';
+const networkLabels = {
+  offline: 'Offline',
+  allowlist: 'Safe allowlist',
+  online: 'Public internet',
+};
 
 function appRequest(data) {
   return fetch('/app-session', {
@@ -49,6 +57,12 @@ function render() {
   form.hidden = guest || !!machine || booting;
   stop.hidden = !machine;
   stop.disabled = booting;
+  if (networkLive) {
+    networkLive.hidden = !ready || !activeLaunch;
+    if (networkSelect && activeLaunch?.network && !networkSelect.disabled) {
+      networkSelect.value = activeLaunch.network;
+    }
+  }
   desktop.hidden = !ready;
   watch.hidden = !watching;
   surface.hidden = !ready && !watching;
@@ -91,11 +105,13 @@ form.addEventListener('submit', async event => {
     return;
   }
   const title = app === 'apk' ? file.name : event.submitter.querySelector('strong').textContent;
+  const network = form.querySelector('input[name="network"]:checked')?.value || 'auto';
   booting = true;
+  activeTitle = title;
   setStatus('Opening ' + title + '…');
   render();
   try {
-    const data = { app };
+    const data = { app, network };
     if (app === 'apk') data.apk = await encodeApk(file);
     const response = await appRequest(data);
     const result = await response.json();
@@ -114,13 +130,43 @@ form.addEventListener('submit', async event => {
     canvas = await session.connected;
     input = createComputerInput(session);
     ready = true;
-    setStatus(title);
+    const modeLabel = networkLabels[result.network];
+    setStatus(modeLabel ? `${title} · ${modeLabel}` : title);
   } catch {
     await stopComputer();
     setStatus('The app connection failed. Try opening it again.');
   } finally {
     booting = false;
     render();
+  }
+});
+networkSelect?.addEventListener('change', async () => {
+  if (!activeLaunch || !ready) return;
+  const previous = activeLaunch.network || 'offline';
+  const next = networkSelect.value;
+  networkSelect.disabled = true;
+  setStatus('Updating network access…');
+  try {
+    const response = await appRequest({
+      app: 'network',
+      name: activeLaunch.name,
+      token: activeLaunch.token,
+      network: next,
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      networkSelect.value = previous;
+      setStatus(result.error || 'Could not update network access.');
+      return;
+    }
+    activeLaunch.network = result.network;
+    const modeLabel = networkLabels[result.network] || result.network;
+    setStatus(`${activeTitle} · ${modeLabel}`);
+  } catch {
+    networkSelect.value = previous;
+    setStatus('Could not update network access.');
+  } finally {
+    networkSelect.disabled = false;
   }
 });
 stop.addEventListener('click', async () => {

@@ -3,22 +3,100 @@ import asyncio
 import hmac
 import os
 import re
-import zipfile
+import shutil
 import subprocess
 import sys
 import time
+import zipfile
 
-from websockets.asyncio.server import serve
+DEX_ENTRY = re.compile(r"^classes[0-9]*\.dex$")
+MAX_APK_UNCOMPRESSED = 64 * 1024 * 1024
+MAX_DEX_FILES = 16
+DEFAULT_START_URL = "https://en.wikipedia.org/wiki/Main_Page"
+LINUX_BROWSERS = (
+    ("netsurf-gtk", lambda url: ["netsurf-gtk", url]),
+    ("netsurf", lambda url: ["netsurf", url]),
+    ("firefox-esr", lambda url: ["firefox-esr", "--no-remote", "--new-instance", url]),
+    ("firefox", lambda url: ["firefox", "--no-remote", "--new-instance", url]),
+    ("chromium", lambda url: ["chromium", "--no-sandbox", "--disable-gpu", url]),
+    ("chromium-browser", lambda url: ["chromium-browser", "--no-sandbox", "--disable-gpu", url]),
+    ("falkon", lambda url: ["falkon", url]),
+    ("dillo", lambda url: ["dillo", url]),
+    ("x-www-browser", lambda url: ["x-www-browser", url]),
+)
+ANDROID_APPS = {"android", "android-reader", "apk"}
+token = b""
 
-APPS = {
-    "android": ["java", "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
-                "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad"],
-    "editor": ["xedit", "-geometry", "980x650+10+10"],
-    "calculator": ["xcalc", "-geometry", "420x560+300+60"],
-    "notepad": ["wine", "notepad.exe"],
-}
-token = os.environ.pop("APP_TOKEN").encode()
-os.environ.update(DISPLAY=":99", WINEDEBUG="-all")
+
+def network_enabled(mode=None):
+    value = os.environ.get("APP_NETWORK", "offline") if mode is None else mode
+    return value in ("allowlist", "online")
+
+
+def linux_browser_command(url=DEFAULT_START_URL, which=shutil.which):
+    for binary, builder in LINUX_BROWSERS:
+        if which(binary):
+            return builder(url)
+    raise RuntimeError("No Linux web browser is installed in this snapshot")
+
+
+def build_app_command(app, network_mode=None, which=shutil.which):
+    online = "true" if network_enabled(network_mode) else "false"
+    if app == "editor":
+        return ["xedit", "-geometry", "980x650+10+10"]
+    if app == "calculator":
+        return ["xcalc", "-geometry", "420x560+300+60"]
+    if app == "notepad":
+        return ["wine", "notepad.exe"]
+    if app == "linux-browser":
+        return linux_browser_command(which=which)
+    if app == "win-browser":
+        return ["wine", "iexplore", DEFAULT_START_URL]
+    if app == "android":
+        return [
+            "java", "-Dshared.mode=sketchpad", "-Dshared.network=" + online,
+            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
+            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad",
+        ]
+    if app == "android-reader":
+        return [
+            "java", "-Dshared.mode=reader", "-Dshared.network=" + online,
+            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
+            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad",
+        ]
+    if app == "apk":
+        return apk_command(network_mode=network_mode)
+    raise ValueError(f"Unknown app: {app}")
+
+
+def validate_apk_archive(path="upload.apk"):
+    with zipfile.ZipFile(path) as apk:
+        names = apk.namelist()
+        dex_files = [name for name in names if DEX_ENTRY.fullmatch(name)]
+        total_size = sum(entry.file_size for entry in apk.infolist())
+        if ("AndroidManifest.xml" not in names or "classes.dex" not in names
+                or total_size > MAX_APK_UNCOMPRESSED
+                or not (1 <= len(dex_files) <= MAX_DEX_FILES)):
+            raise ValueError("Unsupported APK layout")
+    return dex_files
+
+
+def apk_command(network_mode=None):
+    validate_apk_archive("upload.apk")
+    info = subprocess.check_output(["aapt", "dump", "badging", "upload.apk"], timeout=6)
+    launcher = re.search(rb"^launchable-activity: name='([a-zA-Z0-9_.$]+)'", info, re.MULTILINE)
+    if not launcher:
+        raise ValueError("Missing launcher activity")
+    subprocess.run(["java", "-Xmx768m", "-cp", ".:dex/*", "ConvertApk"], check=True, timeout=25)
+    classpath = ".:lib/*:upload-dex/*:upload.jar"
+    online = "true" if network_enabled(network_mode) else "false"
+    return [
+        "java", "-Xmx768m",
+        "-Dshared.launcher=" + launcher[1].decode(),
+        "-Dshared.network=" + online,
+        "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
+        "-Drobolectric.dependency.dir=lib", "-cp", classpath, "community.shared.Sketchpad",
+    ]
 
 
 async def stream(ws):
@@ -51,25 +129,11 @@ async def stream(ws):
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
-def apk_command():
-    with zipfile.ZipFile("upload.apk") as apk:
-        names = apk.namelist()
-        if ("AndroidManifest.xml" not in names or "classes.dex" not in names
-                or sum(entry.file_size for entry in apk.infolist()) > 32 * 1024 * 1024
-                or any(re.fullmatch(r"classes[0-9]+\.dex", name) for name in names)):
-            raise ValueError("Unsupported APK layout")
-    info = subprocess.check_output(["aapt", "dump", "badging", "upload.apk"], timeout=4)
-    launcher = re.search(rb"^launchable-activity: name='([a-zA-Z0-9_.$]+)'", info, re.MULTILINE)
-    if not launcher:
-        raise ValueError("Missing launcher activity")
-    subprocess.run(["java", "-Xmx512m", "-cp", ".:dex/*", "ConvertApk"], check=True, timeout=12)
-    return ["java", "-Xmx768m", "-Dshared.launcher=" + launcher[1].decode(),
-            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
-            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*:upload.jar", "community.shared.Sketchpad"]
-
-
 async def main():
-    command = apk_command() if sys.argv[1] == "apk" else APPS[sys.argv[1]]
+    from websockets.asyncio.server import serve
+
+    app_name = sys.argv[1]
+    command = build_app_command(app_name)
     subprocess.Popen(["Xvfb", ":99", "-screen", "0", "1024x720x24", "-nolisten", "tcp"])
     for _ in range(100):
         if os.path.exists("/tmp/.X11-unix/X99"):
@@ -77,15 +141,15 @@ async def main():
         time.sleep(.05)
     subprocess.Popen(["openbox"])
     app = subprocess.Popen(command)
-    if sys.argv[1] in ("android", "apk"):
-        for _ in range(300):
+    if app_name in ANDROID_APPS:
+        for _ in range(350):
             if app.poll() is not None:
-                raise RuntimeError("Sketchpad exited during startup")
+                raise RuntimeError("Android app exited during startup")
             if os.path.exists("/tmp/sketch-ready"):
                 break
             await asyncio.sleep(.1)
         else:
-            raise TimeoutError("Sketchpad startup timed out")
+            raise TimeoutError("Android app startup timed out")
     vnc = subprocess.Popen(["x11vnc", "-localhost", "-display", ":99", "-nopw",
                             "-rfbport", "5900", "-quiet"], stdout=subprocess.PIPE)
     if vnc.stdout.readline().strip() != b"PORT=5900":
@@ -95,8 +159,11 @@ async def main():
         await asyncio.to_thread(vnc.wait)
 
 
-try:
-    asyncio.run(main())
-except Exception:
-    open("/tmp/app-failed", "w").close()
-    raise
+if __name__ == "__main__":
+    token = os.environ.pop("APP_TOKEN").encode()
+    os.environ.update(DISPLAY=":99", WINEDEBUG="-all")
+    try:
+        asyncio.run(main())
+    except Exception:
+        open("/tmp/app-failed", "w").close()
+        raise

@@ -47,3 +47,45 @@
 .apk-import summary { font-weight: bold; }
 .apk-import input { max-width: 100%; margin-block: .7rem; }
 .apk-import .primary { margin-inline-start: .5rem; }
+
+.network-policy {
+  margin: 0 0 1.2rem;
+  padding: .9rem 1rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.network-policy legend { font-weight: bold; padding-inline: .35rem; }
+.network-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: .65rem;
+  margin-top: .45rem;
+}
+.network-options label {
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+  padding: .6rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--theme-surface, white);
+  cursor: pointer;
+}
+.network-options label:has(input:checked) {
+  outline: 2px solid var(--theme-accent, var(--purple));
+}
+.network-options span { display: grid; gap: .15rem; }
+.network-options small { opacity: .82; line-height: 1.3; }
+.network-live {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-weight: 600;
+}
+.network-live select {
+  padding: .45rem .65rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--theme-surface, white);
+  color: var(--theme-surface-ink, var(--text));
+}

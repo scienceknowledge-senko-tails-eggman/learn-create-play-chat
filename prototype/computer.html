@@ -38,15 +38,27 @@
     </header>
     <section class="tool-card computer-card">
       <form id="computer-boot" novalidate>
+        <fieldset class="network-policy">
+          <legend>Network access</legend>
+          <div class="network-options">
+            <label><input type="radio" name="network" value="auto" checked> <span><strong>App default</strong><small>Offline for local apps, safe allowlist for networked apps</small></span></label>
+            <label><input type="radio" name="network" value="offline"> <span><strong>Offline</strong><small>Block all outbound internet and DNS</small></span></label>
+            <label><input type="radio" name="network" value="allowlist"> <span><strong>Safe allowlist</strong><small>Wikipedia, GitHub, Archive.org, OpenStreetMap, Open-Meteo</small></span></label>
+            <label><input type="radio" name="network" value="online"> <span><strong>Public internet</strong><small>External websites and APIs (private networks blocked)</small></span></label>
+          </div>
+        </fieldset>
         <div class="app-grid">
           <button value="editor"><span aria-hidden="true">Aa</span><strong>Text editor</strong><small>Linux</small></button>
           <button value="calculator"><span aria-hidden="true">±</span><strong>Calculator</strong><small>Linux</small></button>
+          <button value="linux-browser"><span aria-hidden="true">🌐</span><strong>Web browser</strong><small>Linux · Network</small></button>
           <button value="notepad"><span aria-hidden="true">✎</span><strong>Notepad</strong><small>Windows · Wine</small></button>
+          <button value="win-browser"><span aria-hidden="true">⊞</span><strong>Internet Explorer</strong><small>Windows · Wine · Network</small></button>
           <button value="android"><span aria-hidden="true">▣</span><strong>Sketchpad</strong><small>Android 15 · Robolectric</small></button>
+          <button value="android-reader"><span aria-hidden="true">▤</span><strong>Wiki reader</strong><small>Android 15 · Robolectric · Network</small></button>
         </div>
         <details class="apk-import">
           <summary>Run your own APK · Experimental</summary>
-          <p>Choose a trusted standalone Android app up to 3 MiB. Simple touch apps with one DEX file work best. Google Play services, native libraries and internet access are unavailable.</p>
+          <p>Choose a trusted standalone Android app up to 3 MiB. Single-DEX and multi-DEX apps work best. Pick Safe allowlist or Public internet above if the APK needs internet access. Google Play services, native libraries, and WebView rendering remain unavailable.</p>
           <label>APK file <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
           <button type="submit" class="primary" value="apk"><strong>Run APK</strong></button>
           <p>Run APK sends the file to a temporary Vercel sandbox. Guests see the app when you share it.</p>
@@ -55,6 +67,14 @@
       </form>
       <div class="tool-actions">
         <button id="computer-stop" type="button" class="tool-button" hidden>Close app</button>
+        <label id="computer-network-live" class="network-live" hidden>
+          <span>Network</span>
+          <select id="computer-network-select">
+            <option value="offline">Offline</option>
+            <option value="allowlist">Safe allowlist</option>
+            <option value="online">Public internet</option>
+          </select>
+        </label>
       </div>
       <p id="computer-status" role="status"></p>
       <div id="computer-surface" aria-label="Shared app display" aria-describedby="computer-keys" hidden>
