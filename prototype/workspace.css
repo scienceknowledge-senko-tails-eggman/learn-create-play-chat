@@ -7,8 +7,10 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-gutter: stable;
+  max-width: 100%;
+  overflow-x: clip;
 }
-[data-experience] body { min-height: 100vh; min-height: 100dvh; }
+[data-experience] body { min-height: 100vh; min-height: 100dvh; max-width: 100%; overflow-x: clip; }
 button, a, summary, input[type="checkbox"], input[type="radio"], select {
   touch-action: manipulation;
 }
@@ -597,6 +599,14 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 }
 
 /* Dedicated Native-Style Mobile UI/UX (<= 860px) */
+@media (max-width: 860px), (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
+
 @media (max-width: 860px) {
   [data-experience] { --workspace-bar: 3.25rem; }
   [data-workspace-ready] body {
@@ -628,9 +638,11 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   [data-workspace-sidebar] .playground-sidebar {
     inset: auto 0 0 0;
     width: 100%;
+    max-width: 100vw;
     max-height: min(84vh, 84dvh);
+    overflow-x: hidden;
     border-inline-end: 0;
-    border-top: 1px solid var(--line, #e2d9f3);
+    border-top: 1px solid var(--line, #d8e1f0);
     border-radius: 26px 26px 0 0;
     padding: .65rem 1rem calc(1.35rem + env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -14px 42px rgba(20, 14, 42, 0.25);
@@ -667,7 +679,7 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
     color: #086e5b;
   }
   /* 2-column calm feature tile grid inside each mobile accordion */
-  .sidebar-pillar-links {
+  .playground-sidebar .sidebar-pillar-links {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: .45rem;

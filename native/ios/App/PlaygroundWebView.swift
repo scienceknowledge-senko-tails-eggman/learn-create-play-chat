@@ -64,6 +64,8 @@ struct PlaygroundWebView: UIViewRepresentable {
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
+        webView.scrollView.bouncesZoom = false
+        webView.scrollView.keyboardDismissMode = .interactive
         webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 LearnCreatePlayChatNative/\(appVersion)"
 
         let refreshControl = UIRefreshControl()

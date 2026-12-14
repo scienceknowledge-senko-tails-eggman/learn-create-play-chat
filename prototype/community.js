@@ -631,7 +631,9 @@ async function openFromLink() {
   if (person && hasAccount) {
     byId('find-people').elements.query.value = person;
     await findPeople(person);
-    byId('find-people').elements.query.focus();
+    if (!window.matchMedia('(pointer: coarse)').matches) {
+      byId('find-people').elements.query.focus({ preventScroll: true });
+    }
     return;
   }
   if (fragment === 'helper') {

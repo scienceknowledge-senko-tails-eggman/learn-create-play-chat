@@ -83,7 +83,7 @@ def add_metadata(page, name):
     details = PUBLIC_PAGES.get(name)
     description = details[1] if details else "Open the lessons, activities, and work saved on this browser."
     tags = [
-        '<meta name="referrer" content="no-referrer">',
+        '<meta name="referrer" content="same-origin">',
         '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
         '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
         '<link rel="icon" href="/favicon.ico" sizes="any">',
@@ -96,6 +96,11 @@ def add_metadata(page, name):
         tags.append(f'<link rel="canonical" href="{PUBLIC_SITE}{route(name)}">')
     else:
         tags.append('<meta name="robots" content="noindex">')
+    page = page.replace(
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+        1,
+    )
     return page.replace("</head>", "  " + "\n  ".join(tags) + "\n</head>", 1)
 
 

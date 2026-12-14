@@ -51,10 +51,10 @@ class HostedRequest(server.Handler):
         self.path = request_path(environ)
         self.headers = Message()
         for key, value in environ.items():
-            if key.startswith("HTTP_"):
+            if key.startswith("HTTP_") and value:
                 self.headers[key[5:].replace("_", "-")] = value
         for key in ("CONTENT_TYPE", "CONTENT_LENGTH"):
-            if environ.get(key):
+            if environ.get(key) and not self.headers.get(key.replace("_", "-")):
                 self.headers[key.replace("_", "-")] = environ[key]
         if not self.headers.get("X-Forwarded-Proto") and (os.getenv("VERCEL") or environ.get("wsgi.url_scheme") == "https"):
             self.headers["X-Forwarded-Proto"] = "https"
@@ -71,7 +71,7 @@ class HostedRequest(server.Handler):
 
     def end_headers(self):
         self.send_header("X-Content-Type-Options", "nosniff")
-        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Referrer-Policy", "same-origin")
         self.send_header("Permissions-Policy", "microphone=(self), camera=(self)")
 
     def log_error(self, message, *args):
@@ -137,6 +137,48 @@ class HostedRequest(server.Handler):
             self.reserve_ai(user)
         return super().studio_suggestion(user, data)
 
+    @staticmethod
+    def _normalize_origin(value):
+        parsed = urlsplit(value.strip())
+        if parsed.scheme not in ("http", "https") or not parsed.hostname:
+            return None
+        host = parsed.hostname.lower()
+        port = parsed.port
+        default_port = 443 if parsed.scheme == "https" else 80
+        netloc = host if (port is None or port == default_port) else f"{host}:{port}"
+        return f"{parsed.scheme.lower()}://{netloc}"
+
+    def _is_same_origin_post(self):
+        sec_fetch_site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if sec_fetch_site == "cross-site":
+            return False
+        origin = (self.headers.get("Origin") or "").strip()
+        if not origin:
+            return True
+        if origin.lower() == "null":
+            # iOS WKWebView can send Origin: null on same-origin fetch() POST requests.
+            # Non-CORS-safelisted application/json + custom header/native UA cannot be forged cross-site.
+            if self.headers.get_content_type() != "application/json":
+                return False
+            ua = self.headers.get("User-Agent") or ""
+            return (
+                sec_fetch_site == "same-origin"
+                or self.headers.get("X-LCPC-Request") == "1"
+                or "LearnCreatePlayChatNative/" in ua
+            )
+        normalized_origin = self._normalize_origin(origin)
+        if not normalized_origin:
+            return False
+        scheme = self.headers.get("X-Forwarded-Proto", "http").split(",")[0].strip().lower()
+        allowed = set()
+        for header_name in ("Host", "X-Forwarded-Host"):
+            raw_host = (self.headers.get(header_name) or "").split(",")[0].strip()
+            if raw_host:
+                candidate = self._normalize_origin(f"{scheme}://{raw_host}")
+                if candidate:
+                    allowed.add(candidate)
+        return normalized_origin in allowed
+
     def dispatch(self):
         if not urlsplit(self.path).path.startswith("/api/"):
             self.json_response(404, {"error": "This action is unavailable."})
@@ -146,9 +188,7 @@ class HostedRequest(server.Handler):
             else:
                 self.do_GET()
         elif self.command == "POST":
-            origin = self.headers.get("Origin")
-            scheme = self.headers.get("X-Forwarded-Proto", "http").split(",")[0].strip()
-            if origin and origin != f"{scheme}://{self.headers.get('Host')}":
+            if not self._is_same_origin_post():
                 self.json_response(403, {"error": "That request is unavailable."})
                 return
             self.do_POST()
