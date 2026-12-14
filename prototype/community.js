@@ -2,6 +2,7 @@ import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
 import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
+import { createDeviceBadge } from './device-badge.js';
 
 const hostedPreview = document.documentElement.hasAttribute('data-hosted');
 const onVercel = document.documentElement.hasAttribute('data-vercel');
@@ -89,6 +90,8 @@ function renderRoomList() {
     if (room.interface) {
       button.append(node('span', t(room.interface === 'cli' ? 'CLI outside the website' : 'Website GUI'), 'room-hidden-label'));
     }
+    const roomBadge = createDeviceBadge(room.device, { compact: true });
+    if (roomBadge) button.append(roomBadge);
     if (room.hidden) button.append(node('span', t('Hidden'), 'room-hidden-label'));
     button.setAttribute('aria-current', String(room.id === current?.id));
     button.addEventListener('click', () => openRoom(room.id, true));
@@ -186,7 +189,12 @@ function showMessages(messages) {
     stamp.dateTime = new Date(message.created).toISOString();
     const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
       : message.kind === 'helper' ? t(message.author) : message.author;
-    meta.append(node('strong', author), stamp);
+    meta.append(node('strong', author));
+    if (message.kind !== 'helper') {
+      const deviceBadge = createDeviceBadge(message.device);
+      if (deviceBadge) meta.append(deviceBadge);
+    }
+    meta.append(stamp);
     if (message.presence) meta.append(node('span', t(message.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
     const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
     entry.append(meta, node('p', body, 'message-body'));
@@ -395,10 +403,16 @@ join.addEventListener('click', launch(async () => {
   const Transport = onVercel ? (await import('./voice-live.js')).VoiceRoom : VoiceRoom;
   const session = new Transport(request, {
     participants(peers, self) {
-      const names = peers.map(({ id, name }) => name + (id === self ? ' ' + t('(you)') : ''));
-      if (JSON.stringify(names) !== participants.dataset.names) {
-        participants.replaceChildren(...names.map((name) => node('li', name)));
-        participants.dataset.names = JSON.stringify(names);
+      const snapshot = JSON.stringify(peers.map(({ id, name, device }) => [id, name, device || null]));
+      if (snapshot !== participants.dataset.names) {
+        participants.replaceChildren(...peers.map(({ id, name, device }) => {
+          const li = node('li');
+          li.append(node('span', name + (id === self ? ' ' + t('(you)') : '')));
+          const badge = createDeviceBadge(device, { compact: true });
+          if (badge) li.append(' ', badge);
+          return li;
+        }));
+        participants.dataset.names = snapshot;
       }
     },
     audioBlocked() { if (voice === session) playAudio.hidden = false; },
@@ -566,6 +580,8 @@ async function findPeople(query) {
     if (person.interface) {
       item.append(node('span', ' · ' + t(person.interface === 'cli' ? 'CLI outside the website' : 'Website GUI')));
     }
+    const personBadge = createDeviceBadge(person.device);
+    if (personBadge) item.append(' ', personBadge);
     if (person.canMessage) {
       const msg = node('button',t('Message'),'secondary');
       msg.type='button';

@@ -146,6 +146,7 @@ def add_navigation(page, name, prefix):
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
+                        f'  <link rel="stylesheet" href="{prefix}device-badge.css">\n'
                         f'  <script type="module" src="{prefix}workspace.js"></script>\n'
                         f'  <script type="module" src="{prefix}presence.js"></script>\n'
                         f'  <script type="module" src="{prefix}music.js"></script>\n</head>', 1)

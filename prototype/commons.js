@@ -1,5 +1,6 @@
 import { box, ball, cylinder, linkModels, stage, THREE, textSprite } from './scene.js';
 import { updatePresence } from './presence.js';
+import { createDeviceBadge, describeDevice } from './device-badge.js';
 import { t } from './i18n.js';
 
 const canvas = document.querySelector('#commons-canvas');
@@ -131,28 +132,40 @@ async function refresh() {
   try {
     const result = await updatePresence(position);
     const nearby = result.people || [];
-    const active = new Set(nearby.map((person) => person.handle));
-    for (const [handle, token] of remote)
-      if (!active.has(handle)) {
+    const active = new Set(nearby.map((person) => person.id || person.handle));
+    for (const [key, token] of remote)
+      if (!active.has(key)) {
         disposeAvatar(token);
-        remote.delete(handle);
+        remote.delete(key);
       }
     people.replaceChildren(
       ...nearby.map((person) => {
+        const key = person.id || person.handle;
+        const display = person.handle ? '@' + person.handle : (person.name || t('Guest'));
+        const deviceSummary = describeDevice(person.device);
+        const spriteLabel = deviceSummary ? `${display} [${deviceSummary.split(' · ')[0]}]` : display;
         if (view) {
-          let token = remote.get(person.handle);
+          let token = remote.get(key);
           if (!token) {
-            token = avatar('#8e6cde', person.handle, person.logo);
-            remote.set(person.handle, token);
+            token = avatar(person.isGuest ? '#5aa9d6' : '#8e6cde', spriteLabel, person.logo);
+            remote.set(key, token);
             view.scene.add(token);
           }
           token.position.set(person.x, 0, person.y);
         }
         const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.textContent = person.logo + ' @' + person.handle;
-        link.href = './community.html#person=' + encodeURIComponent(person.handle);
-        item.append(link);
+        if (person.handle) {
+          const link = document.createElement('a');
+          link.textContent = person.logo + ' @' + person.handle;
+          link.href = './community.html#person=' + encodeURIComponent(person.handle);
+          item.append(link);
+        } else {
+          const span = document.createElement('span');
+          span.textContent = `${person.logo || '👤'} ${person.name || t('Guest')}`;
+          item.append(span);
+        }
+        const badge = createDeviceBadge(person.device);
+        if (badge) item.append(' ', badge);
         return item;
       }),
     );

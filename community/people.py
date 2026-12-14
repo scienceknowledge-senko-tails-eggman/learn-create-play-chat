@@ -1,6 +1,7 @@
 """Account identity, profile lookup, and short-lived community presence."""
 import hashlib
 import hmac
+import json
 import re
 import secrets
 import time
@@ -47,9 +48,21 @@ CREATE TABLE IF NOT EXISTS archived_rooms (id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS room_votes (
     room TEXT NOT NULL, user TEXT NOT NULL, PRIMARY KEY (room, user)
 );
+CREATE TABLE IF NOT EXISTS user_devices (
+    user TEXT PRIMARY KEY,
+    visible INTEGER NOT NULL DEFAULT 1,
+    badge_json TEXT NOT NULL DEFAULT '{}',
+    updated INTEGER NOT NULL
+);
 """
 LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲", "🦋")
 METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
+DEVICE_OS = frozenset({"windows", "macos", "linux", "ios", "android", "cli", "unknown"})
+DEVICE_ARCH = frozenset({"arm64", "x64", "apple-silicon", "intel", ""})
+DEVICE_BROWSERS = frozenset({
+    "native-app", "chrome", "brave", "firefox", "safari", "edge", "arc",
+    "vivaldi", "opera", "zen", "tor", "samsung", "chromium", "cli", "web", "",
+})
 SECTIONS = frozenset({
     "home", "games", "commons", "community", "computer", "feedback", "languages",
     "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards",
@@ -80,10 +93,84 @@ def account_session(db, cookie):
     return None
 
 
+def _clean_device_text(value, limit):
+    if not isinstance(value, str):
+        return ""
+    cleaned = re.sub(r"[\x00-\x1f\x7f<>]", "", value).strip()
+    return cleaned[:limit]
+
+
+def sanitize_device(raw):
+    """Sanitize a client device indicator payload and strip fields hidden by privacy settings."""
+    if not isinstance(raw, dict):
+        return False, {}
+    visible = raw.get("visible") is not False
+    if not visible:
+        return False, {}
+    os_name = raw.get("os") if raw.get("os") in DEVICE_OS else "unknown"
+    show_browser = raw.get("showBrowser") is not False
+    show_chip = raw.get("showChip") is not False
+    show_hardware = raw.get("showHardware") is True
+
+    browser = raw.get("browser") if show_browser and raw.get("browser") in DEVICE_BROWSERS else ""
+    arch = raw.get("arch") if show_chip and raw.get("arch") in DEVICE_ARCH else ""
+    distro = _clean_device_text(raw.get("distro"), 32) if show_chip and os_name == "linux" else ""
+    manufacturer = _clean_device_text(raw.get("manufacturer"), 32) if show_hardware else ""
+    model = _clean_device_text(raw.get("model"), 48) if show_hardware else ""
+
+    badge = {"os": os_name}
+    if arch:
+        badge["arch"] = arch
+    if browser:
+        badge["browser"] = browser
+    if distro:
+        badge["distro"] = distro
+    if manufacturer:
+        badge["manufacturer"] = manufacturer
+    if model:
+        badge["model"] = model
+    return True, badge
+
+
+def decode_device(raw_json):
+    if not raw_json:
+        return None
+    try:
+        parsed = json.loads(raw_json)
+    except (ValueError, TypeError):
+        return None
+    return parsed if isinstance(parsed, dict) and parsed.get("os") else None
+
+
+def save_device(db, user, raw_device):
+    visible, badge = sanitize_device(raw_device)
+    payload = json.dumps(badge, separators=(",", ":"), ensure_ascii=False) if visible else "{}"
+    db.execute("""
+        INSERT INTO user_devices (user, visible, badge_json, updated)
+        VALUES (?, ?, ?, ?)
+        ON CONFLICT(user) DO UPDATE
+        SET visible = excluded.visible, badge_json = excluded.badge_json, updated = excluded.updated
+    """, (user, int(visible), payload, int(time.time())))
+    return {"visible": visible, "device": badge if visible else None}
+
+
+def update_device(db, user, data):
+    raw = data.get("device") if isinstance(data, dict) else None
+    if raw is None and isinstance(data, dict):
+        raw = data
+    return save_device(db, user, raw)
+
+
 def profile(db, user):
     row = db.execute("SELECT * FROM accounts WHERE user = ?", (user,)).fetchone()
+    device_row = db.execute("SELECT visible, badge_json FROM user_devices WHERE user = ?", (user,)).fetchone()
+    device_info = decode_device(device_row["badge_json"]) if device_row and device_row["visible"] else None
     if not row:
-        return {"account": False, "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]}
+        return {
+            "account": False,
+            "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"],
+            "device": device_info,
+        }
     preference = db.execute("SELECT share_interface FROM presence_preferences WHERE user=?", (user,)).fetchone()
     active = db.execute("SELECT section FROM site_presence WHERE user=? AND seen>=?", (user, int(time.time())-PRESENT)).fetchone()
     return {
@@ -92,6 +179,7 @@ def profile(db, user):
         "account": True, "handle": row["handle"],
         "logo": row["logo"], "presence": row["presence"], "discoverable": bool(row["discoverable"]),
         "allowDm": bool(row["allow_dm"]),
+        "device": device_info,
         "name": db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"],
     }
 
@@ -177,6 +265,8 @@ def ping(db, user, data):
             raise ApiError(400, "Choose a position inside the Commons.")
         position = x, y
     now = int(time.time())
+    if "device" in data:
+        save_device(db, user, data.get("device"))
     db.execute("DELETE FROM site_presence WHERE seen < ?", (now - PRESENT * 4,))
     db.execute("""
         INSERT INTO site_presence VALUES (?,?,?,?,?) ON CONFLICT(user) DO UPDATE
@@ -188,12 +278,37 @@ def ping(db, user, data):
     result = {"sections": sections, "total": sum(sections.values())}
     if section == "commons":
         rows = db.execute("""
-            SELECT a.handle, a.logo, p.x, p.y FROM site_presence p
-            JOIN accounts a ON a.user = p.user
+            SELECT COALESCE(a.handle, '') AS handle,
+                   COALESCE(a.logo, '👤') AS logo,
+                   s.name AS name,
+                   (a.user IS NULL) AS isGuest,
+                   p.user AS userId,
+                   p.x, p.y,
+                   CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
+            FROM site_presence p
+            JOIN sessions s ON s.id = p.user
+            LEFT JOIN accounts a ON a.user = p.user
+            LEFT JOIN user_devices ud ON ud.user = p.user
             WHERE p.section = 'commons' AND p.x IS NOT NULL AND p.seen >= ?
-              AND a.presence = 'online' AND p.user != ? ORDER BY p.seen DESC LIMIT 50
+              AND (a.user IS NULL OR a.presence = 'online')
+              AND p.user != ? ORDER BY p.seen DESC LIMIT 50
         """, (now - PRESENT, user))
-        result["people"] = [dict(row) for row in rows]
+        people_list = []
+        for row in rows:
+            item = {
+                "handle": row["handle"],
+                "logo": row["logo"],
+                "name": row["name"],
+                "isGuest": bool(row["isGuest"]),
+                "id": row["handle"] or f"guest:{row['userId'][:12]}",
+                "x": row["x"],
+                "y": row["y"],
+            }
+            device = decode_device(row["device_json"])
+            if device:
+                item["device"] = device
+            people_list.append(item)
+        result["people"] = people_list
     return result
 
 
@@ -208,12 +323,21 @@ def search(db, user, data):
         CASE WHEN a.presence = 'hidden' THEN NULL
              WHEN a.presence = 'online' AND p.seen >= ? THEN 'online' ELSE 'offline' END AS status,
         CASE WHEN a.presence='online' AND p.seen >= ? AND prefs.share_interface = 1
-             THEN CASE WHEN p.section='cli' THEN 'cli' ELSE 'gui' END END AS interface
+             THEN CASE WHEN p.section='cli' THEN 'cli' ELSE 'gui' END END AS interface,
+        CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
         FROM accounts a JOIN sessions s ON s.id = a.user LEFT JOIN site_presence p ON p.user = a.user
         LEFT JOIN presence_preferences prefs ON prefs.user=a.user
+        LEFT JOIN user_devices ud ON ud.user = a.user
         WHERE a.discoverable = 1 AND substr(a.handle,1,?) = ? ORDER BY a.handle LIMIT 20
     """, (int(time.time()) - PRESENT, int(time.time()) - PRESENT, len(query), query))
-    return {"people": [dict(row) for row in rows]}
+    found = []
+    for row in rows:
+        item = dict(row)
+        device = decode_device(item.pop("device_json", None))
+        if device:
+            item["device"] = device
+        found.append(item)
+    return {"people": found}
 
 
 def direct(db, user, data):

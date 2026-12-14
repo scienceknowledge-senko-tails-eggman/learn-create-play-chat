@@ -2,10 +2,20 @@
 
 const { contextBridge, ipcRenderer } = require('electron');
 
+let deviceInfo = null;
+try {
+  if (process.env.LCPC_DEVICE_INFO) {
+    deviceInfo = JSON.parse(process.env.LCPC_DEVICE_INFO);
+  }
+} catch {
+  deviceInfo = null;
+}
+
 contextBridge.exposeInMainWorld('lcpcNative', {
   platform: process.platform,
   arch: process.arch,
   version: process.env.LCPC_APP_VERSION || '1.0.0',
+  deviceInfo,
   checkForUpdates: () => ipcRenderer.invoke('lcpc:check-updates'),
   retryConnection: () => ipcRenderer.invoke('lcpc:retry-connection'),
   onUpdateStatus: (callback) => {

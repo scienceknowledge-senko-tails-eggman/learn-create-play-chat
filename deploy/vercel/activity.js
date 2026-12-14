@@ -4,6 +4,7 @@ import { request } from '../../prototype/api.js';
 import { localizeStatic, t } from '../../prototype/i18n.js';
 import { openThemes, updateRoomTheme, validTheme } from '../../prototype/theme.js';
 import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../prototype/homepage-customizer.js';
+import { buildPublicDeviceBadge, createDeviceBadge, sanitizeIncomingDevice } from '../../prototype/device-badge.js';
 import { hostControls, describeControls, applyControl, renderControls, directionalControls } from './activity-controls.js';
 
 const root = document.querySelector('main');
@@ -370,8 +371,16 @@ function onData(bytes, peer, _, dataTopic) {
   if (packet.kind === 'cursor' && [packet.x, packet.y].every(value => Number.isFinite(value) && value >= 0 && value <= 1)) {
     if (computer) computer.showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y);
     else showCursor(peer.identity, peer.name || t('Guest'), packet.x, packet.y, packet.space);
+  } else if (packet.kind === 'device') {
+    const clean = sanitizeIncomingDevice(packet.device);
+    if (clean) connection.devices.set(peer.identity, clean);
+    else connection.devices.delete(peer.identity);
+    people();
   } else if (packet.kind === 'join' && connection.host) {
     synchronize(peer.identity);
+    announceLocalDevice(peer.identity);
+  } else if (packet.kind === 'join') {
+    announceLocalDevice(peer.identity);
   } else if (packet.kind === 'theme' && !connection.host && host) {
     const theme = validTheme(packet.theme);
     if (packet.theme !== null && !theme) return;
@@ -394,10 +403,7 @@ function onData(bytes, peer, _, dataTopic) {
   } else if (computer && packet.kind === 'computer-input' && connection.host && !host && editing.checked &&
       connection.computerTrack?.readyState === 'live' && connection.permission && packet.permission === connection.permission) {
     computer.receive(peer.identity, packet.input);
-  } else if (page === '/') {
-  get('homepage').hidden = false;
-}
-if (computer) {
+  } else if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
       Number.isInteger(packet.revision) && Array.isArray(packet.entries) && packet.entries.length <= 96) {
@@ -420,12 +426,42 @@ if (computer) {
   } else if (packet.kind === 'draft') receiveDraft(packet, peer);
 }
 
+function announceLocalDevice(to) {
+  if (!connection) return;
+  buildPublicDeviceBadge().then((badge) => {
+    if (!connection) return;
+    const selfId = connection.room.localParticipant.identity;
+    if (badge) connection.devices.set(selfId, badge);
+    else connection.devices.delete(selfId);
+    send({ kind: 'device', device: badge }, true, to);
+    people();
+  }).catch(() => {});
+}
+
+globalThis.addEventListener('lcpc:device-change', () => {
+  announceLocalDevice();
+});
+
 function people() {
   if (!connection) return;
-  const names = [connection.room.localParticipant, ...connection.room.remoteParticipants.values()]
-    .map(peer => peer.name || t('Guest'));
-  get('people').textContent = t('{count} of {capacity} in the room', { count: names.length, capacity: connection.capacity })
-    + ' · ' + names.join(', ');
+  const members = [connection.room.localParticipant, ...connection.room.remoteParticipants.values()];
+  const container = get('people');
+  container.replaceChildren();
+  const countText = document.createElement('span');
+  countText.textContent = t('{count} of {capacity} in the room', { count: members.length, capacity: connection.capacity });
+  const list = document.createElement('span');
+  list.className = 'activity-people-list';
+  for (const peer of members) {
+    const chip = document.createElement('span');
+    chip.className = 'activity-person-chip';
+    const nameEl = document.createElement('span');
+    nameEl.textContent = peer.name || t('Guest');
+    chip.append(nameEl);
+    const badge = createDeviceBadge(connection.devices.get(peer.identity), { compact: true });
+    if (badge) chip.append(badge);
+    list.append(chip);
+  }
+  container.append(countText, list);
 }
 
 function attach(track, _, peer) {
@@ -505,7 +541,7 @@ async function start(invitation) {
     if (grant.page !== page) throw new Error('Open the original invitation on the activity page.');
     const room = new Room({ adaptiveStream: true, dynacast: true });
     connection = { room, host: grant.host, capacity: grant.capacity, invite: grant.invite || invitation,
-      cursors: new Map(), incoming: new Map(), controlNodes: [], revision: 0, editable: false, theme: null, homepage: null };
+      cursors: new Map(), incoming: new Map(), devices: new Map(), controlNodes: [], revision: 0, editable: false, theme: null, homepage: null };
     const active = connection;
     computer?.connect({
       host: grant.host,
@@ -519,8 +555,12 @@ async function start(invitation) {
     room.on(RoomEvent.DataReceived, onData)
       .on(RoomEvent.TrackSubscribed, attach)
       .on(RoomEvent.TrackUnsubscribed, detach)
-      .on(RoomEvent.ParticipantConnected, people)
+      .on(RoomEvent.ParticipantConnected, (peer) => {
+        people();
+        announceLocalDevice(peer.identity);
+      })
       .on(RoomEvent.ParticipantDisconnected, peer => {
+        active.devices.delete(peer.identity);
         people();
         computer?.removePeer(peer.identity);
         const cursor = active.cursors.get(peer.identity);
@@ -596,6 +636,7 @@ async function start(invitation) {
       updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
     }
     people();
+    announceLocalDevice();
     updateMode();
     if (!grant.host) send({ kind: 'join' });
     status('You joined with your microphone off.');

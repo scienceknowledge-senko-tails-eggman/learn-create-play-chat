@@ -85,7 +85,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 
 class Database:
@@ -119,7 +119,8 @@ class Database:
                     playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
                     gov_logs = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_logs'").fetchone()
                     hp_layouts = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='homepage_layouts'").fetchone()
-                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs and hp_layouts:
+                    u_devices = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='user_devices'").fetchone()
+                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs and hp_layouts and u_devices:
                         self.ready = True
                         return
                 with db:
