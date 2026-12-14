@@ -54,16 +54,27 @@ while (true) {
   until = res.data.pagination.next;
 }
 
-const keepIds = new Set([activeProdId]);
-for (const dep of all) {
-  if (keepIds.size >= keepCount) break;
-  const state = dep.readyState || dep.state;
-  if (dep.target === 'production' && state === 'READY') {
-    keepIds.add(dep.uid);
-  }
+const readyProduction = all.filter((dep) => dep.target === 'production' && (dep.readyState || dep.state) === 'READY');
+if (!readyProduction.length) {
+  console.log('No READY production deployment found; skipping cleanup to stay safe.');
+  process.exit(0);
 }
 
-const toDelete = all.filter((dep) => !keepIds.has(dep.uid));
+const keepIds = new Set();
+if (readyProduction.some((dep) => dep.uid === activeProdId)) {
+  keepIds.add(activeProdId);
+}
+for (const dep of readyProduction) {
+  if (keepIds.size >= keepCount) break;
+  keepIds.add(dep.uid);
+}
+
+const toDelete = all.filter((dep) => {
+  if (keepIds.has(dep.uid)) return false;
+  const state = dep.readyState || dep.state;
+  if (state === 'BUILDING' || state === 'INITIALIZING' || state === 'QUEUED') return false;
+  return true;
+});
 console.log(`Found ${all.length} deployment(s). Keeping ${keepIds.size}. Deleting ${toDelete.length}.`);
 
 let deleted = 0;

@@ -68,7 +68,7 @@
     "api/releases.mjs": { "maxDuration": 60 },
     "api/index.py": {
       "maxDuration": 90,
-      "excludeFiles": "{native/**,prototype/games/**,prototype/media/**,prototype/i18n/**,prototype/*.html,prototype/*.js,prototype/*.css,prototype/*.png,prototype/*.ico,prototype/*.mjs,prototype/*.sh,prototype/*.ps1,prototype/*.webmanifest,deploy/**,tools/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
+      "excludeFiles": "{native/**,prototype/{games,media,i18n}/**,prototype/*.{html,js,css,png,ico,mjs,sh,ps1},deploy/**,tools/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
     }
   }
 }
