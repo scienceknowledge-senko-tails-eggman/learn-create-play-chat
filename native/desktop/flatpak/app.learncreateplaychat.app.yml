@@ -6,6 +6,9 @@ base: org.electronjs.Electron2.BaseApp
 base-version: '24.08'
 command: learn-create-play-chat
 separate-locales: false
+build-options:
+  strip: false
+  no-debuginfo: true
 finish-args:
   - --share=ipc
   - --share=network
@@ -37,5 +40,5 @@ modules:
       - type: file
         path: app.learncreateplaychat.app.metainfo.xml
       - type: file
-        path: ../build/icon.png
+        path: ../build/icon-512.png
         dest-filename: icon.png
