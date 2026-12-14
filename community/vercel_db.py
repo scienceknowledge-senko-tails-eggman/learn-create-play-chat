@@ -78,12 +78,13 @@ class Connection:
 
 APP_SCHEMA = (
     server.SCHEMA + server.practice.SCHEMA + server.study.SCHEMA
-    + server.people.SCHEMA + server.identity.SCHEMA + server.feedback.SCHEMA + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
+    + server.people.SCHEMA + server.identity.SCHEMA + server.feedback.SCHEMA + server.governance.SCHEMA
+    + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
     + "CREATE TABLE IF NOT EXISTS app_schema (id INTEGER PRIMARY KEY, version INTEGER NOT NULL);"
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 
 class Database:
@@ -115,7 +116,8 @@ class Database:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
                     # The playground tables are additive. Existing deployments can still read the base schema.
                     playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
-                    if version and version["version"] == SCHEMA_VERSION and playground:
+                    gov_table = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_proposals'").fetchone()
+                    if version and version["version"] == SCHEMA_VERSION and playground and gov_table:
                         self.ready = True
                         return
                 with db:

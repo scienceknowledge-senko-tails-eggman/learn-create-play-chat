@@ -7,9 +7,11 @@
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./feedback.css">
+  <link rel="stylesheet" href="./governance.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <script src="./feedback.js" type="module"></script>
+  <script src="./governance.js" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#feedback-main">Skip to content</a>
@@ -37,6 +39,7 @@
       <h1>Feedback</h1>
       <p>Report a problem or suggest an improvement. You can submit here without a GitHub account.</p>
     </header>
+    <section class="governance-announcement" data-governance-root aria-labelledby="governance-heading"></section>
     <div class="tools-layout">
       <section class="tool-card" aria-labelledby="feedback-form-title">
         <h2 id="feedback-form-title">Share feedback</h2>
@@ -45,12 +48,34 @@
           <select id="feedback-kind" name="kind">
             <option value="bug">Bug report</option>
             <option value="feature">Feature request</option>
+            <option value="other">Other site change</option>
           </select>
           <label for="feedback-title">Title</label>
           <input id="feedback-title" name="title" type="text" dir="auto" maxlength="120" required>
           <label for="feedback-details">Details</label>
           <textarea id="feedback-details" name="details" dir="auto" rows="6" maxlength="4000" required></textarea>
-          <p id="visibility-note">Your title and details will be public on Learn Create Play Chat and GitHub.</p>
+          <label for="feedback-ai">AI assistant used (optional)</label>
+          <select id="feedback-ai" name="aiPreset">
+            <option value="">None (human only)</option>
+            <option value="Google Antigravity (Gemini)">Google Antigravity (Gemini)</option>
+            <option value="OpenAI Codex">OpenAI Codex</option>
+            <option value="Claude">Claude</option>
+            <option value="GitHub Copilot">GitHub Copilot</option>
+            <option value="Cursor AI">Cursor AI</option>
+            <option value="custom">Other AI…</option>
+          </select>
+          <div id="feedback-ai-custom-wrap" hidden>
+            <label for="feedback-ai-custom">Custom AI name</label>
+            <input id="feedback-ai-custom" name="aiCustom" type="text" dir="auto" maxlength="60" placeholder="e.g. Ollama Llama 3">
+          </div>
+          <label for="feedback-privacy">Attribution privacy on live voting card</label>
+          <select id="feedback-privacy" name="privacy">
+            <option value="both">Show both my name and AI</option>
+            <option value="user">Show only my name (hide AI)</option>
+            <option value="ai">Show only the AI (keep my name private)</option>
+            <option value="anonymous">Keep both private (Community member)</option>
+          </select>
+          <p id="visibility-note">Your title and details appear publicly on Learn Create Play Chat’s live community voting board (10 approvals applies the change; 10 rejections declines it) and sync with GitHub.</p>
           <button class="primary" id="feedback-submit" type="submit" aria-describedby="visibility-note" disabled>Submit publicly</button>
         </form>
         <p class="tool-status" id="submit-status" role="status"></p>

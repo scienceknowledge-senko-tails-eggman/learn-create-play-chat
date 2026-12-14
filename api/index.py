@@ -23,6 +23,7 @@ from vercel_db import Database
 MAX_UPLOAD = 3 * 1024 * 1024
 database = Database()
 feedback = server.feedback.Feedback(None, connection=database.connect)
+governance = server.governance.Governance(None, connection=database.connect)
 CLOUD_ROUTES = {
     **{path: action for path, action in server.POST_ROUTES.items() if not path.startswith("/api/voice/")},
     "/api/voice/token": hosted_voice.token,
@@ -80,6 +81,9 @@ class HostedRequest(server.Handler):
 
     def feedback_service(self):
         return feedback
+
+    def governance_service(self):
+        return governance
 
     def json_body_limit(self, large_request):
         return 4 * (MAX_UPLOAD // 3) + 65536 if large_request else super().json_body_limit(False)
