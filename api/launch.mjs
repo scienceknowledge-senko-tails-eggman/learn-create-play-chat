@@ -9,9 +9,9 @@ import {
 } from './_network-policy.mjs';
 
 const snapshots = {
-  desktop: process.env.SHARED_APPS_DESKTOP_SNAPSHOT || 'snap_to6GOrMhGfTGhavOdNKhNWnJEIAq',
-  android: process.env.SHARED_APPS_ANDROID_SNAPSHOT || 'snap_8StwZyKPBKz4eyWVNtzAQXflsoqL',
-  apk: process.env.SHARED_APPS_APK_SNAPSHOT || 'snap_uVnIOLJuZ0yvGmkyHi1ELwCEjlTL',
+  desktop: process.env.SHARED_APPS_DESKTOP_SNAPSHOT || 'snap_O6jLG28rTqiSMFxoIPTyQQcd157K',
+  android: process.env.SHARED_APPS_ANDROID_SNAPSHOT || 'snap_8AmRLkr7G1yAXGB6raW5RYVicaYQ',
+  apk: process.env.SHARED_APPS_APK_SNAPSHOT || 'snap_TCbE5PiQIEAYAAZy4EKpLUMGdJ9M',
 };
 const digest = value => createHash('sha256').update(value).digest('hex');
 

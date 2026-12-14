@@ -28,12 +28,17 @@ case "$stage" in
     # Best-effort 32-bit TLS + Wine Gecko support for Windows HTTPS and wine iexplore.
     sudo dpkg --add-architecture i386 || true
     sudo apt-get update || true
-    sudo apt-get install -y --no-install-recommends wine32 libgnutls30:i386 || true
+    (sudo apt-get install -y --no-install-recommends wine32 libgnutls30t64:i386 || sudo apt-get install -y --no-install-recommends wine32 libgnutls30:i386 || true)
     sudo apt-get install -y --no-install-recommends wine-gecko || true
     sudo update-ca-certificates
 
-    # Pre-initialize the Wine prefix so first launch in a user session is fast.
+    # Pre-initialize the Wine prefix and install Wine Gecko MSIs for offline/allowlist iexplore launches.
     WINEDEBUG=-all DISPLAY= wineboot --init || true
+    sudo mkdir -p /usr/share/wine/gecko
+    sudo curl -fsSL https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86_64.msi -o /usr/share/wine/gecko/wine-gecko-2.47.4-x86_64.msi || true
+    sudo curl -fsSL https://dl.winehq.org/wine/wine-gecko/2.47.4/wine-gecko-2.47.4-x86.msi -o /usr/share/wine/gecko/wine-gecko-2.47.4-x86.msi || true
+    WINEDEBUG=-all DISPLAY= wine msiexec /i /usr/share/wine/gecko/wine-gecko-2.47.4-x86_64.msi /qn || true
+    WINEDEBUG=-all DISPLAY= wine msiexec /i /usr/share/wine/gecko/wine-gecko-2.47.4-x86.msi /qn || true
     ;;
 
   android)
