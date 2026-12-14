@@ -46,9 +46,9 @@ const CALM_THEMES = [
   { id: 'green', name: 'Green', mood: 'Light · 4 green shades', colors: ['#e4f2e8', '#f4fbf6', '#1f6e48', '#489f71'] },
   { id: 'yellow-black', name: 'Yellow & Black', mood: 'Dark · 4 colors', colors: ['#11110e', '#1e1d17', '#f2c94c', '#ffe082'] },
   { id: 'blue-black', name: 'Blue & Black', mood: 'Dark · 4 colors', colors: ['#0c0e14', '#161b28', '#5aa4ff', '#94c6ff'] },
-  { id: 'yellow-brown', name: 'Yellow & Brown', mood: 'Light · 4 colors', colors: ['#f9ecc4', '#fffdf5', '#6b4121', '#c88726'] },
+  { id: 'yellow-white', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fcf3cf', '#ffffff', '#ebc034'] },
   { id: 'black-red', name: 'Black & Red', mood: 'Dark · 4 colors', colors: ['#100c0d', '#1e1618', '#eb5460', '#f59aa2'] },
-  { id: 'pink-purple-white', name: 'Pink, Purple & White', mood: 'Light · 5 colors', colors: ['#faf1f7', '#ffffff', '#be3276', '#6d42c7', '#a97ae8'] },
+  { id: 'purple-white', name: 'Purple & White', mood: 'Light · 3 colors', colors: ['#ffffff', '#a67cf0', '#6838c7'] },
   { id: 'black-grey', name: 'Black & Grey', mood: 'Dark · 4 colors', colors: ['#0d0e10', '#1b1d22', '#9fa6b2', '#cfd4dc'] },
 ];
 
