@@ -98,6 +98,12 @@ const PRESETS = [
   },
 ];
 
+function cloneValue(value) {
+  return typeof structuredClone === 'function'
+    ? structuredClone(value)
+    : JSON.parse(JSON.stringify(value));
+}
+
 function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
@@ -543,7 +549,7 @@ function initHomepageCustomizer() {
   }
 
   function renderCustomizeTab() {
-    const draft = structuredClone(activeConfig);
+    const draft = cloneValue(activeConfig);
     const status = el('p', '', 'tool-status');
     status.setAttribute('role', 'status');
 
@@ -568,7 +574,7 @@ function initHomepageCustomizer() {
       const btn = el('button', t(preset.name), 'tool-button');
       btn.type = 'button';
       btn.addEventListener('click', () => {
-        Object.assign(draft, structuredClone(preset.config));
+        Object.assign(draft, cloneValue(preset.config));
         updateLive();
         renderCustomizeTab();
       });
@@ -738,7 +744,7 @@ function initHomepageCustomizer() {
     const resetBtn = el('button', t('Reset to default'), 'tool-button');
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {
-      Object.assign(draft, structuredClone(DEFAULT_CONFIG));
+      Object.assign(draft, cloneValue(DEFAULT_CONFIG));
       currentEditingId = null;
       updateLive();
       renderCustomizeTab();

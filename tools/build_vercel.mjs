@@ -38,7 +38,7 @@ await build({
       );
     },
   }],
-  target: ['es2022'],
+  target: ['chrome90', 'firefox90', 'safari15', 'edge90'],
   minify: true,
   legalComments: 'linked',
 });
@@ -50,7 +50,12 @@ for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chu
   const fullPath = 'dist/' + file;
   const source = await readFile(fullPath, 'utf8');
   const loader = file.endsWith('.css') ? 'css' : 'js';
-  const result = await transform(source, { loader, minify: true, target: 'es2022', legalComments: 'none' });
+  const result = await transform(source, {
+    loader,
+    minify: true,
+    target: ['chrome90', 'firefox90', 'safari15', 'edge90'],
+    legalComments: 'none',
+  });
   await writeFile(fullPath, result.code, 'utf8');
 }
 for await (const file of glob('*.{json,webmanifest}', { cwd: 'dist' })) {

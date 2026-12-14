@@ -24,6 +24,7 @@
   border-radius: .6rem;
   background: #15121b;
   direction: ltr;
+  -webkit-user-select: none;
   user-select: none;
   touch-action: none;
 }

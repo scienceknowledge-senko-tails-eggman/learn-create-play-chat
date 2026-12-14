@@ -4,7 +4,9 @@
   gap: 5px;
   padding: 2px 8px;
   border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--device-dot, #6040AE) 32%, transparent);
+  border: 1px solid var(--line, #d9d1e4);
+  border-color: color-mix(in srgb, var(--device-dot, #6040AE) 32%, transparent);
+  background: var(--theme-surface, #fff);
   background: color-mix(in srgb, var(--device-dot, #6040AE) 10%, var(--theme-surface, #fff));
   color: var(--text, #28233a);
   font-size: .74rem;
@@ -30,6 +32,7 @@
   border-radius: 50%;
   background: var(--device-dot, #6040AE);
   flex: 0 0 auto;
+  box-shadow: 0 0 0 2px rgba(96, 64, 174, .18);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--device-dot, #6040AE) 24%, transparent);
 }
 
@@ -55,7 +58,8 @@
   align-items: center;
   gap: 4px;
   padding-left: 5px;
-  border-left: 1px solid color-mix(in srgb, var(--device-dot, #6040AE) 28%, transparent);
+  border-left: 1px solid var(--line, #d9d1e4);
+  border-left-color: color-mix(in srgb, var(--device-dot, #6040AE) 28%, transparent);
   font-size: .7rem;
   font-weight: 650;
   color: var(--muted, #53486a);
@@ -86,6 +90,7 @@
 .header-device-pill:hover,
 .header-device-pill:focus-visible {
   border-color: var(--line, #d9d1e4);
+  background: rgba(96, 64, 174, .08);
   background: color-mix(in srgb, var(--purple, #6040AE) 8%, transparent);
 }
 
@@ -95,6 +100,10 @@
 
 .device-privacy-dialog {
   width: min(500px, calc(100vw - 24px));
+  max-height: 90vh;
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 20px;
   border: 1px solid var(--line, #e5e0e9);
   border-radius: 20px;

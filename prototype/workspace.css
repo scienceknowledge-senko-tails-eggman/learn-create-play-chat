@@ -1,5 +1,17 @@
 [data-experience] { --workspace-rail: 218px; --workspace-bar: 3.25rem; scroll-padding-block-start: calc(var(--workspace-bar) + 1rem); }
-[data-experience] body { min-height: 100vh; }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+}
+[data-experience] body { min-height: 100vh; min-height: 100dvh; }
+button, a, summary, input[type="checkbox"], input[type="radio"], select {
+  touch-action: manipulation;
+}
+.downloads-section, .subjects-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
 .workspace-bar, .playground-sidebar, .workspace-shade { display: none; }
 [data-workspace-ready] .workspace-bar {
   display: flex;

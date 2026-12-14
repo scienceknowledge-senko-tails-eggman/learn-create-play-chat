@@ -226,7 +226,9 @@ function sequencer(root, finish) {
       } catch {
         /* Previous beat finished. */
       }
-      audio ||= new AudioContext();
+      const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AudioCtx) return;
+      audio ||= new AudioCtx();
       await audio.resume();
       const [values, rate] = samples();
       const buffer = audio.createBuffer(1, values.length, rate);
