@@ -50,6 +50,30 @@ FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or 
 ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from another device.")}
 PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
+# Four-pillar Project Identity grouping (Learn · Create · Play · Chat) for sidebar & quick navigation.
+PILLAR_GROUPS = (
+    ("learn", "Learn", (
+        "index.html", "sessions.html", "languages.html", "study.html",
+        "books.html", "uploads.html", "religion.html",
+    )),
+    ("create", "Create", (
+        "media.html", "dashboards.html", "games/godot/index.html",
+        "themes.html", "task.html", "terminal.html",
+    )),
+    ("play", "Play", (
+        "games.html", "music.html", "youtube.html", "computer.html",
+    )),
+    ("chat", "Chat & More", (
+        "community.html", "commons.html", "feedback.html",
+        "downloads.html", "account.html",
+    )),
+)
+PAGE_PILLAR = {
+    target: pillar
+    for pillar, _, targets in PILLAR_GROUPS
+    for target in targets
+}
+
 
 def route(name):
     return name.removesuffix("index.html")
@@ -79,7 +103,25 @@ def add_navigation(page, name, prefix):
     def links(pages):
         for target, (label, _) in pages.items():
             current = ' aria-current="page"' if name == target else ''
-            yield f'<a class="nav-link" href="{prefix}{route(target)}"{current}>{label}</a>'
+            pillar = PAGE_PILLAR.get(target, 'learn')
+            yield f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{label}</a>'
+
+    def pillar_groups():
+        for pillar, heading, targets in PILLAR_GROUPS:
+            items = []
+            for target in targets:
+                label, desc = PUBLIC_PAGES[target]
+                current = ' aria-current="page"' if name == target else ''
+                keywords = escape(f"{label} {desc or ''} {pillar}".lower())
+                items.append(
+                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>{escape(label)}</a>'
+                )
+            yield (
+                f'<section class="sidebar-pillar" data-pillar="{pillar}" aria-label="{escape(heading)}">'
+                f'<span class="sidebar-group">{escape(heading)}</span>'
+                + "\n".join(items)
+                + '</section>'
+            )
 
     nav = "\n        ".join((
         '<nav class="site-navigation" aria-label="Main">',
@@ -103,22 +145,59 @@ def add_navigation(page, name, prefix):
             page = page[:opening.start()] + nav + page[end:]
             break
     label = escape(PUBLIC_PAGES[name][0])
+    active_pillar = PAGE_PILLAR.get(name, "learn")
     bar = f'''<div class="workspace-bar">
-      <button type="button" class="workspace-control" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Sections</span></button>
-      <span class="workspace-location">{label}</span>
-      <button type="button" class="workspace-control" id="workspace-topbar" aria-expanded="true" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Top bar</span></button>
-      <button type="button" class="workspace-control" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
+      <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
+      <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
+      <span class="workspace-location" data-pillar="{active_pillar}">{label}</span>
+      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Jump to…</span><kbd class="workspace-kbd">⌘K</kbd></button>
+      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>
+      <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span></button>
+      <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
     </div>'''
     header_class = "header site-header" if name == "task.html" else "site-header"
     page = page.replace(f'<header class="{header_class}">',
                         f'{bar}\n<header class="{header_class}" id="workspace-header">', 1)
-    rail = "\n".join(('<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Explore the playground">',
-                      '<a class="sidebar-brand" href="' + prefix + '">Playground</a>',
-                      '<div class="sidebar-presence" data-site-presence role="status"></div>',
-                      '<nav aria-label="All sections">', *links(PRIMARY), '<span class="sidebar-group">More tools</span>',
-                      *links(TOOLS), *links(FEEDBACK), *links(ACCOUNT), '</nav></aside>',
-                      '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close sections" tabindex="-1" hidden></button>'))
+    rail = "\n".join((
+        '<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Explore the playground">',
+        '<div class="mobile-sheet-handle" aria-hidden="true"></div>',
+        '<div class="playground-sidebar-top">',
+        f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Learn Create Play Chat</span></a>',
+        '<button type="button" class="sidebar-close-btn" id="workspace-sidebar-close" aria-label="Close menu">✕</button>',
+        '</div>',
+        '<div class="sidebar-presence" data-site-presence role="status"></div>',
+        '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Filter all 22 tools…" aria-label="Filter sections and tools" autocomplete="off"></div>',
+        '<div class="mobile-sheet-actions">',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-party">Work together</button>',
+        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Themes &amp; Tools</button>',
+        '</div>',
+        '<nav class="sidebar-nav" aria-label="All sections">',
+        *pillar_groups(),
+        '<p class="sidebar-empty" id="workspace-search-empty" hidden>No matching tools found.</p>',
+        '</nav></aside>',
+        '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close sections" tabindex="-1" hidden></button>',
+    ))
     page = page.replace('</header>', '</header>\n' + rail, 1)
+    mobile_tabs = (
+        ("learn", "Learn", "", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5.4 4.9 4.5 6 4.5h5c1.1 0 2 .9 2 2v13c0-.8-.7-1.5-1.5-1.5H6c-1.1 0-2-.9-2-2v-9.5Zm16 0c0-1.1-.9-2-2-2h-3c-1.1 0-2 .9-2 2v13c0-.8.7-1.5 1.5-1.5H18c1.1 0 2-.9 2-2v-9.5Z"/></svg>'),
+        ("create", "Create", "media.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3Z"/></svg>'),
+        ("play", "Play", "games.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg>'),
+        ("chat", "Chat", "community.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z"/></svg>'),
+    )
+    tab_links = []
+    for pillar, tab_label, target_route, icon_svg in mobile_tabs:
+        active_attr = ' aria-current="page"' if active_pillar == pillar else ''
+        tab_links.append(
+            f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
+        )
+    mobile_bar = (
+        '<nav class="mobile-tab-bar" aria-label="Mobile navigation">\n'
+        + "\n".join(tab_links)
+        + '\n<button type="button" class="mobile-tab mobile-tab-explore" id="mobile-explore-btn" aria-expanded="false" aria-controls="workspace-sidebar">'
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>'
+        '<span>Explore</span></button>\n</nav>\n</body>'
+    )
+    page = page.replace('</body>', mobile_bar, 1)
     motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'
     if 'data-accessibility="reduced-motion"' not in page:
         if '<div class="preferences-panel">' in page:

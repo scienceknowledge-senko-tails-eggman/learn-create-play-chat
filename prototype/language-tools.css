@@ -8,15 +8,15 @@
   border: 1px solid var(--line);
   border-radius: 9px;
 }
-.tools-header { margin: 22px 0 16px; padding: clamp(23px, 5vw, 45px); border-radius: 22px; background: #eee7fc; }
-.tools-header h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 3.45rem); }
+.tools-header { margin: 20px 0 18px; padding: clamp(22px, 4.5vw, 42px); border-radius: 24px; background: var(--pillar-learn-soft, #efeaff); }
+.tools-header h1 { margin: 0; font-size: clamp(2.05rem, 4.8vw, 3.35rem); }
 .tools-header p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
 .tool-status { min-height: 0; color: var(--muted); line-height: 1.4; }
 .tool-status:empty { margin: 0; }
-.tool-status[data-error] { color: #853c38; }
-.tools-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: start; }
-.tool-card { min-width: 0; background: #fff; border: 1px solid var(--line); padding: clamp(15px, 3vw, 23px); border-radius: 16px; }
-.tool-card h2 { margin: 0 0 10px; font-size: 1.35rem; }
+.tool-status[data-error] { color: #b42318; }
+.tools-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.tool-card { min-width: 0; background: #fff; border: 1px solid var(--line); padding: clamp(16px, 3vw, 24px); border-radius: 20px; box-shadow: var(--shadow-soft, 0 8px 24px rgba(31, 22, 56, 0.06)); }
+.tool-card h2 { margin: 0 0 10px; font-size: 1.32rem; }
 .tool-card p { color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
 .tool-form { display: grid; align-items: start; justify-items: start; gap: 8px; }
 .tool-form label { font-weight: 680; }
@@ -24,14 +24,15 @@
   font: inherit;
   color: var(--text);
   background: #fff;
-  border: 1px solid #b6a6c7;
-  border-radius: 9px;
+  border: 1px solid #d5c9ee;
+  border-radius: 11px;
   min-height: 43px;
-  padding: 8px 10px;
+  padding: 8px 12px;
+  transition: background-color .15s ease, border-color .15s ease;
 }
 .tool-card textarea, .tool-form input { width: 100%; }
-.tool-button { font-weight: 650; color: var(--purple); }
-.tool-button:hover { background: #efe8fa; }
+.tool-button { font-weight: 680; color: var(--purple); }
+.tool-button:hover { background: var(--pillar-learn-soft, #efeaff); border-color: var(--purple); }
 .tool-button[aria-pressed="true"] { background: var(--purple); color: white; border-color: var(--purple); }
 .tool-card .primary, .tools-shell .primary, dialog .primary { border: 0; justify-content: center; }
 .tool-button:disabled, .primary:disabled { opacity: .65; cursor: wait; }
