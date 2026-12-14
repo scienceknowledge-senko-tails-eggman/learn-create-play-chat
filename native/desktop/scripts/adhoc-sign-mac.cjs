@@ -10,14 +10,14 @@ module.exports = async function adhocSignMac(context) {
   const identifier = context.packager.config.appId || 'app.learncreateplaychat.app';
 
   console.log(`Ad-hoc signing macOS bundle: ${appPath} (${identifier})`);
-  execFileSync('xattr', ['-cr', appPath], { stdio: 'inherit' });
+  execFileSync('/usr/bin/xattr', ['-cr', appPath], { stdio: 'inherit' });
   execFileSync(
-    'codesign',
+    '/usr/bin/codesign',
     ['--force', '--deep', '--sign', '-', '--identifier', identifier, appPath],
     { stdio: 'inherit' },
   );
   execFileSync(
-    'codesign',
+    '/usr/bin/codesign',
     ['--verify', '--deep', '--strict', '--verbose=2', appPath],
     { stdio: 'inherit' },
   );
