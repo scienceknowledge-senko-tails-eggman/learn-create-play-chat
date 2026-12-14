@@ -149,5 +149,28 @@
     try { savedThemes = JSON.parse(read('lcpc:themes') || 'null'); } catch { savedThemes = null; }
     const resolved = resolvePalette(savedThemes?.personal);
     if (resolved) applyPalette(resolved.id, resolved.palette);
+
+    /* Apply custom wallpaper, skin, motion & corners before first paint */
+    let customLook = {};
+    try { customLook = JSON.parse(read('lcpc:custom-look') || '{}') || {}; } catch { customLook = {}; }
+    const photo = read('lcpc:custom-wallpaper-img') || '';
+    const validPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
+    const validWp = new Set(['none', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
+    const validSkin = new Set(['default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
+    const validMotion = new Set(['calm', 'bouncy', 'floating', 'glow', 'off']);
+    const validRadius = new Set(['sharp', 'normal', 'round']);
+
+    let wp = validWp.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
+    if (wp === 'photo' && !validPhoto) wp = 'none';
+    if (wp !== 'none') html.dataset.siteWallpaper = wp;
+    if (validSkin.has(customLook.skin) && customLook.skin !== 'default') html.dataset.siteSkin = customLook.skin;
+    if (validMotion.has(customLook.motion) && customLook.motion !== 'calm') html.dataset.siteMotion = customLook.motion;
+    if (validRadius.has(customLook.radius) && customLook.radius !== 'normal') html.dataset.siteRadius = customLook.radius;
+
+    const blur = Number.isFinite(Number(customLook.blur)) ? Math.min(16, Math.max(0, Number(customLook.blur))) : 4;
+    const dim = Number.isFinite(Number(customLook.dim)) ? Math.min(85, Math.max(10, Number(customLook.dim))) : 50;
+    html.style.setProperty('--wallpaper-blur', `${blur}px`);
+    html.style.setProperty('--wallpaper-dim', String((dim / 100).toFixed(2)));
+    if (wp === 'photo' && validPhoto) html.style.setProperty('--wallpaper-image', `url("${photo}")`);
   }
 })();

@@ -67,7 +67,11 @@ export function validTheme(value) {
   }
   if (value?.id !== 'custom' || typeof value.name !== 'string' || !value.name.trim() ||
       [...value.name.trim()].length > 40 || !colors.every(key => typeof value[key] === 'string' && /^#[0-9a-f]{6}$/i.test(value[key]))) return null;
-  return { id: 'custom', name: value.name.trim(), canvas: value.canvas, surface: value.surface, accent: value.accent };
+  const clean = { id: 'custom', name: value.name.trim(), canvas: value.canvas, surface: value.surface, accent: value.accent };
+  if (typeof value.secondary === 'string' && /^#[0-9a-f]{6}$/i.test(value.secondary)) {
+    clean.secondary = value.secondary;
+  }
+  return clean;
 }
 
 function readPreferences() {
@@ -389,6 +393,17 @@ window.addEventListener('lcpc:select-theme-preset', event => {
   persist();
   refresh();
   window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id } }));
+});
+
+window.addEventListener('lcpc:apply-custom-theme', event => {
+  const detail = event?.detail;
+  const candidate = validTheme({ id: 'custom', ...detail });
+  if (!candidate) return;
+  personal = candidate;
+  customs = [candidate, ...customs.filter(item => item.name.toLowerCase() !== candidate.name.toLowerCase())].slice(0, 12);
+  persist();
+  refresh();
+  window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id: 'custom' } }));
 });
 
 window.addEventListener('lcpc:open-theme-dialog', () => button.click());
