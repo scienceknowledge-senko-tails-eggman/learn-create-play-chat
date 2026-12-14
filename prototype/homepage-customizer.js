@@ -149,10 +149,31 @@ function readJsonStorage(key) {
   }
 }
 
+const LAYOUT_ID_RE = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const INVITE_TOKEN_RE = /^[A-Za-z0-9_-]{32,64}$/;
+
+function sanitizeSyncRef(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const id = typeof raw.id === 'string' && LAYOUT_ID_RE.test(raw.id) ? raw.id : '';
+  if (!id) return null;
+  const invite = typeof raw.invite === 'string' && INVITE_TOKEN_RE.test(raw.invite) ? raw.invite : '';
+  const name = typeof raw.name === 'string' ? raw.name.trim().slice(0, 50) : 'Shared main page';
+  const ownerLabel = typeof raw.ownerLabel === 'string' ? raw.ownerLabel.trim().slice(0, 40) : 'Community member';
+  return { id, invite, name, ownerLabel };
+}
+
 function writeJsonStorage(key, value) {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    if (value === null) {
+      localStorage.removeItem(key);
+      return;
+    }
+    const safe = key === SYNC_KEY ? sanitizeSyncRef(value) : normalizeConfig(value);
+    if (!safe) {
+      localStorage.removeItem(key);
+      return;
+    }
+    localStorage.setItem(key, JSON.stringify(safe));
   } catch {
     // Still works in-memory for the active session.
   }
@@ -911,11 +932,13 @@ function initHomepageCustomizer() {
   }
 
   async function loadPreviewFromParams(id, invite) {
+    if (!LAYOUT_ID_RE.test(id || '')) throw new Error(t('Invalid shared layout link.'));
+    const safeInvite = INVITE_TOKEN_RE.test(invite || '') ? invite : '';
     const query = new URLSearchParams({ id });
-    if (invite) query.set('invite', invite);
+    if (safeInvite) query.set('invite', safeInvite);
     const result = await request('/api/homepage/get?' + query.toString());
     if (!result?.layout) throw new Error(t('That shared homepage layout is unavailable.'));
-    previewLayout = { ...result.layout, inviteParam: invite };
+    previewLayout = { ...result.layout, inviteParam: safeInvite };
     applyConfig(result.layout.config);
   }
 
