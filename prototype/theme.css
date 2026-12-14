@@ -299,18 +299,21 @@ html[data-site-theme="blue-black"]:not([data-high-contrast]) {
   font-weight: 800;
 }
 
-/* 6. Yellow & Brown (4-color cozy warm paper theme) */
-html[data-site-theme="yellow-brown"]:not([data-high-contrast]) {
-  background-color: #f9ecc4;
-  background-image: repeating-linear-gradient(0deg, transparent 0 28px, rgba(107, 65, 33, 0.05) 28px 29px);
+/* 6. Yellow & White (3-color bright warm yellow & crisp white) */
+html[data-site-theme="yellow-white"]:not([data-high-contrast]) {
+  background-color: #fcf3cf;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(235, 192, 52, 0.18), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(217, 168, 30, 0.14), transparent 46%);
 }
-[data-site-theme="yellow-brown"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
-  border: 1.5px solid #d4b472;
-  box-shadow: 0 4px 0 #e0c88d;
+[data-site-theme="yellow-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border: 1.5px solid #e6cf85;
+  box-shadow: 0 6px 18px rgba(176, 134, 18, 0.08);
 }
-[data-site-theme="yellow-brown"]:not([data-high-contrast]) .primary {
-  background: #6b4121;
-  color: #fffdf5;
+[data-site-theme="yellow-white"]:not([data-high-contrast]) .primary {
+  background: #ebc034;
+  color: #141418;
+  font-weight: 800;
 }
 
 /* 7. Black & Red (4-color deep matte black & crisp red) */
@@ -331,19 +334,19 @@ html[data-site-theme="black-red"]:not([data-high-contrast]) {
   font-weight: 800;
 }
 
-/* 8. Pink, Purple & White (5-color bright clean light mix) */
-html[data-site-theme="pink-purple-white"]:not([data-high-contrast]) {
-  background-color: #faf1f7;
+/* 8. Purple & White (3 colors · two purples + clean white) */
+html[data-site-theme="purple-white"]:not([data-high-contrast]) {
+  background-color: #f4eefc;
   background-image:
-    radial-gradient(circle at 12% 10%, rgba(190, 50, 118, 0.11), transparent 42%),
-    radial-gradient(circle at 86% 14%, rgba(109, 66, 199, 0.11), transparent 42%);
+    radial-gradient(circle at 12% 10%, rgba(166, 124, 240, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 86%, rgba(104, 56, 199, 0.12), transparent 44%);
 }
-[data-site-theme="pink-purple-white"]:not([data-high-contrast]) [data-destination="learn"] { background: #f2ecfc; border-color: #c7b1f0; }
-[data-site-theme="pink-purple-white"]:not([data-high-contrast]) [data-destination="create"] { background: #fcebf3; border-color: #e6aac7; }
-[data-site-theme="pink-purple-white"]:not([data-high-contrast]) [data-destination="play"] { background: #f6effd; border-color: #d0bdf2; }
-[data-site-theme="pink-purple-white"]:not([data-high-contrast]) [data-destination="chat"] { background: #ffffff; border-color: #e6aac7; }
-[data-site-theme="pink-purple-white"]:not([data-high-contrast]) .primary {
-  background: linear-gradient(135deg, #be3276 0%, #6d42c7 100%);
+[data-site-theme="purple-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border: 1.5px solid #d6c2f5;
+  box-shadow: 0 6px 20px rgba(104, 56, 199, 0.08);
+}
+[data-site-theme="purple-white"]:not([data-high-contrast]) .primary {
+  background: linear-gradient(135deg, #6838c7 0%, #a67cf0 100%);
   color: #ffffff;
 }
 
