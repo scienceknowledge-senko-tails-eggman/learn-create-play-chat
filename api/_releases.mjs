@@ -206,13 +206,26 @@ export function isAllowedGitHubDownloadUrl(rawUrl) {
   }
 }
 
+function stripTrailingSlashes(value) {
+  let result = String(value || '');
+  while (result.endsWith('/')) result = result.slice(0, -1);
+  return result;
+}
+
 export function parseChecksums(text) {
   const map = new Map();
   if (typeof text !== 'string') return map;
-  for (const line of text.split(/\r?\n/)) {
-    const match = line.trim().match(/^([a-f0-9]{64})\s+\*?(.+)$/i);
-    if (match) {
-      map.set(match[2].trim(), match[1].toLowerCase());
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (line.length < 66) continue;
+    const digest = line.slice(0, 64);
+    if (!/^[a-f0-9]{64}$/i.test(digest)) continue;
+    const separator = line[64];
+    if (separator !== ' ' && separator !== '\t') continue;
+    let fileName = line.slice(65).trimStart();
+    if (fileName.startsWith('*')) fileName = fileName.slice(1);
+    if (fileName) {
+      map.set(fileName, digest.toLowerCase());
     }
   }
   return map;
@@ -278,7 +291,7 @@ export function buildReleaseManifest(ghRelease, checksumMap = new Map()) {
 }
 
 export function buildAltStoreSource(manifest, origin = SITE_URL) {
-  const base = origin.replace(/\/+$/, '');
+  const base = stripTrailingSlashes(origin);
   const iosAssets = manifest?.platforms?.ios?.assets || [];
   const ipa = iosAssets.find((asset) => asset.kind === 'ipa');
   const versions = ipa ? [{

@@ -40,6 +40,12 @@ const iosProject = (await readFile(iosProjectPath, 'utf8'))
   .replace(/CURRENT_PROJECT_VERSION:\s*"[^"]*"/, `CURRENT_PROJECT_VERSION: "${config.buildNumber}"`);
 await writeFile(iosProjectPath, iosProject, 'utf8');
 
+const iosPbxprojPath = resolve(root, 'ios/LearnCreatePlayChat.xcodeproj/project.pbxproj');
+const iosPbxproj = (await readFile(iosPbxprojPath, 'utf8'))
+  .replaceAll(/MARKETING_VERSION = [^;]+;/g, `MARKETING_VERSION = ${config.version};`)
+  .replaceAll(/CURRENT_PROJECT_VERSION = [^;]+;/g, `CURRENT_PROJECT_VERSION = ${config.buildNumber};`);
+await writeFile(iosPbxprojPath, iosPbxproj, 'utf8');
+
 const snapcraftPath = resolve(root, 'desktop/snap/snapcraft.yaml');
 const snapcraft = (await readFile(snapcraftPath, 'utf8'))
   .replace(/^version:\s*'[^']*'/m, `version: '${config.version}'`);

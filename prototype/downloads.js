@@ -84,9 +84,11 @@ function renderNativeRunningBanner(container) {
   button.type = 'button';
   button.addEventListener('click', () => {
     button.disabled = true;
-    Promise.resolve(native.checkForUpdates?.()).finally(() => {
-      setTimeout(() => { button.disabled = false; }, 1200);
-    });
+    Promise.resolve(native.checkForUpdates?.())
+      .catch(() => {})
+      .finally(() => {
+        setTimeout(() => { button.disabled = false; }, 1200);
+      });
   });
   actions.append(button);
   banner.append(copy, actions);
