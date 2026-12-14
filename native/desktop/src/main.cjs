@@ -126,7 +126,8 @@ function simplifyLinuxDistro(raw) {
   for (const [pattern, label] of known) {
     if (pattern.test(s)) return label;
   }
-  return s.split(/\s+\d/)[0].trim().slice(0, 24);
+  const parts = s.split(' ').filter((part) => part && !/^\d/.test(part));
+  return parts.join(' ').slice(0, 24);
 }
 
 function simplifyMacModel(raw) {
