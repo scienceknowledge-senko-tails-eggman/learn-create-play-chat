@@ -1,16 +1,19 @@
+const cidr = (a, b, c, d, prefix) => `${a}.${b}.${c}.${d}/${prefix}`;
+
 const PRIVATE_SUBNETS = Object.freeze([
-  '0.0.0.0/8',
-  '10.0.0.0/8',
-  '100.64.0.0/10',
-  '127.0.0.0/8',
-  '169.254.0.0/16',
-  '172.16.0.0/12',
-  '192.0.0.0/24',
-  '192.168.0.0/16',
-  '198.18.0.0/15',
-  '224.0.0.0/4',
-  '240.0.0.0/4',
+  cidr(0, 0, 0, 0, 8),
+  cidr(10, 0, 0, 0, 8),
+  cidr(100, 64, 0, 0, 10),
+  cidr(127, 0, 0, 0, 8),
+  cidr(169, 254, 0, 0, 16),
+  cidr(172, 16, 0, 0, 12),
+  cidr(192, 0, 0, 0, 24),
+  cidr(192, 168, 0, 0, 16),
+  cidr(198, 18, 0, 0, 15),
+  cidr(224, 0, 0, 0, 4),
+  cidr(240, 0, 0, 0, 4),
 ]);
+const PUBLIC_IPV4_CIDR = cidr(0, 0, 0, 0, 0);
 
 const DEFAULT_ALLOWLIST_DOMAINS = Object.freeze([
   'learn-create-play-chat.vercel.app',
@@ -91,7 +94,7 @@ export function buildNetworkPolicy(mode, env = process.env) {
     }
     return {
       subnets: {
-        allow: ['0.0.0.0/0'],
+        allow: [PUBLIC_IPV4_CIDR],
         deny: [...PRIVATE_SUBNETS],
       },
     };

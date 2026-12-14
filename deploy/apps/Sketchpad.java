@@ -63,7 +63,8 @@ public class Sketchpad {
     }
 
     static final int WIDTH = 1024, HEIGHT = 720, BAR = 92;
-    static final Path NETWORK_FLAG = Path.of("/tmp/app-network");
+    static final Path NETWORK_FLAG = Path.of(".app-network");
+    static final Path READY_FLAG = Path.of(".sketch-ready");
     private Network virtualNetwork;
 
     static boolean readNetworkOnline() {
@@ -548,7 +549,7 @@ public class Sketchpad {
             synchronized (image) { frame.getPixels(pixels, 0, WIDTH, 0, 0, WIDTH, HEIGHT); }
             screen.repaint();
             if (firstFrame) {
-                Files.createFile(Path.of("/tmp/sketch-ready"));
+                Files.createFile(READY_FLAG);
                 firstFrame = false;
             }
             Object raw = pollLooper

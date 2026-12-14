@@ -2,11 +2,11 @@
 import asyncio
 import hmac
 import os
+from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
-import time
 import zipfile
 
 DEX_ENTRY = re.compile(r"^classes[0-9]*\.dex$")
@@ -25,6 +25,9 @@ LINUX_BROWSERS = (
     ("x-www-browser", lambda url: ["x-www-browser", url]),
 )
 ANDROID_APPS = {"android", "android-reader", "apk"}
+READY_MARKER = Path(".app-ready")
+FAILED_MARKER = Path(".app-failed")
+SKETCH_READY_MARKER = Path(".sketch-ready")
 token = b""
 
 
@@ -99,6 +102,10 @@ def apk_command(network_mode=None):
     ]
 
 
+def write_marker(marker):
+    marker.write_text("", encoding="utf-8")
+
+
 async def stream(ws):
     global token
     key = await asyncio.wait_for(ws.recv(), 8)
@@ -133,37 +140,44 @@ async def main():
     from websockets.asyncio.server import serve
 
     app_name = sys.argv[1]
-    command = build_app_command(app_name)
-    subprocess.Popen(["Xvfb", ":99", "-screen", "0", "1024x720x24", "-nolisten", "tcp"])
-    for _ in range(100):
-        if os.path.exists("/tmp/.X11-unix/X99"):
-            break
-        time.sleep(.05)
-    subprocess.Popen(["openbox"])
-    app = subprocess.Popen(command)
+    command = await asyncio.to_thread(build_app_command, app_name)
+    xvfb = await asyncio.create_subprocess_exec(
+        "Xvfb", "-screen", "0", "1024x720x24", "-nolisten", "tcp", "-displayfd", "1",
+        stdout=asyncio.subprocess.PIPE,
+    )
+    display_num = (await asyncio.wait_for(xvfb.stdout.readline(), 5)).decode().strip()
+    if not display_num.isdigit():
+        raise RuntimeError("Virtual display failed to start")
+    display = f":{display_num}"
+    os.environ["DISPLAY"] = display
+    await asyncio.create_subprocess_exec("openbox")
+    app = await asyncio.create_subprocess_exec(*command)
     if app_name in ANDROID_APPS:
         for _ in range(350):
-            if app.poll() is not None:
+            if app.returncode is not None:
                 raise RuntimeError("Android app exited during startup")
-            if os.path.exists("/tmp/sketch-ready"):
+            if await asyncio.to_thread(SKETCH_READY_MARKER.exists):
                 break
             await asyncio.sleep(.1)
         else:
             raise TimeoutError("Android app startup timed out")
-    vnc = subprocess.Popen(["x11vnc", "-localhost", "-display", ":99", "-nopw",
-                            "-rfbport", "5900", "-quiet"], stdout=subprocess.PIPE)
-    if vnc.stdout.readline().strip() != b"PORT=5900":
+    vnc = await asyncio.create_subprocess_exec(
+        "x11vnc", "-localhost", "-display", display, "-nopw", "-rfbport", "5900", "-quiet",
+        stdout=asyncio.subprocess.PIPE,
+    )
+    port_line = await asyncio.wait_for(vnc.stdout.readline(), 10)
+    if port_line.strip() != b"PORT=5900":
         raise RuntimeError("Display unavailable")
     async with serve(stream, "0.0.0.0", 8080, compression=None, max_size=65536):
-        open("/tmp/app-ready", "w").close()
-        await asyncio.to_thread(vnc.wait)
+        await asyncio.to_thread(write_marker, READY_MARKER)
+        await vnc.wait()
 
 
 if __name__ == "__main__":
     token = os.environ.pop("APP_TOKEN").encode()
-    os.environ.update(DISPLAY=":99", WINEDEBUG="-all")
+    os.environ["WINEDEBUG"] = "-all"
     try:
         asyncio.run(main())
     except Exception:
-        open("/tmp/app-failed", "w").close()
+        write_marker(FAILED_MARKER)
         raise

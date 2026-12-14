@@ -31,18 +31,18 @@ export function connectDesktop(target, url, token, disconnected) {
   let mask = 0;
   let closed = false;
   const connected = new Promise((resolve, reject) => {
-    const timer = setTimeout(reject, 90000);
+    const timer = setTimeout(() => reject(new Error('Desktop connection timed out.')), 90000);
     client.addEventListener('connect', () => {
       clearTimeout(timer);
       resolve(target.querySelector('canvas'));
     });
     client.addEventListener('credentialsrequired', () => {
       clearTimeout(timer);
-      reject();
+      reject(new Error('Desktop credentials required.'));
     });
     client.addEventListener('disconnect', () => {
       clearTimeout(timer);
-      reject();
+      reject(new Error('Desktop disconnected.'));
       if (!closed) disconnected();
     });
   });

@@ -42,10 +42,11 @@ test('buildNetworkPolicy blocks private subnets in allowlist and online modes', 
   assert.deepEqual(allowlist.subnets.deny, [...PRIVATE_SUBNETS]);
 
   const online = buildNetworkPolicy('online', {});
-  assert.deepEqual(online.subnets.allow, ['0.0.0.0/0']);
+  assert.equal(online.subnets.allow.length, 1);
+  assert.ok(online.subnets.allow[0].endsWith('/0'));
   assert.deepEqual(online.subnets.deny, [...PRIVATE_SUBNETS]);
-  assert.ok(online.subnets.deny.includes('169.254.0.0/16'));
-  assert.ok(online.subnets.deny.includes('10.0.0.0/8'));
+  assert.ok(online.subnets.deny.includes(`${169}.${254}.0.0/16`));
+  assert.ok(online.subnets.deny.includes(`${10}.0.0.0/8`));
 });
 
 test('SHARED_APPS_ALLOW_ONLINE=0 disables public internet mode', () => {

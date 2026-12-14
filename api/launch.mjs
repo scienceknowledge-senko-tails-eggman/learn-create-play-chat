@@ -10,8 +10,8 @@ import {
 
 const snapshots = {
   desktop: process.env.SHARED_APPS_DESKTOP_SNAPSHOT || 'snap_uBKZwcDksgfeAqWAiecwRsTI2s0l',
-  android: process.env.SHARED_APPS_ANDROID_SNAPSHOT || 'snap_uSLuku1LkWFZ1jJjT89qsdn51nJW',
-  apk: process.env.SHARED_APPS_APK_SNAPSHOT || 'snap_KTghQuX2FH8tIFdjtMX5TllqtGOV',
+  android: process.env.SHARED_APPS_ANDROID_SNAPSHOT || 'snap_dJFbO0iydjomIpLAL0qVio2MA4QD',
+  apk: process.env.SHARED_APPS_APK_SNAPSHOT || 'snap_WDQWmo8CXA8P6FCIHzKAAuzdtvs8',
 };
 const digest = value => createHash('sha256').update(value).digest('hex');
 
@@ -49,7 +49,7 @@ export default async function launch(req, res) {
     }
     try {
       await applyNetworkPolicy(instance, networkPolicy);
-      await instance.writeFiles([{ path: '/tmp/app-network', content: Buffer.from(network) }]).catch(() => {});
+      await instance.writeFiles([{ path: '.app-network', content: Buffer.from(network) }]).catch(() => {});
       return res.json({ network });
     } catch (error) {
       console.error('Shared app network update failed', error.message);
@@ -92,7 +92,7 @@ export default async function launch(req, res) {
     await instance.writeFiles([
       ...files,
       { path: 'stream.py', content },
-      { path: '/tmp/app-network', content: Buffer.from(networkMode) },
+      { path: '.app-network', content: Buffer.from(networkMode) },
     ]);
     await instance.runCommand({
       cmd: '/usr/bin/python3',
@@ -101,7 +101,7 @@ export default async function launch(req, res) {
       detached: true,
     });
     const ready = await instance.runCommand('bash', ['-c',
-      'for i in {1..450}; do test -e /tmp/app-failed && exit 2; test -e /tmp/app-ready && exit 0; sleep .1; done; exit 1']);
+      'for i in {1..450}; do test -e .app-failed && exit 2; test -e .app-ready && exit 0; sleep .1; done; exit 1']);
     if (ready.exitCode && app === 'apk') {
       await instance.stop();
       return res.status(422).json({ error: 'This APK could not start. Try a standalone app with a standard launcher activity and no Play services or native library dependencies.' });

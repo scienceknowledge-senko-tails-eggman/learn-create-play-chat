@@ -38,7 +38,7 @@ bash provision-snapshot.sh android
 
 This installs `openjdk-21-jdk`, `ca-certificates-java`, and `maven`, fetches the Robolectric 4.16.1 + Android 15 dependencies into `lib/`, unpacks `.aar` archives, and compiles `Sketchpad.java`.
 
-`Sketchpad.java` bridges AWT pixels, pointer, and keyboard events to Xvfb, configures `ShadowConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`) and grants `INTERNET`/`ACCESS_NETWORK_STATE` permissions based on the session's network mode, and polls `/tmp/app-network` so live network toggles update Android connectivity immediately.
+`Sketchpad.java` bridges AWT pixels, pointer, and keyboard events to Xvfb, configures `ShadowConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`) and grants `INTERNET`/`ACCESS_NETWORK_STATE` permissions based on the session's network mode, and polls `.app-network` in `/vercel` so live network toggles update Android connectivity immediately.
 
 Save the snapshot and set `SHARED_APPS_ANDROID_SNAPSHOT` (or `snapshots.android` in `api/launch.mjs`).
 
