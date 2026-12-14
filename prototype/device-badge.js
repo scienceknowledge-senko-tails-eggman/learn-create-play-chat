@@ -141,6 +141,17 @@ function simplifyVendorName(raw) {
   return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
+function stripParentheticals(text) {
+  let out = '';
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) out += ch;
+  }
+  return out.trim();
+}
+
 function simplifyHardware(os, manufacturer, model) {
   let mfg = simplifyVendorName(manufacturer);
   let mod = cleanText(model, 48);
@@ -182,7 +193,7 @@ function simplifyHardware(os, manufacturer, model) {
 
   if (os === 'linux' || os === 'windows') {
     if (!mfg && mod) mfg = inferManufacturerFromModel(mod);
-    mod = mod.replaceAll(/\s*\([^)]*\)/g, '').trim();
+    mod = stripParentheticals(mod);
     if (mfg && mod && mod.toLowerCase().startsWith(mfg.toLowerCase())) {
       mod = mod.slice(mfg.length).trim();
     }

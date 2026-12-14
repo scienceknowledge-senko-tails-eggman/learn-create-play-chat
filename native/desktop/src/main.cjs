@@ -81,10 +81,21 @@ function simplifyVendor(raw) {
   return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
+function stripParentheticals(text) {
+  let out = '';
+  let depth = 0;
+  for (const ch of text) {
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) out += ch;
+  }
+  return out.trim();
+}
+
 function simplifyModel(raw, vendor = '') {
   let s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
   if (!s || PLACEHOLDER_DMI.test(s)) return '';
-  s = s.replaceAll(/\s*\([^)]*\)/g, '').trim();
+  s = stripParentheticals(s);
   if (vendor && s.toLowerCase().startsWith(vendor.toLowerCase())) {
     s = s.slice(vendor.length).trim();
   }
@@ -115,7 +126,7 @@ function simplifyLinuxDistro(raw) {
   for (const [pattern, label] of known) {
     if (pattern.test(s)) return label;
   }
-  return s.replace(/\s+\d[\d.]*.*$/, '').slice(0, 24);
+  return s.split(/\s+\d/)[0].trim().slice(0, 24);
 }
 
 function simplifyMacModel(raw) {
@@ -151,8 +162,9 @@ function detectLinuxDistro() {
 
 function readWinRegValue(name) {
   try {
+    const regExe = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'reg.exe');
     const out = execFileSync(
-      'reg',
+      regExe,
       ['query', 'HKLM\\HARDWARE\\DESCRIPTION\\System\\BIOS', '/v', name],
       { encoding: 'utf8', timeout: 1500 },
     );
