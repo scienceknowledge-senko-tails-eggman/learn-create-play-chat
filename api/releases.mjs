@@ -4,7 +4,6 @@ import {
   SITE_URL,
   buildAltStoreSource,
   buildReleaseManifest,
-  guessMimeType,
   isAllowedGitHubDownloadUrl,
   isSafeAssetName,
   parseChecksums,
@@ -80,7 +79,7 @@ function jsonResponse(payload, status = 200, cacheControl = 'public, s-maxage=30
   });
 }
 
-async function handleRequest(request, isHead) {
+async function handleRequest(request) {
   const url = new URL(request.url);
   const assetParam = url.searchParams.get('asset');
   const format = url.searchParams.get('format');
@@ -123,50 +122,37 @@ async function handleRequest(request, isHead) {
     return jsonResponse({ error: 'Requested release file was not found.' }, 404, 'no-store');
   }
 
-  const upstreamHeaders = githubHeaders('application/octet-stream');
-  const rangeHeader = request.headers.get('range');
-  if (rangeHeader) {
-    upstreamHeaders.Range = rangeHeader;
+  // Resolve GitHub's direct CDN asset URL so the browser downloads the binary straight from
+  // GitHub's file CDN without opening any GitHub page and without consuming Vercel bandwidth.
+  let directUrl = asset.browser_download_url;
+  try {
+    const probe = await fetch(asset.browser_download_url, {
+      method: 'HEAD',
+      headers: githubHeaders('application/octet-stream'),
+      redirect: 'manual',
+    });
+    const location = probe.headers.get('location');
+    if (location && isAllowedGitHubDownloadUrl(location)) {
+      directUrl = location;
+    }
+  } catch {
+    // Fall back to GitHub's direct asset download endpoint.
   }
 
-  const upstream = await fetch(asset.browser_download_url, {
-    method: isHead ? 'HEAD' : 'GET',
-    headers: upstreamHeaders,
-    redirect: 'follow',
-  });
-
-  if (!upstream.ok && upstream.status !== 206) {
-    return jsonResponse(
-      { error: 'Could not retrieve the requested file right now.' },
-      502,
-      'no-store',
-    );
-  }
-
-  const responseHeaders = new Headers({
-    'Content-Type': guessMimeType(asset.name),
-    'Content-Disposition': `attachment; filename="${asset.name}"`,
-    'Accept-Ranges': 'bytes',
-    'Cache-Control': 'public, max-age=3600',
-    'X-Content-Type-Options': 'nosniff',
-  });
-  const contentLength = upstream.headers.get('content-length');
-  if (contentLength) responseHeaders.set('Content-Length', contentLength);
-  const contentRange = upstream.headers.get('content-range');
-  if (contentRange) responseHeaders.set('Content-Range', contentRange);
-  const etag = upstream.headers.get('etag');
-  if (etag) responseHeaders.set('ETag', etag);
-
-  return new Response(isHead ? null : upstream.body, {
-    status: upstream.status,
-    headers: responseHeaders,
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: directUrl,
+      'Cache-Control': 'public, s-maxage=300, max-age=60',
+      'X-Content-Type-Options': 'nosniff',
+    },
   });
 }
 
 export async function GET(request) {
-  return handleRequest(request, false);
+  return handleRequest(request);
 }
 
 export async function HEAD(request) {
-  return handleRequest(request, true);
+  return handleRequest(request);
 }
