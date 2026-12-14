@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from api_validation import ApiError, text
+import governance
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS feedback_submissions (
@@ -21,7 +22,7 @@ CREATE TABLE IF NOT EXISTS feedback_submissions (
 CREATE INDEX IF NOT EXISTS feedback_submission_time ON feedback_submissions (created);
 """
 MARKER = re.compile(r"^<!-- one-step-feedback:([0-9a-f-]{36}) -->\n\n")
-KINDS = {"bug": "bug", "feature": "enhancement"}
+KINDS = {"bug": ["bug"], "feature": ["enhancement"], "other": []}
 PAGE_SIZE = 20
 CACHE_SECONDS = 20
 
@@ -67,13 +68,17 @@ class Feedback:
     def public_issue(self, raw):
         labels = {label["name"].casefold() for label in raw.get("labels", [])}
         body = MARKER.sub("", raw.get("body") or "", count=1)
+        meta, body = governance.parse_proposal_marker(body)
         number = int(raw["number"])
+        kind = meta.get("kind") if meta.get("kind") in KINDS else (
+            "bug" if "bug" in labels else "feature" if "enhancement" in labels else "issue"
+        )
         return {
             "number": number,
             "title": raw["title"],
             "body": body[:4000],
             "state": raw["state"],
-            "kind": "bug" if "bug" in labels else "feature" if "enhancement" in labels else "issue",
+            "kind": kind,
             "url": self.github + "/issues/" + str(number),
         }
 
@@ -147,14 +152,18 @@ class Feedback:
                 break
         raise ApiError(503, "GitHub has not confirmed this submission. Try again to check its status.")
 
-    def submit(self, visitor, data):
+    def submit(self, visitor, data, *, requester_name="", governance_service=None):
         if not self.token:
             raise ApiError(503, "Direct submission is unavailable until GitHub feedback is configured.")
         if not self.list_issues({"page": "1"})["ready"]:
             raise ApiError(503, "Direct submission is unavailable until GitHub feedback is configured.")
         kind = data.get("kind")
         if not isinstance(kind, str) or kind not in KINDS:
-            raise ApiError(400, "Choose a bug report or feature request.")
+            raise ApiError(400, "Choose a bug report, feature request, or other change.")
+        privacy = data.get("privacy", "both")
+        if not isinstance(privacy, str) or privacy not in governance.PRIVACY_OPTIONS:
+            raise ApiError(400, "Choose a valid privacy display option.")
+        ai_name = (data.get("aiName") or "").strip()[:60] if isinstance(data.get("aiName"), str) else ""
         title = text(data, "title", 120)
         body = text(data, "details", 4000)
         submission = text(data, "submission", 36).lower()
@@ -173,11 +182,37 @@ class Feedback:
                 except (URLError, TimeoutError, ValueError):
                     raise ApiError(503, "GitHub has not confirmed this submission. Try again to check its status.") from None
             try:
-                raw, _ = self.call_github(issue={
-                    "title": title, "body": "<!-- one-step-feedback:" + submission + " -->\n\n" + body,
-                    "labels": [KINDS[kind]],
-                })
-                return self.save_issue(submission, raw)
+                proposal_marker = governance.format_proposal_marker(
+                    privacy,
+                    requester_name=requester_name,
+                    ai_name=ai_name,
+                    kind=kind,
+                )
+                issue_payload = {
+                    "title": title,
+                    "body": "<!-- one-step-feedback:" + submission + " -->\n\n" + proposal_marker + "\n\n" + body,
+                }
+                if KINDS[kind]:
+                    issue_payload["labels"] = KINDS[kind]
+                raw, _ = self.call_github(issue=issue_payload)
+                saved = self.save_issue(submission, raw)
+                if governance_service is not None:
+                    try:
+                        with closing(self.connect()) as db:
+                            governance_service.register_feedback_proposal(
+                                db,
+                                issue_number=saved["issue"]["number"],
+                                title=saved["issue"]["title"],
+                                summary=saved["issue"]["body"],
+                                kind=kind,
+                                requester_name=requester_name,
+                                ai_name=ai_name,
+                                privacy=privacy,
+                                github_url=saved["issue"]["url"],
+                            )
+                    except sqlite3.Error:
+                        pass
+                return saved
             except HTTPError as error:
                 if 400 <= error.code < 500:
                     with closing(self.connect()) as db, db:

@@ -9,6 +9,8 @@ const listStatus = byId('list-status');
 const submitStatus = byId('submit-status');
 const newer = byId('previous-feedback');
 const older = byId('next-feedback');
+const aiSelect = byId('feedback-ai');
+const aiCustomWrap = byId('feedback-ai-custom-wrap');
 const draftKey = 'one-step:feedback-draft';
 
 let page = 1;
@@ -34,7 +36,22 @@ function describe(node, message, failed = false) {
 }
 
 function fields() {
-  return Object.fromEntries(new FormData(form));
+  const raw = Object.fromEntries(new FormData(form));
+  const aiName = raw.aiPreset === 'custom' ? (raw.aiCustom || '').trim() : (raw.aiPreset || '').trim();
+  return {
+    kind: raw.kind,
+    title: raw.title,
+    details: raw.details,
+    privacy: raw.privacy || 'both',
+    aiName,
+    aiPreset: raw.aiPreset || '',
+    aiCustom: raw.aiCustom || '',
+  };
+}
+
+function syncAiCustomVisibility() {
+  if (!aiCustomWrap || !aiSelect) return;
+  aiCustomWrap.hidden = aiSelect.value !== 'custom';
 }
 
 function keepDraft() {
@@ -46,7 +63,7 @@ function keepDraft() {
 }
 
 function displayIssues(issues) {
-  const kinds = { bug: t('Bug report'), feature: t('Feature request'), issue: t('Issue') };
+  const kinds = { bug: t('Bug report'), feature: t('Feature request'), other: t('Other change'), issue: t('Issue') };
   const items = issues.map((issue) => {
     const item = element('li');
     const meta = element('div', undefined, 'feedback-item-meta');
@@ -113,23 +130,39 @@ async function refresh(nextPage = page, isManual = false) {
   }
 }
 
-form.addEventListener('input', keepDraft);
+form.addEventListener('input', () => {
+  syncAiCustomVisibility();
+  keepDraft();
+});
+form.addEventListener('change', () => {
+  syncAiCustomVisibility();
+  keepDraft();
+});
 form.addEventListener('submit', async (event) => {
   event.preventDefault();
   if (sending || !available || !haveSession) return;
   sending = true;
   updateSubmit();
   confirmedIssue = undefined;
-  describe(submitStatus, 'Submitting to GitHub…');
+  describe(submitStatus, 'Submitting to GitHub and Live Community Voting…');
   try {
     if (!submission) submission = crypto.randomUUID();
     keepDraft();
-    const payload = { ...fields(), submission };
+    const current = fields();
+    const payload = {
+      kind: current.kind,
+      title: current.title,
+      details: current.details,
+      privacy: current.privacy,
+      aiName: current.aiName,
+      submission,
+    };
     form.elements.kind.disabled = true;
     form.elements.title.readOnly = true;
     form.elements.details.readOnly = true;
     const { issue } = await request('/api/feedback', payload);
     form.reset();
+    syncAiCustomVisibility();
     submission = undefined;
     keepDraft();
     confirmedIssue = issue.number;
@@ -139,7 +172,8 @@ form.addEventListener('submit', async (event) => {
     displayIssues(firstPageWithConfirmations());
     describe(listStatus, '');
     submitStatus.removeAttribute('data-error');
-    submitStatus.textContent = t('Published on Learn Create Play Chat and GitHub as issue #{number}.', { number: confirmedIssue });
+    submitStatus.textContent = t('Published on Learn Create Play Chat live voting and GitHub as issue #{number}.', { number: confirmedIssue });
+    globalThis.dispatchEvent(new CustomEvent('lcpc:governance-refresh'));
     refresh(1).catch(error => describe(listStatus, error.message, true));
   } catch (error) {
     if (error.status === 400) submission = undefined;
@@ -166,9 +200,19 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 async function initialize() {
   try {
     const saved = JSON.parse(sessionStorage.getItem(draftKey)) || {};
-    form.elements.kind.value = saved.kind === 'feature' ? 'feature' : 'bug';
+    form.elements.kind.value = ['bug', 'feature', 'other'].includes(saved.kind) ? saved.kind : 'bug';
     form.elements.title.value = saved.title || '';
     form.elements.details.value = saved.details || '';
+    if (form.elements.privacy && ['both', 'user', 'ai', 'anonymous'].includes(saved.privacy)) {
+      form.elements.privacy.value = saved.privacy;
+    }
+    if (form.elements.aiPreset && typeof saved.aiPreset === 'string') {
+      form.elements.aiPreset.value = saved.aiPreset;
+    }
+    if (form.elements.aiCustom && typeof saved.aiCustom === 'string') {
+      form.elements.aiCustom.value = saved.aiCustom;
+    }
+    syncAiCustomVisibility();
     submission = saved.submission;
   } catch {
     // Start with a clean form when no draft is available.

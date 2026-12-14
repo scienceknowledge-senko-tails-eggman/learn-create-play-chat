@@ -20,6 +20,7 @@ from api_validation import ApiError, text
 from captions import Captions
 import discussion
 import feedback
+import governance
 import helper_ai
 import media_studio
 import practice
@@ -480,6 +481,9 @@ class Handler(SimpleHTTPRequestHandler):
     def feedback_service(self):
         return self.server.feedback
 
+    def governance_service(self):
+        return self.server.governance
+
     def json_body_limit(self, large_request):
         return uploads.MAX_REQUEST if large_request else 65536
 
@@ -632,15 +636,49 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 with closing(self.connect()) as db:
                     session = self.normalize_session(db)
-                if not session:
-                    raise ApiError(401, "Your browser session has ended. Reload to continue.")
-                response = self.feedback_service().submit(session["id"], data)
+                    if not session:
+                        raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                    profile = people.profile(db, session["id"])
+                    requester_name = profile.get("handle") or profile.get("name") or "Community member"
+                response = self.feedback_service().submit(
+                    session["id"],
+                    data,
+                    requester_name=requester_name,
+                    governance_service=self.governance_service(),
+                )
             self.json_response(200, response)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
         except sqlite3.Error:
             self.log_error("Feedback database operation failed")
             self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
+
+    def governance_api(self, path, data):
+        try:
+            with closing(self.connect()) as db:
+                session = self.normalize_session(db)
+                user = session["id"] if session else None
+                service = self.governance_service()
+                if self.command == "GET":
+                    sync = data.get("sync", "1") != "0"
+                    response = service.list_proposals(db, user, sync=sync)
+                else:
+                    if not user:
+                        raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                    if path == "/api/governance/vote":
+                        response = service.cast_vote(db, user, data)
+                    elif path == "/api/governance/owner":
+                        response = service.owner_action(db, user, data)
+                    elif path == "/api/governance/propose":
+                        response = {"proposal": service.create_local_proposal(db, user, data)}
+                    else:
+                        raise ApiError(404, "This governance action is unavailable.")
+            self.json_response(200, response)
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.log_error("Governance database operation failed")
+            self.json_response(503, {"error": "Live voting is temporarily unavailable. Try again."})
 
     def send_file(self, content, name, *, preview=False, rendered=False):
         # Only recognized media may be displayed inline. Arbitrary attachments
@@ -822,6 +860,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.oauth_callback(url)
         elif url.path == "/api/feedback":
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
+        elif url.path == "/api/governance":
+            self.governance_api(url.path, {key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path.startswith("/api/uploads/files/"):
             self.download_upload(url.path.removeprefix("/api/uploads/files/"))
         elif url.path.startswith("/api/uploads/media/"):
@@ -863,6 +903,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.device_auth(url.path, data)
         elif url.path == "/api/feedback":
             self.feedback_api(data)
+        elif url.path.startswith("/api/governance/"):
+            self.governance_api(url.path, data)
         elif url.path == "/api/helper":
             self.helper_api(data)
         elif rendering_media or url.path == "/api/media/suggest":
@@ -881,7 +923,7 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
         db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
@@ -889,6 +931,7 @@ def main():
     with ThreadingHTTPServer(("0.0.0.0", args.port), Handler) as server:
         server.database = args.database
         server.feedback = feedback.Feedback(args.database)
+        server.governance = governance.Governance(args.database)
         server.serve_forever()
 
 
