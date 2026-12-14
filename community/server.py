@@ -559,7 +559,8 @@ class Handler(SimpleHTTPRequestHandler):
     def api(self, url, routes, data):
         try:
             with closing(self.connect()) as db, db:
-                db.execute("BEGIN IMMEDIATE" if self.command == "POST" else "BEGIN")
+                needs_write_lock = self.command == "POST" and url.path != "/api/session"
+                db.execute("BEGIN IMMEDIATE" if needs_write_lock else "BEGIN")
                 session = self.normalize_session(db)
                 status = 200
                 if url.path == "/api/account/login" and self.command == "POST" and session:
@@ -596,6 +597,8 @@ class Handler(SimpleHTTPRequestHandler):
                         db.execute("INSERT INTO sessions VALUES (?, ?)", (user, name))
                     response = {"name": name, "scope": sync_data.session_scope(user),
                                 "account": people.profile(db, user)["account"]}
+                    if data.get("includeRooms"):
+                        response["rooms"] = list_rooms(db, user)
                 else:
                     token = None
                     if url.path not in routes:

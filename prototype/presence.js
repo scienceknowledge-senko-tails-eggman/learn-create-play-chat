@@ -57,7 +57,8 @@ if (section !== 'commons') {
     refresh();
   };
   for (const event of ['focus', 'pointerdown', 'keydown']) window.addEventListener(event, markInput, { passive: true });
-  refresh();
+  // Delay initial background presence ping slightly so primary page data loads first without competing for DB locks.
+  setTimeout(refresh, 1200);
   setInterval(refresh, 35000);
   window.addEventListener('online', refresh);
 }

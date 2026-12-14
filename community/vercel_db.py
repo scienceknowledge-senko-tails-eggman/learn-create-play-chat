@@ -43,7 +43,7 @@ def query(operation, *args):
 class Connection:
     def __init__(self, database, token):
         try:
-            self.connection = libsql.connect(database, auth_token=token, timeout=5, isolation_level=None)
+            self.connection = libsql.connect(database, auth_token=token, timeout=15, isolation_level=None)
         except (libsql.Error, ValueError) as error:
             raise sqlite3.OperationalError("Remote database connection failed") from error
         try:
@@ -103,26 +103,29 @@ class Database:
             raise sqlite3.OperationalError("Turso configuration is missing")
         return Connection(url, token)
 
-    def initialize(self):
+    def initialize(self, existing=None):
         if self.ready:
-            return
+            return existing
         with self.lock:
             if self.ready:
-                return
-            with closing(self.open()) as db:
-                ready = db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'app_schema'").fetchone()
-                if ready:
+                return existing
+            db = existing or self.open()
+            try:
+                tables = {
+                    row["name"]
+                    for row in db.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table' "
+                        "AND name IN ('app_schema', 'presence_preferences', 'governance_logs', 'homepage_layouts', 'user_devices')"
+                    )
+                }
+                if "app_schema" in tables:
                     version = db.execute("SELECT version FROM app_schema WHERE id = 1").fetchone()
                     if version and version["version"] > SCHEMA_VERSION:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
-                    # The playground tables are additive. Existing deployments can still read the base schema.
-                    playground = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='presence_preferences'").fetchone()
-                    gov_logs = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='governance_logs'").fetchone()
-                    hp_layouts = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='homepage_layouts'").fetchone()
-                    u_devices = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='user_devices'").fetchone()
-                    if version and version["version"] == SCHEMA_VERSION and playground and gov_logs and hp_layouts and u_devices:
+                    expected = {"app_schema", "presence_preferences", "governance_logs", "homepage_layouts", "user_devices"}
+                    if version and version["version"] == SCHEMA_VERSION and expected.issubset(tables):
                         self.ready = True
-                        return
+                        return db
                 with db:
                     db.execute("BEGIN IMMEDIATE")
                     for statement in APP_SCHEMA.split(";"):
@@ -137,8 +140,15 @@ class Database:
                         ON CONFLICT(id) DO UPDATE SET version = excluded.version
                         WHERE app_schema.version < excluded.version
                     """, (SCHEMA_VERSION,))
-            self.ready = True
+                self.ready = True
+                return db
+            except Exception:
+                db.close()
+                raise
 
     def connect(self):
-        self.initialize()
+        if not self.ready:
+            db = self.initialize()
+            if db is not None:
+                return db
         return self.open()

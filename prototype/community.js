@@ -204,23 +204,36 @@ function showMessages(messages) {
   if (nearBottom) messageList.scrollTop = messageList.scrollHeight;
 }
 
+let pollFailures = 0;
+
 async function refreshMessages(activeVersion) {
+  let received = false;
   try {
     if ((hostedPreview || onVercel) && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
     const { messages } = await request('/api/messages?' + params);
-    if (version === activeVersion) showMessages(messages);
+    pollFailures = 0;
+    if (version === activeVersion) {
+      received = messages.length > 0;
+      showMessages(messages);
+      if (status.textContent) status.textContent = '';
+    }
   } catch (error) {
     if (version === activeVersion && error.status === 404) {
       try {
         await loadRooms();
         openRoom(rooms.find(item => !item.hidden)?.id);
       } catch (failure) { report(failure); }
-    } else if (version === activeVersion) report(error);
+    } else if (version === activeVersion) {
+      pollFailures += 1;
+      // Ignore single transient background poll hiccups; only alert after repeated failures.
+      if (pollFailures >= 3) report(error);
+    }
   } finally {
     if (version === activeVersion) {
-      const delay = hostedPreview ? 10000 : onVercel ? 4000 : 1050;
-      refreshTimer = setTimeout(() => refreshMessages(activeVersion), delay);
+      const baseDelay = hostedPreview ? 10000 : onVercel ? (received ? 3500 : 6000) : 1050;
+      const backoff = pollFailures ? Math.min(15000, baseDelay * (pollFailures + 1)) : baseDelay;
+      refreshTimer = setTimeout(() => refreshMessages(activeVersion), backoff);
     }
   }
 }
@@ -289,6 +302,8 @@ byId('hide-room').addEventListener('click', launch(async () => {
 async function loadRooms() {
   rooms = (await request('/api/rooms')).rooms;
   renderRoomList();
+  const profileName = byId('profile-button')?.textContent?.trim();
+  if (profileName) writeCommunityCache({ name: profileName, account: hasAccount }, rooms);
 }
 
 byId('profile-button').addEventListener('click', () => {
@@ -645,16 +660,91 @@ async function openFromLink() {
   }
 }
 
-const startup = launch(async () => {
-  const { name, account } = await request('/api/session', {});
-  hasAccount = account;
-  byId('people-section').hidden = !account;
-  byId('new-public').hidden = !account;
-  byId('profile-button').textContent = name;
+const COMMUNITY_CACHE_KEY = 'lcpc:community:cache';
+
+function readCommunityCache() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(COMMUNITY_CACHE_KEY) || 'null');
+    if (raw && typeof raw.name === 'string' && Array.isArray(raw.rooms)) return raw;
+  } catch { /* Optional browser storage. */ }
+  return null;
+}
+
+function writeCommunityCache(sessionInfo, roomList) {
+  try {
+    localStorage.setItem(COMMUNITY_CACHE_KEY, JSON.stringify({
+      name: sessionInfo.name,
+      account: Boolean(sessionInfo.account),
+      rooms: roomList,
+      savedAt: Date.now(),
+    }));
+  } catch { /* Optional browser storage. */ }
+}
+
+function applyBootstrap(sessionInfo, nextRooms) {
+  hasAccount = Boolean(sessionInfo.account);
+  byId('people-section').hidden = !hasAccount;
+  byId('new-public').hidden = !hasAccount;
+  byId('profile-button').textContent = sessionInfo.name;
   byId('profile-button').disabled = false;
   byId('new-room').disabled = false;
-  await loadRooms();
-  window.addEventListener('hashchange', launch(openFromLink));
+  if (Array.isArray(nextRooms)) {
+    rooms = nextRooms;
+    renderRoomList();
+  }
+}
+
+function showStartupRetry(error) {
+  status.replaceChildren(document.createTextNode(t(error?.message || 'Community is temporarily unavailable. Try again.') + ' '));
+  const retryBtn = node('button', t('Try again'), 'secondary');
+  retryBtn.type = 'button';
+  retryBtn.style.marginInlineStart = '8px';
+  retryBtn.addEventListener('click', () => {
+    status.textContent = t('Connecting to Community…');
+    startup().catch(showStartupRetry);
+  });
+  status.append(retryBtn);
+}
+
+// Instant paint from cached session + rooms on repeat visits while live data refreshes.
+const cachedBoot = readCommunityCache();
+if (cachedBoot) {
+  applyBootstrap(cachedBoot, cachedBoot.rooms);
+} else {
+  status.textContent = t('Loading rooms…');
+}
+
+let hashBound = false;
+
+const startup = launch(async () => {
+  const retryDelays = [900, 2200];
+  let data = null;
+  let lastError = null;
+  for (let attempt = 0; attempt <= retryDelays.length; attempt += 1) {
+    try {
+      data = await request('/api/session', { includeRooms: true });
+      lastError = null;
+      break;
+    } catch (error) {
+      lastError = error;
+      const retryable = error?.network || !error?.status || error.status >= 500;
+      if (!retryable || attempt === retryDelays.length) break;
+      if (!cachedBoot) status.textContent = t('Connecting to Community…');
+      await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
+    }
+  }
+  if (lastError || !data) throw lastError || new Error('Community is temporarily unavailable. Try again.');
+  status.textContent = '';
+  const initialRooms = Array.isArray(data.rooms) ? data.rooms : null;
+  applyBootstrap(data, initialRooms);
+  if (!initialRooms) {
+    await loadRooms();
+  }
+  writeCommunityCache(data, rooms);
+  if (!hashBound) {
+    hashBound = true;
+    window.addEventListener('hashchange', launch(openFromLink));
+  }
   await openFromLink();
 });
-startup().catch(report);
+startup().catch(showStartupRetry);
