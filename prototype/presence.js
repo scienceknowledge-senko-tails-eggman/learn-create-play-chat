@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { buildOutgoingDevicePayload, mountHeaderDeviceIndicator } from './device-badge.js';
 
 const path = location.pathname;
 export const section = path.startsWith('/games/godot')
@@ -12,10 +13,12 @@ const indicator = document.querySelector('[data-site-presence]');
 const small = document.createElement('span');
 small.className = 'site-live-count';
 nav?.append(small);
+if (nav) mountHeaderDeviceIndicator(nav);
 
 export async function updatePresence(position = {}) {
   await request('/api/session', {});
-  const result = await request('/api/presence', { section, ...position });
+  const device = await buildOutgoingDevicePayload();
+  const result = await request('/api/presence', { section, device, ...position });
   const total = t('{count} here now', { count: result.total });
   if (indicator && indicator.textContent !== total) indicator.textContent = total;
   if (small.textContent !== total) small.textContent = total;

@@ -176,8 +176,16 @@ def room_access(db, user, room_id):
     return room
 
 
+def _attach_device(row):
+    item = dict(row)
+    device = people.decode_device(item.pop("device_json", None))
+    if device:
+        item["device"] = device
+    return item
+
+
 def list_rooms(db, user):
-    return [dict(row) for row in db.execute("""
+    return [_attach_device(row) for row in db.execute("""
         SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind,
                profile.handle, profile.logo,
@@ -186,6 +194,7 @@ def list_rooms(db, user):
                     WHEN profile.user IS NOT NULL THEN 'offline' END AS presence,
                CASE WHEN profile.presence='online' AND live.seen >= unixepoch() - 45 AND prefs.share_interface=1
                     THEN CASE WHEN live.section='cli' THEN 'cli' ELSE 'gui' END END AS interface,
+               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json,
                rooms.owner IS ? AS owned, hidden.room IS NOT NULL AS hidden
         FROM rooms
         LEFT JOIN members ON members.room = rooms.id AND members.user = ?
@@ -196,6 +205,7 @@ def list_rooms(db, user):
         LEFT JOIN accounts profile ON profile.user = peer.id
         LEFT JOIN site_presence live ON live.user = peer.id
         LEFT JOIN presence_preferences prefs ON prefs.user = peer.id
+        LEFT JOIN user_devices ud ON ud.user = peer.id
         WHERE rooms.kind IN ('shared','voice') OR members.user IS NOT NULL
         ORDER BY rooms.rowid
     """, (user, user, user))]
@@ -211,13 +221,15 @@ def add_message(db, room_id, name, body, kind, user=None):
 def read_messages(db, user, data):
     room = room_access(db, user, text(data, "room", 100))
     after = max(cursor(data), room["after_id"] or 0)
-    return {"messages": [dict(row) for row in db.execute("""
+    return {"messages": [_attach_device(row) for row in db.execute("""
         SELECT m.id, m.author, m.body, m.kind, m.created, a.handle, a.logo,
                CASE WHEN a.presence = 'online' AND p.seen >= unixepoch() - 45 THEN 'online'
-                    WHEN a.presence = 'offline' OR a.presence = 'online' THEN 'offline' END AS presence
+                    WHEN a.presence = 'offline' OR a.presence = 'online' THEN 'offline' END AS presence,
+               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
         FROM messages m LEFT JOIN message_profiles profile ON profile.message = m.id
         LEFT JOIN accounts a ON a.user = profile.user AND a.discoverable = 1
         LEFT JOIN site_presence p ON p.user = a.user
+        LEFT JOIN user_devices ud ON ud.user = profile.user
         WHERE m.room = ? AND m.id > ? ORDER BY m.id LIMIT 100
     """, (room["id"], after))]}
 
@@ -350,8 +362,11 @@ def voice_poll(db, user, data):
     now = int(time.time())
     if peer["seen"] != now:
         db.execute("UPDATE peers SET seen = ? WHERE id = ?", (now, peer["id"]))
-    peers = [dict(row) for row in db.execute("""
-        SELECT peers.id, sessions.name FROM peers JOIN sessions ON sessions.id = peers.user
+    peers = [_attach_device(row) for row in db.execute("""
+        SELECT peers.id, sessions.name,
+               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
+        FROM peers JOIN sessions ON sessions.id = peers.user
+        LEFT JOIN user_devices ud ON ud.user = peers.user
         WHERE peers.room = ? AND peers.seen >= ? ORDER BY peers.rowid
     """, (peer["room"], now - VOICE_EXPIRY))]
     sequence, frames = voice_audio.read(peer["room"], peer["id"], cursor(data))
@@ -446,6 +461,7 @@ POST_ROUTES = {
     "/api/invites/accept": accept_invite,
     "/api/hidden": hide_room,
     "/api/presence": people.ping,
+    "/api/device": people.update_device,
     "/api/profile/settings": people.settings,
     "/api/direct/start": people.direct,
     "/api/rooms/create": public_room,

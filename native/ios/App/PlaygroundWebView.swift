@@ -12,6 +12,10 @@ struct PlaygroundWebView: UIViewRepresentable {
         Coordinator(self)
     }
 
+    private static func hardwareModelIdentifier() -> String {
+        return UIDevice.current.model
+    }
+
     func makeUIView(context: Context) -> WKWebView {
         let contentController = WKUserContentController()
         contentController.add(context.coordinator, name: "lcpcNative")
@@ -22,12 +26,23 @@ struct PlaygroundWebView: UIViewRepresentable {
         let arch = "arm64"
         #endif
 
+        let hwModel = Self.hardwareModelIdentifier()
+        let deviceDict: [String: String] = [
+            "os": "ios",
+            "arch": arch,
+            "manufacturer": "Apple",
+            "model": hwModel
+        ]
+        let deviceJson = (try? JSONSerialization.data(withJSONObject: deviceDict))
+            .flatMap { String(data: $0, encoding: .utf8) } ?? "null"
+
         let bridgeScript = WKUserScript(
             source: """
             window.lcpcNative = {
               platform: 'ios',
               arch: '\(arch)',
               version: '\(appVersion)',
+              deviceInfo: \(deviceJson),
               checkForUpdates: function() {
                 window.webkit.messageHandlers.lcpcNative.postMessage('checkForUpdates');
                 return Promise.resolve({ ok: true });

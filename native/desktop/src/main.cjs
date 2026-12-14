@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFileSync } = require('node:child_process');
 const {
   app,
   BrowserWindow,
@@ -56,7 +57,155 @@ const ALLOWED_PERMISSIONS = new Set([
   'pointerLock',
 ]);
 
+const PLACEHOLDER_DMI = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
+
+function simplifyVendor(raw) {
+  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!s || PLACEHOLDER_DMI.test(s)) return '';
+  if (/asustek|asus/i.test(s)) return 'ASUS';
+  if (/^dell/i.test(s)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(s)) return 'HP';
+  if (/lenovo/i.test(s)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
+  if (/^acer/i.test(s)) return 'Acer';
+  if (/microsoft/i.test(s)) return 'Microsoft';
+  if (/gigabyte/i.test(s)) return 'Gigabyte';
+  if (/framework/i.test(s)) return 'Framework';
+  if (/system76/i.test(s)) return 'System76';
+  if (/valve/i.test(s)) return 'Valve';
+  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
+  if (/apple/i.test(s)) return 'Apple';
+  if (/razer/i.test(s)) return 'Razer';
+  if (/samsung/i.test(s)) return 'Samsung';
+  if (/lg\s*elec/i.test(s)) return 'LG';
+  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+}
+
+function simplifyModel(raw, vendor = '') {
+  let s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!s || PLACEHOLDER_DMI.test(s)) return '';
+  s = s.replaceAll(/\s*\([^)]*\)/g, '').trim();
+  if (vendor && s.toLowerCase().startsWith(vendor.toLowerCase())) {
+    s = s.slice(vendor.length).trim();
+  }
+  return s.split(/\s+/).slice(0, 3).join(' ').slice(0, 32);
+}
+
+function simplifyLinuxDistro(raw) {
+  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!s) return '';
+  const known = [
+    [/ubuntu/i, 'Ubuntu'],
+    [/fedora/i, 'Fedora'],
+    [/arch/i, 'Arch Linux'],
+    [/debian/i, 'Debian'],
+    [/mint/i, 'Linux Mint'],
+    [/manjaro/i, 'Manjaro'],
+    [/opensuse|suse/i, 'openSUSE'],
+    [/pop!_os|pop_os/i, 'Pop!_OS'],
+    [/nixos/i, 'NixOS'],
+    [/endeavouros/i, 'EndeavourOS'],
+    [/cachyos/i, 'CachyOS'],
+    [/bazzite/i, 'Bazzite'],
+    [/steamos/i, 'SteamOS'],
+    [/kali/i, 'Kali Linux'],
+    [/alpine/i, 'Alpine Linux'],
+    [/gentoo/i, 'Gentoo'],
+  ];
+  for (const [pattern, label] of known) {
+    if (pattern.test(s)) return label;
+  }
+  return s.replace(/\s+\d[\d.]*.*$/, '').slice(0, 24);
+}
+
+function simplifyMacModel(raw) {
+  const s = String(raw || '').trim();
+  if (/^MacBookPro/i.test(s)) return 'MacBook Pro';
+  if (/^MacBookAir/i.test(s)) return 'MacBook Air';
+  if (/^MacBook/i.test(s)) return 'MacBook';
+  if (/^Macmini/i.test(s)) return 'Mac mini';
+  if (/^MacStudio/i.test(s)) return 'Mac Studio';
+  if (/^iMac/i.test(s)) return 'iMac';
+  if (/^MacPro/i.test(s)) return 'Mac Pro';
+  return 'Mac';
+}
+
+function readTrimmedFile(filePath, maxLen = 48) {
+  try {
+    return fs.readFileSync(filePath, 'utf8').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, maxLen);
+  } catch {
+    return '';
+  }
+}
+
+function detectLinuxDistro() {
+  try {
+    const text = fs.readFileSync('/etc/os-release', 'utf8');
+    const name = /^NAME=(?:"([^"]+)"|([^\n]+))/m.exec(text);
+    const pretty = /^PRETTY_NAME=(?:"([^"]+)"|([^\n]+))/m.exec(text);
+    return simplifyLinuxDistro(name?.[1] || name?.[2] || pretty?.[1] || pretty?.[2] || '');
+  } catch {
+    return '';
+  }
+}
+
+function readWinRegValue(name) {
+  try {
+    const out = execFileSync(
+      'reg',
+      ['query', 'HKLM\\HARDWARE\\DESCRIPTION\\System\\BIOS', '/v', name],
+      { encoding: 'utf8', timeout: 1500 },
+    );
+    const match = /REG_SZ\s+([^\r\n]+)/.exec(out);
+    return match ? match[1].trim() : '';
+  } catch {
+    return '';
+  }
+}
+
+function collectDeviceInfo() {
+  const platform = process.platform;
+  const arch = process.arch === 'arm64' ? 'arm64' : 'x64';
+  if (platform === 'darwin') {
+    let rawModel = '';
+    try {
+      rawModel = execFileSync('/usr/sbin/sysctl', ['-n', 'hw.model'], { encoding: 'utf8', timeout: 1500 }).trim();
+    } catch {
+      rawModel = '';
+    }
+    return {
+      os: 'macos',
+      arch: arch === 'arm64' ? 'apple-silicon' : 'intel',
+      manufacturer: 'Apple',
+      model: simplifyMacModel(rawModel),
+    };
+  }
+  if (platform === 'linux') {
+    const vendor = simplifyVendor(readTrimmedFile('/sys/class/dmi/id/sys_vendor', 48));
+    const model = simplifyModel(readTrimmedFile('/sys/class/dmi/id/product_name', 64), vendor);
+    return {
+      os: 'linux',
+      arch,
+      distro: detectLinuxDistro(),
+      manufacturer: vendor,
+      model,
+    };
+  }
+  if (platform === 'win32') {
+    const vendor = simplifyVendor(readWinRegValue('SystemManufacturer'));
+    const model = simplifyModel(readWinRegValue('SystemProductName'), vendor);
+    return {
+      os: 'windows',
+      arch,
+      manufacturer: vendor,
+      model: model || (vendor ? '' : 'PC'),
+    };
+  }
+  return { os: 'unknown', arch };
+}
+
 process.env.LCPC_APP_VERSION = app.getVersion();
+process.env.LCPC_DEVICE_INFO = JSON.stringify(collectDeviceInfo());
 
 let mainWindow = null;
 let updater = null;

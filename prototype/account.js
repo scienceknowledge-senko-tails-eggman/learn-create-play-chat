@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { renderDevicePrivacyForm } from './device-badge.js';
 
 const byId = (id) => document.getElementById(id);
 const status = byId('account-status');
@@ -157,12 +158,14 @@ function finishLegacy(result) {
 const loginForm = byId('login');
 const loginMethod = methodPicker(loginForm.querySelector('[data-method-picker]'));
 loginForm.addEventListener('submit', run(async () => {
+  renderDevicePrivacyForm(byId('device-privacy-root')).catch(() => {});
   await request('/api/session', {});
   const fields = Object.fromEntries(new FormData(loginForm));
   finishLegacy(await request('/api/account/login', { ...fields, ...loginMethod() }));
 }));
 
 byId('github-sign-in').addEventListener('click', run(async () => {
+  renderDevicePrivacyForm(byId('device-privacy-root')).catch(() => {});
   await request('/api/session', {});
   const { url } = await request('/api/account/provider', { provider: 'github' });
   location.assign(url);
@@ -217,6 +220,7 @@ function credentialJSON(credential) {
   };
 }
 async function usePasskey() {
+  renderDevicePrivacyForm(byId('device-privacy-root')).catch(() => {});
   await request('/api/session', {});
   const { state, options } = await request('/api/account/passkey/begin', {});
   options.challenge = binary(options.challenge);
@@ -256,6 +260,7 @@ async function load() {
       report('GitHub account connected.');
     }
   }
+  renderDevicePrivacyForm(byId('device-privacy-root')).catch(() => {});
   await request('/api/session', {});
   const [profile, options] = await Promise.all([request('/api/profile'), request('/api/account/options')]);
   byId('account-forms').hidden = profile.account;

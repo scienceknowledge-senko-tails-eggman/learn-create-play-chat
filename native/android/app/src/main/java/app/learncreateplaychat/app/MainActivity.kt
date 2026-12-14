@@ -7,8 +7,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import org.json.JSONObject
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -258,11 +260,26 @@ class MainActivity : AppCompatActivity() {
     private fun injectNativeBridge(view: WebView?) {
         val arch = updater.preferredArch()
         val version = BuildConfig.VERSION_NAME
+        val rawManufacturer = (Build.MANUFACTURER ?: "").trim()
+        val manufacturer = rawManufacturer.replaceFirstChar { it.uppercase() }.take(24)
+        val rawModel = (Build.MODEL ?: "").trim()
+        val cleanModel = if (manufacturer.isNotEmpty() && rawModel.startsWith(manufacturer, ignoreCase = true)) {
+            rawModel.drop(manufacturer.length).trim()
+        } else {
+            rawModel
+        }.take(32)
+        val deviceJson = JSONObject().apply {
+            put("os", "android")
+            put("arch", arch)
+            put("manufacturer", manufacturer)
+            put("model", cleanModel)
+        }.toString()
         val script = """
             window.lcpcNative = {
               platform: 'android',
               arch: '$arch',
               version: '$version',
+              deviceInfo: $deviceJson,
               checkForUpdates: function() {
                 if (window.lcpcAndroidBridge) window.lcpcAndroidBridge.checkForUpdates();
                 return Promise.resolve({ ok: true });
