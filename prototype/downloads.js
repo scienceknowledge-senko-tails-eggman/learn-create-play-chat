@@ -142,7 +142,11 @@ function renderPlatformCard(platform, detectedOs, isFullView) {
 
   if (extraAssets.length) {
     const details = el('details', undefined, 'download-extra');
-    details.append(el('summary', `${t('More formats & architectures')} (${extraAssets.length})`));
+    if (isFullView) details.open = true;
+    const summaryLabel = platform.id === 'linux'
+      ? `${t('More Linux packages (Snap, .deb, .rpm, Arch)')} (${extraAssets.length})`
+      : `${t('More formats & architectures')} (${extraAssets.length})`;
+    details.append(el('summary', summaryLabel));
     const extraList = el('div', undefined, 'download-extra-list');
     for (const asset of extraAssets) {
       extraList.append(createDownloadLink(asset, false));

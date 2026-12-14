@@ -1,0 +1,43 @@
+name: learn-create-play-chat
+base: core24
+version: '1.0.0'
+summary: Free community playground synced live with the main site
+description: |
+  Learn Create Play Chat is a free online clubhouse to learn, create, play,
+  and chat together. This native Snap stays synced live with the main site
+  and checks for native updates automatically.
+grade: stable
+confinement: strict
+
+apps:
+  learn-create-play-chat:
+    command: opt/LearnCreatePlayChat/learn-create-play-chat-desktop --no-sandbox
+    desktop: usr/share/applications/learn-create-play-chat.desktop
+    extensions: [gnome]
+    plugs:
+      - home
+      - network
+      - network-bind
+      - audio-playback
+      - audio-record
+      - camera
+      - browser-support
+      - screen-inhibit-control
+
+parts:
+  app:
+    plugin: dump
+    source: unpacked
+    organize:
+      '*': opt/LearnCreatePlayChat/
+    stage-packages:
+      - libnss3
+      - libnspr4
+      - libasound2t64
+      - libxss1
+      - libxtst6
+      - libgbm1
+      - libdrm2
+  desktop-assets:
+    plugin: dump
+    source: assets

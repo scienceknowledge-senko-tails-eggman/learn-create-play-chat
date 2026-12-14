@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Learn Create Play Chat
+Comment=Community playground synced live with the main site
+Exec=learn-create-play-chat %U
+Terminal=false
+Type=Application
+Icon=${SNAP}/usr/share/icons/hicolor/512x512/apps/learn-create-play-chat.png
+StartupWMClass=learn-create-play-chat-desktop
+Categories=Education;Network;

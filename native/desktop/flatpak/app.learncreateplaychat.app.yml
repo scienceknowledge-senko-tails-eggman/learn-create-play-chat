@@ -1,0 +1,41 @@
+id: app.learncreateplaychat.app
+runtime: org.freedesktop.Platform
+runtime-version: '24.08'
+sdk: org.freedesktop.Sdk
+base: org.electronjs.Electron2.BaseApp
+base-version: '24.08'
+command: learn-create-play-chat
+separate-locales: false
+finish-args:
+  - --share=ipc
+  - --share=network
+  - --socket=x11
+  - --socket=wayland
+  - --socket=pulseaudio
+  - --device=all
+  - --talk-name=org.freedesktop.Notifications
+  - --talk-name=org.freedesktop.portal.Desktop
+  - --env=ELECTRON_OZONE_PLATFORM_HINT=auto
+modules:
+  - name: learn-create-play-chat
+    buildsystem: simple
+    build-commands:
+      - mkdir -p /app/main /app/bin /app/share/applications /app/share/metainfo /app/share/icons/hicolor/512x512/apps
+      - cp -a unpacked/. /app/main/
+      - install -Dm755 run.sh /app/bin/learn-create-play-chat
+      - install -Dm644 app.learncreateplaychat.app.desktop /app/share/applications/app.learncreateplaychat.app.desktop
+      - install -Dm644 app.learncreateplaychat.app.metainfo.xml /app/share/metainfo/app.learncreateplaychat.app.metainfo.xml
+      - install -Dm644 icon.png /app/share/icons/hicolor/512x512/apps/app.learncreateplaychat.app.png
+    sources:
+      - type: dir
+        path: unpacked
+        dest: unpacked
+      - type: file
+        path: run.sh
+      - type: file
+        path: app.learncreateplaychat.app.desktop
+      - type: file
+        path: app.learncreateplaychat.app.metainfo.xml
+      - type: file
+        path: ../build/icon.png
+        dest-filename: icon.png

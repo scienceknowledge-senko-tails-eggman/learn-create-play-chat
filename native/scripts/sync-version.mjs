@@ -40,4 +40,9 @@ const iosProject = (await readFile(iosProjectPath, 'utf8'))
   .replace(/CURRENT_PROJECT_VERSION:\s*"[^"]*"/, `CURRENT_PROJECT_VERSION: "${config.buildNumber}"`);
 await writeFile(iosProjectPath, iosProject, 'utf8');
 
+const snapcraftPath = resolve(root, 'desktop/snap/snapcraft.yaml');
+const snapcraft = (await readFile(snapcraftPath, 'utf8'))
+  .replace(/^version:\s*'[^']*'/m, `version: '${config.version}'`);
+await writeFile(snapcraftPath, snapcraft, 'utf8');
+
 console.log(`Synced native apps to v${config.version} (build ${config.buildNumber})`);
