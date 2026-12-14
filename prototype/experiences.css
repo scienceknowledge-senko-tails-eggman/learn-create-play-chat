@@ -246,10 +246,11 @@ html[data-experience]:not([data-high-contrast], [data-site-theme]) {
 
 /* Books, dashboards, uploads, religion, theme library, task, terminal, commons, computer, feedback, account */
 :where([data-experience="books"]) .tools-header {
-  padding-inline-start: 1.4rem; border-inline-start: .6rem solid var(--theme-accent, #2855c7);
+  padding-inline-start: 1.4rem;
   border-radius: .55rem 1.45rem 1.45rem .55rem;
   background: var(--theme-surface, #ffffff);
   border: 1px solid var(--line);
+  border-inline-start: .6rem solid var(--theme-accent, #2855c7);
 }
 :where([data-experience="books"]) :is(h1, #book-title, .book-page) { font-family: Georgia, serif; }
 :where([data-experience="books"]) .learning-workspace { grid-template-columns: minmax(0, .9fr) minmax(0, 2fr); }
