@@ -30,9 +30,9 @@ function readViewPreference() {
       return saved;
     }
   } catch {
-    // Default to expanded so everyone sees live announcements.
+    // Default to compact banner so live votes stay visible without crowding the hero.
   }
-  return 'expanded';
+  return 'minimized';
 }
 
 function saveViewPreference(mode) {

@@ -3,7 +3,7 @@ import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
-  original: { label: 'Original', canvas: '#faf9f6', surface: '#ffffff', accent: '#5637a5' },
+  original: { label: 'Original', canvas: '#fffbf4', surface: '#ffffff', accent: '#5b3df5' },
   ocean: { label: 'Ocean', canvas: '#e7f3f7', surface: '#f7fdff', accent: '#086779' },
   orchard: { label: 'Orchard', canvas: '#edf4e7', surface: '#fafff5', accent: '#3c622c' },
   sunset: { label: 'Sunset', canvas: '#fff1e7', surface: '#fffaf4', accent: '#a44262' },

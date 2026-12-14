@@ -40,10 +40,10 @@
   gap: 6px;
   padding: 6px 12px;
   border-radius: 999px;
-  font-size: .84rem;
-  font-weight: 700;
-  background: #f0eafa;
-  color: #4f319d;
+  font-size: .83rem;
+  font-weight: 740;
+  background: #efeaff;
+  color: #4c2ed9;
 }
 
 .downloads-native-banner,
@@ -55,9 +55,9 @@
   gap: 16px;
   padding: 18px 20px;
   margin-bottom: 20px;
-  border-radius: 18px;
-  border: 1px solid #d5c7f4;
-  background: #f5f0ff;
+  border-radius: 20px;
+  border: 1px solid #c4ece2;
+  background: linear-gradient(135deg, #eafaf5 0%, #f1edff 100%);
 }
 
 .downloads-native-banner h3,
@@ -124,14 +124,36 @@
 
 .downloads-filter-pill:hover,
 .downloads-filter-pill:focus-visible {
-  border-color: var(--purple, #5334a3);
-  background: #f5f0ff;
+  border-color: var(--purple, #5b3df5);
+  background: #efeaff;
 }
 
 .downloads-filter-pill.is-active {
-  background: #5838ab;
-  border-color: #5838ab;
+  background: #5b3df5;
+  border-color: #5b3df5;
   color: #fff;
+}
+
+@media (max-width: 680px) {
+  .downloads-filter-bar {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  .downloads-filter-group {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .downloads-filter-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    width: 100%;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .downloads-filter-pills::-webkit-scrollbar { display: none; }
+  .downloads-filter-pill { flex: none; }
 }
 
 .downloads-filter-tag {
