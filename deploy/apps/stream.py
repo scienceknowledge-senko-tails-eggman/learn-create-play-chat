@@ -9,6 +9,8 @@ import time
 from websockets.asyncio.server import serve
 
 APPS = {
+    "android": ["java", "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
+                "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad"],
     "editor": ["xedit", "-geometry", "980x650+10+10"],
     "calculator": ["xcalc", "-geometry", "420x560+300+60"],
     "notepad": ["wine", "notepad.exe"],
@@ -54,7 +56,16 @@ async def main():
             break
         time.sleep(.05)
     subprocess.Popen(["openbox"])
-    subprocess.Popen(APPS[sys.argv[1]])
+    app = subprocess.Popen(APPS[sys.argv[1]])
+    if sys.argv[1] == "android":
+        for _ in range(300):
+            if app.poll() is not None:
+                raise RuntimeError("Sketchpad exited during startup")
+            if os.path.exists("/tmp/sketch-ready"):
+                break
+            await asyncio.sleep(.1)
+        else:
+            raise TimeoutError("Sketchpad startup timed out")
     vnc = subprocess.Popen(["x11vnc", "-localhost", "-display", ":99", "-nopw",
                             "-rfbport", "5900", "-quiet"], stdout=subprocess.PIPE)
     if vnc.stdout.readline().strip() != b"PORT=5900":

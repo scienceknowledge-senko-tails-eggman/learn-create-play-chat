@@ -3,7 +3,8 @@ import { randomBytes, createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 
 const snapshotId = 'snap_to6GOrMhGfTGhavOdNKhNWnJEIAq';
-const applications = new Set(['editor', 'calculator', 'notepad']);
+const androidSnapshot = 'snap_8StwZyKPBKz4eyWVNtzAQXflsoqL';
+const applications = new Set(['editor', 'calculator', 'notepad', 'android']);
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 export default async function launch(req, res) {
@@ -30,7 +31,7 @@ export default async function launch(req, res) {
     const key = randomBytes(32).toString('hex');
     instance = await Sandbox.create({
       name: 'shared-' + randomBytes(12).toString('hex'),
-      source: { type: 'snapshot', snapshotId },
+      source: { type: 'snapshot', snapshotId: app === 'android' ? androidSnapshot : snapshotId },
       tags: { feature: 'shared-apps', owner: digest(key) },
       persistent: false, networkPolicy: 'deny-all', ports: [8080], timeout: 600000,
     });
@@ -40,7 +41,7 @@ export default async function launch(req, res) {
       cmd: '/usr/bin/python3', args: ['stream.py', app], env: { APP_TOKEN: key }, detached: true,
     });
     const ready = await instance.runCommand('bash', ['-c',
-      'for i in {1..100}; do test -e /tmp/app-ready && exit 0; sleep .1; done; exit 1']);
+      'for i in {1..350}; do test -e /tmp/app-ready && exit 0; sleep .1; done; exit 1']);
     if (ready.exitCode) throw new Error('App display failed to start');
     return res.json({ name: instance.name, token: key, url: instance.domain(8080).replace('https:', 'wss:') });
   } catch (error) {
