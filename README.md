@@ -34,7 +34,7 @@ Open **Work together** on the page you want to use, create a private room for **
 | Watch YouTube or read 3D books | Open **Work together** and share your tab with the room. For a video, select tab audio in your browser's sharing picker when available. |
 | Listen to music | Share a built-in track or a local audio file. For Spotify, SoundCloud, or Apple Music, choose **Share tab audio** when your browser and provider offer it. |
 | Take notes and brainstorm | Invite editors to a private notebook or whiteboard. |
-| Shared apps | Open a Docker app and invite people to watch, point or take control together. |
+| Shared apps | Open a Vercel app and invite people to watch, point or take control together. |
 | Hang out and help someone get started | Use shared text and voice rooms, or open a private task helper and share your screen when you choose. |
 
 Screen sharing uses your browser’s picker. Shared controls stay inside the supported features listed above. Guests can watch third-party embeds through screen sharing.
@@ -53,9 +53,7 @@ The offline renderer uses FFmpeg WebAssembly core 0.12.10, distributed under GPL
 
 The site offers seven interface languages and settings for text size, contrast, motion, and sound. The task helper and Media Studio can use Ollama, LM Studio, or a personal AI provider key.
 
-Open **Shared apps** from **More tools**. The room owner connects to a Docker gateway with a URL and access key. Choose the Linux text editor or calculator, Windows Notepad through Wine, or the Android app configured by the gateway operator. Use **Work together → Share app** to broadcast the app and enable guest control when you want it. The launcher follows your personal or room theme. Native applications retain their own appearance.
-
-The Vercel deployment hosts the launcher. Running apps requires a separate [Docker gateway](deploy/apps/README.md). Closing the session discards Linux and Wine files. A dedicated Android runtime can retain app data.
+Open **Shared apps** from **More tools**. Choose the Linux text editor, calculator or Windows Notepad through Wine. Use **Work together → Share app** to stream the app to invited guests and optionally grant control. The launcher follows your theme. Apps run in isolated Vercel Sandboxes with a 10-minute limit. Closing the app discards its files. Android requires Binder support unavailable in this runtime.
 
 This is a free hobby project for personal and community use. There’s no shop, donation page, or paid membership. [Open Learn Create Play Chat](https://learn-create-play-chat.vercel.app/) · [Hosting and setup](docs/vercel-migration.md)
 

@@ -42,16 +42,9 @@
           <button value="editor"><span aria-hidden="true">Aa</span><strong>Text editor</strong><small>Linux</small></button>
           <button value="calculator"><span aria-hidden="true">±</span><strong>Calculator</strong><small>Linux</small></button>
           <button value="notepad"><span aria-hidden="true">✎</span><strong>Notepad</strong><small>Windows · Wine</small></button>
-          <button value="android"><span aria-hidden="true">▣</span><strong>Android app</strong><small>Host’s Android runtime</small></button>
+          <button disabled value="android"><span aria-hidden="true">▣</span><strong>Android app</strong><small>Unavailable on Vercel</small></button>
         </div>
-        <details id="app-host" open>
-          <summary>Docker host</summary>
-          <p>Enter the gateway and access key from your Docker host. Only the room owner needs these. Linux and Windows files are temporary.</p>
-          <div class="host-fields">
-            <label>Gateway URL<input type="url" id="remote-url" placeholder="https://apps.example.org" autocomplete="off"></label>
-            <label>Access key<input type="password" id="remote-pass" autocomplete="off"></label>
-          </div>
-        </details>
+        <p>Apps run in temporary Vercel sessions for up to 10 minutes. Closing the app discards its files.</p>
       </form>
       <div class="tool-actions">
         <button id="computer-stop" type="button" class="tool-button" hidden>Close app</button>

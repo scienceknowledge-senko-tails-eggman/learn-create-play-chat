@@ -1,5 +1,5 @@
 .computer-card { margin-bottom: 2rem; }
-.app-grid, .host-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; }
+.app-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:1rem; }
 .app-grid button {
   display:grid; text-align:start; gap:.45rem; padding:1.2rem;
   border:1px solid var(--line); border-radius:1.2rem;
@@ -15,9 +15,7 @@
   .app-grid span { transition:transform .2s; }
   .app-grid button:hover span { transform:translateY(-4px) rotate(-6deg); }
 }
-#app-host { margin-block:1.5rem; }
-#app-host summary { font-weight:bold; }
-.host-fields input { width:100%; display:block; margin-top:.5rem; padding:.75rem; border:1px solid var(--line); border-radius:.6rem; background:var(--theme-surface,white); color:var(--theme-surface-ink,var(--text)); }
+.app-grid button:disabled { opacity:.65; cursor:default; }
 #computer-surface {
   position: relative;
   width: fit-content;

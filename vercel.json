@@ -10,12 +10,14 @@
     }
   ],
   "rewrites": [
+    { "source": "/app-session", "destination": "/api/launch" },
     {
       "source": "/api/:route(.*)",
       "destination": "/api/index?__route=:route"
     }
   ],
   "functions": {
+    "api/launch.mjs": { "maxDuration": 60, "includeFiles": "deploy/apps/stream.py" },
     "api/index.py": {
       "maxDuration": 90,
       "excludeFiles": "{prototype/games/**,prototype/media/**,dist/**,worker/**,node_modules/**}"

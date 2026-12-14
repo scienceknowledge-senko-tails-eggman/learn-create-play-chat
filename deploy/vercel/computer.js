@@ -8,8 +8,23 @@ const stop = root.querySelector('#computer-stop');
 const surface = root.querySelector('#computer-surface');
 let canvas;
 const desktop = root.querySelector('#remote-display');
-const address = root.querySelector('#remote-url');
-const password = root.querySelector('#remote-pass');
+let activeLaunch;
+
+function appRequest(data) {
+  return fetch('/app-session', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data), keepalive: data.app === 'close',
+  });
+}
+
+function releaseLaunch() {
+  if (!activeLaunch) return;
+  const { name, token } = activeLaunch;
+  activeLaunch = undefined;
+  void appRequest({ app: 'close', name, token }).catch(() => {});
+}
+window.addEventListener('pagehide', releaseLaunch);
+
 const watch = root.querySelector('#computer-watch');
 const hints = root.querySelector('#computer-keys');
 const cursorLayer = root.querySelector('#computer-cursors');
@@ -42,6 +57,7 @@ function render() {
 }
 
 async function stopComputer() {
+  releaseLaunch();
   if (!machine) return;
   const session = machine;
   input?.release(localIdentity);
@@ -59,22 +75,19 @@ async function stopComputer() {
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (booting || machine || guest || !event.submitter?.value) return;
-  const gateway = URL.canParse(address.value) ? new URL(address.value) : null;
-  const local = gateway?.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(gateway.hostname);
-  if (!gateway || (!local && gateway.protocol !== 'https:') || gateway.username || gateway.password ||
-      gateway.pathname !== '/' || gateway.search || gateway.hash || !password.value) {
-    root.querySelector('#app-host').open = true;
-    setStatus('Enter the HTTPS gateway and access key from your Docker host.');
-    return;
-  }
-  gateway.protocol = local ? 'ws:' : 'wss:';
-  gateway.pathname = '/apps/' + event.submitter.value;
   const title = event.submitter.querySelector('strong').textContent;
   booting = true;
   setStatus('Opening ' + title + '…');
   render();
   try {
-    const session = connectDesktop(desktop, gateway.href, password.value, () => {
+    const response = await appRequest({ app: event.submitter.value });
+    const result = await response.json();
+    if (!response.ok) {
+      setStatus(result.error || 'Could not start the app.');
+      return;
+    }
+    activeLaunch = result;
+    const session = connectDesktop(desktop, result.url, result.token, () => {
       if (machine === session && ready) {
         void stopComputer();
         setStatus('App session ended.');
@@ -87,7 +100,7 @@ form.addEventListener('submit', async event => {
     setStatus(title);
   } catch {
     await stopComputer();
-    setStatus('Could not open the app. Check your gateway, access key and available runtimes.');
+    setStatus('The app connection failed. Try opening it again.');
   } finally {
     booting = false;
     render();
