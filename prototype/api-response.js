@@ -9,9 +9,12 @@ export async function readApiResponse(response) {
 }
 
 // Both direct requests and replayed offline edits must stay on local API routes.
-export function fetchApi(path, config) {
+export function fetchApi(path, config = {}) {
   if (typeof path !== 'string' || !/^\/api\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*(?:\?[^#\r\n]*)?$/.test(path)) {
     throw new TypeError('Invalid API path');
   }
-  return fetch(new URL(path, location.origin), { ...config, mode: 'same-origin', redirect: 'error' });
+  const headers = config.method === 'POST'
+    ? { 'X-LCPC-Request': '1', ...config.headers }
+    : config.headers;
+  return fetch(new URL(path, location.origin), { ...config, headers, mode: 'same-origin', redirect: 'error' });
 }

@@ -89,6 +89,7 @@ dialog .dialog-error:not(:empty) { margin-top: 10px; }
 
 @media (max-width: 760px) {
   .community-layout { grid-template-columns: minmax(0, 1fr); }
+  .room-panel { min-height: 260px; }
   .room-sidebar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .sidebar-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
   .sidebar-top h2, .room-section { margin: 0; }

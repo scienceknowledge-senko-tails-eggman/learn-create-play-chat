@@ -167,11 +167,14 @@ function setSiteLayout(nextLayout) {
   refreshHomeStage?.(true);
 }
 
+const isTouchOrCompact = () => !wide.matches || window.matchMedia('(pointer: coarse)').matches;
+
 function closeSections(returnFocus = true) {
+  if (document.activeElement === sidebarSearch) sidebarSearch?.blur();
   update({ sidebar: false });
   if (returnFocus) {
     const target = wide.matches ? sections : (mobileExploreBtn || sections);
-    target?.focus();
+    target?.focus({ preventScroll: true });
   }
 }
 
@@ -182,7 +185,10 @@ function openSections() {
   }
   update({ sidebar: true });
   if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
-    (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseBtn)?.focus();
+    const target = isTouchOrCompact()
+      ? (sidebarCloseBtn || sidebar?.querySelector('[aria-current]'))
+      : (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseBtn);
+    target?.focus({ preventScroll: true });
   }
 }
 
@@ -226,7 +232,7 @@ mobileSheetParty?.addEventListener('click', () => {
 });
 mobileSheetTools?.addEventListener('click', () => {
   update({ sidebar: false, header: true });
-  header?.querySelector('select, button, summary')?.focus();
+  header?.querySelector('button, summary')?.focus({ preventScroll: true });
 });
 
 activityPanel?.addEventListener('toggle', syncPartyButton);
@@ -798,7 +804,9 @@ function createQuickJumpDialog() {
     for (const p of pillButtons) p.setAttribute('aria-pressed', String(p.dataset.pillar === 'all'));
     renderResults();
     dialog.showModal();
-    input.focus();
+    if (!isTouchOrCompact()) {
+      input.focus({ preventScroll: true });
+    }
   };
   return dialog;
 }
