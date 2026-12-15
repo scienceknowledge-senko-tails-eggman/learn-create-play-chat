@@ -1,0 +1,8 @@
+# Cline / Roo Code Rules — Learn Create Play Chat
+
+Read AGENTS.md and pillars/pillars.json before editing any file.
+
+1. Detect scope first: find the owning pillar in pillars/pillars.json (home, learn, create, play, chat) and read pillars/<pillar>/AGENTS.md. Only edit pillars/shared/ if 2+ pillars share the change.
+2. Prevent accidental overrides: check git status first, never overwrite unrelated pillars, never delete working features, and never move prototype/media/, prototype/i18n/, or prototype/games/godot/editor/.
+3. Plain, balanced English: use clear names (themeButton, makeElement) and concise, calm replies suitable for autistic/ADHD readers. See docs/STYLE_GUIDE.md.
+4. Verify before PR: run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build`, open a PR into main, and never bypass required GitHub checks.

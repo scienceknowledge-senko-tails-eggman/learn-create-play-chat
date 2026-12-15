@@ -5,11 +5,18 @@
   "cdnAssetsFolder": "prototype",
   "aiEntryFiles": [
     "AGENTS.md",
+    "CODEX.md",
     "CLAUDE.md",
     "GEMINI.md",
+    "llms.txt",
     ".github/copilot-instructions.md",
     ".cursor/rules/project.mdc",
-    ".windsurfrules"
+    ".windsurfrules",
+    ".clinerules",
+    ".aider.conf.yml",
+    ".continue/rules/project.md",
+    ".junie/guidelines.md",
+    ".amazonq/rules/project.md"
   ],
   "pillars": {
     "home": {

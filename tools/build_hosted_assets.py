@@ -329,6 +329,9 @@ def add_discovery_files(destination):
     (destination / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
+    llms_file = ROOT / "llms.txt"
+    if llms_file.is_file():
+        shutil.copy2(llms_file, destination / "llms.txt")
 
 
 def add_activity(page, prefix="./"):
