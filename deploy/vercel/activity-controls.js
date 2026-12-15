@@ -1,4 +1,4 @@
-import { t } from '../../prototype/i18n.js';
+import { t } from '../../pillars/shared/i18n.js';
 
 const CLICK_SELECTORS = {
   '/games.html': '#game-board button, #game-board select, #undo, #hint',

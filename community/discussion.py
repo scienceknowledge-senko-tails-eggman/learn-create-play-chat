@@ -17,7 +17,7 @@ CREATE INDEX IF NOT EXISTS comment_lesson ON learning_comments (lesson, id);
 CREATE INDEX IF NOT EXISTS comment_author ON learning_comments (author, created);
 """
 LESSONS = frozenset(item["id"] for item in json.loads(
-    (Path(__file__).resolve().parents[1] / "prototype" / "lessons.json").read_text()
+    (Path(__file__).resolve().parents[1] / "pillars" / "learn" / "lessons.json").read_text()
 ))
 PAGE = 25
 

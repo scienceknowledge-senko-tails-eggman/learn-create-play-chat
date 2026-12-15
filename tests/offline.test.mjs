@@ -34,7 +34,7 @@ test('offline sessions accept only server-format namespace digests', async () =>
     setItem: (key, value) => store.set(key, value),
   };
   globalThis.document = { documentElement: { hasAttribute: () => false } };
-  const { offlineRequest } = await import('../prototype/offline-sync.js');
+  const { offlineRequest } = await import('../pillars/shared/offline-sync.js');
   const valid = 'ab'.repeat(32);
   const session = scope => {
     globalThis.fetch = async () => Response.json({ scope });
@@ -50,8 +50,8 @@ test('offline sessions accept only server-format namespace digests', async () =>
 test('direct and offline API calls stay on local routes', async () => {
   globalThis.location = new URL('https://club.example/');
   globalThis.document = { documentElement: { hasAttribute: () => false } };
-  const { request } = await import('../prototype/api.js');
-  const { offlineRequest } = await import('../prototype/offline-sync.js');
+  const { request } = await import('../pillars/shared/api.js');
+  const { offlineRequest } = await import('../pillars/shared/offline-sync.js');
   const calls = [];
   globalThis.fetch = async (url, options) => {
     calls.push(url.href);
