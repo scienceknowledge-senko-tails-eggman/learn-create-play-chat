@@ -1,6 +1,7 @@
 # This is a Gradle generated file for dependency locking.
 # Manual edits can break the build and are not advised.
 # This file is expected to be part of source control.
+# To regenerate this file, run: ./gradlew :app:dependencies --write-locks
 androidx.activity:activity-ktx:1.9.3=compileClasspath,runtimeClasspath
 androidx.appcompat:appcompat:1.7.0=compileClasspath,runtimeClasspath
 androidx.core:core-ktx:1.15.0=compileClasspath,runtimeClasspath
