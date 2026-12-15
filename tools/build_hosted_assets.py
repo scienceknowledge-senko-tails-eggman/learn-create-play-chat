@@ -290,7 +290,10 @@ def add_navigation(page, name, prefix):
     if 'accessibility.css' not in page:
         page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
-    page = page.replace("<head>", f'<head>\n  <script src="{prefix}boot-appearance.js"></script>', 1)
+    # Declare navigation transitions before the blocking appearance script. Chromium
+    # can check the incoming page's opt-in before external stylesheets arrive.
+    page = page.replace("<head>", '<head>\n  <style>@view-transition { navigation: auto; }</style>\n'
+                        f'  <script src="{prefix}boot-appearance.js"></script>', 1)
     page = page.replace("<body>", '<body>\n  <div class="site-wallpaper-layer" id="site-wallpaper-layer" aria-hidden="true"></div>\n  <div class="route-progress-bar" id="route-progress-bar" aria-hidden="true"></div>', 1)
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'

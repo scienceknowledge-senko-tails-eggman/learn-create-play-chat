@@ -17,10 +17,17 @@ export const direction = (language) => language === 'ar' ? 'rtl' : 'ltr';
 document.documentElement.lang = appLanguage === 'zh' ? 'zh-Hans' : appLanguage;
 document.documentElement.dir = direction(appLanguage);
 
+// An explicit language on a shared link takes precedence over the saved preference.
+export function localizedLink(path) {
+  const url = new URL(path, location.href);
+  if (Object.hasOwn(languages, requested)) url.searchParams.set('lang', appLanguage);
+  return url.href;
+}
+
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=levels', import.meta.url));
+    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=lesson-translations', import.meta.url));
     if (response.ok) translations = await response.json();
   } catch {
     // English is the fallback for an unavailable translation file.
