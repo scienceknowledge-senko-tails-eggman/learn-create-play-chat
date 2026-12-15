@@ -364,6 +364,11 @@ function mountHomeStages() {
 
   if (location.hash === '#votes') activeStage = 'votes';
   applyStage(activeStage, false);
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#votes') applyStage('votes', true);
+    else if (!location.hash || location.hash === '#start') applyStage('start', true);
+  });
 }
 
 /* ==========================================================================

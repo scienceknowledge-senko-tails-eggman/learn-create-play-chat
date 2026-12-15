@@ -51,9 +51,13 @@ ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from anoth
 PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
 # Five-pillar grouping (Home · Learn · Create · Play · Chat) for top navigation & sidebar.
+HOME_NAV_LINKS = {
+    "index.html#votes": ("Votes", "Vote on live site changes and browse the public change history."),
+}
+NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS
 PILLAR_GROUPS = (
     ("home", "Home", (
-        "index.html", "feedback.html", "account.html",
+        "index.html", "index.html#votes", "feedback.html", "account.html",
     )),
     ("learn", "Learn", (
         "sessions.html", "study.html", "uploads.html",
@@ -85,6 +89,8 @@ PAGE_PILLAR = {
 
 
 def route(name):
+    if name.startswith("index.html#"):
+        return name.removeprefix("index.html")
     return name.removesuffix("index.html")
 
 
@@ -120,7 +126,7 @@ def add_navigation(page, name, prefix):
         for pillar, heading, targets in PILLAR_GROUPS:
             items = []
             for target in targets:
-                label, desc = PUBLIC_PAGES[target]
+                label, desc = NAV_LABELS[target]
                 current = ' aria-current="page"' if name == target else ''
                 keywords = escape(f"{label} {desc or ''} {pillar}".lower())
                 items.append(
@@ -157,7 +163,7 @@ def add_navigation(page, name, prefix):
         for pillar, heading, targets in PILLAR_GROUPS:
             items = []
             for target in targets:
-                label, _ = PUBLIC_PAGES[target]
+                label, _ = NAV_LABELS[target]
                 current = ' aria-current="page"' if name == target else ''
                 items.append(
                     f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
