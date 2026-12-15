@@ -33,7 +33,16 @@ import themes
 import uploads
 
 ROOT = Path(__file__).resolve().parents[1]
-STATIC = ROOT / "prototype"
+STATIC_DIRS = (
+    ROOT / "pillars" / "home",
+    ROOT / "pillars" / "learn",
+    ROOT / "pillars" / "create",
+    ROOT / "pillars" / "play",
+    ROOT / "pillars" / "chat",
+    ROOT / "pillars" / "shared",
+    ROOT / "prototype",
+)
+STATIC = STATIC_DIRS[0]
 VOICE_EXPIRY = 25
 AUDIO_BYTES = 3200
 AUDIO_TTL = 2
@@ -478,6 +487,18 @@ POST_ROUTES = {
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC), **kwargs)
+
+    def translate_path(self, path):
+        clean = urlsplit(path).path.lstrip("/")
+        target_name = clean or "index.html"
+        if target_name.endswith("/"):
+            target_name += "index.html"
+        for folder in STATIC_DIRS:
+            root_path = folder.resolve()
+            candidate = (root_path / target_name).resolve()
+            if candidate.is_relative_to(root_path) and candidate.is_file():
+                return str(candidate)
+        return super().translate_path(path)
 
     def list_directory(self, path):
         self.send_error(404)

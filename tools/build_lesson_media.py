@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1] / "prototype"
+LESSONS_FILE = Path(__file__).resolve().parents[1] / "pillars" / "learn" / "lessons.json"
 MEDIA = ROOT / "media"
 WIDTH, HEIGHT = 768, 432
 FRAME_RATE = 12
@@ -346,7 +347,7 @@ def build_listening_tracks():
 
 def build():
     MEDIA.mkdir(exist_ok=True)
-    for lesson in json.loads((ROOT / "lessons.json").read_text(encoding="utf-8")):
+    for lesson in json.loads(LESSONS_FILE.read_text(encoding="utf-8")):
         frame(lesson).save(MEDIA / (lesson["id"] + ".webp"), quality=87)
         make_video(lesson)
 

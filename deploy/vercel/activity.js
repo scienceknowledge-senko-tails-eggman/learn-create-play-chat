@@ -1,10 +1,10 @@
 import { AudioPresets, Room, RoomEvent, Track } from 'livekit-client';
 import * as Y from 'yjs';
-import { request } from '../../prototype/api.js';
-import { localizeStatic, t } from '../../prototype/i18n.js';
-import { openThemes, updateRoomTheme, validTheme } from '../../prototype/theme.js';
-import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../prototype/homepage-customizer.js';
-import { buildPublicDeviceBadge, createDeviceBadge, sanitizeIncomingDevice } from '../../prototype/device-badge.js';
+import { request } from '../../pillars/shared/api.js';
+import { localizeStatic, t } from '../../pillars/shared/i18n.js';
+import { openThemes, updateRoomTheme, validTheme } from '../../pillars/shared/theme.js';
+import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../pillars/home/homepage-customizer.js';
+import { buildPublicDeviceBadge, createDeviceBadge, sanitizeIncomingDevice } from '../../pillars/shared/device-badge.js';
 import { hostControls, describeControls, applyControl, renderControls, directionalControls } from './activity-controls.js';
 
 const root = document.querySelector('main');
@@ -12,7 +12,7 @@ const invite = new URL(location.href).searchParams.get('together');
 const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
-const music = page === '/music.html' ? (await import('../../prototype/music-room.js')).musicRoom : null;
+const music = page === '/music.html' ? (await import('../../pillars/play/music-room.js')).musicRoom : null;
 const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

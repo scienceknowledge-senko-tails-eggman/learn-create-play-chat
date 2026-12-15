@@ -1,4 +1,4 @@
-import lessons from '../../prototype/lessons.json' with { type: 'json' };
+import lessons from '../../pillars/learn/lessons.json' with { type: 'json' };
 
 const lessonIds = new Set(lessons.flatMap(lesson => [
   lesson.id,

@@ -68,7 +68,8 @@
     "api/releases.mjs": { "maxDuration": 60 },
     "api/index.py": {
       "maxDuration": 90,
-      "excludeFiles": "{native/**,prototype/{games,media,i18n}/**,prototype/*.{html,js,css,png,ico,mjs,sh,ps1},deploy/**,tools/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
+      "includeFiles": "pillars/learn/lessons.json",
+      "excludeFiles": "{native/**,pillars/{home,create,play,chat,shared}/**,pillars/learn/*.{html,js,css,md},pillars/learn/language-practice.json,pillars/learn/religions.json,prototype/**,deploy/**,tools/**,dist/**,worker/**,tests/**,docs/**,.github/**,node_modules/**}"
     }
   }
 }

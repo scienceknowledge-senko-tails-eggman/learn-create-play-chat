@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Chess } from '../prototype/games/chess-engine.js';
+import { Chess } from '../pillars/play/games/chess-engine.js';
 import { readFile } from 'node:fs/promises';
-import { localMediaURL, practiceAudioPath } from '../prototype/media-url.js';
+import { localMediaURL, practiceAudioPath } from '../pillars/shared/media-url.js';
 
 test('PGN comments replace every brace', () => {
   const chess = new Chess();
@@ -24,18 +24,18 @@ test('media URLs preserve packaged paths and local blobs', () => {
 test('practice playback ignores the page route and preserves local recordings', () => {
   const moduleURL = 'https://club.example/app/languages.js';
   const path = practiceAudioPath('en', 'hello');
-  assert.equal(path, new URL('../prototype/media/practice/en-hello.mp3', import.meta.url).href);
+  assert.equal(path, new URL('../pillars/shared/media/practice/en-hello.mp3', import.meta.url).href);
   const recording = 'blob:https://club.example/recording';
   assert.equal(localMediaURL(recording, moduleURL), recording);
   assert.throws(() => localMediaURL('blob:https://other.example/recording', moduleURL), TypeError);
 });
 
 test('practice audio covers the entire catalog and rejects unknown keys', async () => {
-  const catalog = JSON.parse(await readFile(new URL('../prototype/language-practice.json', import.meta.url)));
+  const catalog = JSON.parse(await readFile(new URL('../pillars/learn/language-practice.json', import.meta.url)));
   for (const [language, record] of Object.entries(catalog)) {
     for (const [id] of record.phrases) {
       assert.equal(practiceAudioPath(language, id), new URL(
-        `../prototype/media/practice/${language}-${id}.mp3`, import.meta.url).href);
+        `../pillars/shared/media/practice/${language}-${id}.mp3`, import.meta.url).href);
     }
   }
   assert.throws(() => practiceAudioPath('../other', 'hello'), TypeError);

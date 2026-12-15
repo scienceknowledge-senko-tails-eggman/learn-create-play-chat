@@ -28,7 +28,7 @@ class LessonTests(unittest.TestCase):
                 self.assertTrue(all(photo[key] for key in ("author", "license", "page", "alt")))
                 self.assertNotIn(photo["page"], sources)
                 sources.add(photo["page"])
-                file = practice.LIBRARY.parent / "media" / "topic-photos" / (lesson["id"] + ".webp")
+                file = practice.LIBRARY.parents[2] / "prototype" / "media" / "topic-photos" / (lesson["id"] + ".webp")
                 self.assertEqual(file.read_bytes()[8:12], b"WEBP")
                 levels = [lesson, lesson["levels"]["medium"], lesson["levels"]["hard"]]
                 for key in ("title", "idea", "example", "prompt"):
