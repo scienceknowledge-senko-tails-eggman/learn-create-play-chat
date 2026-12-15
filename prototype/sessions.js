@@ -1,5 +1,6 @@
 import { t } from './i18n.js';
 import { request } from './api.js';
+import { submitSessionAction } from './learning-round.js';
 
 const onVercel = document.documentElement.hasAttribute('data-vercel');
 const themes = onVercel ? await import('./theme.js') : null;
@@ -202,7 +203,9 @@ async function perform(action, fields, control, focus = false) {
   announce('');
   try {
     const fieldsWithGame = current ? { game: current.game, ...fields } : fields;
-    const result = await request(stateUrl + action, fieldsWithGame);
+    const result = await submitSessionAction(action,
+      () => request(stateUrl + action, fieldsWithGame),
+      () => activeRoute === routeVersion);
     if (activeRoute !== routeVersion) return;
     if (action === 'create') {
       history.replaceState(null, '', '#session=' + result.game);
