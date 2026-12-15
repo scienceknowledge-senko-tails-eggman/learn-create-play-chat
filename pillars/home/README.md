@@ -3,16 +3,16 @@
 **Branch:** `main`
 **Live Site:** [https://learn-create-play-chat.vercel.app/](https://learn-create-play-chat.vercel.app/)
 
-The **Home** pillar is the front door to the whole playground. It brings together community voting & announcements, calm navigation to the four other pillars (**Learn, Create, Play, Chat**), homepage customization, feedback, account settings, and native app downloads.
+The **Home** pillar is its own separate top-level section right before Learn. It holds the welcome hero, community voting & announcements, homepage customization, feedback, account settings, and top-bar native app downloads.
 
 ## Pages & Scripts
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/` (`index.html`) | `index.html`, `governance.js`, `governance.css`, `homepage-customizer.js`, `homepage-customizer.css`, `clubhouse-scene.js` | Main homepage, Live Site Changes & Voting banner, section show/hide + party sync, and 3D clubhouse preview |
+| `/` (`index.html`) | `index.html`, `governance.js`, `governance.css`, `homepage-customizer.js`, `homepage-customizer.css`, `clubhouse-scene.js` | Welcome hero, 4 pillar entry cards, Live Site Changes & Voting (`#votes`), section customizer + party sync, and 3D clubhouse preview |
 | `/feedback.html` | `feedback.html`, `feedback.js`, `feedback.css` | Submit feature requests, bug reports, and ideas with privacy choices |
 | `/account.html` | `account.html`, `account.js`, `account.css` | Profile sign-in, avatar icon, and device badge privacy settings |
-| `/downloads.html` | `downloads.html`, `downloads.js`, `downloads.css` | Native app downloads for Windows, macOS, Linux, Android, and iOS with OS & CPU filters |
+| `/downloads.html` | `downloads.html`, `downloads.js`, `downloads.css` | Native app downloads for Windows, macOS, Linux, Android, and iOS (linked directly from **Apps** in the very top bar) |
 | `/offline.html` | `offline.html`, `manifest.webmanifest`, app icons | Offline fallback page and PWA install manifest |
 
 ## Connected Backend Modules
@@ -25,8 +25,4 @@ The **Home** pillar is the front door to the whole playground. It brings togethe
 
 ## Other Pillars
 
-- [Learn (`pillar/learn`)](../learn/README.md)
-- [Create (`pillar/create`)](../create/README.md)
-- [Play (`pillar/play`)](../play/README.md)
-- [Chat (`pillar/chat`)](../chat/README.md)
-- [Shared Core](../shared/README.md)
+- [Learn (`pillar/learn`)](../learn/README.md) · [Create (`pillar/create`)](../create/README.md) · [Play (`pillar/play`)](../play/README.md) · [Chat (`pillar/chat`)](../chat/README.md) · [Shared Core](../shared/README.md)

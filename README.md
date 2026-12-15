@@ -12,14 +12,14 @@ To keep the codebase calm and easy to navigate for both humans and AI agents, th
 
 | Pillar | Folder | Branch | What lives here | Guide |
 | --- | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Homepage, voting & announcements, navigation, feedback, account, native apps | [Home README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
-| **Learn** | `pillars/learn/` | `pillar/learn` | Lessons (easy/medium/hard), live sessions, languages, study space, 3D books, community & religion libraries | [Learn README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Media Studio, dashboards, Godot web editor, theme library, AI task helper, terminal | [Create README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
-| **Play** | `pillars/play/` | `pillar/play` | Games (chess, sudoku, solitaire), listening room music, YouTube watch room, shared apps | [Play README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Community text/voice/video rooms, helper rooms, live presence, 3D Commons | [Chat README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
-| **Shared** | `pillars/shared/` | `main` | Small shared core: API client, themes/Look Studio, navigation shell, languages, offline sync | [Shared README](pillars/shared/README.md) |
+| **Home** | `pillars/home/` | `main` | Separate Home section (`Home`, `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads | [Home README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
+| **Learn** | `pillars/learn/` | `pillar/learn` | `Sessions & Subjects` (14 3D+Video topics + live sessions), `Study & 3D Books`, `Learning Library` (uploads, languages, religion) | [Learn README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Unified embedded `Media Studio` (Drawing, Images, Video, Sound & Music), embedded `Dashboards`, `Theme Library`, `Terminal & AI` | [Create README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), `Listening Room`, `YouTube`, `Shared apps` | [Play README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world walking + text/voice/video rooms, helper rooms, live presence) | [Chat README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
+| **Shared** | `pillars/shared/` | `main` | Small shared core: API client, themes/Look Studio, top/bottom workspace bars, languages, offline sync | [Shared README](pillars/shared/README.md) |
 
-- **Human & AI Contributor Guide**: [AGENTS.md](AGENTS.md)
+- **Human & AI Contributor Guide (Single Source of Truth)**: [AGENTS.md](AGENTS.md) (auto-detected by Codex, Claude, Gemini, Copilot, Cursor, and Windsurf)
 - **Plain-English Code Style Guide**: [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md)
 - **Machine-Readable Pillar Map**: [pillars/pillars.json](pillars/pillars.json)
 - **Heavy Static CDN Assets**: `prototype/media/`, `prototype/i18n/`, and `prototype/games/godot/editor/` stay in `prototype/` so live jsDelivr links never break.

@@ -1,63 +1,50 @@
 # Contributor & AI Agent Guide (`AGENTS.md`)
 
-Welcome! This guide is written for **both humans and AI coding agents**.
-Our goal is a codebase that feels **calm, predictable, and easy to read**—especially for autistic and ADHD readers—without drowning you in rigid rules.
+Welcome! This is the **single source of truth** for both **humans and any AI coding agent** working on Learn Create Play Chat.
+Our goal is a codebase that stays **calm, predictable, and easy to read**—especially for autistic and ADHD readers—without rigid bureaucracy.
 
-## 1. The Big Picture (5 Pillars + 1 Shared Core)
+## 1. Stop & Detect Before Editing (Prevent Accidental Overrides!)
 
-Every feature belongs to one of **five pillars**. All five pillars live in this repository, have their own dedicated branch, and build together into the same live website: [https://learn-create-play-chat.vercel.app/](https://learn-create-play-chat.vercel.app/).
+Before changing any file, always do these 4 quick checks:
 
-| Pillar | Folder | Dedicated Branch | Purpose |
+1. **Read [`pillars/pillars.json`](pillars/pillars.json)** to find which pillar owns the user's request.
+2. **Read that pillar's own `AGENTS.md`** (`pillars/<pillar>/AGENTS.md`) before editing files there.
+3. **Check `git status` and existing features** so you never overwrite another pillar, delete working features, or revert recent changes.
+4. **Stay scoped to the asked pillar.** Only edit `pillars/shared/` if 2+ pillars truly share the change.
+
+## 2. Five Pillars + Shared Core (All Build to One Live Site)
+
+Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-play-chat.vercel.app/)
+
+| Pillar | Folder | Branch | What lives here |
 | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Homepage, community voting & announcements, navigation, feedback, account, native downloads |
-| **Learn** | `pillars/learn/` | `pillar/learn` | Lessons, live study sessions, languages, notebook/whiteboard, 3D books, uploads, religion library |
-| **Create** | `pillars/create/` | `pillar/create` | Media Studio, dashboards, Godot web editor, theme library, AI task helper, terminal |
-| **Play** | `pillars/play/` | `pillar/play` | Games (Chess, Sudoku, Solitaire), Listening Room, YouTube watch room, Shared Apps |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Community text/voice/video rooms, helper rooms, live presence, 3D Commons |
-| **Shared** | `pillars/shared/` | `main` | Shared shell, themes/Look Studio, API helper, i18n, offline sync, accessibility |
+| **Home** | `pillars/home/` | `main` | Separate Home section (`Home`, `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
+| **Learn** | `pillars/learn/` | `pillar/learn` | `Sessions & Subjects` (14 3D+Video topics + live sessions), `Study & 3D Books`, `Learning Library` (uploads, languages, religion) |
+| **Create** | `pillars/create/` | `pillar/create` | Unified embedded `Media Studio` (Drawing, Images, Video, Sound & Music), embedded `Dashboards`, `Theme Library`, `Terminal & AI` |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), `Listening Room`, `YouTube`, `Shared apps` |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence) |
+| **Shared** | `pillars/shared/` | `main` | Shared top/bottom bars, Look Studio/themes, API client, i18n, offline sync, accessibility |
 
-Full manifest: [`pillars/pillars.json`](pillars/pillars.json).
-Static CDN assets (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot/editor/`) remain in `prototype/` so `vercel.json` CDN rewrites stay unbroken.
+Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot/editor/`) stay in `prototype/` so `vercel.json` jsDelivr rewrites never break.
 
-## 2. How Pillar Branches Work
+## 3. Simple English Rule (Human-Readable, Never Overly Verbose)
 
-- **`main`** is the live production branch that deploys to Vercel. It holds the **Home** pillar, the **Shared** core, and the latest merged work from all four other pillars.
-- **`pillar/learn`**, **`pillar/create`**, **`pillar/play`**, and **`pillar/chat`** are focused working branches for each pillar.
-- You can work on a pillar branch (or a short feature branch off it), then open a Pull Request into `main` so your changes go live on the shared site.
-- Every pillar folder has its own short `README.md` and `AGENTS.md` explaining its exact pages, scripts, and backend files. Read that pillar's `AGENTS.md` first before making changes there.
+- **Code names:** Use plain everyday English—not cryptic (`sw`, `el`, `cb`) and not bloated (`handleUserInterfaceThemePresetClickCallback`). Aim for `themeButton`, `makeElement`, `sendRequest`.
+- **File headers:** Keep a short 4-line header (`What it does`, `Branch`, `Connects to`) on main scripts.
+- **Replies & docs:** Keep explanations short, direct, and easy to skim for autistic/ADHD readers. Avoid long walls of text.
+- See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for quick examples.
 
-## 3. Simple English Code Rule (Not Too Short, Not Too Long)
+## 4. Safe Shipping Rules (Never Bypass Checks)
 
-Write code in **plain, everyday English** that both a human scanning quickly and an AI agent reading cold can understand right away.
+1. **Work on a feature branch or pillar branch** (`pillar/learn`, `pillar/create`, `pillar/play`, `pillar/chat`), then open a **Pull Request into `main`**.
+2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests` and `SonarCloud Code Analysis`) to pass before merging.
+3. **After merging to `main`, keep pillar branches synced (`0` ahead, `0` behind)** so GitHub stays tidy.
+4. **Respect accessibility & calm defaults:** Keep Focus Mode, Reduce Motion, High Contrast, and keyboard controls working.
 
-- **Avoid cryptic 1-2 letter names** like `sw`, `wp`, `el`, `cb`, `res2`, `tmp`.
-- **Avoid bloated corporate names** like `handleUserInterfaceThemePresetSelectionClickEventCallback`.
-- **Aim for the sweet spot**: `themeButton`, `wallpaperTab`, `makeElement`, `sendRequest`, `roomList`.
-- **Add a short 4-line header** at the top of every main script (`What it does`, `Branch`, `Connects to`).
-- **Keep comments helpful, not noisy**: explain *why* something tricky happens, not what `x = x + 1` does.
-
-See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for quick examples.
-
-## 4. Gentle Guardrails (Flexible, Not Rigid)
-
-1. **Stay in your pillar when possible.** Put Learn features in `pillars/learn/`, Play features in `pillars/play/`, and so on.
-2. **Only put code in `pillars/shared/` if 2+ pillars truly share it** (like theming, API calls, language translations, or offline sync).
-3. **Keep live URLs working.** Pages are built flat into `dist/` (for example, `pillars/play/games.html` becomes `/games.html` on the live site). Use relative paths like `./games.html` and `./api.js`.
-4. **Never bypass GitHub checks.** Always open a Pull Request into `main` and wait for required checks (`Regression tests` and `SonarCloud Code Analysis`) to pass before merging.
-5. **Respect accessibility & calm defaults.** Keep Focus Mode, Reduce Motion, high contrast, and keyboard navigation working on every new page or dialog.
-
-## 5. Quick Verification Commands
-
-Run these before opening a Pull Request:
+## 5. Verification Commands (Run Before Opening a PR)
 
 ```bash
 node --test tests/*.mjs
 PYTHONPATH=community python3 -m unittest discover -s tests
 npm run build
-```
-
-If you touch build scripts or Cloudflare/GitHub Pages files, also run:
-
-```bash
-python3 tools/build_hosted_assets.py --platform cloudflare
 ```

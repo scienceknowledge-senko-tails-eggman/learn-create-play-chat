@@ -487,7 +487,7 @@ byId('entry-as-book').addEventListener('click', () => {
   if (!current?.content) return;
   try {
     sessionStorage.setItem('lcpc:topic-book', JSON.stringify({ title:current.topic, body:current.content }));
-    location.assign('./books.html?source=topic');
+    location.assign('./study.html?source=topic#books');
   } catch {
     announce('This topic could not be opened as a book.');
   }

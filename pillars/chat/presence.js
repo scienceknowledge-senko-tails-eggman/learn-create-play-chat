@@ -45,7 +45,7 @@ export async function updatePresence(position = {}) {
   return presence;
 }
 
-if (section !== 'commons') {
+if (section !== 'commons' && !document.querySelector('#commons-canvas')) {
   let lastInputAt = Date.now();
   let lastPingAt = 0;
 

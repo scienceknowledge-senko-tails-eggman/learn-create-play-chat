@@ -1,0 +1,8 @@
+# Windsurf Rules — Learn Create Play Chat
+
+Read AGENTS.md and pillars/pillars.json before making changes.
+
+1. Detect the owning pillar first (pillars/home, pillars/learn, pillars/create, pillars/play, pillars/chat) and read its AGENTS.md. Edit pillars/shared only when 2+ pillars share the change.
+2. Never override unrelated pillars, delete existing features, or move prototype/media, prototype/i18n, or prototype/games/godot/editor.
+3. Write plain, medium-length English names (themeButton, makeElement) and short, calm explanations readable by both humans (autism/ADHD-friendly) and AI agents. See docs/STYLE_GUIDE.md.
+4. Run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build` before opening a PR into main. Never bypass GitHub checks.

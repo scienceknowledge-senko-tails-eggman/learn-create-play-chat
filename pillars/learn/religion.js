@@ -52,6 +52,9 @@ function displayTraditions() {
     : matches.length === 1 ? t('1 tradition found') : t('{n} traditions found', { n: matches.length });
 }
 
+const isStandaloneReligion = Boolean(byId('religion-main'));
+const defaultTitle = document.title;
+
 function showRoute(moveFocus = false) {
   const selected = traditions.find((record) => traditionHash(record.id) === location.hash);
   directory.hidden = Boolean(selected);
@@ -59,8 +62,12 @@ function showRoute(moveFocus = false) {
   linkInput.hidden = true;
   readingStatus.textContent = '';
   if (!selected) {
-    document.title = t('Learn Create Play Chat · Religion library');
-    if (moveFocus) byId('religion-title').focus();
+    if (isStandaloneReligion) {
+      document.title = t('Learn Create Play Chat · Religion library');
+    } else if (document.title !== defaultTitle) {
+      document.title = defaultTitle;
+    }
+    if (moveFocus && (isStandaloneReligion || location.hash === '#religion')) byId('religion-title')?.focus();
     return;
   }
 
@@ -99,9 +106,11 @@ byId('copy-reading').addEventListener('click', async () => {
 
 search.addEventListener('input', displayTraditions);
 window.addEventListener('hashchange', () => showRoute(true));
-document.querySelector('.skip-link').addEventListener('click', (event) => {
+document.querySelector('.skip-link')?.addEventListener('click', (event) => {
+  const target = byId('religion-main');
+  if (!target) return;
   event.preventDefault();
-  byId('religion-main').focus();
+  target.focus();
 });
 
 async function initialize() {
