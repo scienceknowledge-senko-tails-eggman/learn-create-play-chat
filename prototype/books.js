@@ -91,7 +91,7 @@ async function turn(next) {
   sheet.replaceChildren(...page);
   sheet.scrollTop = 0;
   byId('book-count').textContent = t('Page {number} of {total}', { number:selected + 1, total:count });
-  if (!document.documentElement.hasAttribute('data-reduced-motion')) {
+  if (!document.documentElement.hasAttribute('data-reduced-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     sheet.animate([{ transform:'rotateY(-32deg)', opacity:.75 },{ transform:'rotateY(0)', opacity:1 }],
       { duration:400, easing:'ease-out' });
   }

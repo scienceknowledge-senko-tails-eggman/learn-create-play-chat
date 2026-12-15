@@ -1,4 +1,4 @@
-import { appLanguage, languages, t } from './i18n.js';
+import { appLanguage, languages, localizedLink, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 import { downloadLink } from './file-download.js';
 import { markLessonProgress, syncLessonProgress } from './learning-progress.js';
@@ -46,6 +46,11 @@ function atLevel(lesson) {
     progressId: variant ? lesson.id + ':' + level : lesson.id,
     level,
   };
+}
+
+function lessonTool(route, lesson) {
+  const query = new URLSearchParams({ lesson: lesson.id, level: lesson.level });
+  return localizedLink('./' + route + '.html?' + query);
 }
 
 function photoPath(lesson) {
@@ -449,7 +454,7 @@ function renderVideo(lesson, complete) {
     actions.append(link);
     if (document.documentElement.hasAttribute('data-vercel')) {
       const watch = element('a', t('Watch together'), 'tool-button');
-      watch.href = './youtube.html?lesson=' + encodeURIComponent(lesson.id) + '&level=' + level;
+      watch.href = lessonTool('youtube', lesson);
       actions.append(watch);
     }
     const embed = element('div', undefined, 'youtube-stage');
@@ -570,7 +575,7 @@ function showFormat(button) {
     const tools = element('div', undefined, 'tool-actions');
     for (const [route,label] of [['books','Read as a 3D book'],['dashboards','Explore lesson data']]) {
       const link = element('a', t(label), 'tool-button');
-      link.href = './' + route + '.html?lesson=' + encodeURIComponent(currentLesson.id) + '&level=' + level;
+      link.href = lessonTool(route, currentLesson);
       tools.append(link);
     }
     lessonPanel.append(tools);

@@ -4,10 +4,6 @@
    Layouts: sanctuary (default) | bento | dock | editorial | rail
    ========================================================================== */
 
-@view-transition {
-  navigation: auto;
-}
-
 /* Smooth top page-transition loading bar (eliminates jarring gaps between pages) */
 .route-progress-bar {
   position: fixed;
