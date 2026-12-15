@@ -24,7 +24,6 @@ struct ContentView: View {
                 reloadTrigger: $reloadTrigger,
                 onCheckUpdates: { updater.checkForUpdates(manual: true) }
             )
-            .ignoresSafeArea(edges: .bottom)
 
             if isOffline {
                 VStack(spacing: 16) {

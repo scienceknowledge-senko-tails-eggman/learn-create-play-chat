@@ -145,15 +145,8 @@
     align-items: flex-start;
     gap: 6px;
   }
-  .downloads-filter-pills {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    width: 100%;
-    padding-bottom: 4px;
-    scrollbar-width: none;
-  }
-  .downloads-filter-pills::-webkit-scrollbar { display: none; }
-  .downloads-filter-pill { flex: none; }
+  /* Wrap instead of hidden side-scrolling so every platform stays visible. */
+  .downloads-filter-pills { width: 100%; }
 }
 
 .downloads-filter-tag {
@@ -449,4 +442,34 @@
   .download-link { transition: none; }
   .download-link:hover,
   .download-link:focus-visible { transform: none; }
+}
+
+/* Action rows and secondary buttons (iOS installers, Mac chip choice, copy buttons). */
+main#main .tool-actions,
+.downloads-recommended .tool-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+main#main .tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line, #dad3c7);
+  border-radius: 10px;
+  background: var(--theme-surface, #fcfbf8);
+  color: var(--theme-accent, #2855c7);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+main#main .tool-button:hover,
+main#main .tool-button:focus-visible {
+  border-color: var(--theme-accent, #2855c7);
+  background: var(--theme-tint, #eaeef7);
 }
