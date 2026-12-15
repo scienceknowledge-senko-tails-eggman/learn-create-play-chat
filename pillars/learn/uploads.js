@@ -381,7 +381,7 @@ form.addEventListener('submit', async (event) => {
   announce('Saving your learning entry…');
   try {
     await session;
-    data.files = await Promise.all(files.map(asBase64));
+    data.files = await Promise.all(files.map((file) => asBase64(file)));
     const { entry, pending } = await request('/api/uploads/save', data);
     if (version !== routeVersion) return;
     selectScope('mine');
