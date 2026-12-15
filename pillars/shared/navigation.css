@@ -233,7 +233,8 @@
 }
 .site-header .preferences-panel {
   inset-inline: auto 0;
-  z-index: 40;
+  z-index: 95;
+  max-width: calc(100vw - 24px);
 }
 .header.site-header .preferences { position: relative; }
 .header.site-header .preferences summary {

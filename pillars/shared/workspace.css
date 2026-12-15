@@ -357,14 +357,23 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   border-radius: 16px;
   background: var(--theme-surface, #ffffff);
   color: var(--theme-surface-ink, #182032);
-  box-shadow: 0 12px 28px rgba(24, 32, 50, 0.12);
+  box-shadow: 0 12px 28px rgba(24, 32, 50, 0.16);
+  box-sizing: border-box;
+}
+.presence-roster-panel.is-sidebar-panel {
+  width: 100%;
+  max-width: 100%;
 }
 .presence-roster-panel.is-header-panel {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 60;
-  width: min(320px, calc(100vw - 24px));
+  position: fixed;
+  top: 64px;
+  left: 12px;
+  margin-top: 0;
+  z-index: 1200;
+  width: min(340px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .presence-roster-header {
   display: flex;
