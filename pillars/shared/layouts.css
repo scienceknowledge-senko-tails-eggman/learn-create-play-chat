@@ -446,7 +446,8 @@ dialog[open] {
 @media (min-width: 861px) {
   [data-site-layout="sanctuary"][data-workspace-ready] .workspace-bar {
     top: 10px;
-    width: min(1160px, calc(100% - 28px));
+    width: fit-content;
+    max-width: calc(100% - 28px);
     margin: 10px auto 0;
     border-radius: 999px;
     border: 1px solid var(--line, #e2dcd1);

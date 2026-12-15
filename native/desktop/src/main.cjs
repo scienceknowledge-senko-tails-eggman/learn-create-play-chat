@@ -271,14 +271,17 @@ function configureSessionPermissions(appSession) {
         }
         const sources = await desktopCapturer.getSources({ types: ['screen', 'window'] });
         if (sources.length > 0) {
-          callback({ video: sources[0], audio: 'loopback' });
+          // System audio capture ('loopback') only works on Windows; asking for it elsewhere fails the share.
+          const stream = { video: sources[0] };
+          if (process.platform === 'win32') stream.audio = 'loopback';
+          callback(stream);
         } else {
           callback({});
         }
       } catch {
         callback({});
       }
-    });
+    }, { useSystemPicker: true }); // macOS 15+: let the person choose the screen or window to share.
   }
 }
 

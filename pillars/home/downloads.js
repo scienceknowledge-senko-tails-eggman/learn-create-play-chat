@@ -53,20 +53,40 @@ async function detectClientEnvironment() {
   else if (/win/i.test(platformStr) || /windows/i.test(ua)) os = 'windows';
 
   let arch = (os === 'android' || os === 'ios') ? 'arm64' : 'x64';
+  let archKnown = os === 'android' || os === 'ios';
   if (typeof navigator.userAgentData?.getHighEntropyValues === 'function') {
     try {
       const entropy = await navigator.userAgentData.getHighEntropyValues(['architecture']);
       const detected = String(entropy?.architecture || '').toLowerCase();
-      if (detected.includes('arm')) arch = 'arm64';
-      else if (detected.includes('x86') || detected.includes('x64')) arch = 'x64';
+      if (detected.includes('arm')) { arch = 'arm64'; archKnown = true; }
+      else if (detected.includes('x86') || detected.includes('x64')) { arch = 'x64'; archKnown = true; }
     } catch {
       // Fallback to UA heuristics below.
     }
   } else if (/aarch64|arm64/i.test(ua)) {
     arch = 'arm64';
+    archKnown = true;
+  }
+
+  // Safari and Firefox on Apple Silicon still say "Intel Mac" in the user agent, so ask the GPU instead.
+  if (os === 'macos' && !archKnown) {
+    const renderer = readGpuName();
+    if (/apple m\d/i.test(renderer)) arch = 'arm64';
+    else if (/intel|amd|radeon|nvidia/i.test(renderer)) arch = 'x64';
+    else arch = 'unknown';
   }
 
   return { os, arch };
+}
+
+function readGpuName() {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER) || '');
+  } catch {
+    return '';
+  }
 }
 
 function createDownloadLink(asset, highlightPrimary) {
@@ -115,6 +135,10 @@ function renderRecommendedBar(container, manifest, env) {
   const platform = manifest.platforms?.[env.os];
   const assets = platform?.assets || [];
   if (!assets.length) return;
+  if (env.os === 'macos' && env.arch === 'unknown') {
+    renderMacChipChoice(container, platform, assets);
+    return;
+  }
   const chosen = assets.find((item) => item.arch === env.arch && item.primary)
     || assets.find((item) => item.arch === env.arch)
     || assets.find((item) => item.primary)
@@ -132,6 +156,26 @@ function renderRecommendedBar(container, manifest, env) {
   button.href = chosen.downloadUrl;
   button.setAttribute('download', chosen.name);
   box.append(copy, button);
+  container.append(box);
+}
+
+function renderMacChipChoice(container, platform, assets) {
+  const box = el('div', undefined, 'downloads-recommended');
+  const copy = el('div');
+  copy.append(
+    el('h3', `${t('Recommended for your device')}: ${platform.name}`),
+    el('p', t('Not sure which Mac you have? Open the Apple menu, choose About This Mac, and check "Chip" (M1 or newer means Apple Silicon).')),
+  );
+  const actions = el('div', undefined, 'tool-actions');
+  for (const [arch, label] of [['arm64', t('Apple Silicon (M1 or newer)')], ['x64', t('Intel Mac')]]) {
+    const asset = assets.find((item) => item.arch === arch && item.primary) || assets.find((item) => item.arch === arch);
+    if (!asset) continue;
+    const button = el('a', label, arch === 'arm64' ? 'primary' : 'tool-button');
+    button.href = asset.downloadUrl;
+    button.setAttribute('download', asset.name);
+    actions.append(button);
+  }
+  box.append(copy, actions);
   container.append(box);
 }
 
@@ -340,7 +384,7 @@ async function mountDownloads(root) {
 
   const filterState = {
     os: env.os,
-    arch: env.arch,
+    arch: env.arch === 'unknown' ? 'all' : env.arch,
   };
 
   function render() {

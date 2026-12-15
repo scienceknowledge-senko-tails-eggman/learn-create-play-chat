@@ -10,7 +10,11 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
+import android.content.ContentValues
 import org.json.JSONObject
+import java.io.File
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -33,6 +37,10 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
 class MainActivity : AppCompatActivity() {
@@ -44,6 +52,12 @@ class MainActivity : AppCompatActivity() {
 
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
+    private var fullscreenView: View? = null
+    private var fullscreenCallback: WebChromeClient.CustomViewCallback? = null
+    private lateinit var root: FrameLayout
+
+    // Set from page JavaScript on each touch, so drawing or scrolling an inner panel never reloads the page.
+    @Volatile private var pullToRefreshAllowed = true
 
     private val siteUri: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val trustedAuthHosts = setOf("github.com", "api.github.com")
@@ -93,7 +107,21 @@ class MainActivity : AppCompatActivity() {
             installPermissionLauncher.launch(intent)
         }
 
-        val root = FrameLayout(this)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#FAF9F6")) }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or
+                    WindowInsetsCompat.Type.displayCutout() or
+                    WindowInsetsCompat.Type.ime()
+            )
+            if (fullscreenView == null) {
+                view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            } else {
+                view.setPadding(0, 0, 0, 0)
+            }
+            WindowInsetsCompat.CONSUMED
+        }
         swipeRefresh = SwipeRefreshLayout(this).apply {
             setColorSchemeColors(Color.parseColor("#6040AE"))
             setOnRefreshListener {
@@ -134,9 +162,9 @@ class MainActivity : AppCompatActivity() {
                 userAgentString = "$userAgentString LearnCreatePlayChatNative/${BuildConfig.VERSION_NAME}"
             }
             addJavascriptInterface(NativeBridge(), "lcpcAndroidBridge")
-            setOnScrollChangeListener { _, _, scrollY, _, _ ->
-                swipeRefresh.isEnabled = scrollY == 0
-            }
+        }
+        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            !pullToRefreshAllowed || webView.canScrollVertically(-1)
         }
 
         CookieManager.getInstance().apply {
@@ -174,6 +202,30 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
+                if (view == null) return
+                if (fullscreenView != null) {
+                    callback?.onCustomViewHidden()
+                    return
+                }
+                fullscreenView = view
+                fullscreenCallback = callback
+                root.addView(view, FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT
+                ))
+                swipeRefresh.visibility = View.GONE
+                WindowInsetsControllerCompat(window, root).apply {
+                    hide(WindowInsetsCompat.Type.systemBars())
+                    systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                }
+                ViewCompat.requestApplyInsets(root)
+            }
+
+            override fun onHideCustomView() {
+                exitFullscreen()
+            }
+
             override fun onPermissionRequest(request: PermissionRequest?) {
                 if (request == null) return
                 val originHost = request.origin?.host
@@ -221,6 +273,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
+            if (url.startsWith("blob:") || url.startsWith("data:")) {
+                val fileName = URLUtil.guessFileName(url, contentDisposition, mimeType)
+                saveInPageFile(url, fileName, mimeType)
+                return@setDownloadListener
+            }
             runCatching {
                 val request = DownloadManager.Request(Uri.parse(url)).apply {
                     setMimeType(mimeType)
@@ -245,7 +302,10 @@ class MainActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) {
+                if (fullscreenView != null) {
+                    fullscreenCallback?.onCustomViewHidden()
+                    exitFullscreen()
+                } else if (webView.canGoBack()) {
                     webView.goBack()
                 } else {
                     isEnabled = false
@@ -296,6 +356,19 @@ class MainActivity : AppCompatActivity() {
                 return Promise.resolve({ ok: true });
               }
             };
+            if (!window.lcpcPullGuard) {
+              window.lcpcPullGuard = true;
+              var blocksPull = function(target) {
+                for (var node = target; node && node !== document.body; node = node.parentElement) {
+                  if (node.matches && node.matches('canvas, iframe, video, textarea, select, input[type=range], [contenteditable=""], [contenteditable=true], [data-no-pull-refresh]')) return true;
+                  if (node.scrollTop > 0) return true;
+                }
+                return false;
+              };
+              document.addEventListener('touchstart', function(event) {
+                window.lcpcAndroidBridge.setPullToRefreshAllowed(!blocksPull(event.target));
+              }, { capture: true, passive: true });
+            }
         """.trimIndent()
         view?.evaluateJavascript(script, null)
     }
@@ -328,10 +401,67 @@ class MainActivity : AppCompatActivity() {
                 setBackgroundColor(Color.parseColor("#6040AE"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
-                    visibility = View.GONE
+                    offlineOverlay.visibility = View.GONE
                     webView.loadUrl(BuildConfig.SITE_URL)
                 }
             })
+        }
+    }
+
+    private fun exitFullscreen() {
+        val view = fullscreenView ?: return
+        root.removeView(view)
+        fullscreenView = null
+        fullscreenCallback = null
+        swipeRefresh.visibility = View.VISIBLE
+        WindowInsetsControllerCompat(window, root).show(WindowInsetsCompat.Type.systemBars())
+        ViewCompat.requestApplyInsets(root)
+    }
+
+    private fun saveInPageFile(url: String, fileName: String, mimeType: String?) {
+        val safeName = JSONObject.quote(fileName)
+        val safeType = JSONObject.quote(mimeType ?: "application/octet-stream")
+        val safeUrl = JSONObject.quote(url)
+        val script = """
+            (function() {
+              fetch($safeUrl).then(function(response) { return response.blob(); }).then(function(blob) {
+                var reader = new FileReader();
+                reader.onloadend = function() {
+                  var data = String(reader.result || '');
+                  window.lcpcAndroidBridge.saveFile($safeName, blob.type || $safeType, data.slice(data.indexOf(',') + 1));
+                };
+                reader.readAsDataURL(blob);
+              }).catch(function() { window.lcpcAndroidBridge.saveFailed(); });
+            })();
+        """.trimIndent()
+        webView.evaluateJavascript(script, null)
+    }
+
+    private fun writeToDownloads(fileName: String, mimeType: String, bytes: ByteArray): Boolean {
+        val cleanName = fileName.replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "download" }
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val values = ContentValues().apply {
+                    put(MediaStore.Downloads.DISPLAY_NAME, cleanName)
+                    put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                    put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
+                val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                    ?: return@runCatching false
+                contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return@runCatching false
+            } else {
+                @Suppress("DEPRECATION")
+                val folder = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                folder.mkdirs()
+                File(folder, cleanName).writeBytes(bytes)
+            }
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun showToast(message: String) {
+        runOnUiThread {
+            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -339,6 +469,23 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun checkForUpdates() {
             updater.checkForUpdates(manual = true)
+        }
+
+        @JavascriptInterface
+        fun setPullToRefreshAllowed(allowed: Boolean) {
+            pullToRefreshAllowed = allowed
+        }
+
+        @JavascriptInterface
+        fun saveFile(fileName: String, mimeType: String, base64Data: String) {
+            val bytes = runCatching { Base64.decode(base64Data, Base64.DEFAULT) }.getOrNull()
+            val saved = bytes != null && writeToDownloads(fileName, mimeType, bytes)
+            showToast(if (saved) "Saved to Downloads: $fileName" else "Could not save $fileName")
+        }
+
+        @JavascriptInterface
+        fun saveFailed() {
+            showToast("Could not save this file")
         }
     }
 }

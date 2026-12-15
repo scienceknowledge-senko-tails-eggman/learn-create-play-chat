@@ -59,6 +59,7 @@ struct PlaygroundWebView: UIViewRepresentable {
         config.userContentController = contentController
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
+        config.applicationNameForUserAgent = "Mobile/15E148 Safari/604.1 LearnCreatePlayChatNative/\(appVersion)"
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
@@ -66,7 +67,6 @@ struct PlaygroundWebView: UIViewRepresentable {
         webView.allowsBackForwardNavigationGestures = true
         webView.scrollView.bouncesZoom = false
         webView.scrollView.keyboardDismissMode = .interactive
-        webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 LearnCreatePlayChatNative/\(appVersion)"
 
         let refreshControl = UIRefreshControl()
         refreshControl.tintColor = UIColor(red: 0.376, green: 0.251, blue: 0.682, alpha: 1.0)
@@ -85,7 +85,7 @@ struct PlaygroundWebView: UIViewRepresentable {
         }
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler, WKDownloadDelegate {
         private let parent: PlaygroundWebView
         weak var webView: WKWebView?
         var lastReloadTrigger: Int
@@ -126,6 +126,10 @@ struct PlaygroundWebView: UIViewRepresentable {
         ) {
             guard let target = navigationAction.request.url else {
                 decisionHandler(.allow)
+                return
+            }
+            if navigationAction.shouldPerformDownload {
+                decisionHandler(.download)
                 return
             }
             if navigationAction.targetFrame?.isMainFrame == false {
@@ -170,6 +174,150 @@ struct PlaygroundWebView: UIViewRepresentable {
             } else {
                 decisionHandler(.deny)
             }
+        }
+
+        // MARK: Links that open a new window (target="_blank" or window.open)
+
+        func webView(
+            _ webView: WKWebView,
+            createWebViewWith configuration: WKWebViewConfiguration,
+            for navigationAction: WKNavigationAction,
+            windowFeatures: WKWindowFeatures
+        ) -> WKWebView? {
+            guard let target = navigationAction.request.url else { return nil }
+            if isAllowedInApp(target) {
+                webView.load(navigationAction.request)
+            } else if let scheme = target.scheme?.lowercased(), ["https", "http", "mailto"].contains(scheme) {
+                UIApplication.shared.open(target)
+            }
+            return nil
+        }
+
+        // MARK: JavaScript alert, confirm, and prompt
+        // Without these, WKWebView silently returns false/nil, which breaks every delete and rename button.
+
+        private func presentAlert(_ alert: UIAlertController, fallback: () -> Void) {
+            guard let presenter = Self.topViewController() else {
+                fallback()
+                return
+            }
+            presenter.present(alert, animated: true)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptAlertPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping () -> Void
+        ) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            presentAlert(alert, fallback: completionHandler)
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptConfirmPanelWithMessage message: String,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping (Bool) -> Void
+        ) {
+            let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+            presentAlert(alert) { completionHandler(false) }
+        }
+
+        func webView(
+            _ webView: WKWebView,
+            runJavaScriptTextInputPanelWithPrompt prompt: String,
+            defaultText: String?,
+            initiatedByFrame frame: WKFrameInfo,
+            completionHandler: @escaping (String?) -> Void
+        ) {
+            let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+            alert.addTextField { field in field.text = defaultText }
+            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+                completionHandler(alert.textFields?.first?.text ?? "")
+            })
+            presentAlert(alert) { completionHandler(nil) }
+        }
+
+        // MARK: File downloads (exports, blob: links, attachments)
+
+        func webView(
+            _ webView: WKWebView,
+            decidePolicyFor navigationResponse: WKNavigationResponse,
+            decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void
+        ) {
+            let isAttachment = (navigationResponse.response as? HTTPURLResponse)?
+                .value(forHTTPHeaderField: "Content-Disposition")?
+                .lowercased()
+                .hasPrefix("attachment") ?? false
+            if isAttachment || !navigationResponse.canShowMIMEType {
+                decisionHandler(.download)
+            } else {
+                decisionHandler(.allow)
+            }
+        }
+
+        func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload) {
+            download.delegate = self
+        }
+
+        private var downloadDestinations: [ObjectIdentifier: URL] = [:]
+
+        func download(
+            _ download: WKDownload,
+            decideDestinationUsing response: URLResponse,
+            suggestedFilename: String,
+            completionHandler: @escaping (URL?) -> Void
+        ) {
+            let folder = FileManager.default.temporaryDirectory
+                .appendingPathComponent("downloads-\(UUID().uuidString)", isDirectory: true)
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            } catch {
+                completionHandler(nil)
+                return
+            }
+            let safeName = suggestedFilename.isEmpty ? "download" : suggestedFilename
+            let destination = folder.appendingPathComponent(safeName)
+            downloadDestinations[ObjectIdentifier(download)] = destination
+            completionHandler(destination)
+        }
+
+        func downloadDidFinish(_ download: WKDownload) {
+            guard let fileURL = downloadDestinations.removeValue(forKey: ObjectIdentifier(download)) else { return }
+            DispatchQueue.main.async {
+                guard let presenter = Self.topViewController() else { return }
+                let sheet = UIActivityViewController(activityItems: [fileURL], applicationActivities: nil)
+                sheet.popoverPresentationController?.sourceView = presenter.view
+                sheet.popoverPresentationController?.sourceRect = CGRect(
+                    x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 0, height: 0)
+                presenter.present(sheet, animated: true)
+            }
+        }
+
+        func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?) {
+            downloadDestinations.removeValue(forKey: ObjectIdentifier(download))
+        }
+
+        private static func topViewController() -> UIViewController? {
+            let root = UIApplication.shared.connectedScenes
+                .compactMap { $0 as? UIWindowScene }
+                .flatMap { $0.windows }
+                .first { $0.isKeyWindow }?
+                .rootViewController
+            var top = root
+            while let presented = top?.presentedViewController {
+                top = presented
+            }
+            return top
         }
     }
 }
