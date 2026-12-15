@@ -1006,7 +1006,7 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 @media (max-width: 480px) {
   .workspace-location::before { display: none; }
   .workspace-look-btn > span:last-child,
-  .workspace-tools-btn > span:last-child {
+  .workspace-tools-btn > span:not(.workspace-icon, .workspace-chevron) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1015,3 +1015,6 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   }
   .workspace-look-btn, .workspace-tools-btn { min-width: 40px; justify-content: center; }
 }
+
+/* The Apps page already has an active Apps button, so the location pill would repeat it. */
+.workspace-bar-left:has(.workspace-apps-btn[aria-current="page"]) .workspace-location { display: none; }
