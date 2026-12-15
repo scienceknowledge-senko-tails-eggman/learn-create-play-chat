@@ -19,7 +19,7 @@ To keep the codebase calm and easy to navigate for both humans and AI agents, th
 | **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world walking + text/voice/video rooms, helper rooms, live presence) | [Chat README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Small shared core: API client, themes/Look Studio, top/bottom workspace bars, languages, offline sync | [Shared README](pillars/shared/README.md) |
 
-- **Human & AI Contributor Guide (Single Source of Truth)**: [AGENTS.md](AGENTS.md) (auto-detected by Codex, Claude, Gemini, Copilot, Cursor, and Windsurf)
+- **Human & AI Contributor Guide (Single Source of Truth)**: [AGENTS.md](AGENTS.md) (auto-detected by ChatGPT/OpenAI Codex, Claude Code, Gemini/Antigravity, GitHub Copilot, Cursor, Windsurf, Cline/Roo Code, Aider, Continue, Amazon Q, JetBrains Junie, and `llms.txt` readers)
 - **Plain-English Code Style Guide**: [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md)
 - **Machine-Readable Pillar Map**: [pillars/pillars.json](pillars/pillars.json)
 - **Heavy Static CDN Assets**: `prototype/media/`, `prototype/i18n/`, and `prototype/games/godot/editor/` stay in `prototype/` so live jsDelivr links never break.

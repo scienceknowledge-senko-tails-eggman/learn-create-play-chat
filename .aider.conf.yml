@@ -1,0 +1,6 @@
+# Aider auto-context for Learn Create Play Chat
+# Always load AGENTS.md and pillars/pillars.json so Aider respects pillar boundaries and plain-English style.
+read:
+  - AGENTS.md
+  - pillars/pillars.json
+  - docs/STYLE_GUIDE.md
