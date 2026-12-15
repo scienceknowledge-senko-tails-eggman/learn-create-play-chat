@@ -100,5 +100,6 @@ I haven’t chosen a license for my own contributions yet. Bundled third-party c
 
 - **OpenAI Codex** contributed implementation, testing, and documentation. [Codex on GitHub](https://github.com/codex)
 - **Google Antigravity (Gemini)** contributed Shared Apps network support, sandbox snapshot provisioning, multi-DEX APK support, testing, and documentation. [Antigravity on GitHub](https://github.com/google-antigravity)
+- **Anthropic Claude (Claude Code)** contributed the cross-platform audit (browser, desktop, and mobile on every OS), native app fixes for iOS, Android, and desktop, top-bar and downloads page fixes, and testing. [Claude Code](https://claude.com/claude-code)
 
 That’s my story, or maybe just the project’s story so far. See you around.

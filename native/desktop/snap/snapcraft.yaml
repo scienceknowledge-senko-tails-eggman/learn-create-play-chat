@@ -1,6 +1,6 @@
 name: learn-create-play-chat
 base: core24
-version: '1.0.3'
+version: '1.0.4'
 summary: Free community playground synced live with the main site
 description: |
   Learn Create Play Chat is a free online clubhouse to learn, create, play,
