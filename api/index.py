@@ -1,11 +1,13 @@
 """Same-origin Vercel entry point for the community API."""
 from contextlib import closing, contextmanager
 from email.message import Message
+from functools import lru_cache
 from http import HTTPStatus
 from io import BytesIO
 import logging
 import os
 from pathlib import Path
+from threading import Lock
 import re
 import shutil
 import sys
@@ -31,6 +33,14 @@ CLOUD_ROUTES = {
     "/api/activity/create": hosted_voice.create_activity,
     "/api/activity/join": hosted_voice.join_activity,
 }
+
+
+# Players in the same round often submit simultaneously. Queue their writes
+# before opening transactions on this worker. The database still enforces
+# uniqueness across workers and after a lock is evicted.
+@lru_cache(maxsize=128)
+def round_lock(game):
+    return Lock()
 
 
 def request_path(environ):
@@ -100,6 +110,11 @@ class HostedRequest(server.Handler):
     def api(self, url, routes, data):
         if self.command == "POST":
             routes = CLOUD_ROUTES
+            if url.path in ("/api/learning/question", "/api/learning/answer"):
+                game = data.get("game")
+                if isinstance(game, str) and 0 < len(game) <= 60:
+                    with round_lock(game):
+                        return super().api(url, routes, data)
             if url.path == "/api/uploads/save" and sum(len(content) for _, content in data["files"]) > MAX_UPLOAD:
                 self.json_response(413, {"error": "New attachments can total up to 3 MiB per save."})
                 return

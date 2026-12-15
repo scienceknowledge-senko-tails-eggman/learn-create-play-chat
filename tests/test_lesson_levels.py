@@ -72,6 +72,10 @@ class LessonTests(unittest.TestCase):
             self.assertEqual(question["choices"], [choice[0] for choice in expected["choices"]])
             answer = practice.answer(self.db, "b", dict(data, choice=expected["correct"]))
             self.assertTrue(answer["feedback"]["correct"])
+            replay = practice.answer(self.db, "b", dict(data, choice=expected["correct"]))
+            self.assertEqual(replay["position"], 1)
+            self.assertEqual(replay["leaderboard"], answer["leaderboard"])
+            self.assertEqual(replay["feedback"], answer["feedback"])
 
     def test_default_and_invalid_level(self):
         self.assertTrue(all(q["level"] == "easy" for q in practice.questions_from_library()))
