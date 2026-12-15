@@ -1,10 +1,13 @@
 import json
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST_PATH = ROOT / "pillars" / "pillars.json"
 EXPECTED_PILLARS = ("home", "learn", "create", "play", "chat")
+CDN_PREFIXES = ("media/", "i18n/", "vendor/", "games/godot/editor/")
+GENERATED_ASSETS = {"computer-live.js"}
 
 
 class PillarStructureTest(unittest.TestCase):
@@ -20,6 +23,23 @@ class PillarStructureTest(unittest.TestCase):
         for rel_path in ("README.md", "AGENTS.md", "docs/STYLE_GUIDE.md", "pillars/shared/README.md"):
             self.assertTrue((ROOT / rel_path).is_file(), f"Missing guide: {rel_path}")
 
+    def test_universal_ai_auto_detection_files_stay_concise(self):
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+        ai_files = manifest.get("aiEntryFiles", [])
+        self.assertGreaterEqual(len(ai_files), 5)
+        for rel_path in ai_files:
+            path = ROOT / rel_path
+            with self.subTest(ai_file=rel_path):
+                self.assertTrue(path.is_file(), f"Missing AI instruction file: {rel_path}")
+                text = path.read_text(encoding="utf-8")
+                line_count = len(text.splitlines())
+                if rel_path == "AGENTS.md":
+                    self.assertLessEqual(line_count, 85, "Keep AGENTS.md concise and readable.")
+                else:
+                    self.assertIn("AGENTS.md", text)
+                    self.assertLessEqual(line_count, 35, f"Keep {rel_path} as a short pointer card.")
+        self.assertTrue((ROOT / ".github" / "pull_request_template.md").is_file())
+
     def test_every_pillar_has_guides_pages_and_backend_modules(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         for pillar_id, config in manifest["pillars"].items():
@@ -32,6 +52,30 @@ class PillarStructureTest(unittest.TestCase):
                     self.assertTrue((folder / page).is_file(), f"Missing page {config['folder']}/{page}")
                 for module in config["backendModules"]:
                     self.assertTrue((ROOT / module).is_file(), f"Missing backend module {module}")
+
+    def test_cross_pillar_html_links_resolve_to_existing_files(self):
+        known_assets = set(GENERATED_ASSETS)
+        for folder in ("home", "learn", "create", "play", "chat", "shared"):
+            base = ROOT / "pillars" / folder
+            for item in base.rglob("*"):
+                if item.is_file():
+                    known_assets.add(item.relative_to(base).as_posix())
+        for item in (ROOT / "deploy" / "vercel").glob("*"):
+            if item.is_file():
+                known_assets.add(item.name)
+
+        for html_file in sorted((ROOT / "pillars").rglob("*.html")):
+            if html_file.parent.name == "godot":
+                continue
+            text = html_file.read_text(encoding="utf-8")
+            for _, ref in re.findall(r'(href|src)="(\./[^"#?]+)', text):
+                rel = ref[2:].rstrip("/")
+                if not rel or rel.startswith(CDN_PREFIXES):
+                    continue
+                if rel == "games/godot":
+                    rel = "games/godot/index.html"
+                with self.subTest(page=str(html_file.relative_to(ROOT)), ref=ref):
+                    self.assertIn(rel, known_assets, f"Broken local reference {ref} in {html_file}")
 
     def test_cdn_assets_folder_stays_intact(self):
         for rel_dir in ("prototype/media", "prototype/i18n", "prototype/games/godot/editor"):

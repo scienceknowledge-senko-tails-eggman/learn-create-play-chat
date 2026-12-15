@@ -10,7 +10,7 @@ let sessionGeneration = 0;
 let inFlightSession = null;
 let cachedSession = null;
 let cachedSessionAt = 0;
-const SESSION_CACHE_MS = 15000;
+const SESSION_CACHE_MS = 45000;
 
 function sessionType(path, payload, options) {
   if (path !== '/api/session' || !payload || typeof payload !== 'object') return null;

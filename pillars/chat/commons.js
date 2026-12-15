@@ -117,8 +117,16 @@ function walk(dx, dy) {
   if (reduced) step(start);
   else walking = requestAnimationFrame(step);
 }
+let walkSyncTimer = null;
+function scheduleWalkSync() {
+  clearTimeout(walkSyncTimer);
+  walkSyncTimer = setTimeout(() => void refresh(), 500);
+}
 for (const button of document.querySelectorAll('[data-walk]')) {
-  button.addEventListener('click', () => walk(...button.dataset.walk.split(',').map(Number)));
+  button.addEventListener('click', () => {
+    walk(...button.dataset.walk.split(',').map(Number));
+    scheduleWalkSync();
+  });
 }
 const toggleWorldButton = document.querySelector('#toggle-commons-world');
 const worldSection = document.querySelector('#community-world-section');
@@ -153,6 +161,7 @@ function handleMoveKey(event) {
   if (!move) return;
   event.preventDefault();
   walk(...move);
+  scheduleWalkSync();
 }
 window.addEventListener('keydown', handleMoveKey);
 async function refresh() {
@@ -203,10 +212,15 @@ async function refresh() {
     /* The local Commons stays available if the connection drops. */
   }
 }
-void refresh();
+// When embedded inside Community, wait briefly so room bootstrap completes first and shares the session cache.
+if (worldSection) {
+  setTimeout(() => void refresh(), 1500);
+} else {
+  void refresh();
+}
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void refresh();
 });
 setInterval(() => {
   if (!document.hidden) void refresh();
-}, 8000);
+}, 15000);

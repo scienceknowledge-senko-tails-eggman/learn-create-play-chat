@@ -3,15 +3,16 @@
 **Branch:** `pillar/chat` (merges into `main`)
 **Live Site:** [https://learn-create-play-chat.vercel.app/community.html](https://learn-create-play-chat.vercel.app/community.html)
 
-The **Chat** pillar powers real-time hangouts across the site: Community text, voice, and video rooms, private helper rooms, direct messages, live online presence, and the walkable 3D Commons.
+The **Chat** pillar brings real-time hangouts together into **Community & 3D World**: an open-world 3D clubhouse where you can walk around freely while chatting, talking in voice/video rooms, using private helper rooms, or sending direct messages.
 
 ## Pages & Scripts
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/community.html` | `community.html`, `community.js`, `community.css`, `voice.js`, `voice-capture.js` | Shared chat rooms, voice/camera rooms, live captions, direct messages, and private AI helper rooms |
-| `/commons.html` | `commons.html`, `commons.js`, `commons.css` | Walkable 3D Commons showing online avatars and device badges |
-| Site-wide Presence | `presence.js` | Tracks active visitors gently across pages and updates the online counter |
+| `/community.html` | `community.html`, `community.js`, `community.css`, `commons.js`, `commons.css`, `voice.js`, `voice-capture.js` | Open-world 3D clubhouse merged with shared chat, voice/camera rooms, live captions, direct messages, and private AI helper rooms |
+| Site-wide Presence | `presence.js` | Tracks online visitors gently across pages (automatically yields to `commons.js` when the 3D world is mounted) |
+
+*(Standalone `/commons.html` remains available for older bookmarks.)*
 
 ## Connected Backend Modules
 
