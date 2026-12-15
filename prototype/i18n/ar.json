@@ -1779,5 +1779,14 @@
   "Move focus to the first item on the page": "نقل التركيز إلى العنصر الأول في الصفحة",
   "This interrupts the task and leaves the wrong values in place.": "يؤدي هذا إلى مقاطعة المهمة وترك القيم الخاطئة في مكانها.",
   "Update the accessible table and announce the new result": "قم بتحديث الجدول الذي يمكن الوصول إليه وإعلان النتيجة الجديدة",
-  "Both the underlying data and the notification must reflect the selected month.": "يجب أن تعكس كل من البيانات الأساسية والإشعار الشهر المحدد."
+  "Both the underlying data and the notification must reflect the selected month.": "يجب أن تعكس كل من البيانات الأساسية والإشعار الشهر المحدد.",
+  "Loading rooms…": "جارٍ تحميل الغرف…",
+  "Connecting to Community…": "جارٍ الاتصال بالمجتمع…",
+  "Try again": "حاول مرة أخرى",
+  "Connecting to voice. Room chat is available.": "جارٍ الاتصال بالصوت. دردشة الغرفة متاحة الآن.",
+  "Delete this private room and its messages?": "هل تريد حذف هذه الغرفة الخاصة ورسائلها؟",
+  "Message": "رسالة",
+  "No matching profiles.": "لا توجد ملفات شخصية مطابقة.",
+  "Only the two people in this conversation can read its messages.": "فقط الشخصان في هذه المحادثة يمكنهما قراءة رسائلها.",
+  "3D graphics are unavailable here. Use the keyboard board below.": "الرسومات ثلاثية الأبعاد غير متاحة هنا. استخدم لوحة المفاتيح أدناه."
 }

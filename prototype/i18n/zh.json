@@ -1779,5 +1779,14 @@
   "Move focus to the first item on the page": "将焦点移至页面上的第一项",
   "This interrupts the task and leaves the wrong values in place.": "这会中断任务并留下错误的值。",
   "Update the accessible table and announce the new result": "更新可访问表并公布新结果",
-  "Both the underlying data and the notification must reflect the selected month.": "基础数据和通知都必须反映所选月份。"
+  "Both the underlying data and the notification must reflect the selected month.": "基础数据和通知都必须反映所选月份。",
+  "Loading rooms…": "正在加载房间…",
+  "Connecting to Community…": "正在连接社区…",
+  "Try again": "重试",
+  "Connecting to voice. Room chat is available.": "正在连接语音，房间聊天现已可用。",
+  "Delete this private room and its messages?": "确定删除此私人房间及其消息吗？",
+  "Message": "私信",
+  "No matching profiles.": "没有匹配的个人资料。",
+  "Only the two people in this conversation can read its messages.": "只有此对话中的两位成员可以阅读其中的消息。",
+  "3D graphics are unavailable here. Use the keyboard board below.": "此处无法显示 3D 图形，请使用下方的键盘棋盘。"
 }
