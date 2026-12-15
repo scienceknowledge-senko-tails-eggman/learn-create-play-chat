@@ -278,9 +278,6 @@ html[data-experience]:not([data-high-contrast], [data-site-theme]) {
 :where([data-experience="themes"]) .site-theme-preview { box-shadow: 0 .35rem rgba(24, 32, 50, 0.1); transform: perspective(600px) rotateX(4deg); transition: transform .28s ease; }
 :where([data-experience="themes"]) .library-theme-card:is(:hover,:focus-within) .site-theme-preview { transform: perspective(600px) translateY(-3px) rotateX(0); }
 
-:where([data-experience="task"]) .page main { padding-inline: clamp(0rem, 2.8vw, 2rem); }
-:where([data-experience="task"]) #page-title { max-width: 15ch; font-family: Georgia, serif; font-weight: 550; }
-:where([data-experience="task"]) .reply-card { border-radius: 1.25rem; }
 
 :where([data-experience="terminal"]) .tools-header { padding-block: 1.25rem; border-radius: 1rem; background: var(--theme-surface, #ffffff); border: 1px solid var(--line); }
 :where([data-experience="terminal"]) .tools-header h1 { font-family: ui-monospace,monospace; font-size: clamp(1.9rem,4.6vw,3.45rem); }

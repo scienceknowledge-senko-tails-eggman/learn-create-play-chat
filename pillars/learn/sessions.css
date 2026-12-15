@@ -100,3 +100,26 @@
 }
 .session-status { color: var(--muted); }
 .session-status.session-error { color: #873c3a; }
+
+.session-links li, #delete-dialog form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding-block: .5rem;
+}
+.session-links li + li { border-top: 1px solid var(--line); }
+.session-links a { flex: 1 1 12rem; }
+.session-secondary.delete-session { color: var(--text); border: 1px solid #ce5660; }
+#delete-dialog {
+  max-width: min(28rem, 92vw);
+  background: var(--theme-surface, white);
+  color: var(--theme-surface-ink, #172438);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.5rem;
+}
+#delete-dialog::backdrop { background: #121a365c; }
+#delete-dialog h2 { margin: 0; }
+#delete-dialog form { justify-content: flex-end; }
+#delete-dialog .delete-session { background: #a42036; color: white; }

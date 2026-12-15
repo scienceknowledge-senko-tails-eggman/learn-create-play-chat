@@ -20,7 +20,7 @@ const closeProject = createBlankProjects(document.querySelector('#blank-projects
 });
 
 const apps = {
-  photopea: ['Photopea', 'https://www.photopea.com/'],
+  photopea: ['Photopea', 'https://www.photopea.com/#%7B%7D'],
   omniclip: ['OmniClip', 'https://omniclip.app/'],
   beepbox: ['BeepBox', 'https://www.beepbox.co/'],
   audiomass: ['AudioMass', 'https://audiomass.co/'],
@@ -37,15 +37,16 @@ for (const control of document.querySelectorAll('[data-creative-app]')) {
     const frame = document.createElement('iframe');
     frame.title = name;
     frame.src = url;
-    frame.allow = 'fullscreen; autoplay';
+    frame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
     frame.referrerPolicy = 'no-referrer';
-    frame.sandbox = 'allow-scripts allow-same-origin allow-downloads allow-forms';
+    frame.sandbox = 'allow-scripts allow-same-origin allow-downloads allow-forms allow-modals';
     mount.replaceChildren(frame);
     title.textContent = name;
     link.href = url;
     link.textContent = t('Open {app} in a new tab', { app: name });
     activeLauncher = control;
     player.hidden = false;
+    player.scrollIntoView({ block: 'nearest' });
     title.focus();
   });
 }

@@ -103,6 +103,15 @@ def join(db, user, data):
     return state(db, user, {"doc": doc})
 
 
+def entry_body(kind, body):
+    if kind == "notebook":
+        if not isinstance(body, str) or len(body) > 10000:
+            raise ApiError(400, "An entry can hold up to 10,000 characters.")
+    elif not isinstance(body, str) or len(body) > 4000:
+        raise ApiError(400, "An entry can hold up to 4,000 characters.")
+    return body
+
+
 def new_item(db, user, data):
     doc = access(db, user, data)
     count = db.execute("SELECT COUNT(*) FROM study_items WHERE doc = ?", (doc["id"],)).fetchone()[0]
@@ -110,7 +119,8 @@ def new_item(db, user, data):
         raise ApiError(409, "This study space has reached its item limit.")
     item = identifier(data["newId"]) if "newId" in data else secrets.token_urlsafe(12)
     x, y = (count % 3) * .44, ((count // 3) % 4) * .25
-    db.execute("INSERT INTO study_items VALUES (?, ?, '', ?, ?, 1)", (item, doc["id"], x, y))
+    body = entry_body(doc["kind"], data.get("body", ""))
+    db.execute("INSERT INTO study_items VALUES (?, ?, ?, ?, ?, 1)", (item, doc["id"], body, x, y))
     result = state(db, user, data)
     result["added"] = item
     return result
@@ -132,9 +142,7 @@ def update(db, user, data):
     revision = data.get("revision")
     if type(revision) is not int or revision != item["revision"]:
         raise ApiError(409, "Someone changed this entry. Review their version before saving yours.")
-    body = data.get("body", item["body"])
-    if not isinstance(body, str) or len(body) > 4000:
-        raise ApiError(400, "An entry can hold up to 4,000 characters.")
+    body = entry_body(doc["kind"], data.get("body", item["body"]))
     x, y = item["x"], item["y"]
     if doc["kind"] == "whiteboard":
         x = coordinate(data.get("x", x))

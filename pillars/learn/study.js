@@ -6,7 +6,7 @@
  * Connects to: ./study-tools.js, ./offline-sync.js, ./api.js
  */
 
-import { notebookTools, saveFile, whiteboard } from './study-tools.js';
+import { notebookTools, templateBody, saveFile, whiteboard } from './study-tools.js';
 import { request } from './api.js';
 import { t } from './i18n.js';
 import { pendingWork, replaceStudyDraft } from './offline-sync.js';
@@ -61,6 +61,37 @@ function labelButton(label, callback) {
   return button;
 }
 
+const noteOptions = [...document.querySelectorAll('[data-note-option]')];
+
+function applyOptions() {
+  for (const option of noteOptions) itemArea.dataset[option.dataset.noteOption] = option.value;
+  for (const editor of editors.values()) editor.tools?.setView(itemArea.dataset.view);
+}
+
+function loadOptions(doc) {
+  const board = doc.kind === 'whiteboard';
+  byId('notebook-options').hidden = board;
+  byId('template-label').hidden = board;
+  byId('note-template').value = 'blank';
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem('lcpc:notebook:' + doc.doc)); }
+  catch { /* Use the default layout when storage is unavailable. */ }
+  for (const option of noteOptions) {
+    option.value = saved?.[option.dataset.noteOption] || '';
+    if (option.selectedIndex < 0) option.selectedIndex = 0;
+  }
+  applyOptions();
+}
+
+function saveOptions() {
+  applyOptions();
+  const settings = Object.fromEntries(noteOptions.map(option => [option.dataset.noteOption, option.value]));
+  try { localStorage.setItem('lcpc:notebook:' + current.doc, JSON.stringify(settings)); }
+  catch { /* Keep the chosen settings for this visit. */ }
+}
+
+for (const option of noteOptions) option.addEventListener('change', saveOptions);
+
 function draftKey(editor) {
   return 'one-step:draft:' + editor.doc + ':' + editor.id;
 }
@@ -84,7 +115,10 @@ function paintPosition(editor) {
 
 function applyItem(editor, item) {
   editor.revision = item.revision;
-  if (editor.input.value !== item.body) editor.input.value = item.body;
+  if (editor.input.value !== item.body) {
+    editor.input.value = item.body;
+    editor.tools?.format();
+  }
   editor.x = item.x;
   editor.y = item.y;
   paintPosition(editor);
@@ -186,8 +220,8 @@ function createEditor(doc, item, index) {
   const label = element('label', t(doc.kind === 'whiteboard' ? 'Sticky note {n}' : 'Entry {n}', { n: index + 1 }));
   const input = element('textarea');
   input.dir = 'auto';
-  input.rows = doc.kind === 'whiteboard' ? 3 : 4;
-  input.maxLength = 4000;
+  input.rows = doc.kind === 'whiteboard' ? 3 : 8;
+  input.maxLength = doc.kind === 'whiteboard' ? 4000 : 10000;
   input.id = 'entry-' + item.id;
   label.htmlFor = input.id;
 
@@ -245,10 +279,12 @@ function createEditor(doc, item, index) {
   applyItem(editor, item);
   if (doc.kind === 'whiteboard') addMoveHandle(editor);
   else {
-    const tools=notebookTools(input);
-    card.insertBefore(tools.toolbar,input);
-    card.insertBefore(tools.preview,conflictBox);
-    editor.preview=tools.format;
+    const tools = notebookTools(input);
+    editor.tools = tools;
+    card.insertBefore(tools.toolbar, input);
+    card.insertBefore(tools.preview, conflictBox);
+    card.insertBefore(tools.count, conflictBox);
+    tools.setView(itemArea.dataset.view);
   }
   const remove=labelButton(t('Remove entry'),async () => {
     if (!confirm(t('Remove this entry from the study space?'))) return;
@@ -278,7 +314,8 @@ function render(doc, focus = false) {
     itemArea.replaceChildren();
     drawing=undefined;
     byId('drawing-tools').replaceChildren();
-    byId('notebook-find').value='';
+    byId('notebook-find').value = '';
+    loadOptions(doc);
   }
   current = doc;
   const board = doc.kind === 'whiteboard';
@@ -319,6 +356,13 @@ function render(doc, focus = false) {
       else if (!editor.dirty && !editor.saving && !editor.dragging) applyItem(editor, item);
     }
   });
+  doc.items.forEach((item, index) => {
+    const editor = editors.get(item.id);
+    const label = editor.card.querySelector('label');
+    const name = t(board ? 'Sticky note {n}' : 'Entry {n}', { n: index + 1 });
+    if (label.textContent !== name) label.textContent = name;
+  });
+  filterEntries();
   if (focus) byId('doc-title').focus({ preventScroll: true });
 }
 
@@ -431,10 +475,13 @@ byId('study-form').addEventListener('submit', action(byId('create-doc'), async (
   history.replaceState(null, '', '#space=' + doc.doc);
   render(doc, true);
 }));
-byId('notebook-find').addEventListener('input',event=>{
-  const query=event.target.value.trim().toLocaleLowerCase();
-  for (const editor of editors.values()) editor.card.hidden=!editor.input.value.toLocaleLowerCase().includes(query);
-});
+function filterEntries() {
+  const query = byId('notebook-find').value.trim().toLocaleLowerCase();
+  for (const editor of editors.values()) {
+    editor.card.hidden = Boolean(query) && !editor.input.value.toLocaleLowerCase().includes(query);
+  }
+}
+byId('notebook-find').addEventListener('input', filterEntries);
 byId('rename-doc').addEventListener('click', action(byId('rename-doc'),async()=>{
   const doc=current;
   if (!doc) return;
@@ -458,10 +505,14 @@ byId('export-doc').addEventListener('click',()=>{
 
 byId('add-entry').addEventListener('click', action(byId('add-entry'), async () => {
   const id = current.doc;
-  const result = await request(api + 'items', { doc: id });
+  const body = current.kind === 'notebook' ? templateBody(byId('note-template').value) : '';
+  const result = await request(api + 'items', { doc: id, body });
   if (current?.doc !== id) return;
+  byId('notebook-find').value = '';
   render(result);
-  editors.get(result.added)?.input.focus();
+  const added = editors.get(result.added);
+  added?.tools?.setView('write');
+  added?.input.focus();
 }));
 byId('invite-editor').addEventListener('click', action(byId('invite-editor'), async () => {
   const id = current.doc;

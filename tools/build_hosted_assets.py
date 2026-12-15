@@ -352,8 +352,8 @@ def render(name, platform, docs):
                             "open Work together on that activity’s page and share the invite.",
                             "Chat in a shared room or open your private task helper.")
     elif name == "task.html":
-        page = page.replace("Describe the task in your own words.",
-                            "Describe the task in your own words. The hosted AI service receives your prompt.")
+        page = page.replace("Only your current prompt is sent to the selected AI.",
+                            "The hosted AI service receives your current prompt.")
     elif name == "index.html":
         page = page.replace("Drop into a game, sketch on a whiteboard, make something, or just chat. "
                             "It’s all in one place. Open Work together to share your screen or invite friends to join in.",

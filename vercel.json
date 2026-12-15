@@ -17,6 +17,18 @@
       ]
     },
     {
+      "source": "/games.html",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* http://[::1]:*; frame-src 'self' https://web.libretro.com https://ruffle.rs https://itch.io https://*.itch.zone https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://github.com; upgrade-insecure-requests" }
+      ]
+    },
+    {
+      "source": "/media.html",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:* http://[::1]:*; frame-src 'self' https://www.photopea.com https://omniclip.app https://www.beepbox.co https://audiomass.co https://www.youtube-nocookie.com https://www.youtube.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://github.com; upgrade-insecure-requests" }
+      ]
+    },
+    {
       "source": "/games/godot/editor/(.*)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: blob: data:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'" }

@@ -1,3 +1,9 @@
+/*
+ * Learn — Notebook and whiteboard tools
+ * What it does: Formats plain-text entries and manages drawings.
+ * Branch: pillar/learn
+ * Connects to: study.js, i18n.js and file-download.js
+ */
 import { t } from './i18n.js';
 import { downloadLink } from './file-download.js';
 
@@ -17,73 +23,118 @@ function button(label, handler) {
   control.addEventListener('click', handler);
   return control;
 }
+export function templateBody(template) {
+  const tasks = '- [ ] \n- [ ] \n- [ ] ';
+  switch (template) {
+    case 'notes': return '## ' + t('Title') + '\n\n- \n- \n\n## ' + t('Summary') + '\n';
+    case 'tasks': return tasks;
+    case 'plan': return '## ' + t('Daily plan') + '\n\n' + tasks + '\n\n## ' + t('Notes') + '\n';
+    case 'recall': return '## ' + t('Question') + '\n\n\n## ' + t('Answer') + '\n';
+    case 'journal': return '## ' + new Date().toLocaleDateString() + '\n\n' + t('Journal') + '\n';
+    default: return '';
+  }
+}
+
+function appendInline(row, text) {
+  const tokens = { '**': 'strong', '*': 'em', '==': 'mark', '`': 'code', '~~': 's' };
+  let offset = 0;
+  for (const match of text.matchAll(/\*\*|\*|==|`|~~/g)) {
+    if (match.index < offset) continue;
+    const marker = match[0];
+    const start = match.index + marker.length;
+    const end = text.indexOf(marker, start);
+    if (end <= start) continue;
+    const mark = document.createElement(tokens[marker]);
+    mark.textContent = text.slice(start, end);
+    row.append(text.slice(offset, match.index), mark);
+    offset = end + marker.length;
+  }
+  row.append(text.slice(offset));
+}
+
+function previewLine(input, line, index) {
+  const heading = /^(#{1,3})\s/.exec(line);
+  const task = /^- \[([ xX])\]/.exec(line);
+  const row = document.createElement(heading ? 'h' + (heading[1].length + 2) : 'p');
+  if (task) {
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = task[1] !== ' ';
+    checkbox.addEventListener('change', () => {
+      const lines = input.value.split('\n');
+      lines[index] = lines[index].replace(/^(- \[)[ xX]/, '$1' + (checkbox.checked ? 'x' : ' '));
+      input.value = lines.join('\n');
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    label.append(checkbox);
+    const content = document.createElement('span');
+    appendInline(content, line.slice(task[0].length).trimStart());
+    label.append(content);
+    row.append(label);
+  } else {
+    if (line.startsWith('> ')) row.className = 'note-quote';
+    const content = heading ? line.slice(heading[0].length) : line.replace(/^> /, '').replace(/^- /, '• ');
+    appendInline(row, content);
+  }
+  return row;
+}
+
 export function notebookTools(input) {
   const toolbar = document.createElement('div');
   toolbar.className = 'tool-actions notebook-format';
   const preview = document.createElement('div');
   preview.className = 'notebook-preview';
-  preview.hidden = true;
-  const insert = (before, after = '') => {
+  preview.dir = 'auto';
+  const count = document.createElement('small');
+  count.className = 'note-count';
+  function insert(before, after = '') {
     const { selectionStart: start, selectionEnd: end, value } = input;
     const text = before + value.slice(start, end) + after;
-    if (value.length - (end - start) + text.length > input.maxLength) return;
+    if (value.length - (end - start) + text.length > input.maxLength) {
+      count.textContent = t('An entry can hold up to 10,000 characters.');
+      return;
+    }
     input.setRangeText(text, start, end, 'end');
+    if (start === end) input.setSelectionRange(start + before.length, start + before.length);
     input.dispatchEvent(new Event('input', { bubbles: true }));
     input.focus();
-  };
-  function format() {
-    if (preview.hidden) return;
-    preview.replaceChildren(
-      ...input.value.split('\n').map((line, index) => {
-        const heading = /^(#{1,3})\s/.exec(line);
-        const task = /^- \[([ xX])\]/.exec(line);
-        const row = document.createElement(heading ? 'h' + (heading[1].length + 2) : 'p');
-        if (heading) row.textContent = line.slice(heading[0].length).trimStart();
-        else if (task) {
-          const label = document.createElement('label');
-          const checkbox = document.createElement('input');
-          checkbox.type = 'checkbox';
-          checkbox.checked = task[1] !== ' ';
-          checkbox.addEventListener('change', () => {
-            const lines = input.value.split('\n');
-            lines[index] = lines[index].replace(/^(- \[)[ xX]/, '$1' + (checkbox.checked ? 'x' : ' '));
-            input.value = lines.join('\n');
-            input.dispatchEvent(new Event('input', { bubbles: true }));
-          });
-          label.append(checkbox, document.createTextNode(line.slice(task[0].length).trimStart()));
-          row.append(label);
-        } else {
-          const parts = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/);
-          for (const part of parts) {
-            const bold = part.startsWith('**') && part.endsWith('**');
-            const emphasis = part.startsWith('*') && part.endsWith('*') && part.length > 2;
-            if (bold || emphasis) {
-              const mark = document.createElement(bold ? 'strong' : 'em');
-              mark.textContent = part.slice(bold ? 2 : 1, bold ? -2 : -1);
-              row.append(mark);
-            } else row.append(document.createTextNode(part));
-          }
-        }
-        return row;
-      }),
-    );
   }
-  const show = button('Preview entry', () => {
-    preview.hidden = !preview.hidden;
+  function format() {
+    count.textContent = input.value.length + ' / ' + input.maxLength;
+    if (preview.hidden) return;
+    const focused = [...preview.querySelectorAll('input')].indexOf(document.activeElement);
+    preview.replaceChildren(...input.value.split('\n').map((line, index) => previewLine(input, line, index)));
+    if (focused >= 0) preview.querySelectorAll('input')[focused]?.focus({ preventScroll: true });
+  }
+  const show = button('Preview entry', () => setView(preview.hidden ? 'both' : 'write'));
+  const edit = button('Edit entry', () => {
+    setView('write');
+    input.focus();
+  });
+  function setView(view) {
+    input.hidden = view === 'read';
+    preview.hidden = view === 'write';
+    for (const control of toolbar.children) control.hidden = input.hidden;
+    edit.hidden = !input.hidden;
+    count.hidden = input.hidden;
     show.setAttribute('aria-pressed', String(!preview.hidden));
     format();
-  });
-  show.setAttribute('aria-pressed', 'false');
+  }
   toolbar.append(
     button('Heading', () => insert('## ')),
     button('Bold', () => insert('**', '**')),
     button('Italic', () => insert('*', '*')),
     button('List', () => insert('- ')),
     button('Task', () => insert('- [ ] ')),
-    show,
+    button('Highlight', () => insert('==', '==')),
+    button('Code', () => insert('`', '`')),
+    button('Quote', () => insert('> ')),
+    button('Strikethrough', () => insert('~~', '~~')),
+    show, edit,
   );
   input.addEventListener('input', format);
-  return { toolbar, preview, format };
+  return { toolbar, preview, count, format, setView };
 }
 
 function shape(mark) {
