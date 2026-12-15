@@ -182,6 +182,27 @@ html[data-site-theme]:not([data-high-contrast]) {
   border-bottom-color: var(--line);
 }
 
+[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface {
+  background: var(--theme-tint);
+  color: var(--theme-surface-ink);
+  border-color: var(--line);
+}
+[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface[data-result="correct"] {
+  background: color-mix(in srgb, #1f9d68 22%, var(--theme-surface));
+  border-color: #24a870;
+  color: var(--theme-surface-ink);
+}
+[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface[data-result="retry"] {
+  background: color-mix(in srgb, #d98218 22%, var(--theme-surface));
+  border-color: #e09128;
+  color: var(--theme-surface-ink);
+}
+[data-site-theme]:not([data-high-contrast]) .lesson-drag-ghost {
+  background: var(--theme-surface);
+  color: var(--theme-surface-ink);
+  border-color: var(--theme-accent);
+}
+
 [data-site-theme]:not([data-high-contrast]) :is(
   .primary, .submit, .brand-mark, .brand-icon, .reply-icon,
   .site-theme-dialog [data-personal], .site-theme-dialog [data-room-apply],
