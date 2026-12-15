@@ -3,14 +3,17 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f6">
-  <title>Learn Create Play Chat · Sessions</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Learn Create Play Chat · Sessions &amp; Subjects</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./sessions.css">
   <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./discussion.css">
+  <link rel="stylesheet" href="./youtube.css">
   <script src="./accessibility.js" defer></script>
   <script src="./sessions.js" type="module"></script>
-  <link rel="stylesheet" href="./language-tools.css">
+  <script src="./library.js" type="module"></script>
 </head>
 <body>
   <a href="#sessions-main" class="skip-link">Skip to content</a>
@@ -18,12 +21,11 @@
     <div class="shell header-inner">
       <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
       <nav aria-label="Main">
-        <a class="nav-link" href="./">Learn</a>
-        <a class="nav-link" href="./sessions.html" aria-current="page">Sessions</a>
-        <a class="nav-link" href="./languages.html">Languages</a>
-        <a class="nav-link" href="./study.html">Study Space</a>
+        <a class="nav-link" href="./">Home</a>
+        <a class="nav-link" href="./sessions.html" aria-current="page">Sessions &amp; Subjects</a>
+        <a class="nav-link" href="./study.html">Study &amp; 3D Books</a>
+        <a class="nav-link" href="./uploads.html">Learning Library</a>
         <a class="nav-link" href="./community.html">Community</a>
-        <a class="nav-link" href="./feedback.html">Feedback</a>
       </nav>
       <details class="preferences">
         <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
@@ -36,97 +38,162 @@
   </header>
 
   <main class="shell sessions-shell" id="sessions-main" tabindex="-1">
-    <p id="session-status" class="session-status" role="status"></p>
-    <div id="session-home">
-      <header class="session-intro">
-        <h1 tabindex="-1" id="home-title">Learning sessions</h1>
-        <p>Practice with questions from the library, on your own or with a group.</p>
-      </header>
-      <div class="sessions-layout">
-        <section class="session-card" aria-labelledby="create-title">
-          <h2 id="create-title">Create a session</h2>
-          <form id="create-session" class="session-form">
-            <label for="session-level">Difficulty</label>
-            <select id="session-level">
-              <option value="easy">Easy</option>
-              <option value="medium">Medium</option>
-              <option value="hard">Hard</option>
-            </select>
-            <label for="session-size">Room size</label>
-            <select id="session-size">
-              <option value="1">Solo</option>
-              <option value="2">2 people</option>
-              <option value="4">4 people</option>
-              <option value="6">6 people</option>
-              <option value="8">8 people</option>
-            </select>
-            <fieldset>
-              <legend>Mode</legend>
-              <div class="session-modes">
-                <label><input type="radio" name="mode" value="casual" checked><span><strong>Casual</strong><small>At your own pace</small></span></label>
-                <label><input type="radio" name="mode" value="competitive"><span><strong>Competitive</strong><small>Live leaderboard</small></span></label>
-              </div>
-            </fieldset>
-            <label class="speed-choice" id="create-speed-label" hidden><input type="checkbox" id="create-speed" checked> Count speed as a tiebreaker</label>
-            <button class="primary" id="create-submit" type="submit" disabled>Create session</button>
-          </form>
-        </section>
-        <section class="session-card" aria-labelledby="saved-title">
-          <h2 id="saved-title">Your sessions</h2>
-          <p class="session-note" id="saved-empty">Sessions you create or join will appear here.</p>
-          <ul class="session-links" id="saved-sessions"></ul>
-        </section>
-      </div>
+    <div class="learn-hub-tabs" role="tablist" aria-label="Learn sections">
+      <button type="button" class="learn-hub-tab" role="tab" data-sessions-tab="subjects" aria-selected="true">Subjects (14 topics)</button>
+      <button type="button" class="learn-hub-tab" role="tab" data-sessions-tab="sessions" aria-selected="false">Live sessions</button>
     </div>
 
-    <div id="session-view" hidden>
-      <a href="#" class="back-link"><span aria-hidden="true">←</span> All sessions</a>
-      <header class="session-intro">
-        <p class="session-kicker" id="session-mode"></p>
-        <h1 tabindex="-1" id="session-title">Learning session</h1>
-        <p id="session-rule"></p>
-        <button type="button" class="session-secondary delete-session" id="delete-session" hidden>Delete session</button>
-      </header>
-      <div class="sessions-layout">
-        <div>
-          <section class="session-card" id="session-lobby" aria-labelledby="lobby-title">
-            <h2 id="lobby-title">Lobby</h2>
-            <p id="lobby-info" class="session-note"></p>
-            <label class="speed-choice" id="lobby-speed-label" hidden><input type="checkbox" id="lobby-speed"> Count speed as a tiebreaker</label>
-            <div class="session-invite" id="invite-panel" hidden>
-              <label for="session-link">Invite link</label>
-              <div class="invite-row">
-                <input id="session-link" type="url" readonly>
-                <button class="session-secondary" type="button" id="copy-link">Copy link</button>
-              </div>
-            </div>
-            <button class="primary" type="button" id="start-session" hidden>Start session</button>
+    <section id="subjects-tab-panel" role="tabpanel">
+      <div id="library">
+        <section class="subjects-section" aria-labelledby="subjects">
+          <div class="section-heading">
+            <h1 id="subjects" tabindex="-1">Subjects</h1>
+            <p>Interactive 3D experiences and videos across 14 topics—made to be clear and friendly for people with autism and ADHD.</p>
+          </div>
+          <div class="level-picker"></div>
+          <div id="subject-categories" hidden>
+            <section class="subject-category" aria-labelledby="science-technology">
+              <h2 id="science-technology">Science &amp; Technology</h2>
+              <div class="subject-grid" data-category="science-technology"></div>
+            </section>
+            <section class="subject-category" aria-labelledby="people-everyday">
+              <h2 id="people-everyday">People &amp; Everyday Life</h2>
+              <div class="subject-grid" data-category="people-everyday"></div>
+            </section>
+          </div>
+          <p id="load-error" role="alert" hidden></p>
+        </section>
+      </div>
+
+      <article id="lesson" hidden>
+        <a class="back-link" href="#subjects"><span aria-hidden="true">←</span> All subjects</a>
+        <header class="lesson-header" id="lesson-header">
+          <div class="lesson-heading">
+            <p class="section-kicker" id="lesson-subject"></p>
+            <h1 id="lesson-title" tabindex="-1">Lesson</h1>
+            <p id="lesson-summary"></p>
+            <div class="level-picker"></div>
+          </div>
+        </header>
+        <section class="lesson-formats" aria-labelledby="formats-title">
+          <h2 id="formats-title">Choose how to begin</h2>
+          <p class="lesson-progress" id="lesson-progress"></p>
+          <div class="format-buttons" id="format-buttons">
+            <button type="button" data-format="interactive" aria-controls="lesson-panel" aria-pressed="false">3D interactive experience<span class="format-done" hidden> · Done</span></button>
+            <button type="button" data-format="video" aria-controls="lesson-panel" aria-pressed="false">Videos<span class="format-done" hidden> · Done</span></button>
+          </div>
+          <div class="lesson-panel" id="lesson-panel" hidden></div>
+        </section>
+        <section id="entry-discussion" class="discussion" aria-labelledby="discussion-heading" hidden>
+          <h3 id="discussion-heading" tabindex="-1">Comments</h3>
+          <form>
+            <label>Your comment<textarea name="body" rows="3" maxlength="1500" dir="auto" required></textarea></label>
+            <div class="tool-actions"><button class="tool-button" type="submit">Post comment</button></div>
+          </form>
+          <p role="status" aria-atomic="true"></p>
+          <p data-empty-comments hidden>No comments yet.</p>
+          <ol aria-label="Comments"></ol>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" data-refresh-comments>Refresh comments</button>
+            <button class="tool-button" type="button" data-more-comments hidden>Show more comments</button>
+          </div>
+        </section>
+      </article>
+    </section>
+
+    <section id="sessions-tab-panel" role="tabpanel" hidden>
+      <p id="session-status" class="session-status" role="status"></p>
+      <div id="session-home">
+        <header class="session-intro">
+          <h1 tabindex="-1" id="home-title">Learning sessions</h1>
+          <p>Practice with questions from the library, on your own or with a group.</p>
+        </header>
+        <div class="sessions-layout">
+          <section class="session-card" aria-labelledby="create-title">
+            <h2 id="create-title">Create a session</h2>
+            <form id="create-session" class="session-form">
+              <label for="session-level">Difficulty</label>
+              <select id="session-level">
+                <option value="easy">Easy</option>
+                <option value="medium">Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+              <label for="session-size">Room size</label>
+              <select id="session-size">
+                <option value="1">Solo</option>
+                <option value="2">2 people</option>
+                <option value="4">4 people</option>
+                <option value="6">6 people</option>
+                <option value="8">8 people</option>
+              </select>
+              <fieldset>
+                <legend>Mode</legend>
+                <div class="session-modes">
+                  <label><input type="radio" name="mode" value="casual" checked><span><strong>Casual</strong><small>At your own pace</small></span></label>
+                  <label><input type="radio" name="mode" value="competitive"><span><strong>Competitive</strong><small>Live leaderboard</small></span></label>
+                </div>
+              </fieldset>
+              <label class="speed-choice" id="create-speed-label" hidden><input type="checkbox" id="create-speed" checked> Count speed as a tiebreaker</label>
+              <button class="primary" id="create-submit" type="submit" disabled>Create session</button>
+            </form>
           </section>
-          <section class="session-card" id="session-round" aria-labelledby="round-title" hidden>
-            <div class="round-heading">
-              <h2 id="round-title" tabindex="-1">Your turn</h2>
-              <span class="session-note" id="round-count"></span>
-            </div>
-            <div id="round-content"></div>
-          </section>
-        </div>
-        <div class="session-sidebar">
-          <section class="session-card" aria-labelledby="players-title">
-            <h2 id="players-title">Participants</h2>
-            <p class="session-note" id="players-count"></p>
-            <ul class="session-players" id="players"></ul>
-            <button type="button" class="session-secondary" id="session-theme" hidden>Themes</button>
-          </section>
-          <section class="session-card" id="leaderboard" aria-labelledby="leaderboard-title" hidden>
-            <h2 id="leaderboard-title">Live leaderboard</h2>
-            <div class="score-table"><table aria-labelledby="leaderboard-title">
-              <thead><tr><th scope="col">Rank</th><th scope="col">Learner</th><th scope="col">Correct</th><th scope="col" id="score-time">Time</th></tr></thead>
-              <tbody id="score-rows"></tbody>
-            </table></div>
+          <section class="session-card" aria-labelledby="saved-title">
+            <h2 id="saved-title">Your sessions</h2>
+            <p class="session-note" id="saved-empty">Sessions you create or join will appear here.</p>
+            <ul class="session-links" id="saved-sessions"></ul>
           </section>
         </div>
       </div>
-    </div>
+
+      <div id="session-view" hidden>
+        <a href="#sessions" class="back-link"><span aria-hidden="true">←</span> All sessions</a>
+        <header class="session-intro">
+          <p class="session-kicker" id="session-mode"></p>
+          <h1 tabindex="-1" id="session-title">Learning session</h1>
+          <p id="session-rule"></p>
+          <button type="button" class="session-secondary delete-session" id="delete-session" hidden>Delete session</button>
+        </header>
+        <div class="sessions-layout">
+          <div>
+            <section class="session-card" id="session-lobby" aria-labelledby="lobby-title">
+              <h2 id="lobby-title">Lobby</h2>
+              <p id="lobby-info" class="session-note"></p>
+              <label class="speed-choice" id="lobby-speed-label" hidden><input type="checkbox" id="lobby-speed"> Count speed as a tiebreaker</label>
+              <div class="session-invite" id="invite-panel" hidden>
+                <label for="session-link">Invite link</label>
+                <div class="invite-row">
+                  <input id="session-link" type="url" readonly>
+                  <button class="session-secondary" type="button" id="copy-link">Copy link</button>
+                </div>
+              </div>
+              <button class="primary" type="button" id="start-session" hidden>Start session</button>
+            </section>
+            <section class="session-card" id="session-round" aria-labelledby="round-title" hidden>
+              <div class="round-heading">
+                <h2 id="round-title" tabindex="-1">Your turn</h2>
+                <span class="session-note" id="round-count"></span>
+              </div>
+              <div id="round-content"></div>
+            </section>
+          </div>
+          <div class="session-sidebar">
+            <section class="session-card" aria-labelledby="players-title">
+              <h2 id="players-title">Participants</h2>
+              <p class="session-note" id="players-count"></p>
+              <ul class="session-players" id="players"></ul>
+              <button type="button" class="session-secondary" id="session-theme" hidden>Themes</button>
+            </section>
+            <section class="session-card" id="leaderboard" aria-labelledby="leaderboard-title" hidden>
+              <h2 id="leaderboard-title">Live leaderboard</h2>
+              <div class="score-table"><table aria-labelledby="leaderboard-title">
+                <thead><tr><th scope="col">Rank</th><th scope="col">Learner</th><th scope="col">Correct</th><th scope="col" id="score-time">Time</th></tr></thead>
+                <tbody id="score-rows"></tbody>
+              </table></div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
   <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
     <h2 id="delete-title">Delete session</h2>

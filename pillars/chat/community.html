@@ -7,9 +7,11 @@
   <title>Learn Create Play Chat · Community</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./community.css">
+  <link rel="stylesheet" href="./commons.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <script src="./community.js" type="module"></script>
+  <script src="./commons.js" type="module"></script>
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./helper-ai.css">
 </head>
@@ -41,9 +43,39 @@
 
   <main class="shell" id="community-main" tabindex="-1">
     <div class="community-heading">
-      <h1>Community</h1>
-      <p>Drop in to chat or join a voice room. When you find something to do together, open Work together on that activity’s page and share the invite.</p>
+      <div class="community-heading-row">
+        <div>
+          <h1>Community &amp; 3D World</h1>
+          <p>Walk freely around the 3D clubhouse while chatting or talking in a voice room.</p>
+        </div>
+        <button type="button" class="secondary" id="toggle-commons-world" aria-controls="community-world-section" aria-expanded="true">Hide 3D World</button>
+      </div>
     </div>
+
+    <section class="community-world-section" id="community-world-section" aria-labelledby="commons-world">
+      <div class="community-world-grid">
+        <div class="tool-card community-world-stage">
+          <div class="community-world-bar">
+            <h2 id="commons-world">Open World Clubhouse</h2>
+            <div class="tool-actions" id="commons-movement" role="group" aria-label="Movement" aria-describedby="commons-walk-help">
+              <button type="button" class="tool-button" data-walk="0,-2">North</button>
+              <button type="button" class="tool-button" data-walk="-2,0">West</button>
+              <button type="button" class="tool-button" data-walk="2,0">East</button>
+              <button type="button" class="tool-button" data-walk="0,2">South</button>
+            </div>
+          </div>
+          <div id="commons-canvas"></div>
+          <p role="status" id="commons-status"></p>
+          <p class="community-world-help" id="commons-walk-help">Move freely with WASD, arrow keys, or buttons while chatting below. Click a 3D building to jump there.</p>
+        </div>
+        <aside class="tool-card community-world-people" aria-labelledby="commons-nearby">
+          <h2 id="commons-nearby">Here in the world</h2>
+          <ul id="commons-people"></ul>
+          <p id="commons-empty">Visible people appear here when they enter the 3D world.</p>
+          <a href="./account.html">Choose profile visibility</a>
+        </aside>
+      </div>
+    </section>
 
     <p class="community-status" id="community-status" role="status"></p>
     <div class="community-layout">

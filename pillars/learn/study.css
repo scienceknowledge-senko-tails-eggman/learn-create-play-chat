@@ -147,3 +147,4 @@ html:not([data-high-contrast]) #study-items[data-paper="grid"]:not(.sticky-board
 .note-count { display: block; text-align: end; color: var(--muted); }
 .notebook-format button { padding: .45rem .65rem; }
 #study-view [hidden] { display: none !important; }
+

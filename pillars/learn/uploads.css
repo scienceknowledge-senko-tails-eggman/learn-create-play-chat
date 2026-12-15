@@ -79,3 +79,4 @@
 .attachment-preview:is(video, audio) { width: min(100%, 640px); }
 .attachment-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-block: 5px; }
 #edit-media { justify-self: start; }
+

@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Create Play Chat · Study Space</title>
+  <title>Learn Create Play Chat · Study &amp; 3D Books</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./learning-workspaces.css">
   <link rel="stylesheet" href="./study.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <script src="./study.js" type="module"></script>
+  <script src="./books.js" type="module"></script>
 </head>
 <body>
   <a class="skip-link" href="#study-main">Skip to content</a>
@@ -33,6 +35,12 @@
     </div>
   </header>
   <main id="study-main" tabindex="-1" class="shell tools-shell">
+    <div class="learn-hub-tabs" role="tablist" aria-label="Study and books sections">
+      <button type="button" class="learn-hub-tab" role="tab" data-study-tab="study" aria-selected="true">Study Space</button>
+      <button type="button" class="learn-hub-tab" role="tab" data-study-tab="books" aria-selected="false">3D Books</button>
+    </div>
+
+    <div id="study-tab-panel" role="tabpanel">
     <p class="tool-status" id="study-status" role="status"></p>
     <div id="study-home">
       <header class="tools-header">
@@ -107,6 +115,52 @@
       <label id="notebook-find-label">Find in notebook <input id="notebook-find" type="search"></label>
       <div class="study-workspace"><div class="study-items" id="study-items" aria-label="Study notes"></div></div>
     </div>
+    </div>
+
+    <section id="books-tab-panel" role="tabpanel" hidden>
+      <header class="tools-header">
+        <h1>3D books</h1>
+        <p>Write a book, open a lesson, or turn a document into pages you can flip.</p>
+        <button class="tool-button" type="button" data-open-activity>Read together</button>
+      </header>
+      <div class="learning-workspace">
+        <section class="tool-card workspace-controls" aria-labelledby="open-book">
+          <h2 id="open-book">Make or open a book</h2>
+          <form class="tool-form" id="book-import">
+            <label>Import a document <input type="file" name="file" accept=".docx,.pdf,.pptx,.epub,.txt,.md,.json" required></label>
+            <p>Import PDF pages or text from Word, PowerPoint, EPUB, Markdown, and plain text.</p>
+            <button class="tool-button" type="submit">Open document</button>
+          </form>
+          <details>
+            <summary>Write a book</summary>
+            <form class="tool-form" id="book-create">
+              <label>Book title <input name="title" required maxlength="140"></label>
+              <label>Pages <textarea name="body" rows="8" required maxlength="60000" aria-describedby="page-break-help"></textarea></label>
+              <p id="page-break-help">Put three dashes on their own line to start a new page.</p>
+              <button class="primary" type="submit">Create 3D book</button>
+            </form>
+          </details>
+          <p id="book-status" class="tool-status" role="status"></p>
+        </section>
+        <section class="tool-card book-reader" id="book-reader" aria-labelledby="book-title" hidden>
+          <h2 id="book-title" dir="auto">Book reader</h2>
+          <div class="book-stage" id="book-stage">
+            <div class="book-spine" aria-hidden="true"></div>
+            <div class="book-page" id="book-page" dir="auto"></div>
+          </div>
+          <div class="tool-actions book-toolbar">
+            <button class="tool-button" type="button" id="book-prev" aria-keyshortcuts="ArrowLeft ArrowRight">Previous page</button>
+            <label>Page <input type="number" min="1" id="book-page-number"></label>
+            <button class="tool-button" type="button" id="book-next" aria-keyshortcuts="ArrowLeft ArrowRight">Next page</button>
+          </div>
+          <p id="book-count" role="status"></p>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" id="book-save" hidden>Keep on this device</button>
+            <button class="tool-button" type="button" id="book-download">Download book</button>
+          </div>
+        </section>
+      </div>
+    </section>
   </main>
   <dialog id="study-invite" aria-labelledby="study-invite-title">
     <h2 id="study-invite-title">Invite an editor</h2>
