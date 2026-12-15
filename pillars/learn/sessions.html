@@ -85,6 +85,7 @@
         <p class="session-kicker" id="session-mode"></p>
         <h1 tabindex="-1" id="session-title">Learning session</h1>
         <p id="session-rule"></p>
+        <button type="button" class="session-secondary delete-session" id="delete-session" hidden>Delete session</button>
       </header>
       <div class="sessions-layout">
         <div>
@@ -127,5 +128,14 @@
       </div>
     </div>
   </main>
+  <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-warning">
+    <h2 id="delete-title">Delete session</h2>
+    <p id="delete-name"></p>
+    <p id="delete-warning">This removes the session, answers and scores for everyone. This cannot be undone.</p>
+    <form method="dialog">
+      <button class="session-secondary" value="cancel" autofocus>Cancel</button>
+      <button class="session-secondary delete-session" value="delete">Delete session</button>
+    </form>
+  </dialog>
 </body>
 </html>

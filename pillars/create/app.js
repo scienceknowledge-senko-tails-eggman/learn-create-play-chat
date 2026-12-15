@@ -15,7 +15,9 @@ const button = form.querySelector('button[type="submit"]');
 const replyMode = document.querySelector('#reply-mode');
 const replyProvider = document.querySelector('#reply-provider');
 const replyText = document.querySelector('#reply-text');
-const reply = createHelperAi(document.querySelector('#ai-provider'));
+const provider = document.querySelector('#ai-provider');
+const reply = createHelperAi(provider);
+const replyCard = document.querySelector('#reply-card');
 let version = 0;
 
 function currentMode() {
@@ -24,11 +26,8 @@ function currentMode() {
 
 function resetReply() {
   version += 1;
-  replyMode.hidden = true;
-  replyProvider.textContent = t('AI task helper');
-  replyText.textContent = currentMode() === 'question'
-    ? t('Describe a task to get one question that helps you think it through.')
-    : t('Describe a task to get a small action you can try.');
+  replyCard.hidden = true;
+  replyText.textContent = '';
 }
 
 form.addEventListener('submit', async (event) => {
@@ -41,11 +40,17 @@ form.addEventListener('submit', async (event) => {
     }
     return;
   }
+  if (!reply.isConfigured()) {
+    provider.click();
+    return;
+  }
   const mode = currentMode();
+  replyCard.hidden = false;
+  replyCard.scrollIntoView({ block: 'nearest' });
   const activeVersion = ++version;
   button.disabled = true;
   replyMode.hidden = true;
-  replyProvider.textContent = t('AI task helper');
+  replyProvider.textContent = '';
   replyText.textContent = t('Getting an AI reply…');
   try {
     const result = await reply(description, mode);

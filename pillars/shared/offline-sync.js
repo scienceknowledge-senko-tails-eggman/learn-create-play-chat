@@ -153,7 +153,7 @@ async function preview(path, data, group, operations) {
   }
   if (path === '/api/study/items' && base) {
     const count = base.items.length;
-    const added = { id: data.newId, body: '', x: (count % 3) * .44, y: (Math.floor(count / 3) % 4) * .25, revision: 1 };
+    const added = { id: data.newId, body: data.body ?? '', x: (count % 3) * .44, y: (Math.floor(count / 3) % 4) * .25, revision: 1 };
     return { ...base, items: [...base.items, added], added: added.id };
   }
   if (path === '/api/study/update' && base) {
