@@ -1,7 +1,7 @@
 {
   "name": "learn-create-play-chat-desktop",
   "productName": "Learn Create Play Chat",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Native desktop app for Learn Create Play Chat synced with the main site and GitHub Releases auto-updater.",
   "homepage": "https://learn-create-play-chat.vercel.app",
   "author": "Learn Create Play Chat",
