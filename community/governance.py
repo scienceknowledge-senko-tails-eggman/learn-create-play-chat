@@ -21,10 +21,20 @@ PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
 PROPOSAL_KINDS = ("feature", "bug", "other")
 AI_PATTERNS = (
     ("Google Antigravity (Gemini)", ("google-antigravity", "antigravity", "gemini")),
-    ("OpenAI Codex", ("openai codex", "codex", "chatgpt", "openai")),
-    ("Claude", ("claude", "anthropic")),
-    ("GitHub Copilot", ("copilot",)),
+    ("OpenAI Codex (ChatGPT)", ("openai codex", "chatgpt codex", "codex", "chatgpt", "openai")),
+    ("Claude (Claude Code)", ("claude code", "claude", "anthropic")),
+    ("GitHub Copilot", ("github copilot", "copilot")),
     ("Cursor AI", ("cursor",)),
+    ("Windsurf", ("windsurf", "codeium")),
+    ("Cline / Roo Code", ("roo code", "roocode", "cline")),
+    ("Aider", ("aider",)),
+    ("Continue", ("continue.dev",)),
+    ("Amazon Q", ("amazon q", "amazonq")),
+    ("JetBrains Junie", ("junie",)),
+    ("DeepSeek", ("deepseek",)),
+    ("Qwen", ("qwen",)),
+    ("Grok", ("grok", "xai")),
+    ("Mistral", ("mistral",)),
 )
 PROPOSAL_MARKER_PREFIX = "<!-- lcpc-proposal:"
 PROPOSAL_MARKER_SUFFIX = "-->"
