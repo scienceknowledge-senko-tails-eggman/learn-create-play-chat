@@ -51,6 +51,16 @@
       </form>
       <div class="tool-actions"><button class="tool-button" type="button" id="use-passkey">Use an existing passkey</button></div>
     </details>
+    <section class="tool-card" id="presence-privacy-card" aria-labelledby="presence-privacy-title">
+      <h2 id="presence-privacy-title">Online visitor identity privacy</h2>
+      <p>Choose how you appear in the live “here now” list across the site: Anonymous, Guest, or your signed-in GitHub account.</p>
+      <div class="presence-privacy-options" id="account-presence-mode" role="group" aria-label="Online visitor identity">
+        <button type="button" class="presence-privacy-btn" data-presence-mode="anonymous" aria-pressed="false">Anonymous</button>
+        <button type="button" class="presence-privacy-btn" data-presence-mode="guest" aria-pressed="false">Guest</button>
+        <button type="button" class="presence-privacy-btn" data-presence-mode="account" aria-pressed="false">GitHub account</button>
+      </div>
+      <p class="presence-privacy-hint" id="account-presence-note"></p>
+    </section>
     <section class="tool-card" id="device-privacy-card" aria-labelledby="device-privacy-title">
       <h2 id="device-privacy-title">Device &amp; OS indicator privacy</h2>
       <p>Choose whether other people see a small color dot and OS/browser/device icon next to your name. Works for both guests and signed-in accounts, and is completely optional.</p>

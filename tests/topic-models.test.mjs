@@ -55,3 +55,19 @@ test('each topic has three distinct model states at every difficulty', async con
     }
   }
 });
+
+test('every topic changes its 3D model and gameplay actions across difficulties', async context => {
+  const { buildLessonExhibit } = await loadModels(context);
+  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+  for (const lesson of lessons) {
+    const levelSnapshots = ['easy', 'medium', 'hard'].map((level) => {
+      const { model, animate, actions, hud } = buildLessonExhibit(lesson.id, level);
+      assert.ok(actions.length >= 2, `${lesson.id} ${level} needs interactive game actions`);
+      animate(0.5);
+      const info = hud(0.5, { primary: 0, secondary: 0, toggle: false, pulse: 0, burst: 0 });
+      assert.ok(info.mission.trim() && info.readout.trim(), `${lesson.id} ${level} needs HUD readout`);
+      return JSON.stringify(snapshot(model));
+    });
+    assert.equal(new Set(levelSnapshots).size, 3, `${lesson.id} should vary visually across easy, medium, and hard`);
+  }
+});

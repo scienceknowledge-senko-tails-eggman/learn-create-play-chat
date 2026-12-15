@@ -250,6 +250,56 @@ function showInterface(profile) {
   if (byId('profile-interface').textContent !== t(label)) byId('profile-interface').textContent = t(label);
 }
 
+function wirePresencePrivacy(profile, linkedGithub) {
+  const group = byId('account-presence-mode');
+  const note = byId('account-presence-note');
+  if (!group) return;
+  const buttons = [...group.querySelectorAll('[data-presence-mode]')];
+  const valid = new Set(['anonymous', 'guest', 'account']);
+
+  const readMode = () => {
+    try {
+      const saved = localStorage.getItem('lcpc:presence-mode');
+      if (valid.has(saved)) return saved;
+    } catch { /* Ignore storage restrictions. */ }
+    if (!profile.account) return 'guest';
+    return profile.presence === 'online' ? 'account' : 'anonymous';
+  };
+
+  const renderState = (mode) => {
+    for (const btn of buttons) {
+      btn.setAttribute('aria-pressed', String(btn.dataset.presenceMode === mode));
+    }
+    if (!note) return;
+    if (mode === 'anonymous') {
+      note.textContent = t('Other people only see "Anonymous" — your name, handle, and device stay hidden.');
+    } else if (mode === 'guest') {
+      note.textContent = t('Other people see your guest display name without your account handle or GitHub tag.');
+    } else if (linkedGithub) {
+      note.textContent = t('Other people see your display name, @handle, and GitHub badge.');
+    } else if (profile.account) {
+      note.textContent = t('Other people see your playground account name and @handle.');
+    } else {
+      note.textContent = t('Sign in with GitHub above to show your GitHub account. Until then, you appear as Guest.');
+    }
+  };
+
+  renderState(readMode());
+
+  for (const btn of buttons) {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.presenceMode;
+      try {
+        localStorage.setItem('lcpc:presence-mode', chosen);
+      } catch { /* Ignore storage restrictions. */ }
+      window.dispatchEvent(new CustomEvent('lcpc-presence-privacy', { detail: chosen }));
+      renderState(chosen);
+      request('/api/presence', { section: 'account', privacyMode: chosen }).catch(() => {});
+      report('Online privacy updated.');
+    });
+  }
+}
+
 async function load() {
   const args = new URLSearchParams(location.search);
   if (args.get('error') === 'linked') {
@@ -290,6 +340,7 @@ async function load() {
   byId('terminal-setup-status').hidden = options.device;
   const configured = options.providers.github;
   const linked = options.connected.includes('github');
+  wirePresencePrivacy(profile, linked);
   const github = byId('github-sign-in');
   github.disabled = !configured || linked;
   if (linked) github.textContent = t('GitHub account connected.');

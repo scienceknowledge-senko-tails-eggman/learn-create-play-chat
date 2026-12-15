@@ -16,9 +16,10 @@ function material(color) {
   return materials.get(color);
 }
 
-function mesh(geometry, color, x, y, z) {
-  const node = new THREE.Mesh(geometry, material(color));
+function mesh(geometry, color, x, y, z, customMaterial) {
+  const node = new THREE.Mesh(geometry, customMaterial || material(color));
   node.position.set(x, y, z);
+  if (customMaterial) node.userData.ownMaterial = true;
   return node;
 }
 
@@ -27,6 +28,84 @@ export const box = (color, x, y, z, w = 1, h = 1, d = 1) =>
 export const ball = (color, x, y, z, r = 0.5) => mesh(new THREE.SphereGeometry(r, 24, 16), color, x, y, z);
 export const cylinder = (color, x, y, z, r = 0.5, h = 1, radiusBottom = r) =>
   mesh(new THREE.CylinderGeometry(r, radiusBottom, h, 24), color, x, y, z);
+export const ring = (color, x, y, z, radius = 0.8, tube = 0.055) =>
+  mesh(
+    new THREE.TorusGeometry(radius, tube, 14, 36),
+    color,
+    x,
+    y,
+    z,
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity: 0.35,
+      roughness: 0.32,
+      metalness: 0.25,
+    }),
+  );
+export const cone = (color, x, y, z, radius = 0.5, height = 1, segments = 20) =>
+  mesh(new THREE.ConeGeometry(radius, height, segments), color, x, y, z);
+export const crystal = (color, x, y, z, radius = 0.24, emissiveIntensity = 0.72) =>
+  mesh(
+    new THREE.OctahedronGeometry(radius, 0),
+    color,
+    x,
+    y,
+    z,
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity,
+      roughness: 0.22,
+      metalness: 0.2,
+    }),
+  );
+export const glowBall = (color, x, y, z, radius = 0.22, emissiveIntensity = 0.85) =>
+  mesh(
+    new THREE.SphereGeometry(radius, 20, 14),
+    color,
+    x,
+    y,
+    z,
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity,
+      roughness: 0.25,
+      metalness: 0.1,
+    }),
+  );
+export const glassCylinder = (color, x, y, z, radius = 0.5, height = 1, opacity = 0.34, radiusBottom = radius) =>
+  mesh(
+    new THREE.CylinderGeometry(radius, radiusBottom, height, 24),
+    color,
+    x,
+    y,
+    z,
+    new THREE.MeshStandardMaterial({
+      color,
+      transparent: true,
+      opacity,
+      roughness: 0.15,
+      metalness: 0.1,
+      depthWrite: false,
+    }),
+  );
+export const shinyBox = (color, x, y, z, w = 1, h = 1, d = 1, emissiveIntensity = 0.18) =>
+  mesh(
+    new THREE.BoxGeometry(w, h, d),
+    color,
+    x,
+    y,
+    z,
+    new THREE.MeshStandardMaterial({
+      color,
+      emissive: color,
+      emissiveIntensity,
+      roughness: 0.3,
+      metalness: 0.35,
+    }),
+  );
 
 export function beam(color, from, to, thickness = 0.12) {
   const delta = new THREE.Vector3(...to).sub(new THREE.Vector3(...from));
@@ -76,17 +155,31 @@ export function linkModels(view, models) {
 
 export function stage(
   container,
-  { background = '#eae1ff', size = 8, target = [0, 1, 0], angle = 0.65, pitch = 0.58 } = {},
+  {
+    background = '#eae1ff',
+    size = 8,
+    target = [0, 1, 0],
+    angle = 0.65,
+    pitch = 0.58,
+    rimColor = '#66b8ff',
+    fogDensity = 0,
+  } = {},
 ) {
   const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
   renderer.setClearColor(background);
   const scene = new THREE.Scene();
-  scene.add(new THREE.HemisphereLight('#fff6ed', '#8e78bf', 2));
-  const sun = new THREE.DirectionalLight('#fffaff', 3.25);
-  sun.position.set(-4, 8, 5);
+  if (fogDensity > 0) scene.fog = new THREE.FogExp2(background, fogDensity);
+  scene.add(new THREE.HemisphereLight('#fff8f0', '#7068a8', 1.85));
+  const sun = new THREE.DirectionalLight('#fffdff', 2.85);
+  sun.position.set(-4.5, 9, 5.5);
   scene.add(sun);
+  const rim = new THREE.DirectionalLight(rimColor, 1.35);
+  rim.position.set(5, 4.5, -5.5);
+  scene.add(rim);
   const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 180);
   let yaw = angle;
   let elevation = pitch;
@@ -158,6 +251,13 @@ export function stage(
     focus(x, y, z) {
       focus.set(x, y, z);
     },
+    resetView() {
+      yaw = angle;
+      elevation = pitch;
+      radius = size;
+      focus.set(...target);
+      render();
+    },
     destroy() {
       destroyed = true;
       observer.disconnect();
@@ -166,6 +266,8 @@ export function stage(
         if (node.isSprite) {
           node.material.map?.dispose();
           node.material.dispose();
+        } else if (node.userData?.ownMaterial) {
+          node.material?.dispose();
         }
       });
       renderer.dispose();
