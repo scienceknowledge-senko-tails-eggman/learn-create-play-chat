@@ -201,6 +201,7 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
 .section-heading h2, .lesson-formats > h2 { margin: 0 0 8px; font-size: clamp(1.7rem, 3.1vw, 2.35rem); letter-spacing: -.042em; }
 .section-heading p { margin: 0; color: var(--muted); line-height: 1.55; }
 .subject-category + .subject-category { margin-top: 34px; }
+.subject-category > h2,
 .subject-category > h3 {
   margin: 0 0 15px;
   padding: 12px 16px;
@@ -211,6 +212,7 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
   font-size: 1.16rem;
   font-weight: 780;
 }
+.subject-category + .subject-category > h2,
 .subject-category + .subject-category > h3 {
   background: var(--pillar-create-soft);
   border-color: var(--pillar-create);
@@ -465,23 +467,115 @@ html:not([data-high-contrast],[data-site-theme]) .card-progress.finished { color
 #lesson .format-buttons button { overflow-wrap: anywhere; padding-inline: .65rem; }
 #lesson .lesson-lab {
   display: grid;
-  grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(16rem, 1fr);
   gap: .8rem 1.25rem;
-  align-items: center;
+  align-items: start;
+}
+.lesson-lab-viewport {
+  position: relative;
+  min-width: 0;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  border: 1px solid var(--line, #ccd7e9);
+  box-shadow: 0 12px 28px rgba(24, 32, 50, 0.1);
 }
 #lesson .lesson-lab-canvas {
   height: auto;
   aspect-ratio: 1.55;
   min-width: 0;
-  border-radius: 1rem;
   overflow: hidden;
   touch-action: none;
   background: #e1ebfa;
 }
 .lesson-lab-canvas canvas { display: block; cursor: grab; }
-.model-controls { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
-.model-controls button { min-height: 44px; padding: .45rem .75rem; }
-.model-guide { display: grid; gap: .65rem; grid-area: 1 / 2 / 3 / 3; }
+.lab-hud {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: .65rem .75rem;
+  pointer-events: none;
+}
+.lab-hud-top,
+.lab-hud-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .45rem;
+}
+.lab-level-badge,
+.lab-score-badge,
+.lab-mission,
+.lab-readout {
+  padding: .3rem .68rem;
+  border-radius: 999px;
+  font-size: .78rem;
+  font-weight: 720;
+  line-height: 1.25;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.lab-level-badge {
+  background: rgba(24, 34, 62, 0.84);
+  color: #ffffff;
+}
+.lab-level-badge.is-easy { background: rgba(20, 118, 96, 0.9); }
+.lab-level-badge.is-medium { background: rgba(38, 83, 199, 0.92); }
+.lab-level-badge.is-hard { background: rgba(124, 52, 196, 0.92); }
+.lab-score-badge {
+  background: rgba(255, 255, 255, 0.9);
+  color: #1c243b;
+  border: 1px solid rgba(28, 36, 59, 0.12);
+}
+.lab-mission {
+  background: rgba(20, 26, 46, 0.8);
+  color: #f6f9ff;
+  border-radius: 12px;
+  max-width: min(100%, 46ch);
+  font-weight: 600;
+}
+.lab-readout {
+  background: rgba(255, 248, 232, 0.94);
+  color: #241a46;
+  border: 1px solid rgba(36, 26, 70, 0.16);
+  letter-spacing: .02em;
+}
+.lab-game-actions {
+  grid-column: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  justify-content: center;
+}
+.lab-action-btn {
+  min-height: 44px;
+  padding: .52rem 1rem;
+  border: 1px solid var(--theme-accent, #2855c7);
+  border-radius: 999px;
+  background: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+  font-family: inherit;
+  font-size: .88rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(40, 85, 199, 0.2);
+  transition: transform .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.lab-action-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 16px rgba(40, 85, 199, 0.28);
+}
+.lab-action-btn[aria-pressed="true"] {
+  background: #178f85;
+  border-color: #178f85;
+  color: #ffffff;
+}
+.model-controls { grid-column: 1; display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+.model-controls button { min-height: 40px; padding: .4rem .72rem; font-size: .85rem; }
+.model-guide { display: grid; gap: .65rem; grid-area: 1 / 2 / 4 / 3; }
 .model-step {
   display: flex;
   gap: .75rem;

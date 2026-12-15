@@ -277,10 +277,10 @@ function completionControls(lesson, format) {
     markLessonProgress(lesson.progressId, record);
     showComplete(true, moveFocus);
     renderProgress(lesson);
-    if (effects.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
+    if (effects?.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
       completionSound.currentTime = 0;
       completionSound.play().catch(() => {
-        audioStatus.textContent = t('The completion sound could not play.');
+        if (audioStatus) audioStatus.textContent = t('The completion sound could not play.');
       });
     }
   }
@@ -579,16 +579,16 @@ function showFormat(button) {
 window.addEventListener('lcpc-accessibility', event => {
   if (event.detail === 'quiet-effects' && document.documentElement.hasAttribute('data-quiet-effects')) completionSound.pause();
   if (event.detail === 'music-off' && document.documentElement.hasAttribute('data-music-off')) {
-    music.checked=false;
+    if (music) music.checked = false;
     backgroundMusic.pause();
   }
 });
 window.addEventListener('lcpc-provider-music', () => {
-  music.checked = false;
+  if (music) music.checked = false;
   backgroundMusic.pause();
 });
-music.addEventListener('change', async () => {
-  audioStatus.textContent = '';
+music?.addEventListener('change', async () => {
+  if (audioStatus) audioStatus.textContent = '';
   if (!music.checked || document.documentElement.hasAttribute('data-music-off')) {
     backgroundMusic.pause();
     return;
@@ -596,13 +596,13 @@ music.addEventListener('change', async () => {
   try {
     await backgroundMusic.play();
   } catch {
-    if (music.checked) audioStatus.textContent = t('Background music could not play.');
+    if (music.checked && audioStatus) audioStatus.textContent = t('Background music could not play.');
     music.checked = false;
   }
 });
 
-effects.addEventListener('change', () => {
-  audioStatus.textContent = '';
+effects?.addEventListener('change', () => {
+  if (audioStatus) audioStatus.textContent = '';
   if (!effects.checked) completionSound.pause();
 });
 
