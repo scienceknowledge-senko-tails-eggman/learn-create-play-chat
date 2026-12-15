@@ -79,8 +79,9 @@ headerButton.hidden = true;
 const headerPanel = document.createElement('div');
 headerPanel.className = 'presence-roster-panel is-header-panel';
 headerPanel.hidden = true;
-headerWrapper.append(headerButton, headerPanel);
+headerWrapper.append(headerButton);
 headerTools?.append(headerWrapper);
+document.body.append(headerPanel);
 if (headerTools) mountHeaderDeviceIndicator(headerTools);
 
 let sidebarButton = null;
@@ -256,7 +257,31 @@ function renderRosterInto(container, presence) {
   container.append(buildPrivacyControls(presence));
 }
 
-function bindToggle(button, panel) {
+function positionHeaderPanel() {
+  if (headerPanel.hidden || !headerButton.isConnected) return;
+  const pad = 12;
+  const viewWidth = window.innerWidth;
+  const viewHeight = window.innerHeight;
+  const rect = headerButton.getBoundingClientRect();
+  const panelWidth = Math.min(340, Math.max(220, viewWidth - pad * 2));
+  headerPanel.style.width = `${panelWidth}px`;
+  const left = Math.max(pad, Math.min(rect.left, viewWidth - panelWidth - pad));
+  const spaceBelow = viewHeight - rect.bottom - pad * 2;
+  const top = spaceBelow >= 180
+    ? Math.max(pad, rect.bottom + 8)
+    : Math.max(pad, viewHeight - Math.min(380, viewHeight - pad * 2) - pad);
+  headerPanel.style.left = `${Math.round(left)}px`;
+  headerPanel.style.top = `${Math.round(top)}px`;
+  headerPanel.style.maxHeight = `${Math.max(180, Math.floor(viewHeight - top - pad))}px`;
+}
+
+function closeHeaderPanel() {
+  if (headerPanel.hidden) return;
+  headerPanel.hidden = true;
+  headerButton.setAttribute('aria-expanded', 'false');
+}
+
+function bindToggle(button, panel, isFloating = false) {
   if (!button || !panel) return;
   button.addEventListener('click', (event) => {
     event.stopPropagation();
@@ -264,18 +289,23 @@ function bindToggle(button, panel) {
     panel.hidden = !opening;
     button.setAttribute('aria-expanded', String(opening));
     if (opening && latestPresence) renderRosterInto(panel, latestPresence);
+    if (opening && isFloating) positionHeaderPanel();
   });
 }
 
-bindToggle(headerButton, headerPanel);
-bindToggle(sidebarButton, sidebarPanel);
+bindToggle(headerButton, headerPanel, true);
+bindToggle(sidebarButton, sidebarPanel, false);
 
 document.addEventListener('click', (event) => {
-  if (!headerPanel.hidden && !headerWrapper.contains(event.target)) {
-    headerPanel.hidden = true;
-    headerButton.setAttribute('aria-expanded', 'false');
+  if (!headerPanel.hidden && !headerWrapper.contains(event.target) && !headerPanel.contains(event.target)) {
+    closeHeaderPanel();
   }
 });
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeHeaderPanel();
+});
+window.addEventListener('resize', positionHeaderPanel, { passive: true });
+window.addEventListener('scroll', positionHeaderPanel, { passive: true });
 
 export async function updatePresence(position = {}) {
   await request('/api/session', {});
@@ -294,7 +324,10 @@ export async function updatePresence(position = {}) {
   headerButton.setAttribute('aria-label', `${totalText} — ${t('Show who is online')}`);
 
   if (sidebarPanel && !sidebarPanel.hidden) renderRosterInto(sidebarPanel, presence);
-  if (!headerPanel.hidden) renderRosterInto(headerPanel, presence);
+  if (!headerPanel.hidden) {
+    renderRosterInto(headerPanel, presence);
+    positionHeaderPanel();
+  }
 
   const visitorsBySection = new Map();
   for (const visitor of presence.visitors || []) {
