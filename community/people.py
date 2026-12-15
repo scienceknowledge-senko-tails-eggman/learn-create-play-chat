@@ -54,8 +54,17 @@ CREATE TABLE IF NOT EXISTS user_devices (
     badge_json TEXT NOT NULL DEFAULT '{}',
     updated INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS presence_privacy (
+    user TEXT PRIMARY KEY,
+    mode TEXT NOT NULL DEFAULT 'auto',
+    updated INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS connected_accounts (
+    provider TEXT NOT NULL, subject TEXT NOT NULL, user TEXT NOT NULL, PRIMARY KEY(provider,subject)
+);
 """
 LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲", "🦋")
+PRIVACY_MODES = frozenset({"auto", "anonymous", "guest", "account", "github"})
 METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
 DEVICE_OS = frozenset({"windows", "macos", "linux", "ios", "android", "cli", "unknown"})
 DEVICE_ARCH = frozenset({"arm64", "x64", "apple-silicon", "intel", ""})
@@ -255,6 +264,156 @@ def settings(db, user, data):
     return profile(db, user)
 
 
+def resolve_presence_kind(row):
+    """Determine how a visitor should be displayed based on their privacy setting and login state."""
+    has_account = bool(row["accountUser"])
+    github_linked = bool(row["githubLinked"])
+    account_presence = row["accountPresence"] or "hidden"
+    mode = row["privacyMode"] or "auto"
+
+    if mode == "anonymous":
+        return "anonymous"
+    if mode == "guest":
+        return "guest"
+    if mode in ("account", "github"):
+        if not has_account:
+            return "guest"
+        return "github" if github_linked else "account"
+    # Auto default respects account hidden/offline settings strictly.
+    if has_account:
+        if account_presence != "online":
+            return "anonymous"
+        return "github" if github_linked else "account"
+    return "guest"
+
+
+def format_visitor(row, viewer_user, anon_index):
+    """Build a privacy-safe live visitor entry for the online roster."""
+    kind = resolve_presence_kind(row)
+    is_you = row["userId"] == viewer_user
+    if kind == "anonymous":
+        return {
+            "id": f"anon:{anon_index}",
+            "label": "Anonymous",
+            "logo": "🕶️",
+            "kind": "anonymous",
+            "section": row["section"],
+            "isYou": is_you,
+        }
+    device = decode_device(row["device_json"])
+    if kind == "guest":
+        guest_name = (row["sessionName"] or "").strip() or "Guest"
+        entry = {
+            "id": f"guest:{row['userId'][:12]}",
+            "label": guest_name,
+            "logo": "👤",
+            "kind": "guest",
+            "section": row["section"],
+            "isYou": is_you,
+        }
+        if device:
+            entry["device"] = device
+        return entry
+    entry = {
+        "id": f"u:{row['handle']}",
+        "label": (row["sessionName"] or "").strip() or row["handle"],
+        "handle": row["handle"],
+        "logo": row["logo"] or "🌱",
+        "kind": kind,
+        "section": row["section"],
+        "isYou": is_you,
+    }
+    if device:
+        entry["device"] = device
+    return entry
+
+
+def save_presence_privacy(db, user, raw_mode):
+    if not isinstance(raw_mode, str) or raw_mode not in PRIVACY_MODES:
+        return None
+    normalized = "account" if raw_mode == "github" else raw_mode
+    db.execute("""
+        INSERT INTO presence_privacy (user, mode, updated)
+        VALUES (?, ?, ?)
+        ON CONFLICT(user) DO UPDATE
+        SET mode = excluded.mode, updated = excluded.updated
+    """, (user, normalized, int(time.time())))
+    return normalized
+
+
+def _active_visitors(db, user, now):
+    visitor_rows = db.execute("""
+        SELECT p.user AS userId,
+               p.section,
+               s.name AS sessionName,
+               a.user AS accountUser,
+               a.handle,
+               a.logo,
+               a.presence AS accountPresence,
+               COALESCE(pp.mode, 'auto') AS privacyMode,
+               CASE WHEN ca.user IS NOT NULL THEN 1 ELSE 0 END AS githubLinked,
+               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
+        FROM site_presence p
+        JOIN sessions s ON s.id = p.user
+        LEFT JOIN accounts a ON a.user = p.user
+        LEFT JOIN presence_privacy pp ON pp.user = p.user
+        LEFT JOIN connected_accounts ca ON ca.user = p.user AND ca.provider = 'github'
+        LEFT JOIN user_devices ud ON ud.user = p.user
+        WHERE p.seen >= ?
+        ORDER BY (p.user = ?) DESC, p.seen DESC
+        LIMIT 40
+    """, (now - PRESENT, user)).fetchall()
+    visitors = []
+    viewer = {"privacyMode": "auto", "hasAccount": False, "hasGithub": False}
+    anon_counter = 0
+    for row in visitor_rows:
+        if row["userId"] == user:
+            viewer = {
+                "privacyMode": row["privacyMode"] or "auto",
+                "hasAccount": bool(row["accountUser"]),
+                "hasGithub": bool(row["githubLinked"]),
+            }
+        if resolve_presence_kind(row) == "anonymous":
+            anon_counter += 1
+        visitors.append(format_visitor(row, user, anon_counter))
+    return visitors, viewer
+
+
+def _commons_people(db, user, now):
+    rows = db.execute("""
+        SELECT COALESCE(a.handle, '') AS handle,
+               COALESCE(a.logo, '👤') AS logo,
+               s.name AS name,
+               (a.user IS NULL) AS isGuest,
+               p.user AS userId,
+               p.x, p.y,
+               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
+        FROM site_presence p
+        JOIN sessions s ON s.id = p.user
+        LEFT JOIN accounts a ON a.user = p.user
+        LEFT JOIN user_devices ud ON ud.user = p.user
+        WHERE p.section = 'commons' AND p.x IS NOT NULL AND p.seen >= ?
+          AND (a.user IS NULL OR a.presence = 'online')
+          AND p.user != ? ORDER BY p.seen DESC LIMIT 50
+    """, (now - PRESENT, user))
+    people_list = []
+    for row in rows:
+        item = {
+            "handle": row["handle"],
+            "logo": row["logo"],
+            "name": row["name"],
+            "isGuest": bool(row["isGuest"]),
+            "id": row["handle"] or f"guest:{row['userId'][:12]}",
+            "x": row["x"],
+            "y": row["y"],
+        }
+        device = decode_device(row["device_json"])
+        if device:
+            item["device"] = device
+        people_list.append(item)
+    return people_list
+
+
 def ping(db, user, data):
     client = data.get("_session_interface")
     section = "cli" if client == "cli" else data.get("section")
@@ -269,6 +428,8 @@ def ping(db, user, data):
     now = int(time.time())
     if "device" in data:
         save_device(db, user, data.get("device"))
+    if "privacyMode" in data:
+        save_presence_privacy(db, user, data.get("privacyMode"))
     global _last_presence_cleanup
     if now - _last_presence_cleanup >= PRESENCE_CLEANUP_INTERVAL:
         _last_presence_cleanup = now
@@ -280,40 +441,10 @@ def ping(db, user, data):
     counts = db.execute("SELECT section, COUNT(*) AS total FROM site_presence WHERE seen >= ? GROUP BY section",
                         (now - PRESENT,))
     sections = {row["section"]: row["total"] for row in counts}
-    result = {"sections": sections, "total": sum(sections.values())}
+    visitors, viewer = _active_visitors(db, user, now)
+    result = {"sections": sections, "total": sum(sections.values()), "visitors": visitors, "viewer": viewer}
     if section == "commons":
-        rows = db.execute("""
-            SELECT COALESCE(a.handle, '') AS handle,
-                   COALESCE(a.logo, '👤') AS logo,
-                   s.name AS name,
-                   (a.user IS NULL) AS isGuest,
-                   p.user AS userId,
-                   p.x, p.y,
-                   CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
-            FROM site_presence p
-            JOIN sessions s ON s.id = p.user
-            LEFT JOIN accounts a ON a.user = p.user
-            LEFT JOIN user_devices ud ON ud.user = p.user
-            WHERE p.section = 'commons' AND p.x IS NOT NULL AND p.seen >= ?
-              AND (a.user IS NULL OR a.presence = 'online')
-              AND p.user != ? ORDER BY p.seen DESC LIMIT 50
-        """, (now - PRESENT, user))
-        people_list = []
-        for row in rows:
-            item = {
-                "handle": row["handle"],
-                "logo": row["logo"],
-                "name": row["name"],
-                "isGuest": bool(row["isGuest"]),
-                "id": row["handle"] or f"guest:{row['userId'][:12]}",
-                "x": row["x"],
-                "y": row["y"],
-            }
-            device = decode_device(row["device_json"])
-            if device:
-                item["device"] = device
-            people_list.append(item)
-        result["people"] = people_list
+        result["people"] = _commons_people(db, user, now)
     return result
 
 

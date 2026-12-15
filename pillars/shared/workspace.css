@@ -312,6 +312,9 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   font-weight: 720;
   width: fit-content;
 }
+.sidebar-presence.has-roster {
+  padding: 0;
+}
 .sidebar-presence:empty { display: none; }
 .sidebar-presence::before {
   content: "";
@@ -320,6 +323,182 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   border-radius: 50%;
   background: #0c9f84;
   box-shadow: 0 0 0 3px rgba(12, 159, 132, 0.2);
+}
+.sidebar-presence.has-roster::before {
+  margin-inline-start: .68rem;
+}
+.sidebar-presence-btn,
+.presence-trigger {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: .78rem;
+  font-weight: 720;
+  line-height: 1.25;
+  padding: .32rem .72rem .32rem .1rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.presence-popover-anchor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.presence-trigger {
+  padding: .3rem .65rem;
+  border: 1px solid var(--line, #d8e1f0);
+  background: var(--theme-surface, #ffffff);
+}
+.presence-roster-panel {
+  margin-top: .35rem;
+  padding: .75rem;
+  border: 1px solid var(--line, #d8e1f0);
+  border-radius: 16px;
+  background: var(--theme-surface, #ffffff);
+  color: var(--theme-surface-ink, #182032);
+  box-shadow: 0 12px 28px rgba(24, 32, 50, 0.12);
+}
+.presence-roster-panel.is-header-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 60;
+  width: min(320px, calc(100vw - 24px));
+}
+.presence-roster-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .55rem;
+  font-size: .86rem;
+}
+.presence-roster-total {
+  padding: .12rem .5rem;
+  border-radius: 999px;
+  background: var(--theme-tint, #ebf0f8);
+  font-size: .75rem;
+  font-weight: 750;
+}
+.presence-visitor-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: .45rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.presence-visitor-row {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .42rem .52rem;
+  border-radius: 12px;
+  background: var(--theme-tint, #f5f7fb);
+}
+.presence-visitor-logo {
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--theme-surface, #ffffff);
+  font-size: .95rem;
+}
+.presence-visitor-main {
+  min-width: 0;
+  flex: 1;
+}
+.presence-visitor-name-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+  font-size: .84rem;
+}
+.presence-visitor-handle {
+  color: var(--muted, #525d75);
+  font-size: .76rem;
+}
+.presence-you-tag {
+  padding: .05rem .38rem;
+  border-radius: 999px;
+  background: rgba(40, 85, 199, 0.14);
+  color: var(--theme-accent, #2855c7);
+  font-size: .7rem;
+  font-weight: 700;
+}
+.presence-kind-badge {
+  padding: .08rem .45rem;
+  border-radius: 999px;
+  font-size: .7rem;
+  font-weight: 720;
+}
+.presence-kind-badge.is-github {
+  background: #1f2937;
+  color: #ffffff;
+}
+.presence-kind-badge.is-account {
+  background: #2855c7;
+  color: #ffffff;
+}
+.presence-kind-badge.is-guest {
+  background: #d9f4ee;
+  color: #0b6b59;
+}
+.presence-kind-badge.is-anonymous {
+  background: #e5e9f2;
+  color: #3f4a61;
+}
+.presence-visitor-meta {
+  margin-top: .12rem;
+  font-size: .74rem;
+  color: var(--muted, #525d75);
+}
+.presence-privacy-box {
+  margin-top: .65rem;
+  padding-top: .6rem;
+  border-top: 1px solid var(--line, #d8e1f0);
+}
+.presence-privacy-label {
+  font-size: .76rem;
+  font-weight: 700;
+  color: var(--muted, #525d75);
+  margin-bottom: .38rem;
+}
+.presence-privacy-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .32rem;
+}
+.presence-privacy-btn {
+  border: 1px solid var(--line, #ccd7e9);
+  background: var(--theme-surface, #ffffff);
+  color: var(--theme-surface-ink, #182032);
+  border-radius: 999px;
+  padding: .28rem .65rem;
+  font-family: inherit;
+  font-size: .76rem;
+  font-weight: 680;
+  line-height: 1.25;
+  cursor: pointer;
+}
+.presence-privacy-btn[aria-pressed="true"] {
+  background: var(--theme-accent, #2855c7);
+  border-color: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+}
+.presence-privacy-hint {
+  margin: .45rem 0 0;
+  font-size: .76rem;
+  color: var(--muted, #525d75);
+}
+.presence-privacy-hint a {
+  color: var(--theme-accent, #2855c7);
+  font-weight: 700;
 }
 
 .sidebar-search-wrap { padding-block: .15rem .2rem; }
