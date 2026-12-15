@@ -184,4 +184,9 @@ async function refresh() {
   }
 }
 void refresh();
-setInterval(() => void refresh(), 3200);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) void refresh();
+});
+setInterval(() => {
+  if (!document.hidden) void refresh();
+}, 8000);

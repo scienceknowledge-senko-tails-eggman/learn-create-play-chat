@@ -327,6 +327,8 @@ if (supportsSync) {
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) scheduleSync();
   });
-  setInterval(scheduleSync, 12000);
+  setInterval(() => {
+    if (!document.hidden) scheduleSync();
+  }, 45000);
   scheduleSync();
 }
