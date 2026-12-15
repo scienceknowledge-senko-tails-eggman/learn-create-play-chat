@@ -257,14 +257,15 @@ export function addLessonModel(mount, lesson) {
     return () => {};
   }
   const { model, animate } = buildLessonExhibit(lesson.id);
+  const steps = lesson.steps || lesson.frames;
   view.scene.add(model);
   let step = 0,
     frame,
     shown = 0;
   function show(next) {
     step = next;
-    stepText.textContent = t(lesson.frames[step]);
-    const goal = step / (lesson.frames.length - 1);
+    stepText.textContent = t(steps[step]);
+    const goal = step / (steps.length - 1);
     cancelAnimationFrame(frame);
     const start = performance.now(),
       old = shown;
@@ -281,7 +282,7 @@ export function addLessonModel(mount, lesson) {
   tools.append(
     action('Rotate left', () => view.turn(-0.32)),
     action('Rotate right', () => view.turn(0.32)),
-    action('Next model step', () => show((step + 1) % lesson.frames.length)),
+    action('Next model step', () => show((step + 1) % steps.length)),
   );
   show(0);
   return () => {

@@ -388,7 +388,12 @@ def build(platform):
     for name in files:
         shutil.copy2(SOURCE / name, destination / name)
     if platform == "vercel":
-        # Media, i18n, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
+        # Keep subject cards available with the same deployment as the lesson data.
+        shutil.copytree(SOURCE / "media/topic-photos", destination / "media/topic-photos")
+        (destination / "i18n").mkdir()
+        for locale in (SOURCE / "i18n").glob("*.json"):
+            shutil.copy2(locale, destination / "i18n")
+        # Other media, captions, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
         ignore = shutil.ignore_patterns(
             "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",
             "GODOT-COPYRIGHT.txt", "GODOT-LICENSE.txt", "INTER-LICENSE.txt", "favicon.png", "logo.svg",

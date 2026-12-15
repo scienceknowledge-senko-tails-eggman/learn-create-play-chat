@@ -146,7 +146,11 @@ if (args.get('source') === 'topic') {
 } else if (lessonId) {
   fetch('./lessons.json').then(response => response.json()).then(lessons => {
     const lesson = lessons.find(item => item.id === lessonId);
-    if (lesson) return open({ kind:'pages', title:t(lesson.title), pages:[lesson.idea, ...lesson.frames, lesson.example].map(body => ({body:t(body)})) });
+    if (!lesson) return report('Lesson unavailable.');
+    const level = args.get('level');
+    const content = Object.hasOwn(lesson.levels || {}, level) ? lesson.levels[level] : lesson;
+    const pages = [content.idea, ...(content.steps || lesson.frames), content.example];
+    return open({ kind: 'pages', title: t(content.title), pages: pages.map(body => ({ body: t(body) })) });
   }).catch(error => report(error.message));
 } else if (supportsSync) {
   request('/api/session', {}).then(() => savedWork('book-draft')).then(saved => {

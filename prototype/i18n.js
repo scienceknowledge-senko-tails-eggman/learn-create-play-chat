@@ -20,7 +20,7 @@ document.documentElement.dir = direction(appLanguage);
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const response = await fetch(new URL('./i18n/' + appLanguage + '.json', import.meta.url));
+    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=levels', import.meta.url));
     if (response.ok) translations = await response.json();
   } catch {
     // English is the fallback for an unavailable translation file.

@@ -38,13 +38,18 @@ def now_ms():
     return time.time_ns() // 1_000_000
 
 
-def questions_from_library():
+def questions_from_library(level="easy"):
+    if level not in ("easy", "medium", "hard"):
+        raise ApiError(400, "Choose an available difficulty.")
     lessons = json.loads(LIBRARY.read_text(encoding="utf-8"))
-    return [
-        {"subject": item["subject"], "prompt": item["prompt"], "choices": item["choices"],
-         "correct": item["correct"]}
-        for item in random.sample(lessons, min(QUESTION_COUNT, len(lessons)))
-    ]
+    questions = []
+    for lesson in random.sample(lessons, min(QUESTION_COUNT, len(lessons))):
+        item = lesson if level == "easy" else lesson["levels"][level]
+        questions.append({
+            "subject": lesson["subject"], "level": level, "prompt": item["prompt"],
+            "choices": item["choices"], "correct": item["correct"],
+        })
+    return questions
 
 
 def numeric_option(data, key, options):
@@ -73,13 +78,19 @@ def only_host(game, user):
 
 
 def list_games(db, user, data):
-    return {"sessions": [dict(row) for row in db.execute("""
-        SELECT g.id, g.mode, g.capacity, g.started, s.name AS host
+    rows = db.execute("""
+        SELECT g.id, g.mode, g.capacity, g.started, s.name AS host, g.questions
         FROM learning_sessions g
         JOIN learning_players p ON g.id = p.game AND p.user = ?
         JOIN sessions s ON s.id = g.host
         ORDER BY g.rowid DESC
-    """, (user,))]}
+    """, (user,))
+    sessions = []
+    for row in rows:
+        session = dict(row)
+        session["level"] = json.loads(session.pop("questions"))[0].get("level", "easy")
+        sessions.append(session)
+    return {"sessions": sessions}
 
 
 def rank_players(players, use_speed):
@@ -134,6 +145,7 @@ def session_state(db, user, game):
         if not game["speed"]:
             player.pop("time")
     return {
+        "level": questions[0].get("level", "easy"),
         "game": game_id, "mode": game["mode"], "capacity": game["capacity"],
         "speed": bool(game["speed"]), "started": started, "host": you["host"],
         "invite": game["invite"] if you["host"] and not started else None,
@@ -160,7 +172,7 @@ def create(db, user, data):
     db.execute("""
         INSERT INTO learning_sessions (id, host, capacity, mode, speed, invite, questions)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (game, user, capacity, mode, speed, invite, json.dumps(questions_from_library())))
+    """, (game, user, capacity, mode, speed, invite, json.dumps(questions_from_library(data.get("level", "easy")))))
     db.execute("INSERT INTO learning_players (game, user) VALUES (?, ?)", (game, user))
     return state(db, user, {"game": game})
 

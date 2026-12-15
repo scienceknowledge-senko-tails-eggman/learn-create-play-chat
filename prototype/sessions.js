@@ -29,6 +29,11 @@ function modeName(mode) {
   return mode === 'competitive' ? t('Competitive') : t('Casual');
 }
 
+function sessionLabel(session) {
+  const difficulty = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+  return modeName(session.mode) + ' · ' + t(difficulty[session.level] || 'Easy');
+}
+
 function title(session) {
   return session.capacity === 1 ? t('Solo session') : t('{n}-person session', { n: session.capacity });
 }
@@ -157,7 +162,7 @@ function renderSession(session, focus = false) {
   }
   home.hidden = true;
   view.hidden = false;
-  byId('session-mode').textContent = modeName(session.mode);
+  byId('session-mode').textContent = sessionLabel(session);
   byId('session-title').textContent = title(session);
   byId('session-rule').textContent = modeRules(session);
   byId('session-lobby').hidden = session.started;
@@ -224,7 +229,7 @@ async function loadHome() {
   if (current || location.hash) return;
   byId('saved-empty').hidden = sessions.length > 0;
   byId('saved-sessions').replaceChildren(...sessions.map((session) => {
-    const link = textNode('a', modeName(session.mode) + ' · ' + title(session) +
+    const link = textNode('a', sessionLabel(session) + ' · ' + title(session) +
       (session.capacity > 1 ? ' · ' + session.host : '') + (session.started ? '' : ' · ' + t('Lobby')));
     link.href = '#session=' + session.id;
     const item = textNode('li');
@@ -290,7 +295,7 @@ createForm.addEventListener('submit', (event) => {
   event.preventDefault();
   perform('create', {
     mode: new FormData(createForm).get('mode'), capacity: Number(byId('session-size').value),
-    speed: byId('create-speed').checked,
+    speed: byId('create-speed').checked, level: byId('session-level').value,
   }, byId('create-submit')).catch(error => announce(error.message, true));
 });
 byId('lobby-speed').addEventListener('change', (event) => {

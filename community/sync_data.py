@@ -56,7 +56,11 @@ def run(db, user, route, action, data, operation, scope):
 
 @lru_cache(maxsize=1)
 def lesson_ids():
-    return frozenset(lesson["id"] for lesson in json.loads(LIBRARY.read_text(encoding="utf-8")))
+    identifiers = set()
+    for lesson in json.loads(LIBRARY.read_text(encoding="utf-8")):
+        identifiers.add(lesson["id"])
+        identifiers.update(f"{lesson['id']}:{level}" for level in lesson.get("levels", {}))
+    return frozenset(identifiers)
 
 
 def progress(db, user, data):
