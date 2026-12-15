@@ -34,13 +34,13 @@ TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
     "youtube.html": ("YouTube", "Watch lesson videos, open YouTube links, and share a private viewing room."),
     "music.html": ("Listening Room", "Play music and share it live with friends in a private room."),
-    "dashboards.html": ("Dashboards", "Make editable spreadsheets and charts, or explore data from a lesson."),
-    "media.html": ("Media Studio", "Edit photos, sound, music, and video in your browser, then download or share the result."),
+    "dashboards.html": ("Dashboards", "Build charts, graphs, diagrams, and visual boards with embedded browser tools."),
+    "media.html": ("Media Studio", "Draw, edit images, cut video, or make sound and music in one embedded studio."),
     "uploads.html": ("Community learning library", "Explore topics and posts from the community, or save and share your own learning material."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
-    "terminal.html": ("Terminal", "Run playground commands here or set up the CLI in your own terminal."),
+    "terminal.html": ("Terminal & AI", "Run playground commands or use the AI task helper in one section."),
     "downloads.html": ("Native apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
     "computer.html": ("Shared apps", "Run a Docker app with friends using a shared screen and controls."),
@@ -57,8 +57,7 @@ PILLAR_GROUPS = (
         "books.html", "uploads.html", "religion.html",
     )),
     ("create", "Create", (
-        "media.html", "dashboards.html", "games/godot/index.html",
-        "themes.html", "task.html", "terminal.html",
+        "media.html", "dashboards.html", "themes.html", "terminal.html",
     )),
     ("play", "Play", (
         "games.html", "music.html", "youtube.html", "computer.html",
@@ -69,9 +68,13 @@ PILLAR_GROUPS = (
     )),
 )
 PAGE_PILLAR = {
-    target: pillar
-    for pillar, _, targets in PILLAR_GROUPS
-    for target in targets
+    **{
+        target: pillar
+        for pillar, _, targets in PILLAR_GROUPS
+        for target in targets
+    },
+    "games/godot/index.html": "play",
+    "task.html": "create",
 }
 
 

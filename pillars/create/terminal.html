@@ -3,12 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Create Play Chat · Terminal</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Learn Create Play Chat · Terminal &amp; AI</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./terminal.css">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./helper-ai.css">
   <script type="module" src="./terminal.js"></script>
   <script type="module" src="./terminal-setup.js"></script>
+  <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -16,43 +20,104 @@
     <div class="shell header-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
       <nav aria-label="Main"><a class="nav-link" href="./">Learn</a></nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
     </div>
   </header>
-  <main class="shell tools-shell" id="main">
+  <main class="shell tools-shell terminal-ai-shell" id="main" tabindex="-1">
     <header class="tools-header">
-      <h1>Playground terminal</h1>
-      <p>Find a topic, see your notebooks, or check your progress with a command. Ask the AI helper when you want a suggestion.</p>
-      <a href="#own-terminal">Use my own terminal</a>
+      <h1>Terminal &amp; AI</h1>
+      <p>Use the normal playground terminal and the AI task helper together in one calm space.</p>
+      <div class="tool-actions terminal-view-tabs" role="group" aria-label="Workspace view">
+        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="both" aria-pressed="true">Both</button>
+        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="terminal" aria-pressed="false">Terminal</button>
+        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="ai" aria-pressed="false">AI Helper</button>
+        <a class="tool-button" href="#own-terminal">Use my own terminal</a>
+      </div>
     </header>
-    <section class="tool-card terminal-card" aria-labelledby="web-terminal-heading">
-      <div class="terminal-heading">
-        <div>
-          <h2 id="web-terminal-heading">Use in this browser</h2>
-          <p id="terminal-account" role="status">Connecting to the playground…</p>
+
+    <div class="terminal-ai-grid" id="terminal-ai-grid" data-view="both">
+      <section class="tool-card terminal-card" id="terminal-panel" aria-labelledby="web-terminal-heading">
+        <div class="terminal-heading">
+          <div>
+            <h2 id="web-terminal-heading">Terminal</h2>
+            <p id="terminal-account" role="status">Connecting to the playground…</p>
+          </div>
+          <button id="terminal-login" class="tool-button" type="button" hidden>Sign in with GitHub</button>
         </div>
-        <button id="terminal-login" class="tool-button" type="button" hidden>Sign in with GitHub</button>
-      </div>
-      <div class="tool-actions" aria-label="Try a command">
-        <button class="tool-button" type="button" data-command="library">Browse topics</button>
-        <button class="tool-button" type="button" data-command="notebooks">My notebooks</button>
-        <button class="tool-button" type="button" data-command="progress">My progress</button>
-        <button class="tool-button" type="button" data-command="ask">Ask AI</button>
-        <button class="tool-button" type="button" data-command="help">Help</button>
-        <button class="tool-button" type="button" data-command="clear">Clear output</button>
-      </div>
-      <div class="terminal-display" id="terminal-output" role="log" aria-label="Command output">
-        <pre>Try a button above or type help.</pre>
-      </div>
-      <form class="tool-form terminal-form" id="terminal-form">
-        <label for="terminal-command">Command</label>
-        <div class="terminal-input-row">
-          <input id="terminal-command" name="command" dir="ltr" type="text" maxlength="1504" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="library robotics">
-          <button class="primary" type="submit">Run</button>
+        <div class="tool-actions" aria-label="Try a command">
+          <button class="tool-button" type="button" data-command="library">Browse topics</button>
+          <button class="tool-button" type="button" data-command="notebooks">My notebooks</button>
+          <button class="tool-button" type="button" data-command="progress">My progress</button>
+          <button class="tool-button" type="button" data-command="ask">Ask AI</button>
+          <button class="tool-button" type="button" data-command="help">Help</button>
+          <button class="tool-button" type="button" data-command="clear">Clear output</button>
         </div>
-      </form>
-      <p class="tool-status" id="terminal-status" role="status"></p>
-    </section>
-    <section class="tool-card terminal-card" aria-labelledby="own-terminal">
+        <div class="terminal-display" id="terminal-output" role="log" aria-label="Command output">
+          <pre>Try a button above or type help.</pre>
+        </div>
+        <form class="tool-form terminal-form" id="terminal-form">
+          <label for="terminal-command">Command</label>
+          <div class="terminal-input-row">
+            <input id="terminal-command" name="command" dir="ltr" type="text" maxlength="1504" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="library robotics">
+            <button class="primary" type="submit">Run</button>
+          </div>
+        </form>
+        <p class="tool-status" id="terminal-status" role="status"></p>
+      </section>
+
+      <section class="task-page terminal-ai-panel" id="ai-panel" aria-labelledby="ai-helper-heading">
+        <form class="tool-card task-card" id="task-form">
+          <h2 class="section-title" id="ai-helper-heading">AI task helper</h2>
+          <p id="task-help">Write what you need to do. Get one small step or a question to help you start.</p>
+          <label class="section-title" for="task">What are you trying to do?</label>
+          <textarea id="task" name="task" rows="3" maxlength="1000" placeholder="I need to get ready for tomorrow…" required aria-describedby="task-help"></textarea>
+
+          <div class="examples" aria-label="Example tasks" role="group">
+            <span>Try an example</span>
+            <button type="button" data-example="I need to clean my desk but I feel stuck">Clean my desk</button>
+            <button type="button" data-example="I need to reply to an email I have been avoiding">Reply to an email</button>
+            <button type="button" data-example="I need to start my homework for tomorrow">Start homework</button>
+          </div>
+
+          <fieldset>
+            <legend>Kind of reply</legend>
+            <div class="modes">
+              <label class="mode">
+                <input type="radio" name="mode" value="step" checked>
+                <span>Give me one small first step</span>
+              </label>
+              <label class="mode">
+                <input type="radio" name="mode" value="question">
+                <span>Ask me one helpful question</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="task-actions">
+            <button class="ai-provider-button" id="ai-provider" type="button">AI provider</button>
+            <button class="submit" type="submit">Get a reply</button>
+          </div>
+          <p class="terminal-ai-note">Only your current prompt is sent to the selected AI.</p>
+        </form>
+
+        <section class="reply-card" id="reply-card" aria-labelledby="reply-title" hidden>
+          <h3 id="reply-title">Your reply</h3>
+          <div id="reply-content" role="status" aria-atomic="true">
+            <strong id="reply-mode" hidden></strong>
+            <p id="reply-text" dir="auto"></p>
+            <small id="reply-provider"></small>
+          </div>
+        </section>
+      </section>
+    </div>
+
+    <section class="tool-card terminal-card" id="own-terminal-section" aria-labelledby="own-terminal">
       <h2 id="own-terminal">Use your own terminal</h2>
       <p>Copy the setup command for your device and paste it into Terminal or PowerShell. Setup gets the CLI, adds Node.js to your user folder if needed, and starts GitHub sign-in if you’re new to the terminal.</p>
       <div id="terminal-installers" class="terminal-installers">
