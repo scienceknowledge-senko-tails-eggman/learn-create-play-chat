@@ -6,6 +6,32 @@ Think of it as an online clubhouse. You might come for a game of chess, switch t
 
 I started this hobby project as a space people could fill with whatever they find fun or interesting. A game, a tool, a lesson, or an experiment can belong here just because someone would enjoy trying it with others. The playground can grow in different directions as people bring their own ideas. The site was designed with autistic people and people with ADHD in mind, and everyone is welcome.
 
+## Five Pillars, One Live Site
+
+To keep the codebase calm and easy to navigate for both humans and AI agents, the project is split into **five clear pillars** plus a small **shared core**. Every pillar has its own folder and its own Git branch, and all five connect to the same live website: [learn-create-play-chat.vercel.app](https://learn-create-play-chat.vercel.app/).
+
+| Pillar | Folder | Branch | What lives here | Guide |
+| --- | --- | --- | --- | --- |
+| **Home** | `pillars/home/` | `main` | Homepage, voting & announcements, navigation, feedback, account, native apps | [Home README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
+| **Learn** | `pillars/learn/` | `pillar/learn` | Lessons (easy/medium/hard), live sessions, languages, study space, 3D books, community & religion libraries | [Learn README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Media Studio, dashboards, Godot web editor, theme library, AI task helper, terminal | [Create README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Play** | `pillars/play/` | `pillar/play` | Games (chess, sudoku, solitaire), listening room music, YouTube watch room, shared apps | [Play README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Community text/voice/video rooms, helper rooms, live presence, 3D Commons | [Chat README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
+| **Shared** | `pillars/shared/` | `main` | Small shared core: API client, themes/Look Studio, navigation shell, languages, offline sync | [Shared README](pillars/shared/README.md) |
+
+- **Human & AI Contributor Guide**: [AGENTS.md](AGENTS.md)
+- **Plain-English Code Style Guide**: [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md)
+- **Machine-Readable Pillar Map**: [pillars/pillars.json](pillars/pillars.json)
+- **Heavy Static CDN Assets**: `prototype/media/`, `prototype/i18n/`, and `prototype/games/godot/editor/` stay in `prototype/` so live jsDelivr links never break.
+
+### Quickstart (3 commands)
+
+```bash
+npm run build                                              # Build the full site into dist/
+node --test tests/*.mjs                                    # Run JavaScript tests
+PYTHONPATH=community python3 -m unittest discover -s tests # Run Python & structure tests
+```
+
 ## Explore the playground
 
 Learn with rotatable 3D models and drag-and-drop challenges. Make a drawing, build a beat, or put together a video without bringing a file. Play on a 3D table or use the keyboard board. Take notes with headings and checklists or draw together on a whiteboard. You can also walk around the 3D Commons before heading into a room with friends.

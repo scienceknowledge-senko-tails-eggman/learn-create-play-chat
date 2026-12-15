@@ -5,9 +5,9 @@ import re
 import shutil
 
 from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES, info_page, redirect_page
+from pillar_paths import CDN_ASSETS, copy_games_tree, find_source_file, list_top_level_assets
 
-
-SOURCE = ROOT / "prototype"
+SOURCE = CDN_ASSETS
 PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
 DEFERRED = ("sessions", "study", "media", "uploads", "computer")
 DEFERRED_LINK = re.compile(r'<a\b[^>]*href="\./(?:' + "|".join(DEFERRED) + r')\.html[^"]*"[^>]*>.*?</a>', re.DOTALL)
@@ -328,7 +328,7 @@ def add_activity(page, prefix="./"):
 
 
 def render_vercel(name):
-    page = (SOURCE / name).read_text(encoding="utf-8")
+    page = find_source_file(name).read_text(encoding="utf-8")
     experience = "home" if name == "index.html" else name.removesuffix(".html")
     page = page.replace('<html lang="en">', f'<html lang="en" data-vercel data-experience="{experience}">')
     if name == "community.html":
@@ -343,7 +343,7 @@ def render_vercel(name):
 def render(name, platform, docs):
     if platform == "vercel":
         return render_vercel(name)
-    page = (SOURCE / name).read_text(encoding="utf-8")
+    page = find_source_file(name).read_text(encoding="utf-8")
     page = DEFERRED_LINK.sub("", page)
     page = page.replace('<html lang="en">', f'<html lang="en" data-hosted="{platform}">')
     if name == "community.html":
@@ -374,35 +374,35 @@ def build(platform):
         shutil.rmtree(destination)
     destination.mkdir()
     pages = (*AVAILABLE, "community.html", "task.html")
+    top_level_assets = list_top_level_assets()
     files = (*STATIC_FILES, *HOSTED_FILES)
     if platform == "vercel":
         pages = tuple(name for name in PUBLIC_PAGES if "/" not in name)
-        files = {file.name for file in SOURCE.iterdir() if file.suffix in (".css", ".js", ".mjs", ".json", ".ico", ".png", ".webmanifest")}
-        files.update(("install-cli.sh", "install-cli.ps1"))
+        files = tuple(sorted(top_level_assets))
     for name in pages:
         (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
     if platform == "vercel":
-        page = (SOURCE / "offline.html").read_text(encoding="utf-8")
+        page = find_source_file("offline.html").read_text(encoding="utf-8")
         (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
         add_discovery_files(destination)
     for name in files:
-        shutil.copy2(SOURCE / name, destination / name)
+        shutil.copy2(top_level_assets.get(name) or find_source_file(name), destination / name)
     if platform == "vercel":
         # Keep subject cards available with the same deployment as the lesson data.
-        shutil.copytree(SOURCE / "media/topic-photos", destination / "media/topic-photos")
+        shutil.copytree(CDN_ASSETS / "media/topic-photos", destination / "media/topic-photos")
         (destination / "i18n").mkdir()
-        for locale in (SOURCE / "i18n").glob("*.json"):
+        for locale in (CDN_ASSETS / "i18n").glob("*.json"):
             shutil.copy2(locale, destination / "i18n")
         # Other media, captions, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
         ignore = shutil.ignore_patterns(
             "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",
             "GODOT-COPYRIGHT.txt", "GODOT-LICENSE.txt", "INTER-LICENSE.txt", "favicon.png", "logo.svg",
         )
-        shutil.copytree(SOURCE / "games", destination / "games", ignore=ignore)
+        copy_games_tree(destination, include_godot=True, ignore=ignore)
     else:
-        ignore = shutil.ignore_patterns("godot")
-        for directory in ("i18n", "media", "games"):
-            shutil.copytree(SOURCE / directory, destination / directory, ignore=ignore)
+        for directory in ("i18n", "media"):
+            shutil.copytree(CDN_ASSETS / directory, destination / directory)
+        copy_games_tree(destination, include_godot=False)
     if platform == "vercel":
         godot_page = destination / "games" / "godot" / "index.html"
         page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')

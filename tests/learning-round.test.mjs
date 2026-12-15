@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { submitSessionAction } from '../prototype/learning-round.js';
+import { submitSessionAction } from '../pillars/learn/learning-round.js';
 
 const busy = Object.assign(new Error('Busy'), { status: 503 });
 

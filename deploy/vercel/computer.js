@@ -1,4 +1,4 @@
-import { t } from '../../prototype/i18n.js';
+import { t } from '../../pillars/shared/i18n.js';
 import { connectDesktop } from './remote-desktop.js';
 import { createComputerInput, hasKey } from './computer-input.js';
 

@@ -1,8 +1,11 @@
 *
 !community/
 !community/*.py
+!pillars/
+!pillars/**
 !prototype/
 !prototype/**
 !tools/
 !tools/start_hosted.py
 !tools/database_snapshots.py
+!tools/pillar_paths.py

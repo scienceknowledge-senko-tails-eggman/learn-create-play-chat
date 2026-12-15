@@ -6,6 +6,8 @@ import re
 import shutil
 from urllib.parse import urlsplit
 
+from pillar_paths import CDN_ASSETS, copy_games_tree, find_source_file
+
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat"
@@ -100,13 +102,13 @@ def build(destination, hosted_url=None):
     if hosted_url:
         return
     app = destination
-    source = ROOT / "prototype"
     for name in AVAILABLE:
-        (app / name).write_text(render((source / name).read_text(encoding="utf-8")), encoding="utf-8")
+        (app / name).write_text(render(find_source_file(name).read_text(encoding="utf-8")), encoding="utf-8")
     for name in STATIC_FILES:
-        shutil.copy2(source / name, app / name)
-    for name in ("games", "i18n", "media"):
-        shutil.copytree(source / name, app / name)
+        shutil.copy2(find_source_file(name), app / name)
+    for name in ("i18n", "media"):
+        shutil.copytree(CDN_ASSETS / name, app / name)
+    copy_games_tree(app, include_godot=True)
     for route, title in SERVER_PAGES.items():
         (app / f"{route}.html").write_text(info_page(
             title, "This feature needs the hosted Python service. Check the hosting status and deployment guide on GitHub.",

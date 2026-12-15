@@ -8,7 +8,7 @@ from pathlib import Path
 
 from api_validation import ApiError, text
 
-LIBRARY = Path(__file__).resolve().parents[1] / "prototype" / "lessons.json"
+LIBRARY = Path(__file__).resolve().parents[1] / "pillars" / "learn" / "lessons.json"
 CAPACITIES = (1, 2, 4, 6, 8)
 QUESTION_COUNT = 5
 

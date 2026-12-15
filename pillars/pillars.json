@@ -1,0 +1,99 @@
+{
+  "siteUrl": "https://learn-create-play-chat.vercel.app/",
+  "mainBranch": "main",
+  "sharedFolder": "pillars/shared",
+  "cdnAssetsFolder": "prototype",
+  "pillars": {
+    "home": {
+      "name": "Home",
+      "branch": "main",
+      "folder": "pillars/home",
+      "summary": "Main homepage, voting and announcements, navigation to all four pillars, feedback, account, and native app downloads.",
+      "pages": [
+        "index.html",
+        "feedback.html",
+        "account.html",
+        "downloads.html",
+        "offline.html"
+      ],
+      "backendModules": [
+        "community/governance.py",
+        "community/homepage_layouts.py",
+        "community/feedback.py",
+        "community/identity.py",
+        "community/people.py",
+        "api/releases.mjs"
+      ]
+    },
+    "learn": {
+      "name": "Learn",
+      "branch": "pillar/learn",
+      "folder": "pillars/learn",
+      "summary": "Interactive lessons with easy/medium/hard levels, learning sessions, language practice, study spaces, 3D books, community library, and religion library.",
+      "pages": [
+        "sessions.html",
+        "languages.html",
+        "study.html",
+        "books.html",
+        "uploads.html",
+        "religion.html"
+      ],
+      "backendModules": [
+        "community/practice.py",
+        "community/study.py",
+        "community/uploads.py",
+        "community/discussion.py",
+        "community/sync_data.py"
+      ]
+    },
+    "create": {
+      "name": "Create",
+      "branch": "pillar/create",
+      "folder": "pillars/create",
+      "summary": "Media Studio, Dashboards, Godot Web Editor, Theme Library, AI task helper, and browser/CLI terminal.",
+      "pages": [
+        "media.html",
+        "dashboards.html",
+        "games/godot/index.html",
+        "themes.html",
+        "task.html",
+        "terminal.html"
+      ],
+      "backendModules": [
+        "community/media_studio.py",
+        "community/themes.py",
+        "community/helper_ai.py"
+      ]
+    },
+    "play": {
+      "name": "Play",
+      "branch": "pillar/play",
+      "folder": "pillars/play",
+      "summary": "Board and card games (Chess, Sudoku, Solitaire, web tools), Listening Room music player, YouTube watch rooms, and Shared Apps.",
+      "pages": [
+        "games.html",
+        "music.html",
+        "youtube.html",
+        "computer.html"
+      ],
+      "backendModules": [
+        "api/launch.mjs"
+      ]
+    },
+    "chat": {
+      "name": "Chat",
+      "branch": "pillar/chat",
+      "folder": "pillars/chat",
+      "summary": "Community text, voice, and video rooms, private helper rooms, direct messages, live presence, and walkable 3D Commons.",
+      "pages": [
+        "community.html",
+        "commons.html"
+      ],
+      "backendModules": [
+        "community/server.py",
+        "community/hosted_voice.py",
+        "community/captions.py"
+      ]
+    }
+  }
+}

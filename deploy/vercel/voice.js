@@ -1,5 +1,5 @@
 import { Room, RoomEvent, Track } from 'livekit-client';
-import { appLanguage } from '../../prototype/i18n.js';
+import { appLanguage } from '../../pillars/shared/i18n.js';
 
 const captionTopic = 'lcpc-caption';
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

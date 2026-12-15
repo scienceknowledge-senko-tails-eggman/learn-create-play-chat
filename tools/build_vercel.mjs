@@ -5,7 +5,7 @@ import { build, transform } from 'esbuild';
 
 const require = createRequire(import.meta.url);
 await build({
-  entryPoints: ['prototype/cli.mjs'],
+  entryPoints: ['pillars/create/cli.mjs'],
   outfile: 'dist/cli.mjs',
   bundle: true,
   format: 'esm',
@@ -32,9 +32,9 @@ await build({
     name: 'site-translations',
     setup(build) {
       build.onResolve({ filter: /^livekit-client$/ }, () => ({ path: '/vendor/livekit-client.mjs', external: true }));
-      build.onResolve({ filter: /^\.\.\/\.\.\/prototype\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
+      build.onResolve({ filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
       build.onResolve(
-        { filter: /^\.\.\/\.\.\/prototype\/(theme|api|music-room|homepage-customizer|device-badge)\.js$/ },
+        { filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/(theme|api|music-room|homepage-customizer|device-badge)\.js$/ },
         ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }),
       );
     },
