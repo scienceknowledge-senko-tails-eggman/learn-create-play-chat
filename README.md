@@ -24,9 +24,10 @@ To keep the codebase calm and easy to navigate for both humans and AI agents, th
 - **Machine-Readable Pillar Map**: [pillars/pillars.json](pillars/pillars.json)
 - **Heavy Static CDN Assets**: `prototype/media/`, `prototype/i18n/`, and `prototype/games/godot/editor/` stay in `prototype/` so live jsDelivr links never break.
 
-### Quickstart (3 commands)
+### Quickstart
 
 ```bash
+npm ci --ignore-scripts                                    # Install dependencies, including Three.js
 npm run build                                              # Build the full site into dist/
 node --test tests/*.mjs                                    # Run JavaScript tests
 PYTHONPATH=community python3 -m unittest discover -s tests # Run Python & structure tests
