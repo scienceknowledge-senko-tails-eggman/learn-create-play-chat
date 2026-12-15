@@ -12,6 +12,12 @@ updates:
     groups:
       site-packages:
         patterns: ["*"]
+    ignore:
+      # pdf.js 6 calls Map.getOrInsertComputed with no fallback, which older Safari/iOS
+      # (and the iOS app's WebView) lack. Minor and patch updates still come through.
+      # Note: when pdf.js is updated, also update its jsDelivr version in vercel.json.
+      - dependency-name: pdfjs-dist
+        update-types: ["version-update:semver-major"]
 
   # Desktop app (Electron + electron-builder + electron-updater).
   # Picks up the semver fix (alert #74) as soon as electron-builder allows semver >= 7.8.6.
