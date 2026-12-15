@@ -1,4 +1,4 @@
-import { t } from './i18n.js';
+import { localizedLink, t } from './i18n.js';
 import { parseYouTubeLink, youtubeFrame, youtubeSelection, youtubeWatchUrl } from './youtube-player.js';
 
 const form = document.getElementById('youtube-form');
@@ -37,7 +37,7 @@ function open(selection, lesson) {
   if (lesson) {
     const level = query.get('level');
     const search = Object.hasOwn(lesson.levels || {}, level) ? '?level=' + level : '';
-    lessonLink.href = './' + search + '#lesson-' + encodeURIComponent(lesson.id);
+    lessonLink.href = localizedLink('./' + search + '#lesson-' + encodeURIComponent(lesson.id));
   }
   status.textContent = '';
   stage.replaceChildren(youtubeFrame(selection, label));
