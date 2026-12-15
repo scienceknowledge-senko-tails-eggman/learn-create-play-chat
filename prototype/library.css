@@ -422,3 +422,47 @@ h1, h2, h3, h4 { line-height: 1.13; letter-spacing: -.038em; }
 .card-progress { font-size: .8rem; font-weight: 700; }
 html:not([data-high-contrast],[data-site-theme]) .card-progress.finished { color: #23664c; }
 .step-finished .back-link { margin: 0; }
+
+.level-picker {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  flex-wrap: wrap;
+  margin-block: 1.1rem;
+}
+.level-picker strong { margin-inline-end: .35rem; }
+.level-picker button {
+  border: 1px solid var(--theme-accent, var(--purple));
+  background: var(--theme-surface, white);
+  color: var(--theme-surface-ink, var(--text));
+  border-radius: 2rem;
+  min-height: 44px;
+  padding: .5rem 1rem;
+  font-weight: 650;
+}
+.level-picker button[aria-pressed="true"] {
+  background: var(--theme-accent, var(--purple));
+  color: var(--theme-accent-ink, white);
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.lesson-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.lesson-heading > p { line-height: 1.55; }
+.lesson-photo { margin: 0; }
+.lesson-photo img { width: 100%; height: auto; border-radius: 1rem; display: block; }
+.lesson-photo figcaption { font-size: .8rem; line-height: 1.4; margin-top: .45rem; overflow-wrap: anywhere; }
+.lesson-reading { max-width: 68ch; margin-block: 1.25rem; line-height: 1.65; }
+.lesson-reading ol { padding-inline-start: 1.5rem; margin-block: 1rem; }
+.lesson-reading li::marker { font-weight: 750; }
+.lesson-reading strong { display: block; margin-bottom: .3rem; }
+@media (max-width: 820px) {
+  .lesson-header { grid-template-columns: minmax(0, 1fr); }
+  .lesson-photo img { max-height: 13rem; object-fit: cover; }
+  .level-picker strong { flex-basis: 100%; }
+  .level-picker button { padding-inline: .75rem; }
+}

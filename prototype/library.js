@@ -31,6 +31,85 @@ let refreshCompletion;
 
 let lessons = [];
 let currentLesson = null;
+let renderedHash;
+const levels = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
+function routeLevel() {
+  const value = new URLSearchParams(location.search).get('level');
+  return Object.hasOwn(levels, value) ? value : 'easy';
+}
+let level = routeLevel();
+
+function atLevel(lesson) {
+  const variant = lesson.levels?.[level];
+  return {
+    ...lesson, ...variant,
+    progressId: variant ? lesson.id + ':' + level : lesson.id,
+    level,
+  };
+}
+
+function photoPath(lesson) {
+  return './media/topic-photos/' + lesson.id + '.webp';
+}
+
+function renderPhoto(lesson) {
+  const image = lessonHeader.querySelector('img');
+  image.src = photoPath(lesson);
+  image.alt = t(lesson.photo.alt);
+  const caption = lessonHeader.querySelector('figcaption');
+  const author = element('a', lesson.photo.author);
+  author.href = lesson.photo.page;
+  caption.replaceChildren(author, ' · ');
+  if (lesson.photo.terms) {
+    const license = element('a', lesson.photo.license);
+    license.href = lesson.photo.terms;
+    caption.append(license);
+  } else caption.append(lesson.photo.license);
+  caption.append(' · ', t('Cropped'));
+}
+
+function selectLevel(value) {
+  if (value === level) return;
+  const url = new URL(location.href);
+  url.searchParams.set('level', value);
+  history.replaceState(history.state, '', url);
+  applyLevel();
+}
+
+function applyLevel() {
+  level = routeLevel();
+  for (const button of document.querySelectorAll('[data-lesson-level]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.lessonLevel === level));
+  }
+  refreshCards();
+  if (!currentLesson) return;
+  const base = lessons.find(item => item.id === currentLesson.id);
+  currentLesson = atLevel(base);
+  renderLessonHeading();
+  renderProgress(currentLesson);
+  const active = [...formatButtons].find(button => button.getAttribute('aria-pressed') === 'true');
+  if (active) showFormat(active);
+}
+
+function renderLessonHeading() {
+  lessonTitle.textContent = t(currentLesson.title);
+  document.querySelector('#lesson-summary').textContent = t(currentLesson.summary);
+  document.title = lessonTitle.textContent + ' · Learn Create Play Chat';
+}
+
+for (const picker of document.querySelectorAll('.level-picker')) {
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', t('Difficulty'));
+  picker.append(element('strong', t('Difficulty')));
+  for (const [value, name] of Object.entries(levels)) {
+    const button = element('button', t(name));
+    button.type = 'button';
+    button.dataset.lessonLevel = value;
+    button.setAttribute('aria-pressed', String(level === value));
+    button.addEventListener('click', () => selectLevel(value));
+    picker.append(button);
+  }
+}
 
 function element(tag, text, className) {
   const node = document.createElement(tag);
@@ -55,7 +134,7 @@ function setupIdeas() {
     choices.push(['Make a beat', './media.html'], ['Listen to music', './music.html'],
       ['Explore the Commons', './commons.html']);
   }
-  const topics = lessons.map(lesson => [lesson.title, '#lesson-' + lesson.id]);
+  const topics = lessons.map(lesson => [lesson.subject, '#lesson-' + lesson.id]);
   // Alternate lessons and other activities so the larger library never dominates.
   let pool = Math.random() < .5 ? topics : choices;
   const decks = new Map([[topics, []], [choices, []]]);
@@ -80,12 +159,11 @@ function renderCards() {
     const card = element('a', undefined, 'subject-card');
     card.href = '#lesson-' + lesson.id;
     const image = element('img', undefined, 'subject-art ' + lesson.color);
-    image.src = document.documentElement.hasAttribute('data-vercel')
-      ? './media/lesson-thumbs/' + lesson.id + '.webp' : mediaPath(lesson,'webp');
+    image.src = photoPath(lesson);
     image.loading = 'lazy';
     image.alt = '';
-    image.width = 768;
-    image.height = 432;
+    image.width = 960;
+    image.height = 540;
     const info = element('div', undefined, 'card-info');
     info.append(
       element('span', t(lesson.subject), 'card-subject'),
@@ -96,7 +174,7 @@ function renderCards() {
     arrow.setAttribute('aria-hidden', 'true');
     const footer = element('span', undefined, 'card-footer');
     const progress = element('span', undefined, 'card-progress');
-    cardProgress.set(lesson, progress);
+    cardProgress.set(lesson, { progress, title: info.querySelector('h4'), summary: info.querySelector('p') });
     footer.append(progress, arrow);
     card.append(image, info, footer);
     categories.querySelector('[data-category="' + lesson.category + '"]').append(card);
@@ -106,7 +184,7 @@ function renderCards() {
 }
 
 function completionKey(lesson, format) {
-  return 'one-step:complete:' + lesson.id + ':' + format;
+  return 'one-step:complete:' + lesson.progressId + ':' + format;
 }
 
 function isComplete(lesson, format) {
@@ -120,7 +198,10 @@ function isComplete(lesson, format) {
 }
 
 function refreshCards() {
-  for (const [lesson, progress] of cardProgress) {
+  for (const [base, { progress, title, summary }] of cardProgress) {
+    const lesson = atLevel(base);
+    title.textContent = t(lesson.title);
+    summary.textContent = t(lesson.summary);
     const n = [...formatButtons].filter(button => isComplete(lesson, button.dataset.format)).length;
     progress.hidden = !n;
     progress.classList.toggle('finished', n === formatButtons.length);
@@ -196,7 +277,7 @@ function completionControls(lesson, format) {
     if (!container.isConnected || isComplete(lesson, format)) return;
     const key = completionKey(lesson, format);
     completedInPage.add(key);
-    markLessonProgress(lesson.id, format);
+    markLessonProgress(lesson.progressId, format);
     showComplete(true, moveFocus);
     renderProgress(lesson);
     if (effects.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
@@ -220,6 +301,7 @@ function updatePage(moveFocus) {
   releaseModel = undefined;
   if (location.hash === '#lesson-mechanics') history.replaceState(null, '', '#lesson-robotics');
   const hash = location.hash;
+  renderedHash = hash;
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
   if (!nextLesson) {
     delete document.documentElement.dataset.experienceMode;
@@ -240,22 +322,33 @@ function updatePage(moveFocus) {
     return;
   }
 
-  currentLesson = nextLesson;
+  currentLesson = atLevel(nextLesson);
+  renderPhoto(currentLesson);
   document.documentElement.dataset.experienceMode = 'lesson';
   showDiscussion({ lesson: nextLesson.id });
   lessonHeader.className = 'lesson-header ' + currentLesson.color;
   document.querySelector('#lesson-subject').textContent = t(currentLesson.subject);
-  lessonTitle.textContent = t(currentLesson.title);
-  document.querySelector('#lesson-summary').textContent = t(currentLesson.summary);
+  renderLessonHeading();
   lessonPanel.hidden = true;
   lessonPanel.replaceChildren();
   formatButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
   renderProgress(currentLesson);
   library.hidden = true;
   lessonPage.hidden = false;
-  document.title = t(currentLesson.title) + ' · Learn Create Play Chat';
   window.scrollTo(0, 0);
   lessonTitle.focus({ preventScroll: true });
+}
+
+function appendReading(lesson) {
+  const reading = element('div', undefined, 'lesson-reading');
+  reading.append(element('p', t(lesson.idea)));
+  if (lesson.steps) {
+    const steps = element('ol');
+    for (const step of lesson.steps) steps.append(element('li', t(step)));
+    reading.append(steps);
+  }
+  reading.append(element('strong', t('Example')), element('p', t(lesson.example)));
+  lessonPanel.append(reading);
 }
 
 function renderPicture(lesson) {
@@ -268,7 +361,7 @@ function renderPicture(lesson) {
   figure.append(picture, element('figcaption', t(lesson.picture)));
   lessonPanel.append(element('h3', t('See the idea')));
   const lab = element('div');
-  lessonPanel.append(lab, figure, element('p', t(lesson.idea)));
+  lessonPanel.append(lab, figure);
   if (document.documentElement.hasAttribute('data-vercel')) {
     import('./lesson-lab.js').then(({addLessonModel}) => {
       if (!lab.isConnected) return;
@@ -281,7 +374,7 @@ function renderPicture(lesson) {
       }
     }).catch(() => {});
   }
-  lessonPanel.append(element('p', t(lesson.example)));
+  appendReading(lesson);
   const downloads = element('div', undefined, 'tool-actions');
   downloads.append(downloadLink(mediaPath(lesson, 'webp'), t('Download picture')));
   lessonPanel.append(downloads);
@@ -292,8 +385,7 @@ function renderCustomVideo(root, lesson, complete) {
   video.controls = true;
   video.playsInline = true;
   video.preload = 'metadata';
-  video.poster = document.documentElement.hasAttribute('data-vercel')
-    ? './media/lesson-thumbs/' + lesson.id + '.webp' : mediaPath(lesson, 'webp');
+  video.poster = photoPath(lesson);
   video.src = mediaPath(lesson, 'mp4');
   video.addEventListener('ended', () => complete());
   video.setAttribute('aria-label', t('Video: {title}', { title: t(lesson.title) }));
@@ -357,7 +449,7 @@ function renderVideo(lesson, complete) {
     actions.append(link);
     if (document.documentElement.hasAttribute('data-vercel')) {
       const watch = element('a', t('Watch together'), 'tool-button');
-      watch.href = './youtube.html?lesson=' + encodeURIComponent(lesson.id);
+      watch.href = './youtube.html?lesson=' + encodeURIComponent(lesson.id) + '&level=' + level;
       actions.append(watch);
     }
     const embed = element('div', undefined, 'youtube-stage');
@@ -442,40 +534,48 @@ function renderActivity(lesson, complete) {
   }
   place.addEventListener('click', () => apply(selected));
   surface.append(placed,place);
-  lessonPanel.append(element('h3', t('Try the idea')),prompt,instructions,tray,surface,feedback);
+  lessonPanel.append(element('h3', t('Try the idea')), prompt, instructions, tray, surface, feedback);
+  const hint = element('details');
+  hint.append(element('summary', t('Review the idea')), element('p', t(lesson.idea)));
+  lessonPanel.append(hint);
 }
 
 const renderFormat = { picture: renderPicture, video: renderVideo, activity: renderActivity };
 for (const button of formatButtons) {
   button.addEventListener('click', () => {
     if (!currentLesson || button.getAttribute('aria-pressed') === 'true') return;
-    formatButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
-    releaseModel?.();
-    releaseModel = undefined;
-    lessonPanel.querySelector('video')?.pause();
-    lessonPanel.replaceChildren();
-    const format = button.dataset.format;
-    document.documentElement.dataset.experienceMode = format;
-    const { container, complete } = completionControls(currentLesson, format);
-    renderFormat[format](currentLesson, complete);
-    if (currentLesson.source) {
-      const [label, href] = currentLesson.source;
-      const source = element('a', t(label), 'lesson-source');
-      source.href = href;
-      lessonPanel.append(source);
-    }
-    lessonPanel.append(container);
-    if (document.documentElement.hasAttribute('data-vercel')) {
-      const tools = element('div', undefined, 'tool-actions');
-      for (const [route,label] of [['books','Read as a 3D book'],['dashboards','Explore lesson data']]) {
-        const link = element('a', t(label), 'tool-button');
-        link.href = './' + route + '.html?lesson=' + encodeURIComponent(currentLesson.id);
-        tools.append(link);
-      }
-      lessonPanel.append(tools);
-    }
-    lessonPanel.hidden = false;
+    showFormat(button);
   });
+}
+
+function showFormat(button) {
+  formatButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
+  releaseModel?.();
+  releaseModel = undefined;
+  lessonPanel.querySelector('video')?.pause();
+  lessonPanel.replaceChildren();
+  const format = button.dataset.format;
+  document.documentElement.dataset.experienceMode = format;
+  const { container, complete } = completionControls(currentLesson, format);
+  renderFormat[format](currentLesson, complete);
+  if (format === 'video') appendReading(currentLesson);
+  if (currentLesson.source) {
+    const [label, href] = currentLesson.source;
+    const source = element('a', t(label), 'lesson-source');
+    source.href = href;
+    lessonPanel.append(source);
+  }
+  lessonPanel.append(container);
+  if (document.documentElement.hasAttribute('data-vercel')) {
+    const tools = element('div', undefined, 'tool-actions');
+    for (const [route,label] of [['books','Read as a 3D book'],['dashboards','Explore lesson data']]) {
+      const link = element('a', t(label), 'tool-button');
+      link.href = './' + route + '.html?lesson=' + encodeURIComponent(currentLesson.id) + '&level=' + level;
+      tools.append(link);
+    }
+    lessonPanel.append(tools);
+  }
+  lessonPanel.hidden = false;
 }
 
 window.addEventListener('lcpc-accessibility', event => {
@@ -515,7 +615,13 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
   main.scrollIntoView();
 });
 
-window.addEventListener('hashchange', () => updatePage(true));
+// History traversal can change both query and fragment without firing hashchange.
+function followRoute() {
+  if (routeLevel() !== level) applyLevel();
+  if (renderedHash !== location.hash) updatePage(true);
+}
+window.addEventListener('popstate', followRoute);
+window.addEventListener('hashchange', followRoute);
 async function initialize() {
   try {
     const response = await fetch('./lessons.json');

@@ -34,7 +34,11 @@ function open(selection, lesson) {
   external.href = youtubeWatchUrl(selection);
   external.hidden = clear.hidden = false;
   lessonLink.hidden = !lesson;
-  if (lesson) lessonLink.href = './#lesson-' + encodeURIComponent(lesson.id);
+  if (lesson) {
+    const level = query.get('level');
+    const search = Object.hasOwn(lesson.levels || {}, level) ? '?level=' + level : '';
+    lessonLink.href = './' + search + '#lesson-' + encodeURIComponent(lesson.id);
+  }
   status.textContent = '';
   stage.replaceChildren(youtubeFrame(selection, label));
   picker.value = lesson?.id || '';

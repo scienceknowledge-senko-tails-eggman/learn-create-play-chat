@@ -1302,5 +1302,13 @@
   "Make a beat": "बीट बनाएँ",
   "Listen to music": "संगीत सुनें",
   "Explore the Commons": "साझा चौक घूमें",
-  "Lesson complete": "पाठ पूरा हुआ"
+  "Lesson complete": "पाठ पूरा हुआ",
+  "Difficulty": "कठिनाई",
+  "Easy": "आसान",
+  "Medium": "मध्यम",
+  "Hard": "कठिन",
+  "Example": "उदाहरण",
+  "Review the idea": "विचार दोहराएँ",
+  "Cropped": "काटी गई तस्वीर",
+  "Lesson unavailable.": "पाठ उपलब्ध नहीं है।"
 }

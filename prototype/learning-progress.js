@@ -15,7 +15,14 @@ export function markLessonProgress(lesson, format) {
 export function syncLessonProgress() {
   if (!navigator.onLine || !dirty || syncing || !document.documentElement.hasAttribute('data-vercel')) return;
   syncing = true;
-  syncOnce().finally(() => { syncing = false; }).catch(() => { dirty = true; });
+  syncOnce().then(() => {
+    syncing = false;
+    // A completion may have arrived after the previous request took its snapshot.
+    if (dirty) syncLessonProgress();
+  }, () => {
+    syncing = false;
+    dirty = true;
+  });
 }
 
 async function syncOnce() {
@@ -23,7 +30,9 @@ async function syncOnce() {
   if (!lessonIds.length) {
     const response = await fetch('/lessons.json');
     if (!response.ok) throw new Error('Unable to load lessons.');
-    lessonIds = (await response.json()).map(lesson => lesson.id);
+    lessonIds = (await response.json()).flatMap(lesson => [
+      lesson.id, ...Object.keys(lesson.levels || {}).map(level => lesson.id + ':' + level),
+    ]);
   }
   await request('/api/session', {});
   const completed = [];

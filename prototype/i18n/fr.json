@@ -1302,5 +1302,13 @@
   "Make a beat": "Créer un rythme",
   "Listen to music": "Écouter de la musique",
   "Explore the Commons": "Explorer la place commune",
-  "Lesson complete": "Leçon terminée"
+  "Lesson complete": "Leçon terminée",
+  "Difficulty": "Difficulté",
+  "Easy": "Facile",
+  "Medium": "Intermédiaire",
+  "Hard": "Difficile",
+  "Example": "Exemple",
+  "Review the idea": "Revoir la notion",
+  "Cropped": "Recadrage",
+  "Lesson unavailable.": "Leçon indisponible."
 }

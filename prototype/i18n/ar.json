@@ -1302,5 +1302,13 @@
   "Make a beat": "اصنع إيقاعًا",
   "Listen to music": "استمع إلى الموسيقى",
   "Explore the Commons": "استكشف الساحة المشتركة",
-  "Lesson complete": "اكتمل الدرس"
+  "Lesson complete": "اكتمل الدرس",
+  "Difficulty": "مستوى الصعوبة",
+  "Easy": "سهل",
+  "Medium": "متوسط",
+  "Hard": "صعب",
+  "Example": "مثال",
+  "Review the idea": "مراجعة الفكرة",
+  "Cropped": "صورة مقتصة",
+  "Lesson unavailable.": "الدرس غير متاح."
 }
