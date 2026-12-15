@@ -16,7 +16,7 @@ import people
 
 VOTE_THRESHOLD = 10
 DEFAULT_CONFIRMATION_SECONDS = 300
-SYNC_CACHE_SECONDS = 20
+SYNC_CACHE_SECONDS = 180
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
 PROPOSAL_KINDS = ("feature", "bug", "other")
 AI_PATTERNS = (

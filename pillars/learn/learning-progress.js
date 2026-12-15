@@ -49,4 +49,6 @@ window.addEventListener('online', () => { dirty = true; syncLessonProgress(); })
 window.addEventListener('storage', event => {
   if (event.key?.startsWith(prefix)) { dirty = true; syncLessonProgress(); }
 });
-setInterval(syncLessonProgress, 15000);
+setInterval(() => {
+  if (!document.hidden) syncLessonProgress();
+}, 60000);

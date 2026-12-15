@@ -194,14 +194,15 @@ def _attach_device(row):
 
 
 def list_rooms(db, user):
+    cutoff = int(time.time()) - people.PRESENT
     return [_attach_device(row) for row in db.execute("""
         SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind,
                profile.handle, profile.logo,
                CASE WHEN profile.presence = 'hidden' THEN NULL
-                    WHEN profile.presence = 'online' AND live.seen >= unixepoch() - 45 THEN 'online'
+                    WHEN profile.presence = 'online' AND live.seen >= ? THEN 'online'
                     WHEN profile.user IS NOT NULL THEN 'offline' END AS presence,
-               CASE WHEN profile.presence='online' AND live.seen >= unixepoch() - 45 AND prefs.share_interface=1
+               CASE WHEN profile.presence='online' AND live.seen >= ? AND prefs.share_interface=1
                     THEN CASE WHEN live.section='cli' THEN 'cli' ELSE 'gui' END END AS interface,
                CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json,
                rooms.owner IS ? AS owned, hidden.room IS NOT NULL AS hidden
@@ -217,7 +218,7 @@ def list_rooms(db, user):
         LEFT JOIN user_devices ud ON ud.user = peer.id
         WHERE rooms.kind IN ('shared','voice') OR members.user IS NOT NULL
         ORDER BY rooms.rowid
-    """, (user, user, user))]
+    """, (cutoff, cutoff, user, user, user))]
 
 
 def add_message(db, room_id, name, body, kind, user=None):
@@ -230,9 +231,10 @@ def add_message(db, room_id, name, body, kind, user=None):
 def read_messages(db, user, data):
     room = room_access(db, user, text(data, "room", 100))
     after = max(cursor(data), room["after_id"] or 0)
+    cutoff = int(time.time()) - people.PRESENT
     return {"messages": [_attach_device(row) for row in db.execute("""
         SELECT m.id, m.author, m.body, m.kind, m.created, a.handle, a.logo,
-               CASE WHEN a.presence = 'online' AND p.seen >= unixepoch() - 45 THEN 'online'
+               CASE WHEN a.presence = 'online' AND p.seen >= ? THEN 'online'
                     WHEN a.presence = 'offline' OR a.presence = 'online' THEN 'offline' END AS presence,
                CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
         FROM messages m LEFT JOIN message_profiles profile ON profile.message = m.id
@@ -240,7 +242,7 @@ def read_messages(db, user, data):
         LEFT JOIN site_presence p ON p.user = a.user
         LEFT JOIN user_devices ud ON ud.user = profile.user
         WHERE m.room = ? AND m.id > ? ORDER BY m.id LIMIT 100
-    """, (room["id"], after))]}
+    """, (cutoff, room["id"], after))]}
 
 
 def post_message(db, user, data):
@@ -552,7 +554,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return session
         return None
 
-    def json_response(self, status, payload, token=None):
+    def json_response(self, status, payload, token=None, cache_control="no-store"):
         # Escape markup delimiters without changing the decoded JSON values.
         content = json.dumps(payload, ensure_ascii=False).translate({
             ord("<"): r"\u003c", ord(">"): r"\u003e", ord("&"): r"\u0026",
@@ -560,7 +562,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(content)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         ensure_secure = (self.headers.get("X-Forwarded-Proto", "").split(",")[0].strip() == "https"
                          or self.headers.get("Host", "").split(":")[0].endswith(".chatgpt.site"))
         if token is not None:
@@ -820,7 +822,7 @@ class Handler(SimpleHTTPRequestHandler):
         except sqlite3.Error:
             self.json_response(503, {"status": "unavailable"})
             return
-        self.json_response(200, {"status": "ready"})
+        self.json_response(200, {"status": "ready"}, cache_control="public, s-maxage=30, stale-while-revalidate=60")
 
     def device_auth(self, path, data):
         try:

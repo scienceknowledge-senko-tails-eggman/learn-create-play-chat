@@ -284,18 +284,29 @@ async function openRoute(moveFocus) {
   }
 }
 
+let lastSessionSignature = '';
+let idleSessionPolls = 0;
+
 async function poll() {
   const active = routeVersion;
   const snapshot = revision;
+  let changed = false;
   try {
     if (current && !working && (!current.finished || (themes && current.capacity > 1)) && (!onVercel || !document.hidden)) {
       const result = await request(stateUrl + 'state?game=' + encodeURIComponent(current.game));
-      if (active === routeVersion && snapshot === revision && !working) renderSession(result);
+      if (active === routeVersion && snapshot === revision && !working) {
+        const nextSignature = JSON.stringify(result);
+        changed = nextSignature !== lastSessionSignature;
+        lastSessionSignature = nextSignature;
+        idleSessionPolls = changed ? 0 : Math.min(idleSessionPolls + 1, 3);
+        renderSession(result);
+      }
     }
   } catch (error) {
     if (active === routeVersion && snapshot === revision) announce(error.message, true);
   } finally {
-    setTimeout(poll, onVercel ? 3000 : 1000);
+    const delay = onVercel ? (changed ? 3000 : Math.min(10000, 4000 + idleSessionPolls * 2000)) : 1000;
+    setTimeout(poll, delay);
   }
 }
 

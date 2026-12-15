@@ -395,13 +395,24 @@ async function reviewOfflineConflicts() {
 
 window.addEventListener('lcpc-sync', () => reviewOfflineConflicts().catch(() => {}));
 
+let lastStudySignature = '';
+let idleStudyPolls = 0;
+
 async function poll() {
   const active = navigation;
   const docId = current?.doc;
+  let changed = false;
   try {
     if (docId && !writes && (!onVercel || !document.hidden)) {
       const data = await request(api + 'state?doc=' + encodeURIComponent(docId));
-      if (active === navigation && current?.doc === docId && !writes) { render(data); await reviewOfflineConflicts(); }
+      if (active === navigation && current?.doc === docId && !writes) {
+        const nextSignature = JSON.stringify(data);
+        changed = nextSignature !== lastStudySignature;
+        lastStudySignature = nextSignature;
+        idleStudyPolls = changed ? 0 : Math.min(idleStudyPolls + 1, 3);
+        render(data);
+        await reviewOfflineConflicts();
+      }
     }
   } catch (error) {
     if (active === navigation) {
@@ -409,7 +420,8 @@ async function poll() {
       else report(t(error.message), true);
     }
   } finally {
-    setTimeout(poll, onVercel ? 3000 : 800);
+    const delay = onVercel ? (changed ? 3000 : Math.min(12000, 4000 + idleStudyPolls * 2500)) : 800;
+    setTimeout(poll, delay);
   }
 }
 
