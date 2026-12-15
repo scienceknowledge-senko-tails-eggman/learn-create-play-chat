@@ -100,10 +100,29 @@ for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
 }
 
 const pack = [...packDiskMap.keys()].sort((a, b) => a.localeCompare(b, 'en'));
+const revisions = {};
+// Keep module URLs stable so imports share a single instance of each module.
+for (const path of pack.filter(path => !path.endsWith('.html'))) {
+  revisions[path] = await fileRevision(path);
+}
+async function fileRevision(path) {
+  return createHash('sha256').update(await readFile(packDiskMap.get(path))).digest('hex').slice(0, 24);
+}
+for (const path of pack.filter(path => path.endsWith('.html'))) {
+  const file = packDiskMap.get(path);
+  const page = await readFile(file, 'utf8');
+  const versioned = page.replace(/(href|src)="([.][/][^"?#]+[.](?:css|png|webp|svg|ico))"/g,
+    (original, attribute, asset) => {
+      const revision = revisions[asset.slice(1)];
+      return revision ? `${attribute}="${asset}?v=${revision}"` : original;
+    });
+  await writeFile(file, versioned);
+  revisions[path] = await fileRevision(path);
+}
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) {
-  hash.update(file).update(await readFile(packDiskMap.get(file)));
+  hash.update(file).update(revisions[file]);
 }
 const version = hash.digest('hex').slice(0, 16);
 await writeFile('dist/offline-worker.js',
-  `const packVersion = ${JSON.stringify(version)};\nconst packFiles = ${JSON.stringify(pack)};\n${worker}`);
+  `const packVersion = ${JSON.stringify(version)};\nconst packFiles = ${JSON.stringify(pack)};\nconst revisions = ${JSON.stringify(revisions)};\n${worker}`);

@@ -4,20 +4,24 @@
  * Sends same-origin requests to /api/* and shares in-flight /api/session calls.
  */
 import { fetchApi, readApiResponse } from './api-response.js';
-import { offlineRequest, supportsSync } from './offline-sync.js';
+import { forgetSession, offlineRequest, supportsSync } from './offline-sync.js';
 
+let sessionGeneration = 0;
 let inFlightSession = null;
 let cachedSession = null;
 let cachedSessionAt = 0;
 const SESSION_CACHE_MS = 15000;
 
-function isPlainSessionRequest(path, payload, options) {
-  if (path !== '/api/session' || !payload || typeof payload !== 'object') return false;
-  if (options && (options.signal || options.headers)) return false;
-  return Object.keys(payload).length === 0;
+function sessionType(path, payload, options) {
+  if (path !== '/api/session' || !payload || typeof payload !== 'object') return null;
+  if (options.signal || options.headers) return null;
+  const keys = Object.keys(payload);
+  if (!keys.length) return 'plain';
+  return keys.length === 1 && payload.includeRooms === true ? 'rooms' : null;
 }
 
 export function clearSessionCache() {
+  sessionGeneration++;
   cachedSession = null;
   cachedSessionAt = 0;
   inFlightSession = null;
@@ -27,13 +31,6 @@ export async function request(path, payload, options = {}) {
   if (path.startsWith('/api/account/') || path === '/api/profile' || path === '/api/name') {
     clearSessionCache();
   }
-  if (isPlainSessionRequest(path, payload, options)) {
-    if (cachedSession && Date.now() - cachedSessionAt < SESSION_CACHE_MS) {
-      return cachedSession;
-    }
-    if (inFlightSession) return inFlightSession;
-  }
-
   const sendRequest = async () => {
     if (supportsSync) return offlineRequest(path, payload, options);
     const fetchOptions = payload === undefined ? {} : {
@@ -46,18 +43,38 @@ export async function request(path, payload, options = {}) {
     return readApiResponse(response);
   };
 
-  if (path === '/api/session' && payload && typeof payload === 'object') {
-    const promise = sendRequest().then(result => {
-      if (result && typeof result === 'object' && typeof result.name === 'string') {
-        cachedSession = { name: result.name, scope: result.scope, account: result.account };
-        cachedSessionAt = Date.now();
-      }
-      return result;
-    }).finally(() => {
-      if (inFlightSession === promise) inFlightSession = null;
-    });
-    if (isPlainSessionRequest(path, payload, options)) inFlightSession = promise;
-    return promise;
+  const type = sessionType(path, payload, options);
+  if (type) return sharedSession(type, sendRequest);
+  const response = await sendRequest();
+  if (['/api/account/login', '/api/account/logout', '/api/account/passkey/finish'].includes(path)) {
+    clearSessionCache();
+    forgetSession();
   }
-  return sendRequest();
+  return response;
+}
+
+async function sharedSession(type, sendRequest) {
+  if (inFlightSession) {
+    const session = await inFlightSession;
+    if (type === 'rooms' && !Array.isArray(session.rooms)) {
+      return { ...session, ...await request('/api/rooms') };
+    }
+    return session;
+  }
+  if (type === 'plain' && cachedSession && Date.now() - cachedSessionAt < SESSION_CACHE_MS) {
+    return cachedSession;
+  }
+  const generation = sessionGeneration;
+  const pending = sendRequest();
+  inFlightSession = pending;
+  try {
+    const result = await pending;
+    if (generation === sessionGeneration && typeof result?.name === 'string') {
+      cachedSession = { name: result.name, scope: result.scope, account: result.account };
+      cachedSessionAt = Date.now();
+    }
+    return result;
+  } finally {
+    if (inFlightSession === pending) inFlightSession = null;
+  }
 }

@@ -12,7 +12,7 @@ PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
 DEFERRED = ("sessions", "study", "media", "uploads", "computer")
 DEFERRED_LINK = re.compile(r'<a\b[^>]*href="\./(?:' + "|".join(DEFERRED) + r')\.html[^"]*"[^>]*>.*?</a>', re.DOTALL)
 HOSTED_FILES = (
-    "app.js", "styles.css", "community.css", "community.js", "helper-ai.css",
+    "app.js", "styles.css", "community.css", "community.js", "public-rooms.js", "helper-ai.css",
     "helper-ai.js", "voice.js", "voice-capture.js",
 )
 PLATFORMS = {
@@ -23,7 +23,7 @@ PLATFORMS = {
 
 # The same destinations drive the Vercel header and public sitemap.
 PRIMARY = {
-    "index.html": ("Learn", None),
+    "index.html": ("Home", None),
     "games.html": ("Games", "Play chess, Sudoku, and Solitaire, or explore browser games and game-making tools."),
     "sessions.html": ("Sessions", "Start a learning session on your own or with friends. Choose a casual session or play for a leaderboard score."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
@@ -196,7 +196,7 @@ def add_navigation(page, name, prefix):
     bar = f'''<div class="workspace-bar">
       <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
       <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
-      <span class="workspace-location" data-pillar="{active_pillar}">{label}</span>
+      <span class="workspace-location" data-pillar="{active_pillar}"><span>{label}</span></span>
       <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
       <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
       <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
