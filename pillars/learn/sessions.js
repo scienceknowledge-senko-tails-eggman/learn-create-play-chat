@@ -3,7 +3,7 @@
  * What it does: Runs shared learning rooms, timed quiz rounds, score
  * updates, and live participant sync.
  * Branch: pillar/learn (merges to main)
- * Connects to: /api/practice/*, ./learning-round.js, ./api.js
+ * Connects to: /api/learning/*, ./learning-round.js, ./api.js
  */
 
 import { t } from './i18n.js';
@@ -177,6 +177,7 @@ function renderSession(session, focus = false) {
   byId('session-lobby').hidden = session.started;
   byId('session-round').hidden = !session.started;
   byId('start-session').hidden = !session.host;
+  byId('delete-session').hidden = !session.host;
   byId('lobby-speed-label').hidden = !session.host || session.mode !== 'competitive';
   byId('lobby-speed').checked = session.speed;
   byId('lobby-info').textContent = session.host
@@ -235,9 +236,52 @@ function publishSessionTheme(theme) {
   return perform('theme', { theme }, sessionTheme);
 }
 
+const deleteDialog = byId('delete-dialog');
+let pendingDelete;
+
+function askToDelete(session, control) {
+  if (working) return;
+  pendingDelete = { game: session.game ?? session.id, control, route: routeVersion };
+  byId('delete-name').textContent = sessionLabel(session) + ' · ' + title(session);
+  deleteDialog.returnValue = 'cancel';
+  deleteDialog.showModal();
+}
+
+byId('delete-session').addEventListener('click', event => {
+  if (current?.host) askToDelete(current, event.currentTarget);
+});
+
+async function returnToSessions(message) {
+  history.replaceState(null, '', location.pathname + location.search);
+  byId('saved-sessions').replaceChildren();
+  await openRoute(true);
+  if (!current && !location.hash && !notice.textContent) announce(message);
+}
+
+deleteDialog.addEventListener('close', async () => {
+  const choice = pendingDelete;
+  pendingDelete = null;
+  if (deleteDialog.returnValue !== 'delete' || choice?.route !== routeVersion || working) return;
+  working = true;
+  revision++;
+  choice.control.disabled = true;
+  try {
+    await request(stateUrl + 'delete', { game: choice.game });
+    if (choice.route === routeVersion) await returnToSessions('Session deleted.');
+  } catch (error) {
+    if (choice.route !== routeVersion) return;
+    if (error.status === 404) await returnToSessions(error.message);
+    else announce(error.message, true);
+  } finally {
+    working = false;
+    choice.control.disabled = false;
+  }
+});
+
 async function loadHome() {
+  const active = routeVersion;
   const { sessions } = await request(stateUrl + 'sessions');
-  if (current || location.hash) return;
+  if (active !== routeVersion || current || location.hash) return;
   byId('saved-empty').hidden = sessions.length > 0;
   byId('saved-sessions').replaceChildren(...sessions.map((session) => {
     const link = textNode('a', sessionLabel(session) + ' · ' + title(session) +
@@ -245,12 +289,20 @@ async function loadHome() {
     link.href = '#session=' + session.id;
     const item = textNode('li');
     item.append(link);
+    if (session.owned) {
+      const remove = textNode('button', t('Delete session'), 'session-secondary delete-session');
+      remove.type = 'button';
+      remove.setAttribute('aria-label', t('Delete session') + ' · ' + link.textContent);
+      remove.addEventListener('click', () => askToDelete(session, remove));
+      item.append(remove);
+    }
     return item;
   }));
 }
 
 async function openRoute(moveFocus) {
   const active = ++routeVersion;
+  if (deleteDialog.open) deleteDialog.close('cancel');
   current = null;
   themes?.updateRoomTheme('learning', null);
   roundContent.dataset.signature = '';
@@ -303,7 +355,10 @@ async function poll() {
       }
     }
   } catch (error) {
-    if (active === routeVersion && snapshot === revision) announce(error.message, true);
+    if (active === routeVersion && snapshot === revision) {
+      if (error.status === 404) await returnToSessions(error.message);
+      else announce(error.message, true);
+    }
   } finally {
     const delay = onVercel ? (changed ? 3000 : Math.min(10000, 4000 + idleSessionPolls * 2000)) : 1000;
     setTimeout(poll, delay);

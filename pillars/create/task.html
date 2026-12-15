@@ -3,35 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f1">
-  <title>Learn Create Play Chat · Everyday task support</title>
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Learn Create Play Chat · AI task helper</title>
+  <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" type="module"></script>
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./helper-ai.css">
 </head>
 <body>
-  <div class="page">
+  <a href="#task-main" class="skip-link">Skip to content</a>
     <header class="header site-header">
-      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true"></span> Learn Create Play Chat</a>
+      <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Learn Create Play Chat</a>
       <nav class="task-navigation" aria-label="Main"><a href="./">Learn</a><a href="./languages.html">Languages</a><a href="./study.html">Study Space</a><a href="./community.html#helper">Community</a>
         <a class="nav-link" href="./feedback.html">Feedback</a>
       </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+      </div>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="page-title">
-        <div class="hero-art" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-        <div class="hero-copy">
-          <h1 id="page-title">Find your first step.</h1>
-          <p>A place to start when an everyday task feels overwhelming. Designed for autistic people and people with ADHD.</p>
-        </div>
-      </section>
-
-      <div class="workspace">
-        <form class="card task-card" id="task-form">
+    <main class="task-page" id="task-main" tabindex="-1">
+      <h1 id="page-title">AI task helper</h1>
+      <p id="task-help">Write what you need to do. Get one small step or a question to help you start.</p>
+      <form class="tool-card task-card" id="task-form">
           <label class="section-title" for="task">What are you trying to do?</label>
-          <p class="field-help" id="task-help">Describe the task in your own words.</p>
           <textarea id="task" name="task" rows="3" maxlength="1000" placeholder="I need to get ready for tomorrow…" required aria-describedby="task-help"></textarea>
 
           <div class="examples" aria-label="Example tasks" role="group">
@@ -54,28 +56,21 @@
             </div>
           </fieldset>
 
+          <div class="task-actions">
           <button class="ai-provider-button" id="ai-provider" type="button">AI provider</button>
-          <button class="submit" type="submit">Get a reply <span aria-hidden="true">→</span></button>
+          <button class="submit" type="submit">Get a reply</button>
+          </div>
         </form>
 
-        <section class="card reply-card" aria-labelledby="reply-title">
-          <div class="reply-top">
-            <div class="reply-icon" aria-hidden="true"></div>
-            <div>
-              <h2 class="section-title" id="reply-title">Your reply</h2>
-              <p class="field-help" id="reply-provider">AI task helper</p>
-            </div>
-          </div>
-
-          <div class="reply-content" id="reply-content" role="status" aria-atomic="true">
-            <p id="reply-mode" class="reply-mode" hidden></p>
-            <p id="reply-text">Describe a task to get a small action you can try.</p>
-          </div>
-        </section>
-      </div>
+      <section class="reply-card" id="reply-card" aria-labelledby="reply-title" hidden>
+        <h2 id="reply-title">Your reply</h2>
+        <div id="reply-content" role="status" aria-atomic="true">
+          <strong id="reply-mode" hidden></strong>
+          <p id="reply-text" dir="auto"></p>
+          <small id="reply-provider"></small>
+        </div>
+      </section>
+      <footer>Only your current prompt is sent to the selected AI. <a href="./computer.html">Shared apps</a></footer>
     </main>
-
-    <footer>Only your current prompt is sent to the selected AI. <a href="./computer.html">Shared apps</a></footer>
-  </div>
 </body>
 </html>

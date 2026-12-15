@@ -79,7 +79,7 @@ def only_host(game, user):
 
 def list_games(db, user, data):
     rows = db.execute("""
-        SELECT g.id, g.mode, g.capacity, g.started, s.name AS host, g.questions
+        SELECT g.id, g.mode, g.capacity, g.started, s.name AS host, g.questions, g.host = p.user AS owned
         FROM learning_sessions g
         JOIN learning_players p ON g.id = p.game AND p.user = ?
         JOIN sessions s ON s.id = g.host
@@ -195,6 +195,18 @@ def join(db, user, data):
     return state(db, user, {"game": game_id})
 
 
+def delete_session(db, user, data):
+    game = access(db, user, data)
+    only_host(game, user)
+    # The request transaction keeps deletion atomic with joins and answers.
+    key = (game["id"],)
+    db.execute("DELETE FROM learning_answers WHERE game = ?", key)
+    db.execute("DELETE FROM learning_themes WHERE game = ?", key)
+    db.execute("DELETE FROM learning_players WHERE game = ?", key)
+    db.execute("DELETE FROM learning_sessions WHERE id = ?", key)
+    return {"deleted": game["id"]}
+
+
 def change_speed(db, user, data):
     game = access(db, user, data)
     only_host(game, user)
@@ -283,6 +295,7 @@ GET_ROUTES = {
 }
 POST_ROUTES = {
     "/api/learning/create": create,
+    "/api/learning/delete": delete_session,
     "/api/learning/join": join,
     "/api/learning/speed": change_speed,
     "/api/learning/theme": change_theme,

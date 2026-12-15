@@ -64,7 +64,37 @@
         <h1 id="doc-title" dir="auto" tabindex="-1">Study document</h1>
         <p id="doc-members"></p>
       </header>
-      <div class="tool-actions">
+      <div id="notebook-options" hidden>
+        <div class="notebook-settings">
+          <label>View<select data-note-option="view">
+            <option value="write">Write</option><option value="both">Write and preview</option><option value="read">Read</option>
+          </select></label>
+          <label>Layout<select data-note-option="layout">
+            <option value="page">Page</option><option value="wide">Wide</option><option value="cards">Cards</option>
+          </select></label>
+          <label>Paper<select data-note-option="paper">
+            <option value="plain">Plain</option><option value="lines">Lined</option><option value="dots">Dotted</option><option value="grid">Grid</option>
+          </select></label>
+          <label>Font<select data-note-option="font">
+            <option value="default">Default</option><option value="serif">Serif</option><option value="mono">Monospace</option>
+          </select></label>
+          <label>Text size<select data-note-option="size">
+            <option value="normal">Default</option><option value="large">125%</option><option value="larger">150%</option>
+          </select></label>
+          <label>Spacing<select data-note-option="spacing">
+            <option value="normal">Default</option><option value="compact">Compact</option><option value="roomy">Roomy</option>
+          </select></label>
+        </div>
+        <small>View settings are saved on this device.</small>
+      </div>
+      <div class="tool-actions study-actions">
+        <label id="template-label" hidden>Template
+          <select id="note-template">
+            <option value="blank">Blank</option><option value="notes">Study notes</option>
+            <option value="tasks">Checklist</option><option value="plan">Daily plan</option>
+            <option value="recall">Question and answer</option><option value="journal">Journal</option>
+          </select>
+        </label>
         <button class="primary" type="button" id="add-entry">Add an entry</button>
         <button class="tool-button" type="button" id="invite-editor" hidden>Invite an editor</button>
         <button class="tool-button" type="button" id="rename-doc" hidden>Rename</button>

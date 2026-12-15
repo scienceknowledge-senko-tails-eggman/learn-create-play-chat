@@ -41,16 +41,17 @@ function load(button) {
   frame.className = 'game-embed' + (embed.className ? ' ' + embed.className : '');
   frame.title = t(embed.title);
   frame.referrerPolicy = 'no-referrer';
-  const sandbox = 'allow-scripts allow-same-origin allow-downloads'
+  const sandbox = 'allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-pointer-lock'
     + (embed.popups ? ' allow-popups allow-popups-to-escape-sandbox' : '');
   frame.setAttribute('sandbox', sandbox);
-  frame.allow = embed.permissions || 'fullscreen';
+  frame.allow = embed.permissions || 'fullscreen; autoplay';
   frame.src = embed.url;
   heading.textContent = frame.title;
   player.hidden = false;
   button.setAttribute('aria-expanded', 'true');
   activeButton = button;
   mount.replaceChildren(frame);
+  player.scrollIntoView({ block: 'nearest' });
   heading.focus();
 }
 

@@ -166,7 +166,7 @@ export function createHelperAi(button) {
 
   button.setAttribute('aria-haspopup', 'dialog');
   button.addEventListener('click', () => {
-    provider.value = connection?.provider || 'lmstudio';
+    provider.value = connection?.provider || (provider.querySelector('option[value=local]') ? 'local' : 'lmstudio');
     endpoint.value = connection?.endpoint || '';
     model.value = connection?.model || '';
     key.value = connection?.key || '';
@@ -246,5 +246,6 @@ export function createHelperAi(button) {
     }
     return request('/api/media/suggest', payload, { signal });
   };
+  reply.isConfigured = () => Boolean(connection);
   return reply;
 }
