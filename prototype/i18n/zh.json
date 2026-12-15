@@ -1,4 +1,12 @@
 {
+  "3D interactive experience": "3D 互动体验",
+  "Videos": "视频",
+  "Mark 3D complete": "标记 3D 体验为已完成",
+  "Loading 3D…": "正在加载 3D…",
+  "3D is unavailable. Follow the steps and try the activity below.": "无法显示 3D 模型。请按照步骤尝试下方的活动。",
+  "Zoom in": "放大",
+  "Zoom out": "缩小",
+  "Drag to rotate. Tap the model or choose a step.": "拖动即可旋转。点按模型或选择一个步骤。",
   "Home": "首页",
   "(you)": "（你）",
   "+ New helper room": "+ 新助手室",

@@ -122,19 +122,17 @@ html[data-experience]:not([data-high-contrast], [data-site-theme]) {
 :where([data-experience="home"]) #lesson { margin-block-start: 1rem; }
 :where([data-experience="home"]) .lesson-header { margin-block-start: .65rem; }
 :where([data-experience="home"]) .lesson-formats { max-width: 100%; }
-:where([data-experience="home"]) .format-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+:where([data-experience="home"]) .format-buttons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 :where([data-experience="home"]) .format-buttons button { border-radius: .75rem; min-height: 3rem; }
 :where([data-experience="home"][data-experience-mode]:not([data-experience-mode="lesson"])) .lesson-header { padding: clamp(1rem, 3vw, 2rem); }
 :where([data-experience="home"][data-experience-mode]:not([data-experience-mode="lesson"])) .lesson-header h1 { font-size: clamp(1.85rem, 4.5vw, 3.15rem); }
 :where([data-experience="home"][data-experience-mode]:not([data-experience-mode="lesson"])) .lesson-formats { margin-block-start: 1rem; }
 :where([data-experience="home"][data-experience-mode]:not([data-experience-mode="lesson"])) .lesson-formats > h2 { font-size: 1.1rem; }
-:where([data-experience-mode="picture"]) .lesson-panel { max-width: 100%; animation: prop-arrive .36s ease-out; }
-:where([data-experience-mode="picture"]) .lesson-lab-canvas { height: clamp(245px, 45vw, 450px); }
 :where([data-experience-mode="video"]) .lesson-panel { animation: room-arrive .3s ease-out; }
 :where([data-experience-mode="video"]) .lesson-panel video { width: min(100%, 980px); margin-inline: auto; background: #100f1b; }
-:where([data-experience-mode="activity"]) .lesson-panel { animation: prop-arrive .35s ease-out; }
-:where([data-experience-mode="activity"]) .lesson-drop-surface { min-height: clamp(130px, 23vw, 235px); box-shadow: inset 0 .32rem rgba(40, 85, 199, 0.12); }
-:where([data-experience-mode="activity"]) .lesson-tile:not(:disabled) { border-radius: .85rem; box-shadow: 0 .28rem rgba(40, 85, 199, 0.18); }
+:where([data-experience-mode="interactive"]) .lesson-panel { animation: prop-arrive .35s ease-out; }
+:where([data-experience-mode="interactive"]) .lesson-drop-surface { min-height: clamp(130px, 23vw, 235px); box-shadow: inset 0 .32rem rgba(40, 85, 199, 0.12); }
+:where([data-experience-mode="interactive"]) .lesson-tile:not(:disabled) { border-radius: .85rem; box-shadow: 0 .28rem rgba(40, 85, 199, 0.18); }
 
 /* A tabletop, a graph-paper puzzle, and a felt card table */
 :where([data-experience="games"]) .game-main { max-width: 1260px; padding-block-start: .8rem; }
