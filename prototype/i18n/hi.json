@@ -1779,5 +1779,14 @@
   "Move focus to the first item on the page": "फ़ोकस को पृष्ठ के पहले आइटम पर ले जाएँ",
   "This interrupts the task and leaves the wrong values in place.": "इससे कार्य बाधित होता है और ग़लत मान यथास्थान रह जाते हैं।",
   "Update the accessible table and announce the new result": "सुलभ तालिका को अपडेट करें और नए परिणाम की घोषणा करें",
-  "Both the underlying data and the notification must reflect the selected month.": "अंतर्निहित डेटा और अधिसूचना दोनों को चयनित माह को प्रतिबिंबित करना चाहिए।"
+  "Both the underlying data and the notification must reflect the selected month.": "अंतर्निहित डेटा और अधिसूचना दोनों को चयनित माह को प्रतिबिंबित करना चाहिए।",
+  "Loading rooms…": "कमरे लोड हो रहे हैं…",
+  "Connecting to Community…": "कम्युनिटी से जुड़ रहा है…",
+  "Try again": "फिर से कोशिश करें",
+  "Connecting to voice. Room chat is available.": "वॉइस से जुड़ रहा है। रूम चैट उपलब्ध है।",
+  "Delete this private room and its messages?": "क्या इस निजी कमरे और इसके संदेशों को हटाएं?",
+  "Message": "संदेश",
+  "No matching profiles.": "कोई मिलती-जुलती प्रोफ़ाइल नहीं मिली।",
+  "Only the two people in this conversation can read its messages.": "केवल इस बातचीत के दो लोग ही इसके संदेश पढ़ सकते हैं।",
+  "3D graphics are unavailable here. Use the keyboard board below.": "यहाँ 3D ग्राफ़िक्स उपलब्ध नहीं हैं। नीचे दिए गए कीबोर्ड बोर्ड का उपयोग करें।"
 }

@@ -15,12 +15,16 @@ AVAILABLE = ("index.html", "games.html", "languages.html", "religion.html")
 SERVER_PAGES = {
     "community": "Community", "sessions": "Live sessions", "study": "Study Space",
     "media": "Media Studio", "uploads": "Community learning library", "task": "AI task helper",
+    "account": "Account", "commons": "3D Commons", "downloads": "Native apps", "youtube": "YouTube",
 }
 STATIC_FILES = (
-    "accessibility.css", "accessibility.js", "api.js", "api-response.js", "discussion.css", "discussion.js", "file-download.js", "media-url.js", "offline-store.js", "offline-sync.js", "learning-progress.js",
-    "fullscreen.js", "games.css", "games.js", "i18n.js", "language-practice.json", "language-tools.css",
-    "languages.js", "lessons.json", "library.css", "library.js", "religion.css",
-    "religion.js", "religions.json", "youtube-player.js", "youtube.css",
+    "accessibility.css", "accessibility.js", "api.js", "api-response.js", "discussion.css", "discussion.js",
+    "downloads.css", "downloads.js", "file-download.js", "fullscreen.js", "games.css", "games.js",
+    "games-table.js", "governance.css", "governance.js", "homepage-customizer.css", "homepage-customizer.js",
+    "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
+    "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "offline-store.js",
+    "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js",
+    "youtube-player.js", "youtube.css",
 )
 NAV_SERVER_LINK = re.compile(
     r'<a\b[^>]*\bhref="\./(?:' + "|".join(SERVER_PAGES) + r')\.html[^"]*"[^>]*>.*?</a>',

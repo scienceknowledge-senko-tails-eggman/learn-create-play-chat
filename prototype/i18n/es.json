@@ -1779,5 +1779,14 @@
   "Move focus to the first item on the page": "Mover el foco al primer elemento de la página",
   "This interrupts the task and leaves the wrong values in place.": "Esto interrumpe la tarea y deja valores incorrectos en su lugar.",
   "Update the accessible table and announce the new result": "Actualizar la tabla accesible y anunciar el nuevo resultado.",
-  "Both the underlying data and the notification must reflect the selected month.": "Tanto los datos subyacentes como la notificación deben reflejar el mes seleccionado."
+  "Both the underlying data and the notification must reflect the selected month.": "Tanto los datos subyacentes como la notificación deben reflejar el mes seleccionado.",
+  "Loading rooms…": "Cargando salas…",
+  "Connecting to Community…": "Conectando con la Comunidad…",
+  "Try again": "Intentar de nuevo",
+  "Connecting to voice. Room chat is available.": "Conectando con el audio. El chat de la sala está disponible.",
+  "Delete this private room and its messages?": "¿Eliminar esta sala privada y sus mensajes?",
+  "Message": "Mensaje",
+  "No matching profiles.": "No hay perfiles que coincidan.",
+  "Only the two people in this conversation can read its messages.": "Solo las dos personas en esta conversación pueden leer sus mensajes.",
+  "3D graphics are unavailable here. Use the keyboard board below.": "Los gráficos 3D no están disponibles aquí. Usa el tablero con teclado de abajo."
 }

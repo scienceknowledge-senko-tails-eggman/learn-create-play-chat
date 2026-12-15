@@ -1,6 +1,9 @@
 import lessons from '../../prototype/lessons.json' with { type: 'json' };
 
-const lessonIds = new Set(lessons.map(({ id }) => id));
+const lessonIds = new Set(lessons.flatMap(lesson => [
+  lesson.id,
+  ...Object.keys(lesson.levels || {}).map(level => `${lesson.id}:${level}`),
+]));
 const day = 86400000;
 const sessionAge = 90 * day;
 const defaultModel = '@cf/meta/llama-3.2-1b-instruct';
@@ -57,24 +60,38 @@ async function sessionFor(db, request, cookieName) {
     .bind(await sessionId(raw), Date.now()).first();
 }
 
-async function createSession(db, existing, secure, cookieName) {
-  if (existing) return json({ name: existing.name });
+async function createSession(db, existing, secure, cookieName, includeRooms = false) {
+  if (existing) {
+    const payload = { name: existing.name };
+    if (includeRooms) payload.rooms = (await listRooms(db, existing)).rooms;
+    return json(payload);
+  }
   const token = randomToken();
+  const id = await sessionId(token);
   const name = 'Guest ' + token.slice(0, 6).toUpperCase();
   await db.prepare('INSERT INTO sessions VALUES (?, ?, ?)')
-    .bind(await sessionId(token), name, Date.now() + sessionAge).run();
+    .bind(id, name, Date.now() + sessionAge).run();
   const attributes = secure ? '; Secure' : '';
-  return json({ name }, 200, {
+  const payload = { name };
+  if (includeRooms) payload.rooms = (await listRooms(db, { id, name })).rooms;
+  return json(payload, 200, {
     'Set-Cookie': `${cookieName}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${sessionAge / 1000}${attributes}`,
   });
 }
 
 async function bodyFor(request, url) {
-  const origin = request.headers.get('Origin');
-  if ((origin && origin !== url.origin) || request.headers.get('Sec-Fetch-Site') === 'cross-site') {
+  const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').trim().toLowerCase();
+  const contentType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+  const origin = (request.headers.get('Origin') || '').trim();
+  const ua = request.headers.get('User-Agent') || '';
+  const allowedNullOrigin = origin.toLowerCase() === 'null'
+    && secFetchSite !== 'cross-site'
+    && contentType === 'application/json'
+    && (secFetchSite === 'same-origin' || request.headers.get('X-LCPC-Request') === '1' || ua.includes('LearnCreatePlayChatNative/'));
+  if (secFetchSite === 'cross-site' || (origin && origin !== url.origin && !allowedNullOrigin)) {
     fail(403, 'Open Learn Create Play Chat to make this request.');
   }
-  if (request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
+  if (contentType !== 'application/json') {
     fail(415, 'Send this request as JSON.');
   }
   const maximum = 16 * 1024;
@@ -282,7 +299,7 @@ async function api(request, url, env) {
   const data = post ? await bodyFor(request, url) : null;
   const cookieName = env.SESSION_COOKIE ?? 'one_step_worker';
   const session = await sessionFor(db, request, cookieName);
-  if (path === '/api/session') return createSession(db, session, url.protocol === 'https:', cookieName);
+  if (path === '/api/session') return createSession(db, session, url.protocol === 'https:', cookieName, Boolean(data?.includeRooms));
   if (!session) fail(401, 'Open Learn Create Play Chat again to start a guest session.');
 
   const params = url.searchParams;
