@@ -118,6 +118,37 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertNotIn("task.html", create_group)
         self.assertIn("terminal.html", create_group)
 
+    def test_merged_pillars_and_reorganized_bars(self):
+        community_html = (ROOT / "pillars" / "chat" / "community.html").read_text(encoding="utf-8")
+        self.assertIn('id="community-world-section"', community_html)
+        self.assertIn('id="commons-canvas"', community_html)
+        self.assertIn('./commons.js', community_html)
+
+        sessions_html = (ROOT / "pillars" / "learn" / "sessions.html").read_text(encoding="utf-8")
+        self.assertIn('id="subjects-tab-panel"', sessions_html)
+        self.assertIn('id="sessions-tab-panel"', sessions_html)
+        self.assertIn('./library.js', sessions_html)
+
+        study_html = (ROOT / "pillars" / "learn" / "study.html").read_text(encoding="utf-8")
+        self.assertIn('id="books-tab-panel"', study_html)
+        self.assertIn('id="book-reader"', study_html)
+        self.assertIn('./books.js', study_html)
+
+        uploads_html = (ROOT / "pillars" / "learn" / "uploads.html").read_text(encoding="utf-8")
+        self.assertIn('id="languages-tab-panel"', uploads_html)
+        self.assertIn('id="religion-tab-panel"', uploads_html)
+        self.assertIn('./languages.js', uploads_html)
+        self.assertIn('./religion.js', uploads_html)
+
+        home_html = (ROOT / "pillars" / "home" / "index.html").read_text(encoding="utf-8")
+        self.assertNotIn('id="subjects"', home_html)
+        self.assertNotIn('id="native-apps"', home_html)
+
+        build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
+        self.assertLess(build_src.index('("home", "Home"'), build_src.index('("learn", "Learn"'))
+        self.assertIn('workspace-apps-btn', build_src)
+        self.assertNotIn('dock-apps-btn', build_src)
+
 
 if __name__ == "__main__":
     unittest.main()

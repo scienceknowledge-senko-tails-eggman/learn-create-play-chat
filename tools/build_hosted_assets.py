@@ -25,10 +25,10 @@ PLATFORMS = {
 PRIMARY = {
     "index.html": ("Home", None),
     "games.html": ("Games", "Play chess, Sudoku, and Solitaire, or explore browser games and game-making tools."),
-    "sessions.html": ("Sessions", "Start a learning session on your own or with friends. Choose a casual session or play for a leaderboard score."),
+    "sessions.html": ("Sessions & Subjects", "Explore 14 interactive 3D subjects or start a casual or competitive learning session."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
-    "study.html": ("Study Space", "Take notes in notebooks and sketch on whiteboards, privately or with people you invite."),
-    "community.html": ("Community", "Meet up for text, voice, and video chat, or invite friends into a private room."),
+    "study.html": ("Study & 3D Books", "Take customizable notes, sketch on whiteboards, or read and create 3D books."),
+    "community.html": ("Community & 3D World", "Walk freely around the 3D clubhouse while chatting or talking in a voice room."),
 }
 TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
@@ -36,12 +36,12 @@ TOOLS = {
     "music.html": ("Listening Room", "Play music and share it live with friends in a private room."),
     "dashboards.html": ("Dashboards", "Build charts, graphs, diagrams, and visual boards with embedded browser tools."),
     "media.html": ("Media Studio", "Draw, edit images, cut video, or make sound and music in one embedded studio."),
-    "uploads.html": ("Community learning library", "Explore topics and posts from the community, or save and share your own learning material."),
+    "uploads.html": ("Learning Library", "Community uploads, 7-language practice, and the world religion library in one place."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
     "terminal.html": ("Terminal & AI", "Run playground commands or use the AI task helper in one section."),
-    "downloads.html": ("Native apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
+    "downloads.html": ("Apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
     "computer.html": ("Shared apps", "Run a Docker app with friends using a shared screen and controls."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
@@ -50,11 +50,13 @@ FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or 
 ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from another device.")}
 PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
-# Four-pillar Project Identity grouping (Learn · Create · Play · Chat) for sidebar & quick navigation.
+# Five-pillar grouping (Home · Learn · Create · Play · Chat) for top navigation & sidebar.
 PILLAR_GROUPS = (
+    ("home", "Home", (
+        "index.html", "feedback.html", "account.html",
+    )),
     ("learn", "Learn", (
-        "index.html", "sessions.html", "languages.html", "study.html",
-        "books.html", "uploads.html", "religion.html",
+        "sessions.html", "study.html", "uploads.html",
     )),
     ("create", "Create", (
         "media.html", "dashboards.html", "themes.html", "terminal.html",
@@ -62,9 +64,8 @@ PILLAR_GROUPS = (
     ("play", "Play", (
         "games.html", "music.html", "youtube.html", "computer.html",
     )),
-    ("chat", "Chat & More", (
-        "community.html", "commons.html", "feedback.html",
-        "downloads.html", "account.html",
+    ("chat", "Chat", (
+        "community.html",
     )),
 )
 PAGE_PILLAR = {
@@ -73,6 +74,11 @@ PAGE_PILLAR = {
         for pillar, _, targets in PILLAR_GROUPS
         for target in targets
     },
+    "books.html": "learn",
+    "languages.html": "learn",
+    "religion.html": "learn",
+    "commons.html": "chat",
+    "downloads.html": "home",
     "games/godot/index.html": "play",
     "task.html": "create",
 }
@@ -130,6 +136,7 @@ def add_navigation(page, name, prefix):
             )
 
     def top_nav_filters():
+        total_nav_items = sum(len(targets) for _, _, targets in PILLAR_GROUPS)
         for pillar, heading, targets in PILLAR_GROUPS:
             pressed = "true" if pillar == active_pillar else "false"
             yield (
@@ -142,7 +149,7 @@ def add_navigation(page, name, prefix):
         yield (
             '<button type="button" class="top-nav-filter" data-nav-category="all" aria-pressed="false">'
             '<span>All</span>'
-            f'<span class="top-nav-count">{len(PUBLIC_PAGES)}</span>'
+            f'<span class="top-nav-count">{total_nav_items}</span>'
             '</button>'
         )
 
@@ -190,22 +197,29 @@ def add_navigation(page, name, prefix):
         + (' aria-current="page"' if active_pillar == pillar else '')
         + f'>{cap_label}</a>'
         for pillar, cap_label, target_route in (
-            ("learn", "Learn", ""),
+            ("home", "Home", ""),
+            ("learn", "Learn", "sessions.html"),
             ("create", "Create", "media.html"),
             ("play", "Play", "games.html"),
             ("chat", "Chat", "community.html"),
         )
     )
+    apps_current = ' aria-current="page"' if name == "downloads.html" else ''
     bar = f'''<div class="workspace-bar">
-      <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
-      <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
-      <span class="workspace-location" data-pillar="{active_pillar}"><span>{label}</span></span>
+      <div class="workspace-bar-left">
+        <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
+        <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="workspace-location" href="{prefix}" data-pillar="{active_pillar}"><span>{label}</span></a>
+        <a class="workspace-control workspace-apps-btn" href="{prefix}downloads.html"{apps_current}><span>Apps</span></a>
+      </div>
       <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
-      <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
-      <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
-      <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Together</span></button>
-      <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Settings</span></button>
-      <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
+      <div class="workspace-bar-right">
+        <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
+        <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
+        <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Together</span></button>
+        <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Nav &amp; Tools</span><span class="workspace-chevron" aria-hidden="true">▾</span></button>
+        <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
+      </div>
     </div>'''
     header_class = "header site-header" if name == "task.html" else "site-header"
     page = page.replace(f'<header class="{header_class}">',
@@ -233,7 +247,8 @@ def add_navigation(page, name, prefix):
     ))
     page = page.replace('</header>', '</header>\n' + rail, 1)
     mobile_tabs = (
-        ("learn", "Learn", "", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5.4 4.9 4.5 6 4.5h5c1.1 0 2 .9 2 2v13c0-.8-.7-1.5-1.5-1.5H6c-1.1 0-2-.9-2-2v-9.5Zm16 0c0-1.1-.9-2-2-2h-3c-1.1 0-2 .9-2 2v13c0-.8.7-1.5 1.5-1.5H18c1.1 0 2-.9 2-2v-9.5Z"/></svg>'),
+        ("home", "Home", "", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>'),
+        ("learn", "Learn", "sessions.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5.4 4.9 4.5 6 4.5h5c1.1 0 2 .9 2 2v13c0-.8-.7-1.5-1.5-1.5H6c-1.1 0-2-.9-2-2v-9.5Zm16 0c0-1.1-.9-2-2-2h-3c-1.1 0-2 .9-2 2v13c0-.8.7-1.5 1.5-1.5H18c1.1 0 2-.9 2-2v-9.5Z"/></svg>'),
         ("create", "Create", "media.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3Z"/></svg>'),
         ("play", "Play", "games.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg>'),
         ("chat", "Chat", "community.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z"/></svg>'),
@@ -249,22 +264,16 @@ def add_navigation(page, name, prefix):
             f'<a class="dock-item" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
         )
     dock_bar = (
-        '<nav class="desktop-dock" aria-label="Clubhouse Dock">\n'
+        '<nav class="desktop-dock" aria-label="Main areas">\n'
         + "\n".join(dock_links)
-        + '\n<span class="dock-divider" aria-hidden="true"></span>'
-        '<button type="button" class="dock-item" id="dock-apps-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg><span>All Tools</span></button>'
-        '<button type="button" class="dock-item" id="dock-look-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M12 12l6-4"/></svg><span>Look</span></button>'
-        '<button type="button" class="dock-item" id="dock-focus-btn"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/></svg><span>Focus</span></button>'
-        '\n</nav>'
+        + '\n</nav>'
     )
     focus_exit = '<button type="button" class="focus-exit-pill" id="workspace-focus-exit" hidden>Leave Focus</button>'
     mobile_bar = (
         dock_bar + '\n' + focus_exit + '\n'
         '<nav class="mobile-tab-bar" aria-label="Mobile navigation">\n'
         + "\n".join(tab_links)
-        + '\n<button type="button" class="mobile-tab mobile-tab-explore" id="mobile-explore-btn" aria-expanded="false" aria-controls="workspace-sidebar">'
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.8"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.8"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.8"/></svg>'
-        '<span>Explore</span></button>\n</nav>\n</body>'
+        + '\n</nav>\n</body>'
     )
     page = page.replace('</body>', mobile_bar, 1)
     motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'

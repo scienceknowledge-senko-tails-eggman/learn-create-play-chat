@@ -552,3 +552,26 @@ async function initialize() {
   }
 }
 initialize().catch(error => report(t(error.message), true));
+
+const studyTabButtons = [...document.querySelectorAll('[data-study-tab]')];
+const studyTabPanel = byId('study-tab-panel');
+const booksTabPanel = byId('books-tab-panel');
+
+function selectStudyTab(tabId) {
+  const activeTab = tabId === 'books' ? 'books' : 'study';
+  if (studyTabPanel) studyTabPanel.hidden = activeTab !== 'study';
+  if (booksTabPanel) booksTabPanel.hidden = activeTab !== 'books';
+  for (const button of studyTabButtons) {
+    button.setAttribute('aria-selected', String(button.dataset.studyTab === activeTab));
+  }
+}
+
+for (const button of studyTabButtons) {
+  button.addEventListener('click', () => selectStudyTab(button.dataset.studyTab));
+}
+
+if (studyTabButtons.length) {
+  const query = new URLSearchParams(location.search);
+  const openBooks = location.hash === '#books' || query.has('lesson') || query.has('upload');
+  selectStudyTab(openBooks ? 'books' : 'study');
+}

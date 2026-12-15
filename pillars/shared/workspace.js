@@ -272,11 +272,13 @@ sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value
    ========================================================================== */
 const HOME_STAGES = [
   { id: 'start', label: 'Start', sections: new Set(['hero', 'shortcuts', 'destinations']) },
-  { id: 'subjects', label: 'Subjects', sections: new Set(['subjects']) },
   { id: 'votes', label: 'Votes', sections: new Set(['governance']) },
-  { id: 'apps', label: 'Apps', sections: new Set(['downloads']) },
   { id: 'all', label: 'All', sections: null },
 ];
+
+if (root.dataset.experience === 'home' && (location.hash.startsWith('#lesson-') || location.hash === '#subjects')) {
+  location.replace('./sessions.html' + location.hash);
+}
 
 function mountHomeStages() {
   if (root.dataset.experience !== 'home') return;
@@ -341,15 +343,13 @@ function mountHomeStages() {
     library.prepend(stageBar);
   }
 
-  // Smoothly switch stage when clicking in-page hero links (#subjects or #native-apps)
+  // Smoothly switch stage when clicking in-page hero links (#votes)
   library.addEventListener('click', event => {
     const anchor = event.target.closest('a[href^="#"]');
     if (!anchor) return;
     const hash = anchor.getAttribute('href');
-    if (hash === '#subjects' && activeStage !== 'subjects' && activeStage !== 'all') {
-      applyStage('subjects', true);
-    } else if (hash === '#native-apps' && activeStage !== 'apps' && activeStage !== 'all') {
-      applyStage('apps', true);
+    if (hash === '#votes' && activeStage !== 'votes' && activeStage !== 'all') {
+      applyStage('votes', true);
     }
   });
 
@@ -362,8 +362,7 @@ function mountHomeStages() {
     }
   };
 
-  if (location.hash === '#subjects') activeStage = 'subjects';
-  else if (location.hash === '#native-apps') activeStage = 'apps';
+  if (location.hash === '#votes') activeStage = 'votes';
   applyStage(activeStage, false);
 }
 

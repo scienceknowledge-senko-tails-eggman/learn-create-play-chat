@@ -147,3 +147,28 @@ html:not([data-high-contrast]) #study-items[data-paper="grid"]:not(.sticky-board
 .note-count { display: block; text-align: end; color: var(--muted); }
 .notebook-format button { padding: .45rem .65rem; }
 #study-view [hidden] { display: none !important; }
+
+.learn-hub-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  margin-block: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--theme-surface, #ffffff);
+}
+.learn-hub-tab {
+  min-height: 38px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--theme-surface-ink, var(--text));
+  font: 700 .9rem/1.2 inherit;
+  cursor: pointer;
+}
+.learn-hub-tab[aria-selected="true"] {
+  background: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+}

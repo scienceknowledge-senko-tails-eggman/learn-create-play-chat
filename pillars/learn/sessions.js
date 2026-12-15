@@ -281,7 +281,8 @@ deleteDialog.addEventListener('close', async () => {
 async function loadHome() {
   const active = routeVersion;
   const { sessions } = await request(stateUrl + 'sessions');
-  if (active !== routeVersion || current || location.hash) return;
+  const params = new URLSearchParams(location.hash.slice(1));
+  if (active !== routeVersion || current || params.has('session') || params.has('join')) return;
   byId('saved-empty').hidden = sessions.length > 0;
   byId('saved-sessions').replaceChildren(...sessions.map((session) => {
     const link = textNode('a', sessionLabel(session) + ' · ' + title(session) +
@@ -401,7 +402,43 @@ async function initialize() {
   try {
     await request('/api/session', {});
     byId('create-submit').disabled = false;
-    window.addEventListener('hashchange', () => openRoute(true));
+    const sessionsTabButtons = [...document.querySelectorAll('[data-sessions-tab]')];
+const subjectsTabPanel = byId('subjects-tab-panel');
+const sessionsTabPanel = byId('sessions-tab-panel');
+
+function selectLearnTab(tabId) {
+  const activeTab = tabId === 'sessions' ? 'sessions' : 'subjects';
+  if (subjectsTabPanel) subjectsTabPanel.hidden = activeTab !== 'subjects';
+  if (sessionsTabPanel) sessionsTabPanel.hidden = activeTab !== 'sessions';
+  for (const button of sessionsTabButtons) {
+    button.setAttribute('aria-selected', String(button.dataset.sessionsTab === activeTab));
+  }
+}
+
+function syncTabFromHash() {
+  const hash = location.hash;
+  if (hash.startsWith('#session=') || hash.startsWith('#join=') || hash === '#sessions') {
+    selectLearnTab('sessions');
+  } else if (hash.startsWith('#lesson-') || hash === '#subjects') {
+    selectLearnTab('subjects');
+  }
+}
+
+for (const button of sessionsTabButtons) {
+  button.addEventListener('click', () => {
+    selectLearnTab(button.dataset.sessionsTab);
+    if (button.dataset.sessionsTab === 'sessions' && (location.hash.startsWith('#lesson-') || location.hash === '#subjects')) {
+      history.replaceState(null, '', '#sessions');
+    } else if (button.dataset.sessionsTab === 'subjects' && location.hash === '#sessions') {
+      history.replaceState(null, '', '#subjects');
+    }
+  });
+}
+
+window.addEventListener('hashchange', syncTabFromHash);
+syncTabFromHash();
+
+window.addEventListener('hashchange', () => openRoute(true));
     await openRoute(false);
     poll().catch(error => announce(error.message, true));
   } catch (error) {
