@@ -284,7 +284,7 @@ async function load() {
     showInterface(profile);
     setInterval(() => {
       if (!document.hidden) request('/api/profile').then(showInterface).catch(() => {});
-    }, 15000);
+    }, 60000);
     form.elements.allowDm.checked = profile.allowDm;
   }
   byId('terminal-setup-status').hidden = options.device;

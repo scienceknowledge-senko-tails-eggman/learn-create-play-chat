@@ -11,7 +11,7 @@ import { t } from './i18n.js';
 
 const LOCAL_KEY = 'lcpc:homepage-layout-v1';
 const SYNC_KEY = 'lcpc:homepage-sync-v1';
-const SYNC_INTERVAL_MS = 45000;
+const SYNC_INTERVAL_MS = 120000;
 
 const SECTION_LABELS = {
   governance: 'Live Site Changes & Voting',

@@ -2,11 +2,9 @@ name: Cleanup Old Vercel Deployments
 
 on:
   deployment_status:
-  push:
-    branches:
-      - main
   schedule:
-    - cron: '0 */6 * * *'
+    # Once daily safety sweep (production deploys also trigger cleanup via deployment_status).
+    - cron: '0 4 * * *'
   workflow_dispatch:
     inputs:
       keep_deployments:
@@ -20,13 +18,14 @@ permissions:
 
 concurrency:
   group: vercel-deployment-cleanup
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   cleanup:
     if: >-
       github.event_name != 'deployment_status' ||
-      github.event.deployment_status.state == 'success'
+      (github.event.deployment_status.state == 'success' &&
+       github.event.deployment.environment == 'Production')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -36,9 +35,6 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 22
-      - name: Wait briefly for Vercel build on push
-        if: github.event_name == 'push'
-        run: sleep 45
       - name: Prune superseded Vercel deployments
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

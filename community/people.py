@@ -69,7 +69,9 @@ SECTIONS = frozenset({
     "terminal", "youtube", "music", "cli", "downloads",
 })
 LIFETIME = 90 * 86400
-PRESENT = 45
+PRESENT = 150
+PRESENCE_CLEANUP_INTERVAL = 300
+_last_presence_cleanup = 0
 
 
 def digest(token):
@@ -267,7 +269,10 @@ def ping(db, user, data):
     now = int(time.time())
     if "device" in data:
         save_device(db, user, data.get("device"))
-    db.execute("DELETE FROM site_presence WHERE seen < ?", (now - PRESENT * 4,))
+    global _last_presence_cleanup
+    if now - _last_presence_cleanup >= PRESENCE_CLEANUP_INTERVAL:
+        _last_presence_cleanup = now
+        db.execute("DELETE FROM site_presence WHERE seen < ?", (now - PRESENT * 4,))
     db.execute("""
         INSERT INTO site_presence VALUES (?,?,?,?,?) ON CONFLICT(user) DO UPDATE
         SET section=excluded.section, seen=excluded.seen, x=excluded.x, y=excluded.y

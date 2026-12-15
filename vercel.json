@@ -23,6 +23,14 @@
       ]
     },
     {
+      "source": "/(.*)\\.(png|ico|svg|webp|woff2)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800, stale-while-revalidate=86400" }]
+    },
+    {
+      "source": "/(.*)\\.(js|mjs|css|json|webmanifest)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=300, s-maxage=3600, stale-while-revalidate=86400" }]
+    },
+    {
       "source": "/offline-worker.js",
       "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
     },

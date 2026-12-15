@@ -158,6 +158,7 @@ function openRoom(id, moveFocus = false) {
   if (current?.id === room?.id) return;
   resetVoice();
   clearTimeout(refreshTimer);
+  idleMessagePolls = 0;
   version += 1;
   current = room;
   document.documentElement.dataset.experienceMode = current?.kind || 'rooms';
@@ -213,6 +214,7 @@ function showMessages(messages) {
 }
 
 let pollFailures = 0;
+let idleMessagePolls = 0;
 
 async function refreshMessages(activeVersion) {
   let received = false;
@@ -223,6 +225,7 @@ async function refreshMessages(activeVersion) {
     pollFailures = 0;
     if (version === activeVersion) {
       received = messages.length > 0;
+      idleMessagePolls = received ? 0 : Math.min(idleMessagePolls + 1, 4);
       showMessages(messages);
       if (status.textContent) status.textContent = '';
     }
@@ -239,8 +242,14 @@ async function refreshMessages(activeVersion) {
     }
   } finally {
     if (version === activeVersion) {
-      const baseDelay = hostedPreview ? 10000 : onVercel ? (received ? 3500 : 6000) : 1050;
-      const backoff = pollFailures ? Math.min(15000, baseDelay * (pollFailures + 1)) : baseDelay;
+      let baseDelay = 1050;
+      if (hostedPreview) {
+        baseDelay = 12000;
+      } else if (onVercel) {
+        // Stay snappy during active chat, then ease off when a room is quiet to save serverless usage.
+        baseDelay = received ? 3500 : Math.min(18000, 5000 + idleMessagePolls * 3000);
+      }
+      const backoff = pollFailures ? Math.min(20000, baseDelay * (pollFailures + 1)) : baseDelay;
       refreshTimer = setTimeout(() => refreshMessages(activeVersion), backoff);
     }
   }
@@ -629,7 +638,7 @@ setInterval(() => {
       if (old !== JSON.stringify(rooms)) renderRoomList();
     }).catch(() => {});
   }
-}, 5000);
+}, 25000);
 byId('find-people').addEventListener('submit', launch(async event => {
   event.preventDefault();
   await findPeople(event.currentTarget.elements.query.value);

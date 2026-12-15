@@ -51,7 +51,8 @@ if (section !== 'commons') {
 
   const pingIfActive = () => {
     const now = Date.now();
-    if (!navigator.onLine || document.hidden || now - lastInputAt > 40000 || now - lastPingAt < 20000) return;
+    // Server presence window is 150s, so a 90s heartbeat keeps active visitors online with far fewer API calls.
+    if (!navigator.onLine || document.hidden || now - lastInputAt > 120000 || now - lastPingAt < 60000) return;
     lastPingAt = now;
     updatePresence().catch(() => {});
   };
@@ -64,8 +65,11 @@ if (section !== 'commons') {
   for (const eventName of ['focus', 'pointerdown', 'keydown']) {
     window.addEventListener(eventName, recordActivity, { passive: true });
   }
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) recordActivity();
+  });
   // Wait briefly after page load so main page data loads first without database lock contention.
   setTimeout(pingIfActive, 1200);
-  setInterval(pingIfActive, 35000);
+  setInterval(pingIfActive, 90000);
   window.addEventListener('online', pingIfActive);
 }
