@@ -3,28 +3,45 @@ const prefix = 'lcpc-offline-';
 const cacheName = prefix + packVersion;
 const paths = new Set(packFiles);
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(cacheName);
-    try {
-      // Limit concurrent downloads while making the pack available as one unit.
-      for (let offset = 0; offset < packFiles.length; offset += 12) {
-        const batch = packFiles.slice(offset, offset + 12);
-        const downloads = await Promise.allSettled(batch.map(async path => {
-          const request = new Request(new URL(path, self.location.origin), { cache: 'reload', credentials: 'omit' });
-          const response = await fetch(request);
-          if (response.status !== 200 || response.redirected) throw new Error('Offline file unavailable: ' + path);
-          await cache.put(request, response);
-        }));
-        const failure = downloads.find(result => result.status === 'rejected');
-        if (failure) throw failure.reason;
-      }
-    } catch (error) {
-      await caches.delete(cacheName);
-      throw error;
+const manifestPath = '/.lcpc-offline-revisions';
+
+async function previousPack() {
+  const names = await caches.keys();
+  const name = names.reverse().find(key => key.startsWith(prefix) && key !== cacheName);
+  if (!name) return null;
+  const cache = await caches.open(name);
+  const manifest = await cache.match(manifestPath);
+  return manifest ? { cache, revisions: await manifest.json() } : null;
+}
+
+async function installFile(cache, previous, path) {
+  const request = new Request(new URL(path, self.location.origin), { cache: 'reload', credentials: 'omit' });
+  const unchanged = previous?.revisions[path] === revisions[path];
+  const saved = unchanged && await previous.cache.match(request);
+  const response = saved || await fetch(request);
+  if (response.status !== 200 || response.redirected) throw new Error('Offline file unavailable: ' + path);
+  await cache.put(request, response);
+}
+
+async function installPack() {
+  const previous = await previousPack();
+  const cache = await caches.open(cacheName);
+  try {
+    // Finish each batch before removing an incomplete update.
+    for (let offset = 0; offset < packFiles.length; offset += 12) {
+      const batch = packFiles.slice(offset, offset + 12);
+      const downloads = await Promise.allSettled(batch.map(path => installFile(cache, previous, path)));
+      const failure = downloads.find(result => result.status === 'rejected');
+      if (failure) throw failure.reason;
     }
-  })());
-});
+    await cache.put(manifestPath, new Response(JSON.stringify(revisions)));
+  } catch (error) {
+    await caches.delete(cacheName);
+    throw error;
+  }
+}
+
+self.addEventListener('install', event => event.waitUntil(installPack()));
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {

@@ -112,7 +112,7 @@ async function handleWasmAsset(request, wasmName, isHead) {
   const responseHeaders = new Headers({
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'public, s-maxage=31536000, max-age=31536000, immutable',
+    'Cache-Control': 'public, s-maxage=3600, max-age=300, must-revalidate',
     'Cross-Origin-Resource-Policy': 'same-origin',
     'X-Content-Type-Options': 'nosniff',
   });

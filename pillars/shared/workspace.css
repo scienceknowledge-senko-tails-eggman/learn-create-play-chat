@@ -76,6 +76,11 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   font-size: .98rem;
   letter-spacing: -.025em;
 }
+.workspace-location > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .workspace-location::before {
   content: "";
   width: 9px;
@@ -760,3 +765,16 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   [data-workspace-sidebar] .playground-sidebar { animation: none !important; }
 }
 [data-reduced-motion] .playground-sidebar { animation: none !important; }
+
+@media (max-width: 480px) {
+  .workspace-location::before { display: none; }
+  .workspace-look-btn > span:last-child,
+  .workspace-tools-btn > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .workspace-look-btn, .workspace-tools-btn { min-width: 40px; justify-content: center; }
+}

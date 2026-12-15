@@ -188,10 +188,25 @@ async function send(path, data, options = {}) {
 }
 
 let starting;
+let sessionGeneration = 0;
+
+export function forgetSession() {
+  sessionGeneration++;
+  scope = undefined;
+  starting = undefined;
+  try {
+    localStorage.removeItem(scopeKey);
+    localStorage.removeItem('lcpc:community:cache');
+    localStorage.setItem('lcpc:account-change', String(Date.now()));
+  } catch { /* Storage is optional. */ }
+}
+
 async function session(payload = {}) {
+  const generation = sessionGeneration;
   const withRooms = Boolean(payload && payload.includeRooms);
   const fetchSession = async () => {
     const guest = await send('/api/session', withRooms ? payload : {});
+    if (generation !== sessionGeneration) throw new Error('Session changed.');
     const owner = parseScope(guest.scope);
     if (!owner) throw new Error('Invalid offline session.');
     scope = owner;
@@ -199,8 +214,13 @@ async function session(payload = {}) {
     await keepWork('session', { name: guest.name, scope: guest.scope, account: guest.account }).catch(() => {});
     return guest;
   };
-  if (withRooms) return fetchSession();
-  starting ||= fetchSession().finally(() => { starting = null; });
+  // A Community bootstrap can also satisfy background session checks.
+  if (withRooms && starting) {
+    const guest = await starting;
+    if (Array.isArray(guest.rooms)) return guest;
+    return { ...guest, ...await send('/api/rooms') };
+  }
+  starting ||= fetchSession().finally(() => { if (generation === sessionGeneration) starting = null; });
   return starting;
 }
 
@@ -244,6 +264,7 @@ export async function offlineRequest(path, data, options) {
   if (path === '/api/session' && data !== undefined) {
     try { return await session(data); }
     catch (error) {
+      if (data?.includeRooms) throw error;
       const saved = error.network && await savedWork('session').catch(() => null);
       if (saved) return saved;
       throw error;
