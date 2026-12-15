@@ -24,6 +24,21 @@
   "overrides": {
     "tar": "^8.1.8",
     "minimatch": "^11.0.13",
-    "glob": "^15.0.3"
+    "glob": "^15.0.3",
+    "app-builder-lib": {
+      "semver": "^7.8.6",
+      "@electron/get": {
+        "semver": "^6.3.2",
+        "global-agent": {
+          "semver": "^7.8.6"
+        }
+      },
+      "tiny-async-pool": {
+        "semver": "^5.7.3"
+      }
+    },
+    "electron-updater": {
+      "semver": "^7.8.6"
+    }
   }
 }
