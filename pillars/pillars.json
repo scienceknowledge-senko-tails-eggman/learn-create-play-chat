@@ -3,12 +3,20 @@
   "mainBranch": "main",
   "sharedFolder": "pillars/shared",
   "cdnAssetsFolder": "prototype",
+  "aiEntryFiles": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".github/copilot-instructions.md",
+    ".cursor/rules/project.mdc",
+    ".windsurfrules"
+  ],
   "pillars": {
     "home": {
       "name": "Home",
       "branch": "main",
       "folder": "pillars/home",
-      "summary": "Main homepage, voting and announcements, navigation to all four pillars, feedback, account, and native app downloads.",
+      "summary": "Separate Home section with Welcome hero, community voting & announcements, feedback, account, and top-bar native app downloads.",
       "pages": [
         "index.html",
         "feedback.html",
@@ -29,13 +37,13 @@
       "name": "Learn",
       "branch": "pillar/learn",
       "folder": "pillars/learn",
-      "summary": "Interactive lessons with easy/medium/hard levels, learning sessions, language practice, study spaces, 3D books, community library, and religion library.",
+      "summary": "Three focused learning hubs: Sessions & Subjects (14 3D+Video topics + live sessions), Study & 3D Books (customizable notebooks, whiteboards, 3D books), and Learning Library (community uploads, 7-language practice, and religion library).",
       "pages": [
         "sessions.html",
-        "languages.html",
         "study.html",
-        "books.html",
         "uploads.html",
+        "books.html",
+        "languages.html",
         "religion.html"
       ],
       "backendModules": [
@@ -50,14 +58,14 @@
       "name": "Create",
       "branch": "pillar/create",
       "folder": "pillars/create",
-      "summary": "Media Studio, Dashboards, Godot Web Editor, Theme Library, AI task helper, and browser/CLI terminal.",
+      "summary": "Four focused creation hubs: unified embedded Media Studio (Drawing, Images, Video, Sound & Music), embedded Dashboards, Theme Library, and merged Terminal & AI.",
       "pages": [
         "media.html",
         "dashboards.html",
-        "games/godot/index.html",
         "themes.html",
+        "terminal.html",
         "task.html",
-        "terminal.html"
+        "games/godot/index.html"
       ],
       "backendModules": [
         "community/media_studio.py",
@@ -69,7 +77,7 @@
       "name": "Play",
       "branch": "pillar/play",
       "folder": "pillars/play",
-      "summary": "Board and card games (Chess, Sudoku, Solitaire, web tools), Listening Room music player, YouTube watch rooms, and Shared Apps.",
+      "summary": "Games (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot launcher), Listening Room music player, YouTube watch room, and Shared Apps.",
       "pages": [
         "games.html",
         "music.html",
@@ -84,7 +92,7 @@
       "name": "Chat",
       "branch": "pillar/chat",
       "folder": "pillars/chat",
-      "summary": "Community text, voice, and video rooms, private helper rooms, direct messages, live presence, and walkable 3D Commons.",
+      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, and live presence.",
       "pages": [
         "community.html",
         "commons.html"

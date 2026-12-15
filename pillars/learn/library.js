@@ -20,6 +20,7 @@ const lessonTitle = document.querySelector('#lesson-title');
 const lessonHeader = document.querySelector('#lesson-header');
 const lessonPanel = document.querySelector('#lesson-panel');
 const progressLabel = document.querySelector('#lesson-progress');
+const defaultPageTitle = document.title;
 const categories = document.querySelector('#subject-categories');
 const formatButtons = document.querySelectorAll('[data-format]');
 const music = document.querySelector('#music');
@@ -301,7 +302,7 @@ function updatePage(moveFocus) {
   const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
   if (!nextLesson) {
     delete document.documentElement.dataset.experienceMode;
-    if (currentLesson) document.title = t('Learn Create Play Chat · Community playground');
+    if (currentLesson) document.title = defaultPageTitle;
     currentLesson = null;
     showDiscussion(null);
     lessonPage.hidden = true;

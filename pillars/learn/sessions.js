@@ -398,13 +398,25 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
   byId('sessions-main').focus();
 });
 
+const sessionsTabButtons = [...document.querySelectorAll('[data-sessions-tab]')];
+const subjectsTabPanel = byId('subjects-tab-panel');
+const sessionsTabPanel = byId('sessions-tab-panel');
+let sessionsInitialized = false;
+
 async function initialize() {
+  if (sessionsInitialized) return;
+  sessionsInitialized = true;
   try {
     await request('/api/session', {});
     byId('create-submit').disabled = false;
-    const sessionsTabButtons = [...document.querySelectorAll('[data-sessions-tab]')];
-const subjectsTabPanel = byId('subjects-tab-panel');
-const sessionsTabPanel = byId('sessions-tab-panel');
+    window.addEventListener('hashchange', () => openRoute(true));
+    await openRoute(false);
+    poll().catch(error => announce(error.message, true));
+  } catch (error) {
+    sessionsInitialized = false;
+    announce(error.message, true);
+  }
+}
 
 function selectLearnTab(tabId) {
   const activeTab = tabId === 'sessions' ? 'sessions' : 'subjects';
@@ -413,6 +425,7 @@ function selectLearnTab(tabId) {
   for (const button of sessionsTabButtons) {
     button.setAttribute('aria-selected', String(button.dataset.sessionsTab === activeTab));
   }
+  if (activeTab === 'sessions') void initialize();
 }
 
 function syncTabFromHash() {
@@ -437,12 +450,6 @@ for (const button of sessionsTabButtons) {
 
 window.addEventListener('hashchange', syncTabFromHash);
 syncTabFromHash();
-
-window.addEventListener('hashchange', () => openRoute(true));
-    await openRoute(false);
-    poll().catch(error => announce(error.message, true));
-  } catch (error) {
-    announce(error.message, true);
-  }
+if (!sessionsTabButtons.length) {
+  void initialize();
 }
-initialize().catch(error => announce(error.message, true));

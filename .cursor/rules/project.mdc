@@ -1,0 +1,11 @@
+---
+description: Learn Create Play Chat five-pillar structure, anti-override rules, and plain-English style
+alwaysApply: true
+---
+
+Read `AGENTS.md` and `pillars/pillars.json` before editing any code.
+
+1. **Detect the owning pillar first** (`pillars/home/`, `pillars/learn/`, `pillars/create/`, `pillars/play/`, `pillars/chat/`) and read its `AGENTS.md`. Only touch `pillars/shared/` when 2+ pillars need the change.
+2. **No accidental overrides:** Check `git status` and existing behavior before editing. Never delete working features or move CDN bundles out of `prototype/`.
+3. **Plain, balanced English:** Use readable names (`themeButton`, `makeElement`)—not 1-letter cryptic names and not long verbose paragraphs. Keep explanations concise for autistic/ADHD readers.
+4. **Verify and PR cleanly:** Run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build`. Open a PR into `main` and never bypass required GitHub checks.
