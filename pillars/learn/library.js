@@ -122,6 +122,7 @@ function mediaPath(lesson, extension) {
 function setupIdeas() {
   const link = document.querySelector('#idea-link');
   const shuffle = document.querySelector('#shuffle-idea');
+  if (!link || !shuffle) return;
   const choices = [
     ['Play chess', './games.html#chess'],
     ['Solve a Sudoku', './games.html#sudoku'],
@@ -129,7 +130,7 @@ function setupIdeas() {
   ];
   if (document.documentElement.hasAttribute('data-vercel')) {
     choices.push(['Make a beat', './media.html'], ['Listen to music', './music.html'],
-      ['Explore the Commons', './commons.html']);
+      ['Explore the Commons', './community.html']);
   }
   const topics = lessons.map(lesson => [lesson.subject, '#lesson-' + lesson.id]);
   // Alternate lessons and other activities so the larger library never dominates.
@@ -309,10 +310,10 @@ function updatePage(moveFocus) {
     library.hidden = false;
     if (hash === '#subjects') {
       const subjects = document.querySelector('#subjects');
-      if (moveFocus) subjects.focus({ preventScroll: true });
-      subjects.scrollIntoView();
+      if (moveFocus) subjects?.focus({ preventScroll: true });
+      subjects?.scrollIntoView();
     } else if (moveFocus && !hash) {
-      document.querySelector('#library-title').focus();
+      (document.querySelector('#library-title') || document.querySelector('#subjects'))?.focus();
     }
     return;
   }
@@ -604,11 +605,11 @@ effects.addEventListener('change', () => {
   if (!effects.checked) completionSound.pause();
 });
 
-document.querySelector('.skip-link').addEventListener('click', (event) => {
+document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   event.preventDefault();
-  const main = document.querySelector('#main');
-  main.focus({ preventScroll: true });
-  main.scrollIntoView();
+  const main = document.querySelector('#main, main');
+  main?.focus({ preventScroll: true });
+  main?.scrollIntoView();
 });
 
 // History traversal can change both query and fragment without firing hashchange.

@@ -10,10 +10,13 @@
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./discussion.css">
   <link rel="stylesheet" href="./uploads.css">
+  <link rel="stylesheet" href="./religion.css">
   <link rel="stylesheet" href="./media.css">
   <link rel="stylesheet" href="./helper-ai.css">
   <script src="./accessibility.js" defer></script>
   <script src="./uploads.js" type="module"></script>
+  <script src="./languages.js" type="module"></script>
+  <script src="./religion.js" type="module"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -38,6 +41,13 @@
     </div>
   </header>
   <main class="shell upload-main" id="main" tabindex="-1">
+    <div class="learn-hub-tabs" role="tablist" aria-label="Learning library sections">
+      <button type="button" class="learn-hub-tab" role="tab" data-library-tab="uploads" aria-selected="true">Community library</button>
+      <button type="button" class="learn-hub-tab" role="tab" data-library-tab="languages" aria-selected="false">Languages</button>
+      <button type="button" class="learn-hub-tab" role="tab" data-library-tab="religion" aria-selected="false">Religion library</button>
+    </div>
+
+    <div id="uploads-tab-panel" role="tabpanel">
     <header class="upload-hero hero-copy">
       <p class="section-kicker">The learning library</p>
       <h1>Community learning library</h1>
@@ -146,6 +156,82 @@
         <p id="editor-status" class="upload-status" role="status" aria-atomic="true"></p>
         <button type="submit" class="primary">Save entry</button>
       </form>
+    </section>
+    </div>
+
+    <section id="languages-tab-panel" role="tabpanel" hidden>
+      <header class="tools-header">
+        <h1>Language practice</h1>
+        <p>Read, listen, speak, or write at your own pace. Your practice language can differ from the app language.</p>
+      </header>
+      <div class="tools-layout">
+        <section class="tool-card" aria-labelledby="phrase-heading">
+          <h2 id="phrase-heading">Everyday phrases</h2>
+          <div class="tool-form">
+            <label for="practice-language">Practice language</label>
+            <select id="practice-language" disabled></select>
+          </div>
+          <div class="tool-actions" id="practice-modes" aria-label="Practice mode" role="group">
+            <button class="tool-button" type="button" data-mode="read" aria-pressed="true">Read</button>
+            <button class="tool-button" type="button" data-mode="listen" aria-pressed="false">Listen</button>
+            <button class="tool-button" type="button" data-mode="speak" aria-pressed="false">Speak</button>
+            <button class="tool-button" type="button" data-mode="write" aria-pressed="false">Write</button>
+          </div>
+          <div id="phrase-content"></div>
+          <p id="practice-status" class="tool-status" role="status"></p>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" id="previous-phrase" disabled>Previous phrase</button>
+            <button class="tool-button" type="button" id="next-phrase" disabled>Next phrase</button>
+          </div>
+        </section>
+        <section class="tool-card" aria-labelledby="your-pace">
+          <h2 id="your-pace">Practice at your pace</h2>
+          <p>Replay examples as often as you like. In Speak mode, you can record yourself and listen back. Your recording stays in this tab.</p>
+          <p>In Write mode, compare what you typed with the model phrase.</p>
+        </section>
+      </div>
+    </section>
+
+    <section id="religion-tab-panel" role="tabpanel" hidden>
+      <div id="tradition-directory">
+        <header class="tools-header religion-header">
+          <h1 id="religion-title" tabindex="-1">Religion and scripture</h1>
+          <p>Explore religious traditions, read selected passages, and find full editions and resources to continue reading.</p>
+        </header>
+        <section class="traditions" aria-labelledby="traditions-heading">
+          <h2 id="traditions-heading">Browse traditions</h2>
+          <div class="tool-form tradition-search">
+            <label for="search-traditions">Search by tradition or text</label>
+            <input type="search" id="search-traditions" maxlength="100" disabled>
+          </div>
+          <p id="tradition-count" class="tool-status" role="status"></p>
+          <ul id="tradition-list" class="tradition-grid"></ul>
+          <p class="religion-context">This starter library includes traditions with different ways of sharing teachings. In-app passages are excerpts. Each entry links to a source for further reading.</p>
+        </section>
+      </div>
+      <article id="tradition-reader" hidden>
+        <a class="back-link" href="#religion"><span aria-hidden="true">←</span> All traditions</a>
+        <header class="tools-header religion-header">
+          <h1 id="tradition-name" tabindex="-1">Tradition</h1>
+          <p id="tradition-overview"></p>
+        </header>
+        <div class="tools-layout">
+          <section class="tool-card passage-card" aria-labelledby="passage-heading">
+            <h2 id="passage-heading">Read a passage</h2>
+            <h3 id="passage-title">Passage</h3>
+            <blockquote id="passage-quote" dir="auto"></blockquote>
+            <p id="passage-edition"></p>
+            <p id="passage-note"></p>
+            <button class="tool-button" type="button" id="copy-reading">Copy reading link</button>
+            <input type="url" id="reading-link" dir="ltr" aria-label="Reading link" readonly hidden>
+            <p class="tool-status" id="reading-status" role="status"></p>
+          </section>
+          <section class="tool-card" aria-labelledby="sources-heading">
+            <h2 id="sources-heading">Continue reading</h2>
+            <ul id="tradition-sources" class="tradition-sources"></ul>
+          </section>
+        </div>
+      </article>
     </section>
   </main>
   <dialog id="entry-media-dialog" class="studio-dialog" aria-labelledby="entry-media-title">

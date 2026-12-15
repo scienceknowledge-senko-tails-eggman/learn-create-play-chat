@@ -120,7 +120,26 @@ function walk(dx, dy) {
 for (const button of document.querySelectorAll('[data-walk]')) {
   button.addEventListener('click', () => walk(...button.dataset.walk.split(',').map(Number)));
 }
-document.querySelector('#commons-movement').addEventListener('keydown', (event) => {
+const toggleWorldButton = document.querySelector('#toggle-commons-world');
+const worldSection = document.querySelector('#community-world-section');
+
+if (toggleWorldButton && worldSection) {
+  toggleWorldButton.addEventListener('click', () => {
+    const nextHidden = !worldSection.hidden;
+    worldSection.hidden = nextHidden;
+    toggleWorldButton.setAttribute('aria-expanded', String(!nextHidden));
+    toggleWorldButton.textContent = t(nextHidden ? 'Show 3D World' : 'Hide 3D World');
+    if (!nextHidden) view?.render();
+  });
+}
+
+function handleMoveKey(event) {
+  if (worldSection?.hidden) return;
+  const activeTag = document.activeElement?.tagName;
+  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || document.activeElement?.isContentEditable) {
+    return;
+  }
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   const move = {
     ArrowLeft: [-1, 0],
     ArrowRight: [1, 0],
@@ -130,15 +149,16 @@ document.querySelector('#commons-movement').addEventListener('keydown', (event) 
     d: [1, 0],
     w: [0, -1],
     s: [0, 1],
-  }[event.key];
+  }[key];
   if (!move) return;
   event.preventDefault();
   walk(...move);
-});
+}
+window.addEventListener('keydown', handleMoveKey);
 async function refresh() {
-  if (document.hidden || !navigator.onLine) return;
+  if (document.hidden || !navigator.onLine || worldSection?.hidden) return;
   try {
-    const result = await updatePresence(position);
+    const result = await updatePresence({ section: 'commons', ...position });
     const nearby = result.people || [];
     const active = new Set(nearby.map((person) => person.id || person.handle));
     for (const [key, token] of remote)

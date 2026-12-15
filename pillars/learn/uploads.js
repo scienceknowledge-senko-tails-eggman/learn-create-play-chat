@@ -492,3 +492,42 @@ byId('entry-as-book').addEventListener('click', () => {
     announce('This topic could not be opened as a book.');
   }
 });
+
+const libraryTabButtons = [...document.querySelectorAll('[data-library-tab]')];
+const libraryTabPanels = {
+  uploads: byId('uploads-tab-panel'),
+  languages: byId('languages-tab-panel'),
+  religion: byId('religion-tab-panel'),
+};
+
+function selectLibraryTab(tabId) {
+  const activeTab = Object.hasOwn(libraryTabPanels, tabId) ? tabId : 'uploads';
+  for (const [key, panel] of Object.entries(libraryTabPanels)) {
+    if (panel) panel.hidden = key !== activeTab;
+  }
+  for (const button of libraryTabButtons) {
+    button.setAttribute('aria-selected', String(button.dataset.libraryTab === activeTab));
+  }
+}
+
+function syncLibraryTabFromHash() {
+  const hash = location.hash;
+  if (hash === '#languages') selectLibraryTab('languages');
+  else if (hash === '#religion' || hash.startsWith('#tradition-')) selectLibraryTab('religion');
+  else if (hash.startsWith('#entry=') || hash === '#new') selectLibraryTab('uploads');
+}
+
+for (const button of libraryTabButtons) {
+  button.addEventListener('click', () => {
+    const nextTab = button.dataset.libraryTab;
+    selectLibraryTab(nextTab);
+    if (nextTab === 'languages') history.replaceState(null, '', '#languages');
+    else if (nextTab === 'religion' && !location.hash.startsWith('#tradition-')) history.replaceState(null, '', '#religion');
+    else if (nextTab === 'uploads' && (location.hash === '#languages' || location.hash === '#religion' || location.hash.startsWith('#tradition-'))) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+  });
+}
+
+window.addEventListener('hashchange', syncLibraryTabFromHash);
+syncLibraryTabFromHash();
