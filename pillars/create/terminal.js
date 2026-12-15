@@ -107,3 +107,40 @@ for (const button of document.querySelectorAll('[data-command]')) {
     input.focus();
   });
 }
+
+const viewButtons = [...document.querySelectorAll('[data-terminal-view]')];
+const splitGrid = document.getElementById('terminal-ai-grid');
+const terminalPanel = document.getElementById('terminal-panel');
+const aiPanel = document.getElementById('ai-panel');
+const ownTerminalSection = document.getElementById('own-terminal-section');
+
+function setTerminalView(view, persist = false) {
+  const mode = ['both', 'terminal', 'ai'].includes(view) ? view : 'both';
+  if (splitGrid) splitGrid.dataset.view = mode;
+  if (terminalPanel) terminalPanel.hidden = mode === 'ai';
+  if (aiPanel) aiPanel.hidden = mode === 'terminal';
+  if (ownTerminalSection) ownTerminalSection.hidden = mode === 'ai';
+  for (const button of viewButtons) {
+    button.setAttribute('aria-pressed', String(button.dataset.terminalView === mode));
+  }
+  if (persist) {
+    try { localStorage.setItem('lcpc:terminal-ai-view', mode); } catch { /* Keep view for this session. */ }
+  }
+}
+
+for (const button of viewButtons) {
+  button.addEventListener('click', () => setTerminalView(button.dataset.terminalView, true));
+}
+
+if (viewButtons.length) {
+  let initialView = 'both';
+  if (location.hash === '#ai') initialView = 'ai';
+  else if (location.hash === '#terminal') initialView = 'terminal';
+  else {
+    try {
+      const saved = localStorage.getItem('lcpc:terminal-ai-view');
+      if (saved === 'both' || saved === 'terminal' || saved === 'ai') initialView = saved;
+    } catch { /* Default to showing both together. */ }
+  }
+  setTerminalView(initialView, false);
+}

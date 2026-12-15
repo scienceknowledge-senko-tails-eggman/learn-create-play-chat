@@ -3,18 +3,17 @@
 **Branch:** `pillar/create` (merges into `main`)
 **Live Site:** [https://learn-create-play-chat.vercel.app/media.html](https://learn-create-play-chat.vercel.app/media.html)
 
-The **Create** pillar holds all creative, building, and coding tools: Media Studio (photo, audio, video), interactive dashboards, the Godot Web Editor wrapper, the Theme Library, the AI Task Helper, and the browser/CLI terminal.
+The **Create** pillar holds all creative, visualization, and terminal/AI tools in four clean sections: Media Studio (embedded Drawing, Images, Video, and combined Sound & Music), Dashboards (embedded charting and visual board tools), the Theme Library, and unified Terminal & AI.
 
 ## Pages & Scripts
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/media.html` | `media.html`, `media.js`, `media-editor.js`, `media-creator.js`, `media-render-worker.js`, `media.css` | Create and edit images, beats, and videos right in the browser with offline rendering |
-| `/dashboards.html` | `dashboards.html`, `dashboards.js`, `lesson-datasets.json` | Turn datasets or uploads into interactive SVG charts and tables |
-| `/games/godot/` | `games/godot/index.html`, `games/godot/isolation.js`, `games/godot/launch.js` | Launches the browser-based Godot game editor (heavy WASM bundle stays in `prototype/games/godot/editor/`) |
+| `/media.html` | `media.html`, `media.js`, `media.css` | Unified embedded studio: Drawing (Sketchpad), Images (Photopea), Video (OmniClip), and combined Sound & Music (UltraBox) |
+| `/dashboards.html` | `dashboards.html`, `dashboards.js` | Embedded data & visual dashboard tools (RAWGraphs, Desmos, Mermaid Live, Excalidraw, Vega Editor) |
 | `/themes.html` | `themes.html`, `theme-library.js`, `theme-library-session.js`, `theme-library.css` | Browse, create, save, and share custom themes with other people |
-| `/task.html` | `task.html`, `app.js`, `helper-ai.js`, `helper-ai.css`, `styles.css` | Plain-English AI task helper supporting local Ollama, LM Studio, or user API keys |
-| `/terminal.html` | `terminal.html`, `terminal.js`, `terminal-commands.mjs`, `terminal-setup.js`, `terminal.css`, `cli.mjs`, `install-cli.sh`, `install-cli.ps1` | Browser playground terminal plus one-command local CLI installers |
+| `/terminal.html` | `terminal.html`, `terminal.js`, `terminal-commands.mjs`, `terminal-setup.js`, `terminal.css`, `app.js`, `helper-ai.js`, `helper-ai.css`, `styles.css`, `cli.mjs`, `install-cli.sh`, `install-cli.ps1` | Unified Terminal & AI workspace with browser terminal, local CLI installers, and the AI task helper in one section |
+| `/games/godot/` | `games/godot/index.html`, `games/godot/isolation.js`, `games/godot/launch.js` | Browser-based Godot game editor (opened from Games → Web tools; heavy WASM bundle stays in `prototype/games/godot/editor/`) |
 
 ## Connected Backend Modules
 

@@ -70,7 +70,7 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
             study.new_item(self.db, "host", {"doc": board["doc"], "body": "b" * 4001})
         self.assertEqual(board_limit.exception.status, 400)
 
-    def test_vercel_csp_allows_media_and_game_embeds(self):
+    def test_vercel_csp_allows_media_dashboard_and_game_embeds(self):
         config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
         csp_by_source = {}
         for rule in config.get("headers", []):
@@ -79,20 +79,44 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
                     csp_by_source[rule["source"]] = header["value"]
 
         media_csp = csp_by_source.get("/media.html", "")
-        for origin in ("https://www.photopea.com", "https://omniclip.app", "https://www.beepbox.co", "https://audiomass.co"):
+        for origin in ("https://sketch.io", "https://www.photopea.com", "https://omniclip.app", "https://ultraabox.github.io"):
             self.assertIn(origin, media_csp)
+        self.assertNotIn("beepbox.co", media_csp)
+        self.assertNotIn("audiomass.co", media_csp)
+
+        dash_csp = csp_by_source.get("/dashboards.html", "")
+        for origin in ("https://app.rawgraphs.io", "https://www.desmos.com", "https://mermaid.live", "https://excalidraw.com", "https://vega.github.io"):
+            self.assertIn(origin, dash_csp)
 
         games_csp = csp_by_source.get("/games.html", "")
         for origin in ("https://web.libretro.com", "https://ruffle.rs", "https://itch.io", "https://*.itch.zone"):
             self.assertIn(origin, games_csp)
 
-    def test_task_helper_uses_shared_theme_and_accessibility_header(self):
-        html = (ROOT / "pillars" / "create" / "task.html").read_text(encoding="utf-8")
-        self.assertIn('href="./library.css"', html)
-        self.assertIn('id="task-form"', html)
-        self.assertIn('id="ai-provider"', html)
-        self.assertIn('id="reply-card"', html)
-        self.assertIn('<details class="preferences">', html)
+    def test_create_tab_and_merged_terminal_ai_and_media_studio(self):
+        media_html = (ROOT / "pillars" / "create" / "media.html").read_text(encoding="utf-8")
+        self.assertIn('data-creative-app="drawing"', media_html)
+        self.assertIn('data-creative-app="soundmusic"', media_html)
+        self.assertNotIn('id="media-studio"', media_html)
+        self.assertNotIn('data-creative-app="beepbox"', media_html)
+        self.assertNotIn('data-creative-app="audiomass"', media_html)
+
+        dash_html = (ROOT / "pillars" / "create" / "dashboards.html").read_text(encoding="utf-8")
+        self.assertIn('data-dashboard-app="rawgraphs"', dash_html)
+        self.assertIn('data-dashboard-app="desmos"', dash_html)
+        self.assertIn('data-dashboard-app="mermaid"', dash_html)
+
+        term_html = (ROOT / "pillars" / "create" / "terminal.html").read_text(encoding="utf-8")
+        self.assertIn('id="terminal-form"', term_html)
+        self.assertIn('id="task-form"', term_html)
+        self.assertIn('id="ai-provider"', term_html)
+        self.assertIn('id="reply-card"', term_html)
+        self.assertIn('data-terminal-view="both"', term_html)
+
+        build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
+        create_group = build_src[build_src.index('("create", "Create"'):build_src.index('("play", "Play"')]
+        self.assertNotIn("games/godot/index.html", create_group)
+        self.assertNotIn("task.html", create_group)
+        self.assertIn("terminal.html", create_group)
 
 
 if __name__ == "__main__":

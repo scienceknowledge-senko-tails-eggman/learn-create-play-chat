@@ -3,13 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#faf9f6">
+  <meta name="theme-color" content="#f5f7fb">
   <title>Learn Create Play Chat · Media Studio</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./accessibility.css">
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./media.css">
-  <link rel="stylesheet" href="./helper-ai.css">
   <script src="./accessibility.js" defer></script>
   <script src="./media.js" type="module"></script>
 </head>
@@ -17,7 +16,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="shell header-inner">
-      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Learn Create Play Chat</a>
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
       <nav aria-label="Main">
         <a class="nav-link" href="./">Learn</a>
         <a class="nav-link" href="./uploads.html">Community learning library</a>
@@ -34,28 +33,28 @@
   <main class="shell studio-main" id="main" tabindex="-1">
     <header class="studio-header hero-copy">
       <h1>Media Studio</h1>
-      <p>Start with a blank canvas, build a beat or video, or edit a file. You can also bring in advanced browser tools.</p>
+      <p>Draw, edit images, cut video, or make sound and music right here in one place.</p>
     </header>
-    <section class="studio-shell media-start" aria-labelledby="blank-title">
-      <h2 id="blank-title">Start a project</h2>
-      <div id="blank-projects"></div>
-    </section>
-    <div id="media-studio"></div>
     <section class="studio-shell media-start" aria-labelledby="creative-apps-title">
-      <h2 id="creative-apps-title">Advanced editors</h2>
-      <p>These tools load from their own websites. Download a result there to bring it back into the studio.</p>
-      <div class="tool-actions creative-apps">
-        <button type="button" class="tool-button" data-creative-app="photopea">Photopea for images</button>
-        <button type="button" class="tool-button" data-creative-app="omniclip">OmniClip for video</button>
-        <button type="button" class="tool-button" data-creative-app="beepbox">BeepBox for music</button>
-        <button type="button" class="tool-button" data-creative-app="audiomass">AudioMass for sound</button>
+      <h2 id="creative-apps-title">Choose an editor</h2>
+      <p class="studio-hint" id="creative-app-summary">Pick a tool below to open it right inside the page. Save or export your finished work directly from the editor.</p>
+      <div class="tool-actions creative-apps" role="group" aria-label="Embedded creative editors">
+        <button type="button" class="tool-button creative-tab" data-creative-app="drawing" aria-pressed="false">Drawing (Sketchpad)</button>
+        <button type="button" class="tool-button creative-tab" data-creative-app="photopea" aria-pressed="false">Images (Photopea)</button>
+        <button type="button" class="tool-button creative-tab" data-creative-app="omniclip" aria-pressed="false">Video (OmniClip)</button>
+        <button type="button" class="tool-button creative-tab" data-creative-app="soundmusic" aria-pressed="false">Sound &amp; Music (UltraBox)</button>
       </div>
       <section id="creative-embed" aria-labelledby="creative-embed-title" hidden>
-        <h3 id="creative-embed-title" tabindex="-1">Editor preview</h3>
-        <div class="tool-actions">
-          <button class="tool-button" type="button" id="creative-embed-expand">Fill the window</button>
-          <button class="tool-button" type="button" id="creative-embed-close">Close editor</button>
-          <a class="tool-button" id="creative-embed-link" href="https://www.photopea.com/" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+        <div class="creative-embed-bar">
+          <div>
+            <h3 id="creative-embed-title" tabindex="-1">Editor</h3>
+            <p class="studio-hint" id="creative-embed-note"></p>
+          </div>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" id="creative-embed-expand">Fill the window</button>
+            <button class="tool-button" type="button" id="creative-embed-close">Close editor</button>
+            <a class="tool-button" id="creative-embed-link" href="https://sketch.io/sketchpad/" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+          </div>
         </div>
         <div id="creative-embed-mount"></div>
       </section>

@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
   <title>Learn Create Play Chat · Dashboards</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
-  <link rel="stylesheet" href="./learning-workspaces.css">
+  <link rel="stylesheet" href="./media.css">
   <script type="module" src="./dashboards.js"></script>
 </head>
 <body>
@@ -21,48 +22,36 @@
       </div></details>
     </div>
   </header>
-  <main class="shell tools-shell" id="main">
-    <header class="tools-header">
+  <main class="shell studio-main" id="main" tabindex="-1">
+    <header class="studio-header hero-copy">
       <h1>Dashboards</h1>
-      <p>Build a chart from a spreadsheet, import CSV data, or try a dataset from a lesson.</p>
+      <p>Turn data into charts, graphs, diagrams, and visual boards using embedded browser tools.</p>
     </header>
-    <div class="learning-workspace">
-      <section class="tool-card workspace-controls" aria-labelledby="dashboard-tools">
-        <h2 id="dashboard-tools">Spreadsheet tools</h2>
-        <div class="tool-form">
-          <label>Import CSV or TSV <input id="sheet-file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"></label>
-          <label>Lesson dataset <select id="lesson-data"><option value="">Choose a subject</option></select></label>
-          <div class="tool-actions">
-            <button class="tool-button" id="sheet-add-row" type="button">Add row</button>
-            <button class="tool-button" id="sheet-add-column" type="button">Add column</button>
-            <button class="tool-button" id="sheet-new" type="button">Blank sheet</button>
-          </div>
-          <button class="tool-button" id="sheet-save" type="button" hidden>Keep on this device</button>
-          <button class="tool-button" id="sheet-download" type="button">Download CSV</button>
-        </div>
-        <p>Try a formula such as <code>=SUM(B2:B4)</code>. Average, minimum, maximum, and cell references also work.</p>
-        <p id="sheet-status" class="tool-status" role="status"></p>
-      </section>
-      <div>
-        <section class="tool-card" aria-labelledby="spreadsheet-heading">
-          <h2 id="spreadsheet-heading">Spreadsheet</h2>
-          <div class="dashboard-sheet" id="sheet-grid"></div>
-        </section>
-        <section class="tool-card" aria-labelledby="chart-heading">
-          <h2 id="chart-heading">Chart</h2>
-          <div class="tool-actions chart-controls">
-            <label>Chart type <select id="chart-type"><option value="bar">Bar</option><option value="line">Line</option></select></label>
-            <label>Labels <select id="chart-labels"></select></label>
-            <label>Values <select id="chart-values"></select></label>
-          </div>
-          <figure class="dashboard-chart">
-            <div id="chart-image"></div>
-            <figcaption id="chart-description"></figcaption>
-          </figure>
-          <button class="tool-button" type="button" id="chart-download" disabled>Download chart</button>
-        </section>
+    <section class="studio-shell media-start" aria-labelledby="dashboard-tools-title">
+      <h2 id="dashboard-tools-title">Choose a dashboard tool</h2>
+      <p class="studio-hint">Switch between charting, graphing, diagram, and visual board tools right inside the page.</p>
+      <div class="tool-actions creative-apps" role="group" aria-label="Embedded dashboard tools">
+        <button type="button" class="tool-button creative-tab" data-dashboard-app="rawgraphs" aria-pressed="false">RAWGraphs (Charts)</button>
+        <button type="button" class="tool-button creative-tab" data-dashboard-app="desmos" aria-pressed="false">Desmos (Graphs &amp; Tables)</button>
+        <button type="button" class="tool-button creative-tab" data-dashboard-app="mermaid" aria-pressed="false">Mermaid Live (Diagrams)</button>
+        <button type="button" class="tool-button creative-tab" data-dashboard-app="excalidraw" aria-pressed="false">Excalidraw (Boards)</button>
+        <button type="button" class="tool-button creative-tab" data-dashboard-app="vega" aria-pressed="false">Vega (Data Dashboards)</button>
       </div>
-    </div>
+      <section id="creative-embed" aria-labelledby="dashboard-embed-title" hidden>
+        <div class="creative-embed-bar">
+          <div>
+            <h3 id="dashboard-embed-title" tabindex="-1">Dashboard tool</h3>
+            <p class="studio-hint" id="dashboard-embed-note"></p>
+          </div>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" id="dashboard-embed-expand">Fill the window</button>
+            <button class="tool-button" type="button" id="dashboard-embed-close">Close tool</button>
+            <a class="tool-button" id="dashboard-embed-link" href="https://app.rawgraphs.io/" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
+          </div>
+        </div>
+        <div id="creative-embed-mount"></div>
+      </section>
+    </section>
   </main>
 </body>
 </html>

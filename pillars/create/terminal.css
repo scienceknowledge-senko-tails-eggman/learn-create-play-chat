@@ -1,3 +1,25 @@
+.terminal-ai-shell { max-width: 1180px; }
+.terminal-view-tabs { margin-block-start: 12px; }
+.terminal-view-tab[aria-pressed="true"] {
+  background: var(--theme-accent, #2855c7);
+  border-color: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+  font-weight: 700;
+}
+.terminal-ai-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: 18px;
+  align-items: start;
+  margin-block: 18px;
+}
+.terminal-ai-grid[data-view="terminal"],
+.terminal-ai-grid[data-view="ai"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.terminal-ai-grid .terminal-card { margin-block: 0; }
+.terminal-ai-panel.task-page { width: 100%; margin: 0; }
+.terminal-ai-note { margin: 0; font-size: .88rem; color: var(--muted); }
 .terminal-card { margin-block: 18px; }
 .terminal-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .terminal-heading p, .terminal-heading h2 { margin-block: 0 4px; }
