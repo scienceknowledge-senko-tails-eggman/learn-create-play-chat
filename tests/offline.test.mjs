@@ -67,3 +67,87 @@ test('direct and offline API calls stay on local routes', async () => {
   }
   assert.deepEqual(calls, Array(2).fill('https://club.example/api/feedback?page=2'));
 });
+
+test('Community previews discard legacy profiles, private rooms and user metadata', async () => {
+  const store = new Map([['lcpc:community:cache', 'old private data']]);
+  globalThis.localStorage = {
+    getItem: key => store.get(key) ?? null,
+    setItem: (key, value) => store.set(key, value),
+    removeItem: key => store.delete(key),
+  };
+  const { readPublicRooms, savePublicRooms } = await import('../pillars/chat/public-rooms.js');
+  assert.deepEqual(readPublicRooms(), []);
+  assert.equal(store.size, 0);
+  const general = { id: 'general', name: 'General', kind: 'shared' };
+  savePublicRooms([{ ...general, owned: true, device: 'private' },
+    { kind: 'direct', name: 'private' }, { kind: 'individual', name: 'private' },
+    { kind: 'voice', name: 'private', hidden: true }]);
+  assert.deepEqual(readPublicRooms(), [general]);
+  assert.doesNotMatch(store.get('lcpc:community:public-rooms'), /private|owned/);
+});
+
+test('presence shares Community startup and logout clears saved identity', async () => {
+  const { request, clearSessionCache } = await import('../pillars/shared/api.js');
+  clearSessionCache();
+  const store = new Map([['lcpc:community:cache', 'old'], ['lcpc:sync-scope', 'old']]);
+  globalThis.localStorage = {
+    removeItem: key => store.delete(key),
+    setItem: (key, value) => store.set(key, value),
+  };
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls++;
+    return Response.json({ name: 'Test', rooms: [] });
+  };
+  const [community, presence] = await Promise.all([
+    request('/api/session', { includeRooms: true }), request('/api/session', {}),
+  ]);
+  assert.equal(calls, 1);
+  assert.deepEqual(community.rooms, []);
+  assert.equal(presence.name, 'Test');
+  await request('/api/account/logout', {});
+  assert.deepEqual([...store.keys()], ['lcpc:account-change']);
+  await request('/api/session', {});
+  assert.equal(calls, 3);
+});
+
+test('offline updates reuse unchanged files and roll back failed downloads', async () => {
+  const handlers = new Map();
+  globalThis.self = {
+    location: { origin: 'https://club.example' },
+    addEventListener: (type, handler) => handlers.set(type, handler),
+  };
+  const stores = new Map();
+  globalThis.caches = {
+    keys: async () => [...stores.keys()],
+    delete: name => stores.delete(name),
+    open: async name => {
+      if (!stores.has(name)) stores.set(name, new Map());
+      const files = stores.get(name);
+      return {
+        match: async key => files.get(key.url || key)?.clone(),
+        put: async (key, response) => files.set(key.url || key, response),
+      };
+    },
+  };
+  const requests = [];
+  globalThis.fetch = async request => {
+    requests.push(new URL(request.url).pathname);
+    return new Response('file', { status: packVersion === 'broken' ? 503 : 200 });
+  };
+  async function install(version) {
+    globalThis.packVersion = version;
+    globalThis.packFiles = ['/constant.js', '/changed.js'];
+    globalThis.revisions = { '/constant.js': 'fixed', '/changed.js': version };
+    await import('../deploy/vercel/offline-worker.js?' + version);
+    let installation;
+    handlers.get('install')({ waitUntil(promise) { installation = promise; } });
+    await installation;
+  }
+  await install('first');
+  await install('second');
+  assert.deepEqual(requests, ['/constant.js', '/changed.js', '/changed.js']);
+  await assert.rejects(install('broken'), /Offline file unavailable/);
+  assert.ok(stores.has('lcpc-offline-second'));
+  assert.equal(stores.has('lcpc-offline-broken'), false);
+});

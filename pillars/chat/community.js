@@ -8,6 +8,7 @@
 
 import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
+import { readPublicRooms, savePublicRooms } from './public-rooms.js';
 import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 import { createDeviceBadge } from './device-badge.js';
@@ -215,8 +216,17 @@ function showMessages(messages) {
 
 let pollFailures = 0;
 let idleMessagePolls = 0;
+let pollingVersion;
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !current || pollingVersion === version) return;
+  clearTimeout(refreshTimer);
+  idleMessagePolls = 0;
+  refreshMessages(version).catch(report);
+});
 
 async function refreshMessages(activeVersion) {
+  pollingVersion = activeVersion;
   let received = false;
   try {
     if ((hostedPreview || onVercel) && document.hidden) return;
@@ -227,7 +237,7 @@ async function refreshMessages(activeVersion) {
       received = messages.length > 0;
       idleMessagePolls = received ? 0 : Math.min(idleMessagePolls + 1, 4);
       showMessages(messages);
-      if (status.textContent) status.textContent = '';
+      if (status.textContent && !status.querySelector('button')) status.textContent = '';
     }
   } catch (error) {
     if (version === activeVersion && error.status === 404) {
@@ -242,6 +252,7 @@ async function refreshMessages(activeVersion) {
     }
   } finally {
     if (version === activeVersion) {
+      pollingVersion = undefined;
       let baseDelay = 1050;
       if (hostedPreview) {
         baseDelay = 12000;
@@ -319,8 +330,7 @@ byId('hide-room').addEventListener('click', launch(async () => {
 async function loadRooms() {
   rooms = (await request('/api/rooms')).rooms;
   renderRoomList();
-  const profileName = byId('profile-button')?.textContent?.trim();
-  if (profileName) writeCommunityCache({ name: profileName, account: hasAccount }, rooms);
+  savePublicRooms(rooms);
 }
 
 byId('profile-button').addEventListener('click', () => {
@@ -677,27 +687,6 @@ async function openFromLink() {
   }
 }
 
-const COMMUNITY_CACHE_KEY = 'lcpc:community:cache';
-
-function readCommunityCache() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(COMMUNITY_CACHE_KEY) || 'null');
-    if (raw && typeof raw.name === 'string' && Array.isArray(raw.rooms)) return raw;
-  } catch { /* Optional browser storage. */ }
-  return null;
-}
-
-function writeCommunityCache(sessionInfo, roomList) {
-  try {
-    localStorage.setItem(COMMUNITY_CACHE_KEY, JSON.stringify({
-      name: sessionInfo.name,
-      account: Boolean(sessionInfo.account),
-      rooms: roomList,
-      savedAt: Date.now(),
-    }));
-  } catch { /* Optional browser storage. */ }
-}
-
 function applyBootstrap(sessionInfo, nextRooms) {
   hasAccount = Boolean(sessionInfo.account);
   byId('people-section').hidden = !hasAccount;
@@ -723,17 +712,24 @@ function showStartupRetry(error) {
   status.append(retryBtn);
 }
 
-// Instant paint from cached session + rooms on repeat visits while live data refreshes.
-const cachedBoot = readCommunityCache();
-if (cachedBoot) {
-  applyBootstrap(cachedBoot, cachedBoot.rooms);
-} else {
-  status.textContent = t('Loading rooms…');
+const cachedRooms = readPublicRooms();
+if (cachedRooms.length) {
+  rooms = cachedRooms;
+  renderRoomList();
+  byId('new-room').disabled = false;
 }
+status.textContent = t('Loading rooms…');
+
+window.addEventListener('storage', event => {
+  if (event.key === 'lcpc:account-change') location.reload();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});
 
 let hashBound = false;
 
-const startup = launch(async () => {
+async function startup() {
   const retryDelays = [900, 2200];
   let data = null;
   let lastError = null;
@@ -746,7 +742,7 @@ const startup = launch(async () => {
       lastError = error;
       const retryable = error?.network || !error?.status || error.status >= 500;
       if (!retryable || attempt === retryDelays.length) break;
-      if (!cachedBoot) status.textContent = t('Connecting to Community…');
+      status.textContent = t('Connecting to Community…');
       await new Promise(resolve => setTimeout(resolve, retryDelays[attempt]));
     }
   }
@@ -757,11 +753,11 @@ const startup = launch(async () => {
   if (!initialRooms) {
     await loadRooms();
   }
-  writeCommunityCache(data, rooms);
+  savePublicRooms(rooms);
   if (!hashBound) {
     hashBound = true;
     window.addEventListener('hashchange', launch(openFromLink));
   }
   await openFromLink();
-});
+}
 startup().catch(showStartupRetry);

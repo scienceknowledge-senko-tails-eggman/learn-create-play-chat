@@ -172,6 +172,15 @@ dialog[open] {
   font-weight: 700;
   transition: background-color .18s ease, color .18s ease, transform .18s ease;
 }
+@media (max-width: 480px) {
+  .home-stage-bar .sanctuary-tabs {
+    flex-wrap: wrap;
+    border-radius: 22px;
+    justify-content: center;
+    gap: 2px;
+  }
+  .home-stage-bar .sanctuary-tab { padding-inline: clamp(5px, 2vw, 10px); }
+}
 .sanctuary-tab:hover {
   color: var(--text, #221f2b);
   background: var(--theme-tint, #f1ede5);
