@@ -492,6 +492,8 @@ class Handler(SimpleHTTPRequestHandler):
 
     def translate_path(self, path):
         clean = urlsplit(path).path.lstrip("/")
+        if clean in ("vendor/three.module.js", "vendor/three.core.js"):
+            return str(ROOT / "node_modules" / "three" / "build" / Path(clean).name)
         target_name = clean or "index.html"
         if target_name.endswith("/"):
             target_name += "index.html"

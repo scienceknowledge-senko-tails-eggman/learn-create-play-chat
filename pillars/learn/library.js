@@ -65,22 +65,6 @@ function photoPath(lesson) {
   return './media/topic-photos/' + lesson.id + '.webp';
 }
 
-function renderPhoto(lesson) {
-  const image = lessonHeader.querySelector('img');
-  image.src = photoPath(lesson);
-  image.alt = t(lesson.photo.alt);
-  const caption = lessonHeader.querySelector('figcaption');
-  const author = element('a', lesson.photo.author);
-  author.href = lesson.photo.page;
-  caption.replaceChildren(author, ' · ');
-  if (lesson.photo.terms) {
-    const license = element('a', lesson.photo.license);
-    license.href = lesson.photo.terms;
-    caption.append(license);
-  } else caption.append(lesson.photo.license);
-  caption.append(' · ', t('Cropped'));
-}
-
 function selectLevel(value) {
   if (value === level) return;
   const url = new URL(location.href);
@@ -201,6 +185,8 @@ function completionKey(lesson, format) {
 }
 
 function isComplete(lesson, format) {
+  // The two legacy records now belong to one section. Preserve past completions.
+  if (format === 'interactive') return isComplete(lesson, 'activity') || isComplete(lesson, 'picture');
   const key = completionKey(lesson, format);
   if (completedInPage.has(key)) return true;
   try {
@@ -235,7 +221,7 @@ function renderProgress(lesson) {
 
 function completionControls(lesson, format) {
   const container = element('div', undefined, 'step-footer');
-  const names = { picture: t('Picture complete'), video: t('Video complete'), activity: t('Activity complete') };
+  const names = { interactive: t('Activity complete'), video: t('Video complete') };
   const message = names[format];
   const status = element('div', undefined, 'completion-status');
   status.setAttribute('role', 'status');
@@ -247,20 +233,16 @@ function completionControls(lesson, format) {
   status.append(check, label);
   container.append(status);
 
-  let markButton;
-  if (format !== 'activity') {
-    const marks = { picture: t('Mark picture complete'), video: t('Mark video complete') };
-    markButton = element('button', marks[format], 'activity-choice');
-    markButton.type = 'button';
-    markButton.addEventListener('click', () => complete(true));
-    container.prepend(markButton);
-  }
+  const markButton = element('button', format === 'video' ? t('Mark video complete') : t('Mark 3D complete'), 'activity-choice');
+  markButton.type = 'button';
+  markButton.addEventListener('click', () => complete(true));
+  container.prepend(markButton);
 
   function showComplete(animate, moveFocus) {
     check.hidden = false;
     container.classList.add('step-finished');
     if (animate) status.classList.add('completed-now');
-    if (markButton) markButton.hidden = true;
+    markButton.hidden = true;
     const next = [...formatButtons].find(button => !isComplete(lesson, button.dataset.format));
     const target = next?.dataset.format || 'subjects';
     if (container.dataset.next === target) return;
@@ -288,9 +270,9 @@ function completionControls(lesson, format) {
 
   function complete(moveFocus = false) {
     if (!container.isConnected || isComplete(lesson, format)) return;
-    const key = completionKey(lesson, format);
-    completedInPage.add(key);
-    markLessonProgress(lesson.progressId, format);
+    const record = format === 'interactive' ? 'activity' : format;
+    completedInPage.add(completionKey(lesson, record));
+    markLessonProgress(lesson.progressId, record);
     showComplete(true, moveFocus);
     renderProgress(lesson);
     if (effects.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
@@ -336,7 +318,6 @@ function updatePage(moveFocus) {
   }
 
   currentLesson = atLevel(nextLesson);
-  renderPhoto(currentLesson);
   document.documentElement.dataset.experienceMode = 'lesson';
   showDiscussion({ lesson: nextLesson.id });
   lessonHeader.className = 'lesson-header ' + currentLesson.color;
@@ -348,6 +329,7 @@ function updatePage(moveFocus) {
   renderProgress(currentLesson);
   library.hidden = true;
   lessonPage.hidden = false;
+  showFormat(formatButtons[0]);
   window.scrollTo(0, 0);
   lessonTitle.focus({ preventScroll: true });
 }
@@ -364,33 +346,35 @@ function appendReading(lesson) {
   lessonPanel.append(reading);
 }
 
-function renderPicture(lesson) {
-  const figure = element('figure');
-  const picture = element('img');
-  picture.src = mediaPath(lesson, 'webp');
-  picture.alt = '';
-  picture.width = 768;
-  picture.height = 432;
-  figure.append(picture, element('figcaption', t(lesson.picture)));
-  lessonPanel.append(element('h3', t('See the idea')));
-  const lab = element('div');
-  lessonPanel.append(lab, figure);
-  if (document.documentElement.hasAttribute('data-vercel')) {
-    import('./lesson-lab.js').then(({addLessonModel}) => {
-      if (!lab.isConnected) return;
-      releaseModel = addLessonModel(lab, lesson);
-      if (lab.childElementCount) {
-        const reference = element('details', undefined, 'lesson-reference');
-        reference.append(element('summary', t('Reference illustration')));
-        figure.replaceWith(reference);
-        reference.append(figure);
-      }
-    }).catch(() => {});
-  }
+function renderInteractive(lesson, complete) {
+  const lab = element('div', t('Loading 3D…'), 'topic-scene');
+  lab.setAttribute('aria-busy', 'true');
+  lessonPanel.append(lab);
+  import('./lesson-lab.js').then(({ addLessonModel }) => {
+    if (!lab.isConnected) return;
+    lab.replaceChildren();
+    releaseModel = addLessonModel(lab, lesson);
+  }).catch(() => {
+    lab.textContent = t('3D is unavailable. Follow the steps and try the activity below.');
+    if (!lesson.steps) {
+      const frames = element('ol');
+      for (const frame of lesson.frames) frames.append(element('li', t(frame)));
+      lab.append(frames);
+    }
+  }).finally(() => lab.setAttribute('aria-busy', 'false'));
   appendReading(lesson);
-  const downloads = element('div', undefined, 'tool-actions');
-  downloads.append(downloadLink(mediaPath(lesson, 'webp'), t('Download picture')));
-  lessonPanel.append(downloads);
+  renderActivity(lesson, complete);
+  const reference = element('details', undefined, 'lesson-reference');
+  const credit = element('a', lesson.photo.author + ' · ' + lesson.photo.license);
+  credit.href = lesson.photo.page;
+  reference.append(element('summary', t('Reference illustration')),
+    downloadLink(mediaPath(lesson, 'webp'), t('Download picture')), ' · ', credit, ' · ', t('Cropped'));
+  if (lesson.photo.terms) {
+    const license = element('a', lesson.photo.license);
+    license.href = lesson.photo.terms;
+    reference.append(' · ', license);
+  }
+  lessonPanel.append(reference);
 }
 
 function renderCustomVideo(root, lesson, complete) {
@@ -398,7 +382,6 @@ function renderCustomVideo(root, lesson, complete) {
   video.controls = true;
   video.playsInline = true;
   video.preload = 'metadata';
-  video.poster = photoPath(lesson);
   video.src = mediaPath(lesson, 'mp4');
   video.addEventListener('ended', () => complete());
   video.setAttribute('aria-label', t('Video: {title}', { title: t(lesson.title) }));
@@ -553,7 +536,7 @@ function renderActivity(lesson, complete) {
   lessonPanel.append(hint);
 }
 
-const renderFormat = { picture: renderPicture, video: renderVideo, activity: renderActivity };
+const renderFormat = { interactive: renderInteractive, video: renderVideo };
 for (const button of formatButtons) {
   button.addEventListener('click', () => {
     if (!currentLesson || button.getAttribute('aria-pressed') === 'true') return;

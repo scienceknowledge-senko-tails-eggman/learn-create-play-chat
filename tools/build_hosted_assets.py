@@ -4,7 +4,7 @@ from html import escape
 import re
 import shutil
 
-from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES, info_page, redirect_page
+from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES, copy_three_modules, info_page, redirect_page
 from pillar_paths import CDN_ASSETS, copy_games_tree, find_source_file, list_top_level_assets
 
 SOURCE = CDN_ASSETS
@@ -400,6 +400,7 @@ def build(platform):
         )
         copy_games_tree(destination, include_godot=True, ignore=ignore)
     else:
+        copy_three_modules(destination)
         for directory in ("i18n", "media"):
             shutil.copytree(CDN_ASSETS / directory, destination / directory)
         copy_games_tree(destination, include_godot=False)

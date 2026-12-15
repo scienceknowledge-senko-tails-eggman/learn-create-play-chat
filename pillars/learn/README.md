@@ -28,3 +28,11 @@ The **Learn** pillar holds every study and practice experience: interactive less
 ## Back to Main Site & Other Pillars
 
 - [Home (`main`)](../home/README.md) · [Create (`pillar/create`)](../create/README.md) · [Play (`pillar/play`)](../play/README.md) · [Chat (`pillar/chat`)](../chat/README.md) · [Shared Core](../shared/README.md)
+
+## Topic lessons
+
+Run `npm ci --ignore-scripts` at the repository root before serving locally or building the static site. The 3D scenes use the installed Three.js modules.
+
+Each topic opens in **3D interactive experience**. Its three steps, reading and quiz follow the chosen difficulty. **Videos** keeps the video sources, transcripts and downloads. The subject grid keeps its thumbnails.
+
+When adding a topic, give it a matching model in `lesson-lab.js`. The 3D section recognizes both old picture and activity progress. New completions use the activity key.

@@ -1,0 +1,57 @@
+/*
+ * Learn — Topic scene regression tests
+ * What it does: Exercises all models without a GPU.
+ * Branch: pillar/learn
+ * Connects to: lesson-lab.js, scene.js and lessons.json
+ */
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+async function loadModels(context) {
+  // Reproduce the flat site paths without importing browser-only translations.
+  const root = await mkdtemp(join(tmpdir(), 'topic-scenes-'));
+  context.after(() => rm(root, { recursive: true, force: true }));
+  await mkdir(join(root, 'vendor'));
+  await writeFile(join(root, 'package.json'), '{"type":"module"}');
+  await writeFile(join(root, 'i18n.js'), 'export const t = text => text;');
+  await copyFile('pillars/learn/lesson-lab.js', join(root, 'lesson-lab.js'));
+  await copyFile('pillars/shared/scene.js', join(root, 'scene.js'));
+  for (const name of ['three.core.js', 'three.module.js']) {
+    await copyFile('node_modules/three/build/' + name, join(root, 'vendor', name));
+  }
+  return import(pathToFileURL(join(root, 'lesson-lab.js')).href);
+}
+
+function snapshot(model) {
+  const state = [];
+  model.updateMatrixWorld(true);
+  model.traverseVisible(node => {
+    if (!node.isMesh) return;
+    assert.ok(node.matrixWorld.elements.every(Number.isFinite));
+    state.push([node.visible, node.material.color.getHex(), ...node.matrixWorld.elements]);
+  });
+  assert.ok(state.length > 2);
+  return state;
+}
+
+test('each topic has three distinct model states at every difficulty', async context => {
+  const { buildLessonExhibit } = await loadModels(context);
+  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+  for (const lesson of lessons) {
+    for (const level of ['easy', 'medium', 'hard']) {
+      const { model, animate } = buildLessonExhibit(lesson.id, level);
+      const steps = lesson.levels[level]?.steps || lesson.frames;
+      assert.equal(steps.length, 3);
+      const states = steps.map((description, index) => {
+        assert.ok(description.trim());
+        animate(index / 2);
+        return JSON.stringify(snapshot(model));
+      });
+      assert.equal(new Set(states).size, 3, lesson.id + ' ' + level);
+    }
+  }
+});

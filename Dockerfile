@@ -1,3 +1,8 @@
+FROM node:24-bookworm-slim AS browser_modules
+WORKDIR /build
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-fund --no-audit --omit=dev
+
 FROM python:3.12-slim-bookworm
 WORKDIR /app
 ARG TARGETARCH
@@ -29,6 +34,7 @@ RUN curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --m
     && chmod -R a+rX /app/.community \
     && useradd --system --uid 10001 --user-group --no-create-home learnapp \
     && mkdir -p /data && chown 10001:10001 /data
+COPY --from=browser_modules /build/node_modules/three/build/three.core.js /build/node_modules/three/build/three.module.js ./node_modules/three/build/
 COPY pillars ./pillars
 COPY prototype ./prototype
 COPY tools/start_hosted.py tools/database_snapshots.py tools/pillar_paths.py ./tools/

@@ -88,6 +88,13 @@ def add_redirects(destination, hosted_url=None):
             source.write_text(redirect_page(target), encoding="utf-8")
 
 
+def copy_three_modules(destination):
+    vendor = destination / "vendor"
+    vendor.mkdir(exist_ok=True)
+    for name in ("three.core.js", "three.module.js"):
+        shutil.copy2(ROOT / "node_modules" / "three" / "build" / name, vendor / name)
+
+
 def build(destination, hosted_url=None):
     destination.mkdir(parents=True, exist_ok=True)
     if any(child.name != ".git" for child in destination.iterdir()):
@@ -102,6 +109,7 @@ def build(destination, hosted_url=None):
     if hosted_url:
         return
     app = destination
+    copy_three_modules(app)
     for name in AVAILABLE:
         (app / name).write_text(render(find_source_file(name).read_text(encoding="utf-8")), encoding="utf-8")
     for name in STATIC_FILES:
