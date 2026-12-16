@@ -892,15 +892,18 @@ function initHomepageCustomizer() {
       }
       partyBox.append(partyActions);
     } else {
-      partyBox.append(makeElement('p', t('Open Work together at the top of this page to start a private party room (2–8 people) and sync everyone’s main page options live.'), 'tool-status'));
-      const openPartyBtn = makeElement('button', t('Open Work together party panel'), 'tool-button');
+      partyBox.append(makeElement('p', t('Open Work together in Community chat to start a private party room (2–8 people) and sync everyone’s main page options live.'), 'tool-status'));
+      const openPartyBtn = makeElement('button', t('Open Work together in Community'), 'tool-button');
       openPartyBtn.type = 'button';
       openPartyBtn.addEventListener('click', () => {
         dialog.close();
         const panel = document.querySelector('[data-activity-launch]');
         if (panel) {
+          panel.hidden = false;
           panel.open = true;
           panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          location.assign('./community.html#work-together');
         }
       });
       partyBox.append(openPartyBtn);

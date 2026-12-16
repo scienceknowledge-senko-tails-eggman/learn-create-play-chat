@@ -17,6 +17,7 @@ const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const panel = document.querySelector('[data-activity-launch]');
+if (!panel) throw new Error('Work together panel is missing on this page.');
 panel.innerHTML = `
   <summary>Work together</summary>
   <div class="activity-content">
@@ -56,15 +57,16 @@ panel.innerHTML = `
     </div>
     <p data-status role="status"></p>
   </div>`;
-if (page === '/') {
+const get = attr => panel.querySelector(`[data-${attr}]`);
+const supportsHomepageSync = page === '/' || page === '/community.html';
+if (supportsHomepageSync) {
   get('homepage').hidden = false;
 }
 if (computer) {
-  panel.querySelector('[data-screen]').textContent = 'Share app';
-  panel.querySelector('[data-control-toggle]').lastChild.textContent = ' Allow guests to control the app';
+  get('screen').textContent = 'Share app';
+  get('control-toggle').lastChild.textContent = ' Allow guests to control the app';
 }
 localizeStatic(panel);
-const get = attr => panel.querySelector(`[data-${attr}]`);
 const controls = get('controls-list');
 const editing = get('edit');
 const status = message => { get('status').textContent = t(message); };
@@ -280,7 +282,7 @@ function synchronize(to) {
   if (!connection?.host) return;
   send({ kind: 'mode', editable: editing.checked, permission: connection.permission }, true, to);
   send({ kind: 'theme', theme: connection.theme }, true, to);
-  if (page === '/' && connection.homepage) {
+  if (supportsHomepageSync && connection.homepage) {
     send({ kind: 'homepage', homepage: connection.homepage }, true, to);
   }
   if (music) {
@@ -386,7 +388,7 @@ function onData(bytes, peer, _, dataTopic) {
     if (packet.theme !== null && !theme) return;
     connection.theme = theme;
     updateRoomTheme('activity', connection.invite, theme);
-  } else if (packet.kind === 'homepage' && page === '/' && (host || connection.editable)) {
+  } else if (packet.kind === 'homepage' && supportsHomepageSync && (host || connection.editable)) {
     const layout = validHomepageConfig(packet.homepage);
     if (!layout) return;
     connection.homepage = layout;
@@ -504,7 +506,7 @@ async function leave(show = true) {
   const active = connection;
   connection = null;
   updateRoomTheme('activity', null);
-  if (page === '/') updateRoomHomepage(null);
+  if (supportsHomepageSync) updateRoomHomepage(null);
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
@@ -569,7 +571,7 @@ async function start(invitation) {
           music?.receive(null);
           active.theme = null;
           updateRoomTheme('activity', null);
-          if (page === '/') {
+          if (supportsHomepageSync) {
             active.homepage = null;
             updateRoomHomepage(null);
           }
@@ -632,7 +634,7 @@ async function start(invitation) {
       send: state => { if (connection === active && active.host) send({ kind:'music', state }); },
     });
     updateRoomTheme('activity', active.invite, active.theme, active.host ? publishTheme : null);
-    if (page === '/') {
+    if (supportsHomepageSync) {
       updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
     }
     people();

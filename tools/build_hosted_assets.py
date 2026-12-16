@@ -341,11 +341,7 @@ def add_activity(page, prefix="./"):
   <script type="module" src="{prefix}theme.js"></script>
   <script type="module" src="{prefix}offline.js"></script>
   <script type="module" src="{prefix}activity-loader.js"></script>
-</head>""", 1).replace("<main", """<details class="shell activity-panel" data-activity-launch>
-    <summary>Work together</summary>
-    <p class="activity-content" data-activity-loading role="status">Loading activity room…</p>
-  </details>
-  <main""", 1)
+</head>""", 1)
 
 
 def render_vercel(name):

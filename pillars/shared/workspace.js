@@ -200,7 +200,11 @@ function openSections() {
 }
 
 function toggleParty() {
-  if (!activityPanel) return;
+  if (!activityPanel) {
+    location.assign('./community.html#work-together');
+    return;
+  }
+  activityPanel.hidden = false;
   activityPanel.open = !activityPanel.open;
   syncPartyButton();
   if (activityPanel.open) {
@@ -232,9 +236,12 @@ mobileSheetFocus?.addEventListener('click', () => {
 mobileSheetParty?.addEventListener('click', () => {
   closeSections(false);
   if (activityPanel) {
+    activityPanel.hidden = false;
     activityPanel.open = true;
     syncPartyButton();
     activityPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } else {
+    location.assign('./community.html#work-together');
   }
 });
 mobileSheetTools?.addEventListener('click', () => {
@@ -770,7 +777,7 @@ function createQuickJumpDialog() {
   foot.className = 'quick-jump-foot';
   const actions = [
     ['Colors & Layout', openLookStudio],
-    ...(activityPanel ? [['Work together', toggleParty]] : []),
+    ['Work together', toggleParty],
     ['Settings', () => update({ header: !current.header })],
     ['Focus Mode', () => setFocusMode(!focusMode)],
   ];
@@ -948,5 +955,5 @@ mountHomeStages();
 for (const button of [sections, topbar, focus, jumpBtn, lookBtn, partyBtn]) {
   if (button) button.hidden = false;
 }
-if (!activityPanel && partyBtn) partyBtn.hidden = true;
+if (!document.documentElement.hasAttribute('data-vercel') && partyBtn) partyBtn.hidden = true;
 if (root.dataset.experience === 'home') import('./clubhouse-scene.js').catch(() => {});
