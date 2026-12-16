@@ -62,6 +62,7 @@ CREATE TABLE IF NOT EXISTS presence_privacy (
 CREATE TABLE IF NOT EXISTS connected_accounts (
     provider TEXT NOT NULL, subject TEXT NOT NULL, user TEXT NOT NULL, PRIMARY KEY(provider,subject)
 );
+CREATE INDEX IF NOT EXISTS connected_accounts_user ON connected_accounts (user, provider);
 """
 LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲", "🦋")
 PRIVACY_MODES = frozenset({"auto", "anonymous", "guest", "account", "github"})

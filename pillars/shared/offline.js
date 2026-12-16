@@ -31,7 +31,7 @@ if ('serviceWorker' in navigator && headerTools) {
     <p>Save themes, notes, and media offline. Edits sync when you reconnect. Live rooms and AI tools need a connection.</p>
     <div class="site-theme-actions">
       <button type="button" data-install>Download for offline use</button>
-      <form method="dialog"><button>Close</button></form>
+      <form method="dialog"><button type="submit">Close</button></form>
     </div>
     <p role="status"></p>
     <p data-sync-status role="status"></p>

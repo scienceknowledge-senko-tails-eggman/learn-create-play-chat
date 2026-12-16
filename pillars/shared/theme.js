@@ -191,7 +191,7 @@ dialog.innerHTML = `
     <button type="button" data-room-apply hidden>Apply to everyone</button>
     <button type="button" data-room-clear hidden>Restore personal themes</button>
     <a class="site-theme-library-link" href="/themes.html">Theme Library</a>
-    <form method="dialog"><button>Close</button></form>
+    <form method="dialog"><button type="submit">Close</button></form>
   </div>
   <p class="site-theme-status" role="status"></p>`;
 localizeStatic(dialog);

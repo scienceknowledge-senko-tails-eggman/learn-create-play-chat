@@ -176,7 +176,7 @@ export class VoiceRoom {
       canvas.height = Math.round(video.videoHeight * scale);
       let sending = false;
       this.cameraTimer = setInterval(async () => {
-        if (!this.cameraStream || sending || video.readyState < 2) return;
+        if (!this.cameraStream || sending || document.hidden || video.readyState < 2) return;
         context.drawImage(video, 0, 0, canvas.width, canvas.height);
         const image = canvas.toDataURL('image/jpeg', .53).split(',')[1];
         if (!image || image.length > 60000) return;

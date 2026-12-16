@@ -17,6 +17,8 @@ export async function readApiResponse(response) {
 }
 
 // Both direct requests and replayed offline edits must stay on local API routes.
+const DEFAULT_TIMEOUT_MS = 20000;
+
 export function fetchApi(path, config = {}) {
   if (typeof path !== 'string' || !/^\/api\/[a-z0-9_-]+(?:\/[a-z0-9_-]+)*(?:\?[^#\r\n]*)?$/.test(path)) {
     throw new TypeError('Invalid API path');
@@ -24,5 +26,21 @@ export function fetchApi(path, config = {}) {
   const headers = config.method === 'POST'
     ? { 'X-LCPC-Request': '1', ...config.headers }
     : config.headers;
-  return fetch(new URL(path, location.origin), { ...config, headers, mode: 'same-origin', redirect: 'error' });
+  const signal = config.signal ?? (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function'
+    ? AbortSignal.timeout(DEFAULT_TIMEOUT_MS)
+    : undefined);
+  return fetch(new URL(path, location.origin), {
+    ...config,
+    headers,
+    signal,
+    mode: 'same-origin',
+    redirect: 'error',
+  }).catch((error) => {
+    if (error?.name === 'TimeoutError') {
+      const timeoutError = new Error('That took too long. Check your connection and try again.');
+      timeoutError.status = 408;
+      throw timeoutError;
+    }
+    throw error;
+  });
 }

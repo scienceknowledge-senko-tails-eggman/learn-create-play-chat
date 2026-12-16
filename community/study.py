@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS study_docs (
 CREATE TABLE IF NOT EXISTS study_members (
     doc TEXT NOT NULL, user TEXT NOT NULL, PRIMARY KEY (doc, user)
 );
+CREATE INDEX IF NOT EXISTS study_members_user ON study_members (user);
 CREATE TABLE IF NOT EXISTS study_items (
     id TEXT PRIMARY KEY, doc TEXT NOT NULL, body TEXT NOT NULL, x REAL NOT NULL,
     y REAL NOT NULL, revision INTEGER NOT NULL

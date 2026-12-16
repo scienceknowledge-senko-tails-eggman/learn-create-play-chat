@@ -6,7 +6,7 @@
  * Connects to: ./music-sources.js, ./i18n.js
  */
 
-import { t } from './i18n.js';
+import { localizeStatic, t } from './i18n.js';
 import { musicFrame, musicLinksKey, musicTrackFor, savedMusicLinks } from './music-sources.js';
 
 const root = document.querySelector('[data-header-tools]');
@@ -15,27 +15,29 @@ choice.type = 'button';
 choice.className = 'tool-button';
 choice.textContent = t('Music');
 choice.setAttribute('aria-haspopup', 'dialog');
-root.append(choice);
+root?.append(choice);
 
 const dialog = document.createElement('dialog');
 dialog.className = 'site-theme-dialog music-dialog';
 dialog.setAttribute('aria-labelledby', 'music-heading');
 dialog.innerHTML = `
-  <h2 id="music-heading">${t('Background music')}</h2>
-  <div class="tool-actions"><a class="tool-button" data-listening-room>${t('Open listening room')}</a></div>
-  <p>${t('Add a track or playlist from SoundCloud, Spotify, or Apple Music.')}</p>
+  <h2 id="music-heading">Background music</h2>
+  <div class="tool-actions"><a class="tool-button" data-listening-room>Open listening room</a></div>
+  <p>Add a track or playlist from SoundCloud, Spotify, or Apple Music.</p>
   <form class="tool-form">
-    <label>${t('Track or playlist links')}<textarea name="links" rows="3" maxlength="12000" required></textarea></label>
-    <label>${t('Import playlist links from a text or M3U file')}<input name="playlist" type="file" accept=".txt,.m3u,.m3u8,text/plain"></label>
-    <button class="primary" type="submit">${t('Save to music library')}</button>
+    <label>Track or playlist links<textarea name="links" rows="3" maxlength="12000" required></textarea></label>
+    <label>Import playlist links from a text or M3U file<input name="playlist" type="file" accept=".txt,.m3u,.m3u8,text/plain"></label>
+    <button class="primary" type="submit">Save to music library</button>
   </form>
   <p class="tool-status" role="status"></p>
-  <ul class="music-list" aria-label="${t('Saved music')}"></ul>
+  <ul class="music-list"></ul>
   <div class="music-frame"></div>
   <div class="tool-actions">
-    <button class="tool-button" type="button" data-stop hidden>${t('Stop music')}</button>
-    <form method="dialog"><button class="tool-button">${t('Close')}</button></form>
+    <button class="tool-button" type="button" data-stop hidden>Stop music</button>
+    <form method="dialog"><button class="tool-button" type="submit">Close</button></form>
   </div>`;
+localizeStatic(dialog);
+dialog.querySelector('.music-list').setAttribute('aria-label', t('Saved music'));
 document.body.append(dialog);
 dialog.querySelector('[data-listening-room]').href = new URL('./music.html', import.meta.url);
 const form = dialog.querySelector('.tool-form');

@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS learning_players (
     game TEXT NOT NULL, user TEXT NOT NULL, opened_at INTEGER,
     PRIMARY KEY (game, user)
 );
+CREATE INDEX IF NOT EXISTS learning_players_user ON learning_players (user);
 CREATE TABLE IF NOT EXISTS learning_answers (
     game TEXT NOT NULL, user TEXT NOT NULL, position INTEGER NOT NULL,
     choice INTEGER NOT NULL, correct INTEGER NOT NULL, duration INTEGER NOT NULL,

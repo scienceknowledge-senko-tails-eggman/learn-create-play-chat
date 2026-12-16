@@ -9,7 +9,7 @@ The **Learn** pillar is organized into **three focused hubs**: **Sessions & Subj
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/sessions.html` | `sessions.html`, `sessions.js`, `sessions.css`, `learning-round.js`, `lessons.json`, `library.js`, `library.css`, `lesson-lab.js`, `learning-progress.js`, `discussion.js` | **Sessions & Subjects**: all 14 interactive 3D+Video topics (easy/medium/hard) plus Casual & Competitive live sessions with host delete |
+| `/sessions.html` | `sessions.html`, `sessions.js`, `sessions.css`, `learning-round.js`, `lessons.json`, `library.js`, `library.css`, `lesson-lab.js`, `learning-progress.js`, `discussion.js` | **Sessions & Subjects**: all 14 playable 60fps 3D game labs & videos (scaling visually and mechanically across Easy, Medium, and Hard) plus Casual & Competitive live sessions with host delete |
 | `/study.html` | `study.html`, `study.js`, `study-tools.js`, `study.css`, `learning-workspaces.css`, `books.js`, `book-import.js` | **Study & 3D Books**: customizable notebooks (templates, paper, fonts, layouts, 10,000-char limit), whiteboards, and the 3D book reader/importer |
 | `/uploads.html` | `uploads.html`, `uploads.js`, `uploads.css`, `languages.js`, `language-practice.json`, `religion.js`, `religions.json`, `religion.css` | **Learning Library**: community uploads merged with 7-language spoken practice (`#languages`) and the searchable religion library (`#religion`) |
 

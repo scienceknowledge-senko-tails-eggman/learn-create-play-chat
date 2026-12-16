@@ -64,6 +64,7 @@ function openTool(button, focusHeading = true) {
   const frame = document.createElement('iframe');
   frame.title = tool.name;
   frame.src = tool.url;
+  frame.loading = 'lazy';
   frame.allow = 'fullscreen; clipboard-read; clipboard-write';
   frame.referrerPolicy = 'no-referrer';
   frame.sandbox = 'allow-scripts allow-same-origin allow-downloads allow-forms allow-modals';

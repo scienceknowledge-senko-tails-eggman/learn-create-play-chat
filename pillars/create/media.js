@@ -59,6 +59,7 @@ function openEditor(button, focusHeading = true) {
   const frame = document.createElement('iframe');
   frame.title = app.name;
   frame.src = app.url;
+  frame.loading = 'lazy';
   frame.allow = 'fullscreen; autoplay; clipboard-read; clipboard-write';
   frame.referrerPolicy = 'no-referrer';
   frame.sandbox = 'allow-scripts allow-same-origin allow-downloads allow-forms allow-modals';
