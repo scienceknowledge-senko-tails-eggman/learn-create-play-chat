@@ -1,6 +1,74 @@
-.commons-layout { display:grid; grid-template-columns: minmax(0,3fr) minmax(200px,1fr); gap:16px; }
-#commons-canvas { height: clamp(265px,42vw,505px); border-radius:14px; overflow:hidden; background:#eae1ff; touch-action:none; }
-#commons-canvas canvas { display:block; }
-#commons-movement { flex-wrap:wrap; }
+.commons-layout { display: grid; grid-template-columns: minmax(0, 3fr) minmax(200px, 1fr); gap: 16px; }
+.commons-hud-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line, #d8e1f0);
+  border-radius: 14px;
+  background: var(--theme-surface, #ffffff);
+}
+.commons-style-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.commons-style-btn {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--line, #ccd7e9);
+  border-radius: 999px;
+  background: var(--theme-tint, #f5f7fb);
+  color: var(--theme-surface-ink, #182032);
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.commons-style-btn[aria-pressed="true"] {
+  background: var(--theme-accent, #2855c7);
+  border-color: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+}
+.commons-hud-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.commons-star-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #fff3cc;
+  color: #5c3e00;
+  font-size: .82rem;
+  font-weight: 780;
+}
+.commons-hint-text {
+  font-size: .78rem;
+  color: var(--muted, #525d75);
+}
+#commons-canvas {
+  height: clamp(300px, 46vw, 540px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--line, #d8e1f0);
+  background: #cfe7ff;
+  touch-action: none;
+  box-shadow: 0 12px 28px rgba(24, 32, 50, 0.12);
+}
+#commons-canvas[data-art-style="pixel"] canvas {
+  image-rendering: pixelated;
+}
+#commons-canvas[data-art-style="retro"] {
+  border-color: #ff66b2;
+  box-shadow: 0 12px 30px rgba(255, 102, 178, 0.22);
+}
+#commons-canvas canvas { display: block; cursor: pointer; }
+#commons-movement { flex-wrap: wrap; }
 .commons-portals, #commons-people { padding-inline-start: 1.15rem; line-height: 1.75; }
-@media (max-width:720px) { .commons-layout { grid-template-columns:minmax(0,1fr); } }
+@media (max-width: 720px) { .commons-layout { grid-template-columns: minmax(0, 1fr); } }

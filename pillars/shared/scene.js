@@ -8,6 +8,152 @@ import * as THREE from './vendor/three.module.js';
 
 export { THREE };
 const materials = new Map();
+const textures = new Map();
+
+function drawProceduralPattern(ctx, kind, primary, secondary) {
+  const size = ctx.canvas.width;
+  ctx.fillStyle = primary;
+  ctx.fillRect(0, 0, size, size);
+  ctx.fillStyle = secondary;
+  ctx.strokeStyle = secondary;
+
+  if (kind === 'pixel') {
+    const step = 16;
+    for (let y = 0; y < size; y += step) {
+      for (let x = 0; x < size; x += step) {
+        if (((x / step) + (y / step)) % 2 === 0) {
+          ctx.globalAlpha = 0.22;
+          ctx.fillRect(x, y, step, step);
+        }
+        ctx.globalAlpha = 0.14;
+        ctx.strokeRect(x + 0.5, y + 0.5, step - 1, step - 1);
+      }
+    }
+    return;
+  }
+  if (kind === 'retroGrid' || kind === 'blueprint') {
+    const step = kind === 'blueprint' ? 16 : 24;
+    ctx.lineWidth = kind === 'blueprint' ? 1 : 2;
+    ctx.globalAlpha = kind === 'blueprint' ? 0.34 : 0.45;
+    for (let i = 0; i <= size; i += step) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, size);
+      ctx.moveTo(0, i);
+      ctx.lineTo(size, i);
+      ctx.stroke();
+    }
+    return;
+  }
+  if (kind === 'wood') {
+    ctx.globalAlpha = 0.2;
+    for (let y = 0; y < size; y += 10) {
+      ctx.fillRect(0, y, size, 3);
+    }
+    return;
+  }
+  if (kind === 'marble') {
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.25;
+    for (let i = 0; i < 8; i++) {
+      ctx.beginPath();
+      ctx.moveTo(0, i * 18);
+      ctx.bezierCurveTo(size * 0.3, i * 18 + 14, size * 0.7, i * 18 - 12, size, i * 18 + 6);
+      ctx.stroke();
+    }
+    return;
+  }
+  if (kind === 'tactile') {
+    ctx.globalAlpha = 0.5;
+    for (let y = 12; y < size; y += 24) {
+      for (let x = 12; x < size; x += 24) {
+        ctx.beginPath();
+        ctx.arc(x, y, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    return;
+  }
+  if (kind === 'soil') {
+    const step = 16;
+    ctx.fillStyle = '#4cb963';
+    ctx.fillRect(0, 0, size, 24);
+    ctx.fillStyle = secondary;
+    for (let y = 24; y < size; y += step) {
+      for (let x = 0; x < size; x += step) {
+        if ((x * 3 + y * 5) % 48 === 0) {
+          ctx.globalAlpha = 0.38;
+          ctx.fillRect(x, y, step, step);
+        }
+      }
+    }
+    return;
+  }
+  if (kind === 'paper') {
+    ctx.globalAlpha = 0.32;
+    ctx.lineWidth = 1.5;
+    for (let y = 18; y < size; y += 16) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(size, y);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = '#e06478';
+    ctx.beginPath();
+    ctx.moveTo(22, 0);
+    ctx.lineTo(22, size);
+    ctx.stroke();
+    return;
+  }
+  // Brushed metal / studio tile default
+  ctx.globalAlpha = 0.16;
+  for (let y = 0; y < size; y += 4) ctx.fillRect(0, y, size, 1);
+  ctx.globalAlpha = 0.24;
+  ctx.strokeRect(2, 2, size - 4, size - 4);
+}
+
+export function proceduralTexture(kind, primary, secondary = '#ffffff') {
+  if (typeof document === 'undefined') return null;
+  const key = `${kind}|${primary}|${secondary}`;
+  if (textures.has(key)) return textures.get(key);
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  drawProceduralPattern(ctx, kind, primary, secondary);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  if (kind === 'pixel' || kind === 'soil' || kind === 'retroGrid') {
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+  }
+  textures.set(key, texture);
+  return texture;
+}
+
+export function texturedBox(kind, primary, secondary, x, y, z, w = 1, h = 1, d = 1, { roughness = 0.55, metalness = 0.12, repeat = 1 } = {}) {
+  const map = proceduralTexture(kind, primary, secondary);
+  if (map && repeat !== 1) map.repeat.set(repeat, repeat);
+  const opts = { color: map ? '#ffffff' : primary, roughness, metalness };
+  if (map) opts.map = map;
+  return mesh(new THREE.BoxGeometry(w, h, d), primary, x, y, z, new THREE.MeshStandardMaterial(opts));
+}
+
+export function texturedCylinder(kind, primary, secondary, x, y, z, r = 0.5, h = 1, { roughness = 0.55, metalness = 0.12, segments = 24 } = {}) {
+  const map = proceduralTexture(kind, primary, secondary);
+  const opts = { color: map ? '#ffffff' : primary, roughness, metalness };
+  if (map) opts.map = map;
+  return mesh(new THREE.CylinderGeometry(r, r, h, segments), primary, x, y, z, new THREE.MeshStandardMaterial(opts));
+}
+
+export function tagInteractive(node, hitAction, hint = '') {
+  node.userData.hitAction = hitAction;
+  if (hint) node.userData.hitHint = hint;
+  return node;
+}
 
 function material(color) {
   if (!materials.has(color))
@@ -169,21 +315,31 @@ export function stage(
     pitch = 0.58,
     rimColor = '#66b8ff',
     fogDensity = 0,
+    artStyle = 'real',
   } = {},
 ) {
-  const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'low-power' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+  const isPixel = artStyle === 'pixel';
+  const isRetro = artStyle === 'retro';
+  const renderer = new THREE.WebGLRenderer({
+    alpha: false,
+    antialias: !isPixel,
+    powerPreference: 'low-power',
+  });
+  const targetRatio = isPixel ? 0.42 : isRetro ? 0.72 : Math.min(devicePixelRatio, 1.8);
+  renderer.setPixelRatio(targetRatio);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = isPixel || isRetro ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = artStyle === 'painterly' ? 1.12 : 1.05;
   renderer.setClearColor(background);
   const scene = new THREE.Scene();
   if (fogDensity > 0) scene.fog = new THREE.FogExp2(background, fogDensity);
-  scene.add(new THREE.HemisphereLight('#fff8f0', '#7068a8', 1.85));
-  const sun = new THREE.DirectionalLight('#fffdff', 2.85);
+  const hemiIntensity = artStyle === 'painterly' ? 2.25 : isPixel ? 1.95 : 1.85;
+  const sunIntensity = artStyle === 'painterly' ? 2.1 : isRetro ? 3.2 : 2.85;
+  scene.add(new THREE.HemisphereLight('#fff8f0', artStyle === 'blueprint' ? '#33599c' : '#7068a8', hemiIntensity));
+  const sun = new THREE.DirectionalLight('#fffdff', sunIntensity);
   sun.position.set(-4.5, 9, 5.5);
   scene.add(sun);
-  const rim = new THREE.DirectionalLight(rimColor, 1.35);
+  const rim = new THREE.DirectionalLight(rimColor, isRetro || artStyle === 'blueprint' ? 1.75 : 1.35);
   rim.position.set(5, 4.5, -5.5);
   scene.add(rim);
   const camera = new THREE.PerspectiveCamera(37, 1, 0.1, 180);
@@ -217,6 +373,7 @@ export function stage(
   }
   const canvas = renderer.domElement;
   canvas.setAttribute('aria-hidden', 'true');
+  if (isPixel) canvas.style.imageRendering = 'pixelated';
   container.append(canvas);
   let pointer;
   canvas.addEventListener('pointerdown', (e) => {
@@ -249,6 +406,37 @@ export function stage(
       const ray = new THREE.Raycaster();
       ray.setFromCamera(position, camera);
       return ray.intersectObjects(objects, true)[0]?.object;
+    },
+    pickPoint(clientX, clientY, objects) {
+      const rect = canvas.getBoundingClientRect();
+      const position = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        (-(clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(position, camera);
+      const hit = ray.intersectObjects(objects, true)[0];
+      return hit ? hit.point : null;
+    },
+    pickHit(clientX, clientY, objects) {
+      const rect = canvas.getBoundingClientRect();
+      const position = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        (-(clientY - rect.top) / rect.height) * 2 + 1,
+      );
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(position, camera);
+      const hits = ray.intersectObjects(objects, true);
+      for (const hit of hits) {
+        let node = hit.object;
+        while (node) {
+          if (node.userData?.hitAction) {
+            return { object: hit.object, hitAction: node.userData.hitAction, hint: node.userData.hitHint || '' };
+          }
+          node = node.parent;
+        }
+      }
+      return hits[0] ? { object: hits[0].object, hitAction: null, hint: '' } : null;
     },
     zoom(factor) {
       radius = THREE.MathUtils.clamp(radius * factor, size * 0.44, size * 2);

@@ -71,3 +71,36 @@ test('every topic changes its 3D model and gameplay actions across difficulties'
     assert.equal(new Set(levelSnapshots).size, 3, `${lesson.id} should vary visually across easy, medium, and hard`);
   }
 });
+
+test('topics use diverse art styles and require solving real goals instead of random click XP', async context => {
+  const { buildLessonExhibit } = await loadModels(context);
+  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+  const styles = new Set();
+  for (const lesson of lessons) {
+    for (const level of ['easy', 'medium', 'hard']) {
+      const ex = buildLessonExhibit(lesson.id, level);
+      styles.add(ex.artStyle);
+      const initial = ex.getStatus();
+      assert.equal(initial.solved, false, `${lesson.id} ${level} should start unsolved`);
+      assert.equal(initial.score, 0, `${lesson.id} ${level} should start at 0 score`);
+    }
+  }
+  assert.ok(styles.size >= 5, `Expected at least 5 distinct art styles, got: ${[...styles].join(', ')}`);
+
+  // Verify wrong move gives mistake feedback and zero win score (no free XP on wrong clicks).
+  const techEasy = buildLessonExhibit('technology', 'easy');
+  const bad = techEasy.interact('send');
+  assert.equal(bad.event, 'mistake');
+  assert.equal(techEasy.getStatus().solved, false);
+  assert.equal(techEasy.getStatus().score, 0);
+
+  // Verify solving the real sequence wins and awards score + rank.
+  techEasy.reset();
+  techEasy.interact('open');
+  techEasy.interact('type');
+  const win = techEasy.interact('send');
+  assert.equal(win.event, 'win');
+  assert.equal(techEasy.getStatus().solved, true);
+  assert.equal(techEasy.getStatus().score, 100);
+  assert.equal(techEasy.getStatus().rank, 'S');
+});
