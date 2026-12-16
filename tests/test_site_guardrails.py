@@ -84,6 +84,20 @@ class SiteGuardrailTests(unittest.TestCase):
         finally:
             db.close()
 
+    def test_work_together_has_no_tdz_crash_and_lives_in_community_chat(self):
+        activity = (ROOT / "deploy" / "vercel" / "activity.js").read_text(encoding="utf-8")
+        get_decl = activity.find("const get =")
+        first_get_call = re.search(r"(?<![.\w])get\(", activity).start()
+        self.assertGreater(get_decl, 0)
+        self.assertLess(get_decl, first_get_call, "const get must be declared before its first call")
+
+        community_html = (ROOT / "pillars" / "chat" / "community.html").read_text(encoding="utf-8")
+        self.assertIn('id="work-together"', community_html)
+        self.assertIn("data-activity-launch", community_html)
+
+        builder = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
+        self.assertNotIn('<details class="shell activity-panel" data-activity-launch>', builder)
+
 
 if __name__ == "__main__":
     unittest.main()
