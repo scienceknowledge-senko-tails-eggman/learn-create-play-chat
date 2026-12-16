@@ -220,10 +220,10 @@ function startMeter() {
     if (document.visibilityState === 'visible') timer = setInterval(refresh, REFRESH_MS);
   };
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && Date.now() - lastRefresh > 60 * 1000) refresh();
+    if (document.visibilityState === 'visible' && Date.now() - lastRefresh > 60 * 1000) void refresh();
     schedule();
   });
-  refresh();
+  void refresh();
   schedule();
 }
 
