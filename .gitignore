@@ -35,3 +35,5 @@ __pycache__/
 /native/ios/*.xcarchive/
 /native/ios/*.ipa
 
+.vercel
+.env*
