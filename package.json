@@ -18,7 +18,7 @@
     "fflate": "0.8.4",
     "fix-webm-duration": "1.0.6",
     "livekit-client": "2.26.3",
-    "pdfjs-dist": "5.4.624",
+    "pdfjs-dist": "5.7.284",
     "three": "0.187.0",
     "yjs": "13.6.33"
   },
