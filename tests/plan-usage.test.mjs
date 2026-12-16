@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 
 import {
   activeLimitMultiplier,
+  buildDeploymentRows,
   buildGithubRows,
   buildVercelRow,
   busiestPercent,
   convertUnit,
   percentOf,
+  vercelPauseNotice,
   vercelProductsWithAllowance,
 } from '../api/_plan-usage.mjs';
 
@@ -80,4 +82,29 @@ test('activeLimitMultiplier only counts a current increase', () => {
 test('busiestPercent ignores unlimited rows', () => {
   assert.equal(busiestPercent([{ percent: 4 }, { unlimited: true }, { percent: 61 }]), 61);
   assert.equal(busiestPercent([]), 0);
+});
+
+test('buildDeploymentRows counts the day and hour windows and says when a slot frees up', () => {
+  const now = Date.parse('2026-12-16T12:00:00Z');
+  const minute = 60 * 1000;
+  const [day, hour] = buildDeploymentRows([now - 5 * minute, now - 90 * minute, now - 25 * 60 * minute, Number.NaN], now);
+  assert.equal(day.used, 2);
+  assert.equal(hour.used, 1);
+  assert.equal(day.freesAt, undefined);
+
+  const times = Array.from({ length: 33 }, (_, index) => now - (index + 1) * minute);
+  const [, fullHour] = buildDeploymentRows(times, now);
+  assert.equal(fullHour.used, 33);
+  assert.equal(fullHour.limit, 32);
+  // Two must leave the window to get back under 32: the second-oldest decides.
+  const secondOldest = [...times].sort((first, second) => first - second)[1];
+  assert.equal(fullHour.freesAt, new Date(secondOldest + 60 * minute).toISOString());
+});
+
+test('vercelPauseNotice only reports a Vercel rate limit', () => {
+  const limited = [{ context: 'Vercel', state: 'failure', description: 'Deployment rate limited — retry in 24 hours.' }];
+  assert.equal(vercelPauseNotice(limited), 'Deployment rate limited — retry in 24 hours.');
+  assert.equal(vercelPauseNotice([{ context: 'Vercel', state: 'failure', description: 'Build failed' }]), null);
+  assert.equal(vercelPauseNotice([{ context: 'Vercel', state: 'success', description: 'Deployment has completed' }]), null);
+  assert.equal(vercelPauseNotice(undefined), null);
 });

@@ -14,7 +14,7 @@ const BIGGER_OPTIONS = {
     { kind: 'Move', name: 'GitLab or Codeberg', cost: 'Free plans', detail: 'Other Git hosts with their own free limits. Moving means new build scripts.' },
   ],
   vercel: [
-    { kind: 'Upgrade', name: 'Vercel Pro', cost: '$20 a month', detail: '10 times more: 10 million requests and 1 TB of data each month. Nothing pauses at the limit; extra use is billed.' },
+    { kind: 'Upgrade', name: 'Vercel Pro', cost: '$20 a month', detail: '10 times more: 10 million requests and 1 TB of data each month, and far more deployments a day. Nothing pauses at the limit; extra use is billed.' },
     { kind: 'Move free', name: 'Cloudflare Workers', cost: 'Free plan', detail: 'Unlimited data for pages and files, and 100,000 server calls a day. A Cloudflare preview set-up already exists in worker/.' },
     { kind: 'Move', name: 'Render or Oracle Cloud', cost: 'Free tiers or paid', detail: 'The project already has render.yaml and an Oracle Cloud set-up, but they need more upkeep.' },
   ],
@@ -22,7 +22,7 @@ const BIGGER_OPTIONS = {
 
 const CARDS = [
   { key: 'github', title: 'GitHub Free plan', hint: 'Code, builds, and app downloads' },
-  { key: 'vercel', title: 'Vercel Hobby plan', hint: 'The website and its server code', footnote: 'Counted over the last 30 days. The site pauses if any bar reaches 100%.' },
+  { key: 'vercel', title: 'Vercel Hobby plan', hint: 'The website and its server code', footnote: 'Other bars count the last 30 days. The site pauses if any of them reaches 100%.' },
 ];
 
 function makeElement(tag, className, text) {
@@ -98,7 +98,9 @@ function renderRow(row) {
   const fill = makeElement('div', `usage-fill is-${levelFor(row.percent)}`);
   track.append(fill);
 
-  const amounts = makeElement('p', 'usage-row-note', row.note ? `${formatUsedOfLimit(row)}. ${row.note}` : formatUsedOfLimit(row));
+  let noteText = row.note ? `${formatUsedOfLimit(row)}. ${row.note}` : formatUsedOfLimit(row);
+  if (row.freesAt) noteText += ` By this count, a slot opens at ${new Date(row.freesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (Vercel’s own count can differ).`;
+  const amounts = makeElement('p', 'usage-row-note', noteText);
   item.append(top, track, amounts);
 
   // Start empty, then grow so the bar visibly moves to the live value.
@@ -140,6 +142,9 @@ function renderCard(card, service) {
   if (service?.available) {
     const top = busiest(service.rows);
     front.append(makeElement('p', `usage-card-summary is-${levelFor(top)}`, `Busiest limit: ${formatPercent(top)}`));
+    if (service.paused) {
+      front.append(makeElement('p', 'usage-card-summary is-high', `New deploys are paused by Vercel: "${service.paused}" The live site keeps working.`));
+    }
     const list = makeElement('ul', 'usage-rows');
     list.append(...service.rows.map(renderRow));
     front.append(list);
