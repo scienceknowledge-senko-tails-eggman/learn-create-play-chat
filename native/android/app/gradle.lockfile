@@ -6,6 +6,6 @@ androidx.activity:activity-ktx:1.9.3=compileClasspath,runtimeClasspath
 androidx.appcompat:appcompat:1.8.0=compileClasspath,runtimeClasspath
 androidx.core:core-ktx:1.15.0=compileClasspath,runtimeClasspath
 androidx.swiperefreshlayout:swiperefreshlayout:1.2.0=compileClasspath,runtimeClasspath
-com.android.application:com.android.application.gradle.plugin:8.8.2=classpath
+com.android.application:com.android.application.gradle.plugin:9.5.3=classpath
 org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.5.0=classpath
 empty=
