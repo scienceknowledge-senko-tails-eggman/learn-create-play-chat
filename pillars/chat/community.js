@@ -448,11 +448,11 @@ join.addEventListener('click', launch(async () => {
       const snapshot = JSON.stringify(peers.map(({ id, name, device }) => [id, name, device || null]));
       if (snapshot !== participants.dataset.names) {
         participants.replaceChildren(...peers.map(({ id, name, device }) => {
-          const li = node('li');
-          li.append(node('span', name + (id === self ? ' ' + t('(you)') : '')));
+          const listItem = node('li');
+          listItem.append(node('span', name + (id === self ? ' ' + t('(you)') : '')));
           const badge = createDeviceBadge(device, { compact: true });
-          if (badge) li.append(' ', badge);
-          return li;
+          if (badge) listItem.append(' ', badge);
+          return listItem;
         }));
         participants.dataset.names = snapshot;
       }

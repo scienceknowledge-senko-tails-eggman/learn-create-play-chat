@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Terminal setup instructions
+ * What it does: Shows copy-ready install commands that check the installer's checksum first.
+ * Branch: pillar/create (merges to main)
+ * Connects to: /install-cli.sh, /install-cli.ps1, /terminal-install.json
+ */
 import { t } from './i18n.js';
 
 const site = 'https://learn-create-play-chat.vercel.app';

@@ -1,3 +1,9 @@
+/*
+ * Learn Pillar — 3D Books importer
+ * What it does: Turns text and documents into book pages, with size limits.
+ * Branch: pillar/learn (merges to main)
+ * Connects to: ./books.js
+ */
 const maxPages = 150;
 const maxText = 60000;
 

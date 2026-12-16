@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — Device badges
+ * What it does: Shows optional, privacy-first device badges (OS, browser, hardware) next to names.
+ * Branch: main
+ * Connects to: ../chat/community.js, ../chat/presence.js, ../home/account.js, ./api.js
+ */
 import { request } from './api.js';
 import { t } from './i18n.js';
 
@@ -123,33 +129,33 @@ export function saveDevicePrefs(next) {
 const PLACEHOLDER_HW_RE = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
 
 function simplifyVendorName(raw) {
-  const s = cleanText(raw, 32);
-  if (!s || PLACEHOLDER_HW_RE.test(s)) return '';
-  if (/asustek|asus/i.test(s)) return 'ASUS';
-  if (/^dell/i.test(s)) return 'Dell';
-  if (/hewlett|^hp\b/i.test(s)) return 'HP';
-  if (/lenovo/i.test(s)) return 'Lenovo';
-  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
-  if (/^acer/i.test(s)) return 'Acer';
-  if (/microsoft/i.test(s)) return 'Microsoft';
-  if (/gigabyte/i.test(s)) return 'Gigabyte';
-  if (/framework/i.test(s)) return 'Framework';
-  if (/system76/i.test(s)) return 'System76';
-  if (/valve/i.test(s)) return 'Valve';
-  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
-  if (/apple/i.test(s)) return 'Apple';
-  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+  const vendorName = cleanText(raw, 32);
+  if (!vendorName || PLACEHOLDER_HW_RE.test(vendorName)) return '';
+  if (/asustek|asus/i.test(vendorName)) return 'ASUS';
+  if (/^dell/i.test(vendorName)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(vendorName)) return 'HP';
+  if (/lenovo/i.test(vendorName)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(vendorName)) return 'MSI';
+  if (/^acer/i.test(vendorName)) return 'Acer';
+  if (/microsoft/i.test(vendorName)) return 'Microsoft';
+  if (/gigabyte/i.test(vendorName)) return 'Gigabyte';
+  if (/framework/i.test(vendorName)) return 'Framework';
+  if (/system76/i.test(vendorName)) return 'System76';
+  if (/valve/i.test(vendorName)) return 'Valve';
+  if (/raspberry\s*pi/i.test(vendorName)) return 'Raspberry Pi';
+  if (/apple/i.test(vendorName)) return 'Apple';
+  return vendorName.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
 function stripParentheticals(text) {
-  let out = '';
+  let result = '';
   let depth = 0;
-  for (const ch of text) {
-    if (ch === '(') depth += 1;
-    else if (ch === ')' && depth > 0) depth -= 1;
-    else if (depth === 0) out += ch;
+  for (const character of text) {
+    if (character === '(') depth += 1;
+    else if (character === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) result += character;
   }
-  return out.trim();
+  return result.trim();
 }
 
 function simplifyHardware(os, manufacturer, model) {
@@ -577,7 +583,7 @@ export async function syncDeviceToServer() {
   return publicBadge;
 }
 
-function el(tag, text, className) {
+function makeElement(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
@@ -590,24 +596,24 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   const prefs = readDevicePrefs();
 
   container.replaceChildren();
-  const form = el('form', undefined, 'device-privacy-form');
+  const form = makeElement('form', undefined, 'device-privacy-form');
 
-  const previewRow = el('div', undefined, 'device-privacy-preview');
-  const previewLabel = el('span', t('Live preview'), 'device-privacy-preview-label');
-  const previewSlot = el('span');
+  const previewRow = makeElement('div', undefined, 'device-privacy-preview');
+  const previewLabel = makeElement('span', t('Live preview'), 'device-privacy-preview-label');
+  const previewSlot = makeElement('span');
   previewRow.append(previewLabel, previewSlot);
 
   const visibleCheck = document.createElement('input');
   visibleCheck.type = 'checkbox';
   visibleCheck.checked = prefs.visible;
-  const visibleRow = el('label', undefined, 'device-privacy-check');
-  visibleRow.append(visibleCheck, el('span', t('Show my OS & device indicator (optional — works as guest or signed in)')));
+  const visibleRow = makeElement('label', undefined, 'device-privacy-check');
+  visibleRow.append(visibleCheck, makeElement('span', t('Show my OS & device indicator (optional — works as guest or signed in)')));
 
   const browserCheck = document.createElement('input');
   browserCheck.type = 'checkbox';
   browserCheck.checked = prefs.showBrowser;
-  const browserRow = el('label', undefined, 'device-privacy-check');
-  browserRow.append(browserCheck, el('span', `${t('Show browser / app')} (${BROWSER_META[detected.browser]?.label || 'Browser'})`));
+  const browserRow = makeElement('label', undefined, 'device-privacy-check');
+  browserRow.append(browserCheck, makeElement('span', `${t('Show browser / app')} (${BROWSER_META[detected.browser]?.label || 'Browser'})`));
 
   const chipCheck = document.createElement('input');
   chipCheck.type = 'checkbox';
@@ -615,20 +621,20 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   const chipHint = detected.os === 'linux'
     ? (detected.distro || 'Linux distro & arch')
     : (formatArchLabel(detected.os, detected.arch) || 'x64 / ARM64');
-  const chipRow = el('label', undefined, 'device-privacy-check');
-  chipRow.append(chipCheck, el('span', `${t('Show chip / architecture & Linux distro')} (${chipHint})`));
+  const chipRow = makeElement('label', undefined, 'device-privacy-check');
+  chipRow.append(chipCheck, makeElement('span', `${t('Show chip / architecture & Linux distro')} (${chipHint})`));
 
   const hwCheck = document.createElement('input');
   hwCheck.type = 'checkbox';
   hwCheck.checked = prefs.showHardware;
   const hwDetected = [detected.manufacturer, detected.model].filter(Boolean).join(' ') || t('optional');
-  const hwRow = el('label', undefined, 'device-privacy-check');
-  hwRow.append(hwCheck, el('span', `${t('Show device manufacturer & model')} (${hwDetected})`));
+  const hwRow = makeElement('label', undefined, 'device-privacy-check');
+  hwRow.append(hwCheck, makeElement('span', `${t('Show device manufacturer & model')} (${hwDetected})`));
 
-  const detailsWrap = el('div', undefined, 'device-privacy-fields');
+  const detailsWrap = makeElement('div', undefined, 'device-privacy-fields');
 
-  const distroLabel = el('label', undefined, 'device-privacy-field');
-  distroLabel.append(el('span', t('Linux distro (optional override)')));
+  const distroLabel = makeElement('label', undefined, 'device-privacy-field');
+  distroLabel.append(makeElement('span', t('Linux distro (optional override)')));
   const distroSelect = document.createElement('select');
   distroSelect.add(new Option(detected.distro ? `${t('Auto-detected')}: ${detected.distro}` : t('Auto-detect'), ''));
   for (const name of LINUX_DISTRO_OPTIONS) {
@@ -639,8 +645,8 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   distroLabel.append(distroSelect);
   distroLabel.hidden = detected.os !== 'linux';
 
-  const mfgLabel = el('label', undefined, 'device-privacy-field');
-  mfgLabel.append(el('span', t('Manufacturer (optional)')));
+  const mfgLabel = makeElement('label', undefined, 'device-privacy-field');
+  mfgLabel.append(makeElement('span', t('Manufacturer (optional)')));
   const mfgInput = document.createElement('input');
   mfgInput.type = 'text';
   mfgInput.maxLength = 32;
@@ -648,8 +654,8 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   mfgInput.value = prefs.customManufacturer;
   mfgLabel.append(mfgInput);
 
-  const modelLabel = el('label', undefined, 'device-privacy-field');
-  modelLabel.append(el('span', t('Device model (optional)')));
+  const modelLabel = makeElement('label', undefined, 'device-privacy-field');
+  modelLabel.append(makeElement('span', t('Device model (optional)')));
   const modelInput = document.createElement('input');
   modelInput.type = 'text';
   modelInput.maxLength = 48;
@@ -659,7 +665,7 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
 
   detailsWrap.append(distroLabel, mfgLabel, modelLabel);
 
-  const statusLine = el('p', '', 'device-privacy-status');
+  const statusLine = makeElement('p', '', 'device-privacy-status');
   statusLine.setAttribute('role', 'status');
 
   function currentDraft() {
@@ -686,15 +692,15 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
 
     previewSlot.replaceChildren();
     if (!draft.visible) {
-      previewSlot.append(el('span', t('Hidden from other people'), 'device-badge is-hidden-note'));
+      previewSlot.append(makeElement('span', t('Hidden from other people'), 'device-badge is-hidden-note'));
       return;
     }
     const sample = { os: detected.os };
     if (draft.showChip && detected.arch) sample.arch = detected.arch;
     if (draft.showBrowser && detected.browser) sample.browser = detected.browser;
     if (draft.showChip && detected.os === 'linux') {
-      const d = draft.customDistro || detected.distro;
-      if (d) sample.distro = d;
+      const distro = draft.customDistro || detected.distro;
+      if (distro) sample.distro = distro;
     }
     if (draft.showHardware) {
       const mfg = draft.customManufacturer || detected.manufacturer;
@@ -719,8 +725,8 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
     input.addEventListener('change', () => { persist().catch(() => {}); });
   }
 
-  const actions = el('div', undefined, 'tool-actions');
-  const saveBtn = el('button', t('Save device settings'), 'primary');
+  const actions = makeElement('div', undefined, 'tool-actions');
+  const saveBtn = makeElement('button', t('Save device settings'), 'primary');
   saveBtn.type = 'submit';
   actions.append(saveBtn);
 
@@ -740,18 +746,18 @@ export function mountHeaderDeviceIndicator(host) {
   if (!host || headerMounted) return;
   headerMounted = true;
 
-  const button = el('button', undefined, 'header-device-pill');
+  const button = makeElement('button', undefined, 'header-device-pill');
   button.type = 'button';
   button.title = t('Your OS & device indicator (click to change privacy settings)');
 
-  const dialog = el('dialog', undefined, 'device-privacy-dialog');
-  const head = el('div', undefined, 'device-privacy-head');
-  head.append(el('h2', t('Device & OS indicator')));
-  const closeBtn = el('button', t('Close'), 'tool-button');
+  const dialog = makeElement('dialog', undefined, 'device-privacy-dialog');
+  const head = makeElement('div', undefined, 'device-privacy-head');
+  head.append(makeElement('h2', t('Device & OS indicator')));
+  const closeBtn = makeElement('button', t('Close'), 'tool-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());
   head.append(closeBtn);
-  const body = el('div', undefined, 'device-privacy-body');
+  const body = makeElement('div', undefined, 'device-privacy-body');
   dialog.append(head, body);
   document.body.append(dialog);
 
@@ -762,9 +768,9 @@ export function mountHeaderDeviceIndicator(host) {
       const node = createDeviceBadge(badge, { compact: true });
       if (node) button.append(node);
     } else {
-      const hiddenDot = el('span', undefined, 'device-badge-dot is-muted');
+      const hiddenDot = makeElement('span', undefined, 'device-badge-dot is-muted');
       hiddenDot.setAttribute('aria-hidden', 'true');
-      button.append(hiddenDot, el('span', t('Device hidden'), 'device-badge-text'));
+      button.append(hiddenDot, makeElement('span', t('Device hidden'), 'device-badge-text'));
     }
   }
 

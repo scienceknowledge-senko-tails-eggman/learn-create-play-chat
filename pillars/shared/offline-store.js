@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — Offline storage
+ * What it does: Small IndexedDB wrapper that keeps saved work in this browser.
+ * Branch: main
+ * Connects to: ./offline-sync.js
+ */
 let database;
 
 function open() {

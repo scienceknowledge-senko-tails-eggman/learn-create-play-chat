@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Media Studio editor
+ * What it does: Edits uploaded or blank media (trim, resize, convert) and saves work offline.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./api.js, ./helper-ai.js, ./offline-sync.js, ./file-download.js
+ */
 import { request } from './api.js';
 import { downloadLink } from './file-download.js';
 import { createHelperAi } from './helper-ai.js';

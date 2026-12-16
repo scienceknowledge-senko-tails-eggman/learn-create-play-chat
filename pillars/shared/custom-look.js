@@ -197,8 +197,8 @@ export function buildWallpaperPanel(lookState, onChange) {
   const grid = document.createElement('div');
   grid.className = 'look-choice-grid';
   const cards = [];
-  for (const wp of WALLPAPERS) {
-    const card = makeChoiceCard(wp, true, id => {
+  for (const wallpaper of WALLPAPERS) {
+    const card = makeChoiceCard(wallpaper, true, id => {
       lookState.wallpaper = id;
       onChange();
     });
@@ -376,14 +376,14 @@ export function buildSkinMotionPanel(lookState, onChange, onResetAll) {
   const row = document.createElement('div');
   row.className = 'sensory-quick-row';
   const radiusBtns = [];
-  for (const r of RADII) {
+  for (const radius of RADII) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sensory-quick-btn';
-    btn.dataset.radiusId = r.id;
-    btn.textContent = r.name;
+    btn.dataset.radiusId = radius.id;
+    btn.textContent = radius.name;
     btn.addEventListener('click', () => {
-      lookState.radius = r.id;
+      lookState.radius = radius.id;
       onChange();
     });
     radiusBtns.push(btn);
@@ -405,9 +405,9 @@ export function buildSkinMotionPanel(lookState, onChange, onResetAll) {
   panel.append(skinSection, motionSection, cornerSection);
 
   const sync = () => {
-    for (const c of skinCards) c.setAttribute('aria-pressed', String(c.dataset.choiceId === lookState.skin));
-    for (const c of motionCards) c.setAttribute('aria-pressed', String(c.dataset.choiceId === lookState.motion));
-    for (const b of radiusBtns) b.setAttribute('aria-pressed', String(b.dataset.radiusId === lookState.radius));
+    for (const card of skinCards) card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.skin));
+    for (const card of motionCards) card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.motion));
+    for (const button of radiusBtns) button.setAttribute('aria-pressed', String(button.dataset.radiusId === lookState.radius));
   };
 
   return { panel, sync };
@@ -449,17 +449,17 @@ export function buildCustomColorBuilder() {
   const syncCount = () => {
     secondaryP.label.hidden = colorCount < 4;
     extraP.label.hidden = colorCount < 5;
-    for (const b of countBtns) b.setAttribute('aria-pressed', String(Number(b.dataset.count) === colorCount));
+    for (const button of countBtns) button.setAttribute('aria-pressed', String(Number(button.dataset.count) === colorCount));
   };
 
-  for (const n of [3, 4, 5]) {
+  for (const count of [3, 4, 5]) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'sensory-quick-btn';
-    btn.dataset.count = String(n);
-    btn.textContent = `${n} colors`;
+    btn.dataset.count = String(count);
+    btn.textContent = `${count} colors`;
     btn.addEventListener('click', () => {
-      colorCount = n;
+      colorCount = count;
       syncCount();
     });
     countBtns.push(btn);

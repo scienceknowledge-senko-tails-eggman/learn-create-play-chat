@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — Activity loader
+ * What it does: Loads the live activity code only when its panel is opened.
+ * Branch: main
+ * Connects to: ./activity-live.js (built from deploy/vercel/activity.js)
+ */
 import { t } from './i18n.js';
 
 const panel = document.querySelector('[data-activity-launch]');

@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Godot Web Editor launcher
+ * What it does: Turns on cross-origin isolation, then opens the Godot editor with a full-view button.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./isolation.js, ../../fullscreen.js
+ */
 import { fullscreenControl } from '../../fullscreen.js';
 import { t } from '../../i18n.js';
 

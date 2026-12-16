@@ -1,3 +1,9 @@
+/*
+ * Play Pillar — Sudoku and Solitaire puzzles
+ * What it does: Makes shareable seeded puzzles and checks moves.
+ * Branch: pillar/play (merges to main)
+ * Connects to: ../games.js
+ */
 export function newSeed() {
   return Array.from(crypto.getRandomValues(new Uint8Array(6)), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

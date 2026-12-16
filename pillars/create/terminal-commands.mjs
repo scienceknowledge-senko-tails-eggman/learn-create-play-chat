@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Terminal commands
+ * What it does: Parses and runs the playground commands shared by the web terminal and the CLI.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./cli.mjs, ./terminal.js
+ */
 export const commandHelp = [
   ['help', 'Show available commands'],
   ['whoami', 'Show your profile'],

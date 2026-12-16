@@ -660,12 +660,12 @@ function collectFeatures() {
 }
 
 function createQuickJumpItem(item, selected, onHover) {
-  const a = document.createElement('a');
-  a.className = 'quick-jump-item';
-  a.href = item.href;
-  a.dataset.pillar = item.pillar;
-  if (selected) a.classList.add('is-selected');
-  if (item.current) a.setAttribute('aria-current', 'page');
+  const link = document.createElement('a');
+  link.className = 'quick-jump-item';
+  link.href = item.href;
+  link.dataset.pillar = item.pillar;
+  if (selected) link.classList.add('is-selected');
+  if (item.current) link.setAttribute('aria-current', 'page');
 
   const dot = document.createElement('span');
   dot.className = 'quick-jump-dot';
@@ -679,9 +679,9 @@ function createQuickJumpItem(item, selected, onHover) {
   tag.className = 'quick-jump-tag';
   tag.textContent = PILLAR_LABELS[item.pillar] || item.pillar;
 
-  a.append(dot, title, tag);
-  a.addEventListener('mouseenter', onHover);
-  return a;
+  link.append(dot, title, tag);
+  link.addEventListener('mouseenter', onHover);
+  return link;
 }
 
 function createQuickJumpDialog() {
@@ -758,7 +758,7 @@ function createQuickJumpDialog() {
     btn.setAttribute('aria-pressed', String(id === 'all'));
     btn.addEventListener('click', () => {
       state.activePillar = id;
-      for (const p of pillButtons) p.setAttribute('aria-pressed', String(p.dataset.pillar === id));
+      for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.pillar === id));
       renderResults();
       input.focus();
     });
@@ -812,7 +812,7 @@ function createQuickJumpDialog() {
   dialog.openPalette = () => {
     input.value = '';
     state.activePillar = 'all';
-    for (const p of pillButtons) p.setAttribute('aria-pressed', String(p.dataset.pillar === 'all'));
+    for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.pillar === 'all'));
     renderResults();
     dialog.showModal();
     if (!isTouchOrCompact()) {

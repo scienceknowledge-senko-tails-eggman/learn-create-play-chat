@@ -1,3 +1,9 @@
+/*
+ * Play Pillar — YouTube player
+ * What it does: Checks YouTube links and builds privacy-friendly embeds.
+ * Branch: pillar/play (merges to main)
+ * Connects to: ./youtube.js, ../learn/library.js
+ */
 import { appLanguage, t } from './i18n.js';
 
 const videoId = /^[\w-]{11}$/;
