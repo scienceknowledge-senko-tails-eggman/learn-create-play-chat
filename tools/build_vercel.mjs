@@ -77,8 +77,8 @@ const packDiskMap = new Map([
   ['/vendor/three.core.js', 'node_modules/three/build/three.core.js'],
   ['/vendor/fflate.mjs', 'node_modules/fflate/esm/browser.js'],
   ['/vendor/fix-webm-duration.js', 'node_modules/fix-webm-duration/fix-webm-duration.js'],
-  ['/vendor/pdf/pdf.mjs', 'node_modules/pdfjs-dist/build/pdf.mjs'],
-  ['/vendor/pdf/pdf.worker.mjs', 'node_modules/pdfjs-dist/build/pdf.worker.mjs'],
+  ['/vendor/pdf/pdf.mjs', 'node_modules/pdfjs-dist/legacy/build/pdf.mjs'],
+  ['/vendor/pdf/pdf.worker.mjs', 'node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs'],
 ]);
 
 const ASSET_EXT_RE = /\.(?:html|js|mjs|css|json|vtt|webp|png|ico|webmanifest|svg|mp4|mp3|ogg|woff2|wasm|bcmap|ttf|pfb)$/;
