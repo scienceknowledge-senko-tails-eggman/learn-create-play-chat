@@ -85,9 +85,9 @@
     { "source": "/vendor/three.core.js", "destination": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.core.js" },
     { "source": "/vendor/fflate.mjs", "destination": "https://cdn.jsdelivr.net/npm/fflate@0.8.4/esm/browser.js" },
     { "source": "/vendor/fix-webm-duration.js", "destination": "https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.js" },
-    { "source": "/vendor/pdf/pdf.mjs", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/legacy/build/pdf.mjs" },
-    { "source": "/vendor/pdf/pdf.worker.mjs", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/legacy/build/pdf.worker.mjs" },
-    { "source": "/vendor/pdf/:dir(cmaps|standard_fonts|wasm)/:path*", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@5.7.284/:dir/:path*" },
+    { "source": "/vendor/pdf/pdf.mjs", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.mjs" },
+    { "source": "/vendor/pdf/pdf.worker.mjs", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/legacy/build/pdf.worker.mjs" },
+    { "source": "/vendor/pdf/:dir(cmaps|standard_fonts|wasm)/:path*", "destination": "https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/:dir/:path*" },
     {
       "source": "/api/:route(.*)",
       "destination": "/api/index?__route=:route"

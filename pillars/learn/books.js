@@ -30,7 +30,7 @@ async function open(next) {
   version += 1;
   const previous = pdf;
   pdf = undefined;
-  if (previous) await previous.destroy();
+  if (previous) await previous.loadingTask.destroy();
   if (attempt !== openVersion) return;
   let source;
   if (next.kind === 'pdf') {
@@ -46,7 +46,7 @@ async function open(next) {
       isEvalSupported:false,
     }).promise;
     if (attempt !== openVersion) {
-      await source.destroy();
+      await source.loadingTask.destroy();
       return;
     }
   }
