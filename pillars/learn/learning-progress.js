@@ -1,3 +1,9 @@
+/*
+ * Learn Pillar — Lesson progress
+ * What it does: Saves which lesson steps are done and syncs them when online.
+ * Branch: pillar/learn (merges to main)
+ * Connects to: ./library.js, ./offline.js, ./api.js
+ */
 import { request } from './api.js';
 
 const prefix = 'one-step:complete:';

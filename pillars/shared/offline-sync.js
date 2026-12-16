@@ -71,11 +71,11 @@ function withDrawing(base, result) {
 }
 
 function showLocal(key, base, pending) {
-  for (const op of pending) {
-    const [path, result] = [op.path, op.preview];
+  for (const operation of pending) {
+    const [path, result] = [operation.path, operation.preview];
     if (key === 'study-list' && path === '/api/study/create') {
       base = { docs: upsert(base?.docs || [], studySummary(result)) };
-    } else if (key === op.group && result) {
+    } else if (key === operation.group && result) {
       if (path === '/api/study/update' && base) {
         base = { ...base, items: upsert(base.items, result.item) };
       } else if (path === '/api/study/draw' && base) {
@@ -239,16 +239,16 @@ async function syncPending() {
     const guest = await session();
     if (guest.scope !== expected) { notify(); return; }
     const blocked = new Set(list.filter(op => op.error).map(op => op.group));
-    for (const op of list) {
-      if (blocked.has(op.group)) continue;
+    for (const operation of list) {
+      if (blocked.has(operation.group)) continue;
       try {
-        const value = await send(op.path, op.data, { headers: { 'X-LCPC-Operation': op.id, 'X-LCPC-Scope': expected } });
-        await saveWrite(op.path, op.data, value, expected);
-        await removeQueue(op.sequence);
+        const value = await send(operation.path, operation.data, { headers: { 'X-LCPC-Operation': operation.id, 'X-LCPC-Scope': expected } });
+        await saveWrite(operation.path, operation.data, value, expected);
+        await removeQueue(operation.sequence);
         notify();
       } catch (error) {
         if (error.network || !error.status || error.status >= 500 || error.status === 401 || error.status === 429) break;
-        blocked.add(op.group);
+        blocked.add(operation.group);
         await writeQueue({ ...op, error: error.message, status: error.status });
         notify();
       }

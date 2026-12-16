@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * Create Pillar — Playground Terminal (command line)
+ * What it does: Signs in to the site and runs playground commands from a real terminal.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./terminal-commands.mjs (bundled to dist/cli.mjs by tools/build_vercel.mjs)
+ */
 import { spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rename, rm, unlink, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';

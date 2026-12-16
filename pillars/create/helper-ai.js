@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — AI Task Helper
+ * What it does: Lets people pick an AI provider (open model, this device, or their own key) and ask for one small next step.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./api.js, ./media-editor.js
+ */
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 

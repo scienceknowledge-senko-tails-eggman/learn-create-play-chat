@@ -60,51 +60,51 @@ const ALLOWED_PERMISSIONS = new Set([
 const PLACEHOLDER_DMI = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
 
 function simplifyVendor(raw) {
-  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
-  if (!s || PLACEHOLDER_DMI.test(s)) return '';
-  if (/asustek|asus/i.test(s)) return 'ASUS';
-  if (/^dell/i.test(s)) return 'Dell';
-  if (/hewlett|^hp\b/i.test(s)) return 'HP';
-  if (/lenovo/i.test(s)) return 'Lenovo';
-  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
-  if (/^acer/i.test(s)) return 'Acer';
-  if (/microsoft/i.test(s)) return 'Microsoft';
-  if (/gigabyte/i.test(s)) return 'Gigabyte';
-  if (/framework/i.test(s)) return 'Framework';
-  if (/system76/i.test(s)) return 'System76';
-  if (/valve/i.test(s)) return 'Valve';
-  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
-  if (/apple/i.test(s)) return 'Apple';
-  if (/razer/i.test(s)) return 'Razer';
-  if (/samsung/i.test(s)) return 'Samsung';
-  if (/lg\s*elec/i.test(s)) return 'LG';
-  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+  const vendorName = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!vendorName || PLACEHOLDER_DMI.test(vendorName)) return '';
+  if (/asustek|asus/i.test(vendorName)) return 'ASUS';
+  if (/^dell/i.test(vendorName)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(vendorName)) return 'HP';
+  if (/lenovo/i.test(vendorName)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(vendorName)) return 'MSI';
+  if (/^acer/i.test(vendorName)) return 'Acer';
+  if (/microsoft/i.test(vendorName)) return 'Microsoft';
+  if (/gigabyte/i.test(vendorName)) return 'Gigabyte';
+  if (/framework/i.test(vendorName)) return 'Framework';
+  if (/system76/i.test(vendorName)) return 'System76';
+  if (/valve/i.test(vendorName)) return 'Valve';
+  if (/raspberry\s*pi/i.test(vendorName)) return 'Raspberry Pi';
+  if (/apple/i.test(vendorName)) return 'Apple';
+  if (/razer/i.test(vendorName)) return 'Razer';
+  if (/samsung/i.test(vendorName)) return 'Samsung';
+  if (/lg\s*elec/i.test(vendorName)) return 'LG';
+  return vendorName.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
 function stripParentheticals(text) {
-  let out = '';
+  let result = '';
   let depth = 0;
-  for (const ch of text) {
-    if (ch === '(') depth += 1;
-    else if (ch === ')' && depth > 0) depth -= 1;
-    else if (depth === 0) out += ch;
+  for (const character of text) {
+    if (character === '(') depth += 1;
+    else if (character === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) result += character;
   }
-  return out.trim();
+  return result.trim();
 }
 
 function simplifyModel(raw, vendor = '') {
-  let s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
-  if (!s || PLACEHOLDER_DMI.test(s)) return '';
-  s = stripParentheticals(s);
-  if (vendor && s.toLowerCase().startsWith(vendor.toLowerCase())) {
-    s = s.slice(vendor.length).trim();
+  let model = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!model || PLACEHOLDER_DMI.test(model)) return '';
+  model = stripParentheticals(model);
+  if (vendor && model.toLowerCase().startsWith(vendor.toLowerCase())) {
+    model = model.slice(vendor.length).trim();
   }
-  return s.split(/\s+/).slice(0, 3).join(' ').slice(0, 32);
+  return model.split(/\s+/).slice(0, 3).join(' ').slice(0, 32);
 }
 
 function simplifyLinuxDistro(raw) {
-  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
-  if (!s) return '';
+  const distro = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!distro) return '';
   const known = [
     [/ubuntu/i, 'Ubuntu'],
     [/fedora/i, 'Fedora'],
@@ -124,21 +124,21 @@ function simplifyLinuxDistro(raw) {
     [/gentoo/i, 'Gentoo'],
   ];
   for (const [pattern, label] of known) {
-    if (pattern.test(s)) return label;
+    if (pattern.test(distro)) return label;
   }
-  const parts = s.split(' ').filter((part) => part && !/^\d/.test(part));
+  const parts = distro.split(' ').filter((part) => part && !/^\d/.test(part));
   return parts.join(' ').slice(0, 24);
 }
 
 function simplifyMacModel(raw) {
-  const s = String(raw || '').trim();
-  if (/^MacBookPro/i.test(s)) return 'MacBook Pro';
-  if (/^MacBookAir/i.test(s)) return 'MacBook Air';
-  if (/^MacBook/i.test(s)) return 'MacBook';
-  if (/^Macmini/i.test(s)) return 'Mac mini';
-  if (/^MacStudio/i.test(s)) return 'Mac Studio';
-  if (/^iMac/i.test(s)) return 'iMac';
-  if (/^MacPro/i.test(s)) return 'Mac Pro';
+  const model = String(raw || '').trim();
+  if (/^MacBookPro/i.test(model)) return 'MacBook Pro';
+  if (/^MacBookAir/i.test(model)) return 'MacBook Air';
+  if (/^MacBook/i.test(model)) return 'MacBook';
+  if (/^Macmini/i.test(model)) return 'Mac mini';
+  if (/^MacStudio/i.test(model)) return 'Mac Studio';
+  if (/^iMac/i.test(model)) return 'iMac';
+  if (/^MacPro/i.test(model)) return 'Mac Pro';
   return 'Mac';
 }
 

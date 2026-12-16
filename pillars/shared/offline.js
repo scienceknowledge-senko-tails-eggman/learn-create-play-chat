@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — Offline mode
+ * What it does: Adds the offline install button and syncs saved work when back online.
+ * Branch: main
+ * Connects to: ./offline-sync.js, ./learning-progress.js, ./file-download.js
+ */
 import { localizeStatic, t } from './i18n.js';
 import { request } from './api.js';
 import { downloadLink } from './file-download.js';

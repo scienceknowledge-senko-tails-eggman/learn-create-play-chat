@@ -1,3 +1,9 @@
+/*
+ * Play Pillar — Chess computer player
+ * What it does: Picks a move for the computer side with a small search.
+ * Branch: pillar/play (merges to main)
+ * Connects to: ../games.js
+ */
 const values = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 
 function evaluation(game) {

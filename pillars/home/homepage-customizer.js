@@ -109,7 +109,7 @@ function cloneValue(value) {
     : JSON.parse(JSON.stringify(value));
 }
 
-function el(tag, text, className) {
+function makeElement(tag, text, className) {
   const node = document.createElement(tag);
   if (text !== undefined) node.textContent = text;
   if (className) node.className = className;
@@ -315,13 +315,13 @@ function initHomepageCustomizer() {
     for (const id of clean.shortcuts) {
       const item = OPTION_CATALOG[id];
       if (!item) continue;
-      const card = el('a');
+      const card = makeElement('a');
       card.href = item.href;
       card.dataset.destination = item.dest;
-      const art = el('span', undefined, 'destination-art');
+      const art = makeElement('span', undefined, 'destination-art');
       art.setAttribute('aria-hidden', 'true');
-      art.append(el('i'), el('i'), el('i'));
-      card.append(art, el('strong', t(item.title)), el('small', t(item.subtitle)));
+      art.append(makeElement('i'), makeElement('i'), makeElement('i'));
+      card.append(art, makeElement('strong', t(item.title)), makeElement('small', t(item.subtitle)));
       destinationsEl.append(card);
     }
   }
@@ -356,7 +356,7 @@ function initHomepageCustomizer() {
     if (shortcutsSection) {
       shortcutsSection.replaceChildren();
       if (clean.note) {
-        const noteEl = el('p', clean.note, 'homepage-personal-note');
+        const noteEl = makeElement('p', clean.note, 'homepage-personal-note');
         noteEl.dir = 'auto';
         shortcutsSection.append(noteEl);
       }
@@ -389,17 +389,17 @@ function initHomepageCustomizer() {
   function renderTopBars() {
     if (controlsBar) {
       controlsBar.replaceChildren();
-      const left = el('div', undefined, 'tool-actions');
-      const customizeBtn = el('button', t('Edit main page'), 'tool-button');
+      const left = makeElement('div', undefined, 'tool-actions');
+      const customizeBtn = makeElement('button', t('Edit main page'), 'tool-button');
       customizeBtn.type = 'button';
       customizeBtn.addEventListener('click', () => openDialog('customize'));
-      const syncBtn = el('button', t('Share with friends'), 'tool-button');
+      const syncBtn = makeElement('button', t('Share with friends'), 'tool-button');
       syncBtn.type = 'button';
       syncBtn.addEventListener('click', () => openDialog('community'));
       left.append(customizeBtn, syncBtn);
 
       if (roomState.invite && roomState.publish) {
-        const pushPartyBtn = el('button', t('Share my page with group'), 'primary');
+        const pushPartyBtn = makeElement('button', t('Share my page with group'), 'primary');
         pushPartyBtn.type = 'button';
         pushPartyBtn.addEventListener('click', () => {
           roomState.publish(activeConfig).catch(() => {});
@@ -409,16 +409,16 @@ function initHomepageCustomizer() {
       controlsBar.append(left);
 
       if (roomState.invite && roomState.config && !roomState.ignored && !previewLayout) {
-        const pill = el('div', undefined, 'homepage-sync-pill');
-        pill.append(el('span', t('Shared with your group')));
-        const keepPartyBtn = el('button', t('Save for me'), 'tool-button');
+        const pill = makeElement('div', undefined, 'homepage-sync-pill');
+        pill.append(makeElement('span', t('Shared with your group')));
+        const keepPartyBtn = makeElement('button', t('Save for me'), 'tool-button');
         keepPartyBtn.type = 'button';
         keepPartyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(roomState.config);
           saveLocalConfig(localConfig);
           renderTopBars();
         });
-        const ownBtn = el('button', t('Use my own'), 'tool-button');
+        const ownBtn = makeElement('button', t('Use my own'), 'tool-button');
         ownBtn.type = 'button';
         ownBtn.addEventListener('click', () => {
           roomState.ignored = true;
@@ -427,9 +427,9 @@ function initHomepageCustomizer() {
         pill.append(keepPartyBtn, ownBtn);
         controlsBar.append(pill);
       } else if (syncedRef && !previewLayout) {
-        const pill = el('div', undefined, 'homepage-sync-pill');
-        pill.append(el('span', `${t('Synced live with')} “${syncedRef.name}” (${syncedRef.ownerLabel})`));
-        const detachBtn = el('button', t('Stop syncing'), 'tool-button');
+        const pill = makeElement('div', undefined, 'homepage-sync-pill');
+        pill.append(makeElement('span', `${t('Synced live with')} “${syncedRef.name}” (${syncedRef.ownerLabel})`));
+        const detachBtn = makeElement('button', t('Stop syncing'), 'tool-button');
         detachBtn.type = 'button';
         detachBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(activeConfig);
@@ -446,14 +446,14 @@ function initHomepageCustomizer() {
     if (previewSlot) {
       previewSlot.replaceChildren();
       if (previewLayout) {
-        const banner = el('div', undefined, 'homepage-preview-banner');
-        const info = el('div');
+        const banner = makeElement('div', undefined, 'homepage-preview-banner');
+        const info = makeElement('div');
         info.append(
-          el('strong', `${t('Previewing shared main page')}: ${previewLayout.name}`),
-          el('span', ` · ${previewLayout.ownerLabel}`),
+          makeElement('strong', `${t('Previewing shared main page')}: ${previewLayout.name}`),
+          makeElement('span', ` · ${previewLayout.ownerLabel}`),
         );
-        const actions = el('div', undefined, 'tool-actions');
-        const followBtn = el('button', t('Sync live with this main page'), 'primary');
+        const actions = makeElement('div', undefined, 'tool-actions');
+        const followBtn = makeElement('button', t('Sync live with this main page'), 'primary');
         followBtn.type = 'button';
         followBtn.addEventListener('click', () => {
           syncedRef = sanitizeSyncRef({
@@ -468,7 +468,7 @@ function initHomepageCustomizer() {
           clearLayoutQueryParams();
           applyConfig(next);
         });
-        const copyBtn = el('button', t('Keep as my preference'), 'tool-button');
+        const copyBtn = makeElement('button', t('Keep as my preference'), 'tool-button');
         copyBtn.type = 'button';
         copyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(previewLayout.config);
@@ -479,7 +479,7 @@ function initHomepageCustomizer() {
           clearLayoutQueryParams();
           applyConfig(localConfig);
         });
-        const cancelBtn = el('button', t('Return to my main page'), 'tool-button');
+        const cancelBtn = makeElement('button', t('Return to my main page'), 'tool-button');
         cancelBtn.type = 'button';
         cancelBtn.addEventListener('click', () => {
           previewLayout = null;
@@ -502,19 +502,19 @@ function initHomepageCustomizer() {
     }
   }
 
-  const dialog = el('dialog', undefined, 'homepage-dialog');
+  const dialog = makeElement('dialog', undefined, 'homepage-dialog');
   dialog.setAttribute('aria-labelledby', 'homepage-dialog-title');
-  const dialogHead = el('div', undefined, 'homepage-dialog-head');
-  const dialogTitle = el('h2', t('Edit Main Page'));
+  const dialogHead = makeElement('div', undefined, 'homepage-dialog-head');
+  const dialogTitle = makeElement('h2', t('Edit Main Page'));
   dialogTitle.id = 'homepage-dialog-title';
-  const closeBtn = el('button', t('Close'), 'tool-button');
+  const closeBtn = makeElement('button', t('Close'), 'tool-button');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', () => dialog.close());
   dialogHead.append(dialogTitle, closeBtn);
 
-  const tabsBar = el('div', undefined, 'homepage-dialog-tabs');
+  const tabsBar = makeElement('div', undefined, 'homepage-dialog-tabs');
   tabsBar.setAttribute('role', 'tablist');
-  const dialogBody = el('div', undefined, 'homepage-dialog-body');
+  const dialogBody = makeElement('div', undefined, 'homepage-dialog-body');
   dialog.append(dialogHead, tabsBar, dialogBody);
   document.body.append(dialog);
 
@@ -526,7 +526,7 @@ function initHomepageCustomizer() {
   ];
   const tabButtons = new Map();
   for (const [id, label] of tabDefs) {
-    const btn = el('button', label, 'homepage-tab-btn');
+    const btn = makeElement('button', label, 'homepage-tab-btn');
     btn.type = 'button';
     btn.setAttribute('role', 'tab');
     btn.addEventListener('click', () => {
@@ -555,7 +555,7 @@ function initHomepageCustomizer() {
 
   function renderCustomizeTab() {
     const draft = cloneValue(activeConfig);
-    const status = el('p', '', 'tool-status');
+    const status = makeElement('p', '', 'tool-status');
     status.setAttribute('role', 'status');
 
     const updateLive = () => {
@@ -572,11 +572,11 @@ function initHomepageCustomizer() {
       applyConfig(localConfig);
     };
 
-    const presetWrap = el('div', undefined, 'homepage-field');
-    presetWrap.append(el('span', t('Quick presets (pick what you want on your main page)')));
-    const presetsRow = el('div', undefined, 'homepage-presets');
+    const presetWrap = makeElement('div', undefined, 'homepage-field');
+    presetWrap.append(makeElement('span', t('Quick presets (pick what you want on your main page)')));
+    const presetsRow = makeElement('div', undefined, 'homepage-presets');
     for (const preset of PRESETS) {
-      const btn = el('button', t(preset.name), 'tool-button');
+      const btn = makeElement('button', t(preset.name), 'tool-button');
       btn.type = 'button';
       btn.addEventListener('click', () => {
         Object.assign(draft, cloneValue(preset.config));
@@ -588,12 +588,12 @@ function initHomepageCustomizer() {
     presetWrap.append(presetsRow);
 
     // Main page available options picker (Games, Learning, Chat, etc. — hide the rest or add any back!)
-    const optionsWrap = el('div', undefined, 'homepage-field');
-    optionsWrap.append(el('span', t('Choose which options appear on your main page (uncheck to hide, check to add)')));
-    const picker = el('div', undefined, 'homepage-shortcut-picker');
+    const optionsWrap = makeElement('div', undefined, 'homepage-field');
+    optionsWrap.append(makeElement('span', t('Choose which options appear on your main page (uncheck to hide, check to add)')));
+    const picker = makeElement('div', undefined, 'homepage-shortcut-picker');
     for (const [id, info] of Object.entries(OPTION_CATALOG)) {
-      const chip = el('label', undefined, 'homepage-shortcut-chip');
-      const box = el('input');
+      const chip = makeElement('label', undefined, 'homepage-shortcut-chip');
+      const box = makeElement('input');
       box.type = 'checkbox';
       box.checked = draft.shortcuts.includes(id);
       box.addEventListener('change', () => {
@@ -605,32 +605,32 @@ function initHomepageCustomizer() {
         }
         updateLive();
       });
-      chip.append(box, el('span', t(info.title)));
+      chip.append(box, makeElement('span', t(info.title)));
       picker.append(chip);
     }
     optionsWrap.append(picker);
 
-    const filterNavLabel = el('label', undefined, 'homepage-shortcut-chip');
-    const filterNavBox = el('input');
+    const filterNavLabel = makeElement('label', undefined, 'homepage-shortcut-chip');
+    const filterNavBox = makeElement('input');
     filterNavBox.type = 'checkbox';
     filterNavBox.checked = Boolean(draft.filterNavigation);
     filterNavBox.addEventListener('change', () => {
       draft.filterNavigation = filterNavBox.checked;
       updateLive();
     });
-    filterNavLabel.append(filterNavBox, el('span', t('Also hide unchecked options from the top bar & sidebar')));
+    filterNavLabel.append(filterNavBox, makeElement('span', t('Also hide unchecked options from the top bar & sidebar')));
     optionsWrap.append(filterNavLabel);
 
-    const sectionsWrap = el('div', undefined, 'homepage-field');
-    sectionsWrap.append(el('span', t('Show, hide, and reorder main page sections')));
-    const sectionList = el('div', undefined, 'homepage-section-list');
+    const sectionsWrap = makeElement('div', undefined, 'homepage-field');
+    sectionsWrap.append(makeElement('span', t('Show, hide, and reorder main page sections')));
+    const sectionList = makeElement('div', undefined, 'homepage-section-list');
 
     function paintSections() {
       sectionList.replaceChildren();
       draft.sections.forEach((secId, index) => {
-        const row = el('div', undefined, 'homepage-section-row');
-        const toggleLabel = el('label');
-        const checkbox = el('input');
+        const row = makeElement('div', undefined, 'homepage-section-row');
+        const toggleLabel = makeElement('label');
+        const checkbox = makeElement('input');
         checkbox.type = 'checkbox';
         checkbox.checked = !draft.hiddenSections.includes(secId);
         checkbox.addEventListener('change', () => {
@@ -641,10 +641,10 @@ function initHomepageCustomizer() {
           }
           updateLive();
         });
-        toggleLabel.append(checkbox, el('span', t(SECTION_LABELS[secId] || secId)));
+        toggleLabel.append(checkbox, makeElement('span', t(SECTION_LABELS[secId] || secId)));
 
-        const arrows = el('div', undefined, 'homepage-section-arrows');
-        const upBtn = el('button', '↑', 'tool-button');
+        const arrows = makeElement('div', undefined, 'homepage-section-arrows');
+        const upBtn = makeElement('button', '↑', 'tool-button');
         upBtn.type = 'button';
         upBtn.disabled = index === 0;
         upBtn.setAttribute('aria-label', `${t('Move up')} ${SECTION_LABELS[secId]}`);
@@ -653,7 +653,7 @@ function initHomepageCustomizer() {
           updateLive();
           paintSections();
         });
-        const downBtn = el('button', '↓', 'tool-button');
+        const downBtn = makeElement('button', '↓', 'tool-button');
         downBtn.type = 'button';
         downBtn.disabled = index === draft.sections.length - 1;
         downBtn.setAttribute('aria-label', `${t('Move down')} ${SECTION_LABELS[secId]}`);
@@ -670,10 +670,10 @@ function initHomepageCustomizer() {
     paintSections();
     sectionsWrap.append(sectionList);
 
-    const fieldsWrap = el('div', undefined, 'homepage-field-grid');
+    const fieldsWrap = makeElement('div', undefined, 'homepage-field-grid');
 
-    const headlineLabel = el('label', t('Custom homepage headline'), 'homepage-field');
-    const headlineInput = el('input');
+    const headlineLabel = makeElement('label', t('Custom homepage headline'), 'homepage-field');
+    const headlineInput = makeElement('input');
     headlineInput.type = 'text';
     headlineInput.maxLength = 80;
     headlineInput.placeholder = defaultHeadline;
@@ -684,8 +684,8 @@ function initHomepageCustomizer() {
     });
     headlineLabel.append(headlineInput);
 
-    const subtitleLabel = el('label', t('Custom subtitle'), 'homepage-field');
-    const subtitleInput = el('input');
+    const subtitleLabel = makeElement('label', t('Custom subtitle'), 'homepage-field');
+    const subtitleInput = makeElement('input');
     subtitleInput.type = 'text';
     subtitleInput.maxLength = 160;
     subtitleInput.placeholder = defaultSubtitle;
@@ -696,8 +696,8 @@ function initHomepageCustomizer() {
     });
     subtitleLabel.append(subtitleInput);
 
-    const noteLabel = el('label', t('Personal note or party focus message (optional)'), 'homepage-field');
-    const noteInput = el('textarea');
+    const noteLabel = makeElement('label', t('Personal note or party focus message (optional)'), 'homepage-field');
+    const noteInput = makeElement('textarea');
     noteInput.rows = 2;
     noteInput.maxLength = 240;
     noteInput.placeholder = t('Optional note shown to yourself or your synced party…');
@@ -711,8 +711,8 @@ function initHomepageCustomizer() {
     });
     noteLabel.append(noteInput);
 
-    const styleLabel = el('label', t('Hero banner style'), 'homepage-field');
-    const styleSelect = el('select');
+    const styleLabel = makeElement('label', t('Hero banner style'), 'homepage-field');
+    const styleSelect = makeElement('select');
     for (const [val, label] of [['standard', 'Standard (with 3D clubhouse)'], ['compact', 'Compact banner'], ['minimal', 'Minimal (text only)']]) {
       styleSelect.append(new Option(t(label), val, false, draft.heroStyle === val));
     }
@@ -724,18 +724,18 @@ function initHomepageCustomizer() {
 
     fieldsWrap.append(headlineLabel, subtitleLabel, noteLabel, styleLabel);
 
-    const saveBox = el('form', undefined, 'homepage-save-box');
-    saveBox.append(el('strong', t('Save preference & sync with others')));
-    const nameLabel = el('label', t('Layout name'), 'homepage-field');
-    const nameInput = el('input');
+    const saveBox = makeElement('form', undefined, 'homepage-save-box');
+    saveBox.append(makeElement('strong', t('Save preference & sync with others')));
+    const nameLabel = makeElement('label', t('Layout name'), 'homepage-field');
+    const nameInput = makeElement('input');
     nameInput.type = 'text';
     nameInput.maxLength = 50;
     nameInput.required = true;
     nameInput.placeholder = t('My Main Page');
     nameLabel.append(nameInput);
 
-    const visLabel = el('label', t('Who can sync with this layout?'), 'homepage-field');
-    const visSelect = el('select');
+    const visLabel = makeElement('label', t('Who can sync with this layout?'), 'homepage-field');
+    const visSelect = makeElement('select');
     visSelect.append(
       new Option(t('Private (my preference across devices)'), 'private'),
       new Option(t('Invite link (anyone with my link can sync live)'), 'invite', true, true),
@@ -743,10 +743,10 @@ function initHomepageCustomizer() {
     );
     visLabel.append(visSelect);
 
-    const saveActions = el('div', undefined, 'tool-actions');
-    const saveBtn = el('button', t('Save & get sync link'), 'primary');
+    const saveActions = makeElement('div', undefined, 'tool-actions');
+    const saveBtn = makeElement('button', t('Save & get sync link'), 'primary');
     saveBtn.type = 'submit';
-    const resetBtn = el('button', t('Reset to default'), 'tool-button');
+    const resetBtn = makeElement('button', t('Reset to default'), 'tool-button');
     resetBtn.type = 'button';
     resetBtn.addEventListener('click', () => {
       Object.assign(draft, cloneValue(DEFAULT_CONFIG));
@@ -791,8 +791,8 @@ function initHomepageCustomizer() {
   }
 
   async function renderMyLayoutsTab() {
-    const status = el('p', t('Loading your saved layouts…'), 'tool-status');
-    const list = el('div', undefined, 'homepage-layout-list');
+    const status = makeElement('p', t('Loading your saved layouts…'), 'tool-status');
+    const list = makeElement('div', undefined, 'homepage-layout-list');
     dialogBody.append(status, list);
     try {
       await ensureSession();
@@ -804,14 +804,14 @@ function initHomepageCustomizer() {
       }
       status.textContent = t('Updating a shared layout automatically syncs to everyone following it.');
       for (const item of layouts) {
-        const card = el('div', undefined, 'homepage-layout-item');
-        const meta = el('div', undefined, 'homepage-layout-meta');
+        const card = makeElement('div', undefined, 'homepage-layout-item');
+        const meta = makeElement('div', undefined, 'homepage-layout-meta');
         meta.append(
-          el('strong', item.name),
-          el('small', `${t('Visibility')}: ${item.visibility}`),
+          makeElement('strong', item.name),
+          makeElement('small', `${t('Visibility')}: ${item.visibility}`),
         );
-        const actions = el('div', undefined, 'tool-actions');
-        const applyBtn = el('button', t('Load & edit'), 'tool-button');
+        const actions = makeElement('div', undefined, 'tool-actions');
+        const applyBtn = makeElement('button', t('Load & edit'), 'tool-button');
         applyBtn.type = 'button';
         applyBtn.addEventListener('click', () => {
           currentEditingId = item.id;
@@ -826,7 +826,7 @@ function initHomepageCustomizer() {
         actions.append(applyBtn);
 
         if (item.visibility === 'invite' || item.visibility === 'public') {
-          const shareBtn = el('button', t('Copy sync link'), 'primary');
+          const shareBtn = makeElement('button', t('Copy sync link'), 'primary');
           shareBtn.type = 'button';
           shareBtn.addEventListener('click', () => {
             const shareUrl = buildShareUrl(item);
@@ -839,7 +839,7 @@ function initHomepageCustomizer() {
         }
 
         const nextVis = item.visibility === 'public' ? 'private' : item.visibility === 'invite' ? 'public' : 'invite';
-        const visBtn = el('button', `${t('Make')} ${nextVis}`, 'tool-button');
+        const visBtn = makeElement('button', `${t('Make')} ${nextVis}`, 'tool-button');
         visBtn.type = 'button';
         visBtn.addEventListener('click', () => {
           request('/api/homepage/visibility', { id: item.id, visibility: nextVis })
@@ -847,7 +847,7 @@ function initHomepageCustomizer() {
             .catch((err) => { status.textContent = err?.message || t('Could not change visibility.'); });
         });
 
-        const delBtn = el('button', t('Delete'), 'tool-button');
+        const delBtn = makeElement('button', t('Delete'), 'tool-button');
         delBtn.type = 'button';
         delBtn.addEventListener('click', () => {
           request('/api/homepage/delete', { id: item.id })
@@ -865,13 +865,13 @@ function initHomepageCustomizer() {
   }
 
   async function renderCommunityTab() {
-    const partyBox = el('div', undefined, 'homepage-save-box');
-    partyBox.append(el('strong', t('Live party sync (Work together room)')));
+    const partyBox = makeElement('div', undefined, 'homepage-save-box');
+    partyBox.append(makeElement('strong', t('Live party sync (Work together room)')));
     if (roomState.invite) {
-      partyBox.append(el('p', t('You are in a Work Together party room. Sync your chosen main page options with everyone in your party live.'), 'tool-status'));
-      const partyActions = el('div', undefined, 'tool-actions');
+      partyBox.append(makeElement('p', t('You are in a Work Together party room. Sync your chosen main page options with everyone in your party live.'), 'tool-status'));
+      const partyActions = makeElement('div', undefined, 'tool-actions');
       if (roomState.publish) {
-        const pushBtn = el('button', t('Sync my main page to party now'), 'primary');
+        const pushBtn = makeElement('button', t('Sync my main page to party now'), 'primary');
         pushBtn.type = 'button';
         pushBtn.addEventListener('click', () => {
           roomState.ignored = false;
@@ -881,7 +881,7 @@ function initHomepageCustomizer() {
         partyActions.append(pushBtn);
       }
       if (roomState.config && roomState.ignored) {
-        const followPartyBtn = el('button', t('Follow party main page again'), 'tool-button');
+        const followPartyBtn = makeElement('button', t('Follow party main page again'), 'tool-button');
         followPartyBtn.type = 'button';
         followPartyBtn.addEventListener('click', () => {
           roomState.ignored = false;
@@ -892,8 +892,8 @@ function initHomepageCustomizer() {
       }
       partyBox.append(partyActions);
     } else {
-      partyBox.append(el('p', t('Open Work together at the top of this page to start a private party room (2–8 people) and sync everyone’s main page options live.'), 'tool-status'));
-      const openPartyBtn = el('button', t('Open Work together party panel'), 'tool-button');
+      partyBox.append(makeElement('p', t('Open Work together at the top of this page to start a private party room (2–8 people) and sync everyone’s main page options live.'), 'tool-status'));
+      const openPartyBtn = makeElement('button', t('Open Work together party panel'), 'tool-button');
       openPartyBtn.type = 'button';
       openPartyBtn.addEventListener('click', () => {
         dialog.close();
@@ -906,17 +906,17 @@ function initHomepageCustomizer() {
       partyBox.append(openPartyBtn);
     }
 
-    const inviteForm = el('form', undefined, 'homepage-save-box');
-    inviteForm.append(el('strong', t('Or sync with a friend’s layout link')));
-    const linkRow = el('div', undefined, 'homepage-accent-row');
-    const linkInput = el('input');
+    const inviteForm = makeElement('form', undefined, 'homepage-save-box');
+    inviteForm.append(makeElement('strong', t('Or sync with a friend’s layout link')));
+    const linkRow = makeElement('div', undefined, 'homepage-accent-row');
+    const linkInput = makeElement('input');
     linkInput.type = 'text';
     linkInput.placeholder = 'https://learn-create-play-chat.vercel.app/?layout=…&invite=…';
     linkInput.style.flex = '1 1 240px';
-    const joinBtn = el('button', t('Preview & sync'), 'primary');
+    const joinBtn = makeElement('button', t('Preview & sync'), 'primary');
     joinBtn.type = 'submit';
     linkRow.append(linkInput, joinBtn);
-    const inviteStatus = el('p', '', 'tool-status');
+    const inviteStatus = makeElement('p', '', 'tool-status');
     inviteForm.append(linkRow, inviteStatus);
 
     inviteForm.addEventListener('submit', async (event) => {
@@ -933,8 +933,8 @@ function initHomepageCustomizer() {
       }
     });
 
-    const galleryStatus = el('p', t('Loading shared community layouts…'), 'tool-status');
-    const galleryList = el('div', undefined, 'homepage-layout-list');
+    const galleryStatus = makeElement('p', t('Loading shared community layouts…'), 'tool-status');
+    const galleryList = makeElement('div', undefined, 'homepage-layout-list');
     dialogBody.append(partyBox, inviteForm, galleryStatus, galleryList);
 
     try {
@@ -946,14 +946,14 @@ function initHomepageCustomizer() {
       }
       galleryStatus.textContent = t('Choose any community layout to copy or sync live whenever its creator updates it.');
       for (const item of layouts) {
-        const card = el('div', undefined, 'homepage-layout-item');
-        const meta = el('div', undefined, 'homepage-layout-meta');
+        const card = makeElement('div', undefined, 'homepage-layout-item');
+        const meta = makeElement('div', undefined, 'homepage-layout-meta');
         meta.append(
-          el('strong', item.name),
-          el('small', `${t('Shared by')} ${item.ownerLabel}`),
+          makeElement('strong', item.name),
+          makeElement('small', `${t('Shared by')} ${item.ownerLabel}`),
         );
-        const actions = el('div', undefined, 'tool-actions');
-        const syncBtn = el('button', t('Sync live'), 'primary');
+        const actions = makeElement('div', undefined, 'tool-actions');
+        const syncBtn = makeElement('button', t('Sync live'), 'primary');
         syncBtn.type = 'button';
         syncBtn.addEventListener('click', () => {
           syncedRef = sanitizeSyncRef({ id: item.id, invite: '', name: item.name, ownerLabel: item.ownerLabel });
@@ -961,7 +961,7 @@ function initHomepageCustomizer() {
           applyConfig(item.config);
           dialog.close();
         });
-        const copyBtn = el('button', t('Keep as my preference'), 'tool-button');
+        const copyBtn = makeElement('button', t('Keep as my preference'), 'tool-button');
         copyBtn.type = 'button';
         copyBtn.addEventListener('click', () => {
           localConfig = normalizeConfig(item.config);

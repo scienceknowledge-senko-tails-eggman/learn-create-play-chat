@@ -1,3 +1,9 @@
+/*
+ * Play Pillar — 3D game table
+ * What it does: Draws the 3D table and pieces behind chess and Sudoku.
+ * Branch: pillar/play (merges to main)
+ * Connects to: ./games.js, ./scene.js
+ */
 import { ball, box, cylinder, stage, THREE } from './scene.js';
 
 const purple = '#6146a2',

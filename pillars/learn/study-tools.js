@@ -8,8 +8,8 @@ import { t } from './i18n.js';
 import { downloadLink } from './file-download.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
-const W = 1000,
-  H = 660;
+const BOARD_WIDTH = 1000,
+  BOARD_HEIGHT = 660;
 function svg(tag, fields = {}) {
   const element = document.createElementNS(SVG, tag);
   for (const [key, val] of Object.entries(fields)) element.setAttribute(key, val);
@@ -139,8 +139,8 @@ export function notebookTools(input) {
 
 function shape(mark) {
   const { points, color, id } = mark;
-  const first = points[0].map((v, i) => v * (i ? H : W));
-  const last = points.at(-1).map((v, i) => v * (i ? H : W));
+  const first = points[0].map((v, i) => v * (i ? BOARD_HEIGHT : BOARD_WIDTH));
+  const last = points.at(-1).map((v, i) => v * (i ? BOARD_HEIGHT : BOARD_WIDTH));
   const dx = last[0] - first[0],
     dy = last[1] - first[1];
   const properties = {
@@ -178,7 +178,7 @@ function shape(mark) {
       d: 'M' + first.join(',') + ' L' + end + ' M' + tip(0.5) + ' L' + end + ' L' + tip(-0.5),
     });
   } else {
-    node = svg('polyline', { ...properties, points: points.map(([x, y]) => x * W + ',' + y * H).join(' ') });
+    node = svg('polyline', { ...properties, points: points.map(([x, y]) => x * BOARD_WIDTH + ',' + y * BOARD_HEIGHT).join(' ') });
   }
   if (id) node.dataset.mark = id;
   return node;
@@ -186,7 +186,7 @@ function shape(mark) {
 
 export function whiteboard(root, editor, update) {
   const image = svg('svg', {
-    viewBox: '0 0 ' + W + ' ' + H,
+    viewBox: '0 0 ' + BOARD_WIDTH + ' ' + BOARD_HEIGHT,
     preserveAspectRatio: 'none',
     tabindex: '0',
     role: 'img',
@@ -335,8 +335,8 @@ export function whiteboard(root, editor, update) {
     if (motion) {
       e.preventDefault();
       position = position.map((value, i) => Math.max(0, Math.min(1, value + motion[i])));
-      cursor.setAttribute('cx', position[0] * W);
-      cursor.setAttribute('cy', position[1] * H);
+      cursor.setAttribute('cx', position[0] * BOARD_WIDTH);
+      cursor.setAttribute('cy', position[1] * BOARD_HEIGHT);
       advance(position);
     } else if (e.key === 'Enter' && mode !== 'erase') {
       e.preventDefault();
@@ -359,11 +359,11 @@ export function whiteboard(root, editor, update) {
   return {
     render,
     export(doc) {
-      const output = svg('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H });
-      output.append(svg('rect', { width: W, height: H, fill: '#faf7ff' }), ...drawings.map(shape));
+      const output = svg('svg', { viewBox: '0 0 ' + BOARD_WIDTH + ' ' + BOARD_HEIGHT, width: BOARD_WIDTH, height: BOARD_HEIGHT });
+      output.append(svg('rect', { width: BOARD_WIDTH, height: BOARD_HEIGHT, fill: '#faf7ff' }), ...drawings.map(shape));
       for (const item of doc.items) {
-        const x = item.x * (W - 230) + 8,
-          y = item.y * (H - 154) + 8;
+        const x = item.x * (BOARD_WIDTH - 230) + 8,
+          y = item.y * (BOARD_HEIGHT - 154) + 8;
         output.append(svg('rect', { x, y, width: 210, height: 134, rx: 9, fill: '#fff3c7' }));
         const lines = item.body.match(/.{1,27}(?:\s|$)|.{1,27}/gu) || [];
         lines.slice(0, 6).forEach((line, index) => {

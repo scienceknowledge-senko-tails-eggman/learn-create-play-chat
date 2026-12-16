@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — Download links
+ * What it does: Makes download buttons that work online and from the offline pack.
+ * Branch: main
+ * Connects to: ./media-url.js, ../learn/*, ./offline.js
+ */
 import { t } from './i18n.js';
 import { localMediaURL } from './media-url.js';
 

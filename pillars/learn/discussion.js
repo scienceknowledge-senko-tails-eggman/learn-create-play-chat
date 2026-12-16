@@ -1,3 +1,9 @@
+/*
+ * Learn Pillar — Lesson discussion
+ * What it does: Shows and posts comments under lessons and uploads.
+ * Branch: pillar/learn (merges to main)
+ * Connects to: ./library.js, ./uploads.js, ./api.js
+ */
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 

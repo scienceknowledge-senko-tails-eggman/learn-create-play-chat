@@ -1,3 +1,9 @@
+/*
+ * Play Pillar — Embedded web games
+ * What it does: Opens RetroArch, Ruffle, itch.io and other web games in the embed panel.
+ * Branch: pillar/play (merges to main)
+ * Connects to: ../games.html, ../fullscreen.js
+ */
 import { fullscreenControl } from '../fullscreen.js';
 import { t } from '../i18n.js';
 

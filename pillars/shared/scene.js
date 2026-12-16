@@ -1,3 +1,9 @@
+/*
+ * Shared Pillar — 3D scene helpers
+ * What it does: Small Three.js helpers (shapes, labels, stage) used by 3D pages.
+ * Branch: main
+ * Connects to: ./vendor/three.module.js, ../home/clubhouse-scene.js, ../play/games-table.js
+ */
 import * as THREE from './vendor/three.module.js';
 
 export { THREE };

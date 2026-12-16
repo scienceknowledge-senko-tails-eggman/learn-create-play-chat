@@ -62,20 +62,20 @@
   const hexLuminance = hex => {
     const parts = hex.slice(1).match(/../g);
     if (!parts) return 0.5;
-    const c = parts.map(v => {
-      const n = Number.parseInt(v, 16) / 255;
-      return n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
+    const channels = parts.map(hexPair => {
+      const value = Number.parseInt(hexPair, 16) / 255;
+      return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
     });
-    return c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   };
   const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
   const inkFor = lum => (contrast(lum, 0) >= contrast(lum, 1) ? '#141418' : '#f7f7fa');
   const mixHex = (base, accent, weight) => {
-    const b = base.slice(1).match(/../g);
-    const a = accent.slice(1).match(/../g);
-    if (!b || !a) return base;
-    return '#' + b.map((ch, idx) => {
-      const mixed = Math.round(Number.parseInt(ch, 16) * (1 - weight) + Number.parseInt(a[idx], 16) * weight);
+    const baseParts = base.slice(1).match(/../g);
+    const accentParts = accent.slice(1).match(/../g);
+    if (!baseParts || !accentParts) return base;
+    return '#' + baseParts.map((pair, index) => {
+      const mixed = Math.round(Number.parseInt(pair, 16) * (1 - weight) + Number.parseInt(accentParts[index], 16) * weight);
       return mixed.toString(16).padStart(2, '0');
     }).join('');
   };
@@ -160,9 +160,9 @@
     const validMotion = new Set(['calm', 'bouncy', 'floating', 'glow', 'off']);
     const validRadius = new Set(['sharp', 'normal', 'round']);
 
-    let wp = validWp.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
-    if (wp === 'photo' && !validPhoto) wp = 'none';
-    if (wp !== 'none') html.dataset.siteWallpaper = wp;
+    let wallpaper = validWp.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
+    if (wallpaper === 'photo' && !validPhoto) wallpaper = 'none';
+    if (wallpaper !== 'none') html.dataset.siteWallpaper = wallpaper;
     if (validSkin.has(customLook.skin) && customLook.skin !== 'default') html.dataset.siteSkin = customLook.skin;
     if (validMotion.has(customLook.motion) && customLook.motion !== 'calm') html.dataset.siteMotion = customLook.motion;
     if (validRadius.has(customLook.radius) && customLook.radius !== 'normal') html.dataset.siteRadius = customLook.radius;
@@ -171,6 +171,6 @@
     const dim = Number.isFinite(Number(customLook.dim)) ? Math.min(85, Math.max(10, Number(customLook.dim))) : 50;
     html.style.setProperty('--wallpaper-blur', `${blur}px`);
     html.style.setProperty('--wallpaper-dim', String((dim / 100).toFixed(2)));
-    if (wp === 'photo' && validPhoto) html.style.setProperty('--wallpaper-image', `url("${photo}")`);
+    if (wallpaper === 'photo' && validPhoto) html.style.setProperty('--wallpaper-image', `url("${photo}")`);
   }
 })();

@@ -1,36 +1,42 @@
+/*
+ * Create Pillar — Media Studio blank projects
+ * What it does: Starts new drawings, music and sound, or video storyboards from scratch.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./media-editor.js, ./i18n.js
+ */
 import { t } from './i18n.js';
 
 const colors = ['#e9defc', '#a5e6c7', '#f6d588', '#ffd8d2', '#6950a8'];
-function el(tag, text) {
+function makeElement(tag, text) {
   const node = document.createElement(tag);
   if (text) node.textContent = t(text);
   return node;
 }
 function button(text, handler) {
-  const action = el('button', text);
+  const action = makeElement('button', text);
   action.type = 'button';
   action.className = 'tool-button';
   action.addEventListener('click', handler);
   return action;
 }
 function field(title, type, value) {
-  const label = el('label', title);
-  const input = el('input');
+  const label = makeElement('label', title);
+  const input = makeElement('input');
   input.type = type;
   input.value = value;
   label.append(input);
   return [label, input];
 }
 function swatches() {
-  const label = el('label', 'Scene color'),
-    input = el('select');
+  const label = makeElement('label', 'Scene color'),
+    input = makeElement('select');
   for (const [i, name] of ['Purple', 'Green', 'Yellow', 'Pink', 'Deep violet'].entries())
     input.add(new Option(t(name), colors[i]));
   label.append(input);
   return [label, input];
 }
 function canvas(root, width, height, label) {
-  const screen = el('canvas');
+  const screen = makeElement('canvas');
   screen.width = width;
   screen.height = height;
   screen.setAttribute('aria-label', t(label));
@@ -43,7 +49,7 @@ function toFile(blob, name) {
 }
 
 function drawing(root, finish) {
-  const controls = el('div');
+  const controls = makeElement('div');
   controls.className = 'media-creator-tools';
   const [background, bg] = swatches();
   const [ink, pen] = field('Pen color', 'color', '#3b2961');
@@ -156,9 +162,9 @@ function sequencer(root, finish) {
   const [tempo, bpm] = field('Tempo (bpm)', 'number', 105);
   bpm.min = 50;
   bpm.max = 190;
-  const tools = el('div');
+  const tools = makeElement('div');
   tools.className = 'media-creator-tools';
-  const grid = el('div');
+  const grid = makeElement('div');
   grid.className = 'beat-grid';
   const pattern = beats.map(() => Array(16).fill(false));
   const defaults = [
@@ -174,7 +180,7 @@ function sequencer(root, finish) {
     slider.max = 100;
     tools.append(volume);
     gain.push(slider);
-    grid.append(el('strong', name));
+    grid.append(makeElement('strong', name));
     for (let step = 0; step < 16; step++) {
       const hit = button(String(step + 1), () => {
         pattern[row][step] = !pattern[row][step];
@@ -266,7 +272,7 @@ function sequencer(root, finish) {
     }),
     button('Use beat in editor', () => finish(toFile(waveform(...samples()), 'playground-beat.wav'))),
   );
-  const view = el('div');
+  const view = makeElement('div');
   view.className = 'beat-grid-wrap';
   view.append(grid);
   root.append(tools, view);
@@ -274,9 +280,9 @@ function sequencer(root, finish) {
 
 function video(root, finish, status) {
   const [screen, ctx] = canvas(root, 480, 270, 'Storyboard preview');
-  const timeline = el('ol');
+  const timeline = makeElement('ol');
   timeline.className = 'media-timeline';
-  const tools = el('div');
+  const tools = makeElement('div');
   tools.className = 'media-creator-tools';
   let scenes = [];
   let busy = false;
@@ -308,7 +314,7 @@ function video(root, finish, status) {
   function render() {
     timeline.replaceChildren(
       ...scenes.map((scene, index) => {
-        const row = el('li');
+        const row = makeElement('li');
         const [title, text] = field('Title or caption', 'text', scene.text);
         text.maxLength = 52;
         text.addEventListener('input', () => {
@@ -444,10 +450,10 @@ function video(root, finish, status) {
 }
 
 export function createBlankProjects(root, onFile) {
-  const nav = el('div');
+  const nav = makeElement('div');
   nav.className = 'tool-actions';
-  const panels = el('div');
-  const status = el('p');
+  const panels = makeElement('div');
+  const status = makeElement('p');
   status.setAttribute('role', 'status');
   const back = button('Back to studio', () => {
     const current = nav.querySelector('[aria-pressed="true"]');
@@ -470,7 +476,7 @@ export function createBlankProjects(root, onFile) {
     ['music', 'Music and sound', sequencer],
     ['storyboard', 'Video storyboard', video],
   ]) {
-    const panel = el('section');
+    const panel = makeElement('section');
     panel.hidden = true;
     panel.className = 'media-creator-panel';
     const toggle = button(name, () => {
