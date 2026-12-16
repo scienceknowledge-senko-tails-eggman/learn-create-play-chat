@@ -9,9 +9,9 @@ The **Home** pillar is its own separate top-level section right before Learn. It
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/` (`index.html`) | `index.html`, `governance.js`, `governance.css`, `homepage-customizer.js`, `homepage-customizer.css`, `clubhouse-scene.js` | Welcome hero, 4 pillar entry cards, Live Site Changes & Voting (`#votes`), section customizer + party sync, and 3D clubhouse preview |
+| `/` (`index.html`) | `index.html`, `governance.js`, `governance.css`, `homepage-customizer.js`, `homepage-customizer.css`, `usage-meter.js`, `usage-meter.css`, `clubhouse-scene.js` | Welcome hero, 4 pillar entry cards, Live Site Changes & Voting (`#votes`), free-plan usage meter, section customizer + party sync, and 3D clubhouse preview |
 | `/feedback.html` | `feedback.html`, `feedback.js`, `feedback.css` | Submit feature requests, bug reports, and ideas with privacy choices |
-| `/account.html` | `account.html`, `account.js`, `account.css` | Profile sign-in, avatar icon, and device badge privacy settings |
+| `/account.html` | `account.html`, `account.js`, `account.css` | Profile sign-in, avatar icon, online visitor identity privacy (`Anonymous`, `Guest`, `GitHub account`), and device badge privacy settings |
 | `/downloads.html` | `downloads.html`, `downloads.js`, `downloads.css` | Native app downloads for Windows, macOS, Linux, Android, and iOS (linked directly from **Apps** in the very top bar) |
 | `/offline.html` | `offline.html`, `manifest.webmanifest`, app icons | Offline fallback page and PWA install manifest |
 

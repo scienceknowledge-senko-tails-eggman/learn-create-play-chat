@@ -1,5 +1,5 @@
 import { Sandbox } from '@vercel/sandbox';
-import { randomBytes, createHash } from 'node:crypto';
+import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import {
   APP_CATALOG,
@@ -15,6 +15,12 @@ const snapshots = {
 };
 const digest = value => createHash('sha256').update(value).digest('hex');
 
+function safeDigestEqual(expectedHex, actualHex) {
+  if (typeof expectedHex !== 'string' || typeof actualHex !== 'string') return false;
+  if (expectedHex.length !== actualHex.length) return false;
+  return timingSafeEqual(Buffer.from(expectedHex, 'utf8'), Buffer.from(actualHex, 'utf8'));
+}
+
 async function applyNetworkPolicy(instance, networkPolicy) {
   if (typeof instance.updateNetworkPolicy === 'function') {
     await instance.updateNetworkPolicy(networkPolicy);
@@ -25,6 +31,8 @@ async function applyNetworkPolicy(instance, networkPolicy) {
 
 export default async function launch(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'no-referrer');
   if (req.method !== 'POST' || req.headers.origin !== 'https://' + req.headers.host ||
       !req.headers['content-type']?.startsWith('application/json')) {
     return res.status(403).end();
@@ -33,7 +41,7 @@ export default async function launch(req, res) {
   if (app === 'close' || app === 'network') {
     if (!/^shared-[a-f0-9]{24}$/.test(name) || typeof token !== 'string') return res.status(400).end();
     const instance = await Sandbox.get({ name });
-    if (instance.tags?.owner !== digest(token)) return res.status(403).end();
+    if (!safeDigestEqual(instance.tags?.owner, digest(token))) return res.status(403).end();
     if (app === 'close') {
       await instance.stop();
       return res.status(204).end();

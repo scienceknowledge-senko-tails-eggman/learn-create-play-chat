@@ -32,7 +32,7 @@
       <button class="primary" type="button" id="github-sign-in" disabled>Sign in with GitHub</button>
       <p id="github-setup-status" hidden>GitHub sign-in needs setup.</p>
       <details id="terminal-access">
-        <summary>Use the playground from a terminal</summary>
+        <summary>Use this site from a terminal</summary>
         <p>Open the terminal in your browser or use automatic setup for your own terminal. Browse topics, list notebooks, and check progress. Use AI when you want a suggestion.</p>
         <div class="tool-actions">
           <a class="tool-button" href="./terminal.html">Open browser terminal</a>
@@ -42,7 +42,7 @@
       </details>
     </section>
     <details class="tool-card" id="account-forms" hidden>
-      <summary>Use an existing playground account</summary>
+      <summary>Use an existing account</summary>
       <p id="account-link-help" hidden>Use your previous sign-in method once to link GitHub and keep your saved work.</p>
       <form class="tool-form" id="login">
         <label>Username, email, or phone <input name="identity" required maxlength="250" autocomplete="username webauthn"></label>
@@ -76,7 +76,7 @@
         <label>Presence indicator <select name="presence">
           <option value="hidden">Hide my status</option><option value="online">Show when online</option><option value="offline">Always appear offline</option>
         </select></label>
-        <label><input name="shareInterface" type="checkbox"> Share whether I am using the website or CLI when I appear online</label>
+        <label><input name="shareInterface" type="checkbox"> Share whether I am using the website or terminal when I appear online</label>
         <label><input name="discoverable" type="checkbox"> Let people find my profile</label>
         <label><input name="allowDm" type="checkbox"> Allow new direct messages</label>
         <div class="tool-actions">
