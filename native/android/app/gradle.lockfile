@@ -3,9 +3,9 @@
 # This file is expected to be part of source control.
 # To regenerate this file, run: ./gradlew :app:dependencies --write-locks
 androidx.activity:activity-ktx:1.9.3=compileClasspath,runtimeClasspath
-androidx.appcompat:appcompat:1.7.0=compileClasspath,runtimeClasspath
+androidx.appcompat:appcompat:1.8.0=compileClasspath,runtimeClasspath
 androidx.core:core-ktx:1.15.0=compileClasspath,runtimeClasspath
 androidx.swiperefreshlayout:swiperefreshlayout:1.2.0=compileClasspath,runtimeClasspath
-com.android.application:com.android.application.gradle.plugin:8.7.3=classpath
-org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.0.21=classpath
+com.android.application:com.android.application.gradle.plugin:8.8.2=classpath
+org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin:2.5.0=classpath
 empty=
