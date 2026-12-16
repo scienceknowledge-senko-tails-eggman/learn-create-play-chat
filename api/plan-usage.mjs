@@ -1,0 +1,113 @@
+// Public, read-only summary of how much of the GitHub Free and Vercel Hobby limits the site uses.
+// Tokens stay on the server. Only rounded totals are sent to visitors.
+import {
+  activeLimitMultiplier,
+  buildGithubRows,
+  buildVercelRow,
+  busiestPercent,
+  VERCEL_METRICS,
+  vercelProductsWithAllowance,
+} from './_plan-usage.mjs';
+
+const GITHUB_OWNER = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
+const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+let cachedSummary = null;
+
+function githubHeaders() {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'learn-create-play-chat-usage-meter' };
+  const token = process.env.GITHUB_TOKEN || process.env.RELEASES_GITHUB_TOKEN;
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
+async function readGithubJson(path) {
+  try {
+    const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}${path}`, { headers: githubHeaders() });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function loadGithub() {
+  const [repository, cacheUsage, release] = await Promise.all([
+    readGithubJson(''),
+    readGithubJson('/actions/cache/usage'),
+    readGithubJson('/releases/latest'),
+  ]);
+  const rows = buildGithubRows({ repository, cacheUsage, release });
+  return { plan: 'GitHub Free', available: rows.length > 0, rows };
+}
+
+async function readVercelJson(path, options = {}) {
+  const token = process.env.VERCEL_USAGE_TOKEN;
+  const teamId = process.env.VERCEL_USAGE_TEAM_ID;
+  const response = await fetch(`https://api.vercel.com${path}?${new URLSearchParams({ teamId })}`, {
+    ...options,
+    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+  });
+  if (!response.ok) throw new Error(`Vercel usage lookup failed (${response.status})`);
+  return response.json();
+}
+
+async function loadVercel() {
+  if (!process.env.VERCEL_USAGE_TOKEN || !process.env.VERCEL_USAGE_TEAM_ID) {
+    return { plan: 'Vercel Hobby', available: false, rows: [] };
+  }
+  try {
+    const to = new Date();
+    const from = new Date(to.getTime() - 30 * DAY_MS);
+    const [pricing, team] = await Promise.all([
+      readVercelJson('/v1/billing/pricing'),
+      readVercelJson(`/teams/${encodeURIComponent(process.env.VERCEL_USAGE_TEAM_ID)}`).catch(() => null),
+    ]);
+    const multiplier = activeLimitMultiplier(team?.billing);
+    const products = vercelProductsWithAllowance(pricing?.products);
+    const rows = await Promise.all(products.map(async product => {
+      const { metric } = VERCEL_METRICS[product.slug];
+      const answer = await readVercelJson('/v1/usage-metrics/query', {
+        method: 'POST',
+        body: JSON.stringify({
+          metric,
+          from: from.toISOString(),
+          to: to.toISOString(),
+          format: 'scalar',
+          views: { total: { groupBy: [] } },
+          userAgent: 'learn-create-play-chat-usage-meter',
+        }),
+      });
+      return buildVercelRow(product, answer, multiplier);
+    }));
+    const cleanRows = rows.filter(Boolean).sort((first, second) => second.percent - first.percent);
+    return { plan: 'Vercel Hobby', available: cleanRows.length > 0, rows: cleanRows };
+  } catch (error) {
+    console.error('Usage meter:', error?.message || error);
+    return { plan: 'Vercel Hobby', available: false, rows: [] };
+  }
+}
+
+async function loadSummary() {
+  if (cachedSummary && Date.now() < cachedSummary.expiresAt) return cachedSummary.summary;
+  const [github, vercel] = await Promise.all([loadGithub(), loadVercel()]);
+  const summary = {
+    updatedAt: new Date().toISOString(),
+    busiestPercent: busiestPercent([...github.rows, ...vercel.rows]),
+    github,
+    vercel,
+  };
+  cachedSummary = { expiresAt: Date.now() + CACHE_TTL_MS, summary };
+  return summary;
+}
+
+export async function GET() {
+  const summary = await loadSummary();
+  return new Response(JSON.stringify(summary), {
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
+      'X-Content-Type-Options': 'nosniff',
+    },
+  });
+}

@@ -1,0 +1,125 @@
+/* Live free-plan usage meter at the bottom of the home page. */
+.usage-meter {
+  margin-top: 32px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  color: var(--text);
+}
+.usage-meter:empty { display: none; }
+.usage-meter h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.usage-meter h3 { margin: 0; font-size: 1rem; }
+.usage-meter ul { margin: 0; padding: 0; list-style: none; }
+
+.usage-meter-header,
+.usage-card-heading,
+.usage-row-top,
+.usage-option-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.usage-card-hint,
+.usage-row-note,
+.usage-updated { margin: 0; color: var(--muted); font-size: .86rem; line-height: 1.4; }
+.usage-updated { display: inline-flex; align-items: center; gap: 8px; }
+.usage-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #1f9d55;
+  animation: usage-pulse 2s ease-in-out infinite;
+}
+
+.usage-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.usage-card {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--surface) 92%, var(--text));
+  transform-origin: center;
+}
+.usage-card.is-flipping { animation: usage-flip .45s ease-out; }
+.usage-flip-button {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: .84rem;
+  cursor: pointer;
+}
+.usage-flip-button:hover { border-color: var(--text); }
+.usage-flip-button:focus-visible { outline: 3px solid var(--purple); outline-offset: 2px; }
+
+.usage-card-summary { margin: 12px 0 8px; font-weight: 600; font-size: .92rem; }
+.usage-card-summary.is-medium { color: color-mix(in srgb, #d98a00 65%, var(--text)); }
+.usage-card-summary.is-high { color: color-mix(in srgb, #d92d20 70%, var(--text)); }
+.usage-rows,
+.usage-options { display: grid; gap: 12px; }
+.usage-row-name { font-weight: 600; font-size: .92rem; }
+.usage-row-percent { font-variant-numeric: tabular-nums; font-weight: 700; }
+.usage-row.is-unlimited .usage-row-percent { color: color-mix(in srgb, #1f9d55 70%, var(--text)); }
+
+.usage-track {
+  height: 12px;
+  margin: 6px 0 4px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+.usage-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background-color: #1f9d55;
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .28) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, .28) 50%, rgba(255, 255, 255, .28) 75%, transparent 75%);
+  background-size: 22px 22px;
+  transition: width 1.2s cubic-bezier(.2, .8, .2, 1);
+  animation: usage-stripes 1.4s linear infinite;
+}
+.usage-fill.is-medium { background-color: #d98a00; }
+.usage-fill.is-high { background-color: #d92d20; }
+
+.usage-option {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+.usage-option-top { justify-content: flex-start; margin-bottom: 4px; }
+.usage-option-kind {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--purple) 16%, transparent);
+  font-size: .76rem;
+  font-weight: 600;
+}
+.usage-option-cost { margin-left: auto; font-weight: 600; font-size: .86rem; }
+
+@keyframes usage-stripes { to { background-position: 22px 0; } }
+@keyframes usage-pulse { 50% { opacity: .35; } }
+@keyframes usage-flip {
+  from { transform: perspective(900px) rotateY(80deg); opacity: .3; }
+  to { transform: perspective(900px) rotateY(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .usage-fill { transition: none; animation: none; }
+  .usage-live-dot,
+  .usage-card.is-flipping { animation: none; }
+}
+@media (max-width: 730px) {
+  .usage-meter { padding: 14px; }
+  .usage-card { padding: 12px; }
+}
+.usage-card-footnote { margin-top: 12px; }

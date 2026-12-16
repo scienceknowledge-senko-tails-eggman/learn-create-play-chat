@@ -26,7 +26,7 @@ STATIC_FILES = (
     "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
     "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "offline-store.js",
     "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js",
-    "youtube-player.js", "youtube.css",
+    "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
 )
 NAV_SERVER_LINK = re.compile(
     r'<a\b[^>]*\bhref="\./(?:' + "|".join(SERVER_PAGES) + r')\.html[^"]*"[^>]*>.*?</a>',
