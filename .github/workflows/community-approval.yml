@@ -4,11 +4,13 @@ name: Community Approval
 # (https://learn-create-play-chat.vercel.app/#votes) before they can merge.
 # Sets the "Community approval" commit status. Other PRs pass right away.
 #
-# Safety: the pull_request_target job checks out nothing and runs no PR code. It only
-# asks for a workflow_dispatch run on main, which does the real check. So a PR can never
-# change the rule for itself or run its own code with write access.
+# Safety: the check itself only runs from main (schedule or workflow_dispatch) and reads
+# PRs through the API, so a PR cannot change the rule for itself. The pull_request job
+# runs no PR code; it only asks main for a quick check. (GitHub blocks pull_request_target
+# on public repositories by default, so it is not used.) If a PR edits that job, the
+# 15-minute schedule from main still sets the status.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
   schedule:
     # Pick up new votes from the site.
@@ -30,7 +32,7 @@ concurrency:
 
 jobs:
   request-check:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions:
@@ -46,7 +48,7 @@ jobs:
 
   approval:
     # Only main's copy of the rule may set the status.
-    if: github.event_name != 'pull_request_target' && github.ref_name == github.event.repository.default_branch
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
