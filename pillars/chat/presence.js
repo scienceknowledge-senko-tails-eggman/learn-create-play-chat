@@ -100,6 +100,50 @@ if (sidebarCounter) {
 }
 
 let latestPresence = null;
+let hasLeft = false;
+let hiddenLeaveTimer = null;
+let rosterRefreshTimer = null;
+let lastPingAt = 0;
+
+function sendLeaveSignal() {
+  if (hasLeft) return;
+  hasLeft = true;
+  if (!navigator.onLine) return;
+  try {
+    fetch(new URL('/api/presence', location.origin), {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-LCPC-Request': '1',
+      },
+      body: JSON.stringify({ section, leave: true }),
+      keepalive: true,
+      mode: 'same-origin',
+      credentials: 'same-origin',
+    }).catch(() => {});
+  } catch {
+    // Ignore errors during page unload.
+  }
+}
+
+function isAnyRosterOpen() {
+  return !headerPanel.hidden || Boolean(sidebarPanel && !sidebarPanel.hidden);
+}
+
+function syncRosterLiveRefresh() {
+  if (isAnyRosterOpen() && !document.hidden) {
+    if (!rosterRefreshTimer) {
+      rosterRefreshTimer = setInterval(() => {
+        if (!document.hidden && navigator.onLine && isAnyRosterOpen()) {
+          updatePresence().catch(() => {});
+        }
+      }, 8000);
+    }
+  } else if (rosterRefreshTimer) {
+    clearInterval(rosterRefreshTimer);
+    rosterRefreshTimer = null;
+  }
+}
 
 function kindBadgeInfo(kind) {
   if (kind === 'github') return { text: t('GitHub'), cls: 'is-github' };
@@ -235,10 +279,25 @@ function renderRosterInto(container, presence) {
   header.className = 'presence-roster-header';
   const title = document.createElement('strong');
   title.textContent = t('Who is here now');
+  const headerRight = document.createElement('div');
+  headerRight.className = 'presence-roster-header-right';
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'presence-refresh-btn';
+  refreshBtn.textContent = '↻';
+  refreshBtn.title = t('Refresh list');
+  refreshBtn.setAttribute('aria-label', t('Refresh list'));
+  refreshBtn.addEventListener('click', () => {
+    refreshBtn.disabled = true;
+    updatePresence().catch(() => {}).finally(() => {
+      refreshBtn.disabled = false;
+    });
+  });
   const count = document.createElement('span');
   count.className = 'presence-roster-total';
   count.textContent = String(presence.total || 0);
-  header.append(title, count);
+  headerRight.append(refreshBtn, count);
+  header.append(title, headerRight);
   container.append(header);
 
   const visitors = Array.isArray(presence.visitors) ? presence.visitors : [];
@@ -279,6 +338,7 @@ function closeHeaderPanel() {
   if (headerPanel.hidden) return;
   headerPanel.hidden = true;
   headerButton.setAttribute('aria-expanded', 'false');
+  syncRosterLiveRefresh();
 }
 
 function bindToggle(button, panel, isFloating = false) {
@@ -288,8 +348,12 @@ function bindToggle(button, panel, isFloating = false) {
     const opening = panel.hidden;
     panel.hidden = !opening;
     button.setAttribute('aria-expanded', String(opening));
-    if (opening && latestPresence) renderRosterInto(panel, latestPresence);
-    if (opening && isFloating) positionHeaderPanel();
+    if (opening) {
+      if (latestPresence) renderRosterInto(panel, latestPresence);
+      if (isFloating) positionHeaderPanel();
+      updatePresence().catch(() => {});
+    }
+    syncRosterLiveRefresh();
   });
 }
 
@@ -308,6 +372,8 @@ window.addEventListener('resize', positionHeaderPanel, { passive: true });
 window.addEventListener('scroll', positionHeaderPanel, { passive: true });
 
 export async function updatePresence(position = {}) {
+  hasLeft = false;
+  lastPingAt = Date.now();
   await request('/api/session', {});
   const device = await buildOutgoingDevicePayload();
   const privacyMode = getPresencePrivacyMode();
@@ -362,31 +428,38 @@ window.addEventListener('lcpc-presence-privacy', () => {
   }
 });
 
-if (section !== 'commons' && !document.querySelector('#commons-canvas')) {
-  let lastInputAt = Date.now();
-  let lastPingAt = 0;
+window.addEventListener('pagehide', sendLeaveSignal);
+window.addEventListener('beforeunload', sendLeaveSignal);
 
-  const pingIfActive = () => {
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    syncRosterLiveRefresh();
+    clearTimeout(hiddenLeaveTimer);
+    // If the user switches away or locks their phone for more than 12 seconds, mark them away.
+    hiddenLeaveTimer = setTimeout(() => {
+      if (document.hidden) sendLeaveSignal();
+    }, 12000);
+  } else {
+    clearTimeout(hiddenLeaveTimer);
+    hiddenLeaveTimer = null;
+    hasLeft = false;
+    updatePresence().catch(() => {});
+    syncRosterLiveRefresh();
+  }
+});
+
+if (section !== 'commons' && !document.querySelector('#commons-canvas')) {
+  const pingIfVisible = (force = false) => {
     const now = Date.now();
-    // Server presence window is 150s, so a 90s heartbeat keeps active visitors online with far fewer API calls.
-    if (!navigator.onLine || document.hidden || now - lastInputAt > 120000 || now - lastPingAt < 60000) return;
-    lastPingAt = now;
+    // Server presence window is 45s, so a 28s visible heartbeat keeps active visitors live without idle waste.
+    if (!navigator.onLine || document.hidden) return;
+    if (!force && now - lastPingAt < 22000) return;
     updatePresence().catch(() => {});
   };
 
-  const recordActivity = () => {
-    lastInputAt = Date.now();
-    pingIfActive();
-  };
-
-  for (const eventName of ['focus', 'pointerdown', 'keydown']) {
-    window.addEventListener(eventName, recordActivity, { passive: true });
-  }
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) recordActivity();
-  });
+  window.addEventListener('focus', () => pingIfVisible(true), { passive: true });
   // Wait briefly after page load so main page data loads first without database lock contention.
-  setTimeout(pingIfActive, 1200);
-  setInterval(pingIfActive, 90000);
-  window.addEventListener('online', pingIfActive);
+  setTimeout(() => pingIfVisible(true), 700);
+  setInterval(() => pingIfVisible(false), 28000);
+  window.addEventListener('online', () => pingIfVisible(true));
 }

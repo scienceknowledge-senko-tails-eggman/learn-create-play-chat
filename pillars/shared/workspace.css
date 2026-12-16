@@ -383,6 +383,34 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
   margin-bottom: .55rem;
   font-size: .86rem;
 }
+.presence-roster-header-right {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+}
+.presence-refresh-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid var(--line, #d8e1f0);
+  border-radius: 50%;
+  background: var(--theme-surface, #ffffff);
+  color: var(--muted, #525d75);
+  font-family: inherit;
+  font-size: .82rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+.presence-refresh-btn:hover {
+  color: var(--theme-accent, #2855c7);
+  border-color: var(--theme-accent, #2855c7);
+}
+.presence-refresh-btn:disabled {
+  opacity: .55;
+  cursor: default;
+}
 .presence-roster-total {
   padding: .12rem .5rem;
   border-radius: 999px;
