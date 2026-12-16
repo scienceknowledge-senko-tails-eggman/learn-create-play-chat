@@ -1,71 +1,162 @@
 /*
- * Chat Pillar — 3D Commons Hangout
- * What it does: Renders the shared 3D meeting space where online visitors
- * appear as avatars with device badges and live presence.
+ * Chat Pillar — 3D Commons Roaming World
+ * What it does: Renders a living, interactive 3D world with 4 themed zones,
+ * selectable visual art styles (Real, Retro, Pixel, Twilight), smooth WASD +
+ * jump + click-to-walk roaming, collectible stars, and live online visitors.
  * Branch: pillar/chat (merges to main)
  * Connects to: ./scene.js, ./presence.js, ./device-badge.js
  */
-
-import { box, ball, cylinder, linkModels, stage, THREE, textSprite } from './scene.js';
+import {
+  ball,
+  box,
+  cone,
+  crystal,
+  cylinder,
+  glowBall,
+  ring,
+  shinyBox,
+  stage,
+  tagInteractive,
+  texturedBox,
+  textSprite,
+  THREE,
+} from './scene.js';
 import { updatePresence } from './presence.js';
 import { createDeviceBadge, describeDevice } from './device-badge.js';
 import { t } from './i18n.js';
 
+const ART_KEY = 'lcpc:commons-art';
+const WORLD_STYLES = {
+  real: {
+    label: 'Real 3D',
+    artStyle: 'real',
+    sky: '#cfe7ff',
+    rim: '#ffe29c',
+    fog: 0.0085,
+    groundTex: 'paper',
+    groundA: '#78be74',
+    groundB: '#66aa62',
+    pathA: '#ece3d5',
+    pathB: '#d1c4b0',
+    treeLeaf: '#3f9656',
+    treeTop: '#5fc275',
+  },
+  retro: {
+    label: 'Retro Arcade',
+    artStyle: 'retro',
+    sky: '#1d1238',
+    rim: '#ff66b2',
+    fog: 0.013,
+    groundTex: 'retroGrid',
+    groundA: '#1d1438',
+    groundB: '#ff52a8',
+    pathA: '#2e1d5c',
+    pathB: '#49f2ff',
+    treeLeaf: '#9e47ff',
+    treeTop: '#49f2ff',
+  },
+  pixel: {
+    label: 'Pixel Voxel',
+    artStyle: 'pixel',
+    sky: '#9cd8ff',
+    rim: '#fff08a',
+    fog: 0.006,
+    groundTex: 'pixel',
+    groundA: '#64b85c',
+    groundB: '#52a14b',
+    pathA: '#e3d5b8',
+    pathB: '#cbb894',
+    treeLeaf: '#3b8c42',
+    treeTop: '#58b85b',
+  },
+  twilight: {
+    label: 'Twilight Cozy',
+    artStyle: 'painterly',
+    sky: '#2b244d',
+    rim: '#ffb870',
+    fog: 0.014,
+    groundTex: 'marble',
+    groundA: '#3b5761',
+    groundB: '#2f4652',
+    pathA: '#d9c5a9',
+    pathB: '#b89f7d',
+    treeLeaf: '#2c6b64',
+    treeTop: '#4c9c8c',
+  },
+};
+
+const SECTIONS = [
+  { x: -11, z: -11, color: '#7c52e8', name: 'Arcade', destination: './games.html', kind: 'arcade' },
+  { x: 11, z: -11, color: '#e6883e', name: 'Studio', destination: './media.html', kind: 'studio' },
+  { x: -11, z: 11, color: '#3b9fd1', name: 'Study Space', destination: './study.html', kind: 'study' },
+  { x: 11, z: 11, color: '#2ea885', name: 'Chat lounge', destination: './community.html', kind: 'lounge' },
+];
+
+const STAR_SPOTS = [
+  [-6, -6], [6, -6], [-6, 6], [6, 6],
+  [-16, 0], [16, 0], [0, -16], [0, 16],
+];
+
 const canvas = document.querySelector('#commons-canvas');
 const status = document.querySelector('#commons-status');
 const people = document.querySelector('#commons-people');
-const remote = new Map();
-const position = { x: 0, y: 0 };
-const sections = [
-  [-10, -10, '#8053d7', 'Arcade', './games.html'],
-  [10, -10, '#df8b43', 'Studio', './media.html'],
-  [-10, 10, '#4daad0', 'Study Space', './study.html'],
-  [10, 10, '#3aa487', 'Chat lounge', './community.html'],
-];
-let view;
-let walking = 0;
+const toggleWorldButton = document.querySelector('#toggle-commons-world');
+const worldSection = document.querySelector('#community-world-section');
 
-function building([x, z, color, name, destination], index) {
-  const sign = textSprite(t(name));
-  sign.position.y = 6.45;
-  const pavilion = new THREE.Group();
-  pavilion.position.set(x, 0, z);
-  pavilion.userData.destination = destination;
-  pavilion.add(box(color, 0, 0.2, 0, 7, 0.4, 7), sign);
-  if (index === 3) {
-    pavilion.add(cylinder(color, 0, 4.5, 0, 3, .6), cylinder('#fff0da', 0, 1.2, 0, 1.1, .24));
-    for (const [a, b] of [[-2,-2], [2,-2], [-2,2], [2,2]]) {
-      pavilion.add(cylinder('#fff0da', a, 2.3, b, .23, 4), ball('#bdf3cf', a, 4.84, b, .32));
-    }
-    return pavilion;
+const remote = new Map();
+const position = { x: 0, y: 5.5 };
+const keysHeld = new Set();
+const collectedStars = new Set();
+let walkTarget = null;
+let jumpVelocity = 0;
+let avatarY = 0;
+let activeStyle = (() => {
+  try {
+    const saved = localStorage.getItem(ART_KEY);
+    return Object.hasOwn(WORLD_STYLES, saved) ? saved : 'real';
+  } catch {
+    return 'real';
   }
-  pavilion.add(box('#fff0da', 0, 2, 0, 5.65, 3.6, 5.65));
-  if (index === 0) {
-    pavilion.add(box(color, 0, 4.18, 0, 6.25, .89, 6.25), box('#291b48', 0, 2.5, 2.9, 4.1, 1.55, .2));
-    for (const a of [-1.1,0,1.1]) pavilion.add(box('#c7f7bf', a, 2.5 + Math.abs(a) * .45, 3.04, .7, .66, .12));
-  } else if (index === 1) {
-    for (const a of [-1.92,0,1.92]) pavilion.add(box(color, a, 4.15, 0, 1.7, 1.25, 6).rotateZ(.2));
-    pavilion.add(box('#6e437f', 0, 2.45, 2.88, 3.4, 1.28, .2));
-  } else {
-    pavilion.add(box(color, 0, 4.16, 0, 6.25, .55, 6.25), box('#54809a', 0, 2.2, 2.89, 3.9, 2.14, .15));
-    for (const a of [-1.65,-.55,.55,1.65]) pavilion.add(box('#fff0da', a, 2.1, 3.03, .19, 2.37, .14));
-  }
-  return pavilion;
+})();
+
+let view = null;
+let worldRefs = null;
+let clock = 0;
+let lastFrameTime = performance.now();
+let syncTimer = null;
+
+function group(...items) {
+  const root = new THREE.Group();
+  root.add(...items);
+  return root;
 }
 
-function avatar(color, name, logo = '') {
+function isReducedMotion() {
+  return document.documentElement.hasAttribute('data-reduced-motion')
+    || matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function makeAvatar(color, name, logo = '', pixelMode = false) {
   const player = new THREE.Group();
-  player.add(
-    cylinder(color, 0, 1.25, 0, 0.62, 1.5),
-    ball('#ffc890', 0, 2.42, 0, 0.51),
-    box('#392957', -0.32, 0.29, 0, 0.42, 0.5, 0.78),
-    box('#392957', 0.32, 0.29, 0, 0.42, 0.5, 0.78),
-  );
-  const label = textSprite((logo ? logo + ' ' : '') + name);
-  label.position.y = 3.65;
-  player.add(label);
+  const body = pixelMode
+    ? shinyBox(color, 0, 1.25, 0, 1.0, 1.35, 0.72, 0.12)
+    : cylinder(color, 0, 1.25, 0, 0.56, 1.38);
+  const head = pixelMode
+    ? box('#ffcb94', 0, 2.34, 0, 0.84, 0.84, 0.84)
+    : ball('#ffcb94', 0, 2.38, 0, 0.48);
+  const eyeL = box('#231a3d', -0.17, 2.42, 0.42, 0.1, 0.12, 0.08);
+  const eyeR = box('#231a3d', 0.17, 2.42, 0.42, 0.1, 0.12, 0.08);
+  const legL = box('#2c214a', -0.28, 0.34, 0, 0.34, 0.62, 0.48);
+  const legR = box('#2c214a', 0.28, 0.34, 0, 0.34, 0.62, 0.48);
+  const shadow = cylinder('#1c1c2e', 0, 0.04, 0, 0.65, 0.03);
+  const label = textSprite((logo ? `${logo} ` : '') + name);
+  label.position.y = 3.55;
+  player.add(shadow, body, head, eyeL, eyeR, legL, legR, label);
+  player.userData.legs = [legL, legR];
+  player.userData.targetPos = new THREE.Vector3(0, 0, 0);
   return player;
 }
+
 function disposeAvatar(player) {
   player.removeFromParent();
   player.traverse((item) => {
@@ -73,63 +164,302 @@ function disposeAvatar(player) {
     if (item.isSprite) {
       item.material.map?.dispose();
       item.material.dispose();
+    } else if (item.userData?.ownMaterial) {
+      item.material?.dispose();
     }
   });
 }
-const self = avatar('#f4a34d', t('You'));
-try {
-  view = stage(canvas, { size: 31, target: [0, 0, 0], angle: 0, pitch: 1.1 });
-  view.scene.add(self, box('#dcd0f6', 0, -0.28, 0, 48, 0.5, 48));
-  for (let i = -22; i <= 22; i += 4) {
-    view.scene.add(box('#ece5fc', i, 0.02, 0, 3.85, 0.08, 3.85), box('#ece5fc', 0, 0.021, i, 3.85, 0.08, 3.85));
-  }
-  const buildings = sections.map((section, index) => building(section, index));
-  view.scene.add(...buildings);
-  linkModels(view, buildings);
-  for (const x of [-19, -5, 5, 19])
-    for (const z of [-19, -4, 4, 19]) {
-      view.scene.add(cylinder('#996540', x, 0.65, z, 0.23, 1.25), ball('#7bbd8d', x, 2.2, z, 1.05));
+
+function makeBuilding(spec, styleCfg) {
+  const { x, z, color, name, destination, kind } = spec;
+  const pavilion = new THREE.Group();
+  pavilion.position.set(x, 0, z);
+  pavilion.userData.destination = destination;
+  tagInteractive(pavilion, `enter:${destination}`, `Click to open ${name}`);
+
+  const base = shinyBox(color, 0, 0.24, 0, 7.6, 0.48, 7.6, 0.16);
+  const portalPad = ring(color, 0, 0.08, 4.7, 1.15, 0.08);
+  portalPad.rotation.x = Math.PI / 2;
+  const sign = textSprite(t(name));
+  sign.position.y = 6.95;
+  pavilion.add(base, portalPad, sign);
+
+  let spinner = null;
+  if (kind === 'arcade') {
+    pavilion.add(
+      box('#fff4e4', 0, 2.2, 0, 5.8, 3.8, 5.8),
+      shinyBox(color, 0, 4.45, 0, 6.4, 0.9, 6.4, 0.28),
+      shinyBox('#1d1538', 0, 2.4, 2.95, 4.2, 1.7, 0.2, 0.2),
+      ...[-1.15, 0, 1.15].map((px, i) => shinyBox(['#58f2b8', '#ffcf54', '#ff6495'][i], px, 2.4 + (i === 1 ? 0.32 : 0), 3.12, 0.72, 0.72, 0.14, 0.7)),
+    );
+    spinner = crystal('#58f2b8', 0, 5.65, 0, 0.65, 0.95);
+    pavilion.add(spinner);
+  } else if (kind === 'studio') {
+    pavilion.add(
+      box('#fff4e4', 0, 2.15, 0, 5.8, 3.7, 5.8),
+      ...[-1.95, 0, 1.95].map((sx) => shinyBox(color, sx, 4.35, 0, 1.75, 1.2, 6.1, 0.18).rotateZ(0.22)),
+      shinyBox('#3f2957', 0, 2.35, 2.94, 3.8, 1.5, 0.18, 0.2),
+    );
+    spinner = group(
+      crystal('#ff6495', -0.9, 5.5, 0, 0.42, 0.85),
+      crystal('#ffd452', 0, 5.85, 0, 0.48, 0.85),
+      crystal('#45c7ff', 0.9, 5.5, 0, 0.42, 0.85),
+    );
+    pavilion.add(spinner);
+  } else if (kind === 'study') {
+    pavilion.add(
+      box('#fff4e4', 0, 2.15, 0, 5.8, 3.7, 5.8),
+      cylinder(color, 0, 4.3, 0, 2.8, 0.75),
+      ball('#5bbce6', 0, 4.7, 0, 2.15),
+      box('#447294', 0, 2.15, 2.94, 3.9, 2.2, 0.16),
+    );
+    spinner = ring('#ffd452', 0, 5.1, 0, 2.75, 0.08);
+    spinner.rotation.x = 0.45;
+    pavilion.add(spinner);
+  } else {
+    // Cozy campfire lounge pavilion
+    const fire = glowBall('#ff9138', 0, 0.95, 0, 0.52, 1.15);
+    pavilion.add(
+      cylinder(color, 0, 4.65, 0, 3.3, 0.6),
+      cylinder('#5c4230', 0, 0.55, 0, 1.25, 0.22),
+      fire,
+    );
+    for (const [cx, cz] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) {
+      pavilion.add(cylinder('#fff0da', cx, 2.4, cz, 0.22, 4.2), glowBall('#b5f7d2', cx, 4.95, cz, 0.34, 0.85));
     }
-  view.render();
-} catch {
-  status.textContent = t('3D graphics are unavailable here. You can use the clubhouse links.');
+    spinner = fire;
+  }
+
+  return { pavilion, spinner, portalPad, spec };
 }
 
-function walk(dx, dy) {
-  if (!view) return;
-  position.x = Math.max(-23, Math.min(23, position.x + dx));
-  position.y = Math.max(-23, Math.min(23, position.y + dy));
-  self.rotation.y = Math.atan2(dx, dy);
-  cancelAnimationFrame(walking);
-  const fromX = self.position.x;
-  const fromY = self.position.z;
-  const reduced = document.documentElement.hasAttribute('data-reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const start = performance.now();
-  function step(now) {
-    const progress = reduced ? 1 : Math.min(1, (now - start) / 175);
-    const x = THREE.MathUtils.lerp(fromX, position.x, progress);
-    const y = THREE.MathUtils.lerp(fromY, position.y, progress);
-    self.position.set(x, Math.sin(progress * Math.PI) * .22, y);
-    view.focus(x * 0.54, 0, y * 0.54);
-    view.render();
-    if (progress < 1) walking = requestAnimationFrame(step);
+function makeTree(x, z, styleCfg) {
+  const isPixel = styleCfg.artStyle === 'pixel';
+  const tree = new THREE.Group();
+  tree.position.set(x, 0, z);
+  if (isPixel) {
+    tree.add(
+      box('#8a5733', 0, 0.9, 0, 0.55, 1.8, 0.55),
+      box(styleCfg.treeLeaf, 0, 2.2, 0, 2.1, 1.1, 2.1),
+      box(styleCfg.treeTop, 0, 3.15, 0, 1.35, 0.9, 1.35),
+    );
+  } else {
+    tree.add(
+      cylinder('#8a5733', 0, 0.85, 0, 0.24, 1.7),
+      cone(styleCfg.treeLeaf, 0, 2.15, 0, 1.35, 1.85, 12),
+      cone(styleCfg.treeTop, 0, 3.15, 0, 0.95, 1.45, 12),
+    );
   }
-  if (reduced) step(start);
-  else walking = requestAnimationFrame(step);
+  return tree;
 }
-let walkSyncTimer = null;
+
+function makeFountain(styleCfg) {
+  const root = new THREE.Group();
+  const basin = cylinder('#e8effa', 0, 0.28, 0, 2.6, 0.56);
+  const water = cylinder('#47c2ff', 0, 0.45, 0, 2.25, 0.24);
+  const spire = cylinder('#d8e2f2', 0, 1.25, 0, 0.45, 1.5);
+  const core = crystal('#58f2ff', 0, 2.45, 0, 0.42, 1.0);
+  const ripple = ring('#78e8ff', 0, 0.62, 0, 1.55, 0.055);
+  ripple.rotation.x = Math.PI / 2;
+  const droplets = Array.from({ length: 6 }, (_, i) => glowBall('#a6f2ff', 0, 1.8, 0, 0.13, 0.8));
+  root.add(basin, water, spire, core, ripple, ...droplets);
+  return { root, core, ripple, droplets };
+}
+
+function buildWorld(styleKey) {
+  const cfg = WORLD_STYLES[styleKey] || WORLD_STYLES.real;
+  if (view) view.destroy();
+  remote.clear();
+
+  view = stage(canvas, {
+    size: 29,
+    target: [position.x * 0.55, 1.2, position.y * 0.55],
+    angle: 0.28,
+    pitch: 0.78,
+    background: cfg.sky,
+    rimColor: cfg.rim,
+    fogDensity: cfg.fog,
+    artStyle: cfg.artStyle,
+  });
+
+  const ground = tagInteractive(
+    texturedBox(cfg.groundTex, cfg.groundA, cfg.groundB, 0, -0.3, 0, 50, 0.6, 50, { repeat: 8 }),
+    'walk-ground',
+    'Click ground to walk here',
+  );
+  const roadEW = texturedBox(cfg.groundTex, cfg.pathA, cfg.pathB, 0, 0.02, 0, 44, 0.08, 3.6, { repeat: 6 });
+  const roadNS = texturedBox(cfg.groundTex, cfg.pathA, cfg.pathB, 0, 0.025, 0, 3.6, 0.08, 44, { repeat: 6 });
+  view.scene.add(ground, roadEW, roadNS);
+
+  // Glowing ground target ring for click-to-walk
+  const targetRing = ring('#ffd452', 0, 0.1, 0, 0.9, 0.07);
+  targetRing.rotation.x = Math.PI / 2;
+  targetRing.visible = false;
+  view.scene.add(targetRing);
+
+  const fountain = makeFountain(cfg);
+  view.scene.add(fountain.root);
+
+  const buildings = SECTIONS.map((spec) => makeBuilding(spec, cfg));
+  view.scene.add(...buildings.map((b) => b.pavilion));
+
+  const trees = [];
+  for (const tx of [-19, -5.5, 5.5, 19]) {
+    for (const tz of [-19, -5.5, 5.5, 19]) {
+      if (Math.abs(tx) < 7 && Math.abs(tz) < 7) continue;
+      const tree = makeTree(tx, tz, cfg);
+      trees.push({ tree, phase: tx * 0.3 + tz * 0.5 });
+      view.scene.add(tree);
+    }
+  }
+
+  // Warm lamp posts along paths
+  for (const [lx, lz] of [[-4, -14], [4, -14], [-4, 14], [4, 14], [-14, -4], [14, -4], [-14, 4], [14, 4]]) {
+    view.scene.add(
+      cylinder('#3b3752', lx, 1.35, lz, 0.1, 2.7),
+      glowBall('#ffd87a', lx, 2.8, lz, 0.28, 1.05),
+    );
+  }
+
+  // Floating clouds overhead
+  const clouds = Array.from({ length: 5 }, (_, i) => {
+    const cloud = group(
+      box('#ffffff', 0, 0, 0, 3.4, 0.9, 1.8),
+      box('#ffffff', -1.2, 0.35, 0.2, 1.8, 0.75, 1.3),
+      box('#ffffff', 1.1, 0.28, -0.1, 1.6, 0.7, 1.2),
+    );
+    cloud.position.set(-18 + i * 9, 12.5 + (i % 2) * 1.4, -14 + (i % 3) * 12);
+    view.scene.add(cloud);
+    return cloud;
+  });
+
+  // Floating ambient fireflies
+  const fireflies = Array.from({ length: 14 }, (_, i) => {
+    const fly = glowBall(cfg.rim, 0, 2, 0, 0.11, 1.0);
+    view.scene.add(fly);
+    return { fly, angle: i * 1.3, radius: 5 + (i % 5) * 3.4, y: 1.4 + (i % 4) * 0.7 };
+  });
+
+  // Collectible exploration stars
+  const stars = STAR_SPOTS.map(([sx, sz], i) => {
+    const star = crystal('#ffd94a', sx, 1.35, sz, 0.42, 1.05);
+    star.visible = !collectedStars.has(i);
+    view.scene.add(star);
+    return { star, x: sx, z: sz, index: i };
+  });
+
+  const selfAvatar = makeAvatar('#f4a34d', t('You'), '', cfg.artStyle === 'pixel');
+  selfAvatar.position.set(position.x, 0, position.y);
+  view.scene.add(selfAvatar);
+
+  worldRefs = { cfg, selfAvatar, fountain, buildings, trees, clouds, fireflies, stars, targetRing, ground };
+  canvas.dataset.artStyle = cfg.artStyle;
+  view.render();
+}
+
+function mountWorldHud() {
+  const parent = canvas?.parentElement;
+  if (!canvas || !parent) return null;
+  let bar = document.querySelector('#commons-hud-bar');
+  if (!bar) {
+    bar = document.createElement('div');
+    bar.id = 'commons-hud-bar';
+    bar.className = 'commons-hud-bar';
+    canvas.insertAdjacentElement('beforebegin', bar);
+  }
+  bar.replaceChildren();
+
+  const styleGroup = document.createElement('div');
+  styleGroup.className = 'commons-style-picker';
+  styleGroup.setAttribute('role', 'group');
+  styleGroup.setAttribute('aria-label', t('World art style'));
+
+  const styleBtns = [];
+  for (const [key, cfg] of Object.entries(WORLD_STYLES)) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'commons-style-btn';
+    btn.textContent = t(cfg.label);
+    btn.setAttribute('aria-pressed', String(activeStyle === key));
+    btn.addEventListener('click', () => {
+      activeStyle = key;
+      try { localStorage.setItem(ART_KEY, key); } catch { /* ignore */ }
+      for (const b of styleBtns) b.setAttribute('aria-pressed', String(b === btn));
+      buildWorld(activeStyle);
+      void refresh();
+    });
+    styleBtns.push(btn);
+    styleGroup.append(btn);
+  }
+
+  const infoGroup = document.createElement('div');
+  infoGroup.className = 'commons-hud-stats';
+  const starBadge = document.createElement('span');
+  starBadge.className = 'commons-star-badge';
+  starBadge.textContent = `★ ${collectedStars.size}/${STAR_SPOTS.length}`;
+  const hintText = document.createElement('span');
+  hintText.className = 'commons-hint-text';
+  hintText.textContent = t('WASD / Click ground to walk · Space to jump · Click buildings to enter');
+  infoGroup.append(starBadge, hintText);
+
+  bar.append(styleGroup, infoGroup);
+  return { starBadge, hintText };
+}
+
+const hudNodes = canvas ? mountWorldHud() : null;
+
+if (canvas) {
+  try {
+    buildWorld(activeStyle);
+  } catch {
+    if (status) status.textContent = t('3D graphics are unavailable here. You can use the clubhouse links.');
+  }
+}
+
 function scheduleWalkSync() {
-  clearTimeout(walkSyncTimer);
-  walkSyncTimer = setTimeout(() => void refresh(), 500);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => void refresh(), 600);
 }
+
+// Click-to-walk on ground OR click building to enter!
+let pointerStart = null;
+canvas?.addEventListener('pointerdown', (event) => {
+  if (event.button === 0) pointerStart = [event.clientX, event.clientY];
+});
+canvas?.addEventListener('pointerup', (event) => {
+  if (!pointerStart || event.button !== 0 || !view || !worldRefs) return;
+  const dist = Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]);
+  pointerStart = null;
+  if (dist > 8) return;
+
+  const buildingRoots = worldRefs.buildings.map((b) => b.pavilion);
+  const bHit = view.pickHit(event.clientX, event.clientY, buildingRoots);
+  if (bHit?.hitAction?.startsWith('enter:')) {
+    location.assign(bHit.hitAction.slice(6));
+    return;
+  }
+
+  const pt = view.pickPoint(event.clientX, event.clientY, [worldRefs.ground]);
+  if (pt) {
+    const nx = THREE.MathUtils.clamp(pt.x, -22, 22);
+    const nz = THREE.MathUtils.clamp(pt.z, -22, 22);
+    walkTarget = { x: nx, z: nz };
+    worldRefs.targetRing.position.set(nx, 0.1, nz);
+    worldRefs.targetRing.visible = true;
+    scheduleWalkSync();
+  }
+});
+
 for (const button of document.querySelectorAll('[data-walk]')) {
   button.addEventListener('click', () => {
-    walk(...button.dataset.walk.split(',').map(Number));
+    const [dx, dy] = button.dataset.walk.split(',').map(Number);
+    walkTarget = {
+      x: THREE.MathUtils.clamp(position.x + dx * 2.5, -22, 22),
+      z: THREE.MathUtils.clamp(position.y + dy * 2.5, -22, 22),
+    };
     scheduleWalkSync();
   });
 }
-const toggleWorldButton = document.querySelector('#toggle-commons-world');
-const worldSection = document.querySelector('#community-world-section');
 
 if (toggleWorldButton && worldSection) {
   toggleWorldButton.addEventListener('click', () => {
@@ -141,78 +471,205 @@ if (toggleWorldButton && worldSection) {
   });
 }
 
-function handleMoveKey(event) {
-  if (worldSection?.hidden) return;
-  const activeTag = document.activeElement?.tagName;
-  if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || document.activeElement?.isContentEditable) {
-    return;
-  }
-  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
-  const move = {
-    ArrowLeft: [-1, 0],
-    ArrowRight: [1, 0],
-    ArrowUp: [0, -1],
-    ArrowDown: [0, 1],
-    a: [-1, 0],
-    d: [1, 0],
-    w: [0, -1],
-    s: [0, 1],
-  }[key];
-  if (!move) return;
-  event.preventDefault();
-  walk(...move);
-  scheduleWalkSync();
+function isTypingInField() {
+  const tag = document.activeElement?.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(document.activeElement?.isContentEditable);
 }
-window.addEventListener('keydown', handleMoveKey);
+
+window.addEventListener('keydown', (event) => {
+  if (worldSection?.hidden || isTypingInField()) return;
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(key)) {
+    keysHeld.add(key);
+    walkTarget = null;
+    if (key.startsWith('Arrow')) event.preventDefault();
+  } else if (key === ' ' && avatarY <= 0.01) {
+    event.preventDefault();
+    jumpVelocity = 6.2;
+  }
+});
+window.addEventListener('keyup', (event) => {
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  if (keysHeld.delete(key)) scheduleWalkSync();
+});
+
+function animateWorld(now) {
+  requestAnimationFrame(animateWorld);
+  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  lastFrameTime = now;
+  if (!view || !worldRefs || document.hidden || worldSection?.hidden) return;
+
+  const reduced = isReducedMotion();
+  if (!reduced) clock += dt;
+
+  // Smooth WASD + Click-to-Walk movement
+  let vx = 0;
+  let vz = 0;
+  if (keysHeld.has('ArrowLeft') || keysHeld.has('a')) vx -= 1;
+  if (keysHeld.has('ArrowRight') || keysHeld.has('d')) vx += 1;
+  if (keysHeld.has('ArrowUp') || keysHeld.has('w')) vz -= 1;
+  if (keysHeld.has('ArrowDown') || keysHeld.has('s')) vz += 1;
+
+  if (vx === 0 && vz === 0 && walkTarget) {
+    const dx = walkTarget.x - position.x;
+    const dz = walkTarget.z - position.y;
+    const dist = Math.hypot(dx, dz);
+    if (dist > 0.35) {
+      vx = dx / dist;
+      vz = dz / dist;
+    } else {
+      walkTarget = null;
+      worldRefs.targetRing.visible = false;
+    }
+  }
+
+  const moving = vx !== 0 || vz !== 0;
+  if (moving) {
+    const mag = Math.hypot(vx, vz) || 1;
+    const speed = keysHeld.has('Shift') ? 11.5 : 7.2;
+    position.x = THREE.MathUtils.clamp(position.x + (vx / mag) * speed * dt, -22, 22);
+    position.y = THREE.MathUtils.clamp(position.y + (vz / mag) * speed * dt, -22, 22);
+    const targetRot = Math.atan2(vx, vz);
+    worldRefs.selfAvatar.rotation.y = targetRot;
+  }
+
+  // Smooth jump physics
+  if (jumpVelocity !== 0 || avatarY > 0) {
+    avatarY += jumpVelocity * dt;
+    jumpVelocity -= 18 * dt;
+    if (avatarY <= 0) {
+      avatarY = 0;
+      jumpVelocity = 0;
+    }
+  }
+
+  const bob = moving && !reduced ? Math.abs(Math.sin(clock * 11)) * 0.16 : 0;
+  worldRefs.selfAvatar.position.set(position.x, avatarY + bob, position.y);
+  const [legL, legR] = worldRefs.selfAvatar.userData.legs || [];
+  if (legL && legR) {
+    const swing = moving && !reduced ? Math.sin(clock * 11) * 0.45 : 0;
+    legL.rotation.x = swing;
+    legR.rotation.x = -swing;
+  }
+
+  view.focus(position.x * 0.65, 1.2, position.y * 0.65);
+
+  // Collect exploration stars when walking close!
+  for (const item of worldRefs.stars) {
+    if (!item.star.visible) continue;
+    item.star.rotation.y = clock * 2.2 + item.index;
+    item.star.position.y = 1.35 + Math.sin(clock * 3 + item.index) * 0.22;
+    if (Math.hypot(position.x - item.x, position.y - item.z) < 1.85) {
+      item.star.visible = false;
+      collectedStars.add(item.index);
+      if (hudNodes?.starBadge) {
+        hudNodes.starBadge.textContent = `★ ${collectedStars.size}/${STAR_SPOTS.length}`;
+      }
+      if (status) {
+        status.textContent = collectedStars.size === STAR_SPOTS.length
+          ? t('All 8 world stars collected!')
+          : t('Found a star! ({n}/{total})', { n: collectedStars.size, total: STAR_SPOTS.length });
+      }
+    }
+  }
+
+  // Animate world life (fountain, clouds, trees, fireflies, buildings, remote players)
+  if (!reduced) {
+    worldRefs.fountain.core.rotation.y = clock * 1.4;
+    worldRefs.fountain.core.position.y = 2.45 + Math.sin(clock * 2.4) * 0.14;
+    const rip = (clock * 0.8) % 1;
+    worldRefs.fountain.ripple.scale.setScalar(0.5 + rip * 0.85);
+    worldRefs.fountain.droplets.forEach((drop, i) => {
+      const a = (i / 6) * Math.PI * 2 + clock * 1.2;
+      const p = (clock * 1.1 + i * 0.16) % 1;
+      drop.position.set(Math.cos(a) * (0.4 + p * 1.45), 1.9 + Math.sin(p * Math.PI) * 1.2 - p * 1.1, Math.sin(a) * (0.4 + p * 1.45));
+    });
+    for (const b of worldRefs.buildings) {
+      if (b.spinner) b.spinner.rotation.y = clock * 1.1;
+      b.portalPad.scale.setScalar(1 + Math.sin(clock * 3) * 0.05);
+    }
+    for (const tObj of worldRefs.trees) {
+      tObj.tree.rotation.z = Math.sin(clock * 1.4 + tObj.phase) * 0.025;
+    }
+    for (const cloud of worldRefs.clouds) {
+      cloud.position.x += dt * 0.55;
+      if (cloud.position.x > 25) cloud.position.x = -25;
+    }
+    for (const f of worldRefs.fireflies) {
+      const a = f.angle + clock * 0.35;
+      f.fly.position.set(Math.cos(a) * f.radius, f.y + Math.sin(clock * 2 + f.angle) * 0.35, Math.sin(a) * f.radius);
+    }
+    if (worldRefs.targetRing.visible) {
+      worldRefs.targetRing.scale.setScalar(0.85 + Math.sin(clock * 6) * 0.14);
+    }
+  }
+
+  for (const token of remote.values()) {
+    const target = token.userData.targetPos;
+    if (target) {
+      token.position.x = THREE.MathUtils.lerp(token.position.x, target.x, Math.min(1, dt * 5));
+      token.position.z = THREE.MathUtils.lerp(token.position.z, target.z, Math.min(1, dt * 5));
+    }
+  }
+
+  view.render();
+}
+
+if (canvas) requestAnimationFrame(animateWorld);
+
 async function refresh() {
   if (document.hidden || !navigator.onLine || worldSection?.hidden) return;
   try {
-    const result = await updatePresence({ section: 'commons', ...position });
+    const result = await updatePresence({ section: 'commons', x: Math.round(position.x * 10) / 10, y: Math.round(position.y * 10) / 10 });
     const nearby = result.people || [];
     const active = new Set(nearby.map((person) => person.id || person.handle));
-    for (const [key, token] of remote)
+    for (const [key, token] of remote) {
       if (!active.has(key)) {
         disposeAvatar(token);
         remote.delete(key);
       }
-    people.replaceChildren(
-      ...nearby.map((person) => {
-        const key = person.id || person.handle;
-        const display = person.handle ? '@' + person.handle : (person.name || t('Guest'));
-        const deviceSummary = describeDevice(person.device);
-        const spriteLabel = deviceSummary ? `${display} [${deviceSummary.split(' · ')[0]}]` : display;
-        if (view) {
-          let token = remote.get(key);
-          if (!token) {
-            token = avatar(person.isGuest ? '#5aa9d6' : '#8e6cde', spriteLabel, person.logo);
-            remote.set(key, token);
-            view.scene.add(token);
+    }
+    if (people) {
+      people.replaceChildren(
+        ...nearby.map((person) => {
+          const key = person.id || person.handle;
+          const display = person.handle ? '@' + person.handle : (person.name || t('Guest'));
+          const deviceSummary = describeDevice(person.device);
+          const spriteLabel = deviceSummary ? `${display} [${deviceSummary.split(' · ')[0]}]` : display;
+          if (view && worldRefs) {
+            let token = remote.get(key);
+            if (!token) {
+              token = makeAvatar(person.isGuest ? '#5aa9d6' : '#8e6cde', spriteLabel, person.logo, worldRefs.cfg.artStyle === 'pixel');
+              token.position.set(person.x, 0, person.y);
+              remote.set(key, token);
+              view.scene.add(token);
+            }
+            token.userData.targetPos.set(person.x, 0, person.y);
           }
-          token.position.set(person.x, 0, person.y);
-        }
-        const item = document.createElement('li');
-        if (person.handle) {
-          const link = document.createElement('a');
-          link.textContent = person.logo + ' @' + person.handle;
-          link.href = './community.html#person=' + encodeURIComponent(person.handle);
-          item.append(link);
-        } else {
-          const span = document.createElement('span');
-          span.textContent = `${person.logo || '👤'} ${person.name || t('Guest')}`;
-          item.append(span);
-        }
-        const badge = createDeviceBadge(person.device);
-        if (badge) item.append(' ', badge);
-        return item;
-      }),
-    );
-    document.querySelector('#commons-empty').hidden = nearby.length > 0;
-    view?.render();
+          const item = document.createElement('li');
+          if (person.handle) {
+            const link = document.createElement('a');
+            link.textContent = `${person.logo} @${person.handle}`;
+            link.href = './community.html#person=' + encodeURIComponent(person.handle);
+            item.append(link);
+          } else {
+            const span = document.createElement('span');
+            span.textContent = `${person.logo || '👤'} ${person.name || t('Guest')}`;
+            item.append(span);
+          }
+          const badge = createDeviceBadge(person.device);
+          if (badge) item.append(' ', badge);
+          return item;
+        }),
+      );
+    }
+    const emptyEl = document.querySelector('#commons-empty');
+    if (emptyEl) emptyEl.hidden = nearby.length > 0;
   } catch {
     /* The local Commons stays available if the connection drops. */
   }
 }
-// When embedded inside Community, wait briefly so room bootstrap completes first and shares the session cache.
+
 if (worldSection) {
   setTimeout(() => void refresh(), 1500);
 } else {
