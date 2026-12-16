@@ -79,8 +79,8 @@ SECTIONS = frozenset({
     "terminal", "youtube", "music", "cli", "downloads",
 })
 LIFETIME = 90 * 86400
-PRESENT = 150
-PRESENCE_CLEANUP_INTERVAL = 300
+PRESENT = 45
+PRESENCE_CLEANUP_INTERVAL = 180
 _last_presence_cleanup = 0
 
 
@@ -416,6 +416,9 @@ def _commons_people(db, user, now):
 
 
 def ping(db, user, data):
+    if data.get("leave") is True:
+        db.execute("DELETE FROM site_presence WHERE user = ?", (user,))
+        return {"left": True}
     client = data.get("_session_interface")
     section = "cli" if client == "cli" else data.get("section")
     if not isinstance(section, str) or section not in SECTIONS or (section == "cli" and client != "cli"):

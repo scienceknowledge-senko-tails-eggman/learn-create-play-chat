@@ -78,6 +78,20 @@ class PresencePrivacyTests(unittest.TestCase):
         me = [v for v in fallback_res["visitors"] if v["isYou"]][0]
         self.assertEqual(me["kind"], "guest")
 
+    def test_leave_immediately_removes_visitor_from_online_roster(self):
+        self.assertLessEqual(people.PRESENT, 60)
+        people.ping(self.db, "guest_user", {"section": "home"})
+        before = people.ping(self.db, "gh_user", {"section": "home"})
+        self.assertEqual(before["total"], 2)
+
+        left = people.ping(self.db, "guest_user", {"section": "home", "leave": True})
+        self.assertTrue(left.get("left"))
+
+        after = people.ping(self.db, "gh_user", {"section": "home"})
+        self.assertEqual(after["total"], 1)
+        self.assertEqual(len(after["visitors"]), 1)
+        self.assertEqual(after["visitors"][0]["handle"], "sayed")
+
 
 if __name__ == "__main__":
     unittest.main()
