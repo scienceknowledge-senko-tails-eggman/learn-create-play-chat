@@ -60,36 +60,36 @@ const ALLOWED_PERMISSIONS = new Set([
 const PLACEHOLDER_DMI = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
 
 function simplifyVendor(raw) {
-  const vendorName = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
-  if (!vendorName || PLACEHOLDER_DMI.test(vendorName)) return '';
-  if (/asustek|asus/i.test(vendorName)) return 'ASUS';
-  if (/^dell/i.test(vendorName)) return 'Dell';
-  if (/hewlett|^hp\b/i.test(vendorName)) return 'HP';
-  if (/lenovo/i.test(vendorName)) return 'Lenovo';
-  if (/micro-star|^msi\b/i.test(vendorName)) return 'MSI';
-  if (/^acer/i.test(vendorName)) return 'Acer';
-  if (/microsoft/i.test(vendorName)) return 'Microsoft';
-  if (/gigabyte/i.test(vendorName)) return 'Gigabyte';
-  if (/framework/i.test(vendorName)) return 'Framework';
-  if (/system76/i.test(vendorName)) return 'System76';
-  if (/valve/i.test(vendorName)) return 'Valve';
-  if (/raspberry\s*pi/i.test(vendorName)) return 'Raspberry Pi';
-  if (/apple/i.test(vendorName)) return 'Apple';
-  if (/razer/i.test(vendorName)) return 'Razer';
-  if (/samsung/i.test(vendorName)) return 'Samsung';
-  if (/lg\s*elec/i.test(vendorName)) return 'LG';
-  return vendorName.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!s || PLACEHOLDER_DMI.test(s)) return '';
+  if (/asustek|asus/i.test(s)) return 'ASUS';
+  if (/^dell/i.test(s)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(s)) return 'HP';
+  if (/lenovo/i.test(s)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
+  if (/^acer/i.test(s)) return 'Acer';
+  if (/microsoft/i.test(s)) return 'Microsoft';
+  if (/gigabyte/i.test(s)) return 'Gigabyte';
+  if (/framework/i.test(s)) return 'Framework';
+  if (/system76/i.test(s)) return 'System76';
+  if (/valve/i.test(s)) return 'Valve';
+  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
+  if (/apple/i.test(s)) return 'Apple';
+  if (/razer/i.test(s)) return 'Razer';
+  if (/samsung/i.test(s)) return 'Samsung';
+  if (/lg\s*elec/i.test(s)) return 'LG';
+  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
 function stripParentheticals(text) {
-  let result = '';
+  let out = '';
   let depth = 0;
-  for (const character of text) {
-    if (character === '(') depth += 1;
-    else if (character === ')' && depth > 0) depth -= 1;
-    else if (depth === 0) result += character;
+  for (const ch of text) {
+    if (ch === '(') depth += 1;
+    else if (ch === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) out += ch;
   }
-  return result.trim();
+  return out.trim();
 }
 
 function simplifyModel(raw, vendor = '') {
