@@ -37,7 +37,7 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 ## 4. Safe Shipping Rules (Never Bypass Checks)
 
 1. **Work on a feature branch or pillar branch** (`pillar/learn`, `pillar/create`, `pillar/play`, `pillar/chat`), then open a **Pull Request into `main`**.
-2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests` and `SonarCloud Code Analysis`) to pass before merging.
+2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests`, `SonarCloud Code Analysis`, and `Community approval`) to pass before merging.
 3. **After merging to `main`, keep pillar branches synced (`0` ahead, `0` behind)** so GitHub stays tidy.
 4. **Respect accessibility & calm defaults:** Keep Focus Mode, Reduce Motion, High Contrast, and keyboard controls working.
 
@@ -48,3 +48,23 @@ node --test tests/*.mjs
 PYTHONPATH=community python3 -m unittest discover -s tests
 npm run build
 ```
+
+## 6. AI Changes Need Approval in Votes (Guardrail)
+
+Every pull request shows up in **Votes** on the home page. A change made with an AI agent merges only after:
+
+- **the owner approves it in Votes**, or **10 community members approve it**. The community can still reject with 10 votes, even over the owner.
+
+Rules for AI agents:
+
+1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
+2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. Pushing new commits after approval needs a new approval.
+3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, or the owner settings in `community/governance.py` to get around it.
+4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
+
+## 7. Easy to Maintain (Humans & AI)
+
+- **One job per file.** Give it a short header comment (what it does, branch, connects to).
+- **Add a test with each change**, next to similar tests in `tests/`.
+- **Update `pillars/pillars.json`** when you add a page or backend module.
+- **Remove dead code instead of commenting it out.** Git keeps the history.

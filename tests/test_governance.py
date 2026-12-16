@@ -27,11 +27,16 @@ class GovernanceTests(unittest.TestCase):
         conn.row_factory = sqlite3.Row
         return conn
 
-    def _create_user(self, user_id, name, handle=None):
+    def _create_user(self, user_id, name, handle=None, github_id=None):
         self.db.execute("INSERT INTO sessions VALUES (?, ?)", (user_id, name))
         if handle:
             self.db.execute("INSERT INTO accounts (user, handle) VALUES (?, ?)", (user_id, handle))
+        if github_id:
+            self.db.execute("INSERT INTO connected_accounts VALUES ('github', ?, ?)", (github_id, user_id))
         self.db.commit()
+
+    def _create_owner(self, user_id="owner-1"):
+        self._create_user(user_id, "Owner", handle="member-0wner0", github_id=governance.DEFAULT_OWNER_GITHUB_IDS)
 
     def test_privacy_options_hide_excluded_identity_fields(self):
         both = governance.format_attribution("alice", "Google Antigravity (Gemini)", "both")
@@ -65,7 +70,7 @@ class GovernanceTests(unittest.TestCase):
 
     def test_countdown_allows_mid_vote_switch_confirmation_and_overrides_owner_after_expiry(self):
         t0 = 1_800_000_000
-        self._create_user("owner-1", "Owner", handle="sayedon")
+        self._create_owner()
         self._create_user("author-1", "Alex")
         proposal = self.service.create_local_proposal(self.db, "author-1", {
             "kind": "feature",
@@ -150,7 +155,7 @@ class GovernanceTests(unittest.TestCase):
 
     def test_ten_rejections_override_owner_approval_after_countdown(self):
         t0 = 1_800_000_000
-        self._create_user("owner-1", "Owner", handle="sayedon")
+        self._create_owner()
         self._create_user("author-1", "Sam")
         proposal = self.service.create_local_proposal(self.db, "author-1", {
             "kind": "other",
@@ -178,6 +183,15 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(finalized["status"], "denied")
         self.assertEqual(finalized["progressPct"], 100)
         self.assertTrue(finalized["overrodeOwner"])
+
+    def test_owner_names_alone_do_not_grant_owner_rights(self):
+        for user_id, handle in (("fake-1", "owner"), ("fake-2", "sayedon"), ("fake-3", "scienceknowledge-senko-tails-eggman")):
+            self._create_user(user_id, "Not the owner", handle=handle)
+            self.assertFalse(self.service.is_owner(self.db, user_id))
+        self._create_user("other-github", "Other", handle="member-abc123", github_id="999")
+        self.assertFalse(self.service.is_owner(self.db, "other-github"))
+        self._create_owner("real-owner")
+        self.assertTrue(self.service.is_owner(self.db, "real-owner"))
 
     def test_non_owner_cannot_use_owner_action(self):
         self._create_user("guest-1", "Guest")

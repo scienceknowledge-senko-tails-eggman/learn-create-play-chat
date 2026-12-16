@@ -9,3 +9,4 @@ Read `AGENTS.md` and `pillars/pillars.json` before editing any code.
 2. **No accidental overrides:** Check `git status` and existing behavior before editing. Never delete working features or move CDN bundles out of `prototype/`.
 3. **Plain, balanced English:** Use readable names (`themeButton`, `makeElement`)—not 1-letter cryptic names and not long verbose paragraphs. Keep explanations concise for autistic/ADHD readers.
 4. **Verify and PR cleanly:** Run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build`. Open a PR into `main` and never bypass required GitHub checks.
+5. **AI changes need approval:** Credit yourself with a `Co-Authored-By:` line in every commit. Never merge until the `Community approval` check passes: the owner approves in Votes, or 10 community members do. Never edit the guardrail files to get around it. See `AGENTS.md` section 6.

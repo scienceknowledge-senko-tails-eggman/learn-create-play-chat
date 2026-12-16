@@ -17,6 +17,8 @@ import people
 VOTE_THRESHOLD = 10
 DEFAULT_CONFIRMATION_SECONDS = 300
 SYNC_CACHE_SECONDS = 180
+# GitHub account ID of the repository owner (scienceknowledge-senko-tails-eggman).
+DEFAULT_OWNER_GITHUB_IDS = "114259095"
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
 PROPOSAL_KINDS = ("feature", "bug", "other")
 AI_PATTERNS = (
@@ -326,17 +328,16 @@ class Governance:
         self.confirmation_seconds = confirmation_seconds
         self.github = "https://github.com/" + self.repo
         self.api_base = "https://api.github.com/repos/" + self.repo
+        # The owner is found by linked GitHub account ID, which nobody else can claim.
+        # Handles are only trusted when a deployment lists them on purpose.
         self.owner_handles = {
             handle.strip().casefold()
-            for handle in os.getenv(
-                "LCPC_OWNER_HANDLES",
-                "scienceknowledge-senko-tails-eggman,sayedon,owner",
-            ).split(",")
+            for handle in os.getenv("LCPC_OWNER_HANDLES", "").split(",")
             if handle.strip()
         }
         self.owner_github_ids = {
             subject.strip()
-            for subject in os.getenv("LCPC_OWNER_GITHUB_IDS", "").split(",")
+            for subject in os.getenv("LCPC_OWNER_GITHUB_IDS", DEFAULT_OWNER_GITHUB_IDS).split(",")
             if subject.strip()
         }
         self.sync_lock = Lock()
@@ -815,6 +816,7 @@ class Governance:
             "myVote": my_vote,
             "myConfirmed": my_confirmed,
             "ownerDecision": proposal["owner_decision"],
+            "ownerDecidedAt": proposal["owner_decided_at"],
             "githubState": proposal["github_state"],
             "deployState": proposal["deploy_state"],
             "syncNote": proposal["sync_note"],

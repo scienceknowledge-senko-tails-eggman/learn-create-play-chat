@@ -1,0 +1,175 @@
+"""Community approval check for AI-made pull requests.
+
+What it does: Sets a "Community approval" commit status on each open PR. A PR made with
+an AI agent passes only after the owner approves it in Votes, or the community approves
+it with 10 votes. Other PRs pass right away.
+Branch: main (runs from .github/workflows/community-approval.yml)
+Connects to: community/governance.py (AI names), /api/governance (live votes)
+
+Safety: it only reads PR data through the GitHub API. It never runs code from a PR.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "community"))
+from governance import AI_PATTERNS, parse_proposal_marker  # noqa: E402
+
+API = "https://api.github.com"
+STATUS_CONTEXT = "Community approval"
+VOTES_URL = "https://learn-create-play-chat.vercel.app/#votes"
+# Lines that name the tool that wrote a change. Only these are searched, so a normal
+# word like "cursor" in a title never marks a PR as AI-made.
+AI_CREDIT_LINE = re.compile(r"^\s*(co-authored-by:|generated with|made with|assisted-by:|written by|ai:)(.*)$",
+                            re.IGNORECASE | re.MULTILINE)
+AI_BOT_LOGINS = ("copilot", "devin-ai", "gemini-code-assist", "codex", "claude", "cursor", "jules", "sweep-ai")
+AI_EMAIL_PARTS = ("noreply@anthropic.com", "+claude@users.noreply.github.com", "copilot", "openai.com", "cursor")
+
+
+def find_ai_name(text):
+    """Return the AI tool named in `text`, or an empty string."""
+    folded = text.casefold()
+    for display, needles in AI_PATTERNS:
+        if any(needle in folded for needle in needles):
+            return display
+    return ""
+
+
+def detect_ai(pull, commits):
+    """Return the AI tool that helped make this PR, or an empty string."""
+    body = pull.get("body") or ""
+    marker, _ = parse_proposal_marker(body)
+    if marker.get("ai"):
+        return str(marker["ai"])[:60]
+    if any(label.get("name", "").casefold() in ("ai", "ai-made", "ai-generated") for label in pull.get("labels", [])):
+        return "AI assistant"
+    author = (pull.get("user") or {}).get("login", "").casefold()
+    if any(part in author for part in AI_BOT_LOGINS):
+        return find_ai_name(author) or "AI assistant"
+
+    credits = [match.group(2) for match in AI_CREDIT_LINE.finditer(body)]
+    for commit in commits:
+        details = commit.get("commit", {})
+        credits.extend(match.group(2) for match in AI_CREDIT_LINE.finditer(details.get("message", "")))
+        for person in (details.get("author") or {}, details.get("committer") or {}):
+            email = (person.get("email") or "").casefold()
+            if any(part in email for part in AI_EMAIL_PARTS):
+                credits.append(f"{person.get('name', '')} {email}")
+        for account in (commit.get("author") or {}, commit.get("committer") or {}):
+            login = (account.get("login") or "").casefold()
+            if any(part in login for part in AI_BOT_LOGINS):
+                credits.append(login)
+    for credit in credits:
+        name = find_ai_name(credit)
+        if name:
+            return name
+    return ""
+
+
+def parse_time(value):
+    """Turn a GitHub time string or a Unix timestamp into seconds."""
+    if value in (None, ""):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
+
+
+def decide(ai_name, proposal, last_commit_time):
+    """Return (state, description) for the commit status. States: success, pending, failure."""
+    if not ai_name:
+        return "success", "Not an AI-made change."
+    if proposal is None:
+        return "pending", f"{ai_name} change: waiting for it to appear in Votes."
+    final = proposal.get("finalOutcome")
+    owner = proposal.get("ownerDecision")
+    if final == "denied":
+        return "failure", "The community voted no (10 rejections)."
+    if final == "approved":
+        approved_at = parse_time(proposal.get("finalizedAt"))
+        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+            return "pending", "New commits came after the community vote. A new approval is needed."
+        return "success", "Approved by the community vote."
+    if owner == "denied":
+        return "failure", "The owner said no in Votes. 10 community approvals can still pass it."
+    if owner == "approved":
+        approved_at = parse_time(proposal.get("ownerDecidedAt"))
+        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+            return "pending", "New commits came after the owner approved. Approve again in Votes."
+        return "success", "Approved by the owner in Votes."
+    return "pending", f"{ai_name} change: needs owner approval or 10 community approvals in Votes."
+
+
+def call(method, url, token=None, payload=None):
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "learn-create-play-chat-community-approval"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    data = None
+    if payload is not None:
+        data = json.dumps(payload).encode()
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(url, data=data, method=method, headers=headers)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.loads(response.read() or b"null")
+
+
+def load_proposals(site):
+    """Return {pr number: proposal}. Returns None when the live votes cannot be read."""
+    try:
+        feed = call("GET", f"{site.rstrip('/')}/api/governance?sync=1")
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+    return {
+        int(item["githubNumber"]): item
+        for item in feed.get("proposals", [])
+        if item.get("githubKind") == "pr" and item.get("githubNumber")
+    }
+
+
+def check_pull(repository, token, pull, proposals, dry_run):
+    commits = call("GET", f"{API}/repos/{repository}/pulls/{pull['number']}/commits?per_page=100", token)
+    ai_name = detect_ai(pull, commits)
+    commit_times = [parse_time((commit.get("commit", {}).get("committer") or {}).get("date")) for commit in commits]
+    last_commit_time = max((time for time in commit_times if time is not None), default=None)
+    if ai_name and proposals is None:
+        state, description = "pending", "Could not read the live votes. Will check again soon."
+    else:
+        state, description = decide(ai_name, (proposals or {}).get(pull["number"]), last_commit_time)
+    print(f"PR #{pull['number']}: {state} - {description}")
+    if not dry_run:
+        call("POST", f"{API}/repos/{repository}/statuses/{pull['head']['sha']}", token, {
+            "state": state,
+            "context": STATUS_CONTEXT,
+            "description": description[:140],
+            "target_url": VOTES_URL,
+        })
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Set the Community approval status on open PRs.")
+    parser.add_argument("--pull", type=int, help="only check this PR number")
+    parser.add_argument("--dry-run", action="store_true", help="print results without setting statuses")
+    options = parser.parse_args()
+    token = os.environ["GITHUB_TOKEN"]
+    repository = os.environ["GITHUB_REPOSITORY"]
+    site = os.environ.get("SITE_URL", "https://learn-create-play-chat.vercel.app")
+
+    if options.pull:
+        pulls = [call("GET", f"{API}/repos/{repository}/pulls/{options.pull}", token)]
+    else:
+        pulls = call("GET", f"{API}/repos/{repository}/pulls?state=open&per_page=100", token)
+    proposals = load_proposals(site)
+    for pull in pulls:
+        if pull.get("state") == "open":
+            check_pull(repository, token, pull, proposals, options.dry_run)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

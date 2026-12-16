@@ -18,3 +18,4 @@
 ## Hard Guardrails
 - Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
+- AI-made changes merge only after the owner approves in Votes or 10 community members do (`Community approval` check). Credit the AI in every commit. See AGENTS.md section 6.
