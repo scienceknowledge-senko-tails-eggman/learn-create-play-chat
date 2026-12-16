@@ -69,8 +69,12 @@ for (const dep of readyProduction) {
   keepIds.add(dep.uid);
 }
 
+// Keep everything from the last 24 hours. Vercel counts deleted deployments toward the
+// daily limit, and the home page usage meter can only count the ones still listed.
+const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
 const toDelete = all.filter((dep) => {
   if (keepIds.has(dep.uid)) return false;
+  if (Number(dep.createdAt ?? dep.created) > dayAgo) return false;
   const state = dep.readyState || dep.state;
   if (state === 'BUILDING' || state === 'INITIALIZING' || state === 'QUEUED') return false;
   return true;

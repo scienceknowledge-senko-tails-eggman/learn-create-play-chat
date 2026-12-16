@@ -2,10 +2,12 @@
 // Tokens stay on the server. Only rounded totals are sent to visitors.
 import {
   activeLimitMultiplier,
+  buildDeploymentRows,
   buildGithubRows,
   buildVercelRow,
   busiestPercent,
   VERCEL_METRICS,
+  vercelPauseNotice,
   vercelProductsWithAllowance,
 } from './_plan-usage.mjs';
 
@@ -41,15 +43,31 @@ async function loadGithub() {
   return { plan: 'GitHub Free', available: rows.length > 0, rows };
 }
 
-async function readVercelJson(path, options = {}) {
+async function readVercelJson(path, options = {}, query = {}) {
   const token = process.env.VERCEL_USAGE_TOKEN;
   const teamId = process.env.VERCEL_USAGE_TEAM_ID;
-  const response = await fetch(`https://api.vercel.com${path}?${new URLSearchParams({ teamId })}`, {
+  const response = await fetch(`https://api.vercel.com${path}?${new URLSearchParams({ ...query, teamId })}`, {
     ...options,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   if (!response.ok) throw new Error(`Vercel usage lookup failed (${response.status})`);
   return response.json();
+}
+
+// Lists every deployment made in the last 24 hours across the team (100 per page).
+async function loadDeploymentTimes(now) {
+  const times = [];
+  let until = null;
+  for (let page = 0; page < 5; page += 1) {
+    const query = { limit: '100', since: String(now - DAY_MS) };
+    if (until) query.until = String(until);
+    const answer = await readVercelJson('/v6/deployments', {}, query);
+    const deployments = Array.isArray(answer?.deployments) ? answer.deployments : [];
+    times.push(...deployments.map(deployment => Number(deployment.createdAt ?? deployment.created)));
+    until = answer?.pagination?.next;
+    if (!until || deployments.length === 0) break;
+  }
+  return times;
 }
 
 async function loadVercel() {
@@ -80,8 +98,12 @@ async function loadVercel() {
       });
       return buildVercelRow(product, answer, multiplier);
     }));
+    const deploymentTimes = await loadDeploymentTimes(to.getTime()).catch(() => null);
+    if (deploymentTimes) rows.push(...buildDeploymentRows(deploymentTimes, to.getTime()));
     const cleanRows = rows.filter(Boolean).sort((first, second) => second.percent - first.percent);
-    return { plan: 'Vercel Hobby', available: cleanRows.length > 0, rows: cleanRows };
+    const mainStatus = await readGithubJson('/commits/main/status');
+    const paused = vercelPauseNotice(mainStatus?.statuses);
+    return { plan: 'Vercel Hobby', available: cleanRows.length > 0, rows: cleanRows, paused };
   } catch (error) {
     console.error('Usage meter:', error?.message || error);
     return { plan: 'Vercel Hobby', available: false, rows: [] };

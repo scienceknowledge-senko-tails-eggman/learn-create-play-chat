@@ -106,6 +106,34 @@ export function activeLimitMultiplier(billing, now = Date.now()) {
   return modifier.multiplier;
 }
 
+// Hobby deployment limits (vercel.com/docs/limits): 100 a day and 32 an hour, previews included.
+// Each older deployment frees a slot when it leaves the window.
+export const VERCEL_DEPLOYMENT_LIMITS = Object.freeze([
+  { id: 'deployments-day', name: 'Deployments today', limit: 100, windowMs: 24 * 60 * 60 * 1000, note: 'Counted over the last 24 hours.' },
+  { id: 'deployments-hour', name: 'Deployments this hour', limit: 32, windowMs: 60 * 60 * 1000, note: 'Counted over the last hour.' },
+]);
+
+// createdTimes: when each recent deployment was made, in milliseconds.
+export function buildDeploymentRows(createdTimes, now = Date.now()) {
+  return VERCEL_DEPLOYMENT_LIMITS.map(({ id, name, limit, windowMs, note }) => {
+    const recent = createdTimes
+      .filter(time => Number.isFinite(time) && now - time < windowMs)
+      .sort((first, second) => first - second);
+    const row = makeRow(id, name, recent.length, limit, 'deployments', note);
+    // When full, the deployment that has to leave the window last decides when a slot opens.
+    if (recent.length >= limit) row.freesAt = new Date(recent[recent.length - limit] + windowMs).toISOString();
+    return row;
+  });
+}
+
+// statuses: GitHub's combined commit status for main. Vercel says when it stopped deploying.
+export function vercelPauseNotice(statuses) {
+  const vercel = (Array.isArray(statuses) ? statuses : []).find(status => status?.context === 'Vercel');
+  if (!vercel || vercel.state === 'success' || vercel.state === 'pending') return null;
+  const description = String(vercel.description || '');
+  return /rate limit|limited/i.test(description) ? description.slice(0, 140) : null;
+}
+
 export function busiestPercent(rows) {
   return rows.reduce((highest, row) => Math.max(highest, row.percent ?? 0), 0);
 }
