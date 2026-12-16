@@ -4,9 +4,9 @@ name: Community Approval
 # (https://learn-create-play-chat.vercel.app/#votes) before they can merge.
 # Sets the "Community approval" commit status. Other PRs pass right away.
 #
-# Safety: pull_request_target runs this file from main, so a PR cannot change the rule
-# for itself. It checks out main only and reads PR data through the API. Never check out
-# or run the PR's own code here.
+# Safety: the pull_request_target job checks out nothing and runs no PR code. It only
+# asks for a workflow_dispatch run on main, which does the real check. So a PR can never
+# change the rule for itself or run its own code with write access.
 on:
   pull_request_target:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
@@ -25,11 +25,28 @@ permissions:
   contents: read
 
 concurrency:
-  group: community-approval-${{ github.event.pull_request.number || 'all' }}
+  group: community-approval-${{ github.event_name }}-${{ github.event.pull_request.number || inputs.pull || 'all' }}
   cancel-in-progress: true
 
 jobs:
+  request-check:
+    if: github.event_name == 'pull_request_target'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: Ask main to check this PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PULL_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh workflow run community-approval.yml --repo "$REPO" --ref "$DEFAULT_BRANCH" -f pull="$PULL_NUMBER"
+
   approval:
+    # Only main's copy of the rule may set the status.
+    if: github.event_name != 'pull_request_target' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -39,12 +56,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Set Community approval status
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PULL_NUMBER: ${{ github.event.pull_request.number || inputs.pull || '' }}
+          PULL_NUMBER: ${{ inputs.pull || '' }}
         run: |
           if [ -n "$PULL_NUMBER" ]; then
             python3 tools/community_approval.py --pull "$PULL_NUMBER"
