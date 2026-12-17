@@ -2,6 +2,8 @@ name: Regression tests
 
 on:
   pull_request:
+    # edited: run again when the PR description changes, for the description check.
+    types: [opened, synchronize, reopened, edited]
 
 permissions:
   contents: read
@@ -30,3 +32,9 @@ jobs:
         run: PYTHONPATH=community python3 -m unittest discover -s tests
       - name: Build production site
         run: npm run build
+      - name: Check the PR description follows AGENTS.md
+        if: github.event.pull_request.user.login != 'dependabot[bot]'
+        env:
+          # Passed as data, never pasted into the script, so the description cannot run code.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/check_pr_description.py

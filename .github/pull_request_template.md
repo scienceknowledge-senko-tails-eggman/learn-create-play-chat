@@ -1,19 +1,23 @@
 ## Which pillar does this change?
-<!-- Check all that apply; stay focused on one pillar when possible. -->
+<!-- Tick all that apply; stay focused on one pillar when possible. -->
 - [ ] Home (`pillars/home/`)
 - [ ] Learn (`pillars/learn/`)
 - [ ] Create (`pillars/create/`)
 - [ ] Play (`pillars/play/`)
 - [ ] Chat (`pillars/chat/`)
 - [ ] Shared Core (`pillars/shared/` — only if 2+ pillars need it)
+- [ ] Tools, tests, or docs only
 
 ## Summary (short & plain English)
-- What changed:
+- What changed for people using the site:
 - Why:
+- Made by: <!-- your name, or the AI tool, like "Claude Code" or "OpenAI Codex" -->
 
-## Safety & Readability Check
+## Guidelines followed
+<!-- The Regression tests check fails until the AGENTS.md box is ticked and a pillar is ticked above. -->
 - [ ] Read `AGENTS.md` and the pillar's `AGENTS.md` before editing
 - [ ] No unrelated pillars or existing features were overwritten
 - [ ] Names are whole English words, and the code makes sense without an AI explaining it (`python3 tools/check_names.py`)
 - [ ] Verified locally (`node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, `npm run build`)
-- [ ] Required GitHub checks (`Regression tests` + `SonarCloud Code Analysis`) pass before merge
+- [ ] This is my only open PR, or the owner asked for more than one
+- [ ] AI changes: every commit has a `Co-Authored-By:` line, and I will ask for approval in Votes only after every check passes
