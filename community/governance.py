@@ -101,6 +101,8 @@ CREATE INDEX IF NOT EXISTS governance_logs_recent ON governance_logs (id DESC);
 
 
 def migrate(db):
+    # Production (community/vercel_db.py) only runs this when SCHEMA_VERSION goes up.
+    # Bump SCHEMA_VERSION there whenever a column is added here.
     proposal_cols = {row["name"] for row in db.execute("PRAGMA table_info(governance_proposals)").fetchall()}
     for col, definition in (
         ("confirm_until", "INTEGER"),
