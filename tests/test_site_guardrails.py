@@ -219,6 +219,30 @@ class SiteGuardrailTests(unittest.TestCase):
         ):
             self.assertIn(selector, theme_css, f"Dark theme surface/button rule missing for {selector}")
 
+    def test_error_status_styles_stay_readable_in_dark_themes(self):
+        feedback_css = (ROOT / "pillars" / "home" / "feedback.css").read_text(encoding="utf-8")
+        # An ID selector with a hardcoded dark red beats theme.css and makes error text unreadable in dark themes.
+        self.assertNotIn("#submit-status[data-error]", feedback_css)
+        self.assertNotIn("#list-status[data-error]", feedback_css)
+        theme_css = (ROOT / "pillars" / "shared" / "theme.css").read_text(encoding="utf-8")
+        for selector in (".tool-status[data-error]", ".session-status.session-error", ".upload-danger"):
+            self.assertIn(selector, theme_css, f"Dark theme error color missing for {selector}")
+
+    def test_tool_form_input_styles_do_not_style_checkboxes_or_radios(self):
+        language_tools_css = (ROOT / "pillars" / "learn" / "language-tools.css").read_text(encoding="utf-8")
+        self.assertNotIn(".tool-form :is(input, select)", language_tools_css)
+        self.assertNotIn(".tool-card input,", language_tools_css)
+        self.assertIn('input:not([type="checkbox"], [type="radio"]', language_tools_css)
+
+    def test_serverless_upstream_fetches_set_timeouts(self):
+        for api_file in ("plan-usage.mjs", "releases.mjs"):
+            source = (ROOT / "api" / api_file).read_text(encoding="utf-8")
+            self.assertIn("AbortSignal?.timeout", source, f"api/{api_file} must set an upstream fetch timeout")
+
+    def test_books_lesson_fetch_checks_response_ok(self):
+        books_source = (ROOT / "pillars" / "learn" / "books.js").read_text(encoding="utf-8")
+        self.assertIn("if (!response.ok)", books_source)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,13 @@ import {
 } from './_releases.mjs';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
+const UPSTREAM_TIMEOUT_MS = 10000;
+const WASM_TIMEOUT_MS = 25000;
 let cachedState = null;
+
+function timeoutSignal(milliseconds) {
+  return typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(milliseconds) : undefined;
+}
 
 function githubHeaders(accept = 'application/vnd.github+json') {
   const headers = {
@@ -29,7 +35,11 @@ async function fetchLatestReleaseState() {
   }
 
   const releaseUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
-  const response = await fetch(releaseUrl, { headers: githubHeaders() });
+  const releaseSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
+  const response = await fetch(releaseUrl, {
+    headers: githubHeaders(),
+    ...(releaseSignal ? { signal: releaseSignal } : {}),
+  });
   if (response.status === 404) {
     return null;
   }
@@ -49,8 +59,10 @@ async function fetchLatestReleaseState() {
   let checksumMap = new Map();
   if (checksumAsset && isAllowedGitHubDownloadUrl(checksumAsset.browser_download_url)) {
     try {
+      const checksumSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
       const checksumResponse = await fetch(checksumAsset.browser_download_url, {
         headers: githubHeaders('application/octet-stream'),
+        ...(checksumSignal ? { signal: checksumSignal } : {}),
       });
       if (checksumResponse.ok) {
         checksumMap = parseChecksums(await checksumResponse.text());
@@ -101,10 +113,12 @@ async function handleWasmAsset(request, wasmName, isHead) {
   const range = request.headers.get('range');
   if (range) headers.Range = range;
 
+  const wasmSignal = timeoutSignal(WASM_TIMEOUT_MS);
   const upstream = await fetch(upstreamUrl, {
     method: isHead ? 'HEAD' : 'GET',
     headers,
     redirect: 'follow',
+    ...(wasmSignal ? { signal: wasmSignal } : {}),
   });
   if (!upstream.ok && upstream.status !== 206) {
     return jsonResponse({ error: 'Static asset temporarily unavailable.' }, 502, 'no-store');
@@ -189,10 +203,12 @@ async function handleRequest(request, isHead = false) {
   // GitHub's file CDN without opening any GitHub page and without consuming Vercel bandwidth.
   let directUrl = asset.browser_download_url;
   try {
+    const probeSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
     const probe = await fetch(asset.browser_download_url, {
       method: 'HEAD',
       headers: githubHeaders('application/octet-stream'),
       redirect: 'manual',
+      ...(probeSignal ? { signal: probeSignal } : {}),
     });
     const location = probe.headers.get('location');
     if (location && isAllowedGitHubDownloadUrl(location)) {

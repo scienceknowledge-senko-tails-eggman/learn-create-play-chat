@@ -15,7 +15,12 @@ const GITHUB_OWNER = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senk
 const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
+const UPSTREAM_TIMEOUT_MS = 10000;
 let cachedSummary = null;
+
+function upstreamSignal() {
+  return typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) : undefined;
+}
 
 function githubHeaders() {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'learn-create-play-chat-usage-meter' };
@@ -26,7 +31,11 @@ function githubHeaders() {
 
 async function readGithubJson(path) {
   try {
-    const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}${path}`, { headers: githubHeaders() });
+    const signal = upstreamSignal();
+    const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}${path}`, {
+      headers: githubHeaders(),
+      ...(signal ? { signal } : {}),
+    });
     return response.ok ? await response.json() : null;
   } catch {
     return null;
@@ -46,8 +55,10 @@ async function loadGithub() {
 async function readVercelJson(path, options = {}, query = {}) {
   const token = process.env.VERCEL_USAGE_TOKEN;
   const teamId = process.env.VERCEL_USAGE_TEAM_ID;
+  const signal = upstreamSignal();
   const response = await fetch(`https://api.vercel.com${path}?${new URLSearchParams({ ...query, teamId })}`, {
     ...options,
+    ...(signal ? { signal } : {}),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   if (!response.ok) throw new Error(`Vercel usage lookup failed (${response.status})`);

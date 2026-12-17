@@ -170,8 +170,11 @@ html[data-site-theme]:not([data-high-contrast]) {
   .downloads-header p, .downloads-recommended p, .downloads-native-banner p
 ) { color: var(--text); }
 
-[data-site-theme]:not([data-high-contrast]) :is(.community-status, dialog .dialog-error, .tool-status[data-error]) {
-  color: color-mix(in srgb, #e55353 68%, var(--theme-surface-ink));
+[data-site-theme]:not([data-high-contrast]) :is(
+  .community-status, dialog .dialog-error, .tool-status[data-error],
+  .session-status.session-error, .upload-danger
+) {
+  color: color-mix(in srgb, #f26b6b 76%, var(--theme-surface-ink));
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(.voice-symbol, .camera-grid figure) {
