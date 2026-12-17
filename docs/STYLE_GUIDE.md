@@ -65,3 +65,13 @@ At the top of every main script or page module, include a tiny summary block so 
 - **Play** (`pillars/play/`): games, music listening room, YouTube watch room, shared apps.
 - **Chat** (`pillars/chat/`): community chat/voice/video rooms, helper rooms, live presence, 3D Commons.
 - **Shared** (`pillars/shared/`): only utilities used across multiple pillars.
+
+## 6. Visual & Technical Guardrails (Checked Automatically)
+
+`tests/test_site_guardrails.py` runs on every PR to catch visual and technical bugs early:
+
+- **Dark themes stay readable:** use `var(--theme-surface)` and `var(--theme-tint)` instead of hardcoded `#fff` on cards, buttons, and inputs so dark themes never draw light text on white backgrounds.
+- **Motion can always be turned off:** pair every `@keyframes` animation with `@media (prefers-reduced-motion: reduce)` and respect `[data-reduced-motion]`.
+- **Keep landmarks above custom wallpapers:** top-level sections outside `<main>` must stay above `.site-wallpaper-layer` in `pillars/shared/custom-look.css`.
+- **External embeds match CSP:** whenever you embed an external `<iframe>`, allow its domain in `vercel.json` `frame-src`.
+- **Friendly errors & safe storage:** wrap `JSON.parse` on user files and `localStorage` calls in `try/catch` so blocked storage or bad files never crash the page.

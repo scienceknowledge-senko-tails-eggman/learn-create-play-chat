@@ -106,6 +106,12 @@ html:not([data-vercel]) [data-youtube-tool] { display: none; }
 .board-depth .card { box-shadow: 0 4px #493166, 0 7px 9px #37205a3a; transition: transform .18s ease; }
 .board-depth .card:is(:hover,[aria-pressed=true]) { transform: translateY(-5px) rotateX(-15deg); }
 @keyframes piece-arrive { from { transform: translateZ(19px) translateY(-5px); } to { transform: translateZ(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .board-depth .chess-cell[data-last=true]:not(:empty) { animation: none; }
+  .board-depth :is(.chess-cell, .sudoku-cell, .card) { transition: none; }
+}
+[data-reduced-motion] .board-depth .chess-cell[data-last=true]:not(:empty) { animation: none; }
+[data-reduced-motion] .board-depth :is(.chess-cell, .sudoku-cell, .card) { transition: none; }
 [data-high-contrast] .board-depth :is(.chess-board,.sudoku-board) { box-shadow: none; }
 @media (max-width: 450px) {
   .board-depth :is(.chess-board,.sudoku-board) { border-width: 3px; transform: rotateX(7deg); }
@@ -119,7 +125,7 @@ html:not([data-vercel]) [data-youtube-tool] { display: none; }
   flex: 1 0 0; min-height: 70vh; display:flex; align-items: stretch;
 }
 :is(.game-embed-panel,.godot-player):is(:fullscreen,.viewport-panel) .game-embed { flex:1; width:100%; height:auto; max-height:none; }
-.tabletop-panel { margin-block:12px; padding:12px; background:#f3edff; border-radius:12px; color:#292044; }
+.tabletop-panel { margin-block:12px; padding:12px; background:var(--theme-tint,#f3edff); border:1px solid var(--line); border-radius:12px; color:var(--text,#292044); }
 .tabletop-panel summary { font-weight:750; }
 .tabletop-panel p { font-size:.9rem; }
 #tabletop-world { height:clamp(220px,42vw,455px); overflow:hidden; border-radius:12px; touch-action:none; }

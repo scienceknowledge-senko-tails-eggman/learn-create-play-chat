@@ -118,6 +118,8 @@
   .usage-live-dot,
   .usage-card.is-flipping { animation: none; }
 }
+[data-reduced-motion] .usage-fill { transition: none; animation: none; }
+[data-reduced-motion] :is(.usage-live-dot, .usage-card.is-flipping) { animation: none; }
 @media (max-width: 730px) {
   .usage-meter { padding: 14px; }
   .usage-card { padding: 12px; }

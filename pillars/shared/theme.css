@@ -118,9 +118,10 @@ html[data-site-theme]:not([data-high-contrast]) {
 /* Keep labels paired with their surface across EVERY component and dialog, including dark themes. */
 [data-site-theme]:not([data-high-contrast]) :is(
   .site-header, .skip-link, .preferences-panel, .subject-card, .lesson-panel, .page .card, .room-panel,
-  .tool-card, .game-panel, .game-console, .session-card, .studio-shell, .activity-panel, .tradition-card, .scripture-section,
-  .study-note, dialog, .entry-card, .feedback-item, .sticky-board,
-  .homepage-dialog, .homepage-shortcuts-section, .governance-announcement, .downloads-section,
+  .tool-card, .game-panel, .game-console, .session-card, .studio-shell, .studio-dialog, .activity-panel,
+  .tradition-card, .scripture-section, .study-note, dialog, .entry-card, .upload-panel, .feedback-item,
+  .sticky-board, .homepage-dialog, .homepage-shortcuts-section, .governance-announcement, .downloads-section,
+  .downloads-tip, .checksum-row, .usage-meter, .usage-option,
   .device-privacy-dialog, .quick-jump-dialog, .layout-picker-dialog, .playground-sidebar,
   .workspace-bar, .mobile-tab-bar, .desktop-dock, .sanctuary-tabs
 ) {
@@ -139,11 +140,12 @@ html[data-site-theme]:not([data-high-contrast]) {
   .hero, .lesson-header, .tools-header, .session-intro, .studio-header, .room-sidebar, .voice-intro,
   .voice-captions, .message.helper, .room-empty, .subject-category > h3, .web-tool-card,
   .round-feedback, .sticky-board .study-note, .course-card, .reply-content, .message-list, .hero-visual,
-  .studio-preview, .completion-status,
+  .studio-preview, .completion-status, .upload-hero, .religion-header, .passage-card blockquote,
+  .notebook-preview, .tabletop-panel, .listening-track, .media-timeline li, .usage-card,
   .homepage-sync-pill, .homepage-preview-banner, .homepage-personal-note, .homepage-shortcut-card,
   .homepage-section-row, .homepage-shortcut-chip, .homepage-saved-card, .homepage-tab-btn,
   .governance-bar, .governance-rule-pill, .governance-filter, .proposal-card, .proposal-rollout,
-  .governance-log-item, .proposal-log-wrap, .governance-countdown-box,
+  .governance-log-item, .proposal-log-wrap, .governance-countdown-box, .proposal-countdown,
   .downloads-pill, .downloads-native-banner, .downloads-recommended, .downloads-filter-bar,
   .downloads-filter-pill, .downloads-platform-card, .downloads-file-row, .downloads-guide-box,
   .device-privacy-card, .device-privacy-preview, .playground-destinations a, .layout-option-card,
@@ -207,6 +209,7 @@ html[data-site-theme]:not([data-high-contrast]) {
   .primary, .submit, .brand-mark, .brand-icon, .reply-icon,
   .site-theme-dialog [data-personal], .site-theme-dialog [data-room-apply],
   .game-link[aria-current], .format-buttons [aria-pressed="true"], .tool-button[aria-pressed="true"],
+  .upload-button[aria-pressed="true"], .listening-track[aria-pressed="true"], .download-link.is-primary,
   .homepage-tab-btn[aria-selected="true"], .governance-filter[aria-pressed="true"],
   .downloads-filter-pill.is-active, .sanctuary-tab[aria-selected="true"],
   .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"],
@@ -222,12 +225,41 @@ html[data-site-theme]:not([data-high-contrast]) {
   .preferences summary, .format-buttons button:not([aria-pressed="true"]), .activity-choice,
   .secondary, .tool-button:not([aria-pressed="true"]), .session-secondary, .game-button,
   .game-link:not([aria-current]), .ai-provider-button, .examples button,
+  .vote-btn, .download-link:not(.is-primary), .upload-button:not([aria-pressed="true"]),
+  .usage-flip-button, .language-picker, .discussion textarea,
   input:not([type=color], [type=radio], [type=checkbox], [type=range]), select, textarea,
   .homepage-field input[type="text"], .homepage-field textarea, .homepage-field select
 ) {
   background: var(--theme-surface);
   color: var(--theme-surface-ink);
   border-color: var(--line);
+}
+
+[data-site-theme]:not([data-high-contrast]) :is(
+  .tradition-card:hover, .download-link:not(.is-primary):hover, .download-link:not(.is-primary):focus-visible
+) {
+  background: var(--theme-tint);
+  color: var(--theme-surface-ink);
+  border-color: var(--theme-accent);
+}
+
+[data-site-theme]:not([data-high-contrast]) :is(
+  .proposal-badge, .voter-chip, .download-badge, .downloads-filter-tag, .arch-tag, .proposal-countdown-timer
+) {
+  background: color-mix(in srgb, var(--theme-accent) 18%, var(--theme-surface));
+  color: var(--theme-surface-ink);
+}
+
+[data-site-theme]:not([data-high-contrast]) .proposal-badge.is-approved,
+[data-site-theme]:not([data-high-contrast]) .voter-chip.is-approve {
+  background: color-mix(in srgb, #1f9d68 24%, var(--theme-surface));
+  color: var(--theme-surface-ink);
+}
+
+[data-site-theme]:not([data-high-contrast]) .proposal-badge.is-denied,
+[data-site-theme]:not([data-high-contrast]) .voter-chip.is-reject {
+  background: color-mix(in srgb, #d94141 24%, var(--theme-surface));
+  color: var(--theme-surface-ink);
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(

@@ -80,3 +80,4 @@
 @media (prefers-reduced-motion: reduce) {
   [data-music-playing] :is(.listening-vinyl, .listening-bars i) { animation: none; }
 }
+[data-reduced-motion] [data-music-playing] :is(.listening-vinyl, .listening-bars i) { animation: none; }

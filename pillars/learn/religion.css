@@ -1,4 +1,4 @@
-.religion-header { margin-top: 0; background: #f6eddd; }
+.religion-header { margin-top: 0; background: var(--theme-tint, #f6eddd); }
 .religion-header p { max-width: 68ch; }
 .traditions h2 { margin: 22px 0 11px; }
 .tradition-search { width: min(100%, 420px); }
@@ -21,11 +21,11 @@
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   padding: 13px 15px;
   overflow-wrap: anywhere;
 }
-.tradition-card:hover { border-color: var(--purple); background: #f3edf9; }
+.tradition-card:hover { border-color: var(--purple); background: var(--theme-tint, #f3edf9); }
 .tradition-card strong { color: var(--purple); font-size: 1.05rem; }
 .tradition-card span, .religion-context { color: var(--muted); line-height: 1.5; }
 .tradition-card span { font-size: .91rem; }
@@ -33,7 +33,7 @@
 .passage-card blockquote {
   margin: 10px 0;
   border-inline-start: 4px solid #9b6d3d;
-  background: #faf1e2;
+  background: var(--theme-tint, #faf1e2);
   border-radius: 8px;
   padding: 14px 16px;
   font-size: 1.27rem;
