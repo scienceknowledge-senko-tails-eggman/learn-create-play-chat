@@ -72,14 +72,14 @@ class DeviceBadgeTests(unittest.TestCase):
         })
         room_id = server.ROOMS[0][0]
         server.post_message(self.db, "guest1", {"room": room_id, "message": "Hello as guest!", "after": 0})
-        msgs = server.read_messages(self.db, "member1", {"room": room_id, "after": 0})["messages"]
-        self.assertEqual(len(msgs), 1)
-        self.assertEqual(msgs[0]["device"], {"os": "windows", "arch": "arm64", "browser": "edge"})
+        messages = server.read_messages(self.db, "member1", {"room": room_id, "after": 0})["messages"]
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages[0]["device"], {"os": "windows", "arch": "arm64", "browser": "edge"})
 
         # Guest opts out -> device immediately disappears from messages
         people.update_device(self.db, "guest1", {"device": {"visible": False}})
-        msgs_after = server.read_messages(self.db, "member1", {"room": room_id, "after": 0})["messages"]
-        self.assertNotIn("device", msgs_after[0])
+        messages_after = server.read_messages(self.db, "member1", {"room": room_id, "after": 0})["messages"]
+        self.assertNotIn("device", messages_after[0])
 
     def test_commons_includes_guests_and_members_with_device_badges(self):
         people.ping(self.db, "guest1", {
@@ -98,9 +98,9 @@ class DeviceBadgeTests(unittest.TestCase):
                 "showHardware": True,
             },
         })
-        res = people.ping(self.db, "member1", {"section": "commons", "x": 0, "y": 0})
-        self.assertEqual(len(res["people"]), 1)
-        guest = res["people"][0]
+        result = people.ping(self.db, "member1", {"section": "commons", "x": 0, "y": 0})
+        self.assertEqual(len(result["people"]), 1)
+        guest = result["people"][0]
         self.assertTrue(guest["isGuest"])
         self.assertEqual(guest["device"]["os"], "ios")
         self.assertEqual(guest["device"]["model"], "iPhone")

@@ -48,14 +48,14 @@ class SharedAppsStreamTests(unittest.TestCase):
         self.assertIn("-Dshared.network=true", reader)
 
     def test_validate_apk_archive_accepts_single_and_multidex(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            single = Path(tmp) / "single.apk"
+        with tempfile.TemporaryDirectory() as temporary_folder:
+            single = Path(temporary_folder) / "single.apk"
             with zipfile.ZipFile(single, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
                 archive.writestr("classes.dex", b"dex1")
             self.assertEqual(stream.validate_apk_archive(single), ["classes.dex"])
 
-            multi = Path(tmp) / "multi.apk"
+            multi = Path(temporary_folder) / "multi.apk"
             with zipfile.ZipFile(multi, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
                 archive.writestr("classes.dex", b"dex1")
@@ -67,19 +67,19 @@ class SharedAppsStreamTests(unittest.TestCase):
             )
 
     def test_validate_apk_archive_rejects_invalid_and_excessive_dex(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            missing_dex = Path(tmp) / "no-dex.apk"
+        with tempfile.TemporaryDirectory() as temporary_folder:
+            missing_dex = Path(temporary_folder) / "no-dex.apk"
             with zipfile.ZipFile(missing_dex, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
             with self.assertRaises(ValueError):
                 stream.validate_apk_archive(missing_dex)
 
-            too_many = Path(tmp) / "too-many.apk"
+            too_many = Path(temporary_folder) / "too-many.apk"
             with zipfile.ZipFile(too_many, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
                 archive.writestr("classes.dex", b"dex1")
-                for idx in range(2, stream.MAX_DEX_FILES + 3):
-                    archive.writestr(f"classes{idx}.dex", b"dex")
+                for number in range(2, stream.MAX_DEX_FILES + 3):
+                    archive.writestr(f"classes{number}.dex", b"dex")
             with self.assertRaises(ValueError):
                 stream.validate_apk_archive(too_many)
 

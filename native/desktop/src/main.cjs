@@ -60,34 +60,34 @@ const ALLOWED_PERMISSIONS = new Set([
 const PLACEHOLDER_DMI = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
 
 function simplifyVendor(raw) {
-  const s = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
-  if (!s || PLACEHOLDER_DMI.test(s)) return '';
-  if (/asustek|asus/i.test(s)) return 'ASUS';
-  if (/^dell/i.test(s)) return 'Dell';
-  if (/hewlett|^hp\b/i.test(s)) return 'HP';
-  if (/lenovo/i.test(s)) return 'Lenovo';
-  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
-  if (/^acer/i.test(s)) return 'Acer';
-  if (/microsoft/i.test(s)) return 'Microsoft';
-  if (/gigabyte/i.test(s)) return 'Gigabyte';
-  if (/framework/i.test(s)) return 'Framework';
-  if (/system76/i.test(s)) return 'System76';
-  if (/valve/i.test(s)) return 'Valve';
-  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
-  if (/apple/i.test(s)) return 'Apple';
-  if (/razer/i.test(s)) return 'Razer';
-  if (/samsung/i.test(s)) return 'Samsung';
-  if (/lg\s*elec/i.test(s)) return 'LG';
-  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+  const vendor = String(raw || '').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim();
+  if (!vendor || PLACEHOLDER_DMI.test(vendor)) return '';
+  if (/asustek|asus/i.test(vendor)) return 'ASUS';
+  if (/^dell/i.test(vendor)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(vendor)) return 'HP';
+  if (/lenovo/i.test(vendor)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(vendor)) return 'MSI';
+  if (/^acer/i.test(vendor)) return 'Acer';
+  if (/microsoft/i.test(vendor)) return 'Microsoft';
+  if (/gigabyte/i.test(vendor)) return 'Gigabyte';
+  if (/framework/i.test(vendor)) return 'Framework';
+  if (/system76/i.test(vendor)) return 'System76';
+  if (/valve/i.test(vendor)) return 'Valve';
+  if (/raspberry\s*pi/i.test(vendor)) return 'Raspberry Pi';
+  if (/apple/i.test(vendor)) return 'Apple';
+  if (/razer/i.test(vendor)) return 'Razer';
+  if (/samsung/i.test(vendor)) return 'Samsung';
+  if (/lg\s*elec/i.test(vendor)) return 'LG';
+  return vendor.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
 function stripParentheticals(text) {
   let out = '';
   let depth = 0;
-  for (const ch of text) {
-    if (ch === '(') depth += 1;
-    else if (ch === ')' && depth > 0) depth -= 1;
-    else if (depth === 0) out += ch;
+  for (const letter of text) {
+    if (letter === '(') depth += 1;
+    else if (letter === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) out += letter;
   }
   return out.trim();
 }
@@ -142,9 +142,9 @@ function simplifyMacModel(raw) {
   return 'Mac';
 }
 
-function readTrimmedFile(filePath, maxLen = 48) {
+function readTrimmedFile(filePath, maxLength = 48) {
   try {
-    return fs.readFileSync(filePath, 'utf8').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, maxLen);
+    return fs.readFileSync(filePath, 'utf8').replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, maxLength);
   } catch {
     return '';
   }
@@ -407,8 +407,8 @@ function createWindow() {
     },
   });
 
-  const baseUa = mainWindow.webContents.getUserAgent();
-  mainWindow.webContents.setUserAgent(`${baseUa} LearnCreatePlayChatNative/${app.getVersion()}`);
+  const baseUserAgent = mainWindow.webContents.getUserAgent();
+  mainWindow.webContents.setUserAgent(`${baseUserAgent} LearnCreatePlayChatNative/${app.getVersion()}`);
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     if (isAllowedInAppUrl(url)) {
@@ -434,7 +434,7 @@ function createWindow() {
     }
   });
 
-  mainWindow.webContents.on('did-fail-load', (_event, errorCode, _desc, _url, isMainFrame) => {
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, _description, _url, isMainFrame) => {
     if (!isMainFrame || errorCode === -3) return;
     mainWindow.loadFile(path.join(__dirname, 'offline.html')).catch(() => {});
   });

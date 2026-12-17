@@ -344,12 +344,12 @@ final class UpdateChecker: ObservableObject {
                 .split(separator: "-").first
                 .map { $0.split(separator: ".").map { Int($0) ?? 0 } } ?? [0, 0, 0]
         }
-        let a = parse(left)
-        let b = parse(right)
+        let leftParts = parse(left)
+        let rightParts = parse(right)
         for index in 0..<3 {
-            let av = index < a.count ? a[index] : 0
-            let bv = index < b.count ? b[index] : 0
-            if av != bv { return av > bv ? 1 : -1 }
+            let leftNumber = index < leftParts.count ? leftParts[index] : 0
+            let rightNumber = index < rightParts.count ? rightParts[index] : 0
+            if leftNumber != rightNumber { return leftNumber > rightNumber ? 1 : -1 }
         }
         return 0
     }

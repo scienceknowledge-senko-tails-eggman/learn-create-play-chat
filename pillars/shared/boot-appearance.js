@@ -68,8 +68,8 @@
     });
     return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
   };
-  const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-  const inkFor = lum => (contrast(lum, 0) >= contrast(lum, 1) ? '#141418' : '#f7f7fa');
+  const contrast = (first, second) => (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+  const inkFor = luminance => (contrast(luminance, 0) >= contrast(luminance, 1) ? '#141418' : '#f7f7fa');
   const mixHex = (base, accent, weight) => {
     const baseParts = base.slice(1).match(/../g);
     const accentParts = accent.slice(1).match(/../g);
@@ -119,7 +119,7 @@
       scheme: contrast(canvasL, 0) < contrast(canvasL, 1) ? 'dark' : 'light',
     };
     html.dataset.siteTheme = id;
-    for (const [k, v] of Object.entries(props)) html.style.setProperty(`--theme-${k}`, v);
+    for (const [name, value] of Object.entries(props)) html.style.setProperty(`--theme-${name}`, value);
     html.style.backgroundColor = palette.canvas;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.canvas);
   }
@@ -155,12 +155,12 @@
     try { customLook = JSON.parse(read('lcpc:custom-look') || '{}') || {}; } catch { customLook = {}; }
     const photo = read('lcpc:custom-wallpaper-img') || '';
     const validPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
-    const validWp = new Set(['none', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
+    const validWallpaper = new Set(['none', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
     const validSkin = new Set(['default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
     const validMotion = new Set(['calm', 'bouncy', 'floating', 'glow', 'off']);
     const validRadius = new Set(['sharp', 'normal', 'round']);
 
-    let wallpaper = validWp.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
+    let wallpaper = validWallpaper.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
     if (wallpaper === 'photo' && !validPhoto) wallpaper = 'none';
     if (wallpaper !== 'none') html.dataset.siteWallpaper = wallpaper;
     if (validSkin.has(customLook.skin) && customLook.skin !== 'default') html.dataset.siteSkin = customLook.skin;

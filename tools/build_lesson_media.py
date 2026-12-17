@@ -45,9 +45,9 @@ def line(draw, points, fill=INK, width=5):
     draw.line(points, fill=fill, width=width, joint="curve")
 
 
-def arrow(draw, x1, x2, y):
-    line(draw, [(x1, y), (x2, y)])
-    line(draw, [(x2 - 11, y - 9), (x2, y), (x2 - 11, y + 9)])
+def arrow(draw, start_x, end_x, y):
+    line(draw, [(start_x, y), (end_x, y)])
+    line(draw, [(end_x - 11, y - 9), (end_x, y), (end_x - 11, y + 9)])
 
 
 def robot(draw, x, y, color):
@@ -71,9 +71,9 @@ def autism(draw, colors, scene, moment):
             draw.ellipse((x - 27, 155, x + 27, 213), fill=accent, outline=INK, width=3)
             line(draw, [(x - 13, 216), (x - 10, 227), (x + 10, 227), (x + 13, 216)])
             for theta in range(0, 360, 45):
-                a = math.radians(theta)
-                line(draw, [(x + 36 * math.cos(a), 181 + 36 * math.sin(a)),
-                            (x + 45 * math.cos(a), 181 + 45 * math.sin(a))], width=3)
+                angle = math.radians(theta)
+                line(draw, [(x + 36 * math.cos(angle), 181 + 36 * math.sin(angle)),
+                            (x + 45 * math.cos(angle), 181 + 45 * math.sin(angle))], width=3)
         elif index == 1:
             draw.polygon([(x - 35, 177), (x - 20, 177), (x + 1, 158), (x + 1, 211), (x - 20, 194), (x - 35, 194)], fill=accent, outline=INK, width=3)
             for radius in (17, 29):
@@ -148,8 +148,8 @@ def education(draw, colors, scene, moment):
             line(draw, [(x - 16, 153), (x - 16, 221)], width=3)
         elif index == 1:
             draw.ellipse((x - 29, 150, x + 29, 208), fill=color, outline=INK, width=3)
-            for radius, dx, dy in [(6, -13, 37), (4, -22, 49)]:
-                draw.ellipse((x + dx - radius, 180 + dy - radius, x + dx + radius, 180 + dy + radius), fill=INK)
+            for radius, offset_x, offset_y in [(6, -13, 37), (4, -22, 49)]:
+                draw.ellipse((x + offset_x - radius, 180 + offset_y - radius, x + offset_x + radius, 180 + offset_y + radius), fill=INK)
         else:
             draw.rounded_rectangle((x - 38, 159, x + 38, 218), 7, fill=color, outline=INK, width=3)
             for offset in (-22, 9):
@@ -184,8 +184,8 @@ def engineering(draw, colors, scene, moment):
         line(draw, points + [points[0]], colors[0], 11)
         if brace:
             line(draw, [points[3], points[1]], colors[1], 11)
-        for px, py in points:
-            draw.ellipse((px - 6, py - 6, px + 6, py + 6), fill=INK)
+        for point_x, point_y in points:
+            draw.ellipse((point_x - 6, point_y - 6, point_x + 6, point_y + 6), fill=INK)
         center_text(draw, x, 290, title, SMALL)
 
 
@@ -223,15 +223,15 @@ def color_vision(draw, colors, scene, moment):
         for index, (x, color, name) in enumerate(zip((393, 570), colors, ("Ready", "Wait"))):
             active = scene == -1 or (row == 0 and scene == 0) or (row == 1 and scene > 0)
             draw.rounded_rectangle((x - 78, y, x + 78, y + 71), 12, fill=WHITE, outline=INK if active else None, width=3)
-            d = 17
-            tx = x if row == 0 else x - 42
-            draw.ellipse((tx - d, y + 35 - d, tx + d, y + 35 + d), fill=color)
+            dot_size = 17
+            text_x = x if row == 0 else x - 42
+            draw.ellipse((text_x - dot_size, y + 35 - dot_size, text_x + dot_size, y + 35 + dot_size), fill=color)
             if row == 1:
                 if index == 0:
-                    line(draw, [(tx - 8, y + 34), (tx - 2, y + 40), (tx + 9, y + 28)], WHITE, 4)
+                    line(draw, [(text_x - 8, y + 34), (text_x - 2, y + 40), (text_x + 9, y + 28)], WHITE, 4)
                 else:
                     for shift in (-4, 4):
-                        line(draw, [(tx + shift, y + 28), (tx + shift, y + 42)], WHITE, 4)
+                        line(draw, [(text_x + shift, y + 28), (text_x + shift, y + 42)], WHITE, 4)
                 center_text(draw, x + 20, y + 35, name, SMALL)
 
 

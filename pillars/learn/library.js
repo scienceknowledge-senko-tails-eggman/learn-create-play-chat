@@ -203,11 +203,11 @@ function refreshCards() {
     const lesson = atLevel(base);
     title.textContent = t(lesson.title);
     summary.textContent = t(lesson.summary);
-    const n = [...formatButtons].filter(button => isComplete(lesson, button.dataset.format)).length;
-    progress.hidden = !n;
-    progress.classList.toggle('finished', n === formatButtons.length);
-    progress.textContent = n === formatButtons.length ? '✓ ' + t('Lesson complete')
-      : t('{n} of {total} formats complete', { n, total: formatButtons.length });
+    const doneCount = [...formatButtons].filter(button => isComplete(lesson, button.dataset.format)).length;
+    progress.hidden = !doneCount;
+    progress.classList.toggle('finished', doneCount === formatButtons.length);
+    progress.textContent = doneCount === formatButtons.length ? '✓ ' + t('Lesson complete')
+      : t('{n} of {total} formats complete', { n: doneCount, total: formatButtons.length });
   }
 }
 
@@ -475,7 +475,7 @@ function renderActivity(lesson, complete) {
   place.disabled = true;
   function choose(index) {
     selected = index;
-    tiles.forEach((tile, n) => tile.setAttribute('aria-pressed', String(n === index)));
+    tiles.forEach((tile, tileIndex) => tile.setAttribute('aria-pressed', String(tileIndex === index)));
     place.disabled = false;
   }
   function apply(index) {

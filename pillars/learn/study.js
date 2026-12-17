@@ -421,10 +421,10 @@ async function reviewOfflineConflicts() {
   if (!onVercel || !doc || !navigator.onLine || checkingConflicts) return;
   checkingConflicts = true;
   try {
-    const matches = (await pendingWork()).filter(op => op.path === api + 'update' && op.status === 409 && op.data.doc === doc);
+    const matches = (await pendingWork()).filter(work => work.path === api + 'update' && work.status === 409 && work.data.doc === doc);
     if (!matches.length) return;
     const remote = await request(api + 'state?doc=' + encodeURIComponent(doc), undefined, { serverOnly: true });
-    const pending = new Set((await pendingWork()).map(op => op.sequence));
+    const pending = new Set((await pendingWork()).map(work => work.sequence));
     if (current?.doc !== doc) return;
     for (const { data, sequence } of matches) {
       const editor = editors.get(data.item);

@@ -45,8 +45,8 @@ class LessonTests(unittest.TestCase):
                     self.assertEqual(len(set(answer for answer, _ in choices)), len(choices))
 
     def test_progress_handles_all_levels_and_legacy_keys(self):
-        completed = [[lesson["id"] + suffix, fmt] for lesson in self.library
-                     for suffix in ("", ":medium", ":hard") for fmt in ("picture", "video", "activity")]
+        completed = [[lesson["id"] + suffix, lesson_format] for lesson in self.library
+                     for suffix in ("", ":medium", ":hard") for lesson_format in ("picture", "video", "activity")]
         for _ in range(2):
             result = sync_data.progress(self.db, "a", {"completed": completed})
             self.assertCountEqual(result["completed"], completed)
@@ -78,6 +78,6 @@ class LessonTests(unittest.TestCase):
             self.assertEqual(replay["feedback"], answer["feedback"])
 
     def test_default_and_invalid_level(self):
-        self.assertTrue(all(q["level"] == "easy" for q in practice.questions_from_library()))
+        self.assertTrue(all(question["level"] == "easy" for question in practice.questions_from_library()))
         with self.assertRaises(ApiError):
             practice.questions_from_library("unknown")

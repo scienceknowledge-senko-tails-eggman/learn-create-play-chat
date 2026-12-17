@@ -13,9 +13,9 @@ if (!token || !projectId) {
 const headers = { Authorization: `Bearer ${token}` };
 
 async function api(path, options = {}) {
-  const res = await fetch(`https://api.vercel.com${path}`, { ...options, headers });
-  const data = await res.json().catch(() => ({}));
-  return { status: res.status, data };
+  const response = await fetch(`https://api.vercel.com${path}`, { ...options, headers });
+  const data = await response.json().catch(() => ({}));
+  return { status: response.status, data };
 }
 
 function withTeam(params) {
@@ -24,13 +24,13 @@ function withTeam(params) {
 }
 
 const projectQuery = withTeam(new URLSearchParams());
-const projectRes = await api(`/v9/projects/${encodeURIComponent(projectId)}${projectQuery ? `?${projectQuery}` : ''}`);
-if (projectRes.status < 200 || projectRes.status >= 300) {
-  console.error(`Failed to fetch Vercel project (${projectRes.status}).`);
+const projectResponse = await api(`/v9/projects/${encodeURIComponent(projectId)}${projectQuery ? `?${projectQuery}` : ''}`);
+if (projectResponse.status < 200 || projectResponse.status >= 300) {
+  console.error(`Failed to fetch Vercel project (${projectResponse.status}).`);
   process.exit(1);
 }
 
-const activeProdId = projectRes.data?.targets?.production?.id || null;
+const activeProdId = projectResponse.data?.targets?.production?.id || null;
 if (!activeProdId) {
   console.log('No active production deployment found; skipping cleanup to stay safe.');
   process.exit(0);
@@ -39,43 +39,43 @@ if (!activeProdId) {
 const all = [];
 let until = null;
 while (true) {
-  const qs = new URLSearchParams({ projectId, limit: '100' });
-  if (teamId) qs.set('teamId', teamId);
-  if (until) qs.set('until', String(until));
-  const res = await api(`/v6/deployments?${qs.toString()}`);
-  if (res.status < 200 || res.status >= 300) {
-    console.error(`Failed to list Vercel deployments (${res.status}).`);
+  const query = new URLSearchParams({ projectId, limit: '100' });
+  if (teamId) query.set('teamId', teamId);
+  if (until) query.set('until', String(until));
+  const response = await api(`/v6/deployments?${query.toString()}`);
+  if (response.status < 200 || response.status >= 300) {
+    console.error(`Failed to list Vercel deployments (${response.status}).`);
     process.exit(1);
   }
-  const batch = Array.isArray(res.data?.deployments) ? res.data.deployments : [];
+  const batch = Array.isArray(response.data?.deployments) ? response.data.deployments : [];
   if (!batch.length) break;
   all.push(...batch);
-  if (!res.data?.pagination?.next) break;
-  until = res.data.pagination.next;
+  if (!response.data?.pagination?.next) break;
+  until = response.data.pagination.next;
 }
 
-const readyProduction = all.filter((dep) => dep.target === 'production' && (dep.readyState || dep.state) === 'READY');
+const readyProduction = all.filter((deployment) => deployment.target === 'production' && (deployment.readyState || deployment.state) === 'READY');
 if (!readyProduction.length) {
   console.log('No READY production deployment found; skipping cleanup to stay safe.');
   process.exit(0);
 }
 
 const keepIds = new Set();
-if (readyProduction.some((dep) => dep.uid === activeProdId)) {
+if (readyProduction.some((deployment) => deployment.uid === activeProdId)) {
   keepIds.add(activeProdId);
 }
-for (const dep of readyProduction) {
+for (const deployment of readyProduction) {
   if (keepIds.size >= keepCount) break;
-  keepIds.add(dep.uid);
+  keepIds.add(deployment.uid);
 }
 
 // Keep everything from the last 24 hours. Vercel counts deleted deployments toward the
 // daily limit, and the home page usage meter can only count the ones still listed.
 const dayAgo = Date.now() - 24 * 60 * 60 * 1000;
-const toDelete = all.filter((dep) => {
-  if (keepIds.has(dep.uid)) return false;
-  if (Number(dep.createdAt ?? dep.created) > dayAgo) return false;
-  const state = dep.readyState || dep.state;
+const toDelete = all.filter((deployment) => {
+  if (keepIds.has(deployment.uid)) return false;
+  if (Number(deployment.createdAt ?? deployment.created) > dayAgo) return false;
+  const state = deployment.readyState || deployment.state;
   if (state === 'BUILDING' || state === 'INITIALIZING' || state === 'QUEUED') return false;
   return true;
 });
@@ -85,13 +85,13 @@ let deleted = 0;
 let failed = 0;
 for (let i = 0; i < toDelete.length; i += 5) {
   const chunk = toDelete.slice(i, i + 5);
-  const results = await Promise.all(chunk.map(async (dep) => {
-    const q = withTeam(new URLSearchParams());
-    const res = await api(`/v13/deployments/${encodeURIComponent(dep.uid)}${q ? `?${q}` : ''}`, { method: 'DELETE' });
-    return { uid: dep.uid, status: res.status };
+  const results = await Promise.all(chunk.map(async (deployment) => {
+    const query = withTeam(new URLSearchParams());
+    const response = await api(`/v13/deployments/${encodeURIComponent(deployment.uid)}${query ? `?${query}` : ''}`, { method: 'DELETE' });
+    return { uid: deployment.uid, status: response.status };
   }));
-  for (const r of results) {
-    if (r.status >= 200 && r.status < 300) deleted += 1;
+  for (const result of results) {
+    if (result.status >= 200 && result.status < 300) deleted += 1;
     else failed += 1;
   }
 }

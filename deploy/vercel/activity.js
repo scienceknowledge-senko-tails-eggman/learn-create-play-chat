@@ -57,7 +57,7 @@ panel.innerHTML = `
     </div>
     <p data-status role="status"></p>
   </div>`;
-const get = attr => panel.querySelector(`[data-${attr}]`);
+const get = attribute => panel.querySelector(`[data-${attribute}]`);
 const supportsHomepageSync = page === '/' || page === '/community.html';
 if (supportsHomepageSync) {
   get('homepage').hidden = false;
@@ -152,7 +152,7 @@ function receiveDraft(packet, peer) {
   const group = incoming.get(key);
   if (group.segments !== segments) return;
   let bytes;
-  try { bytes = Uint8Array.from(atob(part), ch => ch.charCodeAt(0)); }
+  try { bytes = Uint8Array.from(atob(part), letter => letter.charCodeAt(0)); }
   catch { return; }
   group.parts.set(index, bytes);
   if (group.parts.size !== segments) return;
@@ -456,9 +456,9 @@ function people() {
   for (const peer of members) {
     const chip = document.createElement('span');
     chip.className = 'activity-person-chip';
-    const nameEl = document.createElement('span');
-    nameEl.textContent = peer.name || t('Guest');
-    chip.append(nameEl);
+    const nameElement = document.createElement('span');
+    nameElement.textContent = peer.name || t('Guest');
+    chip.append(nameElement);
     const badge = createDeviceBadge(connection.devices.get(peer.identity), { compact: true });
     if (badge) chip.append(badge);
     list.append(chip);

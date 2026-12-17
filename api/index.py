@@ -175,11 +175,11 @@ class HostedRequest(server.Handler):
             # Non-CORS-safelisted application/json + custom header/native UA cannot be forged cross-site.
             if self.headers.get_content_type() != "application/json":
                 return False
-            ua = self.headers.get("User-Agent") or ""
+            user_agent = self.headers.get("User-Agent") or ""
             return (
                 sec_fetch_site == "same-origin"
                 or self.headers.get("X-LCPC-Request") == "1"
-                or "LearnCreatePlayChatNative/" in ua
+                or "LearnCreatePlayChatNative/" in user_agent
             )
         normalized_origin = self._normalize_origin(origin)
         if not normalized_origin:

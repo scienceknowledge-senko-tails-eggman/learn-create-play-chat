@@ -54,13 +54,13 @@ function groupFor(path, data) {
 }
 
 export async function pendingWork() {
-  return (await readQueue()).filter(op => op.scope === scope);
+  return (await readQueue()).filter(work => work.scope === scope);
 }
 
 export async function replaceStudyDraft(doc, item) {
-  const drafts = (await pendingWork()).filter(op =>
-    op.path === '/api/study/update' && op.data.doc === doc && op.data.item === item);
-  await Promise.all(drafts.map(op => removeQueue(op.sequence)));
+  const drafts = (await pendingWork()).filter(work =>
+    work.path === '/api/study/update' && work.data.doc === doc && work.data.item === item);
+  await Promise.all(drafts.map(work => removeQueue(work.sequence)));
   notify();
 }
 
@@ -235,11 +235,11 @@ async function syncPending() {
   syncing = true;
   const run = async () => {
     const list = await pendingWork();
-    if (!list.some(op => !op.error)) return;
+    if (!list.some(work => !work.error)) return;
     const expected = scope;
     const guest = await session();
     if (guest.scope !== expected) { notify(); return; }
-    const blocked = new Set(list.filter(op => op.error).map(op => op.group));
+    const blocked = new Set(list.filter(work => work.error).map(work => work.group));
     for (const operation of list) {
       if (blocked.has(operation.group)) continue;
       try {
@@ -298,8 +298,8 @@ export async function offlineRequest(path, data, options) {
     try {
       const cached = await readSaved(listKey);
       if (path === '/api/study/delete') {
-        const drafts = (await readQueue()).filter(op => op.scope === owner && op.group === 'study:' + data.doc);
-        await Promise.all([removeSaved(group), ...drafts.map(op => removeQueue(op.sequence))]);
+        const drafts = (await readQueue()).filter(work => work.scope === owner && work.group === 'study:' + data.doc);
+        await Promise.all([removeSaved(group), ...drafts.map(work => removeQueue(work.sequence))]);
         if (cached) await writeSaved(listKey, { docs: cached.docs.filter(doc => doc.id !== data.doc) });
       } else {
         await writeSaved(group, value);
@@ -321,7 +321,7 @@ export async function offlineRequest(path, data, options) {
   const id = crypto.randomUUID();
   const group = groupFor(path, data);
   const operations = await pendingWork().catch(() => []);
-  if (!operations.some(op => op.group === group)) {
+  if (!operations.some(work => work.group === group)) {
     try {
       const value = await send(path, data, {
         ...options, headers: { ...options?.headers, 'X-LCPC-Operation': id, 'X-LCPC-Scope': owner },

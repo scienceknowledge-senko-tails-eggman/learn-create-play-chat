@@ -24,9 +24,9 @@ class GovernanceTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _connect(self):
-        conn = sqlite3.connect(self.db_path)
-        conn.row_factory = sqlite3.Row
-        return conn
+        connection = sqlite3.connect(self.db_path)
+        connection.row_factory = sqlite3.Row
+        return connection
 
     def _create_user(self, user_id, name, handle=None, github_id=None):
         self.db.execute("INSERT INTO sessions VALUES (?, ?)", (user_id, name))
@@ -70,7 +70,7 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(cleaned, "Add dark mode")
 
     def test_countdown_allows_mid_vote_switch_confirmation_and_overrides_owner_after_expiry(self):
-        t0 = 1_800_000_000
+        start_time = 1_800_000_000
         self._create_owner()
         self._create_user("author-1", "Alex")
         proposal = self.service.create_local_proposal(self.db, "author-1", {
@@ -83,18 +83,18 @@ class GovernanceTests(unittest.TestCase):
         denied = self.service.owner_action(self.db, "owner-1", {
             "proposalId": proposal["id"],
             "decision": "denied",
-        }, now=t0)["proposal"]
+        }, now=start_time)["proposal"]
         self.assertEqual(denied["status"], "denied")
         self.assertTrue(denied["canVote"])
 
         latest = None
-        for idx in range(10):
-            voter = f"voter-{idx}"
-            self._create_user(voter, f"Voter {idx}", handle=f"voter{idx}")
+        for number in range(10):
+            voter = f"voter-{number}"
+            self._create_user(voter, f"Voter {number}", handle=f"voter{number}")
             latest = self.service.cast_vote(self.db, voter, {
                 "proposalId": proposal["id"],
                 "vote": "approve",
-            }, now=t0 + 10)["proposal"]
+            }, now=start_time + 10)["proposal"]
 
         # Countdown starts instead of immediate lock so voters can confirm or switch!
         self.assertEqual(latest["approvals"], 10)
@@ -109,7 +109,7 @@ class GovernanceTests(unittest.TestCase):
         confirmed = self.service.cast_vote(self.db, "voter-0", {
             "proposalId": proposal["id"],
             "vote": "confirm",
-        }, now=t0 + 20)["proposal"]
+        }, now=start_time + 20)["proposal"]
         self.assertTrue(confirmed["myConfirmed"])
         self.assertEqual(confirmed["confirmedCount"], 1)
 
@@ -117,12 +117,12 @@ class GovernanceTests(unittest.TestCase):
         switched = self.service.cast_vote(self.db, "voter-9", {
             "proposalId": proposal["id"],
             "vote": "reject",
-        }, now=t0 + 30)["proposal"]
+        }, now=start_time + 30)["proposal"]
         self.assertEqual(switched["approvals"], 9)
         self.assertEqual(switched["rejections"], 1)
         self.assertFalse(switched["confirming"])
         self.assertIsNone(switched["pendingOutcome"])
-        self.assertEqual([r["label"] for r in switched["rejectors"]], ["@voter9"])
+        self.assertEqual([rejector["label"] for rejector in switched["rejectors"]], ["@voter9"])
         events = [entry["event"] for entry in switched["logs"]]
         self.assertIn("countdown_cancelled", events)
         change_log = next(entry for entry in switched["logs"] if entry["event"] == "vote_changed")
@@ -133,12 +133,12 @@ class GovernanceTests(unittest.TestCase):
         restarted = self.service.cast_vote(self.db, "voter-9", {
             "proposalId": proposal["id"],
             "vote": "approve",
-        }, now=t0 + 40)["proposal"]
+        }, now=start_time + 40)["proposal"]
         self.assertTrue(restarted["confirming"])
         self.assertEqual(restarted["pendingOutcome"], "approved")
 
         # After 300s countdown finishes, listing finalizes automatically and overrides owner!
-        listed = self.service.list_proposals(self.db, "voter-0", sync=False, now=t0 + 341)
+        listed = self.service.list_proposals(self.db, "voter-0", sync=False, now=start_time + 341)
         finalized = next(item for item in listed["proposals"] if item["id"] == proposal["id"])
         self.assertEqual(finalized["finalOutcome"], "approved")
         self.assertEqual(finalized["status"], "approved")
@@ -147,15 +147,15 @@ class GovernanceTests(unittest.TestCase):
         self.assertTrue(any(log["event"] == "finalized_approved" for log in listed["historyLogs"]))
 
         # Owner cannot override once finalized.
-        with self.assertRaises(governance.ApiError) as ctx:
+        with self.assertRaises(governance.ApiError) as caught:
             self.service.owner_action(self.db, "owner-1", {
                 "proposalId": proposal["id"],
                 "decision": "denied",
-            }, now=t0 + 350)
-        self.assertEqual(ctx.exception.status, 409)
+            }, now=start_time + 350)
+        self.assertEqual(caught.exception.status, 409)
 
     def test_ten_rejections_override_owner_approval_after_countdown(self):
-        t0 = 1_800_000_000
+        start_time = 1_800_000_000
         self._create_owner()
         self._create_user("author-1", "Sam")
         proposal = self.service.create_local_proposal(self.db, "author-1", {
@@ -167,17 +167,17 @@ class GovernanceTests(unittest.TestCase):
         self.service.owner_action(self.db, "owner-1", {
             "proposalId": proposal["id"],
             "decision": "approved",
-        }, now=t0)
+        }, now=start_time)
 
-        for idx in range(10):
-            voter = f"rejector-{idx}"
-            self._create_user(voter, f"Rejector {idx}")
+        for number in range(10):
+            voter = f"rejector-{number}"
+            self._create_user(voter, f"Rejector {number}")
             self.service.cast_vote(self.db, voter, {
                 "proposalId": proposal["id"],
                 "vote": "reject",
-            }, now=t0 + 5)
+            }, now=start_time + 5)
 
-        listed = self.service.list_proposals(self.db, "author-1", sync=False, now=t0 + 310)
+        listed = self.service.list_proposals(self.db, "author-1", sync=False, now=start_time + 310)
         finalized = next(item for item in listed["proposals"] if item["id"] == proposal["id"])
         self.assertEqual(finalized["rejections"], 10)
         self.assertEqual(finalized["rejectionPct"], 100)
@@ -202,12 +202,12 @@ class GovernanceTests(unittest.TestCase):
             "summary": "Tighten mobile spacing.",
             "privacy": "anonymous",
         })
-        with self.assertRaises(governance.ApiError) as ctx:
+        with self.assertRaises(governance.ApiError) as caught:
             self.service.owner_action(self.db, "guest-1", {
                 "proposalId": proposal["id"],
                 "decision": "approved",
             })
-        self.assertEqual(ctx.exception.status, 403)
+        self.assertEqual(caught.exception.status, 403)
 
     def test_migrate_is_idempotent(self):
         governance.migrate(self.db)

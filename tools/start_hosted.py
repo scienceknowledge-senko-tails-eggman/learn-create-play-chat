@@ -56,8 +56,8 @@ def terminate(processes):
 
 
 def main():
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        signal.signal(sig, lambda *_: STOP.set())
+    for stop_signal in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(stop_signal, lambda *_: STOP.set())
     directory = data_directory()
     processes = []
     bucket = os.getenv("LEARN_SNAPSHOT_DIR")

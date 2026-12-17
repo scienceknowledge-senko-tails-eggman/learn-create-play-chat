@@ -33,10 +33,10 @@ class PresencePrivacyTests(unittest.TestCase):
     def test_visitors_respect_anonymous_guest_and_github_modes(self):
         people.ping(self.db, "guest_user", {"section": "home"})
         people.ping(self.db, "hidden_user", {"section": "sessions"})
-        res = people.ping(self.db, "gh_user", {"section": "sessions"})
+        result = people.ping(self.db, "gh_user", {"section": "sessions"})
 
-        by_section_kind = {(v["section"], v["kind"]): v for v in res["visitors"]}
-        self.assertEqual(res["total"], 3)
+        by_section_kind = {(visitor["section"], visitor["kind"]): visitor for visitor in result["visitors"]}
+        self.assertEqual(result["total"], 3)
         self.assertIn(("sessions", "github"), by_section_kind)
         self.assertEqual(by_section_kind[("sessions", "github")]["handle"], "sayed")
         self.assertEqual(by_section_kind[("sessions", "github")]["label"], "Sayed")
@@ -58,8 +58,8 @@ class PresencePrivacyTests(unittest.TestCase):
             "privacyMode": "anonymous",
             "device": {"visible": True, "os": "macos", "arch": "apple-silicon", "browser": "brave"},
         })
-        anon_res = people.ping(self.db, "guest_user", {"section": "home", "privacyMode": "guest"})
-        gh_entry = [v for v in anon_res["visitors"] if not v["isYou"]][0]
+        anonymous_result = people.ping(self.db, "guest_user", {"section": "home", "privacyMode": "guest"})
+        gh_entry = [visitor for visitor in anonymous_result["visitors"] if not visitor["isYou"]][0]
         self.assertEqual(gh_entry["kind"], "anonymous")
         self.assertEqual(gh_entry["label"], "Anonymous")
         self.assertNotIn("handle", gh_entry)
@@ -67,15 +67,15 @@ class PresencePrivacyTests(unittest.TestCase):
 
         # GitHub user switches to guest mode -> hides @handle and GitHub badge.
         people.ping(self.db, "gh_user", {"section": "home", "privacyMode": "guest"})
-        guest_res = people.ping(self.db, "guest_user", {"section": "home"})
-        gh_as_guest = [v for v in guest_res["visitors"] if not v["isYou"]][0]
+        guest_result = people.ping(self.db, "guest_user", {"section": "home"})
+        gh_as_guest = [visitor for visitor in guest_result["visitors"] if not visitor["isYou"]][0]
         self.assertEqual(gh_as_guest["kind"], "guest")
         self.assertEqual(gh_as_guest["label"], "Sayed")
         self.assertNotIn("handle", gh_as_guest)
 
         # Guest trying to choose 'account' falls back safely to 'guest'.
-        fallback_res = people.ping(self.db, "guest_user", {"section": "home", "privacyMode": "account"})
-        me = [v for v in fallback_res["visitors"] if v["isYou"]][0]
+        fallback_result = people.ping(self.db, "guest_user", {"section": "home", "privacyMode": "account"})
+        me = [visitor for visitor in fallback_result["visitors"] if visitor["isYou"]][0]
         self.assertEqual(me["kind"], "guest")
 
     def test_leave_immediately_removes_visitor_from_online_roster(self):

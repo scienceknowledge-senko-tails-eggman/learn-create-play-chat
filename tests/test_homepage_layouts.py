@@ -44,9 +44,9 @@ class HomepageLayoutTests(unittest.TestCase):
         self.assertTrue(saved["config"]["filterNavigation"])
 
         # Another person cannot read an invite layout without the invite token.
-        with self.assertRaises(homepage_layouts.ApiError) as ctx:
+        with self.assertRaises(homepage_layouts.ApiError) as caught:
             homepage_layouts.get_layout(self.db, "u2", {"id": saved["id"]})
-        self.assertEqual(ctx.exception.status, 404)
+        self.assertEqual(caught.exception.status, 404)
 
         # With the invite token, they can sync live with it.
         fetched = homepage_layouts.get_layout(self.db, "u2", {"id": saved["id"], "invite": saved["invite"]})["layout"]

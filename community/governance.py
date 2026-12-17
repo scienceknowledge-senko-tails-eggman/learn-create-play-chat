@@ -107,7 +107,7 @@ def migrate(db):
     # Production (community/vercel_db.py) only runs this when SCHEMA_VERSION goes up.
     # Bump SCHEMA_VERSION there whenever a column is added here.
     proposal_cols = {row["name"] for row in db.execute("PRAGMA table_info(governance_proposals)").fetchall()}
-    for col, definition in (
+    for column, definition in (
         ("confirm_until", "INTEGER"),
         ("pending_outcome", "TEXT"),
         ("final_outcome", "TEXT"),
@@ -117,16 +117,16 @@ def migrate(db):
         ("pr_head_sha", "TEXT"),
         ("approved_head_sha", "TEXT"),
     ):
-        if proposal_cols and col not in proposal_cols:
-            db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {col} {definition}")
+        if proposal_cols and column not in proposal_cols:
+            db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {column} {definition}")
 
     vote_cols = {row["name"] for row in db.execute("PRAGMA table_info(governance_votes)").fetchall()}
-    for col, definition in (
+    for column, definition in (
         ("voter_label", "TEXT NOT NULL DEFAULT 'Community member'"),
         ("confirmed", "INTEGER NOT NULL DEFAULT 0"),
     ):
-        if vote_cols and col not in vote_cols:
-            db.execute(f"ALTER TABLE governance_votes ADD COLUMN {col} {definition}")
+        if vote_cols and column not in vote_cols:
+            db.execute(f"ALTER TABLE governance_votes ADD COLUMN {column} {definition}")
 
 
 def parse_proposal_marker(body):
@@ -375,9 +375,9 @@ class Governance:
         if payload is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(payload).encode()
-        req = Request(url, data=data, headers=headers, method=method)
+        request = Request(url, data=data, headers=headers, method=method)
         try:
-            with urlopen(req, timeout=8) as response:
+            with urlopen(request, timeout=8) as response:
                 raw = response.read()
                 return json.loads(raw.decode("utf-8")) if raw else {}
         except HTTPError as error:
@@ -431,13 +431,13 @@ class Governance:
 
     def _record_log(self, db, proposal_id, event, actor_label, approvals, rejections, *,
                     previous_vote=None, new_vote=None, detail=None, now=None):
-        ts = int(time.time()) if now is None else int(now)
+        timestamp = int(time.time()) if now is None else int(now)
         db.execute("""
             INSERT INTO governance_logs (
                 proposal_id, event, actor_label, previous_vote, new_vote,
                 approvals, rejections, detail, created
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """, (proposal_id, event, actor_label[:60], previous_vote, new_vote, approvals, rejections, detail, ts))
+        """, (proposal_id, event, actor_label[:60], previous_vote, new_vote, approvals, rejections, detail, timestamp))
 
     def _fetch_deploy_state(self, sha, github_state):
         if not sha:
@@ -530,9 +530,9 @@ class Governance:
         ))
         if pr_head_sha:
             db.execute("UPDATE governance_proposals SET pr_head_sha = ? WHERE id = ?", (pr_head_sha, proposal_id))
-        attr = format_attribution(requester[:60], ai_name[:60] if ai_name else None, privacy)
+        attribution = format_attribution(requester[:60], ai_name[:60] if ai_name else None, privacy)
         event_detail = f"Synced from GitHub {'PR' if is_pr else 'Issue'} #{number} ({github_state})"
-        self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0, detail=event_detail, now=created)
+        self._record_log(db, proposal_id, "proposal_created", attribution["label"], 0, 0, detail=event_detail, now=created)
 
     def sync_from_github(self, db, *, force=False, max_age=SYNC_CACHE_SECONDS):
         now = time.monotonic()
@@ -547,8 +547,8 @@ class Governance:
             issues = self.call_github("/issues", params={"state": "open", "sort": "updated", "direction": "desc", "per_page": 15})
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                for idx, pr in enumerate(pulls if isinstance(pulls, list) else ()):
-                    self._upsert_github_item(db, pr, is_pr=True, check_deploy=idx < 3)
+                for position, pr in enumerate(pulls if isinstance(pulls, list) else ()):
+                    self._upsert_github_item(db, pr, is_pr=True, check_deploy=position < 3)
                 for issue in issues if isinstance(issues, list) else ():
                     if "pull_request" not in issue:
                         self._upsert_github_item(db, issue, is_pr=False, check_deploy=False)
@@ -594,8 +594,8 @@ class Governance:
                 now,
                 now,
             ))
-            attr = format_attribution(requester_name, ai_name, clean_privacy)
-            self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0,
+            attribution = format_attribution(requester_name, ai_name, clean_privacy)
+            self._record_log(db, proposal_id, "proposal_created", attribution["label"], 0, 0,
                              detail=f"Submitted via site Feedback (#{int(issue_number)})", now=now)
         return proposal_id
 
@@ -623,8 +623,8 @@ class Governance:
                     confirm_until, pending_outcome, final_outcome, finalized_at, created, updated
                 ) VALUES (?, 'feedback', NULL, NULL, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, 'open', 'idle', '', NULL, NULL, NULL, NULL, NULL, ?, ?)
             """, (proposal_id, title, summary, kind, requester, ai_name or None, privacy, now, now))
-            attr = format_attribution(requester, ai_name or None, privacy)
-            self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0,
+            attribution = format_attribution(requester, ai_name or None, privacy)
+            self._record_log(db, proposal_id, "proposal_created", attribution["label"], 0, 0,
                              detail="Submitted via site proposal form", now=now)
         return self._serialize_one(db, proposal_id, user)
 

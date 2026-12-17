@@ -51,7 +51,7 @@ function toFile(blob, name) {
 function drawing(root, finish) {
   const controls = makeElement('div');
   controls.className = 'media-creator-tools';
-  const [background, bg] = swatches();
+  const [background, colorPicker] = swatches();
   const [ink, pen] = field('Pen color', 'color', '#3b2961');
   const [width, stroke] = field('Pen width', 'range', 6);
   stroke.min = 1;
@@ -63,7 +63,7 @@ function drawing(root, finish) {
   const [screen, context] = canvas(root, 640, 400, 'Drawing canvas');
   const undo = [];
   const backdrop = () => {
-    context.fillStyle = bg.value;
+    context.fillStyle = colorPicker.value;
     context.fillRect(0, 0, screen.width, screen.height);
   };
   backdrop();
@@ -140,7 +140,7 @@ function waveform(samples, rate) {
   const data = new ArrayBuffer(44 + 2 * samples.length),
     view = new DataView(data);
   function stamp(offset, value) {
-    for (const [i, c] of [...value].entries()) view.setUint8(offset + i, c.charCodeAt(0));
+    for (const [i, letter] of [...value].entries()) view.setUint8(offset + i, letter.charCodeAt(0));
   }
   stamp(0, 'RIFF');
   view.setUint32(4, data.byteLength - 8, true);
@@ -209,8 +209,8 @@ function sequencer(root, finish) {
     const step = Math.round((rate * 60) / Math.max(50, Math.min(190, Number(bpm.value) || 105)) / 4);
     const floats = new Float32Array(step * 16);
     for (const [row, hits] of pattern.entries())
-      for (const [index, on] of hits.entries()) {
-        if (!on) continue;
+      for (const [index, isHit] of hits.entries()) {
+        if (!isHit) continue;
         const count = Math.min(Math.round(rate * [0.23, 0.18, 0.12, 0.25][row]), floats.length - step * index);
         for (let i = 0; i < count; i++)
           floats[step * index + i] += ((beatSample(row, i, count, rate) * Number(gain[row].value)) / 100) * 0.7;
@@ -232,9 +232,9 @@ function sequencer(root, finish) {
       } catch {
         /* Previous beat finished. */
       }
-      const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
-      if (!AudioCtx) return;
-      audio ||= new AudioCtx();
+      const AudioContextClass = globalThis.AudioContext || globalThis.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audio ||= new AudioContextClass();
       await audio.resume();
       const [values, rate] = samples();
       const buffer = audio.createBuffer(1, values.length, rate);
@@ -279,7 +279,7 @@ function sequencer(root, finish) {
 }
 
 function video(root, finish, status) {
-  const [screen, ctx] = canvas(root, 480, 270, 'Storyboard preview');
+  const [screen, context] = canvas(root, 480, 270, 'Storyboard preview');
   const timeline = makeElement('ol');
   timeline.className = 'media-timeline';
   const tools = makeElement('div');
@@ -288,25 +288,25 @@ function video(root, finish, status) {
   let busy = false;
   let demo;
   function draw(scene, progress = 0) {
-    ctx.fillStyle = scene.color;
-    ctx.fillRect(0, 0, screen.width, screen.height);
+    context.fillStyle = scene.color;
+    context.fillRect(0, 0, screen.width, screen.height);
     if (scene.photo) {
       const ratio = Math.min(screen.width / scene.photo.width, screen.height / scene.photo.height);
-      const w = scene.photo.width * ratio,
-        h = scene.photo.height * ratio;
-      ctx.drawImage(scene.photo, (screen.width - w) / 2, (screen.height - h) / 2, w, h);
+      const photoWidth = scene.photo.width * ratio,
+        photoHeight = scene.photo.height * ratio;
+      context.drawImage(scene.photo, (screen.width - photoWidth) / 2, (screen.height - photoHeight) / 2, photoWidth, photoHeight);
     }
-    ctx.fillStyle = '#b48eda';
-    ctx.beginPath();
+    context.fillStyle = '#b48eda';
+    context.beginPath();
     const shift = document.documentElement.hasAttribute('data-reduced-motion') ? 0 : progress * 122;
-    ctx.arc(43 + shift, 46, 24, 0, 2 * Math.PI);
-    ctx.fill();
-    ctx.fillStyle = '#3d2956';
-    ctx.fillRect(16, 178, 448, 65);
-    ctx.fillStyle = '#fff8ed';
-    ctx.font = 'bold 24px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText(scene.text, screen.width / 2, 219, screen.width - 54);
+    context.arc(43 + shift, 46, 24, 0, 2 * Math.PI);
+    context.fill();
+    context.fillStyle = '#3d2956';
+    context.fillRect(16, 178, 448, 65);
+    context.fillStyle = '#fff8ed';
+    context.font = 'bold 24px system-ui';
+    context.textAlign = 'center';
+    context.fillText(scene.text, screen.width / 2, 219, screen.width - 54);
   }
   function update() {
     draw(scenes[0] || { text: '', color: colors[0] });
@@ -402,7 +402,7 @@ function video(root, finish, status) {
     status.textContent = t('Building your video…');
     const copy = scenes.map((scene) => ({ ...scene })),
       buffers = [];
-    const total = copy.reduce((a, b) => a + b.seconds, 0);
+    const total = copy.reduce((sum, scene) => sum + scene.seconds, 0);
     let start;
     function paint(now) {
       start ??= now;

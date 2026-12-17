@@ -89,9 +89,9 @@ const DEFAULT_PREFS = Object.freeze({
   customModel: '',
 });
 
-function cleanText(value, maxLen) {
+function cleanText(value, maxLength) {
   if (typeof value !== 'string') return '';
-  return value.replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, maxLen);
+  return value.replaceAll(/[\x00-\x1f\x7f<>]/g, '').trim().slice(0, maxLength);
 }
 
 function normalizePrefs(raw) {
@@ -126,91 +126,91 @@ export function saveDevicePrefs(next) {
   return safe;
 }
 
-const PLACEHOLDER_HW_RE = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
+const PLACEHOLDER_HARDWARE_RE = /^(to be filled|default string|system product|system manufacturer|not specified|unknown|none|invalid|o\.?e\.?m\.?)/i;
 
 function simplifyVendorName(raw) {
-  const s = cleanText(raw, 32);
-  if (!s || PLACEHOLDER_HW_RE.test(s)) return '';
-  if (/asustek|asus/i.test(s)) return 'ASUS';
-  if (/^dell/i.test(s)) return 'Dell';
-  if (/hewlett|^hp\b/i.test(s)) return 'HP';
-  if (/lenovo/i.test(s)) return 'Lenovo';
-  if (/micro-star|^msi\b/i.test(s)) return 'MSI';
-  if (/^acer/i.test(s)) return 'Acer';
-  if (/microsoft/i.test(s)) return 'Microsoft';
-  if (/gigabyte/i.test(s)) return 'Gigabyte';
-  if (/framework/i.test(s)) return 'Framework';
-  if (/system76/i.test(s)) return 'System76';
-  if (/valve/i.test(s)) return 'Valve';
-  if (/raspberry\s*pi/i.test(s)) return 'Raspberry Pi';
-  if (/apple/i.test(s)) return 'Apple';
-  return s.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
+  const vendor = cleanText(raw, 32);
+  if (!vendor || PLACEHOLDER_HARDWARE_RE.test(vendor)) return '';
+  if (/asustek|asus/i.test(vendor)) return 'ASUS';
+  if (/^dell/i.test(vendor)) return 'Dell';
+  if (/hewlett|^hp\b/i.test(vendor)) return 'HP';
+  if (/lenovo/i.test(vendor)) return 'Lenovo';
+  if (/micro-star|^msi\b/i.test(vendor)) return 'MSI';
+  if (/^acer/i.test(vendor)) return 'Acer';
+  if (/microsoft/i.test(vendor)) return 'Microsoft';
+  if (/gigabyte/i.test(vendor)) return 'Gigabyte';
+  if (/framework/i.test(vendor)) return 'Framework';
+  if (/system76/i.test(vendor)) return 'System76';
+  if (/valve/i.test(vendor)) return 'Valve';
+  if (/raspberry\s*pi/i.test(vendor)) return 'Raspberry Pi';
+  if (/apple/i.test(vendor)) return 'Apple';
+  return vendor.replaceAll(/\b(inc\.?|corp\.?|corporation|ltd\.?|co\.?,?\s*ltd\.?)\b/gi, '').trim().slice(0, 24);
 }
 
 function stripParentheticals(text) {
   let out = '';
   let depth = 0;
-  for (const ch of text) {
-    if (ch === '(') depth += 1;
-    else if (ch === ')' && depth > 0) depth -= 1;
-    else if (depth === 0) out += ch;
+  for (const letter of text) {
+    if (letter === '(') depth += 1;
+    else if (letter === ')' && depth > 0) depth -= 1;
+    else if (depth === 0) out += letter;
   }
   return out.trim();
 }
 
 function simplifyHardware(os, manufacturer, model) {
-  let mfg = simplifyVendorName(manufacturer);
-  let mod = cleanText(model, 48);
-  if (PLACEHOLDER_HW_RE.test(mod)) mod = '';
+  let makerName = simplifyVendorName(manufacturer);
+  let modelName = cleanText(model, 48);
+  if (PLACEHOLDER_HARDWARE_RE.test(modelName)) modelName = '';
 
   if (os === 'ios') {
-    return { manufacturer: mfg || 'Apple', model: /ipad/i.test(mod) ? 'iPad' : 'iPhone' };
+    return { manufacturer: makerName || 'Apple', model: /ipad/i.test(modelName) ? 'iPad' : 'iPhone' };
   }
 
   if (os === 'macos') {
     let macName = 'Mac';
-    if (/macbook\s*pro/i.test(mod)) macName = 'MacBook Pro';
-    else if (/macbook\s*air/i.test(mod)) macName = 'MacBook Air';
-    else if (/macbook/i.test(mod)) macName = 'MacBook';
-    else if (/mac\s*mini/i.test(mod)) macName = 'Mac mini';
-    else if (/mac\s*studio/i.test(mod)) macName = 'Mac Studio';
-    else if (/imac/i.test(mod)) macName = 'iMac';
-    else if (/mac\s*pro/i.test(mod)) macName = 'Mac Pro';
+    if (/macbook\s*pro/i.test(modelName)) macName = 'MacBook Pro';
+    else if (/macbook\s*air/i.test(modelName)) macName = 'MacBook Air';
+    else if (/macbook/i.test(modelName)) macName = 'MacBook';
+    else if (/mac\s*mini/i.test(modelName)) macName = 'Mac mini';
+    else if (/mac\s*studio/i.test(modelName)) macName = 'Mac Studio';
+    else if (/imac/i.test(modelName)) macName = 'iMac';
+    else if (/mac\s*pro/i.test(modelName)) macName = 'Mac Pro';
     return { manufacturer: 'Apple', model: macName };
   }
 
   if (os === 'android') {
-    if (!mfg && mod) mfg = inferManufacturerFromModel(mod);
-    const upper = mod.toUpperCase();
-    if (/^SM-S/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy S'; }
-    else if (/^SM-A/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy A'; }
-    else if (/^SM-F/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy Z'; }
-    else if (/^SM-N/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy Note'; }
-    else if (/^SM-[TX]/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy Tab'; }
-    else if (/^SM-/.test(upper)) { mfg = mfg || 'Samsung'; mod = 'Galaxy'; }
-    else if (/^CPH/.test(upper)) { mfg = mfg || 'OPPO'; mod = ''; }
-    else if (/^RMX/.test(upper)) { mfg = mfg || 'Realme'; mod = ''; }
-    else if (/^XT\d/.test(upper)) { mfg = mfg || 'Motorola'; mod = 'Moto'; }
-    if (mfg && mod && mod.toLowerCase().startsWith(mfg.toLowerCase())) {
-      mod = mod.slice(mfg.length).trim();
+    if (!makerName && modelName) makerName = inferManufacturerFromModel(modelName);
+    const upper = modelName.toUpperCase();
+    if (/^SM-S/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy S'; }
+    else if (/^SM-A/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy A'; }
+    else if (/^SM-F/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy Z'; }
+    else if (/^SM-N/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy Note'; }
+    else if (/^SM-[TX]/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy Tab'; }
+    else if (/^SM-/.test(upper)) { makerName = makerName || 'Samsung'; modelName = 'Galaxy'; }
+    else if (/^CPH/.test(upper)) { makerName = makerName || 'OPPO'; modelName = ''; }
+    else if (/^RMX/.test(upper)) { makerName = makerName || 'Realme'; modelName = ''; }
+    else if (/^XT\d/.test(upper)) { makerName = makerName || 'Motorola'; modelName = 'Moto'; }
+    if (makerName && modelName && modelName.toLowerCase().startsWith(makerName.toLowerCase())) {
+      modelName = modelName.slice(makerName.length).trim();
     }
-    return { manufacturer: mfg, model: mod.split(/\s+/).slice(0, 3).join(' ').slice(0, 28) };
+    return { manufacturer: makerName, model: modelName.split(/\s+/).slice(0, 3).join(' ').slice(0, 28) };
   }
 
   if (os === 'linux' || os === 'windows') {
-    if (!mfg && mod) mfg = inferManufacturerFromModel(mod);
-    mod = stripParentheticals(mod);
-    if (mfg && mod && mod.toLowerCase().startsWith(mfg.toLowerCase())) {
-      mod = mod.slice(mfg.length).trim();
+    if (!makerName && modelName) makerName = inferManufacturerFromModel(modelName);
+    modelName = stripParentheticals(modelName);
+    if (makerName && modelName && modelName.toLowerCase().startsWith(makerName.toLowerCase())) {
+      modelName = modelName.slice(makerName.length).trim();
     }
-    mod = mod.split(/\s+/).slice(0, 3).join(' ').slice(0, 28);
-    return { manufacturer: mfg, model: mod };
+    modelName = modelName.split(/\s+/).slice(0, 3).join(' ').slice(0, 28);
+    return { manufacturer: makerName, model: modelName };
   }
 
-  if (mfg && mod && mod.toLowerCase().startsWith(mfg.toLowerCase())) {
-    mod = mod.slice(mfg.length).trim();
+  if (makerName && modelName && modelName.toLowerCase().startsWith(makerName.toLowerCase())) {
+    modelName = modelName.slice(makerName.length).trim();
   }
-  return { manufacturer: mfg, model: mod };
+  return { manufacturer: makerName, model: modelName };
 }
 
 function inferManufacturerFromModel(model) {
@@ -233,7 +233,7 @@ function inferManufacturerFromModel(model) {
   return '';
 }
 
-function detectDistroFromUa(ua) {
+function detectDistroFromUserAgent(userAgent) {
   const checks = [
     [/Ubuntu/i, 'Ubuntu'],
     [/Fedora/i, 'Fedora'],
@@ -254,7 +254,7 @@ function detectDistroFromUa(ua) {
     [/CrOS/i, 'ChromeOS'],
   ];
   for (const [pattern, name] of checks) {
-    if (pattern.test(ua)) return name;
+    if (pattern.test(userAgent)) return name;
   }
   return '';
 }
@@ -262,10 +262,10 @@ function detectDistroFromUa(ua) {
 function detectMacChipViaWebGL() {
   try {
     const canvas = document.createElement('canvas');
-    const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-    if (!gl) return '';
-    const ext = gl.getExtension('WEBGL_debug_renderer_info');
-    const renderer = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER) || '');
+    const webgl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    if (!webgl) return '';
+    const ext = webgl.getExtension('WEBGL_debug_renderer_info');
+    const renderer = String(ext ? webgl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : webgl.getParameter(webgl.RENDERER) || '');
     if (/apple\s*(m\d|gpu)/i.test(renderer)) return 'apple-silicon';
     if (/intel|amd|radeon|nvidia/i.test(renderer)) return 'intel';
   } catch {
@@ -274,7 +274,7 @@ function detectMacChipViaWebGL() {
   return '';
 }
 
-async function detectBrowser(ua, uaData) {
+async function detectBrowser(userAgent, userAgentData) {
   if (globalThis.lcpcNative) return 'native-app';
   try {
     if (navigator.brave && typeof navigator.brave.isBrave === 'function' && await navigator.brave.isBrave()) {
@@ -283,19 +283,19 @@ async function detectBrowser(ua, uaData) {
   } catch {
     // Ignore Brave probe errors.
   }
-  const brands = Array.isArray(uaData?.brands) ? uaData.brands.map((b) => String(b?.brand || '')).join(' ') : '';
-  const combined = `${brands} ${ua}`;
+  const brands = Array.isArray(userAgentData?.brands) ? userAgentData.brands.map((brand) => String(brand?.brand || '')).join(' ') : '';
+  const combined = `${brands} ${userAgent}`;
   if (/Brave/i.test(combined)) return 'brave';
-  if (/Edg\//i.test(ua) || /Microsoft Edge/i.test(brands)) return 'edge';
+  if (/Edg\//i.test(userAgent) || /Microsoft Edge/i.test(brands)) return 'edge';
   if (/Vivaldi/i.test(combined)) return 'vivaldi';
   if (/OPR\/|Opera/i.test(combined)) return 'opera';
-  if (/SamsungBrowser/i.test(ua)) return 'samsung';
-  if (/Zen\//i.test(ua)) return 'zen';
-  if (/Arc\//i.test(ua)) return 'arc';
-  if (/Firefox\//i.test(ua)) return 'firefox';
-  if (/Chrome\/|CriOS\//i.test(ua)) return 'chrome';
+  if (/SamsungBrowser/i.test(userAgent)) return 'samsung';
+  if (/Zen\//i.test(userAgent)) return 'zen';
+  if (/Arc\//i.test(userAgent)) return 'arc';
+  if (/Firefox\//i.test(userAgent)) return 'firefox';
+  if (/Chrome\/|CriOS\//i.test(userAgent)) return 'chrome';
   if (/Chromium/i.test(combined)) return 'chromium';
-  if (/Safari\//i.test(ua)) return 'safari';
+  if (/Safari\//i.test(userAgent)) return 'safari';
   return 'web';
 }
 
@@ -306,8 +306,8 @@ export function detectRawDevice() {
   cachedDetectedPromise = (async () => {
     const native = globalThis.lcpcNative || null;
     const nativeInfo = native?.deviceInfo && typeof native.deviceInfo === 'object' ? native.deviceInfo : null;
-    const ua = navigator.userAgent || '';
-    const platformStr = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+    const userAgent = navigator.userAgent || '';
+    const platformText = String(navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
 
     let os = 'unknown';
     if (nativeInfo?.os && Object.hasOwn(OS_META, nativeInfo.os)) {
@@ -318,15 +318,15 @@ export function detectRawDevice() {
       os = 'macos';
     } else if (native?.platform === 'linux') {
       os = 'linux';
-    } else if (native?.platform === 'android' || /android/i.test(ua)) {
+    } else if (native?.platform === 'android' || /android/i.test(userAgent)) {
       os = 'android';
-    } else if (native?.platform === 'ios' || /iphone|ipad|ipod/i.test(ua) || (platformStr.includes('mac') && navigator.maxTouchPoints > 1)) {
+    } else if (native?.platform === 'ios' || /iphone|ipad|ipod/i.test(userAgent) || (platformText.includes('mac') && navigator.maxTouchPoints > 1)) {
       os = 'ios';
-    } else if (/mac/i.test(platformStr) || /mac os x/i.test(ua)) {
+    } else if (/mac/i.test(platformText) || /mac os x/i.test(userAgent)) {
       os = 'macos';
-    } else if (/win/i.test(platformStr) || /windows/i.test(ua)) {
+    } else if (/win/i.test(platformText) || /windows/i.test(userAgent)) {
       os = 'windows';
-    } else if (/linux|x11|cros/i.test(platformStr) || /linux|cros/i.test(ua)) {
+    } else if (/linux|x11|cros/i.test(platformText) || /linux|cros/i.test(userAgent)) {
       os = 'linux';
     }
 
@@ -347,20 +347,20 @@ export function detectRawDevice() {
       else arch = detectMacChipViaWebGL();
     } else if (os === 'ios') {
       arch = 'arm64';
-    } else if (rawArch.includes('arm') || /aarch64|arm64/i.test(ua)) {
+    } else if (rawArch.includes('arm') || /aarch64|arm64/i.test(userAgent)) {
       arch = 'arm64';
-    } else if (rawArch.includes('x86') || rawArch.includes('x64') || /win64|wow64|x86_64|amd64/i.test(ua)) {
+    } else if (rawArch.includes('x86') || rawArch.includes('x64') || /win64|wow64|x86_64|amd64/i.test(userAgent)) {
       arch = 'x64';
     }
 
-    const browser = await detectBrowser(ua, navigator.userAgentData);
+    const browser = await detectBrowser(userAgent, navigator.userAgentData);
     const distro = os === 'linux'
-      ? cleanText(nativeInfo?.distro || detectDistroFromUa(ua), 32)
+      ? cleanText(nativeInfo?.distro || detectDistroFromUserAgent(userAgent), 32)
       : '';
 
     let model = cleanText(nativeInfo?.model || entropy?.model || '', 48);
     if (!model && os === 'ios') {
-      model = /ipad/i.test(ua) || (platformStr.includes('mac') && navigator.maxTouchPoints > 1) ? 'iPad' : 'iPhone';
+      model = /ipad/i.test(userAgent) || (platformText.includes('mac') && navigator.maxTouchPoints > 1) ? 'iPad' : 'iPhone';
     } else if (!model && os === 'macos') {
       model = arch === 'apple-silicon' ? 'Apple Silicon Mac' : arch === 'intel' ? 'Intel Mac' : 'Mac';
     }
@@ -369,8 +369,8 @@ export function detectRawDevice() {
     if (!manufacturer && (os === 'macos' || os === 'ios')) manufacturer = 'Apple';
     if (!manufacturer && model) manufacturer = inferManufacturerFromModel(model);
 
-    const simpleHw = simplifyHardware(os, manufacturer, model);
-    return { os, arch, browser, distro, manufacturer: simpleHw.manufacturer, model: simpleHw.model };
+    const simpleHardware = simplifyHardware(os, manufacturer, model);
+    return { os, arch, browser, distro, manufacturer: simpleHardware.manufacturer, model: simpleHardware.model };
   })();
   return cachedDetectedPromise;
 }
@@ -462,12 +462,12 @@ export function describeDevice(device) {
     : (OS_META[device.os]?.label || 'Device');
   const archLabel = formatArchLabel(device.os, device.arch);
   const browserLabel = device.browser ? (BROWSER_META[device.browser]?.label || '') : '';
-  const hwParts = [];
+  const hardwareParts = [];
   if (device.manufacturer && (!device.model || !device.model.toLowerCase().startsWith(device.manufacturer.toLowerCase()))) {
-    hwParts.push(device.manufacturer);
+    hardwareParts.push(device.manufacturer);
   }
-  if (device.model) hwParts.push(device.model);
-  const hardware = hwParts.join(' ');
+  if (device.model) hardwareParts.push(device.model);
+  const hardware = hardwareParts.join(' ');
   const parts = [osLabel];
   if (archLabel) parts.push(archLabel);
   if (browserLabel) parts.push(browserLabel);
@@ -485,7 +485,7 @@ function createOsSvg(os) {
 
   const add = (tag, attrs) => {
     const node = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, value);
     svg.append(node);
   };
 
@@ -545,10 +545,10 @@ export function createDeviceBadge(rawDevice, { compact = false } = {}) {
     const parts = [primaryLabel];
     if (archLabel) parts.push(archLabel);
     if (device.manufacturer || device.model) {
-      const hw = [device.manufacturer, device.model]
-        .filter((v, idx, arr) => v && (idx === 0 || !v.toLowerCase().startsWith((arr[0] || '').toLowerCase())))
+      const hardware = [device.manufacturer, device.model]
+        .filter((part, index, list) => part && (index === 0 || !part.toLowerCase().startsWith((list[0] || '').toLowerCase())))
         .join(' ');
-      if (hw) parts.push(hw);
+      if (hardware) parts.push(hardware);
     }
     text.textContent = parts.join(' · ');
   }
@@ -624,12 +624,12 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   const chipRow = makeElement('label', undefined, 'device-privacy-check');
   chipRow.append(chipCheck, makeElement('span', `${t('Show chip / architecture & Linux distro')} (${chipHint})`));
 
-  const hwCheck = document.createElement('input');
-  hwCheck.type = 'checkbox';
-  hwCheck.checked = prefs.showHardware;
-  const hwDetected = [detected.manufacturer, detected.model].filter(Boolean).join(' ') || t('optional');
-  const hwRow = makeElement('label', undefined, 'device-privacy-check');
-  hwRow.append(hwCheck, makeElement('span', `${t('Show device manufacturer & model')} (${hwDetected})`));
+  const hardwareCheck = document.createElement('input');
+  hardwareCheck.type = 'checkbox';
+  hardwareCheck.checked = prefs.showHardware;
+  const hardwareDetected = [detected.manufacturer, detected.model].filter(Boolean).join(' ') || t('optional');
+  const hardwareRow = makeElement('label', undefined, 'device-privacy-check');
+  hardwareRow.append(hardwareCheck, makeElement('span', `${t('Show device manufacturer & model')} (${hardwareDetected})`));
 
   const detailsWrap = makeElement('div', undefined, 'device-privacy-fields');
 
@@ -645,14 +645,14 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   distroLabel.append(distroSelect);
   distroLabel.hidden = detected.os !== 'linux';
 
-  const mfgLabel = makeElement('label', undefined, 'device-privacy-field');
-  mfgLabel.append(makeElement('span', t('Manufacturer (optional)')));
-  const mfgInput = document.createElement('input');
-  mfgInput.type = 'text';
-  mfgInput.maxLength = 32;
-  mfgInput.placeholder = detected.manufacturer || 'Apple, Lenovo, Samsung, Framework…';
-  mfgInput.value = prefs.customManufacturer;
-  mfgLabel.append(mfgInput);
+  const manufacturerLabel = makeElement('label', undefined, 'device-privacy-field');
+  manufacturerLabel.append(makeElement('span', t('Manufacturer (optional)')));
+  const manufacturerInput = document.createElement('input');
+  manufacturerInput.type = 'text';
+  manufacturerInput.maxLength = 32;
+  manufacturerInput.placeholder = detected.manufacturer || 'Apple, Lenovo, Samsung, Framework…';
+  manufacturerInput.value = prefs.customManufacturer;
+  manufacturerLabel.append(manufacturerInput);
 
   const modelLabel = makeElement('label', undefined, 'device-privacy-field');
   modelLabel.append(makeElement('span', t('Device model (optional)')));
@@ -663,7 +663,7 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   modelInput.value = prefs.customModel;
   modelLabel.append(modelInput);
 
-  detailsWrap.append(distroLabel, mfgLabel, modelLabel);
+  detailsWrap.append(distroLabel, manufacturerLabel, modelLabel);
 
   const statusLine = makeElement('p', '', 'device-privacy-status');
   statusLine.setAttribute('role', 'status');
@@ -673,9 +673,9 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
       visible: visibleCheck.checked,
       showBrowser: browserCheck.checked,
       showChip: chipCheck.checked,
-      showHardware: hwCheck.checked,
+      showHardware: hardwareCheck.checked,
       customDistro: distroSelect.value,
-      customManufacturer: mfgInput.value,
+      customManufacturer: manufacturerInput.value,
       customModel: modelInput.value,
     });
   }
@@ -685,9 +685,9 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
     const disabled = !draft.visible;
     browserCheck.disabled = disabled;
     chipCheck.disabled = disabled;
-    hwCheck.disabled = disabled;
+    hardwareCheck.disabled = disabled;
     distroSelect.disabled = disabled || !draft.showChip;
-    mfgInput.disabled = disabled || !draft.showHardware;
+    manufacturerInput.disabled = disabled || !draft.showHardware;
     modelInput.disabled = disabled || !draft.showHardware;
 
     previewSlot.replaceChildren();
@@ -703,10 +703,10 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
       if (distro) sample.distro = distro;
     }
     if (draft.showHardware) {
-      const mfg = draft.customManufacturer || detected.manufacturer;
-      const mod = draft.customModel || detected.model;
-      if (mfg) sample.manufacturer = mfg;
-      if (mod) sample.model = mod;
+      const manufacturer = draft.customManufacturer || detected.manufacturer;
+      const module = draft.customModel || detected.model;
+      if (manufacturer) sample.manufacturer = manufacturer;
+      if (module) sample.model = module;
     }
     const node = createDeviceBadge(sample);
     if (node) previewSlot.append(node);
@@ -721,21 +721,21 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
     onSaved?.(badge);
   }
 
-  for (const input of [visibleCheck, browserCheck, chipCheck, hwCheck, distroSelect]) {
+  for (const input of [visibleCheck, browserCheck, chipCheck, hardwareCheck, distroSelect]) {
     input.addEventListener('change', () => { persist().catch(() => {}); });
   }
 
   const actions = makeElement('div', undefined, 'tool-actions');
-  const saveBtn = makeElement('button', t('Save device settings'), 'primary');
-  saveBtn.type = 'submit';
-  actions.append(saveBtn);
+  const saveButton = makeElement('button', t('Save device settings'), 'primary');
+  saveButton.type = 'submit';
+  actions.append(saveButton);
 
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     persist().catch(() => {});
   });
 
-  form.append(previewRow, visibleRow, browserRow, chipRow, hwRow, detailsWrap, actions, statusLine);
+  form.append(previewRow, visibleRow, browserRow, chipRow, hardwareRow, detailsWrap, actions, statusLine);
   container.append(form);
   updatePreview();
 }
@@ -753,10 +753,10 @@ export function mountHeaderDeviceIndicator(host) {
   const dialog = makeElement('dialog', undefined, 'device-privacy-dialog');
   const head = makeElement('div', undefined, 'device-privacy-head');
   head.append(makeElement('h2', t('Device & OS indicator')));
-  const closeBtn = makeElement('button', t('Close'), 'tool-button');
-  closeBtn.type = 'button';
-  closeBtn.addEventListener('click', () => dialog.close());
-  head.append(closeBtn);
+  const closeButton = makeElement('button', t('Close'), 'tool-button');
+  closeButton.type = 'button';
+  closeButton.addEventListener('click', () => dialog.close());
+  head.append(closeButton);
   const body = makeElement('div', undefined, 'device-privacy-body');
   dialog.append(head, body);
   document.body.append(dialog);

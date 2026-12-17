@@ -277,7 +277,7 @@ function sudokuController(challenge) {
       grid.setAttribute('aria-label', t('Sudoku board'));
       for (const [index, value] of entries.entries()) {
         const row = Math.floor(index / 9);
-        const col = index % 9;
+        const column = index % 9;
         const conflict = value && sudokuPeers[index].some((other) => entries[other] === value);
         const cell = button(value || '', 'sudoku-cell', () => select(index));
         cell.dataset.cell = index;
@@ -285,10 +285,10 @@ function sudokuController(challenge) {
         cell.dataset.given = String(cell.disabled);
         cell.dataset.conflict = String(Boolean(conflict));
         cell.dataset.horizontal = String(row % 3 === 2 && row < 8);
-        cell.dataset.vertical = String(col % 3 === 2 && col < 8);
+        cell.dataset.vertical = String(column % 3 === 2 && column < 8);
         cell.tabIndex = index === selected ? 0 : -1;
         cell.setAttribute('aria-label', t('Row {row}, column {column}, {value}', {
-          row: row + 1, column: col + 1, value: value || t('Empty'),
+          row: row + 1, column: column + 1, value: value || t('Empty'),
         }) + (puzzle[index] ? ', ' + t('Given') : conflict ? ', ' + t('Conflict') : ''));
         pressed(cell, selected === index);
         cell.addEventListener('keydown', (event) => {

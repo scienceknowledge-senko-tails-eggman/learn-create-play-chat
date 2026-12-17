@@ -115,7 +115,7 @@ function luminance(hex) {
   });
   return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
 }
-const contrast = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+const contrast = (first, second) => (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 const foreground = light => contrast(light, 0) >= contrast(light, 1) ? '#141418' : '#f7f7fa';
 
 function mixHex(base, accent, weight) {

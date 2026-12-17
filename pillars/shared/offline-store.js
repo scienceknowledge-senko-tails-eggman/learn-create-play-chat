@@ -24,11 +24,11 @@ function open() {
 
 async function transaction(store, method, ...args) {
   const db = await open();
-  const tx = db.transaction(store, ['get', 'getAll'].includes(method) ? 'readonly' : 'readwrite');
-  const request = tx.objectStore(store)[method](...args);
+  const storeTransaction = db.transaction(store, ['get', 'getAll'].includes(method) ? 'readonly' : 'readwrite');
+  const request = storeTransaction.objectStore(store)[method](...args);
   return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve(request.result);
-    tx.onabort = () => reject(tx.error || request.error);
+    storeTransaction.oncomplete = () => resolve(request.result);
+    storeTransaction.onabort = () => reject(storeTransaction.error || request.error);
   });
 }
 

@@ -51,10 +51,10 @@ export function connectDesktop(target, url, token, disconnected) {
   return {
     connected,
     key(code, down) { client.sendKey(symbols[code], code, down); },
-    move(a, b) {
+    move(fractionX, fractionY) {
       const canvas = target.querySelector('canvas');
-      x = Math.round(a * (canvas.width - 1));
-      y = Math.round(b * (canvas.height - 1));
+      x = Math.round(fractionX * (canvas.width - 1));
+      y = Math.round(fractionY * (canvas.height - 1));
       pointer(mask);
     },
     buttons(buttons) {

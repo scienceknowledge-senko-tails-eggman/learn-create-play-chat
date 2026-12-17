@@ -29,43 +29,43 @@ async function applyNetworkPolicy(instance, networkPolicy) {
   await instance.update({ networkPolicy });
 }
 
-export default async function launch(req, res) {
-  res.setHeader('Cache-Control', 'no-store');
-  res.setHeader('X-Content-Type-Options', 'nosniff');
-  res.setHeader('Referrer-Policy', 'no-referrer');
-  if (req.method !== 'POST' || req.headers.origin !== 'https://' + req.headers.host ||
-      !req.headers['content-type']?.startsWith('application/json')) {
-    return res.status(403).end();
+export default async function launch(request, response) {
+  response.setHeader('Cache-Control', 'no-store');
+  response.setHeader('X-Content-Type-Options', 'nosniff');
+  response.setHeader('Referrer-Policy', 'no-referrer');
+  if (request.method !== 'POST' || request.headers.origin !== 'https://' + request.headers.host ||
+      !request.headers['content-type']?.startsWith('application/json')) {
+    return response.status(403).end();
   }
-  const { app, name, token, network } = req.body || {};
+  const { app, name, token, network } = request.body || {};
   if (app === 'close' || app === 'network') {
-    if (!/^shared-[a-f0-9]{24}$/.test(name) || typeof token !== 'string') return res.status(400).end();
+    if (!/^shared-[a-f0-9]{24}$/.test(name) || typeof token !== 'string') return response.status(400).end();
     const instance = await Sandbox.get({ name });
-    if (!safeDigestEqual(instance.tags?.owner, digest(token))) return res.status(403).end();
+    if (!safeDigestEqual(instance.tags?.owner, digest(token))) return response.status(403).end();
     if (app === 'close') {
       await instance.stop();
-      return res.status(204).end();
+      return response.status(204).end();
     }
     if (typeof network !== 'string' || !NETWORK_MODES.includes(network)) {
-      return res.status(400).json({ error: 'Choose offline, allowlist, or online network access.' });
+      return response.status(400).json({ error: 'Choose offline, allowlist, or online network access.' });
     }
     let networkPolicy;
     try {
       networkPolicy = buildNetworkPolicy(network);
     } catch (error) {
-      return res.status(403).json({ error: error.message });
+      return response.status(403).json({ error: error.message });
     }
     try {
       await applyNetworkPolicy(instance, networkPolicy);
       await instance.writeFiles([{ path: '.app-network', content: Buffer.from(network) }]).catch(() => {});
-      return res.json({ network });
+      return response.json({ network });
     } catch (error) {
       console.error('Shared app network update failed', error.message);
-      return res.status(503).json({ error: 'Could not update network access for this session.' });
+      return response.status(503).json({ error: 'Could not update network access for this session.' });
     }
   }
   const entry = APP_CATALOG[app];
-  if (!entry) return res.status(400).end();
+  if (!entry) return response.status(400).end();
   let networkMode;
   let networkPolicy;
   try {
@@ -73,21 +73,21 @@ export default async function launch(req, res) {
     networkPolicy = buildNetworkPolicy(networkMode);
   } catch (error) {
     const status = error.message.includes('disabled') ? 403 : 400;
-    return res.status(status).json({ error: error.message });
+    return response.status(status).json({ error: error.message });
   }
   const files = [];
   if (app === 'apk') {
-    const payload = req.body.apk;
+    const payload = request.body.apk;
     if (typeof payload !== 'string' || payload.length > 4 * 1024 * 1024 || !payload.startsWith('UEsDB')) {
-      return res.status(400).json({ error: 'Choose a standalone APK up to 3 MiB.' });
+      return response.status(400).json({ error: 'Choose a standalone APK up to 3 MiB.' });
     }
     files.push({ path: 'upload.apk', content: Buffer.from(payload, 'base64') });
   }
   let instance;
   try {
     const { sandboxes } = await Sandbox.list({ tags: { feature: 'shared-apps' } });
-    if (sandboxes.filter(s => ['pending', 'running'].includes(s.status)).length >= 2) {
-      return res.status(429).json({ error: 'Both app sessions are busy. Try again in a few minutes.' });
+    if (sandboxes.filter(sandbox => ['pending', 'running'].includes(sandbox.status)).length >= 2) {
+      return response.status(429).json({ error: 'Both app sessions are busy. Try again in a few minutes.' });
     }
     const key = randomBytes(32).toString('hex');
     instance = await Sandbox.create({
@@ -112,10 +112,10 @@ export default async function launch(req, res) {
       'for i in {1..450}; do test -e .app-failed && exit 2; test -e .app-ready && exit 0; sleep .1; done; exit 1']);
     if (ready.exitCode && app === 'apk') {
       await instance.stop();
-      return res.status(422).json({ error: 'This APK could not start. Try a standalone app with a standard launcher activity and no Play services or native library dependencies.' });
+      return response.status(422).json({ error: 'This APK could not start. Try a standalone app with a standard launcher activity and no Play services or native library dependencies.' });
     }
     if (ready.exitCode) throw new Error('App display failed to start');
-    return res.json({
+    return response.json({
       name: instance.name,
       token: key,
       network: networkMode,
@@ -124,6 +124,6 @@ export default async function launch(req, res) {
   } catch (error) {
     console.error('Shared app launch failed', error.message);
     await instance?.stop().catch(() => {});
-    return res.status(503).json({ error: 'Vercel could not start an app session. Try again later.' });
+    return response.status(503).json({ error: 'Vercel could not start an app session. Try again later.' });
   }
 }

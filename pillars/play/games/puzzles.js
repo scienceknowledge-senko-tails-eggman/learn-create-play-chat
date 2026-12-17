@@ -31,10 +31,10 @@ function randomFor(seed) {
 const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 export const sudokuPeers = Array.from({ length: 81 }, (_, index) => {
   const row = Math.floor(index / 9);
-  const col = index % 9;
+  const column = index % 9;
   return Array.from({ length: 81 }, (_, other) => other).filter((other) => other !== index && (
-    Math.floor(other / 9) === row || other % 9 === col ||
-    (Math.floor(other / 27) === Math.floor(row / 3) && Math.floor((other % 9) / 3) === Math.floor(col / 3))
+    Math.floor(other / 9) === row || other % 9 === column ||
+    (Math.floor(other / 27) === Math.floor(row / 3) && Math.floor((other % 9) / 3) === Math.floor(column / 3))
   ));
 });
 
@@ -74,7 +74,7 @@ export function sudoku(seed) {
   const rows = groups();
   const columns = groups();
   const values = shuffle([...digits], random);
-  const solution = rows.flatMap((row) => columns.map((col) => values[(3 * (row % 3) + Math.floor(row / 3) + col) % 9]));
+  const solution = rows.flatMap((row) => columns.map((column) => values[(3 * (row % 3) + Math.floor(row / 3) + column) % 9]));
   const puzzle = [...solution];
   let removed = 0;
   for (const index of shuffle(Array.from(puzzle.keys()), random)) {
@@ -105,8 +105,8 @@ export function pile(state, position) {
   return state.columns[position.column];
 }
 
-export function matching(a, b) {
-  return a && b && a.kind === b.kind && a.column === b.column && a.index === b.index;
+export function matching(first, second) {
+  return first && second && first.kind === second.kind && first.column === second.column && first.index === second.index;
 }
 
 export function validCardMove(state, source, destination) {

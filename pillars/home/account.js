@@ -26,10 +26,10 @@ const faces = {
 };
 let sound;
 function tone(index) {
-  const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
-  if (document.documentElement.hasAttribute('data-quiet-effects') || !AudioCtx) return;
+  const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
+  if (document.documentElement.hasAttribute('data-quiet-effects') || !AudioContext) return;
   try {
-    sound ||= new AudioCtx();
+    sound ||= new AudioContext();
     sound.resume();
     const pitch = sound.createOscillator();
     const volume = sound.createGain();
@@ -290,7 +290,7 @@ byId('profile-settings').addEventListener(
 );
 
 function binary(value) {
-  return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0));
+  return Uint8Array.from(atob(value.replaceAll('-', '+').replaceAll('_', '/')), (letter) => letter.charCodeAt(0));
 }
 function encoded(value) {
   return btoa(String.fromCharCode(...new Uint8Array(value)))
@@ -352,8 +352,8 @@ function wirePresencePrivacy(profile, linkedGithub) {
   };
 
   const renderState = (mode) => {
-    for (const btn of buttons) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.presenceMode === mode));
+    for (const presenceButton of buttons) {
+      presenceButton.setAttribute('aria-pressed', String(presenceButton.dataset.presenceMode === mode));
     }
     if (!note) return;
     if (mode === 'anonymous') {
@@ -371,9 +371,9 @@ function wirePresencePrivacy(profile, linkedGithub) {
 
   renderState(readMode());
 
-  for (const btn of buttons) {
-    btn.addEventListener('click', () => {
-      const chosen = btn.dataset.presenceMode;
+  for (const presenceButton of buttons) {
+    presenceButton.addEventListener('click', () => {
+      const chosen = presenceButton.dataset.presenceMode;
       try {
         localStorage.setItem('lcpc:presence-mode', chosen);
       } catch { /* Ignore storage restrictions. */ }

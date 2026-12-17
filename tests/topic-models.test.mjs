@@ -78,9 +78,9 @@ test('topics use diverse art styles and require solving real goals instead of ra
   const styles = new Set();
   for (const lesson of lessons) {
     for (const level of ['easy', 'medium', 'hard']) {
-      const ex = buildLessonExhibit(lesson.id, level);
-      styles.add(ex.artStyle);
-      const initial = ex.getStatus();
+      const exhibit = buildLessonExhibit(lesson.id, level);
+      styles.add(exhibit.artStyle);
+      const initial = exhibit.getStatus();
       assert.equal(initial.solved, false, `${lesson.id} ${level} should start unsolved`);
       assert.equal(initial.score, 0, `${lesson.id} ${level} should start at 0 score`);
     }

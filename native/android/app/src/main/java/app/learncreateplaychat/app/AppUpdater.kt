@@ -338,12 +338,12 @@ class AppUpdater(
                 .substringBefore("-")
                 .split(".")
                 .map { it.toIntOrNull() ?: 0 }
-            val a = parse(left)
-            val b = parse(right)
+            val leftParts = parse(left)
+            val rightParts = parse(right)
             for (i in 0..2) {
-                val av = a.getOrElse(i) { 0 }
-                val bv = b.getOrElse(i) { 0 }
-                if (av != bv) return av.compareTo(bv)
+                val leftNumber = leftParts.getOrElse(i) { 0 }
+                val rightNumber = rightParts.getOrElse(i) { 0 }
+                if (leftNumber != rightNumber) return leftNumber.compareTo(rightNumber)
             }
             return 0
         }

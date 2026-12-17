@@ -21,18 +21,18 @@ const topbar = document.getElementById('workspace-topbar');
 const focus = document.getElementById('workspace-focus');
 const focusExit = document.getElementById('workspace-focus-exit');
 const shade = document.getElementById('workspace-shade');
-const jumpBtn = document.getElementById('workspace-jump');
-const lookBtn = document.getElementById('workspace-look');
-const partyBtn = document.getElementById('workspace-party');
-const mobileExploreBtn = document.getElementById('mobile-explore-btn');
-const sidebarCloseBtn = document.getElementById('workspace-sidebar-close');
+const jumpButton = document.getElementById('workspace-jump');
+const lookButton = document.getElementById('workspace-look');
+const partyButton = document.getElementById('workspace-party');
+const mobileExploreButton = document.getElementById('mobile-explore-btn');
+const sidebarCloseButton = document.getElementById('workspace-sidebar-close');
 const mobileSheetLook = document.getElementById('mobile-sheet-look');
 const mobileSheetFocus = document.getElementById('mobile-sheet-focus');
 const mobileSheetParty = document.getElementById('mobile-sheet-party');
 const mobileSheetTools = document.getElementById('mobile-sheet-tools');
-const dockAppsBtn = document.getElementById('dock-apps-btn');
-const dockLookBtn = document.getElementById('dock-look-btn');
-const dockFocusBtn = document.getElementById('dock-focus-btn');
+const dockAppsButton = document.getElementById('dock-apps-btn');
+const dockLookButton = document.getElementById('dock-look-btn');
+const dockFocusButton = document.getElementById('dock-focus-btn');
 const sidebarSearch = document.getElementById('workspace-search');
 const sidebarEmpty = document.getElementById('workspace-search-empty');
 const activityPanel = document.querySelector('[data-activity-launch]');
@@ -50,7 +50,7 @@ const SITE_LAYOUTS = [
   { id: 'editorial', name: 'Reading', desc: 'Book style with clean lines and easy text.' },
   { id: 'rail', name: 'Side Menu', desc: 'Menu stays open on the left side.' },
 ];
-const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(l => l.id));
+const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(layout => layout.id));
 
 const CALM_THEMES = [
   { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
@@ -79,8 +79,8 @@ function readJson(storageKey, fallback) {
 
 function readBool(storageKey, fallback) {
   try {
-    const val = localStorage.getItem(storageKey);
-    return val === null ? fallback : val === 'on';
+    const value = localStorage.getItem(storageKey);
+    return value === null ? fallback : value === 'on';
   } catch {
     return fallback;
   }
@@ -114,10 +114,10 @@ function defaultNavState() {
 }
 
 function syncPartyButton() {
-  if (!partyBtn || !activityPanel) return;
+  if (!partyButton || !activityPanel) return;
   const open = Boolean(activityPanel.open);
-  partyBtn.setAttribute('aria-expanded', String(open));
-  partyBtn.classList.toggle('is-active', open);
+  partyButton.setAttribute('aria-expanded', String(open));
+  partyButton.classList.toggle('is-active', open);
   mobileSheetParty?.classList.toggle('is-active', open);
 }
 
@@ -143,7 +143,7 @@ function renderWorkspaceNavigation() {
     surface.inert = Boolean(shade && !shade.hidden);
   }
   sections?.setAttribute('aria-expanded', String(current.sidebar));
-  mobileExploreBtn?.setAttribute('aria-expanded', String(current.sidebar));
+  mobileExploreButton?.setAttribute('aria-expanded', String(current.sidebar));
   topbar?.setAttribute('aria-expanded', String(current.header));
   focus?.setAttribute('aria-pressed', String(focusMode));
   mobileSheetFocus?.classList.toggle('is-active', focusMode);
@@ -180,7 +180,7 @@ function closeSections(returnFocus = true) {
   if (document.activeElement === sidebarSearch) sidebarSearch?.blur();
   update({ sidebar: false });
   if (returnFocus) {
-    const target = wide.matches ? sections : (mobileExploreBtn || sections);
+    const target = wide.matches ? sections : (mobileExploreButton || sections);
     target?.focus({ preventScroll: true });
   }
 }
@@ -193,8 +193,8 @@ function openSections() {
   update({ sidebar: true });
   if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
     const target = isTouchOrCompact()
-      ? (sidebarCloseBtn || sidebar?.querySelector('[aria-current]'))
-      : (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseBtn);
+      ? (sidebarCloseButton || sidebar?.querySelector('[aria-current]'))
+      : (sidebarSearch || sidebar?.querySelector('[aria-current]') || sidebarCloseButton);
     target?.focus({ preventScroll: true });
   }
 }
@@ -213,17 +213,17 @@ function toggleParty() {
 }
 
 sections?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
-mobileExploreBtn?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
-dockAppsBtn?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
-sidebarCloseBtn?.addEventListener('click', () => closeSections());
+mobileExploreButton?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
+dockAppsButton?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
+sidebarCloseButton?.addEventListener('click', () => closeSections());
 topbar?.addEventListener('click', () => update({ header: !current.header }));
 focus?.addEventListener('click', () => setFocusMode(!focusMode));
-dockFocusBtn?.addEventListener('click', () => setFocusMode(!focusMode));
+dockFocusButton?.addEventListener('click', () => setFocusMode(!focusMode));
 focusExit?.addEventListener('click', () => {
   setFocusMode(false);
   focus?.focus();
 });
-partyBtn?.addEventListener('click', toggleParty);
+partyButton?.addEventListener('click', toggleParty);
 
 mobileSheetLook?.addEventListener('click', () => {
   closeSections(false);
@@ -307,7 +307,7 @@ function mountHomeStages() {
   function readInitialStage() {
     try {
       const saved = sessionStorage.getItem(STAGE_KEY);
-      if (saved && HOME_STAGES.some(s => s.id === saved)) return saved;
+      if (saved && HOME_STAGES.some(stage => stage.id === saved)) return saved;
     } catch { /* ignore */ }
     return (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'start';
   }
@@ -315,32 +315,32 @@ function mountHomeStages() {
   function applyStage(stageId, animate = false) {
     activeStage = stageId;
     try { sessionStorage.setItem(STAGE_KEY, stageId); } catch { /* ignore */ }
-    const stageDef = HOME_STAGES.find(s => s.id === stageId) || HOME_STAGES[0];
+    const stageDefinition = HOME_STAGES.find(stage => stage.id === stageId) || HOME_STAGES[0];
 
-    for (const [id, btn] of buttons) {
-      btn.setAttribute('aria-selected', String(id === stageDef.id));
+    for (const [id, stageButton] of buttons) {
+      stageButton.setAttribute('aria-selected', String(id === stageDefinition.id));
     }
-    for (const sectionEl of library.querySelectorAll('[data-home-section]')) {
-      const key = sectionEl.dataset.homeSection;
-      const show = !stageDef.sections || stageDef.sections.has(key);
-      sectionEl.classList.toggle('is-stage-hidden', !show);
+    for (const sectionElement of library.querySelectorAll('[data-home-section]')) {
+      const key = sectionElement.dataset.homeSection;
+      const show = !stageDefinition.sections || stageDefinition.sections.has(key);
+      sectionElement.classList.toggle('is-stage-hidden', !show);
       if (show && animate) {
-        sectionEl.classList.remove('is-stage-entering');
-        void sectionEl.offsetWidth;
-        sectionEl.classList.add('is-stage-entering');
+        sectionElement.classList.remove('is-stage-entering');
+        void sectionElement.offsetWidth;
+        sectionElement.classList.add('is-stage-entering');
       }
     }
   }
 
   for (const stage of HOME_STAGES) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sanctuary-tab';
-    btn.setAttribute('role', 'tab');
-    btn.textContent = stage.label;
-    btn.addEventListener('click', () => applyStage(stage.id, true));
-    buttons.set(stage.id, btn);
-    tablist.append(btn);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sanctuary-tab';
+    button.setAttribute('role', 'tab');
+    button.textContent = stage.label;
+    button.addEventListener('click', () => applyStage(stage.id, true));
+    buttons.set(stage.id, button);
+    tablist.append(button);
   }
 
   stageBar.append(tablist);
@@ -384,11 +384,11 @@ function mountHomeStages() {
 let lookDialog = null;
 
 function createLayoutOptionCard(layout, onPick) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'layout-option-card';
-  btn.dataset.layoutId = layout.id;
-  btn.setAttribute('aria-pressed', String(layout.id === siteLayout));
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'layout-option-card';
+  button.dataset.layoutId = layout.id;
+  button.setAttribute('aria-pressed', String(layout.id === siteLayout));
 
   const wire = document.createElement('div');
   wire.className = 'layout-wireframe';
@@ -399,19 +399,19 @@ function createLayoutOptionCard(layout, onPick) {
 
   const title = document.createElement('strong');
   title.textContent = layout.name;
-  const desc = document.createElement('small');
-  desc.textContent = layout.desc;
+  const description = document.createElement('small');
+  description.textContent = layout.desc;
 
-  btn.append(wire, title, desc);
-  btn.addEventListener('click', () => onPick(layout.id));
-  return btn;
+  button.append(wire, title, description);
+  button.addEventListener('click', () => onPick(layout.id));
+  return button;
 }
 
 function createThemeSwatchButton(theme, onPick) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'calm-theme-swatch';
-  btn.dataset.themeId = theme.id;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'calm-theme-swatch';
+  button.dataset.themeId = theme.id;
 
   const strip = document.createElement('span');
   strip.className = 'swatch-strip';
@@ -432,9 +432,9 @@ function createThemeSwatchButton(theme, onPick) {
   mood.className = 'swatch-mood';
   mood.textContent = theme.mood;
 
-  btn.append(strip, meta, mood);
-  btn.addEventListener('click', () => onPick(theme.id));
-  return btn;
+  button.append(strip, meta, mood);
+  button.addEventListener('click', () => onPick(theme.id));
+  return button;
 }
 
 function createLookStudioDialog() {
@@ -446,12 +446,12 @@ function createLookStudioDialog() {
   head.className = 'layout-picker-head';
   const title = document.createElement('h2');
   title.textContent = 'Look, Wallpapers & Skins';
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'quick-jump-close';
-  closeBtn.textContent = 'Close';
-  closeBtn.addEventListener('click', () => dialog.close());
-  head.append(title, closeBtn);
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'quick-jump-close';
+  closeButton.textContent = 'Close';
+  closeButton.addEventListener('click', () => dialog.close());
+  head.append(title, closeButton);
 
   /* 4 clean tabs so the studio stays calm and uncluttered */
   const tabBar = document.createElement('div');
@@ -635,8 +635,8 @@ function openLookStudio() {
   lookDialog.openStudio();
 }
 
-lookBtn?.addEventListener('click', openLookStudio);
-dockLookBtn?.addEventListener('click', openLookStudio);
+lookButton?.addEventListener('click', openLookStudio);
+dockLookButton?.addEventListener('click', openLookStudio);
 
 /* ==========================================================================
    Quick-Jump Command Palette (Cmd/Ctrl+K)
@@ -709,12 +709,12 @@ function createQuickJumpDialog() {
   input.setAttribute('aria-label', 'Search pages and tools');
   input.autocomplete = 'off';
 
-  const closeBtn = document.createElement('button');
-  closeBtn.type = 'button';
-  closeBtn.className = 'quick-jump-close';
-  closeBtn.textContent = 'Esc';
-  closeBtn.addEventListener('click', () => dialog.close());
-  head.append(input, closeBtn);
+  const closeButton = document.createElement('button');
+  closeButton.type = 'button';
+  closeButton.className = 'quick-jump-close';
+  closeButton.textContent = 'Esc';
+  closeButton.addEventListener('click', () => dialog.close());
+  head.append(input, closeButton);
 
   const pills = document.createElement('div');
   pills.className = 'quick-jump-pills';
@@ -726,9 +726,9 @@ function createQuickJumpDialog() {
 
   const highlightSelection = () => {
     const nodes = list.querySelectorAll('.quick-jump-item');
-    nodes.forEach((node, idx) => {
-      node.classList.toggle('is-selected', idx === state.selectedIndex);
-      if (idx === state.selectedIndex) node.scrollIntoView({ block: 'nearest' });
+    nodes.forEach((node, index) => {
+      node.classList.toggle('is-selected', index === state.selectedIndex);
+      if (index === state.selectedIndex) node.scrollIntoView({ block: 'nearest' });
     });
   };
 
@@ -748,29 +748,29 @@ function createQuickJumpDialog() {
       list.append(empty);
       return;
     }
-    state.filtered.forEach((item, idx) => {
-      list.append(createQuickJumpItem(item, idx === state.selectedIndex, () => {
-        state.selectedIndex = idx;
+    state.filtered.forEach((item, index) => {
+      list.append(createQuickJumpItem(item, index === state.selectedIndex, () => {
+        state.selectedIndex = index;
         highlightSelection();
       }));
     });
   };
 
   for (const [id, text] of Object.entries(PILLAR_LABELS)) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'quick-jump-pill';
-    btn.dataset.pillar = id;
-    btn.textContent = text;
-    btn.setAttribute('aria-pressed', String(id === 'all'));
-    btn.addEventListener('click', () => {
+    const pillButton = document.createElement('button');
+    pillButton.type = 'button';
+    pillButton.className = 'quick-jump-pill';
+    pillButton.dataset.pillar = id;
+    pillButton.textContent = text;
+    pillButton.setAttribute('aria-pressed', String(id === 'all'));
+    pillButton.addEventListener('click', () => {
       state.activePillar = id;
       for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.pillar === id));
       renderResults();
       input.focus();
     });
-    pillButtons.push(btn);
-    pills.append(btn);
+    pillButtons.push(pillButton);
+    pills.append(pillButton);
   }
 
   const foot = document.createElement('div');
@@ -782,15 +782,15 @@ function createQuickJumpDialog() {
     ['Focus Mode', () => setFocusMode(!focusMode)],
   ];
   for (const [label, handler] of actions) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'quick-jump-action';
-    btn.textContent = label;
-    btn.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'quick-jump-action';
+    button.textContent = label;
+    button.addEventListener('click', () => {
       dialog.close();
       handler();
     });
-    foot.append(btn);
+    foot.append(button);
   }
 
   dialog.append(head, pills, list, foot);
@@ -834,7 +834,7 @@ function openQuickJump() {
   jumpDialog.openPalette();
 }
 
-jumpBtn?.addEventListener('click', openQuickJump);
+jumpButton?.addEventListener('click', openQuickJump);
 
 document.addEventListener('keydown', event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -886,22 +886,22 @@ window.addEventListener('pageshow', () => {
 function wireTopNavCategoryFilters() {
   const nav = document.querySelector('.site-navigation');
   if (!nav) return;
-  const filterBtns = [...nav.querySelectorAll('.top-nav-filter[data-nav-category]')];
+  const filterButtons = [...nav.querySelectorAll('.top-nav-filter[data-nav-category]')];
   const groups = [...nav.querySelectorAll('.top-nav-group[data-pillar]')];
-  if (!filterBtns.length || !groups.length) return;
+  if (!filterButtons.length || !groups.length) return;
 
   const setCategory = category => {
     nav.dataset.activeCategory = category;
-    for (const btn of filterBtns) {
-      btn.setAttribute('aria-pressed', String(btn.dataset.navCategory === category));
+    for (const button of filterButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.navCategory === category));
     }
     for (const group of groups) {
       group.hidden = category !== 'all' && group.dataset.pillar !== category;
     }
   };
 
-  for (const btn of filterBtns) {
-    btn.addEventListener('click', () => setCategory(btn.dataset.navCategory || 'learn'));
+  for (const button of filterButtons) {
+    button.addEventListener('click', () => setCategory(button.dataset.navCategory || 'learn'));
   }
 }
 
@@ -952,8 +952,8 @@ root.setAttribute('data-workspace-ready', '');
 applyCustomLook(customLook, false);
 renderWorkspaceNavigation();
 mountHomeStages();
-for (const button of [sections, topbar, focus, jumpBtn, lookBtn, partyBtn]) {
+for (const button of [sections, topbar, focus, jumpButton, lookButton, partyButton]) {
   if (button) button.hidden = false;
 }
-if (!document.documentElement.hasAttribute('data-vercel') && partyBtn) partyBtn.hidden = true;
+if (!document.documentElement.hasAttribute('data-vercel') && partyButton) partyButton.hidden = true;
 if (root.dataset.experience === 'home') import('./clubhouse-scene.js').catch(() => {});

@@ -99,7 +99,7 @@ for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
   }
 }
 
-const pack = [...packDiskMap.keys()].sort((a, b) => a.localeCompare(b, 'en'));
+const pack = [...packDiskMap.keys()].sort((left, right) => left.localeCompare(right, 'en'));
 const revisions = {};
 // Keep module URLs stable so imports share a single instance of each module.
 for (const path of pack.filter(path => !path.endsWith('.html'))) {

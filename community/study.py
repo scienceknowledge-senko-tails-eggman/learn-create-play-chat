@@ -199,7 +199,7 @@ def draw(db, user, data):
         raise ApiError(400, "Draw within the whiteboard.")
     if any(not isinstance(point, list) or len(point) != 2 for point in points):
         raise ApiError(400, "Draw within the whiteboard.")
-    points = [[round(coordinate(v), 4) for v in point] for point in points]
+    points = [[round(coordinate(number), 4) for number in point] for point in points]
     count = db.execute("SELECT COUNT(*) FROM study_marks WHERE doc=?", (doc["id"],)).fetchone()[0]
     if count >= 400:
         raise ApiError(409, "This board has reached its drawing limit.")

@@ -49,11 +49,11 @@ async function fetchLatestReleaseState() {
   let checksumMap = new Map();
   if (checksumAsset && isAllowedGitHubDownloadUrl(checksumAsset.browser_download_url)) {
     try {
-      const sumRes = await fetch(checksumAsset.browser_download_url, {
+      const checksumResponse = await fetch(checksumAsset.browser_download_url, {
         headers: githubHeaders('application/octet-stream'),
       });
-      if (sumRes.ok) {
-        checksumMap = parseChecksums(await sumRes.text());
+      if (checksumResponse.ok) {
+        checksumMap = parseChecksums(await checksumResponse.text());
       }
     } catch {
       // Checksums are optional metadata; continue without blocking downloads.
@@ -117,8 +117,8 @@ async function handleWasmAsset(request, wasmName, isHead) {
     'X-Content-Type-Options': 'nosniff',
   });
   for (const key of ['content-length', 'content-range', 'etag']) {
-    const val = upstream.headers.get(key);
-    if (val) responseHeaders.set(key, val);
+    const value = upstream.headers.get(key);
+    if (value) responseHeaders.set(key, value);
   }
   return new Response(isHead ? null : upstream.body, {
     status: upstream.status,
