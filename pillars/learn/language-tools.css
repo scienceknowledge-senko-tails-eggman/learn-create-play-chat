@@ -20,12 +20,13 @@
 .tool-card p { color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
 .tool-form { display: grid; align-items: start; justify-items: start; gap: 8px; }
 .tool-form label { font-weight: 680; }
-/* Keep text controls styled without stretching native checkboxes, radios, sliders, or color pickers. */
+/* Keep text controls styled without stretching native checkboxes, radios, sliders, or color pickers.
+   :where() adds no weight, so page rules like .device-privacy-field input still win as before. */
 .tool-button,
-.tool-form :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select),
+.tool-form :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), select),
 .tool-card textarea,
-.tool-card input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
-dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select) {
+.tool-card input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])),
+dialog :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])), select) {
   font: inherit;
   color: var(--text);
   background: var(--theme-surface, #fff);
@@ -36,7 +37,7 @@ dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="c
   transition: background-color .15s ease, border-color .15s ease;
 }
 .tool-card textarea,
-.tool-form input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { width: 100%; }
+.tool-form input:where(:not([type="checkbox"], [type="radio"], [type="range"], [type="color"])) { width: 100%; }
 .tool-button { font-weight: 680; color: var(--purple); }
 .tool-button:hover { background: var(--pillar-learn-soft, #efeaff); border-color: var(--purple); }
 .tool-button[aria-pressed="true"] { background: var(--purple); color: white; border-color: var(--purple); }

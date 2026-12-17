@@ -232,7 +232,9 @@ class SiteGuardrailTests(unittest.TestCase):
         language_tools_css = (ROOT / "pillars" / "learn" / "language-tools.css").read_text(encoding="utf-8")
         self.assertNotIn(".tool-form :is(input, select)", language_tools_css)
         self.assertNotIn(".tool-card input,", language_tools_css)
-        self.assertIn('input:not([type="checkbox"], [type="radio"]', language_tools_css)
+        # :where() keeps the old selector weight, so page-specific input styles are not overridden.
+        self.assertIn('input:where(:not([type="checkbox"], [type="radio"]', language_tools_css)
+        self.assertNotIn('input:not([type="checkbox"]', language_tools_css)
 
     def test_serverless_upstream_fetches_set_timeouts(self):
         for api_file in ("plan-usage.mjs", "releases.mjs"):
