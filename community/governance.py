@@ -17,7 +17,10 @@ import people
 
 VOTE_THRESHOLD = 10
 DEFAULT_CONFIRMATION_SECONDS = 300
-SYNC_CACHE_SECONDS = 180
+# How long Votes reuses its last GitHub sync. Refresh in Votes asks for a sync after
+# REFRESH_SYNC_SECONDS instead, so new PRs and merges show up right away.
+SYNC_CACHE_SECONDS = 60
+REFRESH_SYNC_SECONDS = 15
 # GitHub account ID of the repository owner (scienceknowledge-senko-tails-eggman).
 DEFAULT_OWNER_GITHUB_IDS = "114259095"
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
@@ -531,14 +534,14 @@ class Governance:
         event_detail = f"Synced from GitHub {'PR' if is_pr else 'Issue'} #{number} ({github_state})"
         self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0, detail=event_detail, now=created)
 
-    def sync_from_github(self, db, *, force=False):
+    def sync_from_github(self, db, *, force=False, max_age=SYNC_CACHE_SECONDS):
         now = time.monotonic()
-        if not force and now - self.last_sync < SYNC_CACHE_SECONDS:
+        if not force and now - self.last_sync < max_age:
             return
         if not self.sync_lock.acquire(blocking=False):
             return
         try:
-            if not force and time.monotonic() - self.last_sync < SYNC_CACHE_SECONDS:
+            if not force and time.monotonic() - self.last_sync < max_age:
                 return
             pulls = self.call_github("/pulls", params={"state": "all", "sort": "updated", "direction": "desc", "per_page": 12})
             issues = self.call_github("/issues", params={"state": "open", "sort": "updated", "direction": "desc", "per_page": 15})
@@ -869,9 +872,9 @@ class Governance:
             **state,
         }
 
-    def list_proposals(self, db, user, *, sync=True, now=None):
+    def list_proposals(self, db, user, *, sync=True, fresh=False, now=None):
         if sync:
-            self.sync_from_github(db)
+            self.sync_from_github(db, max_age=REFRESH_SYNC_SECONDS if fresh else SYNC_CACHE_SECONDS)
         self.finalize_due(db, now=now)
         rows = db.execute("""
             SELECT id FROM governance_proposals

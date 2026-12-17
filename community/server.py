@@ -709,7 +709,8 @@ class Handler(SimpleHTTPRequestHandler):
                 service = self.governance_service()
                 if self.command == "GET":
                     sync = data.get("sync", "1") != "0"
-                    response = service.list_proposals(db, user, sync=sync)
+                    fresh = data.get("fresh") == "1"
+                    response = service.list_proposals(db, user, sync=sync, fresh=fresh)
                 else:
                     if not user:
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
