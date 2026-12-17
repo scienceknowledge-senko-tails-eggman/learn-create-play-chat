@@ -185,8 +185,9 @@ function mountGovernance(root) {
 
   const refreshBtn = makeElement('button', t('Refresh'), 'tool-button');
   refreshBtn.type = 'button';
+  // Refresh asks the site to check GitHub again now, so new PRs and merges show up.
   refreshBtn.addEventListener('click', () => {
-    loadGovernance().catch(() => {});
+    loadGovernance({ fresh: true }).catch(() => {});
   });
   toolbar.append(filtersWrap, refreshBtn);
   body.append(toolbar, statusLine, listWrap, historyWrap);
@@ -517,9 +518,9 @@ function mountGovernance(root) {
     }
   }
 
-  async function loadGovernance() {
+  async function loadGovernance({ fresh = false } = {}) {
     try {
-      const data = await request('/api/governance');
+      const data = await request(fresh ? '/api/governance?fresh=1' : '/api/governance');
       latestData = data;
       renderProposals();
     } catch (error) {

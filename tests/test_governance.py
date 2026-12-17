@@ -254,6 +254,19 @@ class GovernanceTests(unittest.TestCase):
         self.assertTrue({"pr_head_sha", "approved_head_sha"} <= columns)
         old.close()
 
+    def test_refresh_checks_github_again_sooner_than_the_normal_cache(self):
+        self.service.token = "test-token"
+        with mock.patch.object(self.service, "call_github", return_value=[]) as call_github:
+            self.service.list_proposals(self.db, None)
+            self.assertEqual(call_github.call_count, 2)
+            self.service.list_proposals(self.db, None)
+            self.assertEqual(call_github.call_count, 2)  # normal loads reuse the last sync
+            self.service.last_sync -= governance.REFRESH_SYNC_SECONDS + 1
+            self.service.list_proposals(self.db, None)
+            self.assertEqual(call_github.call_count, 2)  # still inside the normal cache
+            self.service.list_proposals(self.db, None, fresh=True)
+            self.assertEqual(call_github.call_count, 4)  # Refresh syncs again
+
     def test_failed_github_sync_is_logged_and_votes_still_load(self):
         self.service.token = "test-token"
         error = governance.URLError("down")
