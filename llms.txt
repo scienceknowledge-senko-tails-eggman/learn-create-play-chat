@@ -5,7 +5,7 @@
 ## Read First (Required Before Making Changes)
 - [AGENTS.md](AGENTS.md): Single source of truth for humans and all AI agents (ChatGPT, Codex, Claude, Gemini, Copilot, Cursor, Windsurf, Cline, Aider, Amazon Q, Junie).
 - [pillars/pillars.json](pillars/pillars.json): Machine-readable map of all 5 pillars, branches, pages, and backend modules.
-- [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): Plain-English naming and commenting guide (not cryptic, not overly verbose).
+- [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): Plain-English naming and commenting guide (not cryptic, not overly verbose). Code must make sense without an AI explaining it; `tools/check_names.py` checks names in the tests.
 
 ## Five Pillars
 - [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Welcome hero, Votes, Feedback, Account, top-bar Apps.
@@ -17,5 +17,6 @@
 
 ## Hard Guardrails
 - Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.
+- Use whole-word names (`closeButton`, not `btn`); `tools/check_names.py` fails the tests on cryptic names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
 - AI-made changes merge only after the owner approves in Votes or 10 community members do (`Community approval` check). Credit the AI in every commit. See AGENTS.md section 6.

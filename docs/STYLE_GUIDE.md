@@ -1,6 +1,8 @@
 # Plain-English Style Guide (Humans & AI Agents)
 
-This guide keeps our code **calm, clear, and easy to skim**. It is a helpful compass, not a strict rulebook—use good judgment.
+This guide keeps our code **calm, clear, and easy to skim**. Use good judgment, but one rule is firm:
+
+> **The read-alone test:** someone who opens the file must understand it without asking an AI (or anyone) to explain it. If you explained something in chat, move that explanation into the code: a better name or a one-line comment.
 
 ## 1. Naming Things: The "Just Right" Rule
 
@@ -14,8 +16,14 @@ Pick simple English words that say what a thing is without turning into a paragr
 | `fn` | `sendAction` | `executeAsynchronousSessionActionCallbackFn` |
 | `p` | `pingIfActive` | `sendPeriodicUserPresenceHeartbeatIfWindowActive` |
 | `r` | `response` or `room` | `parsedServerJsonApiResponsePayloadObject` |
+| `closeBtn`, `titleEl` | `closeButton`, `titleElement` | `modalDialogCloseActionButtonElement` |
+| `(e) => …` | `(event) => …` | `(pointerDownBrowserEvent) => …` |
+| `sort((a, b) => …)` | `sort((left, right) => …)` | `sort((firstItemToCompare, secondItemToCompare) => …)` |
+| `rel_path`, `ctx` | `relative_path`, `context` | `relative_file_path_string` |
 
-**Exceptions that are totally fine:** standard tiny loop indexes (`i`, `x`, `y`), well-known helpers already used everywhere (`t()` for translations, `byId()` for `document.getElementById`), and CSS/HTML IDs that existing pages or tests depend on.
+**Allowed short names:** loop counters (`i`, `j`), coordinates (`x`, `y`, `z`), `id`, well-known helpers (`t()` for translations, `byId()` for `document.getElementById`), and CSS/HTML IDs that pages or tests depend on. The full list is `KNOWN_SHORT_NAMES` in [`tools/check_names.py`](../tools/check_names.py).
+
+**Checked by the tests:** run `python3 tools/check_names.py` to list cryptic names. It flags 1–2 letter names and short forms like `btn`, `el`, `cfg`, `ctx`, `res`, `req`, `idx`, `val`, `msg`, `ua`, even inside longer names (`closeBtn`, `rel_path`). Fix the name instead of growing the allowed list. Files we did not write (like the generated chess engine) are skipped.
 
 ## 2. File Headers (4 Short Lines)
 
@@ -34,6 +42,14 @@ At the top of every main script or page module, include a tiny summary block so 
 
 - **Write a comment when:** a trick prevents a bug (like avoiding iOS Safari zoom), an order of operations matters, or a URL/header exists for a specific host (like Vercel or WKWebView).
 - **Skip comments when:** the function name already says it clearly (no need to write `// save user` above `saveUser()`).
+- **Always comment:** a regular expression (say what it matches), a number with a hidden meaning (or make it a named constant), and anything that works around a browser or host bug.
+- **Plain words in comments too:** avoid jargon. If a technical word is needed, add a few plain words after it, like "WAL (the database's write log)".
+
+## 3b. Riddles to Avoid
+
+- One-liners that do 3 things. Split them into named steps.
+- Bare numbers like `86400` or `3145728`. Write `SECONDS_PER_DAY` or `MAX_UPLOAD_BYTES`.
+- Positional lists with hidden meaning, like `[kind, a, b, c]`. Name the parts, or add a comment that lists what each one means.
 
 ## 4. Keep Functions Small and Flat
 

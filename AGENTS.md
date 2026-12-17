@@ -29,10 +29,16 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 
 ## 3. Simple English Rule (Human-Readable, Never Overly Verbose)
 
-- **Code names:** Use plain everyday English—not cryptic (`sw`, `el`, `cb`) and not bloated (`handleUserInterfaceThemePresetClickCallback`). Aim for `themeButton`, `makeElement`, `sendRequest`.
+**The read-alone test:** a person must understand the code by reading it, without asking an AI to explain it. If you would have to explain a name, a rule, or a trick in chat, the code is not done yet. Rename it or add a one-line comment in the code instead.
+
+- **Whole words for names:** `closeButton`, `makeElement`, `sendRequest`, `relative_path`. Never short forms (`btn`, `el`, `cfg`, `ctx`, `res`, `idx`, `ua`, `e`, `s`, `a`/`b`) and never bloated (`handleUserInterfaceThemePresetClickCallback`).
+  - Allowed short names: loop counters `i`/`j`, coordinates `x`/`y`/`z`, `id`, `t()` for translations, `byId()`, and the few others listed in [`tools/check_names.py`](tools/check_names.py).
+- **No riddles:** split clever one-liners into named steps. Give unclear numbers a named constant (`MAX_UPLOAD_BYTES`, not `3145728`). Put a short comment above every regular expression saying what it matches.
+- **Comments say why, in plain words:** explain the reason, not the line. Avoid jargon. If a technical word is needed, add a few plain words after it (for example "CORS (which sites may call this API)").
+- **Commits, PRs, and replies:** short sentences, everyday words, no unexplained short forms. Say what changed for the user first.
 - **File headers:** Keep a short 4-line header (`What it does`, `Branch`, `Connects to`) on main scripts.
-- **Replies & docs:** Keep explanations short, direct, and easy to skim for autistic/ADHD readers. Avoid long walls of text.
-- See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for quick examples.
+- **Checked automatically:** `python3 tools/check_names.py` lists cryptic names in JavaScript and Python. The `Regression tests` check runs it (`tests/test_plain_names.py`), so a PR with cryptic names cannot merge. Fix the name; do not add it to the allowed list to get around the check.
+- See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for examples.
 
 ## 4. Safe Shipping Rules (Never Bypass Checks)
 
