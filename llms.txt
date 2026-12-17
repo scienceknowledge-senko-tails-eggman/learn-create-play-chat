@@ -20,3 +20,4 @@
 - Use whole-word names (`closeButton`, not `btn`); `tools/check_names.py` fails the tests on cryptic names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
 - AI-made changes merge only after the owner approves in Votes or 10 community members do (`Community approval` check). Credit the AI in every commit. See AGENTS.md section 6.
+- Fill in the PR template (checked by `tools/check_pr_description.py`), keep one open PR at a time, ask for approval only when every check is green, and never push to an approved PR without asking.

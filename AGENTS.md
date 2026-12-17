@@ -45,7 +45,7 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 1. **Work on a feature branch or pillar branch** (`pillar/learn`, `pillar/create`, `pillar/play`, `pillar/chat`), then open a **Pull Request into `main`**.
 2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests`, `SonarCloud Code Analysis`, and `Community approval`) to pass before merging.
 3. **After merging to `main`, keep pillar branches synced (`0` ahead, `0` behind)** so GitHub stays tidy. Vercel skips building `pillar/*` branches (`vercel.json` → `git.deploymentEnabled`) to save the 100-a-day Hobby deployment limit.
-4. **Respect accessibility, dark themes, & calm defaults:** Keep Focus Mode, Reduce Motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion]`), High Contrast, dark theme contrast (`var(--theme-surface)` / `var(--theme-tint)` instead of hardcoded `#fff` on buttons and cards), and keyboard controls working. Whenever you add a new external iframe embed, add its domain to `vercel.json` `frame-src` (checked by `tests/test_site_guardrails.py`).
+4. **Respect accessibility, dark themes, & calm defaults:** Keep Focus Mode, Reduce Motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion]`), High Contrast, dark theme contrast (`var(--theme-surface)` / `var(--theme-tint)` instead of hardcoded `#fff` on buttons and cards), and keyboard controls working. In scripts, check motion only with `motionIsReduced()` from `pillars/shared/motion.js`, so Reduce Motion, Look Studio "Motion: Off", and the device setting all work (checked by `tests/test_site_guardrails.py`). Whenever you add a new external iframe embed, add its domain to `vercel.json` `frame-src` (checked by `tests/test_site_guardrails.py`).
 
 ## 5. Verification Commands (Run Before Opening a PR)
 
@@ -66,8 +66,13 @@ Rules for AI agents:
 1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
 2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. Pushing new commits after approval needs a new approval, unless they only bring in `main` and the PR's own file changes stay exactly the same.
    - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the owner or the community approves, even when nobody is around. Votes start the check right away.
-3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, or the owner settings in `community/governance.py` to get around it.
+3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the owner settings in `community/governance.py`, `tools/check_names.py`, or `tools/check_pr_description.py` to get around it.
 4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
+5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and pillars/learn/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the pillar and the guidelines you followed. `Regression tests` fails until the pillar and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
+6. **One open PR at a time.** Finish (merge or close) your PR before opening the next one, unless the owner asks for more. If several are open, merge them in the order they were opened, and tell the owner which one to approve first.
+7. **Ask for approval only when every check is green.** Wait for `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL` to pass, fix any finding, and only then tell the owner "ready to approve in Votes".
+8. **Never push to an approved PR without asking.** A new commit cancels the approval. If a check fails after the owner approved, stop, explain the problem in plain words, and ask before pushing a fix.
+9. **Report back plainly.** When done, tell the owner: what changed for people using the site, the checks you ran, which guidelines you followed, and what they need to do next (if anything).
 
 ## 7. Easy to Maintain (Humans & AI)
 

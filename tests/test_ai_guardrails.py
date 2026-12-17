@@ -15,6 +15,8 @@ class AiGuardrailTests(unittest.TestCase):
                 continue
             with self.subTest(file=relative_path):
                 self.assertIn("Community approval", text)
+                self.assertIn("check_pr_description", text)
+                self.assertIn("one open pr at a time", text.lower())
 
     def test_approval_workflow_never_runs_pull_request_code(self):
         workflow = (ROOT / ".github/workflows/community-approval.yml").read_text(encoding="utf-8")

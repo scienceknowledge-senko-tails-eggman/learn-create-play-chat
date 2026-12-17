@@ -1,0 +1,46 @@
+"""Every PR description says which pillar it changed and that AGENTS.md was followed."""
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import check_pr_description as check  # noqa: E402
+
+TEMPLATE = (ROOT / ".github/pull_request_template.md").read_text(encoding="utf-8")
+
+
+def filled_in(template):
+    return (template.replace("- [ ] Home", "- [x] Home")
+            .replace("- [ ] Read `AGENTS.md`", "- [x] Read `AGENTS.md`"))
+
+
+class PullRequestDescriptionTests(unittest.TestCase):
+    def test_filled_in_template_passes(self):
+        self.assertEqual(check.problems_with(filled_in(TEMPLATE)), [])
+
+    def test_untouched_template_fails(self):
+        problems = check.problems_with(TEMPLATE)
+        self.assertEqual(len(problems), 2)
+
+    def test_short_description_without_the_template_fails(self):
+        self.assertEqual(len(check.problems_with("Fixed the layout. All tests passed.")), 2)
+        self.assertEqual(len(check.problems_with(None)), 2)
+
+    def test_ticking_a_box_in_the_wrong_section_does_not_count(self):
+        description = TEMPLATE.replace("- [ ] Read `AGENTS.md`", "- [x] Read `AGENTS.md`").replace(
+            "- [ ] Verified locally", "- [x] Verified locally")
+        self.assertEqual(check.problems_with(description), ["Tick at least one pillar, like - [x] Home."])
+
+    def test_workflow_runs_the_check_without_pasting_the_description_into_a_script(self):
+        workflow = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+        self.assertIn("python3 tools/check_pr_description.py", workflow)
+        self.assertIn("PR_BODY: ${{ github.event.pull_request.body }}", workflow)
+        self.assertIn("edited", workflow)
+        step = workflow.split("Check the PR description", 1)[1]
+        self.assertNotIn("${{", step.split("run:", 1)[1])
+
+
+if __name__ == "__main__":
+    unittest.main()
