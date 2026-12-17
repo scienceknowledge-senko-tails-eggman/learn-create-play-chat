@@ -12,65 +12,90 @@ You can do many things in one place. For example, you can play chess, draw on a 
 
 I made the site with autistic people and people with ADHD in mind. Everyone is welcome.
 
+## Find your way around
+
+The bar at the top of every page has:
+
+- **Menu:** a list of every page, grouped by Home, Learn, Create, Play, and Chat.
+- **Home, Learn, Create, Play, Chat:** go straight to each area.
+- **Apps:** download the apps.
+- **Search** (or press ⌘K / Ctrl+K): find any page or tool.
+- **Look:** change colours, wallpaper, skin, motion, and page layout.
+- **Together:** make a private room with friends.
+- **Nav & Tools:** language, who is online, music, offline download, and accessibility settings.
+- **Focus:** hide the extra bars so you see less on screen.
+
+On the home page, you can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
+
 ## What you can do
 
 ### Learn
 
-- **Sessions & Subjects:** 14 topics. Each one has a 3D model you can turn, a short video, and small challenges.
-- **Study & 3D Books:** Take notes with headings and checklists. Read books in 3D.
-- **Learning Library:** Upload your own files, practise languages, and read about religions.
+- **Sessions & Subjects:** 14 subjects. Each one has a 3D activity and videos. You can leave comments. You can also start a live quiz session with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
+- **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
+- **Learning Library:** Share learning topics, posts, and blog articles with files. People can like, comment, and download them. It also has a **Languages** page (read, listen, speak, and write everyday phrases) and a **Religion library**.
 
 ### Create
 
-- **Media Studio:** Edit drawings, photos, videos, sound, and music.
-- **Themes:** Pick colours for the site, or make your own and share them.
-- **Dashboards:** Turn data into charts, graphs, and diagrams.
-- **Terminal & AI:** Use a terminal in the browser, or install the command-line tool on your computer.
+- **Media Studio:** Draw (Sketchpad), edit photos (Photopea), edit videos (OmniClip), and make music and sound (UltraBox).
+- **Dashboards:** Make charts (RAWGraphs), graphs (Desmos), diagrams (Mermaid), boards (Excalidraw), and data dashboards (Vega).
+- **Theme Library:** Find colour themes other people made, or save and share your own.
+- **Terminal & AI:** Use a terminal in the browser, or set it up on your own computer. The **AI task helper** gives you one small step when you feel stuck.
 
 ### Play
 
-- **Games:** Chess, Sudoku, Solitaire, RetroArch, Ruffle (Flash), itch.io, and the Godot game editor.
-- **Listening Room:** Play music and listen with friends.
-- **YouTube:** Watch a lesson video or paste any video link.
-- **Shared apps:** Run small Linux, Windows, or Android apps in a safe sandbox for 10 minutes, then share them with friends.
+- **Games:** Chess (against the computer, with a friend on the same device, or by sharing a link), Sudoku, and Solitaire. Chess also has a 3D board.
+- **Web tools:** The Godot game editor, RetroArch (old game consoles), Ruffle (old Flash games), and itch.io games.
+- **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
+- **YouTube:** Watch lesson videos, or paste a video or playlist link.
+- **Shared apps:** Open small Linux, Windows, or Android apps in a safe sandbox for 10 minutes. You choose how much internet the app can use. You can also try your own Android app (`.apk`, up to 3 MB). Closing the app deletes its files.
 
 ### Chat
 
-- **Community & 3D World:** Walk around a 3D world. Join text, voice, or video rooms. See who is online.
+- **3D World:** Walk around with the keyboard or buttons. Pick a look: Real 3D, Retro Arcade, Pixel Voxel, or Twilight Cozy. Collect 8 stars.
+- **Rooms:** Text rooms (General, Learning together, Daily life) and voice rooms (Study room, Coffee chat). Voice rooms can use a camera and show live captions.
+- **Helper rooms:** A private room where an AI can help you.
 - **Messages:** Find people and send direct messages.
 
 ## Do things together
 
-1. Open **Work together** on any page.
-2. Make a private room for 2, 4, 6, or 8 people.
-3. Send the invite link to your friends.
+There are two ways:
 
-In a room, you can share your screen. On some pages, friends can also control the activity with you. Microphones start off.
+1. **Together button:** Press **Together** in the top bar. It opens the Work together panel on the Chat page. Pick a group size (2, 4, 6, or 8 people), choose **Create private room**, and send the invite link.
+2. **On the page:** Some pages have their own button: **Read together** (Study and 3D Books), **Listen together** (Listening Room), and **Watch together** (YouTube).
 
-Each page has its own room. If you change to another activity, make a new room on that page.
+In a room, you can share your screen and turn on your microphone. Microphones start off. The host can let guests edit or play too. The host can also share their colour theme with everyone in the room.
 
 ## Make it comfortable
 
 - **7 languages:** English, Arabic, Spanish, French, Chinese, Hindi, and Portuguese.
-- **Accessibility settings:** Change text size, contrast, motion, and sound.
-- **Focus:** Hide the side menu and top bar to see less on screen.
-- **Reduce motion:** Stops moving animations.
-- **Offline:** Download the site to use it without the internet. Your changes sync when you are back online.
+- **Accessibility:** Change text size, contrast, motion, and sound.
+- **Look:** Change colours, wallpaper, and layout. Make your own colour theme with 3, 4, or 5 colours.
+- **Offline:** Download the site to use it without the internet. Your changes sync when you are back online. Live rooms and AI need the internet.
 
-## Accounts
+## Accounts and privacy
 
 You can use the site as a guest. You do not need an account.
 
-If you sign in with GitHub, your profile and private work follow you to other browsers and to the apps.
+If you sign in with GitHub, your name, private work, and conversations follow you to other browsers and to the apps.
 
 In the desktop app, GitHub sign-in opens in your normal browser. The app shows you a short code to type there. This means Google sign-in and passkeys on GitHub work too.
 
+On the **Account** page, you choose:
+
+- How you show in the "here now" list: **Anonymous**, **Guest**, or your **GitHub account**.
+- Whether others see a small icon for your device, system, and browser.
+- Whether people can find your profile and send you messages.
+
 ## Apps
 
-There are apps for **Windows, macOS, Linux, Android, and iOS**. Each app has an ARM64 version and an x64 version, except iPhone and iPad (ARM64 only). They update on their own.
+There are apps for **Windows, macOS, Linux, Android, and iOS**. Each app has an ARM64 version and an x64 version, except iPhone and iPad (ARM64 only). The download page picks the right file for your device. The apps update on their own.
 
-- **Android:** Open the `.apk` file to install it.
-- **iPhone and iPad:** Install the `.ipa` file with AltStore, SideStore, or Sideloadly.
+- **Windows:** Open the `.exe` file.
+- **macOS:** Open the `.dmg` file and drag the app into Applications.
+- **Linux:** Use the AppImage, or the Flatpak, Snap, `.deb`, `.rpm`, or Arch package.
+- **Android:** Open the `.apk` file.
+- **iPhone and iPad:** Install with SideStore, AltStore, TrollStore, or Sideloadly.
 
 [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html)
 
