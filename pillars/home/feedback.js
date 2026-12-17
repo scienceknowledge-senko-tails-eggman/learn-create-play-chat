@@ -71,8 +71,9 @@ function keepDraft() {
 }
 
 function displayIssues(issues) {
+  const safeIssues = Array.isArray(issues) ? issues : [];
   const kinds = { bug: t('Bug report'), feature: t('Feature request'), other: t('Other change'), issue: t('Issue') };
-  const items = issues.map((issue) => {
+  const items = safeIssues.map((issue) => {
     const item = element('li');
     const meta = element('div', undefined, 'feedback-item-meta');
     meta.append(element('span', '#' + issue.number), element('span', kinds[issue.kind]),
@@ -110,18 +111,18 @@ async function refresh(nextPage = page, isManual = false) {
     const result = await request('/api/feedback?page=' + nextPage);
     if (active !== sequence) return;
     page = nextPage;
-    available = result.canSubmit;
+    available = Boolean(result?.canSubmit);
     updateSubmit();
     newer.hidden = page <= 1;
-    older.hidden = !result.hasMore;
-    let issues = result.issues;
-    if (page === 1 && result.ready) {
+    older.hidden = !result?.hasMore;
+    let issues = Array.isArray(result?.issues) ? result.issues : [];
+    if (page === 1 && result?.ready) {
       firstPage = issues;
       for (const issue of firstPage) pendingIssues.delete(issue.number);
       issues = firstPageWithConfirmations();
     }
     displayIssues(issues);
-    if (!result.ready) {
+    if (!result?.ready) {
       describe(listStatus, 'Public feedback will appear here when the GitHub repository is ready.');
       if (!confirmedIssue) describe(submitStatus, 'The form will open for submissions when GitHub feedback is connected.');
     } else {

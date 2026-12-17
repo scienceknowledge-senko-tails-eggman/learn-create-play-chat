@@ -3,7 +3,7 @@
   padding: 6px 9px;
   font: inherit;
   font-size: .88rem;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   color: var(--text);
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -15,22 +15,28 @@
 .tool-status:empty { margin: 0; }
 .tool-status[data-error] { color: #b42318; }
 .tools-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 18px; align-items: start; }
-.tool-card { min-width: 0; background: #fff; border: 1px solid var(--line); padding: clamp(16px, 3vw, 24px); border-radius: 20px; box-shadow: var(--shadow-soft, 0 8px 24px rgba(31, 22, 56, 0.06)); }
+.tool-card { min-width: 0; background: var(--theme-surface, #fff); border: 1px solid var(--line); padding: clamp(16px, 3vw, 24px); border-radius: 20px; box-shadow: var(--shadow-soft, 0 8px 24px rgba(31, 22, 56, 0.06)); }
 .tool-card h2 { margin: 0 0 10px; font-size: 1.32rem; }
 .tool-card p { color: var(--muted); line-height: 1.55; overflow-wrap: anywhere; }
 .tool-form { display: grid; align-items: start; justify-items: start; gap: 8px; }
 .tool-form label { font-weight: 680; }
-.tool-button, .tool-form :is(input, select), .tool-card textarea, .tool-card input, dialog :is(input, select) {
+/* Keep text controls styled without stretching native checkboxes, radios, sliders, or color pickers. */
+.tool-button,
+.tool-form :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select),
+.tool-card textarea,
+.tool-card input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+dialog :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]), select) {
   font: inherit;
   color: var(--text);
-  background: #fff;
+  background: var(--theme-surface, #fff);
   border: 1px solid var(--line, #d8e1f0);
   border-radius: 11px;
   min-height: 43px;
   padding: 8px 12px;
   transition: background-color .15s ease, border-color .15s ease;
 }
-.tool-card textarea, .tool-form input { width: 100%; }
+.tool-card textarea,
+.tool-form input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]) { width: 100%; }
 .tool-button { font-weight: 680; color: var(--purple); }
 .tool-button:hover { background: var(--pillar-learn-soft, #efeaff); border-color: var(--purple); }
 .tool-button[aria-pressed="true"] { background: var(--purple); color: white; border-color: var(--purple); }

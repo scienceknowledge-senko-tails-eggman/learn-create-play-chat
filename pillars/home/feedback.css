@@ -2,7 +2,6 @@
 .feedback-heading a, #posted-issue { color: var(--purple); text-underline-offset: 3px; font-weight: 650; }
 #feedback-form textarea { resize: vertical; }
 #visibility-note { margin: 0; }
-#submit-status[data-error], #list-status[data-error] { color: #873c3a; }
 .feedback-list { margin: 0; padding: 0; list-style: none; }
 .feedback-list li { padding: 10px 0; border-top: 1px solid var(--line); }
 .feedback-list p { margin: 6px 0 0; white-space: pre-line; }

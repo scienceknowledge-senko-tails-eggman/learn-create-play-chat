@@ -143,24 +143,34 @@ byId('book-download').addEventListener('click', () => {
   const output = book.kind === 'pdf' ? book.file : new Blob([JSON.stringify(book)], { type:'application/json' });
   saveFile(output, book.kind === 'pdf' ? book.file.name : book.title + '.json');
 });
+const LESSONS_TIMEOUT_MS = 15000;
 const args = new URLSearchParams(location.search);
 const lessonId = args.get('lesson');
 if (args.get('source') === 'topic') {
   Promise.resolve().then(() => {
-    const entry = JSON.parse(sessionStorage.getItem('lcpc:topic-book') || 'null');
-    sessionStorage.removeItem('lcpc:topic-book');
-    if (!entry) throw new Error('Open the topic again to read it as a book.');
-    return open({kind:'pages',title:entry.title,pages:splitPages(entry.body)});
+    let entry = null;
+    try {
+      entry = JSON.parse(sessionStorage.getItem('lcpc:topic-book') || 'null');
+      sessionStorage.removeItem('lcpc:topic-book');
+    } catch {
+      entry = null;
+    }
+    if (!entry || typeof entry.body !== 'string') throw new Error('Open the topic again to read it as a book.');
+    return open({ kind: 'pages', title: entry.title, pages: splitPages(entry.body) });
   }).catch(error => report(error.message));
 } else if (lessonId) {
-  fetch('./lessons.json').then(response => response.json()).then(lessons => {
+  const signal = typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(LESSONS_TIMEOUT_MS) : undefined;
+  fetch('./lessons.json', signal ? { signal } : undefined).then(response => {
+    if (!response.ok) throw new Error('Lesson unavailable.');
+    return response.json();
+  }).then(lessons => {
     const lesson = lessons.find(item => item.id === lessonId);
     if (!lesson) return report('Lesson unavailable.');
     const level = args.get('level');
     const content = Object.hasOwn(lesson.levels || {}, level) ? lesson.levels[level] : lesson;
     const pages = [content.idea, ...(content.steps || lesson.frames), content.example];
     return open({ kind: 'pages', title: t(content.title), pages: pages.map(body => ({ body: t(body) })) });
-  }).catch(error => report(error.message));
+  }).catch(error => report(error.message || 'Lesson unavailable.'));
 } else if (supportsSync) {
   request('/api/session', {}).then(() => savedWork('book-draft')).then(saved => {
     if (saved && !book) return open(saved);
