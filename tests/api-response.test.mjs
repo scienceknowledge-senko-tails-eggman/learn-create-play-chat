@@ -23,7 +23,7 @@ test('fetchApi blocks non-local API paths and turns TimeoutError into a friendly
   try {
     await assert.rejects(
       () => fetchApi('/api/session', { method: 'POST' }),
-      (error) => error.status === 408 && error.message.includes('Check your connection'),
+      (error) => error.status === 408 && error.message.includes('took too long'),
     );
   } finally {
     globalThis.fetch = originalFetch;

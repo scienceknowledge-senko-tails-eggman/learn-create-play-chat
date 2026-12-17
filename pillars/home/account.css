@@ -4,3 +4,6 @@
 .tool-form output { display: inline-block; margin-inline-end: .5rem; }
 #profile-settings input[type=checkbox] { width: auto; min-height: 0; }
 #profile-settings { max-width: 40rem; }
+
+.app-sign-in { margin-block-start: 14px; padding: 14px; border-radius: 12px; background: var(--surface-soft, rgba(37, 99, 235, 0.06)); }
+.app-sign-in-code strong { font: 700 1.6rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; user-select: all; }

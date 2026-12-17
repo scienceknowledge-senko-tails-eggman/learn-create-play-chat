@@ -37,7 +37,7 @@ export function fetchApi(path, config = {}) {
     redirect: 'error',
   }).catch((error) => {
     if (error?.name === 'TimeoutError') {
-      const timeoutError = new Error('That took too long. Check your connection and try again.');
+      const timeoutError = new Error('The site took too long to answer. Try again in a moment.');
       timeoutError.status = 408;
       throw timeoutError;
     }
