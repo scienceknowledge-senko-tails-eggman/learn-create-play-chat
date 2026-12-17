@@ -23,7 +23,7 @@ DEFAULT_OWNER_GITHUB_IDS = "114259095"
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
 PROPOSAL_KINDS = ("feature", "bug", "other")
 AI_PATTERNS = (
-    ("Google Antigravity (Gemini)", ("google-antigravity", "antigravity", "gemini")),
+    ("Google Antigravity", ("google-antigravity", "antigravity", "gemini")),
     ("OpenAI Codex (ChatGPT)", ("openai codex", "chatgpt codex", "codex", "chatgpt", "openai")),
     ("Claude (Claude Code)", ("claude code", "claude", "anthropic")),
     ("GitHub Copilot", ("github copilot", "copilot")),

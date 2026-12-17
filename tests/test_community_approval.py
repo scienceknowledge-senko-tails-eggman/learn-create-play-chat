@@ -32,8 +32,8 @@ class DetectAiTest(unittest.TestCase):
     def test_finds_ai_from_pr_body_credit_and_author_email(self):
         body = "Done.\n\nGenerated with [Claude Code](https://claude.com/claude-code)"
         self.assertEqual(detect_ai(make_pull(body=body), [make_commit("Fix")]), "Claude (Claude Code)")
-        made_with = [make_commit("Add tool\n\nMade with Google Antigravity (Gemini).")]
-        self.assertEqual(detect_ai(make_pull(), made_with), "Google Antigravity (Gemini)")
+        made_with = [make_commit("Add tool\n\nMade with Google Antigravity.")]
+        self.assertEqual(detect_ai(make_pull(), made_with), "Google Antigravity")
         by_email = [make_commit("Tidy", email="81847+claude@users.noreply.github.com")]
         self.assertEqual(detect_ai(make_pull(), by_email), "Claude (Claude Code)")
 
