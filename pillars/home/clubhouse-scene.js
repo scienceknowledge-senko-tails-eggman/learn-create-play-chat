@@ -7,6 +7,7 @@
  */
 
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 
 const control = document.getElementById('clubhouse-mode');
 const rotate = document.getElementById('clubhouse-turn');
@@ -130,7 +131,7 @@ control.addEventListener('click', async () => {
 rotate.addEventListener('click', () => {
   if (!viewer) return;
   cancelAnimationFrame(animation);
-  if (document.documentElement.hasAttribute('data-reduced-motion') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (motionIsReduced()) {
     viewer.turn(Math.PI / 4);
     return;
   }

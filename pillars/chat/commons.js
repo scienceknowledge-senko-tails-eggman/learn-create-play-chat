@@ -24,6 +24,7 @@ import {
 import { updatePresence } from './presence.js';
 import { createDeviceBadge, describeDevice } from './device-badge.js';
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 
 const ART_KEY = 'lcpc:commons-art';
 const WORLD_STYLES = {
@@ -131,10 +132,6 @@ function group(...items) {
   return root;
 }
 
-function isReducedMotion() {
-  return document.documentElement.hasAttribute('data-reduced-motion')
-    || matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
 
 function makeAvatar(color, name, logo = '', pixelMode = false) {
   const player = new THREE.Group();
@@ -499,7 +496,7 @@ function animateWorld(now) {
   lastFrameTime = now;
   if (!view || !worldRefs || document.hidden || worldSection?.hidden) return;
 
-  const reduced = isReducedMotion();
+  const reduced = motionIsReduced();
   if (!reduced) clock += seconds;
 
   // Smooth WASD + Click-to-Walk movement

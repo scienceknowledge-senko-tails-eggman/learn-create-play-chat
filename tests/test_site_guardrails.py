@@ -44,6 +44,18 @@ class SiteGuardrailTests(unittest.TestCase):
                     broken.append((str(path.relative_to(ROOT)), href))
         self.assertEqual(broken, [], f"Broken markdown links found: {broken}")
 
+    def test_scripts_use_the_shared_motion_check(self):
+        # Checking only one setting made 3D scenes keep moving after "Motion: Off".
+        sets_the_preference = {"motion.js", "accessibility.js", "boot-appearance.js", "custom-look.js", "workspace.js"}
+        own_checks = []
+        for path in sorted((ROOT / "pillars").rglob("*.js")):
+            if path.name in sets_the_preference or "chess-engine" in path.name:
+                continue
+            text = path.read_text(encoding="utf-8")
+            if re.search(r"prefers-reduced-motion|hasAttribute\(['\"]data-reduced-motion|siteMotion", text):
+                own_checks.append(str(path.relative_to(ROOT)))
+        self.assertEqual(own_checks, [], "Use motionIsReduced() from motion.js instead.")
+
     def test_html_buttons_always_declare_type(self):
         missing = []
         for html in sorted((ROOT / "pillars").rglob("*.html")):

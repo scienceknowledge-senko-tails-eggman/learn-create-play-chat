@@ -8,6 +8,7 @@
 
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 import { savedWork, keepWork, supportsSync } from './offline-sync.js';
 import { saveFile } from './study-tools.js';
 import { importBook, splitPages } from './book-import.js';
@@ -99,7 +100,7 @@ async function turn(next) {
   sheet.replaceChildren(...page);
   sheet.scrollTop = 0;
   byId('book-count').textContent = t('Page {number} of {total}', { number:selected + 1, total:count });
-  if (!document.documentElement.hasAttribute('data-reduced-motion') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (!motionIsReduced()) {
     sheet.animate([{ transform:'rotateY(-32deg)', opacity:.75 },{ transform:'rotateY(0)', opacity:1 }],
       { duration:400, easing:'ease-out' });
   }
