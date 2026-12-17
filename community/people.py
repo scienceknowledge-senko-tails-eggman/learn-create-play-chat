@@ -442,6 +442,10 @@ def ping(db, user, data):
         INSERT INTO site_presence VALUES (?,?,?,?,?) ON CONFLICT(user) DO UPDATE
         SET section=excluded.section, seen=excluded.seen, x=excluded.x, y=excluded.y
     """, (user, section, now, *position))
+    # Heartbeats are the busiest write. Save this one now so the read-only roster
+    # queries below do not keep everyone else waiting for the write lock.
+    db.execute("COMMIT")
+    db.execute("BEGIN")
     counts = db.execute("SELECT section, COUNT(*) AS total FROM site_presence WHERE seen >= ? GROUP BY section",
                         (now - PRESENT,))
     sections = {row["section"]: row["total"] for row in counts}

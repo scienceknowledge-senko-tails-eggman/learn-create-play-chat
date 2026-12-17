@@ -1,9 +1,12 @@
+import os
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "tools"))
 
+import community_approval  # noqa: E402
 from community_approval import decide, detect_ai  # noqa: E402
 
 
@@ -67,6 +70,38 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(decide("Claude", {"finalOutcome": "denied", "ownerDecision": "approved"}, COMMIT_TIME)[0], "failure")
         overruled = {"finalOutcome": "approved", "ownerDecision": "denied", "finalizedAt": COMMIT_TIME + 1}
         self.assertEqual(decide("Claude", overruled, COMMIT_TIME)[0], "success")
+
+
+class MergedPullTest(unittest.TestCase):
+    def run_main(self, arguments, pull):
+        calls = []
+
+        def fake_call(method, url, token=None, payload=None):
+            calls.append((method, url, payload))
+            if url.endswith("/commits?per_page=100"):
+                return [make_commit("Fix\n\nCo-Authored-By: Claude <noreply@anthropic.com>")]
+            if "/pulls/" in url:
+                return pull
+            if "state=open" in url:
+                return []
+            return {"proposals": [{"githubKind": "pr", "githubNumber": 1, "ownerDecision": "approved",
+                                   "ownerDecidedAt": COMMIT_TIME + 60}]}
+
+        environment = {"GITHUB_TOKEN": "test", "GITHUB_REPOSITORY": "owner/repo"}
+        with mock.patch.object(community_approval, "call", fake_call), \
+                mock.patch.dict(os.environ, environment), \
+                mock.patch.object(sys, "argv", ["community_approval.py", *arguments]), \
+                mock.patch("builtins.print"):
+            community_approval.main()
+        return [payload for method, url, payload in calls if method == "POST"]
+
+    def test_named_merged_pull_gets_its_status_updated(self):
+        merged = {**make_pull(), "state": "closed", "head": {"sha": "abc"}}
+        statuses = self.run_main(["--pull", "1"], merged)
+        self.assertEqual([status["state"] for status in statuses], ["success"])
+
+    def test_schedule_only_checks_open_pulls(self):
+        self.assertEqual(self.run_main([], {}), [])
 
 
 if __name__ == "__main__":
