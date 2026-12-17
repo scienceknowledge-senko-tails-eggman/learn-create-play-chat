@@ -2,6 +2,7 @@
 from contextlib import closing
 from datetime import datetime, timezone
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -373,6 +374,28 @@ class Governance:
                 return self.call_github(path, method=method, params=params, payload=payload, use_auth=False)
             raise
 
+    def request_approval_check(self, proposal):
+        """Ask GitHub to refresh a PR's "Community approval" check right away.
+
+        GitHub's 15-minute schedule can lag by hours, so a vote or owner decision
+        would otherwise leave the check stuck on pending. The check itself still runs
+        from main and reads the live votes, so this only changes when it runs.
+        Needs Actions: Read and write on the site's GitHub token. Failures are logged
+        and the schedule remains the fallback.
+        """
+        number = proposal["github_number"]
+        if proposal["github_kind"] != "pr" or not number or not self.token:
+            return False
+        try:
+            self.call_github("/actions/workflows/community-approval.yml/dispatches", method="POST",
+                             payload={"ref": "main", "inputs": {"pull": str(int(number))}})
+            return True
+        except HTTPError as error:
+            logging.warning("Could not start the Community approval check for PR #%s (GitHub %s)", number, error.code)
+        except (URLError, TimeoutError, ValueError):
+            logging.warning("Could not reach GitHub to start the Community approval check for PR #%s", number)
+        return False
+
     def is_owner(self, db, user):
         if not user:
             return False
@@ -721,6 +744,7 @@ class Governance:
             """, (outcome, now, now, proposal["id"]))
             self._record_log(db, proposal["id"], event, "Community vote", approvals, rejections, detail=detail, now=now)
         self._sync_outcome_to_github(db, proposal, outcome, approvals, rejections, overrode)
+        self.request_approval_check(proposal)
         return True
 
     def finalize_due(self, db, *, now=None):
@@ -993,4 +1017,5 @@ class Governance:
             detail = f"Owner recorded decision: {value or 'cleared'} (community can still override with 10 votes)."
             self._record_log(db, proposal_id, "owner_action", actor_label, approvals, rejections, detail=detail, now=current_time)
 
+        self.request_approval_check(proposal)
         return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}

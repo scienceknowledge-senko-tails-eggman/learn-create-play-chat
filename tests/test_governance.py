@@ -2,6 +2,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import governance
 import people
@@ -211,6 +212,35 @@ class GovernanceTests(unittest.TestCase):
     def test_migrate_is_idempotent(self):
         governance.migrate(self.db)
         governance.migrate(self.db)
+
+
+    def test_owner_decision_on_a_pr_starts_the_approval_check_right_away(self):
+        self._create_owner()
+        self._create_user("author-1", "Sam")
+        proposal = self.service.create_local_proposal(self.db, "author-1", {
+            "kind": "other", "title": "AI change", "summary": "Fix things.", "privacy": "user",
+        })
+        self.db.execute("UPDATE governance_proposals SET github_kind = 'pr', github_number = 57 WHERE id = ?",
+                        (proposal["id"],))
+        self.db.commit()
+        self.service.token = "test-token"
+        with mock.patch.object(self.service, "call_github", return_value={}) as call_github:
+            self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "approved"})
+        call_github.assert_called_once_with(
+            "/actions/workflows/community-approval.yml/dispatches", method="POST",
+            payload={"ref": "main", "inputs": {"pull": "57"}},
+        )
+
+    def test_approval_check_request_skips_non_prs_and_survives_github_errors(self):
+        self.service.token = "test-token"
+        issue = {"github_kind": "issue", "github_number": 3}
+        with mock.patch.object(self.service, "call_github") as call_github:
+            self.assertFalse(self.service.request_approval_check(issue))
+            call_github.assert_not_called()
+        error = governance.HTTPError("url", 403, "Forbidden", {}, None)
+        with mock.patch.object(self.service, "call_github", side_effect=error), \
+                self.assertLogs(level="WARNING"):
+            self.assertFalse(self.service.request_approval_check({"github_kind": "pr", "github_number": 57}))
 
 
 if __name__ == "__main__":
