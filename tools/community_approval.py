@@ -81,8 +81,12 @@ def parse_time(value):
     return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
 
 
-def decide(ai_name, proposal, last_commit_time):
-    """Return (state, description) for the commit status. States: success, pending, failure."""
+def decide(ai_name, proposal, last_commit_time, same_changes=False):
+    """Return (state, description) for the commit status. States: success, pending, failure.
+
+    same_changes is True when the PR changes exactly the same files in exactly the same way
+    as the approved version, so newer commits only brought in main. The approval then stays.
+    """
     if not ai_name:
         return "success", "Not an AI-made change."
     if proposal is None:
@@ -94,6 +98,8 @@ def decide(ai_name, proposal, last_commit_time):
     if final == "approved":
         approved_at = parse_time(proposal.get("finalizedAt"))
         if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+            if same_changes:
+                return "success", "Approved by the community vote. Only main was brought in since."
             return "pending", "New commits came after the community vote. A new approval is needed."
         return "success", "Approved by the community vote."
     if owner == "denied":
@@ -101,6 +107,8 @@ def decide(ai_name, proposal, last_commit_time):
     if owner == "approved":
         approved_at = parse_time(proposal.get("ownerDecidedAt"))
         if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+            if same_changes:
+                return "success", "Approved by the owner in Votes. Only main was brought in since."
             return "pending", "New commits came after the owner approved. Approve again in Votes."
         return "success", "Approved by the owner in Votes."
     return "pending", f"{ai_name} change: needs owner approval or 10 community approvals in Votes."
@@ -132,6 +140,40 @@ def load_proposals(site):
     }
 
 
+# GitHub lists at most 300 files in a compare. A bigger change is never treated as the same.
+COMPARE_FILE_LIMIT = 300
+
+
+def change_fingerprint(repository, token, base, head):
+    """Describe what a PR version changes compared with base, or None when it cannot be told.
+
+    Each changed file is listed with its name, its old name, how it changed, and the exact
+    content it ends with. Two versions match only if every file ends up identical.
+    """
+    try:
+        compare = call("GET", f"{API}/repos/{repository}/compare/{base}...{head}", token)
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return None
+    files = (compare or {}).get("files")
+    if not isinstance(files, list) or len(files) >= COMPARE_FILE_LIMIT:
+        return None
+    return sorted(
+        (item.get("filename"), item.get("previous_filename"), item.get("status"), item.get("sha"))
+        for item in files
+    )
+
+
+def has_same_changes(repository, token, pull, proposal):
+    """True when the PR now changes exactly what the approved version changed."""
+    approved = (proposal or {}).get("approvedHeadSha")
+    current = pull["head"]["sha"]
+    if not approved or approved == current:
+        return False
+    base = pull["base"]["ref"]
+    before = change_fingerprint(repository, token, base, approved)
+    return before is not None and before == change_fingerprint(repository, token, base, current)
+
+
 def check_pull(repository, token, pull, proposals, dry_run):
     commits = call("GET", f"{API}/repos/{repository}/pulls/{pull['number']}/commits?per_page=100", token)
     ai_name = detect_ai(pull, commits)
@@ -140,7 +182,11 @@ def check_pull(repository, token, pull, proposals, dry_run):
     if ai_name and proposals is None:
         state, description = "pending", "Could not read the live votes. Will check again soon."
     else:
-        state, description = decide(ai_name, (proposals or {}).get(pull["number"]), last_commit_time)
+        proposal = (proposals or {}).get(pull["number"])
+        state, description = decide(ai_name, proposal, last_commit_time)
+        if state == "pending" and description.startswith("New commits came after"):
+            same = has_same_changes(repository, token, pull, proposal)
+            state, description = decide(ai_name, proposal, last_commit_time, same_changes=same)
     print(f"PR #{pull['number']}: {state} - {description}")
     if not dry_run:
         call("POST", f"{API}/repos/{repository}/statuses/{pull['head']['sha']}", token, {

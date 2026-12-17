@@ -72,6 +72,47 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(decide("Claude", overruled, COMMIT_TIME)[0], "success")
 
 
+class SameChangesTest(unittest.TestCase):
+    """Bringing main into an approved PR keeps the approval only if the PR's own changes match."""
+
+    OWNER = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME - 60, "approvedHeadSha": "approved"}
+    PULL = {"number": 1, "head": {"sha": "current"}, "base": {"ref": "main"}}
+
+    def compare_files(self, by_head):
+        def fake_call(method, url, token=None, payload=None):
+            head = url.rsplit("...", 1)[1]
+            return {"files": by_head[head]}
+        return mock.patch.object(community_approval, "call", fake_call)
+
+    def test_decide_keeps_approval_only_when_changes_match(self):
+        self.assertEqual(decide("Claude", self.OWNER, COMMIT_TIME, same_changes=True)[0], "success")
+        self.assertEqual(decide("Claude", self.OWNER, COMMIT_TIME, same_changes=False)[0], "pending")
+        community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60}
+        self.assertEqual(decide("Claude", community, COMMIT_TIME, same_changes=True)[0], "success")
+
+    def test_only_main_brought_in_keeps_the_approval(self):
+        files = [{"filename": "README.md", "status": "modified", "sha": "blob-1"}]
+        with self.compare_files({"approved": files, "current": list(files)}):
+            self.assertTrue(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+
+    def test_any_changed_file_content_needs_a_new_approval(self):
+        before = [{"filename": "README.md", "status": "modified", "sha": "blob-1"}]
+        edited = [{"filename": "README.md", "status": "modified", "sha": "blob-2"}]
+        added = before + [{"filename": "extra.js", "status": "added", "sha": "blob-3"}]
+        for after in (edited, added, []):
+            with self.subTest(after=after), self.compare_files({"approved": before, "current": after}):
+                self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+
+    def test_unknown_or_too_big_changes_need_a_new_approval(self):
+        self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, {"ownerDecision": "approved"}))
+        huge = [{"filename": str(index), "status": "added", "sha": "x"} for index in range(300)]
+        with self.compare_files({"approved": huge, "current": huge}):
+            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+        error = community_approval.urllib.error.URLError("down")
+        with mock.patch.object(community_approval, "call", side_effect=error):
+            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+
+
 class MergedPullTest(unittest.TestCase):
     def run_main(self, arguments, pull):
         calls = []
