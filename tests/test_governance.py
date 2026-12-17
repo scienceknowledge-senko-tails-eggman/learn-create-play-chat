@@ -40,11 +40,11 @@ class GovernanceTests(unittest.TestCase):
         self._create_user(user_id, "Owner", handle="member-0wner0", github_id=governance.DEFAULT_OWNER_GITHUB_IDS)
 
     def test_privacy_options_hide_excluded_identity_fields(self):
-        both = governance.format_attribution("alice", "Google Antigravity (Gemini)", "both")
+        both = governance.format_attribution("alice", "Google Antigravity", "both")
         self.assertEqual(both["requester"], "alice")
-        self.assertEqual(both["ai"], "Google Antigravity (Gemini)")
+        self.assertEqual(both["ai"], "Google Antigravity")
 
-        user_only = governance.format_attribution("alice", "Google Antigravity (Gemini)", "user")
+        user_only = governance.format_attribution("alice", "Google Antigravity", "user")
         self.assertEqual(user_only["requester"], "alice")
         self.assertIsNone(user_only["ai"])
         self.assertNotIn("Antigravity", user_only["label"])
@@ -77,7 +77,7 @@ class GovernanceTests(unittest.TestCase):
             "kind": "feature",
             "title": "Add keyboard sound toggle",
             "summary": "Let people toggle key clicks in settings.",
-            "aiName": "Google Antigravity (Gemini)",
+            "aiName": "Google Antigravity",
             "privacy": "both",
         })
         denied = self.service.owner_action(self.db, "owner-1", {
