@@ -59,6 +59,7 @@ Rules for AI agents:
 
 1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
 2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. Pushing new commits after approval needs a new approval.
+   - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the owner or the community approves, even when nobody is around. Votes start the check right away.
 3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, or the owner settings in `community/governance.py` to get around it.
 4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
 
