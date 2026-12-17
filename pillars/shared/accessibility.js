@@ -1,11 +1,16 @@
-// Display preferences follow the browser across pages.
+// Display preferences follow the browser across pages, even if a page has no checkbox for a setting.
+const CORE_SETTINGS = ['large-text', 'high-contrast', 'reduced-motion'];
+const controlsBySetting = new Map();
+
+for (const setting of CORE_SETTINGS) controlsBySetting.set(setting, []);
 for (const control of document.querySelectorAll('[data-accessibility]')) {
   const setting = control.dataset.accessibility;
+  if (!controlsBySetting.has(setting)) controlsBySetting.set(setting, []);
+  controlsBySetting.get(setting).push(control);
+}
+
+for (const [setting, controls] of controlsBySetting) {
   const key = 'one-step:accessibility:' + setting;
-  function apply() {
-    document.documentElement.toggleAttribute('data-' + setting, control.checked);
-    window.dispatchEvent(new CustomEvent('lcpc-accessibility', { detail: setting }));
-  }
   const system = setting === 'reduced-motion' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
   let saved;
   try {
@@ -13,21 +18,31 @@ for (const control of document.querySelectorAll('[data-accessibility]')) {
   } catch {
     // The setting can still be used in this tab when storage is blocked.
   }
-  function restore() {
-    control.checked = saved ? saved === 'on' : Boolean(system?.matches);
-    apply();
+
+  function apply(enabled) {
+    for (const control of controls) control.checked = enabled;
+    document.documentElement.toggleAttribute('data-' + setting, enabled);
+    window.dispatchEvent(new CustomEvent('lcpc-accessibility', { detail: setting }));
   }
+
+  function restore() {
+    const enabled = saved ? saved === 'on' : Boolean(system?.matches);
+    apply(enabled);
+  }
+
   restore();
   system?.addEventListener('change', restore);
-  control.addEventListener('change', () => {
-    saved = control.checked ? 'on' : 'off';
-    apply();
-    try {
-      localStorage.setItem(key, saved);
-    } catch {
-      // Keep the active setting for the current page.
-    }
-  });
+  for (const control of controls) {
+    control.addEventListener('change', () => {
+      saved = control.checked ? 'on' : 'off';
+      apply(control.checked);
+      try {
+        localStorage.setItem(key, saved);
+      } catch {
+        // Keep the active setting for the current page.
+      }
+    });
+  }
   window.addEventListener('storage', (event) => {
     if (event.key === key) {
       saved = event.newValue;

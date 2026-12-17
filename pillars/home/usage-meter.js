@@ -4,7 +4,14 @@
 const USAGE_URL = './usage/live';
 const REFRESH_MS = 5 * 60 * 1000;
 const COUNT_UP_MS = 1200;
+const FETCH_TIMEOUT_MS = 15000;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function motionIsReduced() {
+  return reduceMotion.matches
+    || document.documentElement.hasAttribute('data-reduced-motion')
+    || document.documentElement.dataset.siteMotion === 'off';
+}
 
 // Prices and limits checked in December 2026. Keep them short and plain.
 const BIGGER_OPTIONS = {
@@ -61,7 +68,7 @@ function formatPercent(percent) {
 }
 
 function countUp(label, target) {
-  if (reduceMotion.matches) {
+  if (motionIsReduced()) {
     label.textContent = formatPercent(target);
     return;
   }
@@ -186,7 +193,9 @@ function renderMeter(root, summary) {
     makeElement('p', 'usage-card-hint', 'The whole site runs on free plans. These live bars show everyone how close we are to each limit.'),
   );
   const updated = makeElement('p', 'usage-updated');
-  updated.append(makeElement('span', 'usage-live-dot'), document.createTextNode(
+  const liveDot = makeElement('span', 'usage-live-dot');
+  liveDot.setAttribute('aria-hidden', 'true');
+  updated.append(liveDot, document.createTextNode(
     `Live · updated ${new Date(summary.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
   ));
   header.append(titles, updated);
@@ -200,7 +209,8 @@ function renderMeter(root, summary) {
 }
 
 async function loadSummary() {
-  const response = await fetch(USAGE_URL, { headers: { Accept: 'application/json' } });
+  const signal = typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined;
+  const response = await fetch(USAGE_URL, { headers: { Accept: 'application/json' }, ...(signal ? { signal } : {}) });
   if (!response.ok) throw new Error(`Usage request failed (${response.status})`);
   return response.json();
 }
