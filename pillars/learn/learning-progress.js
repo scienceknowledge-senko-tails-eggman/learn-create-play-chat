@@ -7,12 +7,29 @@
 import { request } from './api.js';
 
 const prefix = 'one-step:complete:';
+const LESSONS_FETCH_TIMEOUT_MS = 15000;
 let lessonIds = [];
 let syncing = false;
 let dirty = true;
 
+function readSavedProgress(storageKey) {
+  try {
+    return localStorage.getItem(storageKey);
+  } catch {
+    return null;
+  }
+}
+
+function writeSavedProgress(storageKey, value) {
+  try {
+    localStorage.setItem(storageKey, value);
+  } catch {
+    // Keep progress in memory when browser storage is blocked or full.
+  }
+}
+
 export function markLessonProgress(lesson, format) {
-  try { localStorage.setItem(prefix + lesson + ':' + format, 'yes'); } catch { /* Keep progress in the current lesson. */ }
+  writeSavedProgress(prefix + lesson + ':' + format, 'yes');
   dirty = true;
   syncLessonProgress();
 }
@@ -34,7 +51,8 @@ export function syncLessonProgress() {
 async function syncOnce() {
   const formats = ['picture', 'video', 'activity'];
   if (!lessonIds.length) {
-    const response = await fetch('/lessons.json');
+    const signal = typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(LESSONS_FETCH_TIMEOUT_MS) : undefined;
+    const response = await fetch('/lessons.json', signal ? { signal } : undefined);
     if (!response.ok) throw new Error('Unable to load lessons.');
     lessonIds = (await response.json()).flatMap(lesson => [
       lesson.id, ...Object.keys(lesson.levels || {}).map(level => lesson.id + ':' + level),
@@ -43,11 +61,13 @@ async function syncOnce() {
   await request('/api/session', {});
   const completed = [];
   for (const id of lessonIds) {
-    for (const format of formats) if (localStorage.getItem(prefix + id + ':' + format) === 'yes') completed.push([id, format]);
+    for (const format of formats) {
+      if (readSavedProgress(prefix + id + ':' + format) === 'yes') completed.push([id, format]);
+    }
   }
   dirty = false;
   const remote = await request('/api/sync/progress', { completed });
-  for (const [lesson, format] of remote.completed) localStorage.setItem(prefix + lesson + ':' + format, 'yes');
+  for (const [lesson, format] of remote.completed) writeSavedProgress(prefix + lesson + ':' + format, 'yes');
   window.dispatchEvent(new Event('lcpc-progress'));
 }
 

@@ -82,8 +82,13 @@ export async function importBook(file) {
   const title = file.name.slice(0, -(ext.length + 1)).slice(0, 140);
   if (ext === 'pdf') return { kind:'pdf', file, title };
   if (ext === 'json') {
-    const saved = JSON.parse(await file.text());
-    if (saved.kind !== 'pages' || typeof saved.title !== 'string' || !Array.isArray(saved.pages)) {
+    let saved;
+    try {
+      saved = JSON.parse(await file.text());
+    } catch {
+      throw new Error('Choose a book exported from this reader.');
+    }
+    if (!saved || saved.kind !== 'pages' || typeof saved.title !== 'string' || !Array.isArray(saved.pages)) {
       throw new Error('Choose a book exported from this reader.');
     }
     const pages = saved.pages.slice(0,maxPages).map(page => ({ body:pageText(page?.body) }));

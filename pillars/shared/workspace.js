@@ -24,15 +24,11 @@ const shade = document.getElementById('workspace-shade');
 const jumpButton = document.getElementById('workspace-jump');
 const lookButton = document.getElementById('workspace-look');
 const partyButton = document.getElementById('workspace-party');
-const mobileExploreButton = document.getElementById('mobile-explore-btn');
 const sidebarCloseButton = document.getElementById('workspace-sidebar-close');
 const mobileSheetLook = document.getElementById('mobile-sheet-look');
 const mobileSheetFocus = document.getElementById('mobile-sheet-focus');
 const mobileSheetParty = document.getElementById('mobile-sheet-party');
 const mobileSheetTools = document.getElementById('mobile-sheet-tools');
-const dockAppsButton = document.getElementById('dock-apps-btn');
-const dockLookButton = document.getElementById('dock-look-btn');
-const dockFocusButton = document.getElementById('dock-focus-btn');
 const sidebarSearch = document.getElementById('workspace-search');
 const sidebarEmpty = document.getElementById('workspace-search-empty');
 const activityPanel = document.querySelector('[data-activity-launch]');
@@ -139,11 +135,10 @@ function renderWorkspaceNavigation() {
   if (header) header.hidden = !current.header;
   if (shade) shade.hidden = !sidebarIsOverlay || !current.sidebar;
 
-  for (const surface of document.querySelectorAll('main, .site-header, .site-footer, [data-activity-launch]')) {
+  for (const surface of document.querySelectorAll('main, .site-header, .usage-meter, .site-footer, [data-activity-launch]')) {
     surface.inert = Boolean(shade && !shade.hidden);
   }
   sections?.setAttribute('aria-expanded', String(current.sidebar));
-  mobileExploreButton?.setAttribute('aria-expanded', String(current.sidebar));
   topbar?.setAttribute('aria-expanded', String(current.header));
   focus?.setAttribute('aria-pressed', String(focusMode));
   mobileSheetFocus?.classList.toggle('is-active', focusMode);
@@ -180,8 +175,7 @@ function closeSections(returnFocus = true) {
   if (document.activeElement === sidebarSearch) sidebarSearch?.blur();
   update({ sidebar: false });
   if (returnFocus) {
-    const target = wide.matches ? sections : (mobileExploreButton || sections);
-    target?.focus({ preventScroll: true });
+    sections?.focus({ preventScroll: true });
   }
 }
 
@@ -213,12 +207,9 @@ function toggleParty() {
 }
 
 sections?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
-mobileExploreButton?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
-dockAppsButton?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
 sidebarCloseButton?.addEventListener('click', () => closeSections());
 topbar?.addEventListener('click', () => update({ header: !current.header }));
 focus?.addEventListener('click', () => setFocusMode(!focusMode));
-dockFocusButton?.addEventListener('click', () => setFocusMode(!focusMode));
 focusExit?.addEventListener('click', () => {
   setFocusMode(false);
   focus?.focus();
@@ -636,7 +627,6 @@ function openLookStudio() {
 }
 
 lookButton?.addEventListener('click', openLookStudio);
-dockLookButton?.addEventListener('click', openLookStudio);
 
 /* ==========================================================================
    Quick-Jump Command Palette (Cmd/Ctrl+K)
