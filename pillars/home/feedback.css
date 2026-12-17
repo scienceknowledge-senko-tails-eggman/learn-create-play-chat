@@ -13,3 +13,8 @@
 
 .contribution-note { margin-block-start: 16px; }
 .contribution-note p { margin-block-end: 0; }
+
+/* Long privacy choices must not widen the form on phones. */
+#feedback-form { grid-template-columns: minmax(0, 1fr); }
+#feedback-form > *, #feedback-ai-custom { min-width: 0; max-width: 100%; }
+#feedback-form select { width: 100%; }

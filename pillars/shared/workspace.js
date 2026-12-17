@@ -5,6 +5,7 @@
  * Pillar & branch: Shared Core (used by all 5 pillars on main)
  * Connects to: ./custom-look.js, ./theme.js, and every pillar HTML page.
  */
+import { revealPanel } from './scroll-panel.js';
 import {
   applyCustomLook,
   buildCustomColorBuilder,
@@ -202,7 +203,7 @@ function toggleParty() {
   activityPanel.open = !activityPanel.open;
   syncPartyButton();
   if (activityPanel.open) {
-    activityPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    revealPanel(activityPanel);
   }
 }
 
@@ -230,7 +231,7 @@ mobileSheetParty?.addEventListener('click', () => {
     activityPanel.hidden = false;
     activityPanel.open = true;
     syncPartyButton();
-    activityPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    revealPanel(activityPanel);
   } else {
     location.assign('./community.html#work-together');
   }

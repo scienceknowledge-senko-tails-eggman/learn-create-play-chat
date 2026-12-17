@@ -78,8 +78,11 @@ function openTool(button, focusHeading = true) {
   for (const item of toolButtons) item.setAttribute('aria-pressed', String(item === button));
   activeButton = button;
   embedSection.hidden = false;
-  embedSection.scrollIntoView({ block: 'nearest' });
-  if (focusHeading) embedTitle.focus();
+  // Loading the default tool should leave the picker in view.
+  if (focusHeading) {
+    embedSection.scrollIntoView({ block: 'nearest' });
+    embedTitle.focus();
+  }
 }
 
 for (const button of toolButtons) {

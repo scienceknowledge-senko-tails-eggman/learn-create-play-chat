@@ -13,7 +13,7 @@
 .lesson-video-choice .youtube-stage { width: min(100%, 980px); margin-inline: auto; }
 .youtube-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .9rem 1.7rem; }
 .youtube-layout { display: grid; grid-template-columns: minmax(14rem,.9fr) minmax(0,2.5fr); gap: 1.05rem; align-items: start; }
-.youtube-lesson-picker { margin-block-start: 1.3rem; }
+.youtube-lesson-picker { margin-block-start: 1.3rem; grid-template-columns: minmax(0, 1fr); }
 .youtube-picker :is(input, select) { max-width: 100%; }
 .youtube-room-help { border-block-start: 1px solid var(--line); margin-block-start: 1rem; padding-block-start: .85rem; }
 .youtube-room-help a { color: var(--purple); text-underline-offset: .16em; }

@@ -130,6 +130,8 @@
 
 .device-privacy-form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   gap: 12px;
 }
 
@@ -162,11 +164,12 @@
 .device-privacy-fields {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
 }
 
 .device-privacy-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   font-size: .82rem;
   font-weight: 650;
@@ -175,6 +178,7 @@
 
 .device-privacy-field input,
 .device-privacy-field select {
+  min-width: 0;
   padding: 7px 10px;
   border-radius: 10px;
   border: 1px solid var(--line, #d8d2c8);
