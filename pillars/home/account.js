@@ -173,10 +173,13 @@ loginForm.addEventListener('submit', run(async () => {
   finishLegacy(await request('/api/account/login', { ...fields, ...loginMethod() }));
 }));
 
-// The desktop app shows web pages in its own window, where Google and some other
+// The native apps show web pages in their own window, where Google and some other
 // GitHub sign-in options refuse to work. There, sign in with a GitHub device code
-// in the real browser instead. github.com/device (not /login) opens outside the app.
-const GITHUB_DEVICE_PAGE = 'https://github.com/device';
+// in the real browser instead.
+// The apps keep github.com/login* inside the app, so open www.github.com, which the
+// apps send to the real browser and GitHub redirects to github.com/login/device.
+// (github.com/device is a user profile, not the sign-in page.)
+const GITHUB_DEVICE_PAGE = 'https://www.github.com/login/device';
 let deviceSignInEnabled = false;
 let appSignInRun = 0;
 
@@ -184,8 +187,24 @@ function inDesktopApp() {
   return typeof window.lcpcNative === 'object' && window.lcpcNative !== null;
 }
 
+// Waits, but stops early when the person comes back to the app from the browser,
+// so sign-in finishes right away instead of after the next timer.
 function wait(milliseconds) {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+  return new Promise((resolve) => {
+    const finish = () => {
+      clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+      resolve();
+    };
+    const onVisible = () => { if (document.visibilityState === 'visible') finish(); };
+    const timer = setTimeout(finish, milliseconds);
+    document.addEventListener('visibilitychange', onVisible);
+  });
+}
+
+// Phones pause the app while the browser is open, so a check can fail. Keep waiting then.
+function isPassingProblem(error) {
+  return error.network === true || error.status === 408 || error.status >= 500;
 }
 
 async function appSignIn() {
@@ -202,7 +221,15 @@ async function appSignIn() {
   while (attempt === appSignInRun && Date.now() < endsAt) {
     await wait(interval * 1000);
     if (attempt !== appSignInRun) return;
-    const result = await request('/api/account/device/poll', { state: start.state, app: true });
+    let result;
+    try {
+      result = await request('/api/account/device/poll', { state: start.state, app: true });
+    } catch (error) {
+      if (!isPassingProblem(error)) throw error;
+      status.textContent = t('Waiting for GitHub…');
+      continue;
+    }
+    if (attempt !== appSignInRun) return;
     if (!result.pending) {
       status.textContent = t('Signed in. Loading your account…');
       location.replace('./account.html?connected=1');
