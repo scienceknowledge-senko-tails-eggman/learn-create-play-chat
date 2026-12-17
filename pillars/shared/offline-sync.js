@@ -250,7 +250,7 @@ async function syncPending() {
       } catch (error) {
         if (error.network || !error.status || error.status >= 500 || error.status === 401 || error.status === 429) break;
         blocked.add(operation.group);
-        await writeQueue({ ...op, error: error.message, status: error.status });
+        await writeQueue({ ...operation, error: error.message, status: error.status });
         notify();
       }
     }

@@ -1,6 +1,5 @@
 """Community governance, live voting (10 approve / 10 reject), confirmation countdown, history logs, and GitHub/Vercel sync."""
-from contextlib import closing
-from datetime import datetime, timezone
+from datetime import datetime
 import json
 import logging
 import os
