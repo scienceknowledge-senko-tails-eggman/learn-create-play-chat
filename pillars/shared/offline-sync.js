@@ -179,7 +179,8 @@ async function send(path, data, options = {}) {
     method: 'POST', headers: { 'Content-Type': 'application/json', ...options.headers },
     body: JSON.stringify(data), signal: options.signal,
   }).catch(error => {
-    if (error.name === 'AbortError') throw error;
+    // Aborts and timeouts (status 408) keep their own message; only real network failures say offline.
+    if (error.name === 'AbortError' || error.status === 408) throw error;
     const failure = new Error('A connection is needed for this action.');
     failure.network = true;
     throw failure;

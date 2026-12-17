@@ -31,6 +31,16 @@
       <h2 id="account-providers-title">GitHub sign-in</h2>
       <button class="primary" type="button" id="github-sign-in" disabled>Sign in with GitHub</button>
       <p id="github-setup-status" hidden>GitHub sign-in needs setup.</p>
+      <div id="app-sign-in" class="app-sign-in" hidden>
+        <p>Your browser opened GitHub. Sign in there any way you like, then enter this code:</p>
+        <p class="app-sign-in-code"><strong id="app-sign-in-code"></strong></p>
+        <div class="tool-actions">
+          <button class="tool-button" type="button" id="app-sign-in-copy">Copy code</button>
+          <button class="tool-button" type="button" id="app-sign-in-open">Open GitHub again</button>
+          <button class="tool-button" type="button" id="app-sign-in-cancel">Cancel</button>
+        </div>
+        <p id="app-sign-in-status" role="status">Waiting for GitHub…</p>
+      </div>
       <details id="terminal-access">
         <summary>Use this site from a terminal</summary>
         <p>Open the terminal in your browser or use automatic setup for your own terminal. Browse topics, list notebooks, and check progress. Use AI when you want a suggestion.</p>

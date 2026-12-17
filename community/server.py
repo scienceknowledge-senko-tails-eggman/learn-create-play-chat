@@ -837,7 +837,9 @@ class Handler(SimpleHTTPRequestHandler):
             if path == "/api/account/device/start":
                 self.device_start(user)
             else:
-                self.device_poll(user, text(data, "state", 80))
+                # The desktop app uses this flow too, so GitHub sign-in happens in the real
+                # browser (Google, passkeys, 2FA all work there). It gets a normal app session.
+                self.device_poll(user, text(data, "state", 80), app=data.get("app") is True)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
         except sqlite3.Error:
@@ -853,7 +855,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.json_response(200, {"state": state, "userCode": user_code, "interval": interval,
                                  "expiresIn": expires, "verificationUrl": "https://github.com/login/device"})
 
-    def device_poll(self, user, state):
+    def device_poll(self, user, state, app=False):
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             details, wait = identity.device_poll(db, user, state)
@@ -874,7 +876,7 @@ class Handler(SimpleHTTPRequestHandler):
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")
             identity.read_challenge(db, user, "device", state)
-            token = identity.connect_github(db, user, subject, None, cli=True)
+            token = identity.connect_github(db, user, subject, None, cli=not app)
         self.json_response(200, {"pending": False}, token)
 
     def oauth_callback(self, url):

@@ -173,9 +173,67 @@ loginForm.addEventListener('submit', run(async () => {
   finishLegacy(await request('/api/account/login', { ...fields, ...loginMethod() }));
 }));
 
+// The desktop app shows web pages in its own window, where Google and some other
+// GitHub sign-in options refuse to work. There, sign in with a GitHub device code
+// in the real browser instead. github.com/device (not /login) opens outside the app.
+const GITHUB_DEVICE_PAGE = 'https://github.com/device';
+let deviceSignInEnabled = false;
+let appSignInRun = 0;
+
+function inDesktopApp() {
+  return typeof window.lcpcNative === 'object' && window.lcpcNative !== null;
+}
+
+function wait(milliseconds) {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
+}
+
+async function appSignIn() {
+  const attempt = ++appSignInRun;
+  const panel = byId('app-sign-in');
+  const status = byId('app-sign-in-status');
+  const start = await request('/api/account/device/start', {});
+  byId('app-sign-in-code').textContent = start.userCode;
+  status.textContent = t('Waiting for GitHub…');
+  panel.hidden = false;
+  window.open(GITHUB_DEVICE_PAGE, '_blank', 'noopener');
+  const endsAt = Date.now() + start.expiresIn * 1000;
+  let interval = start.interval;
+  while (attempt === appSignInRun && Date.now() < endsAt) {
+    await wait(interval * 1000);
+    if (attempt !== appSignInRun) return;
+    const result = await request('/api/account/device/poll', { state: start.state, app: true });
+    if (!result.pending) {
+      status.textContent = t('Signed in. Loading your account…');
+      location.replace('./account.html?connected=1');
+      return;
+    }
+    interval = Math.max(1, result.interval || interval);
+  }
+  if (attempt === appSignInRun) {
+    panel.hidden = true;
+    throw new Error(t('The GitHub code expired. Press Sign in with GitHub to get a new one.'));
+  }
+}
+
+byId('app-sign-in-copy').addEventListener('click', () => {
+  navigator.clipboard?.writeText(byId('app-sign-in-code').textContent)
+    .then(() => { byId('app-sign-in-status').textContent = t('Code copied. Waiting for GitHub…'); })
+    .catch(() => {});
+});
+byId('app-sign-in-open').addEventListener('click', () => window.open(GITHUB_DEVICE_PAGE, '_blank', 'noopener'));
+byId('app-sign-in-cancel').addEventListener('click', () => {
+  appSignInRun++;
+  byId('app-sign-in').hidden = true;
+});
+
 byId('github-sign-in').addEventListener('click', run(async () => {
   renderDevicePrivacyForm(byId('device-privacy-root')).catch(() => {});
-  await request('/api/session', {});
+  const session = await request('/api/session', {});
+  if (inDesktopApp() && deviceSignInEnabled && !session.account) {
+    await appSignIn();
+    return;
+  }
   const { url } = await request('/api/account/provider', { provider: 'github' });
   location.assign(url);
 }));
@@ -338,6 +396,7 @@ async function load() {
     form.elements.allowDm.checked = profile.allowDm;
   }
   byId('terminal-setup-status').hidden = options.device;
+  deviceSignInEnabled = Boolean(options.device);
   const configured = options.providers.github;
   const linked = options.connected.includes('github');
   wirePresencePrivacy(profile, linked);
