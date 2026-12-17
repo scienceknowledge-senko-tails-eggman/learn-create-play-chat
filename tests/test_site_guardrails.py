@@ -1,4 +1,5 @@
 """Automated security, accessibility, performance, and documentation guardrails."""
+import json
 from pathlib import Path
 import re
 import sqlite3
@@ -10,6 +11,20 @@ import server
 import study
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def csp_frame_sources_for(route_source):
+    """Return the space-separated frame-src hosts for a route header block in vercel.json."""
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    for rule in config.get("headers", []):
+        if rule.get("source") != route_source:
+            continue
+        for header in rule.get("headers", []):
+            if header.get("key", "").lower() == "content-security-policy":
+                # Match the frame-src directive up to the next semicolon.
+                match = re.search(r"frame-src\s+([^;]+)", header["value"])
+                return set(match.group(1).split()) if match else set()
+    return set()
 
 
 class SiteGuardrailTests(unittest.TestCase):
@@ -97,6 +112,100 @@ class SiteGuardrailTests(unittest.TestCase):
 
         builder = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
         self.assertNotIn('<details class="shell activity-panel" data-activity-launch>', builder)
+
+    def test_vercel_csp_allows_every_embedded_iframe_host(self):
+        # Music embeds can open from the site header on any page as well as /music.html.
+        music_hosts = {
+            "https://open.spotify.com",
+            "https://embed.music.apple.com",
+            "https://w.soundcloud.com",
+        }
+        expected_by_route = {
+            "/(.*)": {"https://www.youtube-nocookie.com", "https://www.youtube.com", *music_hosts},
+            "/games.html": {
+                "https://web.libretro.com",
+                "https://ruffle.rs",
+                "https://itch.io",
+                "https://*.itch.zone",
+                *music_hosts,
+            },
+            "/media.html": {
+                "https://sketch.io",
+                "https://www.photopea.com",
+                "https://omniclip.app",
+                "https://ultraabox.github.io",
+                *music_hosts,
+            },
+            "/dashboards.html": {
+                "https://app.rawgraphs.io",
+                "https://www.desmos.com",
+                "https://mermaid.live",
+                "https://excalidraw.com",
+                "https://vega.github.io",
+                *music_hosts,
+            },
+        }
+        for route_source, required_hosts in expected_by_route.items():
+            allowed_hosts = csp_frame_sources_for(route_source)
+            missing = sorted(required_hosts - allowed_hosts)
+            self.assertEqual(missing, [], f"vercel.json CSP for {route_source} is missing frame-src hosts: {missing}")
+
+    def test_css_animations_respect_reduced_motion(self):
+        missing = []
+        for stylesheet in sorted((ROOT / "pillars").rglob("*.css")):
+            text = stylesheet.read_text(encoding="utf-8")
+            if "@keyframes" in text and "prefers-reduced-motion" not in text:
+                missing.append(str(stylesheet.relative_to(ROOT)))
+        self.assertEqual(missing, [], f"CSS files with @keyframes missing prefers-reduced-motion: {missing}")
+
+    def test_html_has_no_duplicate_ids_and_valid_accessibility_markup(self):
+        problems = []
+        for page in sorted((ROOT / "pillars").rglob("*.html")):
+            relative = str(page.relative_to(ROOT))
+            text = page.read_text(encoding="utf-8")
+            # Match every id="..." attribute to detect duplicate IDs on the same page.
+            seen_ids = set()
+            for element_id in re.findall(r'\bid="([^"]+)"', text):
+                if element_id in seen_ids:
+                    problems.append((relative, f"duplicate id={element_id}"))
+                seen_ids.add(element_id)
+            # Match <img>, <iframe>, and <dialog> opening tags for required labels.
+            for image_tag in re.findall(r"<img\b[^>]*>", text):
+                if "alt=" not in image_tag:
+                    problems.append((relative, f"img missing alt: {image_tag[:80]}"))
+            for frame_tag in re.findall(r"<iframe\b[^>]*>", text):
+                if "title=" not in frame_tag:
+                    problems.append((relative, f"iframe missing title: {frame_tag[:80]}"))
+            for dialog_tag in re.findall(r"<dialog\b[^>]*>", text):
+                if "aria-label" not in dialog_tag and "aria-labelledby" not in dialog_tag:
+                    problems.append((relative, f"dialog missing aria label: {dialog_tag[:80]}"))
+        self.assertEqual(problems, [], f"HTML accessibility issues found: {problems}")
+
+    def test_wallpaper_layer_keeps_top_level_landmarks_above_background(self):
+        custom_look = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        # Match the z-index: 1 landmark elevation block above .site-wallpaper-layer.
+        match = re.search(
+            r'html\[data-site-wallpaper\]:not\(\[data-site-wallpaper="none"\]\):not\(\[data-high-contrast\]\)\s*:is\(([^)]+)\)',
+            custom_look,
+            flags=re.S,
+        )
+        self.assertIsNotNone(match, "Wallpaper landmark stacking rule missing in custom-look.css")
+        elevated = match.group(1)
+        for landmark in (".site-header", "main", ".usage-meter", ".site-footer"):
+            self.assertIn(landmark, elevated)
+
+    def test_dark_themes_cover_interactive_cards_and_buttons(self):
+        theme_css = (ROOT / "pillars" / "shared" / "theme.css").read_text(encoding="utf-8")
+        for selector in (
+            ".vote-btn",
+            ".download-link",
+            ".upload-button",
+            ".usage-meter",
+            ".tabletop-panel",
+            ".listening-track",
+            ".religion-header",
+        ):
+            self.assertIn(selector, theme_css, f"Dark theme surface/button rule missing for {selector}")
 
 
 if __name__ == "__main__":

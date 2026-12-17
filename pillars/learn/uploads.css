@@ -1,6 +1,6 @@
 .upload-main { max-width: 960px; padding-block: clamp(20px, 5vw, 52px) 65px; }
 .upload-hero {
-  background: #ece5fa;
+  background: var(--theme-tint, #ece5fa);
   border: 1px solid var(--line);
   border-radius: 24px;
   padding: clamp(20px, 6vw, 46px);
@@ -13,7 +13,7 @@
 .upload-main :is(.upload-panel, .entry-card) {
   border: 1px solid var(--line);
   border-radius: 17px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   padding: clamp(15px, 4vw, 26px);
 }
 .upload-status { color: var(--purple); font-weight: 650; min-height: 1lh; margin-block: 12px; }
@@ -24,7 +24,7 @@
   border: 1px solid #a093bc;
   border-radius: 9px;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   color: var(--text);
   text-decoration: none;
   font: inherit;
@@ -41,7 +41,7 @@
   width: 100%;
   border: 1px solid #a093bc;
   border-radius: 9px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   color: var(--text);
   padding: 8px;
   font: inherit;

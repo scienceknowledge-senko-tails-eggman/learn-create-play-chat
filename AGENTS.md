@@ -45,7 +45,7 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 1. **Work on a feature branch or pillar branch** (`pillar/learn`, `pillar/create`, `pillar/play`, `pillar/chat`), then open a **Pull Request into `main`**.
 2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests`, `SonarCloud Code Analysis`, and `Community approval`) to pass before merging.
 3. **After merging to `main`, keep pillar branches synced (`0` ahead, `0` behind)** so GitHub stays tidy. Vercel skips building `pillar/*` branches (`vercel.json` → `git.deploymentEnabled`) to save the 100-a-day Hobby deployment limit.
-4. **Respect accessibility & calm defaults:** Keep Focus Mode, Reduce Motion, High Contrast, and keyboard controls working.
+4. **Respect accessibility, dark themes, & calm defaults:** Keep Focus Mode, Reduce Motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion]`), High Contrast, dark theme contrast (`var(--theme-surface)` / `var(--theme-tint)` instead of hardcoded `#fff` on buttons and cards), and keyboard controls working. Whenever you add a new external iframe embed, add its domain to `vercel.json` `frame-src` (checked by `tests/test_site_guardrails.py`).
 
 ## 5. Verification Commands (Run Before Opening a PR)
 

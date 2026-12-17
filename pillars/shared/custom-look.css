@@ -18,7 +18,7 @@ html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contr
 }
 
 html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) :is(
-  .site-header, main, .site-footer, [data-activity-launch]
+  .site-header, main, .usage-meter, .site-footer, [data-activity-launch]
 ) {
   position: relative;
   z-index: 1;
@@ -113,7 +113,7 @@ html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-laye
 
 /* Skin: Glass (Frosted translucent surfaces — shines over wallpapers!) */
 html[data-site-skin="glass"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, .workspace-bar, .playground-sidebar,
   .desktop-dock, .mobile-tab-bar, .sanctuary-tabs, .room-panel, .room-sidebar,
   .game-panel, .lesson-panel, .homepage-shortcuts-section, .idea-strip
@@ -127,14 +127,14 @@ html[data-site-skin="glass"]:not([data-high-contrast]) :is(
 
 /* Skin: Retro / Pixel (Sharp 0px corners, bold 2px edges, hard 4px arcade shadows) */
 html[data-site-skin="retro"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, .primary, .tool-button, .workspace-control,
   .sanctuary-tabs, .sanctuary-tab, #library .hero, .idea-strip, .room-panel, .room-sidebar
 ) {
   border-radius: 0 !important;
 }
 html[data-site-skin="retro"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, .idea-strip, .room-panel
 ) {
   border: 2px solid var(--theme-accent, var(--purple, #2653c7));
@@ -147,7 +147,7 @@ html[data-site-skin="retro"]:not([data-high-contrast]) :is(h1, h2, h3, .workspac
 
 /* Skin: Paper (Calm flat book paper, serif headings, subtle hairlines) */
 html[data-site-skin="paper"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, #library .hero, .idea-strip, .room-panel, .room-sidebar
 ) {
   border-radius: 8px;
@@ -160,7 +160,7 @@ html[data-site-skin="paper"]:not([data-high-contrast]) :is(h1, h2, h3, h4, .work
 
 /* Skin: Neon Glow (Luminous accent glow around cards, buttons & chrome) */
 html[data-site-skin="neon"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, .workspace-bar, .desktop-dock, .sanctuary-tabs
 ) {
   border: 1.5px solid var(--theme-accent, var(--purple, #2653c7));
@@ -174,7 +174,7 @@ html[data-site-skin="neon"]:not([data-high-contrast]) .primary {
 
 /* Skin: Soft Pill (Extra-round 28px pillowy cloud surfaces) */
 html[data-site-skin="soft"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, #library .hero, .idea-strip, .room-panel, .room-sidebar
 ) {
   border-radius: 28px;
@@ -186,7 +186,7 @@ html[data-site-skin="soft"]:not([data-high-contrast]) :is(.primary, .tool-button
 
 /* Skin: Comic / Bold (Chunky high-contrast borders + offset graphic shadows) */
 html[data-site-skin="comic"]:not([data-high-contrast]) :is(
-  .subject-card, .tool-card, .downloads-section, .governance-announcement,
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, #library .hero, .idea-strip, .room-panel
 ) {
   border: 2.5px solid var(--text, #141418);
@@ -199,10 +199,10 @@ html[data-site-skin="comic"]:not([data-high-contrast]) :is(.primary, .tool-butto
 }
 
 /* Custom Card Corner Override */
-html[data-site-radius="sharp"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a, #library .hero, .idea-strip) {
+html[data-site-radius="sharp"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
   border-radius: 4px;
 }
-html[data-site-radius="round"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a, #library .hero, .idea-strip) {
+html[data-site-radius="round"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
   border-radius: 28px;
 }
 
@@ -252,6 +252,18 @@ html[data-site-motion="off"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-wallpaper-layer::before,
+  html[data-site-motion="floating"] .playground-destinations a,
+  html[data-site-motion="glow"] .primary {
+    animation: none !important;
+  }
+  html[data-site-motion="bouncy"] :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .sanctuary-tab, .dock-item, .mobile-tab) {
+    transition: none !important;
+    transform: none !important;
+  }
 }
 
 /* ==========================================================================
