@@ -12,11 +12,23 @@ import {
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 10000;
-const WASM_TIMEOUT_MS = 25000;
+const WASM_START_TIMEOUT_MS = 15000;
 let cachedState = null;
 
 function timeoutSignal(milliseconds) {
   return typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(milliseconds) : undefined;
+}
+
+// Give up if GitHub does not start answering in time, but never cut off a big file
+// while it is still streaming to someone on a slow connection.
+async function fetchWithStartTimeout(url, options, milliseconds) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), milliseconds);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 function githubHeaders(accept = 'application/vnd.github+json') {
@@ -113,14 +125,17 @@ async function handleWasmAsset(request, wasmName, isHead) {
   const range = request.headers.get('range');
   if (range) headers.Range = range;
 
-  const wasmSignal = timeoutSignal(WASM_TIMEOUT_MS);
-  const upstream = await fetch(upstreamUrl, {
-    method: isHead ? 'HEAD' : 'GET',
-    headers,
-    redirect: 'follow',
-    ...(wasmSignal ? { signal: wasmSignal } : {}),
-  });
-  if (!upstream.ok && upstream.status !== 206) {
+  let upstream;
+  try {
+    upstream = await fetchWithStartTimeout(upstreamUrl, {
+      method: isHead ? 'HEAD' : 'GET',
+      headers,
+      redirect: 'follow',
+    }, WASM_START_TIMEOUT_MS);
+  } catch {
+    upstream = null;  // GitHub was too slow to answer, or the network failed.
+  }
+  if (!upstream || (!upstream.ok && upstream.status !== 206)) {
     return jsonResponse({ error: 'Static asset temporarily unavailable.' }, 502, 'no-store');
   }
   const responseHeaders = new Headers({
