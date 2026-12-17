@@ -2,12 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { runInNewContext } from 'node:vm';
+import { bindFullView } from '../pillars/shared/full-view.js';
 
 function setup() {
-  const source = readFileSync('pillars/shared/fullscreen.js', 'utf8')
-    .replace("import { t } from './i18n.js';", '')
-    .replace('export function', 'function');
   const document = new EventTarget();
   const panel = new EventTarget();
   const button = new EventTarget();
@@ -18,9 +15,8 @@ function setup() {
     remove: name => classes.delete(name),
   };
   button.setAttribute = (name, value) => { button[name] = value; };
-  const close = runInNewContext(source + '\nfullscreenControl(panel, button)', {
-    document, panel, button, t: text => text,
-  });
+  panel.ownerDocument = document;
+  const close = bindFullView(panel, button, text => text);
   return { panel, button, close, document };
 }
 
