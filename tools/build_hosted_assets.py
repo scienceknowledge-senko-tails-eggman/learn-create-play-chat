@@ -4,7 +4,7 @@ from html import escape
 import re
 import shutil
 
-from build_pages import AVAILABLE, REPOSITORY, ROOT, SERVER_PAGES, STATIC_FILES, copy_three_modules, info_page, redirect_page
+from build_pages import AVAILABLE, REPOSITORY, ROOT, STATIC_FILES, copy_three_modules, info_page, redirect_page
 from pillar_paths import CDN_ASSETS, copy_games_tree, find_source_file, list_top_level_assets
 
 SOURCE = CDN_ASSETS

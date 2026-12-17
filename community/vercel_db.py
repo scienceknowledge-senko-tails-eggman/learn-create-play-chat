@@ -1,5 +1,4 @@
 """Use the community SQL with a durable Turso connection on Vercel."""
-from contextlib import closing
 import os
 import re
 import sqlite3
