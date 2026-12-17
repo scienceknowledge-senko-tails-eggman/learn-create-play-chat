@@ -14,6 +14,6 @@
 ## Safety & Readability Check
 - [ ] Read `AGENTS.md` and the pillar's `AGENTS.md` before editing
 - [ ] No unrelated pillars or existing features were overwritten
-- [ ] Variable/function names are plain English (not cryptic, not bloated)
+- [ ] Names are whole English words, and the code makes sense without an AI explaining it (`python3 tools/check_names.py`)
 - [ ] Verified locally (`node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, `npm run build`)
 - [ ] Required GitHub checks (`Regression tests` + `SonarCloud Code Analysis`) pass before merge
