@@ -353,7 +353,7 @@ class Governance:
             if subject.strip()
         }
         self.sync_lock = Lock()
-        self.last_sync = 0.0
+        self.last_sync = float("-inf")  # never synced; time.monotonic() can be near 0 after a restart
 
     def connect(self):
         if self.connection is not None:

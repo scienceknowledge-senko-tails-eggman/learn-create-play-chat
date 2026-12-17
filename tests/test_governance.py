@@ -267,6 +267,13 @@ class GovernanceTests(unittest.TestCase):
             self.service.list_proposals(self.db, None, fresh=True)
             self.assertEqual(call_github.call_count, 4)  # Refresh syncs again
 
+    def test_first_load_syncs_even_right_after_the_machine_starts(self):
+        self.service.token = "test-token"
+        with mock.patch.object(governance.time, "monotonic", return_value=5.0), \
+                mock.patch.object(self.service, "call_github", return_value=[]) as call_github:
+            self.service.list_proposals(self.db, None)
+        self.assertEqual(call_github.call_count, 2)
+
     def test_failed_github_sync_is_logged_and_votes_still_load(self):
         self.service.token = "test-token"
         error = governance.URLError("down")
