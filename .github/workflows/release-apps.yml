@@ -85,6 +85,8 @@ jobs:
           path: release-win/*
           if-no-files-found: error
 
+  # Native Swift Mac app (no Electron). One universal build runs on Apple silicon and Intel,
+  # published under both file names so existing download links and updaters keep working.
   desktop-macos:
     needs: prepare
     runs-on: macos-latest
@@ -96,26 +98,26 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: native/desktop/package-lock.json
       - name: Sync native version
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
-      - name: Install desktop dependencies
-        working-directory: native/desktop
-        run: npm ci --ignore-scripts
-      - name: Build macOS x64 and ARM64 packages
-        working-directory: native/desktop
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-        run: node ./node_modules/electron-builder/cli.js --mac --x64 --arm64 --publish never
-      - name: Collect macOS release files
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: native/ios
+        run: xcodegen generate
+      - name: Build the universal Mac app
+        working-directory: native/ios
         run: |
-          mkdir -p release-macos
-          cp native/desktop/dist/LCPC-mac-*.dmg release-macos/
-          cp native/desktop/dist/LCPC-mac-*.zip release-macos/
-          cp native/desktop/dist/LCPC-mac-*.blockmap release-macos/ 2>/dev/null || true
-          cp native/desktop/dist/latest-mac*.yml release-macos/ 2>/dev/null || true
-          ls -lh release-macos/
+          set -euo pipefail
+          xcodebuild -project LearnCreatePlayChat.xcodeproj \
+            -scheme LearnCreatePlayChatMac \
+            -configuration Release \
+            -destination 'generic/platform=macOS' \
+            -derivedDataPath build/mac \
+            CODE_SIGN_IDENTITY=- \
+            build
+      - name: Sign, zip and make disk images
+        run: bash native/scripts/package-mac.sh "native/ios/build/mac/Build/Products/Release/Learn Create Play Chat.app" release-macos
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-macos

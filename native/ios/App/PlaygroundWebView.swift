@@ -91,7 +91,6 @@ struct PlaygroundWebView: UIViewRepresentable {
         var lastReloadTrigger: Int
 
         private let siteHost: String
-        private let trustedAuthHosts: Set<String> = ["github.com", "api.github.com"]
 
         init(_ parent: PlaygroundWebView) {
             self.parent = parent
@@ -110,13 +109,7 @@ struct PlaygroundWebView: UIViewRepresentable {
         }
 
         private func isAllowedInApp(_ target: URL) -> Bool {
-            guard let host = target.host?.lowercased() else { return false }
-            if host == siteHost { return true }
-            if target.scheme == "https", trustedAuthHosts.contains(host) {
-                let path = target.path
-                return path.hasPrefix("/login") || path.hasPrefix("/sessions") || path.hasPrefix("/session")
-            }
-            return false
+            AppLinks.opensInApp(target, siteHost: siteHost)
         }
 
         func webView(
