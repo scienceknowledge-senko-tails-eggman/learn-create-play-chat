@@ -2,7 +2,7 @@
 import argparse
 from html import escape
 from pathlib import Path
-import re
+import json
 import shutil
 from urllib.parse import urlsplit
 
@@ -21,27 +21,26 @@ SERVER_PAGES = {
 }
 STATIC_FILES = (
     "accessibility.css", "accessibility.js", "api.js", "api-response.js", "discussion.css", "discussion.js",
-    "downloads.css", "downloads.js", "file-download.js", "fullscreen.js", "games.css", "games.js",
+    "downloads.css", "downloads.js", "file-download.js", "fullscreen.js", "full-view.js", "games.css", "games.js",
     "games-table.js", "governance.css", "governance.js", "homepage-customizer.css", "homepage-customizer.js",
     "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
-    "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "offline-store.js",
-    "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js",
+    "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "motion.js", "offline-store.js",
+    "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js", "scroll-panel.js",
     "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
 )
-NAV_SERVER_LINK = re.compile(
-    r'<a\b[^>]*\bhref="\./(?:' + "|".join(SERVER_PAGES) + r')\.html[^"]*"[^>]*>.*?</a>',
-    re.DOTALL,
-)
+SITE_URL = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))["siteUrl"]
 README = f"{REPOSITORY}/blob/main/docs/hosting.md"
 NOTICE = """<aside class="pages-notice" aria-label="GitHub Pages">
-      <p>This GitHub Pages edition includes the games, learning library, and language practice.</p>
+      <p><a href="./games.html">Games</a>, <a href="./languages.html">language practice</a> and <a href="./religion.html">religion</a> are available here. Other tools open on the live site.</p>
       <a href="{readme}">Full-site hosting status</a>
     </aside>"""
 
 
 def render(source):
     page = source.replace('<html lang="en">', '<html lang="en" data-pages>')
-    page = NAV_SERVER_LINK.sub("", page)
+    # Keep the cards and section links intact when a feature needs the live site.
+    for route in SERVER_PAGES:
+        page = page.replace(f'href="./{route}.html', f'href="{SITE_URL}{route}.html')
     if 'href="./games.html"' not in page:
         page = page.replace('<nav aria-label="Main">', '<nav aria-label="Main">\n        <a class="nav-link" href="./games.html">Games</a>', 1)
     if 'id="library"' in page:
@@ -119,15 +118,15 @@ def build(destination, hosted_url=None):
     copy_games_tree(app, include_godot=True)
     for route, title in SERVER_PAGES.items():
         (app / f"{route}.html").write_text(info_page(
-            title, "This feature needs the hosted Python service. Check the hosting status and deployment guide on GitHub.",
-            README, "Full-site hosting status",
+            title, "This feature needs a connection to the live site.",
+            f"{SITE_URL}{route}.html", f"Open {title}",
         ), encoding="utf-8")
     (app / "feedback.html").write_text(info_page(
         "Feedback", "Report a bug, suggest a feature, or see public reports on GitHub.",
         f"{REPOSITORY}/issues", "Open GitHub Issues",
     ), encoding="utf-8")
     (app / "pages.css").write_text("""
-.pages-notice { padding: 10px 15px; margin-block-start: 18px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.pages-notice { padding: 10px 15px; margin-block-start: 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--theme-surface, #fff); }
 .pages-notice p { margin: 0 0 5px; }
 .pages-notice a { color: var(--purple); text-underline-offset: 3px; }
 .pages-info { padding-block: 30px; }
