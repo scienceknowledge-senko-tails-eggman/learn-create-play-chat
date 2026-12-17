@@ -65,6 +65,8 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     pending_outcome TEXT,
     final_outcome TEXT,
     finalized_at INTEGER,
+    pr_head_sha TEXT,
+    approved_head_sha TEXT,
     created INTEGER NOT NULL,
     updated INTEGER NOT NULL
 );
@@ -105,6 +107,10 @@ def migrate(db):
         ("pending_outcome", "TEXT"),
         ("final_outcome", "TEXT"),
         ("finalized_at", "INTEGER"),
+        # The PR's own head commit, and the head commit that was approved. The approval
+        # check uses them to keep an approval when only main was brought into the PR.
+        ("pr_head_sha", "TEXT"),
+        ("approved_head_sha", "TEXT"),
     ):
         if proposal_cols and col not in proposal_cols:
             db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {col} {definition}")
@@ -464,9 +470,11 @@ class Governance:
         if is_pr:
             github_state = "merged" if raw.get("merged_at") else raw.get("state", "open")
             head_sha = raw.get("merge_commit_sha") or (raw.get("head") or {}).get("sha") or ""
+            pr_head_sha = (raw.get("head") or {}).get("sha") or ""
         else:
             github_state = raw.get("state", "open")
             head_sha = ""
+            pr_head_sha = ""
 
         if is_pr and github_state == "merged":
             deploy_state = self._fetch_deploy_state(head_sha, github_state) if check_deploy else "live"
@@ -482,11 +490,11 @@ class Governance:
             db.execute("""
                 UPDATE governance_proposals
                 SET title = ?, summary = ?, kind = ?, github_state = ?, deploy_state = ?,
-                    head_sha = ?, github_url = ?, updated = ?
+                    head_sha = ?, pr_head_sha = ?, github_url = ?, updated = ?
                 WHERE id = ?
             """, (
                 raw.get("title", "")[:140], summary, kind, github_state, deploy_state,
-                head_sha, github_url, updated, proposal_id,
+                head_sha, pr_head_sha, github_url, updated, proposal_id,
             ))
             return
 
@@ -515,6 +523,8 @@ class Governance:
             created,
             updated,
         ))
+        if pr_head_sha:
+            db.execute("UPDATE governance_proposals SET pr_head_sha = ? WHERE id = ?", (pr_head_sha, proposal_id))
         attr = format_attribution(requester[:60], ai_name[:60] if ai_name else None, privacy)
         event_detail = f"Synced from GitHub {'PR' if is_pr else 'Issue'} #{number} ({github_state})"
         self._record_log(db, proposal_id, "proposal_created", attr["label"], 0, 0, detail=event_detail, now=created)
@@ -739,9 +749,10 @@ class Governance:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""
                 UPDATE governance_proposals
-                SET final_outcome = ?, finalized_at = ?, confirm_until = NULL, pending_outcome = NULL, updated = ?
+                SET final_outcome = ?, finalized_at = ?, confirm_until = NULL, pending_outcome = NULL, updated = ?,
+                    approved_head_sha = CASE WHEN ? = 'approved' THEN pr_head_sha ELSE approved_head_sha END
                 WHERE id = ? AND final_outcome IS NULL
-            """, (outcome, now, now, proposal["id"]))
+            """, (outcome, now, now, outcome, proposal["id"]))
             self._record_log(db, proposal["id"], event, "Community vote", approvals, rejections, detail=detail, now=now)
         self._sync_outcome_to_github(db, proposal, outcome, approvals, rejections, overrode)
         self.request_approval_check(proposal)
@@ -848,6 +859,7 @@ class Governance:
             "pendingOutcome": proposal["pending_outcome"],
             "finalOutcome": proposal["final_outcome"],
             "finalizedAt": proposal["finalized_at"],
+            "approvedHeadSha": proposal["approved_head_sha"],
             "logs": self._serialize_logs(log_rows),
             "created": proposal["created"],
             "updated": proposal["updated"],
@@ -1010,9 +1022,10 @@ class Governance:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""
                 UPDATE governance_proposals
-                SET owner_decision = ?, owner_decided_at = ?, updated = ?
+                SET owner_decision = ?, owner_decided_at = ?, updated = ?,
+                    approved_head_sha = CASE WHEN ? = 'approved' THEN pr_head_sha ELSE NULL END
                 WHERE id = ?
-            """, (value, current_time if value else None, current_time, proposal_id))
+            """, (value, current_time if value else None, current_time, value, proposal_id))
             approvals, rejections = self._vote_counts(db, proposal_id)
             detail = f"Owner recorded decision: {value or 'cleared'} (community can still override with 10 votes)."
             self._record_log(db, proposal_id, "owner_action", actor_label, approvals, rejections, detail=detail, now=current_time)

@@ -231,6 +231,29 @@ class GovernanceTests(unittest.TestCase):
             payload={"ref": "main", "inputs": {"pull": "57"}},
         )
 
+    def test_owner_approval_remembers_the_approved_pr_version(self):
+        self._create_owner()
+        self._create_user("author-1", "Sam")
+        proposal = self.service.create_local_proposal(self.db, "author-1", {
+            "kind": "other", "title": "AI change", "summary": "Fix things.", "privacy": "user",
+        })
+        self.db.execute("UPDATE governance_proposals SET pr_head_sha = 'abc123' WHERE id = ?", (proposal["id"],))
+        self.db.commit()
+        approved = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "approved"})
+        self.assertEqual(approved["proposal"]["approvedHeadSha"], "abc123")
+        cleared = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "clear"})
+        self.assertIsNone(cleared["proposal"]["approvedHeadSha"])
+
+    def test_migration_adds_the_pr_version_columns_to_old_databases(self):
+        old = sqlite3.connect(":memory:")
+        old.row_factory = sqlite3.Row
+        old.execute("CREATE TABLE governance_proposals (id TEXT PRIMARY KEY, created INTEGER, updated INTEGER)")
+        old.execute("CREATE TABLE governance_votes (proposal_id TEXT, user TEXT)")
+        governance.migrate(old)
+        columns = {row["name"] for row in old.execute("PRAGMA table_info(governance_proposals)")}
+        self.assertTrue({"pr_head_sha", "approved_head_sha"} <= columns)
+        old.close()
+
     def test_approval_check_request_skips_non_prs_and_survives_github_errors(self):
         self.service.token = "test-token"
         issue = {"github_kind": "issue", "github_number": 3}
