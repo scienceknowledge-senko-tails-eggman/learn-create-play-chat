@@ -5,6 +5,7 @@
  * Connects to: ./games.js, ./scene.js
  */
 import { ball, box, cylinder, stage, THREE } from './scene.js';
+import { motionIsReduced } from './motion.js';
 
 const purple = '#6146a2',
   pale = '#fcf3df',
@@ -159,7 +160,7 @@ export function createTable(mount, board) {
       });
     }
     view.render();
-    if (raised && !document.documentElement.hasAttribute('data-reduced-motion')) {
+    if (raised && !motionIsReduced()) {
       const start = performance.now(),
         rest = raised.position.y;
       const lift = (now) => {

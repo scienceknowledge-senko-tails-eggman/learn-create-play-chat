@@ -20,6 +20,7 @@ async function loadModels(context) {
   await writeFile(join(root, 'i18n.js'), 'export const t = text => text;');
   await copyFile('pillars/learn/lesson-lab.js', join(root, 'lesson-lab.js'));
   await copyFile('pillars/shared/scene.js', join(root, 'scene.js'));
+  await copyFile('pillars/shared/motion.js', join(root, 'motion.js'));
   for (const name of ['three.core.js', 'three.module.js']) {
     await copyFile('node_modules/three/build/' + name, join(root, 'vendor', name));
   }

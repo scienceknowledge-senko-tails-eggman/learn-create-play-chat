@@ -8,6 +8,7 @@
 
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 import { renderDevicePrivacyForm } from './device-badge.js';
 
 const byId = (id) => document.getElementById(id);
@@ -90,7 +91,7 @@ function methodPicker(root) {
     progress.textContent = t('{count} steps entered', { count: steps.length });
     tile.animate(
       [{ background: '#d1fbeb' }, { background: 'white' }],
-      document.documentElement.hasAttribute('data-reduced-motion') ? 0 : 350,
+      motionIsReduced() ? 0 : 350,
     );
   }
   grid.addEventListener('pointerdown', (event) => {

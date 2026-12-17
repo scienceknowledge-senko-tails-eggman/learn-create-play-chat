@@ -3,8 +3,8 @@
  * Branch: main
  * Connects to: workspace, activity invites and home customization.
  */
+import { motionIsReduced } from './motion.js';
+
 export function revealPanel(panel) {
-  const reduceMotion = document.documentElement.hasAttribute('data-reduced-motion')
-    || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  panel.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'nearest' });
+  panel.scrollIntoView({ behavior: motionIsReduced() ? 'instant' : 'smooth', block: 'nearest' });
 }

@@ -5,6 +5,7 @@
  * Connects to: ./media-editor.js, ./i18n.js
  */
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 
 const colors = ['#e9defc', '#a5e6c7', '#f6d588', '#ffd8d2', '#6950a8'];
 function makeElement(tag, text) {
@@ -298,7 +299,7 @@ function video(root, finish, status) {
     }
     context.fillStyle = '#b48eda';
     context.beginPath();
-    const shift = document.documentElement.hasAttribute('data-reduced-motion') ? 0 : progress * 122;
+    const shift = motionIsReduced() ? 0 : progress * 122;
     context.arc(43 + shift, 46, 24, 0, 2 * Math.PI);
     context.fill();
     context.fillStyle = '#3d2956';

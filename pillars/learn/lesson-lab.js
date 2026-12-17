@@ -24,6 +24,7 @@ import {
   THREE,
 } from './scene.js';
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 
 const COLORS = {
   violet: '#7c52e8',
@@ -2911,9 +2912,6 @@ export function addLessonModel(mount, lesson) {
   });
   view.scene.add(exhibit.model);
 
-  const isReducedMotion = () =>
-    document.documentElement.hasAttribute('data-reduced-motion') ||
-    matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let frameId = 0;
   let burst = 0;
@@ -2959,7 +2957,7 @@ export function addLessonModel(mount, lesson) {
     liveMode = true;
     const outcome = exhibit.interact(actionId);
     if (outcome?.event === 'win') {
-      if (!isReducedMotion()) burst = 0.01;
+      if (!motionIsReduced()) burst = 0.01;
       playLabTone('win', exhibit.artStyle);
     } else if (outcome?.event === 'mistake') {
       playLabTone('mistake', exhibit.artStyle);
@@ -2970,7 +2968,7 @@ export function addLessonModel(mount, lesson) {
       playLabTone('step', exhibit.artStyle);
     }
     refreshHud();
-    if (isReducedMotion()) {
+    if (motionIsReduced()) {
       exhibit.animate(stepPreview, clock, true);
       view.render();
     }
@@ -3045,7 +3043,7 @@ export function addLessonModel(mount, lesson) {
     frameId = requestAnimationFrame(tick);
     const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
-    if (document.hidden || !visible || isReducedMotion()) return;
+    if (document.hidden || !visible || motionIsReduced()) return;
     clock += seconds;
     if (burst > 0) {
       burst += seconds * 1.3;

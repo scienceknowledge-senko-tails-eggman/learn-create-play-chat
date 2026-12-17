@@ -7,8 +7,8 @@ import { revealPanel } from '../pillars/shared/scroll-panel.js';
 test('Panel scrolling follows changes to site and device motion settings', () => {
   let site = false;
   let device = false;
-  globalThis.document = { documentElement: { hasAttribute: name => name === 'data-reduced-motion' && site } };
-  globalThis.window = { matchMedia: query => ({ matches: query === '(prefers-reduced-motion: reduce)' && device }) };
+  globalThis.document = { documentElement: { dataset: {}, hasAttribute: name => name === 'data-reduced-motion' && site } };
+  globalThis.matchMedia = query => ({ matches: query === '(prefers-reduced-motion: reduce)' && device });
   const calls = [];
   const panel = { scrollIntoView: options => calls.push(options.behavior) };
   try {
@@ -21,7 +21,7 @@ test('Panel scrolling follows changes to site and device motion settings', () =>
     assert.deepEqual(calls, ['smooth', 'instant', 'instant']);
   } finally {
     delete globalThis.document;
-    delete globalThis.window;
+    delete globalThis.matchMedia;
   }
 });
 

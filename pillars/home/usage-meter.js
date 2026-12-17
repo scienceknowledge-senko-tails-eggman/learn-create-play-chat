@@ -1,17 +1,11 @@
 // Live meter that shows everyone how much of the free GitHub and Vercel plans the site uses.
 // Each card can flip over to show simple options for when the free plans are not enough.
+import { motionIsReduced } from './motion.js';
 
 const USAGE_URL = './usage/live';
 const REFRESH_MS = 5 * 60 * 1000;
 const COUNT_UP_MS = 1200;
 const FETCH_TIMEOUT_MS = 15000;
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-function motionIsReduced() {
-  return reduceMotion.matches
-    || document.documentElement.hasAttribute('data-reduced-motion')
-    || document.documentElement.dataset.siteMotion === 'off';
-}
 
 // Prices and limits checked in December 2026. Keep them short and plain.
 const BIGGER_OPTIONS = {
