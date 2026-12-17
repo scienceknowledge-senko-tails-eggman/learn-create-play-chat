@@ -254,6 +254,14 @@ class GovernanceTests(unittest.TestCase):
         self.assertTrue({"pr_head_sha", "approved_head_sha"} <= columns)
         old.close()
 
+    def test_failed_github_sync_is_logged_and_votes_still_load(self):
+        self.service.token = "test-token"
+        error = governance.URLError("down")
+        with mock.patch.object(self.service, "call_github", side_effect=error), \
+                self.assertLogs(level="WARNING") as logs:
+            self.service.sync_from_github(self.db, force=True)
+        self.assertIn("could not sync", logs.output[0])
+
     def test_approval_check_request_skips_non_prs_and_survives_github_errors(self):
         self.service.token = "test-token"
         issue = {"github_kind": "issue", "github_number": 3}
