@@ -415,8 +415,6 @@ function mountGovernance(root) {
     if (logs.length) {
       details.append(renderLogList(logs, false));
     }
-    card.append(details);
-
     if (isOwner && proposal.canVote) {
       const ownerBar = makeElement('div', undefined, 'proposal-owner-bar');
       ownerBar.append(makeElement('span', t('Owner shortcut (community can override with 10 votes):')));
@@ -435,6 +433,9 @@ function mountGovernance(root) {
       ownerBar.append(ownerApprove, ownerDeny);
       card.append(ownerBar);
     }
+
+    card.append(details);
+
 
     const footer = makeElement('div', undefined, 'proposal-footer');
     footer.append(makeElement('span', proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized')));
