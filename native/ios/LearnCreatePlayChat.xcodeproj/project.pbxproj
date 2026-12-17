@@ -7,28 +7,64 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		226DF6F55D49726C916BB80B /* MacUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */; };
+		227CB6F0645622ED6ED7142D /* MacDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CE10DCDA375E37860D17762 /* MacDevice.swift */; };
 		2ECD96D7065B71CE4A5CBC47 /* LearnCreatePlayChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */; };
+		37DD3314AC68299DF39B814F /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
+		3DBB504A2CCB8844E871DFAB /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
 		4BEAE1CFB63374AC40694F25 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 667C2444076D1A98BC7FA0A9 /* Assets.xcassets */; };
+		6320D53B2487E63583A71944 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5903811CA7749D398CCF345 /* BrowserModel.swift */; };
+		8705120EBD32F9F4A2E2CB0A /* MacWebViewHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */; };
 		87912472AF780739DF27994F /* PlaygroundWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */; };
 		AD8292D7DC2D78236E419CBE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800CB3B5CDCF32FF2EAFBE88 /* ContentView.swift */; };
+		B165E83F2CB5D357096ACBB1 /* MacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF94F5E90F5C1CE434344AD4 /* MacApp.swift */; };
+		D85870ED83D86A9BD5365E2D /* icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 98E1A20881649A7D7580EEA3 /* icon.icns */; };
 		ED12DDEB69A305445C028657 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FE96C6905454048EC68584 /* UpdateChecker.swift */; };
+		F12D0B91807ACB003DDB2091 /* MacContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E27EB3FEA936734F5A9E19 /* MacContentView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		04E27EB3FEA936734F5A9E19 /* MacContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacContentView.swift; sourceTree = "<group>"; };
+		0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWebViewHandler.swift; sourceTree = "<group>"; };
+		1CE10DCDA375E37860D17762 /* MacDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDevice.swift; sourceTree = "<group>"; };
+		49CB892E32426BA6B89FDAC7 /* AppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinks.swift; sourceTree = "<group>"; };
 		5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnCreatePlayChatApp.swift; sourceTree = "<group>"; };
 		667C2444076D1A98BC7FA0A9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacUpdater.swift; sourceTree = "<group>"; };
+		7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LearnCreatePlayChatMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		800CB3B5CDCF32FF2EAFBE88 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		86FE96C6905454048EC68584 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
+		98E1A20881649A7D7580EEA3 /* icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icon.icns; sourceTree = "<group>"; };
 		A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundWebView.swift; sourceTree = "<group>"; };
 		B46E9D6DFF49402FD6617BAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		B5903811CA7749D398CCF345 /* BrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModel.swift; sourceTree = "<group>"; };
+		CF94F5E90F5C1CE434344AD4 /* MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacApp.swift; sourceTree = "<group>"; };
 		D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LearnCreatePlayChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E4B2DEB3CAE8E53E5EA238F0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		06443739125413DE622D13B1 /* build */ = {
+			isa = PBXGroup;
+			children = (
+				98E1A20881649A7D7580EEA3 /* icon.icns */,
+			);
+			path = build;
+			sourceTree = "<group>";
+		};
+		464FEFCDE39EF579CE373D7B /* desktop */ = {
+			isa = PBXGroup;
+			children = (
+				06443739125413DE622D13B1 /* build */,
+			);
+			path = desktop;
+			sourceTree = "<group>";
+		};
 		49F9A92C40CBBCF76A15A03B /* Products */ = {
 			isa = PBXGroup;
 			children = (
 				D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */,
+				7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -37,8 +73,42 @@
 			isa = PBXGroup;
 			children = (
 				BE9ABC3AD6BFFF31C8B5BD9C /* App */,
+				87142B949E2403E793F5CB00 /* Mac */,
+				84A484540F070449E22AF832 /* native */,
+				95A9D04DC4C0E91E71CF2524 /* Shared */,
 				49F9A92C40CBBCF76A15A03B /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		84A484540F070449E22AF832 /* native */ = {
+			isa = PBXGroup;
+			children = (
+				464FEFCDE39EF579CE373D7B /* desktop */,
+			);
+			name = native;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		87142B949E2403E793F5CB00 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				B5903811CA7749D398CCF345 /* BrowserModel.swift */,
+				E4B2DEB3CAE8E53E5EA238F0 /* Info.plist */,
+				CF94F5E90F5C1CE434344AD4 /* MacApp.swift */,
+				04E27EB3FEA936734F5A9E19 /* MacContentView.swift */,
+				1CE10DCDA375E37860D17762 /* MacDevice.swift */,
+				73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */,
+				0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		95A9D04DC4C0E91E71CF2524 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				49CB892E32426BA6B89FDAC7 /* AppLinks.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 		BE9ABC3AD6BFFF31C8B5BD9C /* App */ = {
@@ -75,6 +145,24 @@
 			productReference = D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */;
 			productType = "com.apple.product-type.application";
 		};
+		DE2B729F7ECCC3DCBAAD0F73 /* LearnCreatePlayChatMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 26FFA502B4674AD461C599EC /* Build configuration list for PBXNativeTarget "LearnCreatePlayChatMac" */;
+			buildPhases = (
+				7874060CDA6EAEC0E8329C6F /* Sources */,
+				3CE6179813AFC11A732049FC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LearnCreatePlayChatMac;
+			packageProductDependencies = (
+			);
+			productName = LearnCreatePlayChatMac;
+			productReference = 7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */;
+			productType = "com.apple.product-type.application";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -101,11 +189,20 @@
 			projectRoot = "";
 			targets = (
 				479D48B0AA05536F35928D12 /* LearnCreatePlayChat */,
+				DE2B729F7ECCC3DCBAAD0F73 /* LearnCreatePlayChatMac */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		3CE6179813AFC11A732049FC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D85870ED83D86A9BD5365E2D /* icon.icns in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		691E84A52E9F8F68550B603A /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -117,10 +214,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		7874060CDA6EAEC0E8329C6F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				37DD3314AC68299DF39B814F /* AppLinks.swift in Sources */,
+				6320D53B2487E63583A71944 /* BrowserModel.swift in Sources */,
+				B165E83F2CB5D357096ACBB1 /* MacApp.swift in Sources */,
+				F12D0B91807ACB003DDB2091 /* MacContentView.swift in Sources */,
+				227CB6F0645622ED6ED7142D /* MacDevice.swift in Sources */,
+				226DF6F55D49726C916BB80B /* MacUpdater.swift in Sources */,
+				8705120EBD32F9F4A2E2CB0A /* MacWebViewHandler.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B3F51A1F9EB4C7D852688636 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3DBB504A2CCB8844E871DFAB /* AppLinks.swift in Sources */,
 				AD8292D7DC2D78236E419CBE /* ContentView.swift in Sources */,
 				2ECD96D7065B71CE4A5CBC47 /* LearnCreatePlayChatApp.swift in Sources */,
 				87912472AF780739DF27994F /* PlaygroundWebView.swift in Sources */,
@@ -188,12 +300,12 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0.4;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				STRIP_INSTALLED_PRODUCT = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -236,6 +348,50 @@
 				PRODUCT_NAME = LearnCreatePlayChat;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		C45224D28C1C8138C1086AF2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.app;
+				PRODUCT_NAME = "Learn Create Play Chat";
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "";
+			};
+			name = Release;
+		};
+		D2A442BAF20882D6D9B02578 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = "arm64 x86_64";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGNING_REQUIRED = NO;
+				CODE_SIGN_IDENTITY = "-";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = NO;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.app;
+				PRODUCT_NAME = "Learn Create Play Chat";
+				SDKROOT = macosx;
+				TARGETED_DEVICE_FAMILY = "";
 			};
 			name = Debug;
 		};
@@ -290,11 +446,11 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MACOSX_DEPLOYMENT_TARGET = 13.0;
 				MARKETING_VERSION = 1.0.4;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = iphoneos;
 				STRIP_INSTALLED_PRODUCT = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_OPTIMIZATION_LEVEL = "-Osize";
@@ -306,6 +462,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		26FFA502B4674AD461C599EC /* Build configuration list for PBXNativeTarget "LearnCreatePlayChatMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D2A442BAF20882D6D9B02578 /* Debug */,
+				C45224D28C1C8138C1086AF2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		5F1F334E2F5365D5381457F5 /* Build configuration list for PBXProject "LearnCreatePlayChat" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

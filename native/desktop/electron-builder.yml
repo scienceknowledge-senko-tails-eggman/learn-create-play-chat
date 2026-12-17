@@ -37,6 +37,8 @@ nsis:
   shortcutName: Learn Create Play Chat
   uninstallDisplayName: Learn Create Play Chat
 
+# Releases now ship the native Swift Mac app (native/ios, target LearnCreatePlayChatMac).
+# This Electron Mac build is kept only for local testing.
 mac:
   icon: build/icon.icns
   category: public.app-category.education

@@ -142,8 +142,8 @@ private final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelega
 
 @MainActor
 final class UpdateChecker: ObservableObject {
-    static let siteBaseURL = URL(string: "https://learn-create-play-chat.vercel.app")!
-    static let releasesAPIURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/latest")!
+    static let siteBaseURL = AppLinks.siteBaseURL
+    static let releasesAPIURL = AppLinks.releasesAPIURL
     static let altStoreSourceURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/altstore.json")!
     static let otaManifestURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/ios-manifest.plist")!
 
@@ -328,29 +328,10 @@ final class UpdateChecker: ObservableObject {
     }
 
     nonisolated static func isTrustedDownloadURL(_ url: URL) -> Bool {
-        guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else {
-            return false
-        }
-        return host == "learn-create-play-chat.vercel.app"
-            || host == "github.com"
-            || host == "objects.githubusercontent.com"
-            || host == "release-assets.githubusercontent.com"
-            || host.hasSuffix(".githubusercontent.com")
+        AppLinks.isTrustedDownloadURL(url)
     }
 
     static func compareSemver(_ left: String, _ right: String) -> Int {
-        func parse(_ raw: String) -> [Int] {
-            raw.trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
-                .split(separator: "-").first
-                .map { $0.split(separator: ".").map { Int($0) ?? 0 } } ?? [0, 0, 0]
-        }
-        let leftParts = parse(left)
-        let rightParts = parse(right)
-        for index in 0..<3 {
-            let leftNumber = index < leftParts.count ? leftParts[index] : 0
-            let rightNumber = index < rightParts.count ? rightParts[index] : 0
-            if leftNumber != rightNumber { return leftNumber > rightNumber ? 1 : -1 }
-        }
-        return 0
+        AppLinks.compareVersions(left, right)
     }
 }

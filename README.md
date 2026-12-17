@@ -89,10 +89,10 @@ On the **Account** page, you choose:
 
 ## Apps
 
-There are apps for **Windows, macOS, Linux, Android, and iOS**. Each app has an ARM64 version and an x64 version, except iPhone and iPad (ARM64 only). The download page picks the right file for your device. The apps update on their own.
+There are apps for **Windows, macOS, Linux, Android, and iOS**. The Mac, iPhone, iPad, and Android apps are native. Windows and Linux use Electron. Each app has an ARM64 version and an x64 version, except iPhone and iPad (ARM64 only). The download page picks the right file for your device. The apps update on their own.
 
 - **Windows:** Open the `.exe` file.
-- **macOS:** Open the `.dmg` file and drag the app into Applications.
+- **macOS:** Open the `.dmg` file and drag the app into Applications. The Mac app is a small native Swift app (about 1 MB) that works on Apple silicon and Intel Macs. If macOS blocks it the first time, open **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Linux:** Use the AppImage, or the Flatpak, Snap, `.deb`, `.rpm`, or Arch package.
 - **Android:** Open the `.apk` file.
 - **iPhone and iPad:** Install with SideStore, AltStore, TrollStore, or Sideloadly.
