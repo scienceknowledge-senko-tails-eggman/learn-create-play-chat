@@ -6,6 +6,7 @@
  * Connects to: ./index.html, ./api.js, ./i18n.js
  */
 
+import { revealPanel } from './scroll-panel.js';
 import { request } from './api.js';
 import { t } from './i18n.js';
 
@@ -901,7 +902,7 @@ function initHomepageCustomizer() {
         if (panel) {
           panel.hidden = false;
           panel.open = true;
-          panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          revealPanel(panel);
         } else {
           location.assign('./community.html#work-together');
         }

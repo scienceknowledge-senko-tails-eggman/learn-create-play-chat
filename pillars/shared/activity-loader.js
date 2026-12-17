@@ -5,6 +5,7 @@
  * Branch: main
  * Connects to: ./activity-live.js (built from deploy/vercel/activity.js)
  */
+import { revealPanel } from './scroll-panel.js';
 import { t } from './i18n.js';
 
 function ensurePanel() {
@@ -74,5 +75,5 @@ if (url.searchParams.has('together')) {
 } else if (location.hash === '#work-together' && existing) {
   existing.open = true;
   loadPanel(existing);
-  existing.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  revealPanel(existing);
 }
