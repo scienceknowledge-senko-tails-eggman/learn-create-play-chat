@@ -1,8 +1,9 @@
 """Use the community SQL with a durable Turso connection on Vercel."""
 from contextlib import closing
 import os
+import re
 import sqlite3
-from threading import Lock
+from threading import Lock, RLock
 
 import libsql
 import server
@@ -40,8 +41,23 @@ def query(operation, *args):
         raise sqlite3.OperationalError("Remote database operation failed") from error
 
 
+# libsql 0.1.x keeps Python's GIL while it waits on the network. If two requests in one
+# worker both want Turso's write lock, the waiting one freezes the whole worker, so the
+# one holding the lock can never send COMMIT. Turso then drops it as idle after about
+# 10 seconds, and the pile-up caused 30-90 second hangs and 503s. Writers in one worker
+# take turns here instead; reads never wait. Other workers are separate processes, so
+# Turso's own lock handles them normally.
+WRITE_LOCK = RLock()
+WRITE_WAIT_SECONDS = 20
+WRITE_STATEMENT = re.compile(r"(BEGIN\s+(IMMEDIATE|EXCLUSIVE)|INSERT|UPDATE|DELETE|REPLACE|CREATE|DROP|ALTER)\b", re.I)
+TRANSACTION_START = re.compile(r"BEGIN\b", re.I)
+TRANSACTION_END = re.compile(r"(COMMIT|END|ROLLBACK)\s*(TRANSACTION\s*)?;?\s*$", re.I)
+
+
 class Connection:
     def __init__(self, database, token):
+        self.holds_write_lock = False
+        self.in_transaction = False
         try:
             self.connection = libsql.connect(database, auth_token=token, timeout=15, isolation_level=None)
         except (libsql.Error, ValueError) as error:
@@ -52,28 +68,64 @@ class Connection:
             self.close()
             raise
 
+    def wait_for_write_turn(self, sql):
+        statement = sql.lstrip()
+        if TRANSACTION_START.match(statement):
+            self.in_transaction = True
+        if self.holds_write_lock or not WRITE_STATEMENT.match(statement):
+            return
+        if not WRITE_LOCK.acquire(timeout=WRITE_WAIT_SECONDS):
+            raise sqlite3.OperationalError("Database is busy")
+        self.holds_write_lock = True
+
+    def finish_statement(self, sql):
+        if TRANSACTION_END.match(sql.strip()):
+            self.in_transaction = False
+        if not self.in_transaction:
+            self.release_write_turn()
+
+    def release_write_turn(self):
+        self.in_transaction = False
+        if self.holds_write_lock:
+            self.holds_write_lock = False
+            WRITE_LOCK.release()
+
     def execute(self, sql, parameters=()):
-        return Cursor(query(self.connection.execute, sql, parameters))
+        self.wait_for_write_turn(sql)
+        try:
+            return Cursor(query(self.connection.execute, sql, parameters))
+        finally:
+            self.finish_statement(sql)
 
     def executemany(self, sql, rows):
         # The native SDK takes a materialized sequence of bind values.
         if rows := list(rows):
-            query(self.connection.executemany, sql, rows)
+            self.wait_for_write_turn(sql)
+            try:
+                query(self.connection.executemany, sql, rows)
+            finally:
+                self.finish_statement(sql)
 
     def __enter__(self):
         return self
 
     def __exit__(self, kind, value, trace):
-        if kind is None:
-            return query(self.connection.__exit__, kind, value, trace)
         try:
-            self.connection.__exit__(kind, value, trace)
-        except (libsql.Error, ValueError):
-            pass
-        return False
+            if kind is None:
+                return query(self.connection.__exit__, kind, value, trace)
+            try:
+                self.connection.__exit__(kind, value, trace)
+            except (libsql.Error, ValueError):
+                pass
+            return False
+        finally:
+            self.release_write_turn()
 
     def close(self):
-        self.connection.close()
+        try:
+            self.connection.close()
+        finally:
+            self.release_write_turn()
 
 
 APP_SCHEMA = (

@@ -166,7 +166,9 @@ def main():
         pulls = call("GET", f"{API}/repos/{repository}/pulls?state=open&per_page=100", token)
     proposals = load_proposals(site)
     for pull in pulls:
-        if pull.get("state") == "open":
+        # A PR named with --pull is checked even after it merges, so an approval given in
+        # Votes after the merge still clears a status that was left pending.
+        if pull.get("state") == "open" or options.pull:
             check_pull(repository, token, pull, proposals, options.dry_run)
     return 0
 
