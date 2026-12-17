@@ -33,24 +33,24 @@ function formatBytes(bytes) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '';
   const units = ['B', 'KB', 'MB', 'GB'];
   let size = bytes;
-  let idx = 0;
-  while (size >= 1024 && idx < units.length - 1) {
+  let index = 0;
+  while (size >= 1024 && index < units.length - 1) {
     size /= 1024;
-    idx += 1;
+    index += 1;
   }
-  return `${size >= 10 || idx === 0 ? Math.round(size) : size.toFixed(1)} ${units[idx]}`;
+  return `${size >= 10 || index === 0 ? Math.round(size) : size.toFixed(1)} ${units[index]}`;
 }
 
 async function detectClientEnvironment() {
-  const ua = navigator.userAgent || '';
-  const platformStr = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+  const userAgent = navigator.userAgent || '';
+  const platformText = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
 
   let os = 'windows';
-  if (/android/i.test(ua)) os = 'android';
-  else if (/iphone|ipad|ipod/i.test(ua) || (platformStr.includes('mac') && navigator.maxTouchPoints > 1)) os = 'ios';
-  else if (/mac/i.test(platformStr) || /mac os x/i.test(ua)) os = 'macos';
-  else if (/linux/i.test(platformStr) || /linux/i.test(ua)) os = 'linux';
-  else if (/win/i.test(platformStr) || /windows/i.test(ua)) os = 'windows';
+  if (/android/i.test(userAgent)) os = 'android';
+  else if (/iphone|ipad|ipod/i.test(userAgent) || (platformText.includes('mac') && navigator.maxTouchPoints > 1)) os = 'ios';
+  else if (/mac/i.test(platformText) || /mac os x/i.test(userAgent)) os = 'macos';
+  else if (/linux/i.test(platformText) || /linux/i.test(userAgent)) os = 'linux';
+  else if (/win/i.test(platformText) || /windows/i.test(userAgent)) os = 'windows';
 
   let arch = (os === 'android' || os === 'ios') ? 'arm64' : 'x64';
   let archKnown = os === 'android' || os === 'ios';
@@ -63,7 +63,7 @@ async function detectClientEnvironment() {
     } catch {
       // Fallback to UA heuristics below.
     }
-  } else if (/aarch64|arm64/i.test(ua)) {
+  } else if (/aarch64|arm64/i.test(userAgent)) {
     arch = 'arm64';
     archKnown = true;
   }
@@ -81,9 +81,9 @@ async function detectClientEnvironment() {
 
 function readGpuName() {
   try {
-    const gl = document.createElement('canvas').getContext('webgl');
-    const info = gl?.getExtension('WEBGL_debug_renderer_info');
-    return String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl?.getParameter(gl.RENDERER) || '');
+    const webgl = document.createElement('canvas').getContext('webgl');
+    const info = webgl?.getExtension('WEBGL_debug_renderer_info');
+    return String(info ? webgl.getParameter(info.UNMASKED_RENDERER_WEBGL) : webgl?.getParameter(webgl.RENDERER) || '');
   } catch {
     return '';
   }
@@ -193,20 +193,20 @@ function renderFilterBar(state, env, onChange) {
     { id: 'all', label: t('All'), detected: false },
   ];
   for (const item of osItems) {
-    const btn = makeElement('button', item.label, `downloads-filter-pill${state.os === item.id ? ' is-active' : ''}`);
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', state.os === item.id ? 'true' : 'false');
+    const button = makeElement('button', item.label, `downloads-filter-pill${state.os === item.id ? ' is-active' : ''}`);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', state.os === item.id ? 'true' : 'false');
     if (item.detected) {
-      btn.append(makeElement('span', t('You'), 'downloads-filter-tag'));
+      button.append(makeElement('span', t('You'), 'downloads-filter-tag'));
     }
-    btn.addEventListener('click', () => {
+    button.addEventListener('click', () => {
       state.os = item.id;
       if (item.id === 'ios' && state.arch === 'x64') {
         state.arch = 'arm64';
       }
       onChange();
     });
-    osPills.append(btn);
+    osPills.append(button);
   }
   osGroup.append(osPills);
 
@@ -215,18 +215,18 @@ function renderFilterBar(state, env, onChange) {
   const archPills = makeElement('div', undefined, 'downloads-filter-pills');
 
   for (const item of ARCH_OPTIONS) {
-    const btn = makeElement('button', item.label, `downloads-filter-pill${state.arch === item.id ? ' is-active' : ''}`);
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', state.arch === item.id ? 'true' : 'false');
-    if (item.hint) btn.title = item.hint;
+    const button = makeElement('button', item.label, `downloads-filter-pill${state.arch === item.id ? ' is-active' : ''}`);
+    button.type = 'button';
+    button.setAttribute('aria-pressed', state.arch === item.id ? 'true' : 'false');
+    if (item.hint) button.title = item.hint;
     if (item.id === env.arch) {
-      btn.append(makeElement('span', t('You'), 'downloads-filter-tag'));
+      button.append(makeElement('span', t('You'), 'downloads-filter-tag'));
     }
-    btn.addEventListener('click', () => {
+    button.addEventListener('click', () => {
       state.arch = item.id;
       onChange();
     });
-    archPills.append(btn);
+    archPills.append(button);
   }
   archGroup.append(archPills);
 
@@ -271,15 +271,15 @@ function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView)
         makeElement('strong', asset.name),
         makeElement('code', asset.sha256),
       );
-      const copyBtn = makeElement('button', t('Copy'), 'tool-button');
-      copyBtn.type = 'button';
-      copyBtn.addEventListener('click', () => {
+      const copyButton = makeElement('button', t('Copy'), 'tool-button');
+      copyButton.type = 'button';
+      copyButton.addEventListener('click', () => {
         navigator.clipboard?.writeText(asset.sha256).then(() => {
-          copyBtn.textContent = t('Copied');
-          setTimeout(() => { copyBtn.textContent = t('Copy'); }, 1500);
+          copyButton.textContent = t('Copied');
+          setTimeout(() => { copyButton.textContent = t('Copy'); }, 1500);
         }).catch(() => {});
       });
-      row.append(copyBtn);
+      row.append(copyButton);
       sumList.append(row);
     }
     sums.append(sumList);
@@ -331,15 +331,15 @@ function renderAltStoreBox(container, manifest) {
   input.readOnly = true;
   input.value = sourceUrl;
   input.setAttribute('aria-label', t('AltStore source URL'));
-  const copyBtn = makeElement('button', t('Copy source URL'), 'tool-button');
-  copyBtn.type = 'button';
-  copyBtn.addEventListener('click', () => {
+  const copyButton = makeElement('button', t('Copy source URL'), 'tool-button');
+  copyButton.type = 'button';
+  copyButton.addEventListener('click', () => {
     navigator.clipboard?.writeText(sourceUrl).then(() => {
-      copyBtn.textContent = t('Copied');
-      setTimeout(() => { copyBtn.textContent = t('Copy source URL'); }, 1500);
+      copyButton.textContent = t('Copied');
+      setTimeout(() => { copyButton.textContent = t('Copy source URL'); }, 1500);
     }).catch(() => {});
   });
-  row.append(input, copyBtn);
+  row.append(input, copyButton);
   card.append(row);
   container.append(card);
 }

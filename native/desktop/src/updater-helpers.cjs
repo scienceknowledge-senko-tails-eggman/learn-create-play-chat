@@ -9,10 +9,10 @@ function compareSemver(left, right) {
     .split('-')[0]
     .split('.')
     .map((part) => Number.parseInt(part, 10) || 0);
-  const a = parse(left);
-  const b = parse(right);
+  const leftParts = parse(left);
+  const rightParts = parse(right);
   for (let i = 0; i < 3; i += 1) {
-    if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0) ? 1 : -1;
+    if ((leftParts[i] || 0) !== (rightParts[i] || 0)) return (leftParts[i] || 0) > (rightParts[i] || 0) ? 1 : -1;
   }
   return 0;
 }

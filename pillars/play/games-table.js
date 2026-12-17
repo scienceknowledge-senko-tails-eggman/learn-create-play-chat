@@ -84,8 +84,8 @@ export function createTable(mount, board) {
       pieces.remove(item);
     }
   }
-  function tile(control, x, z, w, d, color, y = 0) {
-    const surface = box(color, x, y, z, w, 0.14, d);
+  function tile(control, x, z, width, depth, color, y = 0) {
+    const surface = box(color, x, y, z, width, 0.14, depth);
     surface.userData.control = control;
     pieces.add(surface);
     return surface;
@@ -105,11 +105,11 @@ export function createTable(mount, board) {
       const lightTile = chess ? pale : '#e2f2ff';
       for (const [i, control] of [...cells].entries()) {
         const row = Math.floor(i / count),
-          col = i % count;
-        const x = col - (count - 1) / 2,
+          column = i % count;
+        const x = column - (count - 1) / 2,
           z = row - (count - 1) / 2;
         const selected = control.getAttribute('aria-pressed') === 'true';
-        const dark = chess ? (row + col) % 2 : (Math.floor(row / 3) + Math.floor(col / 3)) % 2;
+        const dark = chess ? (row + column) % 2 : (Math.floor(row / 3) + Math.floor(column / 3)) % 2;
         const color = selected ? gold : control.dataset.legal === 'true' ? green : dark ? darkTile : lightTile;
         const base = tile(control, x, z, 0.97, 0.97, color);
         const value = control.dataset.piece;

@@ -51,8 +51,8 @@ class DatabaseSnapshots:
                     shutil.copyfile(marker.with_suffix(".sqlite3"), candidate)
                     if digest(candidate) != expected:
                         continue
-                    with closing(sqlite3.connect(candidate)) as conn:
-                        if conn.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
+                    with closing(sqlite3.connect(candidate)) as connection:
+                        if connection.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                             continue
                     candidate.replace(self.database)
                     return

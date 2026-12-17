@@ -10,106 +10,106 @@ export { THREE };
 const materials = new Map();
 const textures = new Map();
 
-function drawProceduralPattern(ctx, kind, primary, secondary) {
-  const size = ctx.canvas.width;
-  ctx.fillStyle = primary;
-  ctx.fillRect(0, 0, size, size);
-  ctx.fillStyle = secondary;
-  ctx.strokeStyle = secondary;
+function drawProceduralPattern(context, kind, primary, secondary) {
+  const size = context.canvas.width;
+  context.fillStyle = primary;
+  context.fillRect(0, 0, size, size);
+  context.fillStyle = secondary;
+  context.strokeStyle = secondary;
 
   if (kind === 'pixel') {
     const step = 16;
     for (let y = 0; y < size; y += step) {
       for (let x = 0; x < size; x += step) {
         if (((x / step) + (y / step)) % 2 === 0) {
-          ctx.globalAlpha = 0.22;
-          ctx.fillRect(x, y, step, step);
+          context.globalAlpha = 0.22;
+          context.fillRect(x, y, step, step);
         }
-        ctx.globalAlpha = 0.14;
-        ctx.strokeRect(x + 0.5, y + 0.5, step - 1, step - 1);
+        context.globalAlpha = 0.14;
+        context.strokeRect(x + 0.5, y + 0.5, step - 1, step - 1);
       }
     }
     return;
   }
   if (kind === 'retroGrid' || kind === 'blueprint') {
     const step = kind === 'blueprint' ? 16 : 24;
-    ctx.lineWidth = kind === 'blueprint' ? 1 : 2;
-    ctx.globalAlpha = kind === 'blueprint' ? 0.34 : 0.45;
+    context.lineWidth = kind === 'blueprint' ? 1 : 2;
+    context.globalAlpha = kind === 'blueprint' ? 0.34 : 0.45;
     for (let i = 0; i <= size; i += step) {
-      ctx.beginPath();
-      ctx.moveTo(i, 0);
-      ctx.lineTo(i, size);
-      ctx.moveTo(0, i);
-      ctx.lineTo(size, i);
-      ctx.stroke();
+      context.beginPath();
+      context.moveTo(i, 0);
+      context.lineTo(i, size);
+      context.moveTo(0, i);
+      context.lineTo(size, i);
+      context.stroke();
     }
     return;
   }
   if (kind === 'wood') {
-    ctx.globalAlpha = 0.2;
+    context.globalAlpha = 0.2;
     for (let y = 0; y < size; y += 10) {
-      ctx.fillRect(0, y, size, 3);
+      context.fillRect(0, y, size, 3);
     }
     return;
   }
   if (kind === 'marble') {
-    ctx.lineWidth = 2;
-    ctx.globalAlpha = 0.25;
+    context.lineWidth = 2;
+    context.globalAlpha = 0.25;
     for (let i = 0; i < 8; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, i * 18);
-      ctx.bezierCurveTo(size * 0.3, i * 18 + 14, size * 0.7, i * 18 - 12, size, i * 18 + 6);
-      ctx.stroke();
+      context.beginPath();
+      context.moveTo(0, i * 18);
+      context.bezierCurveTo(size * 0.3, i * 18 + 14, size * 0.7, i * 18 - 12, size, i * 18 + 6);
+      context.stroke();
     }
     return;
   }
   if (kind === 'tactile') {
-    ctx.globalAlpha = 0.5;
+    context.globalAlpha = 0.5;
     for (let y = 12; y < size; y += 24) {
       for (let x = 12; x < size; x += 24) {
-        ctx.beginPath();
-        ctx.arc(x, y, 5, 0, Math.PI * 2);
-        ctx.fill();
+        context.beginPath();
+        context.arc(x, y, 5, 0, Math.PI * 2);
+        context.fill();
       }
     }
     return;
   }
   if (kind === 'soil') {
     const step = 16;
-    ctx.fillStyle = '#4cb963';
-    ctx.fillRect(0, 0, size, 24);
-    ctx.fillStyle = secondary;
+    context.fillStyle = '#4cb963';
+    context.fillRect(0, 0, size, 24);
+    context.fillStyle = secondary;
     for (let y = 24; y < size; y += step) {
       for (let x = 0; x < size; x += step) {
         if ((x * 3 + y * 5) % 48 === 0) {
-          ctx.globalAlpha = 0.38;
-          ctx.fillRect(x, y, step, step);
+          context.globalAlpha = 0.38;
+          context.fillRect(x, y, step, step);
         }
       }
     }
     return;
   }
   if (kind === 'paper') {
-    ctx.globalAlpha = 0.32;
-    ctx.lineWidth = 1.5;
+    context.globalAlpha = 0.32;
+    context.lineWidth = 1.5;
     for (let y = 18; y < size; y += 16) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(size, y);
-      ctx.stroke();
+      context.beginPath();
+      context.moveTo(0, y);
+      context.lineTo(size, y);
+      context.stroke();
     }
-    ctx.strokeStyle = '#e06478';
-    ctx.beginPath();
-    ctx.moveTo(22, 0);
-    ctx.lineTo(22, size);
-    ctx.stroke();
+    context.strokeStyle = '#e06478';
+    context.beginPath();
+    context.moveTo(22, 0);
+    context.lineTo(22, size);
+    context.stroke();
     return;
   }
   // Brushed metal / studio tile default
-  ctx.globalAlpha = 0.16;
-  for (let y = 0; y < size; y += 4) ctx.fillRect(0, y, size, 1);
-  ctx.globalAlpha = 0.24;
-  ctx.strokeRect(2, 2, size - 4, size - 4);
+  context.globalAlpha = 0.16;
+  for (let y = 0; y < size; y += 4) context.fillRect(0, y, size, 1);
+  context.globalAlpha = 0.24;
+  context.strokeRect(2, 2, size - 4, size - 4);
 }
 
 export function proceduralTexture(kind, primary, secondary = '#ffffff') {
@@ -119,9 +119,9 @@ export function proceduralTexture(kind, primary, secondary = '#ffffff') {
   const canvas = document.createElement('canvas');
   canvas.width = 128;
   canvas.height = 128;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  drawProceduralPattern(ctx, kind, primary, secondary);
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+  drawProceduralPattern(context, kind, primary, secondary);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
@@ -134,19 +134,19 @@ export function proceduralTexture(kind, primary, secondary = '#ffffff') {
   return texture;
 }
 
-export function texturedBox(kind, primary, secondary, x, y, z, w = 1, h = 1, d = 1, { roughness = 0.55, metalness = 0.12, repeat = 1 } = {}) {
+export function texturedBox(kind, primary, secondary, x, y, z, width = 1, height = 1, depth = 1, { roughness = 0.55, metalness = 0.12, repeat = 1 } = {}) {
   const map = proceduralTexture(kind, primary, secondary);
   if (map && repeat !== 1) map.repeat.set(repeat, repeat);
-  const opts = { color: map ? '#ffffff' : primary, roughness, metalness };
-  if (map) opts.map = map;
-  return mesh(new THREE.BoxGeometry(w, h, d), primary, x, y, z, new THREE.MeshStandardMaterial(opts));
+  const options = { color: map ? '#ffffff' : primary, roughness, metalness };
+  if (map) options.map = map;
+  return mesh(new THREE.BoxGeometry(width, height, depth), primary, x, y, z, new THREE.MeshStandardMaterial(options));
 }
 
-export function texturedCylinder(kind, primary, secondary, x, y, z, r = 0.5, h = 1, { roughness = 0.55, metalness = 0.12, segments = 24 } = {}) {
+export function texturedCylinder(kind, primary, secondary, x, y, z, radius = 0.5, height = 1, { roughness = 0.55, metalness = 0.12, segments = 24 } = {}) {
   const map = proceduralTexture(kind, primary, secondary);
-  const opts = { color: map ? '#ffffff' : primary, roughness, metalness };
-  if (map) opts.map = map;
-  return mesh(new THREE.CylinderGeometry(r, r, h, segments), primary, x, y, z, new THREE.MeshStandardMaterial(opts));
+  const options = { color: map ? '#ffffff' : primary, roughness, metalness };
+  if (map) options.map = map;
+  return mesh(new THREE.CylinderGeometry(radius, radius, height, segments), primary, x, y, z, new THREE.MeshStandardMaterial(options));
 }
 
 export function tagInteractive(node, hitAction, hint = '') {
@@ -175,11 +175,11 @@ function mesh(geometry, color, x, y, z, customMaterial) {
   return node;
 }
 
-export const box = (color, x, y, z, w = 1, h = 1, d = 1) =>
-  mesh(new THREE.BoxGeometry(w, h, d), color, x, y, z);
-export const ball = (color, x, y, z, r = 0.5) => mesh(new THREE.SphereGeometry(r, 24, 16), color, x, y, z);
-export const cylinder = (color, x, y, z, r = 0.5, h = 1, radiusBottom = r) =>
-  mesh(new THREE.CylinderGeometry(r, radiusBottom, h, 24), color, x, y, z);
+export const box = (color, x, y, z, width = 1, height = 1, depth = 1) =>
+  mesh(new THREE.BoxGeometry(width, height, depth), color, x, y, z);
+export const ball = (color, x, y, z, radius = 0.5) => mesh(new THREE.SphereGeometry(radius, 24, 16), color, x, y, z);
+export const cylinder = (color, x, y, z, radius = 0.5, height = 1, radiusBottom = radius) =>
+  mesh(new THREE.CylinderGeometry(radius, radiusBottom, height, 24), color, x, y, z);
 export const ring = (color, x, y, z, radius = 0.8, tube = 0.055) =>
   mesh(
     new THREE.TorusGeometry(radius, tube, 14, 36),
@@ -243,9 +243,9 @@ export const glassCylinder = (color, x, y, z, radius = 0.5, height = 1, opacity 
       depthWrite: false,
     }),
   );
-export const shinyBox = (color, x, y, z, w = 1, h = 1, d = 1, emissiveIntensity = 0.18) =>
+export const shinyBox = (color, x, y, z, width = 1, height = 1, depth = 1, emissiveIntensity = 0.18) =>
   mesh(
-    new THREE.BoxGeometry(w, h, d),
+    new THREE.BoxGeometry(width, height, depth),
     color,
     x,
     y,
@@ -351,11 +351,11 @@ export function stage(
   function render() {
     if (destroyed) return;
     const { clientWidth, clientHeight } = container;
-    const w = Math.max(1, clientWidth),
-      h = Math.max(1, clientHeight);
-    if (w !== renderer.domElement.clientWidth || h !== renderer.domElement.clientHeight) {
-      renderer.setSize(w, h);
-      camera.aspect = w / h;
+    const width = Math.max(1, clientWidth),
+      height = Math.max(1, clientHeight);
+    if (width !== renderer.domElement.clientWidth || height !== renderer.domElement.clientHeight) {
+      renderer.setSize(width, height);
+      camera.aspect = width / height;
       camera.updateProjectionMatrix();
     }
     camera.position.set(
@@ -376,15 +376,15 @@ export function stage(
   if (isPixel) canvas.style.imageRendering = 'pixelated';
   container.append(canvas);
   let pointer;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0) return;
-    pointer = { x: e.clientX, y: e.clientY };
-    canvas.setPointerCapture(e.pointerId);
+  canvas.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    pointer = { x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener('pointermove', (e) => {
+  canvas.addEventListener('pointermove', (event) => {
     if (!pointer) return;
-    turn((pointer.x - e.clientX) * 0.008, (e.clientY - pointer.y) * 0.006);
-    pointer = { x: e.clientX, y: e.clientY };
+    turn((pointer.x - event.clientX) * 0.008, (event.clientY - pointer.y) * 0.006);
+    pointer = { x: event.clientX, y: event.clientY };
   });
   canvas.addEventListener('lostpointercapture', () => {
     pointer = undefined;

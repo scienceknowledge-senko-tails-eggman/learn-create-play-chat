@@ -55,7 +55,7 @@ async function openOffice(file, ext) {
   }
   if (ext === 'pptx') {
     return Object.keys(entries).filter(path => /^ppt\/slides\/slide\d+\.xml$/.test(path))
-      .sort((a,b) => a.localeCompare(b, 'en', { numeric:true })).slice(0,maxPages)
+      .sort((left,right) => left.localeCompare(right, 'en', { numeric:true })).slice(0,maxPages)
       .map(path => ({ body:pageText(textBlocks(xml(entries[path]), 'p')) }));
   }
   if (ext === 'epub' && entries['META-INF/container.xml']) {

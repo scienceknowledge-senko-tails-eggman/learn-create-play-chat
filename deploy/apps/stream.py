@@ -106,21 +106,21 @@ def write_marker(marker):
     marker.write_text("", encoding="utf-8")
 
 
-async def stream(ws):
+async def stream(socket):
     global token
-    key = await asyncio.wait_for(ws.recv(), 8)
+    key = await asyncio.wait_for(socket.recv(), 8)
     if not token or not isinstance(key, str) or not hmac.compare_digest(key.encode(), token):
-        await ws.close(4001)
+        await socket.close(4001)
         return
     token = b""
     reader, writer = await asyncio.open_connection("127.0.0.1", 5900)
 
     async def output():
         while data := await reader.read(65536):
-            await ws.send(data)
+            await socket.send(data)
 
     async def control():
-        async for message in ws:
+        async for message in socket:
             if not isinstance(message, bytes):
                 return
             writer.write(message)
@@ -145,10 +145,10 @@ async def main():
         "Xvfb", "-screen", "0", "1024x720x24", "-nolisten", "tcp", "-displayfd", "1",
         stdout=asyncio.subprocess.PIPE,
     )
-    display_num = (await asyncio.wait_for(xvfb.stdout.readline(), 5)).decode().strip()
-    if not display_num.isdigit():
+    display_number = (await asyncio.wait_for(xvfb.stdout.readline(), 5)).decode().strip()
+    if not display_number.isdigit():
         raise RuntimeError("Virtual display failed to start")
-    display = f":{display_num}"
+    display = f":{display_number}"
     os.environ["DISPLAY"] = display
     await asyncio.create_subprocess_exec("openbox")
     app = await asyncio.create_subprocess_exec(*command)

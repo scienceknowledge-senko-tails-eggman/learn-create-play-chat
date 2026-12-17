@@ -273,10 +273,10 @@ export function buildReleaseManifest(ghRelease, checksumMap = new Map()) {
   }
 
   for (const entry of Object.values(platforms)) {
-    entry.assets.sort((a, b) => {
-      if (a.primary !== b.primary) return a.primary ? -1 : 1;
-      if (a.arch !== b.arch) return a.arch === 'arm64' ? -1 : 1;
-      return a.name.localeCompare(b.name, 'en');
+    entry.assets.sort((left, right) => {
+      if (left.primary !== right.primary) return left.primary ? -1 : 1;
+      if (left.arch !== right.arch) return left.arch === 'arm64' ? -1 : 1;
+      return left.name.localeCompare(right.name, 'en');
     });
   }
 

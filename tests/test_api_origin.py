@@ -42,26 +42,26 @@ def make_post(headers):
 
 class HostedOriginCheckTests(unittest.TestCase):
     def test_allows_matching_origin_and_default_port(self):
-        req = make_post({
+        request = make_post({
             "Origin": "https://learn-create-play-chat.vercel.app:443",
             "Content-Type": "application/json",
         })
-        self.assertTrue(req._is_same_origin_post())
+        self.assertTrue(request._is_same_origin_post())
 
     def test_allows_ios_wkwebview_null_origin_with_json_and_native_signal(self):
-        req_header = make_post({
+        request_with_header = make_post({
             "Origin": "null",
             "Content-Type": "application/json",
             "X-LCPC-Request": "1",
         })
-        self.assertTrue(req_header._is_same_origin_post())
+        self.assertTrue(request_with_header._is_same_origin_post())
 
-        req_native = make_post({
+        request_from_app = make_post({
             "Origin": "null",
             "Content-Type": "application/json",
             "User-Agent": "Mozilla/5.0 LearnCreatePlayChatNative/1.1.0",
         })
-        self.assertTrue(req_native._is_same_origin_post())
+        self.assertTrue(request_from_app._is_same_origin_post())
 
     def test_rejects_foreign_origin_and_cross_site_requests(self):
         foreign = make_post({

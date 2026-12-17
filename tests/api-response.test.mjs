@@ -16,9 +16,9 @@ test('fetchApi blocks non-local API paths and turns TimeoutError into a friendly
   const originalLocation = globalThis.location;
   globalThis.location = { origin: 'https://learn-create-play-chat.vercel.app' };
   globalThis.fetch = async () => {
-    const err = new Error('The operation was aborted due to timeout');
-    err.name = 'TimeoutError';
-    throw err;
+    const error = new Error('The operation was aborted due to timeout');
+    error.name = 'TimeoutError';
+    throw error;
   };
   try {
     await assert.rejects(

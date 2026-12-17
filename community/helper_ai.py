@@ -34,7 +34,7 @@ active_lock = Lock()
 
 
 class NoRedirect(HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
+    def redirect_request(self, request, response_file, code, message, headers, newurl):
         return None
 
 

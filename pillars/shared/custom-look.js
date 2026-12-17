@@ -7,7 +7,7 @@
  */
 
 const LOOK_KEY = 'lcpc:custom-look';
-const WALLPAPER_IMG_KEY = 'lcpc:custom-wallpaper-img';
+const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const WALLPAPERS = [
@@ -53,10 +53,10 @@ const DEFAULT_LOOK = {
   dim: 50,
 };
 
-const VALID_WALLPAPERS = new Set([...WALLPAPERS.map(w => w.id), 'photo']);
-const VALID_SKINS = new Set(SKINS.map(s => s.id));
-const VALID_MOTIONS = new Set(MOTIONS.map(m => m.id));
-const VALID_RADII = new Set(RADII.map(r => r.id));
+const VALID_WALLPAPERS = new Set([...WALLPAPERS.map(wallpaper => wallpaper.id), 'photo']);
+const VALID_SKINS = new Set(SKINS.map(skin => skin.id));
+const VALID_MOTIONS = new Set(MOTIONS.map(motion => motion.id));
+const VALID_RADII = new Set(RADII.map(radius => radius.id));
 
 function safeRead(key) {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -88,7 +88,7 @@ export function loadCustomLook() {
 }
 
 export function loadSavedPhotoUrl() {
-  const saved = safeRead(WALLPAPER_IMG_KEY);
+  const saved = safeRead(WALLPAPER_IMAGE_KEY);
   return saved && SAFE_DATA_IMAGE_RE.test(saved) ? saved : '';
 }
 
@@ -131,22 +131,22 @@ function compressImageFile(file) {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('Could not read that image.'));
     reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Could not open that image.'));
-      img.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error('Could not open that image.'));
+      image.onload = () => {
         const maxSide = 1440;
-        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
-        const width = Math.max(1, Math.round(img.width * scale));
-        const height = Math.max(1, Math.round(img.height * scale));
+        const scale = Math.min(1, maxSide / Math.max(image.width || 1, image.height || 1));
+        const width = Math.max(1, Math.round(image.width * scale));
+        const height = Math.max(1, Math.round(image.height * scale));
         const canvas = document.createElement('canvas');
         canvas.width = width;
         canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
+        const context = canvas.getContext('2d');
+        if (!context) {
           reject(new Error('Browser could not resize this image.'));
           return;
         }
-        ctx.drawImage(img, 0, 0, width, height);
+        context.drawImage(image, 0, 0, width, height);
         const dataUrl = canvas.toDataURL('image/jpeg', 0.78);
         if (!SAFE_DATA_IMAGE_RE.test(dataUrl)) {
           reject(new Error('Image format not supported.'));
@@ -154,36 +154,36 @@ function compressImageFile(file) {
         }
         resolve(dataUrl);
       };
-      img.src = String(reader.result || '');
+      image.src = String(reader.result || '');
     };
     reader.readAsDataURL(file);
   });
 }
 
 function makeChoiceCard(item, hasPreview, onPick) {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'look-choice-card';
-  btn.dataset.choiceId = item.id;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'look-choice-card';
+  button.dataset.choiceId = item.id;
 
   if (hasPreview) {
     const preview = document.createElement('span');
     preview.className = 'wallpaper-preview-box';
     preview.dataset.wp = item.id;
     preview.setAttribute('aria-hidden', 'true');
-    btn.append(preview);
+    button.append(preview);
   }
   const label = document.createElement('span');
   label.textContent = item.name;
-  btn.append(label);
+  button.append(label);
 
   if (item.desc) {
     const small = document.createElement('small');
     small.textContent = item.desc;
-    btn.append(small);
+    button.append(small);
   }
-  btn.addEventListener('click', () => onPick(item.id));
-  return btn;
+  button.addEventListener('click', () => onPick(item.id));
+  return button;
 }
 
 export function buildWallpaperPanel(lookState, onChange) {
@@ -222,29 +222,29 @@ export function buildWallpaperPanel(lookState, onChange) {
   fileInput.accept = 'image/jpeg,image/png,image/webp';
   fileInput.hidden = true;
 
-  const uploadBtn = document.createElement('button');
-  uploadBtn.type = 'button';
-  uploadBtn.className = 'primary';
-  uploadBtn.textContent = 'Choose photo';
-  uploadBtn.addEventListener('click', () => fileInput.click());
+  const uploadButton = document.createElement('button');
+  uploadButton.type = 'button';
+  uploadButton.className = 'primary';
+  uploadButton.textContent = 'Choose photo';
+  uploadButton.addEventListener('click', () => fileInput.click());
 
-  const usePhotoBtn = document.createElement('button');
-  usePhotoBtn.type = 'button';
-  usePhotoBtn.className = 'tool-button';
-  usePhotoBtn.textContent = 'Use saved photo';
-  usePhotoBtn.addEventListener('click', () => {
+  const usePhotoButton = document.createElement('button');
+  usePhotoButton.type = 'button';
+  usePhotoButton.className = 'tool-button';
+  usePhotoButton.textContent = 'Use saved photo';
+  usePhotoButton.addEventListener('click', () => {
     if (loadSavedPhotoUrl()) {
       lookState.wallpaper = 'photo';
       onChange();
     }
   });
 
-  const removePhotoBtn = document.createElement('button');
-  removePhotoBtn.type = 'button';
-  removePhotoBtn.className = 'tool-button';
-  removePhotoBtn.textContent = 'Remove photo';
-  removePhotoBtn.addEventListener('click', () => {
-    safeWrite(WALLPAPER_IMG_KEY, null);
+  const removePhotoButton = document.createElement('button');
+  removePhotoButton.type = 'button';
+  removePhotoButton.className = 'tool-button';
+  removePhotoButton.textContent = 'Remove photo';
+  removePhotoButton.addEventListener('click', () => {
+    safeWrite(WALLPAPER_IMAGE_KEY, null);
     if (lookState.wallpaper === 'photo') lookState.wallpaper = 'none';
     status.textContent = 'Photo removed.';
     onChange();
@@ -261,19 +261,19 @@ export function buildWallpaperPanel(lookState, onChange) {
     status.textContent = 'Saving photo…';
     try {
       const dataUrl = await compressImageFile(file);
-      if (!safeWrite(WALLPAPER_IMG_KEY, dataUrl)) {
+      if (!safeWrite(WALLPAPER_IMAGE_KEY, dataUrl)) {
         status.textContent = 'Photo is too big for browser storage. Try a smaller picture.';
         return;
       }
       lookState.wallpaper = 'photo';
       status.textContent = 'Photo wallpaper applied! Saved on this device.';
       onChange();
-    } catch (err) {
-      status.textContent = err?.message || 'Could not use that photo.';
+    } catch (error) {
+      status.textContent = error?.message || 'Could not use that photo.';
     }
   });
 
-  row.append(fileInput, uploadBtn, usePhotoBtn, removePhotoBtn);
+  row.append(fileInput, uploadButton, usePhotoButton, removePhotoButton);
 
   /* Blur & Fade sliders so text stays easy to read */
   const sliders = document.createElement('div');
@@ -316,9 +316,9 @@ export function buildWallpaperPanel(lookState, onChange) {
     for (const card of cards) {
       card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.wallpaper));
     }
-    usePhotoBtn.hidden = !hasPhoto;
-    usePhotoBtn.setAttribute('aria-pressed', String(lookState.wallpaper === 'photo'));
-    removePhotoBtn.hidden = !hasPhoto;
+    usePhotoButton.hidden = !hasPhoto;
+    usePhotoButton.setAttribute('aria-pressed', String(lookState.wallpaper === 'photo'));
+    removePhotoButton.hidden = !hasPhoto;
     blurRange.value = String(lookState.blur);
     dimRange.value = String(lookState.dim);
     blurText.textContent = `Photo blur: ${lookState.blur}px`;
@@ -375,31 +375,31 @@ export function buildSkinMotionPanel(lookState, onChange, onResetAll) {
   cornerHead.textContent = 'Card corners & reset';
   const row = document.createElement('div');
   row.className = 'sensory-quick-row';
-  const radiusBtns = [];
+  const radiusButtons = [];
   for (const radius of RADII) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sensory-quick-btn';
-    btn.dataset.radiusId = radius.id;
-    btn.textContent = radius.name;
-    btn.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sensory-quick-btn';
+    button.dataset.radiusId = radius.id;
+    button.textContent = radius.name;
+    button.addEventListener('click', () => {
       lookState.radius = radius.id;
       onChange();
     });
-    radiusBtns.push(btn);
-    row.append(btn);
+    radiusButtons.push(button);
+    row.append(button);
   }
 
-  const resetBtn = document.createElement('button');
-  resetBtn.type = 'button';
-  resetBtn.className = 'tool-button';
-  resetBtn.textContent = 'Reset all to default';
-  resetBtn.addEventListener('click', () => {
+  const resetButton = document.createElement('button');
+  resetButton.type = 'button';
+  resetButton.className = 'tool-button';
+  resetButton.textContent = 'Reset all to default';
+  resetButton.addEventListener('click', () => {
     Object.assign(lookState, DEFAULT_LOOK);
-    safeWrite(WALLPAPER_IMG_KEY, null);
+    safeWrite(WALLPAPER_IMAGE_KEY, null);
     onResetAll();
   });
-  row.append(resetBtn);
+  row.append(resetButton);
   cornerSection.append(cornerHead, row);
 
   panel.append(skinSection, motionSection, cornerSection);
@@ -407,7 +407,7 @@ export function buildSkinMotionPanel(lookState, onChange, onResetAll) {
   const sync = () => {
     for (const card of skinCards) card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.skin));
     for (const card of motionCards) card.setAttribute('aria-pressed', String(card.dataset.choiceId === lookState.motion));
-    for (const button of radiusBtns) button.setAttribute('aria-pressed', String(button.dataset.radiusId === lookState.radius));
+    for (const button of radiusButtons) button.setAttribute('aria-pressed', String(button.dataset.radiusId === lookState.radius));
   };
 
   return { panel, sync };
@@ -424,7 +424,7 @@ export function buildCustomColorBuilder() {
   const countRow = document.createElement('div');
   countRow.className = 'sensory-quick-row';
   let colorCount = 3;
-  const countBtns = [];
+  const countButtons = [];
 
   const pickers = document.createElement('div');
   pickers.className = 'custom-color-pickers';
@@ -449,21 +449,21 @@ export function buildCustomColorBuilder() {
   const syncCount = () => {
     secondaryP.label.hidden = colorCount < 4;
     extraP.label.hidden = colorCount < 5;
-    for (const button of countBtns) button.setAttribute('aria-pressed', String(Number(button.dataset.count) === colorCount));
+    for (const button of countButtons) button.setAttribute('aria-pressed', String(Number(button.dataset.count) === colorCount));
   };
 
   for (const count of [3, 4, 5]) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'sensory-quick-btn';
-    btn.dataset.count = String(count);
-    btn.textContent = `${count} colors`;
-    btn.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'sensory-quick-btn';
+    button.dataset.count = String(count);
+    button.textContent = `${count} colors`;
+    button.addEventListener('click', () => {
       colorCount = count;
       syncCount();
     });
-    countBtns.push(btn);
-    countRow.append(btn);
+    countButtons.push(button);
+    countRow.append(button);
   }
   syncCount();
 
@@ -476,11 +476,11 @@ export function buildCustomColorBuilder() {
   nameInput.placeholder = 'Theme name (optional)';
   nameInput.setAttribute('aria-label', 'Theme name');
 
-  const applyBtn = document.createElement('button');
-  applyBtn.type = 'button';
-  applyBtn.className = 'primary';
-  applyBtn.textContent = 'Apply my colors';
-  applyBtn.addEventListener('click', () => {
+  const applyButton = document.createElement('button');
+  applyButton.type = 'button';
+  applyButton.className = 'primary';
+  applyButton.textContent = 'Apply my colors';
+  applyButton.addEventListener('click', () => {
     const detail = {
       name: nameInput.value.trim() || 'My Theme',
       canvas: canvasP.input.value,
@@ -493,11 +493,11 @@ export function buildCustomColorBuilder() {
     status.textContent = 'Your custom colors are now active!';
   });
 
-  const moreBtn = document.createElement('button');
-  moreBtn.type = 'button';
-  moreBtn.className = 'tool-button';
-  moreBtn.textContent = 'Theme Library…';
-  moreBtn.addEventListener('click', () => {
+  const moreButton = document.createElement('button');
+  moreButton.type = 'button';
+  moreButton.className = 'tool-button';
+  moreButton.textContent = 'Theme Library…';
+  moreButton.addEventListener('click', () => {
     window.dispatchEvent(new Event('lcpc:open-theme-dialog'));
   });
 
@@ -505,7 +505,7 @@ export function buildCustomColorBuilder() {
   status.className = 'look-status';
   status.setAttribute('role', 'status');
 
-  actions.append(nameInput, applyBtn, moreBtn);
+  actions.append(nameInput, applyButton, moreButton);
   box.append(heading, countRow, pickers, actions, status);
   return box;
 }

@@ -1,4 +1,4 @@
-const cidr = (a, b, c, d, prefix) => `${a}.${b}.${c}.${d}/${prefix}`;
+const cidr = (part1, part2, part3, part4, prefix) => `${part1}.${part2}.${part3}.${part4}/${prefix}`;
 
 const PRIVATE_SUBNETS = Object.freeze([
   cidr(0, 0, 0, 0, 8),

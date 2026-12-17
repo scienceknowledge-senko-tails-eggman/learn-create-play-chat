@@ -244,16 +244,16 @@ function buildPrivacyControls(presence) {
   ];
 
   for (const choice of choices) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'presence-privacy-btn';
-    btn.textContent = choice.label;
-    btn.setAttribute('aria-pressed', String(activeChoice === choice.value));
-    btn.addEventListener('click', () => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'presence-privacy-btn';
+    button.textContent = choice.label;
+    button.setAttribute('aria-pressed', String(activeChoice === choice.value));
+    button.addEventListener('click', () => {
       setPresencePrivacyMode(choice.value);
       updatePresence().catch(() => {});
     });
-    buttonsRow.append(btn);
+    buttonsRow.append(button);
   }
   wrap.append(buttonsRow);
 
@@ -281,22 +281,22 @@ function renderRosterInto(container, presence) {
   title.textContent = t('Who is here now');
   const headerRight = document.createElement('div');
   headerRight.className = 'presence-roster-header-right';
-  const refreshBtn = document.createElement('button');
-  refreshBtn.type = 'button';
-  refreshBtn.className = 'presence-refresh-btn';
-  refreshBtn.textContent = '↻';
-  refreshBtn.title = t('Refresh list');
-  refreshBtn.setAttribute('aria-label', t('Refresh list'));
-  refreshBtn.addEventListener('click', () => {
-    refreshBtn.disabled = true;
+  const refreshButton = document.createElement('button');
+  refreshButton.type = 'button';
+  refreshButton.className = 'presence-refresh-btn';
+  refreshButton.textContent = '↻';
+  refreshButton.title = t('Refresh list');
+  refreshButton.setAttribute('aria-label', t('Refresh list'));
+  refreshButton.addEventListener('click', () => {
+    refreshButton.disabled = true;
     updatePresence().catch(() => {}).finally(() => {
-      refreshBtn.disabled = false;
+      refreshButton.disabled = false;
     });
   });
   const count = document.createElement('span');
   count.className = 'presence-roster-total';
   count.textContent = String(presence.total || 0);
-  headerRight.append(refreshBtn, count);
+  headerRight.append(refreshButton, count);
   header.append(title, headerRight);
   container.append(header);
 

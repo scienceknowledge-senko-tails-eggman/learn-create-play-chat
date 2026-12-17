@@ -20,24 +20,24 @@ class PillarStructureTest(unittest.TestCase):
         self.assertEqual(tuple(pillars.keys()), EXPECTED_PILLARS)
 
     def test_root_and_shared_guides_exist(self):
-        for rel_path in ("README.md", "AGENTS.md", "docs/STYLE_GUIDE.md", "pillars/shared/README.md"):
-            self.assertTrue((ROOT / rel_path).is_file(), f"Missing guide: {rel_path}")
+        for relative_path in ("README.md", "AGENTS.md", "docs/STYLE_GUIDE.md", "pillars/shared/README.md"):
+            self.assertTrue((ROOT / relative_path).is_file(), f"Missing guide: {relative_path}")
 
     def test_universal_ai_auto_detection_files_stay_concise(self):
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
         ai_files = manifest.get("aiEntryFiles", [])
         self.assertGreaterEqual(len(ai_files), 5)
-        for rel_path in ai_files:
-            path = ROOT / rel_path
-            with self.subTest(ai_file=rel_path):
-                self.assertTrue(path.is_file(), f"Missing AI instruction file: {rel_path}")
+        for relative_path in ai_files:
+            path = ROOT / relative_path
+            with self.subTest(ai_file=relative_path):
+                self.assertTrue(path.is_file(), f"Missing AI instruction file: {relative_path}")
                 text = path.read_text(encoding="utf-8")
                 line_count = len(text.splitlines())
-                if rel_path == "AGENTS.md":
+                if relative_path == "AGENTS.md":
                     self.assertLessEqual(line_count, 85, "Keep AGENTS.md concise and readable.")
                 else:
                     self.assertIn("AGENTS.md", text)
-                    self.assertLessEqual(line_count, 35, f"Keep {rel_path} as a short pointer card.")
+                    self.assertLessEqual(line_count, 35, f"Keep {relative_path} as a short pointer card.")
         self.assertTrue((ROOT / ".github" / "pull_request_template.md").is_file())
 
     def test_every_pillar_has_guides_pages_and_backend_modules(self):
@@ -69,17 +69,17 @@ class PillarStructureTest(unittest.TestCase):
                 continue
             text = html_file.read_text(encoding="utf-8")
             for _, ref in re.findall(r'(href|src)="(\./[^"#?]+)', text):
-                rel = ref[2:].rstrip("/")
-                if not rel or rel.startswith(CDN_PREFIXES):
+                relative_path = ref[2:].rstrip("/")
+                if not relative_path or relative_path.startswith(CDN_PREFIXES):
                     continue
-                if rel == "games/godot":
-                    rel = "games/godot/index.html"
+                if relative_path == "games/godot":
+                    relative_path = "games/godot/index.html"
                 with self.subTest(page=str(html_file.relative_to(ROOT)), ref=ref):
-                    self.assertIn(rel, known_assets, f"Broken local reference {ref} in {html_file}")
+                    self.assertIn(relative_path, known_assets, f"Broken local reference {ref} in {html_file}")
 
     def test_cdn_assets_folder_stays_intact(self):
-        for rel_dir in ("prototype/media", "prototype/i18n", "prototype/games/godot/editor"):
-            self.assertTrue((ROOT / rel_dir).is_dir(), f"Missing CDN asset folder {rel_dir}")
+        for relative_folder in ("prototype/media", "prototype/i18n", "prototype/games/godot/editor"):
+            self.assertTrue((ROOT / relative_folder).is_dir(), f"Missing CDN asset folder {relative_folder}")
 
 
 if __name__ == "__main__":

@@ -83,11 +83,11 @@ async function bodyFor(request, url) {
   const secFetchSite = (request.headers.get('Sec-Fetch-Site') || '').trim().toLowerCase();
   const contentType = request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
   const origin = (request.headers.get('Origin') || '').trim();
-  const ua = request.headers.get('User-Agent') || '';
+  const userAgent = request.headers.get('User-Agent') || '';
   const allowedNullOrigin = origin.toLowerCase() === 'null'
     && secFetchSite !== 'cross-site'
     && contentType === 'application/json'
-    && (secFetchSite === 'same-origin' || request.headers.get('X-LCPC-Request') === '1' || ua.includes('LearnCreatePlayChatNative/'));
+    && (secFetchSite === 'same-origin' || request.headers.get('X-LCPC-Request') === '1' || userAgent.includes('LearnCreatePlayChatNative/'));
   if (secFetchSite === 'cross-site' || (origin && origin !== url.origin && !allowedNullOrigin)) {
     fail(403, 'Open Learn Create Play Chat to make this request.');
   }

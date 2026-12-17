@@ -625,14 +625,14 @@ async function findPeople(query) {
     const personBadge = createDeviceBadge(person.device);
     if (personBadge) item.append(' ', personBadge);
     if (person.canMessage) {
-      const msg = node('button',t('Message'),'secondary');
-      msg.type='button';
-      msg.addEventListener('click', launch(async () => {
+      const message = node('button',t('Message'),'secondary');
+      message.type='button';
+      message.addEventListener('click', launch(async () => {
         const {room} = await request('/api/direct/start',{handle:person.handle});
         await loadRooms();
         openRoom(room,true);
       }));
-      item.append(msg);
+      item.append(message);
     }
     list.append(item);
   }
@@ -702,14 +702,14 @@ function applyBootstrap(sessionInfo, nextRooms) {
 
 function showStartupRetry(error) {
   status.replaceChildren(document.createTextNode(t(error?.message || 'Community is temporarily unavailable. Try again.') + ' '));
-  const retryBtn = node('button', t('Try again'), 'secondary');
-  retryBtn.type = 'button';
-  retryBtn.style.marginInlineStart = '8px';
-  retryBtn.addEventListener('click', () => {
+  const retryButton = node('button', t('Try again'), 'secondary');
+  retryButton.type = 'button';
+  retryButton.style.marginInlineStart = '8px';
+  retryButton.addEventListener('click', () => {
     status.textContent = t('Connecting to Community…');
     startup().catch(showStartupRetry);
   });
-  status.append(retryBtn);
+  status.append(retryButton);
 }
 
 const cachedRooms = readPublicRooms();

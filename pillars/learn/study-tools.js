@@ -12,7 +12,7 @@ const BOARD_WIDTH = 1000,
   BOARD_HEIGHT = 660;
 function svg(tag, fields = {}) {
   const element = document.createElementNS(SVG, tag);
-  for (const [key, val] of Object.entries(fields)) element.setAttribute(key, val);
+  for (const [key, value] of Object.entries(fields)) element.setAttribute(key, value);
   return element;
 }
 function button(label, handler) {
@@ -139,10 +139,10 @@ export function notebookTools(input) {
 
 function shape(mark) {
   const { points, color, id } = mark;
-  const first = points[0].map((v, i) => v * (i ? BOARD_HEIGHT : BOARD_WIDTH));
-  const last = points.at(-1).map((v, i) => v * (i ? BOARD_HEIGHT : BOARD_WIDTH));
-  const dx = last[0] - first[0],
-    dy = last[1] - first[1];
+  const first = points[0].map((value, i) => value * (i ? BOARD_HEIGHT : BOARD_WIDTH));
+  const last = points.at(-1).map((value, i) => value * (i ? BOARD_HEIGHT : BOARD_WIDTH));
+  const width = last[0] - first[0],
+    height = last[1] - first[1];
   const properties = {
     stroke: color,
     'stroke-width': 3.4,
@@ -156,20 +156,20 @@ function shape(mark) {
       ...properties,
       x: Math.min(first[0], last[0]),
       y: Math.min(first[1], last[1]),
-      width: Math.abs(dx),
-      height: Math.abs(dy),
+      width: Math.abs(width),
+      height: Math.abs(height),
       rx: 7,
     });
   } else if (mark.shape === 'ellipse') {
     node = svg('ellipse', {
       ...properties,
-      cx: first[0] + dx / 2,
-      cy: first[1] + dy / 2,
-      rx: Math.abs(dx) / 2,
-      ry: Math.abs(dy) / 2,
+      cx: first[0] + width / 2,
+      cy: first[1] + height / 2,
+      rx: Math.abs(width) / 2,
+      ry: Math.abs(height) / 2,
     });
   } else if (mark.shape === 'arrow') {
-    const angle = Math.atan2(dy, dx),
+    const angle = Math.atan2(height, width),
       end = last.join(',');
     const tip = (offset) =>
       [last[0] - 17 * Math.cos(angle + offset), last[1] - 17 * Math.sin(angle + offset)].join(',');
@@ -256,16 +256,16 @@ export function whiteboard(root, editor, update) {
     zoom = Math.max(1, Math.min(2.5, zoom * scale));
     root.style.setProperty('--board-zoom', zoom.toFixed(2));
   }
-  function point(e) {
+  function point(event) {
     const bounds = image.getBoundingClientRect();
-    return [(e.clientX - bounds.left) / bounds.width, (e.clientY - bounds.top) / bounds.height].map((p) =>
-      Math.max(0, Math.min(1, p)),
+    return [(event.clientX - bounds.left) / bounds.width, (event.clientY - bounds.top) / bounds.height].map((fraction) =>
+      Math.max(0, Math.min(1, fraction)),
     );
   }
-  function advance(p) {
+  function advance(spot) {
     if (!points) return;
-    if (mode === 'pen' && points.length < 200) points.push(p);
-    else points[points.length - 1] = p;
+    if (mode === 'pen' && points.length < 200) points.push(spot);
+    else points[points.length - 1] = spot;
     if (points.length > 1) preview.replaceChildren(shape({ shape: mode, color, points }));
   }
   async function finish() {
@@ -292,25 +292,25 @@ export function whiteboard(root, editor, update) {
     undo.disabled = !added.length;
     render(drawings.filter((item) => item.id !== mark));
   }
-  image.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || drawPending) return;
+  image.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0 || drawPending) return;
     if (mode === 'erase') {
-      if (e.target.dataset.mark) void erase(e.target.dataset.mark);
+      if (event.target.dataset.mark) void erase(event.target.dataset.mark);
       return;
     }
     image.focus({ preventScroll: true });
-    active = e.pointerId;
-    const start = point(e);
+    active = event.pointerId;
+    const start = point(event);
     points = mode === 'pen' ? [start] : [start, start];
     image.setPointerCapture(active);
   });
-  image.addEventListener('pointermove', (e) => {
-    if (e.pointerId === active) advance(point(e));
+  image.addEventListener('pointermove', (event) => {
+    if (event.pointerId === active) advance(point(event));
   });
-  image.addEventListener('pointerup', (e) => {
-    if (e.pointerId !== active) return;
+  image.addEventListener('pointerup', (event) => {
+    if (event.pointerId !== active) return;
     active = undefined;
-    advance(point(e));
+    advance(point(event));
     void finish();
   });
   image.addEventListener('lostpointercapture', () => {
@@ -325,26 +325,26 @@ export function whiteboard(root, editor, update) {
   image.addEventListener('blur', () => {
     cursor.style.display = 'none';
   });
-  image.addEventListener('keydown', (e) => {
+  image.addEventListener('keydown', (event) => {
     const motion = {
       ArrowLeft: [-0.025, 0],
       ArrowRight: [0.025, 0],
       ArrowUp: [0, -0.025],
       ArrowDown: [0, 0.025],
-    }[e.key];
+    }[event.key];
     if (motion) {
-      e.preventDefault();
+      event.preventDefault();
       position = position.map((value, i) => Math.max(0, Math.min(1, value + motion[i])));
       cursor.setAttribute('cx', position[0] * BOARD_WIDTH);
       cursor.setAttribute('cy', position[1] * BOARD_HEIGHT);
       advance(position);
-    } else if (e.key === 'Enter' && mode !== 'erase') {
-      e.preventDefault();
+    } else if (event.key === 'Enter' && mode !== 'erase') {
+      event.preventDefault();
       if (points) {
         advance(position);
         void finish();
       } else points = [position, position];
-    } else if (e.key === 'Escape') {
+    } else if (event.key === 'Escape') {
       points = undefined;
       preview.replaceChildren();
     }

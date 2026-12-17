@@ -85,7 +85,7 @@ function clamp01(value) {
   return THREE.MathUtils.clamp(value, 0, 1);
 }
 
-function calcScore(level, progress, solved, mistakes) {
+function calculateScore(level, progress, solved, mistakes) {
   const max = LEVEL_MAX_SCORE[normalizeLevel(level)];
   if (solved) {
     const penalty = Math.min(Math.round(max * 0.45), mistakes * Math.round(max * 0.12));
@@ -94,7 +94,7 @@ function calcScore(level, progress, solved, mistakes) {
   return Math.max(0, Math.round(max * 0.65 * clamp01(progress)) - mistakes * 10);
 }
 
-function calcRank(solved, mistakes) {
+function calculateRank(solved, mistakes) {
   if (!solved) return '';
   if (mistakes === 0) return 'S';
   if (mistakes <= 2) return 'A';
@@ -140,15 +140,15 @@ function makeArena(topicId, level) {
   const beacons = [];
   const pylonCount = tier === 0 ? 2 : tier === 1 ? 4 : 6;
   for (let i = 0; i < pylonCount; i++) {
-    const a = (i / pylonCount) * Math.PI * 2 + Math.PI / 4;
-    const px = Math.cos(a) * (radius - 0.22);
-    const pz = Math.sin(a) * (radius - 0.22);
-    const h = 0.24 + tier * 0.16;
+    const angle = (i / pylonCount) * Math.PI * 2 + Math.PI / 4;
+    const pylonX = Math.cos(angle) * (radius - 0.22);
+    const pylonZ = Math.sin(angle) * (radius - 0.22);
+    const pylonHeight = 0.24 + tier * 0.16;
     const orb = art.style === 'pixel'
-      ? shinyBox(art.accent, px, h + 0.14, pz, 0.14, 0.14, 0.14, 0.9)
-      : glowBall(art.accent, px, h + 0.12, pz, 0.075, 0.9);
-    base.add(cylinder(floorPair[1], px, h / 2, pz, 0.07, h), orb);
-    beacons.push({ orb, baseY: h + 0.12, phase: i * 1.1 });
+      ? shinyBox(art.accent, pylonX, pylonHeight + 0.14, pylonZ, 0.14, 0.14, 0.14, 0.9)
+      : glowBall(art.accent, pylonX, pylonHeight + 0.12, pylonZ, 0.075, 0.9);
+    base.add(cylinder(floorPair[1], pylonX, pylonHeight / 2, pylonZ, 0.07, pylonHeight), orb);
+    beacons.push({ orb, baseY: pylonHeight + 0.12, phase: i * 1.1 });
   }
 
   const sparks = Array.from({ length: 12 }, (_, i) => {
@@ -161,21 +161,21 @@ function makeArena(topicId, level) {
   });
 
   function updateArena(clock, burst) {
-    for (const b of beacons) {
-      b.orb.position.y = b.baseY + Math.sin(clock * 2.2 + b.phase) * 0.04;
+    for (const beacon of beacons) {
+      beacon.orb.position.y = beacon.baseY + Math.sin(clock * 2.2 + beacon.phase) * 0.04;
     }
     const showBurst = burst > 0 && burst < 1;
-    for (const s of sparks) {
-      s.spark.visible = showBurst;
+    for (const sparkItem of sparks) {
+      sparkItem.spark.visible = showBurst;
       if (!showBurst) continue;
-      const arc = burst * s.lift - burst * burst * 1.3;
-      s.spark.position.set(
-        Math.cos(s.angle) * burst * s.spread,
+      const arc = burst * sparkItem.lift - burst * burst * 1.3;
+      sparkItem.spark.position.set(
+        Math.cos(sparkItem.angle) * burst * sparkItem.spread,
         0.95 + Math.max(-0.4, arc),
-        Math.sin(s.angle) * burst * s.spread,
+        Math.sin(sparkItem.angle) * burst * sparkItem.spread,
       );
-      s.spark.scale.setScalar(Math.max(0.05, 1 - burst));
-      s.spark.rotation.y = burst * 7;
+      sparkItem.spark.scale.setScalar(Math.max(0.05, 1 - burst));
+      sparkItem.spark.rotation.y = burst * 7;
     }
   }
 
@@ -230,7 +230,7 @@ function buildRobotics(level) {
   let stopGate;
   let restartGate;
   if (tier >= 1) {
-    for (const mx of [-1.2, -0.5, 0.2, 0.9]) extras.push(box(COLORS.snow, mx, 0.09, 0, 0.06, 0.02, 1.18));
+    for (const stripeX of [-1.2, -0.5, 0.2, 0.9]) extras.push(box(COLORS.snow, stripeX, 0.09, 0, 0.06, 0.02, 1.18));
     stopGate = tagInteractive(
       group(
         cylinder(COLORS.rose, 0.62, 0.55, 0.68, 0.06, 1.1),
@@ -272,7 +272,7 @@ function buildRobotics(level) {
     tone: 'info',
   };
 
-  function distCm() {
+  function measureDistanceCm() {
     return Math.max(4, Math.round(28 - state.pos * 23));
   }
 
@@ -321,18 +321,18 @@ function buildRobotics(level) {
     }
     if (action === 'brake') {
       state.moving = false;
-      const cm = distCm();
+      const distanceCm = measureDistanceCm();
       const [minOk, maxOk] = tier === 0 ? [8, 15] : [10, 12];
-      if (cm >= minOk && cm <= maxOk) {
+      if (distanceCm >= minOk && distanceCm <= maxOk) {
         state.solved = true;
-        state.feedback = `Perfect stop at ${cm} cm! Obstacle avoided.`;
+        state.feedback = `Perfect stop at ${distanceCm} cm! Obstacle avoided.`;
         state.tone = 'win';
         return { event: 'win' };
       }
       state.mistakes += 1;
-      state.feedback = cm > maxOk
-        ? `Stopped too early at ${cm} cm! Roll closer (${minOk}–${maxOk} cm).`
-        : `Too close (${cm} cm)! Reset and brake earlier.`;
+      state.feedback = distanceCm > maxOk
+        ? `Stopped too early at ${distanceCm} cm! Roll closer (${minOk}–${maxOk} cm).`
+        : `Too close (${distanceCm} cm)! Reset and brake earlier.`;
       state.tone = 'warn';
       return { event: 'mistake' };
     }
@@ -346,12 +346,12 @@ function buildRobotics(level) {
     return { event: 'none' };
   }
 
-  function tick(dt) {
+  function tick(seconds) {
     if (state.solved) return null;
     if (tier === 2) {
       if (state.stopArmed && state.restartArmed) {
-        state.holdTime += dt;
-        state.pos = THREE.MathUtils.lerp(state.pos, 0.72, Math.min(1, dt * 3));
+        state.holdTime += seconds;
+        state.pos = THREE.MathUtils.lerp(state.pos, 0.72, Math.min(1, seconds * 3));
         if (state.holdTime >= 2.0) {
           state.solved = true;
           state.feedback = 'Hysteresis buffer stabilized the rover! Zero motor chatter.';
@@ -365,7 +365,7 @@ function buildRobotics(level) {
     }
     if (!state.moving) return null;
     const speed = tier === 0 ? 0.19 : 0.27;
-    state.pos = Math.min(1, state.pos + dt * speed);
+    state.pos = Math.min(1, state.pos + seconds * speed);
     if (state.pos >= 0.96) {
       state.pos = 0.2;
       state.crashed = true;
@@ -404,8 +404,8 @@ function buildRobotics(level) {
     return {
       progress: state.solved ? 1 : progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: tier === 0
@@ -413,7 +413,7 @@ function buildRobotics(level) {
         : tier === 1
           ? 'Stop right on the 10–12 cm threshold boundary.'
           : 'Arm both Stop (9 cm) and Restart (13 cm) buffer gates.',
-      readout: `${distCm()} cm · ${state.solved ? 'CLEARED' : state.moving ? 'MOVING' : 'STOPPED'}`,
+      readout: `${measureDistanceCm()} cm · ${state.solved ? 'CLEARED' : state.moving ? 'MOVING' : 'STOPPED'}`,
     };
   }
 
@@ -542,9 +542,9 @@ function buildEngineering(level) {
       return { event: 'step' };
     }
     if (action.startsWith('bay-')) {
-      const idx = Number(action.slice(4));
-      if (!state.aLocked[idx]) state.aLocked[idx] = true;
-      else if (tier === 2 && !state.bLocked[idx]) state.bLocked[idx] = true;
+      const slot = Number(action.slice(4));
+      if (!state.aLocked[slot]) state.aLocked[slot] = true;
+      else if (tier === 2 && !state.bLocked[slot]) state.bLocked[slot] = true;
     } else if (action === 'lock-a') {
       const next = state.aLocked.indexOf(false);
       if (next >= 0) state.aLocked[next] = true;
@@ -560,9 +560,9 @@ function buildEngineering(level) {
     return { event: 'step' };
   }
 
-  function tick(dt) {
+  function tick(seconds) {
     if (tier === 2) {
-      state.windTimer += dt;
+      state.windTimer += seconds;
       if (state.windTimer >= 3.5) {
         state.windTimer = 0;
         state.windDir *= -1;
@@ -616,8 +616,8 @@ function buildEngineering(level) {
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: tier === 0
@@ -716,11 +716,11 @@ function buildMath(level) {
     }
 
     function animate(step, clock = 0, live = false) {
-      quarters.forEach((q, i) => {
-        const on = live ? state.selected[i] : (step >= 0.5 && i < 2);
-        q.material.color.set(on ? COLORS.mint : COLORS.snow);
-        q.material.emissive.set(on ? COLORS.mint : '#000000');
-        q.position.y = (on ? 0.65 + (live ? 0 : step * 0.25) : 0.35) + (on ? Math.sin(clock * 3 + i) * 0.03 : 0);
+      quarters.forEach((quarter, i) => {
+        const isPicked = live ? state.selected[i] : (step >= 0.5 && i < 2);
+        quarter.material.color.set(isPicked ? COLORS.mint : COLORS.snow);
+        quarter.material.emissive.set(isPicked ? COLORS.mint : '#000000');
+        quarter.position.y = (isPicked ? 0.65 + (live ? 0 : step * 0.25) : 0.35) + (isPicked ? Math.sin(clock * 3 + i) * 0.03 : 0);
       });
       topHalf[0].position.y = 0.35 + (live ? 0.3 : step * 0.5);
     }
@@ -731,8 +731,8 @@ function buildMath(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Shade quarters on the front bar to equal 1/2.',
@@ -771,7 +771,7 @@ function buildMath(level) {
       wedge.rotation.y = angle;
       return { wedge, angle };
     });
-    const wheel = group(crust, ...slices.map((s) => s.wedge));
+    const wheel = group(crust, ...slices.map((slice) => slice.wedge));
     const state = {
       picked: Array(8).fill(false),
       solved: false,
@@ -819,11 +819,11 @@ function buildMath(level) {
     function animate(step, clock = 0, live = false) {
       wheel.rotation.y = clock * 0.24;
       slices.forEach(({ wedge, angle }, i) => {
-        const on = live ? state.picked[i] : i < Math.round(step * 6);
-        wedge.children[0].material.color.set(on ? COLORS.rose : COLORS.snow);
-        wedge.children[0].material.emissive.set(on ? COLORS.rose : '#000000');
-        const gap = on ? 0.2 : 0.04;
-        wedge.position.set(Math.cos(-angle) * gap, on ? 0.28 + Math.sin(clock * 3 + i) * 0.03 : 0, Math.sin(-angle) * gap);
+        const isPicked = live ? state.picked[i] : i < Math.round(step * 6);
+        wedge.children[0].material.color.set(isPicked ? COLORS.rose : COLORS.snow);
+        wedge.children[0].material.emissive.set(isPicked ? COLORS.rose : '#000000');
+        const gap = isPicked ? 0.2 : 0.04;
+        wedge.position.set(Math.cos(-angle) * gap, isPicked ? 0.28 + Math.sin(clock * 3 + i) * 0.03 : 0, Math.sin(-angle) * gap);
       });
     }
 
@@ -833,8 +833,8 @@ function buildMath(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Click slices on the 8-slice pizza to match 3/4.',
@@ -926,8 +926,8 @@ function buildMath(level) {
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: 'Balance 1/2 of a 600 g loaf (300 g) using eighths of an 800 g loaf.',
@@ -954,13 +954,13 @@ function buildScience(level) {
   const tier = tierOf(level);
   if (tier === 0) {
     const molecules = Array.from({ length: 18 }, (_, index) => {
-      const mol = group(
+      const molecule = group(
         glowBall(COLORS.sky, 0, 0, 0, 0.14, 0.55),
         ball(COLORS.snow, -0.12, 0.1, 0, 0.08),
         ball(COLORS.snow, 0.12, 0.1, 0, 0.08),
       );
-      mol.rotation.y = index * 1.9;
-      return mol;
+      molecule.rotation.y = index * 1.9;
+      return molecule;
     });
     const heaterRing = tagInteractive(ring(COLORS.sky, 0, 0.08, 0, 1.48, 0.065), 'heat', 'Click thermal ring to heat');
     heaterRing.rotation.x = Math.PI / 2;
@@ -1017,22 +1017,22 @@ function buildScience(level) {
 
     function animate(step, clock = 0, live = false) {
       const phase = live ? clamp01((state.temp + 10) / 115) : step;
-      molecules.forEach((mol, i) => {
-        const gx = (i % 3) - 1;
-        const gy = Math.floor(i / 9);
-        const gz = (Math.floor(i / 3) % 3) - 1;
-        const solid = new THREE.Vector3(gx * 0.56, 0.35 + gy * 0.56, gz * 0.56);
-        const a = i * 1.6 + clock * 0.9;
-        const r = 0.42 + (i % 4) * 0.26;
-        const liquid = new THREE.Vector3(Math.cos(a) * r, 0.32 + Math.sin(clock * 2.5 + i) * 0.14, Math.sin(a) * r);
-        const ga = i * 2.1 + clock * 2.2;
-        const gas = new THREE.Vector3(Math.cos(ga) * (0.7 + (i % 3) * 0.45), 0.7 + ((i * 5 + clock * 4) % 16) * 0.12, Math.sin(ga) * (0.7 + (i % 3) * 0.45));
-        mol.position.lerpVectors(solid, liquid, clamp01(phase * 2)).lerp(gas, clamp01(phase * 2 - 1));
-        mol.rotation.y = i + clock * (0.4 + phase * 2.4);
+      molecules.forEach((molecule, i) => {
+        const gridX = (i % 3) - 1;
+        const gridY = Math.floor(i / 9);
+        const gridZ = (Math.floor(i / 3) % 3) - 1;
+        const solid = new THREE.Vector3(gridX * 0.56, 0.35 + gridY * 0.56, gridZ * 0.56);
+        const liquidAngle = i * 1.6 + clock * 0.9;
+        const liquidRadius = 0.42 + (i % 4) * 0.26;
+        const liquid = new THREE.Vector3(Math.cos(liquidAngle) * liquidRadius, 0.32 + Math.sin(clock * 2.5 + i) * 0.14, Math.sin(liquidAngle) * liquidRadius);
+        const gasAngle = i * 2.1 + clock * 2.2;
+        const gas = new THREE.Vector3(Math.cos(gasAngle) * (0.7 + (i % 3) * 0.45), 0.7 + ((i * 5 + clock * 4) % 16) * 0.12, Math.sin(gasAngle) * (0.7 + (i % 3) * 0.45));
+        molecule.position.lerpVectors(solid, liquid, clamp01(phase * 2)).lerp(gas, clamp01(phase * 2 - 1));
+        molecule.rotation.y = i + clock * (0.4 + phase * 2.4);
       });
-      const col = phase < 0.3 ? COLORS.sky : phase < 0.75 ? COLORS.amber : COLORS.coral;
-      heaterRing.material.color.set(col);
-      heaterRing.material.emissive.set(col);
+      const heaterColor = phase < 0.3 ? COLORS.sky : phase < 0.75 ? COLORS.amber : COLORS.coral;
+      heaterRing.material.color.set(heaterColor);
+      heaterRing.material.emissive.set(heaterColor);
     }
 
     function getStatus() {
@@ -1042,8 +1042,8 @@ function buildScience(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Guide water through Ice → Liquid → Gas in order.',
@@ -1085,8 +1085,8 @@ function buildScience(level) {
       'Click the warm control bottle',
     );
     const drops = Array.from({ length: 12 }, (_, i) => {
-      const a = (i / 12) * Math.PI * 2;
-      return glowBall(COLORS.sky, -0.95 + Math.cos(a) * 0.56, 0.45 + (i % 4) * 0.32, Math.sin(a) * 0.56, 0.065, 0.85);
+      const angle = (i / 12) * Math.PI * 2;
+      return glowBall(COLORS.sky, -0.95 + Math.cos(angle) * 0.56, 0.45 + (i % 4) * 0.32, Math.sin(angle) * 0.56, 0.065, 0.85);
     });
     const state = {
       wiped: false,
@@ -1162,8 +1162,8 @@ function buildScience(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Run a fair condensation test on the sealed cold bottle.',
@@ -1264,11 +1264,11 @@ function buildScience(level) {
     iceCube.scale.setScalar(Math.max(0.22, 1 - melt * 0.65));
     iceCube.position.y = 0.75 + (1 - melt) * 0.22 + Math.sin(clock * 2.5) * 0.03;
     waterPool.scale.y = 0.4 + melt * 1.1;
-    vapor.forEach((v, i) => {
-      v.visible = isOpen;
-      const p = (clock * 0.9 + i / 6) % 1;
-      v.position.set(-0.35 + Math.sin(clock * 3 + i) * 0.26, 1.65 + p * 1.1, Math.cos(clock * 2 + i) * 0.2);
-      v.scale.setScalar(Math.max(0.05, 1 - p * 0.8));
+    vapor.forEach((puff, i) => {
+      puff.visible = isOpen;
+      const rise = (clock * 0.9 + i / 6) % 1;
+      puff.position.set(-0.35 + Math.sin(clock * 3 + i) * 0.26, 1.65 + rise * 1.1, Math.cos(clock * 2 + i) * 0.2);
+      puff.scale.setScalar(Math.max(0.05, 1 - rise * 0.8));
     });
   }
 
@@ -1277,8 +1277,8 @@ function buildScience(level) {
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: 'Verify sealed melting (0 °C, 250 g), then open lid to test vapor loss.',
@@ -1363,14 +1363,14 @@ function buildFarming(level) {
     }
 
     function animate(step, clock = 0, live = false) {
-      const g = live ? (0.35 + (state.sun > 0 ? 0.35 : 0) + (state.water === 1 ? 0.35 : 0)) : 0.3 + step * 0.7;
-      sprout.plant.scale.set(0.8 + g * 0.25, g, 0.8 + g * 0.25);
+      const growth = live ? (0.35 + (state.sun > 0 ? 0.35 : 0) + (state.water === 1 ? 0.35 : 0)) : 0.3 + step * 0.7;
+      sprout.plant.scale.set(0.8 + growth * 0.25, growth, 0.8 + growth * 0.25);
       sprout.plant.rotation.z = Math.sin(clock * 2) * 0.05;
       sun.rotation.y = clock * 0.7;
-      drops.forEach((d, i) => {
-        const p = (clock * 1.4 + i * 0.2) % 1;
-        d.position.y = 1.9 - p * 1.5;
-        d.visible = live ? state.water > 0 : step >= 0.35;
+      drops.forEach((drop, i) => {
+        const fall = (clock * 1.4 + i * 0.2) % 1;
+        drop.position.y = 1.9 - fall * 1.5;
+        drop.visible = live ? state.water > 0 : step >= 0.35;
       });
     }
 
@@ -1379,8 +1379,8 @@ function buildFarming(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Give the seedling sunlight and moist (not soaked!) soil.',
@@ -1468,9 +1468,9 @@ function buildFarming(level) {
       sprout.leafL.rotation.z = droop;
       sprout.leafR.rotation.z = -droop;
       sprout.plant.rotation.z = ok ? Math.sin(clock * 2) * 0.04 : 0.25;
-      bubbles.forEach((b, i) => {
-        b.visible = ok;
-        b.position.y = 0.6 + ((clock * 1.1 + i * 0.2) % 1) * 0.9;
+      bubbles.forEach((bubble, i) => {
+        bubble.visible = ok;
+        bubble.position.y = 0.6 + ((clock * 1.1 + i * 0.2) % 1) * 0.9;
       });
     }
 
@@ -1479,8 +1479,8 @@ function buildFarming(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Fix the drooping seedling in soaked soil without overwatering.',
@@ -1554,12 +1554,12 @@ function buildFarming(level) {
   }
 
   function animate(step, clock = 0, live = false) {
-    const w = live ? (state.day / 7) : (0.25 + step * 0.75);
-    dimPlants.forEach((p, i) => { p.plant.scale.set(0.68, 0.5 + w * 0.95, 0.68); p.plant.rotation.z = 0.14 + Math.sin(clock * 2 + i) * 0.05; });
-    brightPlants.forEach((p, i) => { p.plant.scale.set(1.12, 0.45 + w * 0.58, 1.12); p.plant.rotation.z = Math.sin(clock * 1.8 + i) * 0.03; });
-    const c = (live ? state.tempMatched : step >= 0.5) ? COLORS.mint : COLORS.coral;
-    thermoBox.material.color.set(c);
-    thermoBox.material.emissive.set(c);
+    const week = live ? (state.day / 7) : (0.25 + step * 0.75);
+    dimPlants.forEach((pot, i) => { pot.plant.scale.set(0.68, 0.5 + week * 0.95, 0.68); pot.plant.rotation.z = 0.14 + Math.sin(clock * 2 + i) * 0.05; });
+    brightPlants.forEach((pot, i) => { pot.plant.scale.set(1.12, 0.45 + week * 0.58, 1.12); pot.plant.rotation.z = Math.sin(clock * 1.8 + i) * 0.03; });
+    const thermoColor = (live ? state.tempMatched : step >= 0.5) ? COLORS.mint : COLORS.coral;
+    thermoBox.material.color.set(thermoColor);
+    thermoBox.material.emissive.set(thermoColor);
   }
 
   function getStatus() {
@@ -1567,8 +1567,8 @@ function buildFarming(level) {
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: 'Control temperature first, then run a fair 7-day light trial.',
@@ -1577,7 +1577,7 @@ function buildFarming(level) {
   }
 
   return {
-    model: group(dimBed, brightBed, thermoBox, ...dimPlants.map((p) => p.plant), ...brightPlants.map((p) => p.plant)),
+    model: group(dimBed, brightBed, thermoBox, ...dimPlants.map((pot) => pot.plant), ...brightPlants.map((pot) => pot.plant)),
     actions: [
       { label: 'Match Temp (22 °C)', id: 'match-temp' },
       { label: 'Run 7-Day Trial', id: 'run-week' },
@@ -1641,12 +1641,12 @@ function buildTechnology(level) {
     }
 
     function animate(step, clock = 0, live = false) {
-      const prog = live ? state.stepIdx / 3 : step;
-      pads.forEach((p, i) => {
-        const done = live ? order.indexOf(p.userData.hitAction) < state.stepIdx : i <= Math.floor(step * 2);
-        p.position.y = (done ? 1.08 : 0.72) + Math.sin(clock * 3 + i) * 0.04;
+      const progress = live ? state.stepIdx / 3 : step;
+      pads.forEach((pad, i) => {
+        const done = live ? order.indexOf(pad.userData.hitAction) < state.stepIdx : i <= Math.floor(step * 2);
+        pad.position.y = (done ? 1.08 : 0.72) + Math.sin(clock * 3 + i) * 0.04;
       });
-      orb.position.set(-1.5 + prog * 3, 1.95 + Math.sin(clock * 5) * 0.1, 0.2);
+      orb.position.set(-1.5 + progress * 3, 1.95 + Math.sin(clock * 5) * 0.1, 0.2);
       orb.rotation.y = clock * 3;
     }
 
@@ -1655,8 +1655,8 @@ function buildTechnology(level) {
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Execute Open → Type → Send in exact algorithm order.',
@@ -1750,8 +1750,8 @@ function buildTechnology(level) {
     }
 
     function animate(step, clock = 0, live = false) {
-      const p = live ? (state.cleared / drafts.length) : step;
-      draftCube.position.x = -1.4 + p * 2.2;
+      const progress = live ? (state.cleared / drafts.length) : step;
+      draftCube.position.x = -1.4 + progress * 2.2;
       draftCube.rotation.y = clock * 2;
       trimGate.rotation.x = clock * 1.5;
       const active = live ? state.trimmed : step >= 0.45;
@@ -1762,16 +1762,16 @@ function buildTechnology(level) {
 
     function getStatus() {
       const progress = (state.trimmed ? 0.25 : 0) + (state.cleared / drafts.length) * 0.75;
-      const cur = drafts[Math.min(drafts.length - 1, state.idx)];
+      const current = drafts[Math.min(drafts.length - 1, state.idx)];
       return {
         progress,
         solved: state.solved,
-        score: calcScore(level, progress, state.solved, state.mistakes),
-        rank: calcRank(state.solved, state.mistakes),
+        score: calculateScore(level, progress, state.solved, state.mistakes),
+        rank: calculateRank(state.solved, state.mistakes),
         feedback: state.feedback,
         tone: state.tone,
         mission: 'Trim outer spaces and filter 3 incoming drafts accurately.',
-        readout: state.solved ? '3/3 FILTERED!' : `DRAFT: ${cur.label}`,
+        readout: state.solved ? '3/3 FILTERED!' : `DRAFT: ${current.label}`,
       };
     }
 
@@ -1836,17 +1836,17 @@ function buildTechnology(level) {
       state.tone = 'warn';
       return { event: 'mistake' };
     }
-    const pkt = packets[state.idx];
-    const ok = (action === 'save' && !pkt.dup) || (action === 'dedup' && pkt.dup);
+    const packet = packets[state.idx];
+    const ok = (action === 'save' && !packet.dup) || (action === 'dedup' && packet.dup);
     if (!ok) {
       state.mistakes += 1;
-      state.feedback = pkt.dup
-        ? `${pkt.id} was already saved! Return the cached receipt (Deduplicate).`
-        : `${pkt.id} has a brand-new ID — Save it as a new entry!`;
+      state.feedback = packet.dup
+        ? `${packet.id} was already saved! Return the cached receipt (Deduplicate).`
+        : `${packet.id} has a brand-new ID — Save it as a new entry!`;
       state.tone = 'warn';
       return { event: 'mistake' };
     }
-    if (!pkt.dup) state.saved += 1;
+    if (!packet.dup) state.saved += 1;
     state.idx += 1;
     if (state.idx >= packets.length) {
       state.solved = true;
@@ -1854,14 +1854,14 @@ function buildTechnology(level) {
       state.tone = 'win';
       return { event: 'win' };
     }
-    state.feedback = `Handled ${pkt.id}! Next packet: ${packets[state.idx].id}`;
+    state.feedback = `Handled ${packet.id}! Next packet: ${packets[state.idx].id}`;
     state.tone = 'info';
     return { event: 'step' };
   }
 
   function animate(step, clock = 0, live = false) {
-    const p = live ? (state.idx / packets.length) : step;
-    packetBox.position.set(-1.6 + p * 2.3, 1.0 + Math.sin(clock * 4) * 0.1, 0);
+    const progress = live ? (state.idx / packets.length) : step;
+    packetBox.position.set(-1.6 + progress * 2.3, 1.0 + Math.sin(clock * 4) * 0.1, 0);
     packetBox.rotation.y = clock * 2.5;
     shield.visible = live ? state.idGuard : step >= 0.45;
     shield.rotation.y = clock * 1.8;
@@ -1869,16 +1869,16 @@ function buildTechnology(level) {
 
   function getStatus() {
     const progress = (state.idGuard ? 0.2 : 0) + (state.idx / packets.length) * 0.8;
-    const cur = packets[Math.min(packets.length - 1, state.idx)];
+    const current = packets[Math.min(packets.length - 1, state.idx)];
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: 'Store unique IDs (#17, #18, #19) and deduplicate retry #17.',
-      readout: state.solved ? 'SAVED: 3 UNIQUE IDs' : `INCOMING: ${cur.id} · SAVED: ${state.saved}`,
+      readout: state.solved ? 'SAVED: 3 UNIQUE IDs' : `INCOMING: ${current.id} · SAVED: ${state.saved}`,
     };
   }
 
@@ -1961,8 +1961,8 @@ function buildChecklistPuzzle(level, config) {
     return {
       progress,
       solved: state.solved,
-      score: calcScore(level, progress, state.solved, state.mistakes),
-      rank: calcRank(state.solved, state.mistakes),
+      score: calculateScore(level, progress, state.solved, state.mistakes),
+      rank: calculateRank(state.solved, state.mistakes),
       feedback: state.feedback,
       tone: state.tone,
       mission: spec.mission,
@@ -1990,7 +1990,7 @@ function buildAutism(level) {
       required: ['dim-lamp', 'calm-sound'],
       traps: { 'force-stay': 'Ignoring sensory overload increases stress! Offer calm adjustments.' },
       progressHint: () => 'One input calmed — adjust the other sensory input too!',
-      readout: (s) => `CALM ${Math.round(35 + (s.flags.size / 2) * 65)}%`,
+      readout: (puzzle) => `CALM ${Math.round(35 + (puzzle.flags.size / 2) * 65)}%`,
       actions: [
         { label: 'Dim Lamp', id: 'dim-lamp' },
         { label: 'Lower Volume', id: 'calm-sound' },
@@ -2004,13 +2004,13 @@ function buildAutism(level) {
         const fabrics = group(...Array.from({ length: 5 }, (_, i) => shinyBox(i % 2 ? COLORS.mint : COLORS.rose, 1.5, 0.3 + i * 0.16, 0, 1.05, 0.12, 0.55, 0.1)));
         return { root: group(lamp, speaker, fabrics), bulb, speaker, wave, fabrics };
       },
-      animate(p, step, clock, live, s) {
-        const dim = live ? s.flags.has('dim-lamp') : step >= 0.45;
-        const quiet = live ? s.flags.has('calm-sound') : step >= 0.85;
-        p.bulb.scale.setScalar(dim ? 0.42 : 1.05 + Math.sin(clock * 4) * 0.08);
-        p.speaker.scale.setScalar(quiet ? 0.72 : 1);
-        p.wave.scale.setScalar(0.55 + ((clock * (quiet ? 0.5 : 1.8)) % 1) * (quiet ? 0.4 : 1.1));
-        p.fabrics.rotation.y = step * 0.6 + clock * 0.25;
+      animate(props, step, clock, live, puzzle) {
+        const dim = live ? puzzle.flags.has('dim-lamp') : step >= 0.45;
+        const quiet = live ? puzzle.flags.has('calm-sound') : step >= 0.85;
+        props.bulb.scale.setScalar(dim ? 0.42 : 1.05 + Math.sin(clock * 4) * 0.08);
+        props.speaker.scale.setScalar(quiet ? 0.72 : 1);
+        props.wave.scale.setScalar(0.55 + ((clock * (quiet ? 0.5 : 1.8)) % 1) * (quiet ? 0.4 : 1.1));
+        props.fabrics.rotation.y = step * 0.6 + clock * 0.25;
       },
     },
     {
@@ -2023,7 +2023,7 @@ function buildAutism(level) {
         cancel: 'Noor wants to stay for the music — offer a quieter seat first!',
       },
       progressHint: () => 'Select the quiet seat near the music!',
-      readout: (s) => s.solved ? 'QUIET SEAT · MUSIC KEPT!' : 'NEAR LOUD GRINDER',
+      readout: (puzzle) => puzzle.solved ? 'QUIET SEAT · MUSIC KEPT!' : 'NEAR LOUD GRINDER',
       actions: [
         { label: 'Quiet Music Seat', id: 'quiet-seat' },
         { label: 'Turn Up Music', id: 'turn-up' },
@@ -2036,10 +2036,10 @@ function buildAutism(level) {
         const seat = group(shinyBox(COLORS.violet, 0, 0.35, 0.5, 0.72, 0.14, 0.72, 0.2), glowBall(COLORS.gold, 0, 0.92, 0.5, 0.24, 0.65));
         return { root: group(counter, grinder, musicBox, seat), grinder, seat };
       },
-      animate(p, step, clock, live, s) {
-        const moved = live ? s.solved : step >= 0.85;
-        p.seat.position.x = moved ? 1.35 : (-0.65 + step * 1.4);
-        p.grinder.position.x = Math.sin(clock * 20) * 0.035;
+      animate(props, step, clock, live, puzzle) {
+        const moved = live ? puzzle.solved : step >= 0.85;
+        props.seat.position.x = moved ? 1.35 : (-0.65 + step * 1.4);
+        props.grinder.position.x = Math.sin(clock * 20) * 0.035;
       },
     },
     {
@@ -2051,7 +2051,7 @@ function buildAutism(level) {
       orderHint: 'Set up Silent Applause first, then respond to the Pause Beacon!',
       traps: { 'explain-aloud': 'Under stress, Sam may lose speech — don’t require speaking to pause!' },
       progressHint: () => 'Silent applause ready! Now click the Pause Beacon when signaled.',
-      readout: (s) => s.solved ? 'PAUSED · WRITTEN OPTIONS' : 'LIVE PRESENTATION STAGE',
+      readout: (puzzle) => puzzle.solved ? 'PAUSED · WRITTEN OPTIONS' : 'LIVE PRESENTATION STAGE',
       actions: [
         { label: 'Silent Applause', id: 'silent' },
         { label: 'Honor Pause Signal', id: 'pause-beacon' },
@@ -2064,13 +2064,13 @@ function buildAutism(level) {
         const spot = glowBall(COLORS.amber, 0, 2.2, -0.4, 0.24, 1.0);
         return { root: group(deck, beacon, spot, ...waves), beacon, waves, spot };
       },
-      animate(p, step, clock, live, s) {
-        const paused = live ? s.flags.has('pause-beacon') : step >= 0.72;
-        p.spot.scale.setScalar(paused ? 0.5 : 1.08 - step * 0.25);
-        p.beacon.position.y = paused ? 0.18 : step * 0.14;
-        p.waves.forEach((w, i) => {
-          w.position.y = 1.1 + step * 0.35 + Math.sin(clock * (paused ? 1 : 3.2) + i) * 0.18;
-          w.rotation.y = step + clock * (paused ? 0.4 : 2.2) + i;
+      animate(props, step, clock, live, puzzle) {
+        const paused = live ? puzzle.flags.has('pause-beacon') : step >= 0.72;
+        props.spot.scale.setScalar(paused ? 0.5 : 1.08 - step * 0.25);
+        props.beacon.position.y = paused ? 0.18 : step * 0.14;
+        props.waves.forEach((wave, i) => {
+          wave.position.y = 1.1 + step * 0.35 + Math.sin(clock * (paused ? 1 : 3.2) + i) * 0.18;
+          wave.rotation.y = step + clock * (paused ? 0.4 : 2.2) + i;
         });
       },
     },
@@ -2088,7 +2088,7 @@ function buildAdhd(level) {
       orderHint: 'Break the big goal down first, then launch the tiny First Step!',
       traps: { 'finish-all': 'That’s the giant end goal! Pick a tiny starting action instead.' },
       progressHint: () => 'Task shrunk! Now click the glowing Mint Rocket Card to start!',
-      readout: (s) => s.solved ? 'FIRST STEP LAUNCHED!' : 'TASK FEELS HUGE',
+      readout: (puzzle) => puzzle.solved ? 'FIRST STEP LAUNCHED!' : 'TASK FEELS HUGE',
       actions: [
         { label: 'Break Down Task', id: 'split' },
         { label: 'Launch: Open Doc', id: 'launch' },
@@ -2096,18 +2096,18 @@ function buildAdhd(level) {
       ],
       buildProps() {
         const stack = tagInteractive(group(...[0, 1, 2, 3].map((i) => {
-          const c = makeCard(COLORS.violet, -1.25 + i * 0.16, COLORS.snow);
-          c.position.set(0, i * 0.18, -i * 0.22);
-          return c;
+          const card = makeCard(COLORS.violet, -1.25 + i * 0.16, COLORS.snow);
+          card.position.set(0, i * 0.18, -i * 0.22);
+          return card;
         })), 'split', 'Click stack to break down');
         const rocket = tagInteractive(group(makeCard(COLORS.mint, 1.15), cone(COLORS.amber, 1.15, 1.98, 0, 0.26, 0.48, 16)), 'launch', 'Click rocket to launch 1st step');
         return { root: group(stack, rocket), stack, rocket };
       },
-      animate(p, step, clock, live, s) {
-        const shrunk = live ? s.flags.has('split') : step >= 0.45;
-        const launched = live ? s.flags.has('launch') : step >= 0.85;
-        p.stack.scale.setScalar(shrunk ? 0.62 : 1);
-        p.rocket.position.set(0, (launched ? 0.65 : step * 0.4) + Math.sin(clock * 3.5) * 0.05, launched ? 0.85 : step * 0.6);
+      animate(props, step, clock, live, puzzle) {
+        const shrunk = live ? puzzle.flags.has('split') : step >= 0.45;
+        const launched = live ? puzzle.flags.has('launch') : step >= 0.85;
+        props.stack.scale.setScalar(shrunk ? 0.62 : 1);
+        props.rocket.position.set(0, (launched ? 0.65 : step * 0.4) + Math.sin(clock * 3.5) * 0.05, launched ? 0.85 : step * 0.6);
       },
     },
     {
@@ -2117,25 +2117,25 @@ function buildAdhd(level) {
       required: ['topics', 'cue'],
       traps: { redesign: 'Redesigning everything adds a brand-new barrier before starting!' },
       progressHint: () => 'Almost there — place the visible cue on the desk!',
-      readout: (s) => `${s.flags.size}/2 DECISIONS VISIBLE`,
+      readout: (puzzle) => `${puzzle.flags.size}/2 DECISIONS VISIBLE`,
       actions: [
         { label: 'Write 2 Topics', id: 'topics' },
         { label: 'Place Visible Cue', id: 'cue' },
         { label: 'Redesign Filing System', id: 'redesign' },
       ],
       buildProps() {
-        const orbs = [COLORS.violet, COLORS.rose, COLORS.amber].map((c, i) => tagInteractive(crystal(c, (i - 1) * 1.1, 1.45, 0, 0.24, 0.9), 'topics', 'Click orb to externalize topic choice'));
+        const orbs = [COLORS.violet, COLORS.rose, COLORS.amber].map((color, i) => tagInteractive(crystal(color, (i - 1) * 1.1, 1.45, 0, 0.24, 0.9), 'topics', 'Click orb to externalize topic choice'));
         const desk = shinyBox('#352654', 0, 0.22, 0, 2.8, 0.36, 1.5, 0.14);
         const pad = tagInteractive(shinyBox(COLORS.mint, 0, 0.56, 0.2, 1.1, 0.14, 0.72, 0.45), 'cue', 'Click desk pad to place cue');
         return { root: group(desk, pad, ...orbs), orbs, pad };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.flags.has('cue') : step >= 0.55;
-        p.orbs.forEach((o, i) => {
-          const a = clock * (ok ? 0.5 : 1.9) + i * 2.1;
-          o.position.set(Math.cos(a) * (ok ? 1.5 : 0.9), 1.45 + Math.sin(clock * 2.5 + i) * 0.14, Math.sin(a) * 0.7);
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.flags.has('cue') : step >= 0.55;
+        props.orbs.forEach((orb, i) => {
+          const angle = clock * (ok ? 0.5 : 1.9) + i * 2.1;
+          orb.position.set(Math.cos(angle) * (ok ? 1.5 : 0.9), 1.45 + Math.sin(clock * 2.5 + i) * 0.14, Math.sin(angle) * 0.7);
         });
-        p.pad.scale.setScalar(ok ? 1.12 : 0.65 + step * 0.4);
+        props.pad.scale.setScalar(ok ? 1.12 : 0.65 + step * 0.4);
       },
     },
     {
@@ -2147,7 +2147,7 @@ function buildAdhd(level) {
       orderHint: 'Match meeting loads on comparable days before drawing conclusions!',
       traps: { 'more-reminders': 'Lee already noticed all 5 reminders — the cue wasn’t the problem!' },
       progressHint: () => 'Schedules matched! Now run the 5-day comparison.',
-      readout: (s) => s.solved ? 'FAIR TEST: 20% vs 80%' : 'UNMATCHED SCHEDULES',
+      readout: (puzzle) => puzzle.solved ? 'FAIR TEST: 20% vs 80%' : 'UNMATCHED SCHEDULES',
       actions: [
         { label: 'Match Meeting Load', id: 'match-load' },
         { label: 'Compare 5 Days', id: 'compare' },
@@ -2159,11 +2159,11 @@ function buildAdhd(level) {
         const beamBar = tagInteractive(beam(COLORS.violet, [-1.8, 1.85, 0], [1.8, 1.85, 0], 0.09), 'match-load', 'Click beam to match daily load');
         return { root: group(beamBar, ...weekA, ...weekB), beamBar, weekB };
       },
-      animate(p, step, clock, live, s) {
-        const matched = live ? s.flags.has('match-load') : step >= 0.5;
-        const done = live ? s.solved : step >= 0.9;
-        p.beamBar.rotation.z = matched ? 0 : 0.2 + Math.sin(clock * 2.4) * 0.04;
-        p.weekB.forEach((b) => { b.scale.y = done ? 1.05 : 0.35 + step * 0.6; });
+      animate(props, step, clock, live, puzzle) {
+        const matched = live ? puzzle.flags.has('match-load') : step >= 0.5;
+        const done = live ? puzzle.solved : step >= 0.9;
+        props.beamBar.rotation.z = matched ? 0 : 0.2 + Math.sin(clock * 2.4) * 0.04;
+        props.weekB.forEach((bar) => { bar.scale.y = done ? 1.05 : 0.35 + step * 0.6; });
       },
     },
   ]);
@@ -2177,8 +2177,8 @@ function buildHealthcare(level) {
       winText: 'Appointment folio ready to read aloud or show your clinician!',
       required: ['concern', 'example', 'question'],
       traps: { wait: 'Waiting until you leave means less time to talk — write it ahead!' },
-      progressHint: (f) => `${f.size}/3 note parts added! Pick the remaining helpful card(s).`,
-      readout: (s) => `FOLIO: ${s.flags.size}/3 PARTS`,
+      progressHint: (flags) => `${flags.size}/3 note parts added! Pick the remaining helpful card(s).`,
+      readout: (puzzle) => `FOLIO: ${puzzle.flags.size}/3 PARTS`,
       actions: [
         { label: '+ Main Concern', id: 'concern' },
         { label: '+ When It Happens', id: 'example' },
@@ -2186,17 +2186,17 @@ function buildHealthcare(level) {
         { label: 'Wait Until Leaving', id: 'wait' },
       ],
       buildProps() {
-        const c0 = makeCard('#bae3ff', -1.5, COLORS.indigo, 'concern', 'Click: Main Concern');
-        const c1 = makeCard(COLORS.mint, 0, COLORS.indigo, 'example', 'Click: Example & Time');
-        const c2 = makeCard(COLORS.amber, 1.5, COLORS.indigo, 'question', 'Click: Key Question');
-        return { root: group(c0, c1, c2), cards: [c0, c1, c2] };
+        const concernCard = makeCard('#bae3ff', -1.5, COLORS.indigo, 'concern', 'Click: Main Concern');
+        const exampleCard = makeCard(COLORS.mint, 0, COLORS.indigo, 'example', 'Click: Example & Time');
+        const questionCard = makeCard(COLORS.amber, 1.5, COLORS.indigo, 'question', 'Click: Key Question');
+        return { root: group(concernCard, exampleCard, questionCard), cards: [concernCard, exampleCard, questionCard] };
       },
-      animate(p, step, clock, live, s) {
+      animate(props, step, clock, live, puzzle) {
         const keys = ['concern', 'example', 'question'];
-        p.cards.forEach((c, i) => {
-          const on = live ? s.flags.has(keys[i]) : i <= Math.floor(step * 2);
-          c.position.z = on ? 0.58 : 0;
-          c.position.y = (on ? 0.25 : 0) + Math.sin(clock * 2.5 + i) * 0.04;
+        props.cards.forEach((card, i) => {
+          const isOpen = live ? puzzle.flags.has(keys[i]) : i <= Math.floor(step * 2);
+          card.position.z = isOpen ? 0.58 : 0;
+          card.position.y = (isOpen ? 0.25 : 0) + Math.sin(clock * 2.5 + i) * 0.04;
         });
       },
     },
@@ -2207,7 +2207,7 @@ function buildHealthcare(level) {
       required: ['timeline', 'question'],
       traps: { vague: '"I feel different" leaves out when it happened and what you want to ask!' },
       progressHint: () => 'Good! Now add your specific question and preferred format.',
-      readout: (s) => `${s.flags.size}/2 NOTE SECTIONS`,
+      readout: (puzzle) => `${puzzle.flags.size}/2 NOTE SECTIONS`,
       actions: [
         { label: 'Log 3 Nights', id: 'timeline' },
         { label: 'Add Clear Question', id: 'question' },
@@ -2220,11 +2220,11 @@ function buildHealthcare(level) {
         note.position.set(0, 0.15, -0.95);
         return { root: group(bar, note, ...events), events, note };
       },
-      animate(p, step, clock, live, s) {
-        const logged = live ? s.flags.has('timeline') : step >= 0.4;
-        const asked = live ? s.flags.has('question') : step >= 0.8;
-        p.events.forEach((e, i) => { e.scale.setScalar(logged ? 1.15 : 0.55); e.position.y = (logged ? 0.95 : 0.52) + Math.sin(clock * 3 + i) * 0.06; });
-        p.note.position.z = asked ? -0.25 : -1.0;
+      animate(props, step, clock, live, puzzle) {
+        const logged = live ? puzzle.flags.has('timeline') : step >= 0.4;
+        const asked = live ? puzzle.flags.has('question') : step >= 0.8;
+        props.events.forEach((eventMarker, i) => { eventMarker.scale.setScalar(logged ? 1.15 : 0.55); eventMarker.position.y = (logged ? 0.95 : 0.52) + Math.sin(clock * 3 + i) * 0.06; });
+        props.note.position.z = asked ? -0.25 : -1.0;
       },
     },
     {
@@ -2236,25 +2236,25 @@ function buildHealthcare(level) {
       orderHint: 'Show both conflicting versions first, then confirm the plan in writing!',
       traps: { guess: 'Memory alone can’t settle two conflicting instructions!' },
       progressHint: () => 'Both versions shown! Now confirm responsibility in writing.',
-      readout: (s) => s.solved ? 'WRITTEN PLAN CONFIRMED' : 'CONFLICT UNRESOLVED',
+      readout: (puzzle) => puzzle.solved ? 'WRITTEN PLAN CONFIRMED' : 'CONFLICT UNRESOLVED',
       actions: [
         { label: 'Show Both Versions', id: 'compare' },
         { label: 'Confirm in Writing', id: 'confirm' },
         { label: 'Trust Memory Only', id: 'guess' },
       ],
       buildProps() {
-        const p1 = makeCard(COLORS.amber, -1.35, COLORS.indigo, 'compare', 'Click to compare both');
-        const p2 = makeCard(COLORS.rose, 1.35, COLORS.indigo, 'compare', 'Click to compare both');
+        const leftPlan = makeCard(COLORS.amber, -1.35, COLORS.indigo, 'compare', 'Click to compare both');
+        const rightPlan = makeCard(COLORS.rose, 1.35, COLORS.indigo, 'compare', 'Click to compare both');
         const ok = makeCard(COLORS.mint, 0, COLORS.indigo, 'confirm', 'Click to confirm in writing');
-        return { root: group(p1, p2, ok), p1, p2, ok };
+        return { root: group(leftPlan, rightPlan, ok), leftPlan, rightPlan, ok };
       },
-      animate(p, step, clock, live, s) {
-        const cmp = live ? s.flags.has('compare') : step >= 0.45;
-        const done = live ? s.solved : step >= 0.85;
-        p.p1.position.x = cmp ? 0.7 : 0;
-        p.p2.position.x = cmp ? -0.7 : 0;
-        p.ok.visible = cmp || done;
-        p.ok.position.z = done ? 0.6 : -0.25;
+      animate(props, step, clock, live, puzzle) {
+        const compared = live ? puzzle.flags.has('compare') : step >= 0.45;
+        const done = live ? puzzle.solved : step >= 0.85;
+        props.leftPlan.position.x = compared ? 0.7 : 0;
+        props.rightPlan.position.x = compared ? -0.7 : 0;
+        props.ok.visible = compared || done;
+        props.ok.position.z = done ? 0.6 : -0.25;
       },
     },
   ]);
@@ -2269,7 +2269,7 @@ function buildPhilosophy(level) {
       required: ['survey'],
       traps: { door: 'The blue door can be checked, but it says nothing about evening hours!' },
       progressHint: () => 'Pick the relevant checkable reason!',
-      readout: (s) => s.solved ? 'STRONG BRIDGE BUILT!' : 'CHOOSE EVIDENCE',
+      readout: (puzzle) => puzzle.solved ? 'STRONG BRIDGE BUILT!' : 'CHOOSE EVIDENCE',
       actions: [
         { label: 'Evening Survey', id: 'survey' },
         { label: 'Blue Door Color', id: 'door' },
@@ -2280,10 +2280,10 @@ function buildPhilosophy(level) {
         const bridge = shinyBox(COLORS.gold, 0, 0.92, 0, 1.95, 0.22, 0.36, 0.35);
         return { root: group(reason, claim, bridge), claim, bridge };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.solved : step >= 0.8;
-        p.bridge.scale.x = ok ? 1 : 0.18 + step * 0.65;
-        p.claim.position.y = (ok ? 0 : 0.45 * (1 - step)) + Math.sin(clock * 2.4) * 0.04;
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.solved : step >= 0.8;
+        props.bridge.scale.x = ok ? 1 : 0.18 + step * 0.65;
+        props.claim.position.y = (ok ? 0 : 0.45 * (1 - step)) + Math.sin(clock * 2.4) * 0.04;
       },
     },
     {
@@ -2293,7 +2293,7 @@ function buildPhilosophy(level) {
       required: ['assumption'],
       traps: { wood: 'Whether desks are made of wood has nothing to do with demand!' },
       progressHint: () => 'Drop the missing assumption keystone!',
-      readout: (s) => s.solved ? 'ASSUMPTION LOCKED!' : 'GAP IN ARGUMENT',
+      readout: (puzzle) => puzzle.solved ? 'ASSUMPTION LOCKED!' : 'GAP IN ARGUMENT',
       actions: [
         { label: 'Shortage Happens Often', id: 'assumption' },
         { label: 'Desks Are Wood', id: 'wood' },
@@ -2304,10 +2304,10 @@ function buildPhilosophy(level) {
         const keystone = tagInteractive(crystal(COLORS.gold, 0, 1.9, 0, 0.34, 0.9), 'assumption', 'Click keystone to drop into gap');
         return { root: group(reason, claim, keystone), keystone };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.solved : step >= 0.72;
-        p.keystone.position.y = ok ? 0.95 : 1.95 - step * 0.7 + Math.sin(clock * 3) * 0.08;
-        p.keystone.rotation.y = step + clock * 1.8;
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.solved : step >= 0.72;
+        props.keystone.position.y = ok ? 0.95 : 1.95 - step * 0.7 + Math.sin(clock * 3) * 0.08;
+        props.keystone.rotation.y = step + clock * 1.8;
       },
     },
     {
@@ -2319,7 +2319,7 @@ function buildPhilosophy(level) {
       orderHint: 'Acknowledge who the afternoon sample missed first, then pilot both!',
       traps: { force: 'An afternoon sample alone cannot prove weekend hours have no value!' },
       progressHint: () => 'Missing voices included! Now run a fair two-schedule pilot.',
-      readout: (s) => s.solved ? 'FAIR PILOT BALANCED!' : 'BIASED SAMPLE',
+      readout: (puzzle) => puzzle.solved ? 'FAIR PILOT BALANCED!' : 'BIASED SAMPLE',
       actions: [
         { label: 'Include Missing Voices', id: 'voices' },
         { label: 'Pilot Both Schedules', id: 'pilot' },
@@ -2333,11 +2333,11 @@ function buildPhilosophy(level) {
         const scale = group(bar, ...left, ...right);
         return { root: group(pivot, scale), scale, right };
       },
-      animate(p, step, clock, live, s) {
-        const inc = live ? s.flags.has('voices') : step >= 0.45;
-        const bal = live ? s.solved : step >= 0.85;
-        p.right.forEach((o) => { o.scale.setScalar(inc ? 1 : 0.4); });
-        p.scale.rotation.z = (bal ? 0 : 0.24) + Math.sin(clock * 2.4) * 0.03;
+      animate(props, step, clock, live, puzzle) {
+        const voicesIncluded = live ? puzzle.flags.has('voices') : step >= 0.45;
+        const balanced = live ? puzzle.solved : step >= 0.85;
+        props.right.forEach((weight) => { weight.scale.setScalar(voicesIncluded ? 1 : 0.4); });
+        props.scale.rotation.z = (balanced ? 0 : 0.24) + Math.sin(clock * 2.4) * 0.03;
       },
     },
   ]);
@@ -2353,8 +2353,8 @@ function buildEducation(level) {
       requiredOrder: true,
       orderHint: 'Follow the sequence: 1. Close notes → 2. Recall → 3. Open & Check!',
       traps: { copy: 'Reading and copying keeps the answer visible — try closing notes first!' },
-      progressHint: (f) => f.size === 1 ? 'Notes closed! Now click Recall from Memory.' : 'Idea recalled! Now reopen the notebook to check.',
-      readout: (s) => `RETRIEVAL ${s.flags.size}/3`,
+      progressHint: (flags) => flags.size === 1 ? 'Notes closed! Now click Recall from Memory.' : 'Idea recalled! Now reopen the notebook to check.',
+      readout: (puzzle) => `RETRIEVAL ${puzzle.flags.size}/3`,
       actions: [
         { label: '1. Close Notes', id: 'close' },
         { label: '2. Recall Idea', id: 'recall' },
@@ -2368,11 +2368,11 @@ function buildEducation(level) {
         const spark = tagInteractive(crystal(COLORS.gold, 0, 1.65, 0, 0.24, 1.0), 'recall', 'Click spark to recall');
         return { root: group(shinyBox(COLORS.indigo, 0, 0.5, 0, 1.76, 0.42, 1.08, 0.12), pages, cover, spark), cover, spark };
       },
-      animate(p, step, clock, live, s) {
-        const openVal = live ? (s.flags.has('check') ? 1 : s.flags.has('close') ? 0 : 0.85) : step;
-        p.cover.rotation.x = Math.PI * 0.86 * openVal;
-        p.spark.position.y = 1.5 + Math.sin(clock * 3.5) * 0.14;
-        p.spark.rotation.y = clock * 2.4;
+      animate(props, step, clock, live, puzzle) {
+        const openValue = live ? (puzzle.flags.has('check') ? 1 : puzzle.flags.has('close') ? 0 : 0.85) : step;
+        props.cover.rotation.x = Math.PI * 0.86 * openValue;
+        props.spark.position.y = 1.5 + Math.sin(clock * 3.5) * 0.14;
+        props.spark.rotation.y = clock * 2.4;
       },
     },
     {
@@ -2383,8 +2383,8 @@ function buildEducation(level) {
       requiredOrder: true,
       orderHint: 'Flip face-down → Patch gap → Try fresh example!',
       traps: { highlight: 'Highlighting helps locate text later, not test retrieval from memory!' },
-      progressHint: (f) => f.size === 1 ? 'Good! Now click the Gold Crystal to patch the difference.' : 'Patched! Now test a fresh example.',
-      readout: (s) => `LOOP ${s.flags.size}/3`,
+      progressHint: (flags) => flags.size === 1 ? 'Good! Now click the Gold Crystal to patch the difference.' : 'Patched! Now test a fresh example.',
+      readout: (puzzle) => `LOOP ${puzzle.flags.size}/3`,
       actions: [
         { label: '1. Hide & Recall', id: 'flip' },
         { label: '2. Patch Gap', id: 'patch' },
@@ -2396,11 +2396,11 @@ function buildEducation(level) {
         const patch = tagInteractive(crystal(COLORS.gold, 0, 1.85, 0.25, 0.22, 0.95), 'patch', 'Click crystal to patch gap');
         return { root: group(card, patch), card, patch };
       },
-      animate(p, step, clock, live, s) {
-        const flipped = live ? s.flags.has('flip') : step >= 0.45;
-        const patched = live ? s.flags.has('patch') : step >= 0.85;
-        p.card.rotation.y = (flipped ? Math.PI : 0) + Math.sin(clock * 2) * 0.06;
-        p.patch.position.y = (patched ? 1.3 : 1.85) + Math.sin(clock * 3) * 0.08;
+      animate(props, step, clock, live, puzzle) {
+        const flipped = live ? puzzle.flags.has('flip') : step >= 0.45;
+        const patched = live ? puzzle.flags.has('patch') : step >= 0.85;
+        props.card.rotation.y = (flipped ? Math.PI : 0) + Math.sin(clock * 2) * 0.06;
+        props.patch.position.y = (patched ? 1.3 : 1.85) + Math.sin(clock * 3) * 0.08;
       },
     },
     {
@@ -2413,24 +2413,24 @@ function buildEducation(level) {
         repeat: 'Repeating yesterday’s exact wording only tests recall, not transfer!',
       },
       progressHint: () => 'Choose the unfamiliar real-world application!',
-      readout: (s) => s.solved ? 'TRANSFER BRIDGE CROSSED!' : 'PICK TRANSFER TASK',
+      readout: (puzzle) => puzzle.solved ? 'TRANSFER BRIDGE CROSSED!' : 'PICK TRANSFER TASK',
       actions: [
         { label: 'Laundry in Moving Air', id: 'transfer' },
         { label: 'Repeat Definition', id: 'repeat' },
         { label: 'Spell Evaporation', id: 'spell' },
       ],
       buildProps() {
-        const t1 = shinyBox(COLORS.rose, -1.2, 0.7, -0.35, 0.45, 1.4, 0.45, 0.2);
-        const t2 = shinyBox(COLORS.mint, 0.2, 0.65, 0.35, 0.45, 1.3, 0.45, 0.25);
+        const roseTower = shinyBox(COLORS.rose, -1.2, 0.7, -0.35, 0.45, 1.4, 0.45, 0.2);
+        const mintTower = shinyBox(COLORS.mint, 0.2, 0.65, 0.35, 0.45, 1.3, 0.45, 0.25);
         const island = tagInteractive(group(shinyBox(COLORS.gold, 1.65, 0.95, 0.35, 0.58, 0.58, 0.58, 0.4), crystal(COLORS.gold, 1.65, 1.55, 0.35, 0.2, 1.0)), 'transfer', 'Click Transfer Island');
         const bridge = beam(COLORS.sky, [0.2, 0.95, 0.35], [1.65, 0.95, 0.35], 0.1);
-        return { root: group(t1, t2, bridge, island), bridge, island };
+        return { root: group(roseTower, mintTower, bridge, island), bridge, island };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.solved : step >= 0.8;
-        p.bridge.visible = ok;
-        p.island.scale.setScalar(ok ? 1.15 : 0.55 + step * 0.45);
-        p.island.children[1].rotation.y = step * 1.2 + clock * 3;
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.solved : step >= 0.8;
+        props.bridge.visible = ok;
+        props.island.scale.setScalar(ok ? 1.15 : 0.55 + step * 0.45);
+        props.island.children[1].rotation.y = step * 1.2 + clock * 3;
       },
     },
   ]);
@@ -2447,7 +2447,7 @@ function buildColorVision(level) {
       orderHint: 'Turn on Grayscale Test first to see the problem!',
       traps: { brighten: 'Brighter colors still collapse to similar shades of gray!' },
       progressHint: () => 'See how identical the dots look in gray? Now click Add Distinct Shapes!',
-      readout: (s) => s.solved ? 'GRAYSCALE AUDIT: PASS!' : s.flags.has('gray') ? 'GRAYSCALE ON' : 'COLOR ONLY',
+      readout: (puzzle) => puzzle.solved ? 'GRAYSCALE AUDIT: PASS!' : puzzle.flags.has('gray') ? 'GRAYSCALE ON' : 'COLOR ONLY',
       actions: [
         { label: '1. Grayscale Test', id: 'gray' },
         { label: '2. Distinct Shapes', id: 'shapes' },
@@ -2460,14 +2460,14 @@ function buildColorVision(level) {
         const pyramid = cone('#e39c43', 1.35, 0.65, 0, 0.55, 1.08, 16);
         return { root: group(base, orb, cube, pyramid), shapes: [orb, cube, pyramid], colors: ['#e15c6d', '#44b383', '#e39c43'] };
       },
-      animate(p, step, clock, live, s) {
-        const gray = live ? s.flags.has('gray') : step >= 0.45;
-        const distinct = live ? s.flags.has('shapes') : step >= 0.85;
-        p.shapes.forEach((sh, i) => {
-          sh.material.color.set(gray ? '#858f9f' : p.colors[i]);
-          sh.position.y = (distinct ? 0.62 + i * 0.2 : 0.62) + Math.sin(clock * 2.5 + i) * 0.04;
+      animate(props, step, clock, live, puzzle) {
+        const gray = live ? puzzle.flags.has('gray') : step >= 0.45;
+        const distinct = live ? puzzle.flags.has('shapes') : step >= 0.85;
+        props.shapes.forEach((shape, i) => {
+          shape.material.color.set(gray ? '#858f9f' : props.colors[i]);
+          shape.position.y = (distinct ? 0.62 + i * 0.2 : 0.62) + Math.sin(clock * 2.5 + i) * 0.04;
         });
-        p.shapes[1].rotation.y = step * 1.3 + clock * 0.6;
+        props.shapes[1].rotation.y = step * 1.3 + clock * 0.6;
       },
     },
     {
@@ -2479,7 +2479,7 @@ function buildColorVision(level) {
       orderHint: 'Switch to Grayscale first to inspect the calendar!',
       traps: { key: 'A color-only key still forces the reader to match hues!' },
       progressHint: () => 'All tiles look gray! Click Stamp 3D Icons & Labels.',
-      readout: (s) => s.solved ? 'CALENDAR AUDIT: PASS!' : 'NEEDS TEXT/ICONS',
+      readout: (puzzle) => puzzle.solved ? 'CALENDAR AUDIT: PASS!' : 'NEEDS TEXT/ICONS',
       actions: [
         { label: '1. Grayscale View', id: 'gray' },
         { label: '2. Stamp Icons', id: 'icons' },
@@ -2490,25 +2490,25 @@ function buildColorVision(level) {
         const tiles = [];
         const icons = [];
         for (let i = 0; i < 9; i++) {
-          const r = Math.floor(i / 3) - 1;
-          const c = (i % 3) - 1;
+          const row = Math.floor(i / 3) - 1;
+          const column = (i % 3) - 1;
           const kind = i % 3;
-          const tile = tagInteractive(shinyBox(palette[kind], c * 1.05, 0.2, r * 1.05, 0.86, 0.22, 0.86, 0.14), 'icons', 'Click grid to stamp icons');
+          const tile = tagInteractive(shinyBox(palette[kind], column * 1.05, 0.2, row * 1.05, 0.86, 0.22, 0.86, 0.14), 'icons', 'Click grid to stamp icons');
           const icon = kind === 0
-            ? crystal(COLORS.snow, c * 1.05, 0.56, r * 1.05, 0.16, 0.7)
+            ? crystal(COLORS.snow, column * 1.05, 0.56, row * 1.05, 0.16, 0.7)
             : kind === 1
-              ? cylinder(COLORS.snow, c * 1.05, 0.52, r * 1.05, 0.16, 0.14)
-              : cone(COLORS.snow, c * 1.05, 0.56, r * 1.05, 0.16, 0.34, 12);
+              ? cylinder(COLORS.snow, column * 1.05, 0.52, row * 1.05, 0.16, 0.14)
+              : cone(COLORS.snow, column * 1.05, 0.56, row * 1.05, 0.16, 0.34, 12);
           tiles.push({ tile, kind });
           icons.push(icon);
         }
         return { root: group(...tiles.map((tItem) => tItem.tile), ...icons), tiles, icons, palette };
       },
-      animate(p, step, clock, live, s) {
-        const gray = live ? s.flags.has('gray') : step >= 0.45;
-        const stamped = live ? s.flags.has('icons') : step >= 0.8;
-        p.tiles.forEach(({ tile, kind }) => { tile.material.color.set(gray ? '#7e8796' : p.palette[kind]); });
-        p.icons.forEach((ic, i) => { ic.visible = stamped; ic.rotation.y = clock * 1.8 + i; });
+      animate(props, step, clock, live, puzzle) {
+        const gray = live ? puzzle.flags.has('gray') : step >= 0.45;
+        const stamped = live ? puzzle.flags.has('icons') : step >= 0.8;
+        props.tiles.forEach(({ tile, kind }) => { tile.material.color.set(gray ? '#7e8796' : props.palette[kind]); });
+        props.icons.forEach((icon, i) => { icon.visible = stamped; icon.rotation.y = clock * 1.8 + i; });
       },
     },
     {
@@ -2520,28 +2520,28 @@ function buildColorVision(level) {
       orderHint: 'Switch to Grayscale first to see the crossing ambiguity!',
       traps: { darken: 'Darkening both lines still leaves them indistinguishable where they cross!' },
       progressHint: () => 'Hard to trace after the crossing! Add Distinct Point Markers.',
-      readout: (s) => s.solved ? 'CROSSING TRACEABLE!' : 'LINES SWAP AT CROSSING',
+      readout: (puzzle) => puzzle.solved ? 'CROSSING TRACEABLE!' : 'LINES SWAP AT CROSSING',
       actions: [
         { label: '1. Grayscale Audit', id: 'gray' },
         { label: '2. Distinct Markers', id: 'markers' },
         { label: 'Darken Both Lines', id: 'darken' },
       ],
       buildProps() {
-        const rA = [[-1.8, 1.35, -0.2], [0, 0.85, -0.2], [1.8, 0.45, -0.2]];
-        const rB = [[-1.8, 0.45, 0.2], [0, 0.85, 0.2], [1.8, 1.45, 0.2]];
-        const sA = rA.slice(1).map((to, i) => beam('#2f78e8', rA[i], to, 0.1));
-        const sB = rB.slice(1).map((to, i) => beam('#e86842', rB[i], to, 0.08));
-        const mA = rA.map((pt) => glowBall('#2f78e8', pt[0], pt[1], pt[2], 0.18, 0.6));
-        const mB = rB.map((pt) => cone('#e86842', pt[0], pt[1], pt[2], 0.2, 0.38, 12));
-        return { root: group(...sA, ...sB, ...mA, ...mB), sA, sB, mA, mB };
+        const routeA = [[-1.8, 1.35, -0.2], [0, 0.85, -0.2], [1.8, 0.45, -0.2]];
+        const routeB = [[-1.8, 0.45, 0.2], [0, 0.85, 0.2], [1.8, 1.45, 0.2]];
+        const routeABeams = routeA.slice(1).map((to, i) => beam('#2f78e8', routeA[i], to, 0.1));
+        const routeBBeams = routeB.slice(1).map((to, i) => beam('#e86842', routeB[i], to, 0.08));
+        const routeAMarkers = routeA.map((point) => glowBall('#2f78e8', point[0], point[1], point[2], 0.18, 0.6));
+        const routeBMarkers = routeB.map((point) => cone('#e86842', point[0], point[1], point[2], 0.2, 0.38, 12));
+        return { root: group(...routeABeams, ...routeBBeams, ...routeAMarkers, ...routeBMarkers), routeABeams, routeBBeams, routeAMarkers, routeBMarkers };
       },
-      animate(p, step, clock, live, s) {
-        const gray = live ? s.flags.has('gray') : step >= 0.45;
-        const marked = live ? s.flags.has('markers') : step >= 0.8;
-        for (const sItem of p.sA) sItem.material.color.set(gray ? '#6e788a' : '#2f78e8');
-        for (const sItem of p.sB) sItem.material.color.set(gray ? '#9098a8' : '#e86842');
-        p.mA.forEach((m) => { m.visible = marked; });
-        p.mB.forEach((m, i) => { m.visible = marked; m.rotation.y = clock * 2 + i; });
+      animate(props, step, clock, live, puzzle) {
+        const gray = live ? puzzle.flags.has('gray') : step >= 0.45;
+        const marked = live ? puzzle.flags.has('markers') : step >= 0.8;
+        for (const routeBeam of props.routeABeams) routeBeam.material.color.set(gray ? '#6e788a' : '#2f78e8');
+        for (const routeBeam of props.routeBBeams) routeBeam.material.color.set(gray ? '#9098a8' : '#e86842');
+        props.routeAMarkers.forEach((marker) => { marker.visible = marked; });
+        props.routeBMarkers.forEach((marker, i) => { marker.visible = marked; marker.rotation.y = clock * 2 + i; });
       },
     },
   ]);
@@ -2556,7 +2556,7 @@ function buildHearingAccess(level) {
       required: ['captions', 'chat'],
       traps: { volume: 'Volume alone may not help — offer captions and text chat!' },
       progressHint: () => 'One channel active! Enable the second visual channel too.',
-      readout: (s) => `CHANNELS: ${s.flags.size}/2`,
+      readout: (puzzle) => `CHANNELS: ${puzzle.flags.size}/2`,
       actions: [
         { label: 'Enable Captions', id: 'captions' },
         { label: 'Open Room Chat', id: 'chat' },
@@ -2569,15 +2569,15 @@ function buildHearingAccess(level) {
         const reply = makeCard(COLORS.amber, 0, COLORS.indigo, 'chat', 'Click for Room Chat');
         return { root: group(speaker, captions, reply), wave, captions, reply };
       },
-      animate(p, step, clock, live, s) {
-        p.wave.scale.setScalar(0.6 + ((clock * 1.4) % 1) * 1.2);
-        const cap = live ? s.flags.has('captions') : step >= 0.35;
-        const rep = live ? s.flags.has('chat') : step >= 0.75;
-        p.captions.visible = cap;
-        p.captions.position.set(0, cap ? 0.35 : 0, cap ? 0.35 : 0);
-        p.reply.visible = rep;
-        p.reply.scale.setScalar(0.68);
-        p.reply.position.set(0, 0.15 + Math.sin(clock * 3) * 0.05, 0.78);
+      animate(props, step, clock, live, puzzle) {
+        props.wave.scale.setScalar(0.6 + ((clock * 1.4) % 1) * 1.2);
+        const cap = live ? puzzle.flags.has('captions') : step >= 0.35;
+        const replied = live ? puzzle.flags.has('chat') : step >= 0.75;
+        props.captions.visible = cap;
+        props.captions.position.set(0, cap ? 0.35 : 0, cap ? 0.35 : 0);
+        props.reply.visible = replied;
+        props.reply.scale.setScalar(0.68);
+        props.reply.position.set(0, 0.15 + Math.sin(clock * 3) * 0.05, 0.78);
       },
     },
     {
@@ -2587,7 +2587,7 @@ function buildHearingAccess(level) {
       required: ['pause-chat'],
       traps: { bigger: 'Larger captions alone still leave zero time to finish typing a reply!' },
       progressHint: () => 'Pause before moving on so chat replies arrive!',
-      readout: (s) => s.solved ? 'PAUSED · CHAT READ!' : 'GROUP TOO FAST',
+      readout: (puzzle) => puzzle.solved ? 'PAUSED · CHAT READ!' : 'GROUP TOO FAST',
       actions: [
         { label: 'Pause & Check Chat', id: 'pause-chat' },
         { label: 'Bigger Captions Only', id: 'bigger' },
@@ -2595,17 +2595,17 @@ function buildHearingAccess(level) {
       buildProps() {
         const table = cylinder(COLORS.indigo, 0, 0.36, 0, 1.35, 0.22);
         const seats = [0, 1, 2, 3].map((i) => {
-          const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-          return glowBall(i === 2 ? COLORS.mint : COLORS.sky, Math.cos(a) * 1.65, 0.78, Math.sin(a) * 1.65, 0.26, 0.65);
+          const angle = (i / 4) * Math.PI * 2 + Math.PI / 4;
+          return glowBall(i === 2 ? COLORS.mint : COLORS.sky, Math.cos(angle) * 1.65, 0.78, Math.sin(angle) * 1.65, 0.26, 0.65);
         });
         const beacon = tagInteractive(crystal(COLORS.gold, 0, 1.15, 0, 0.26, 1.0), 'pause-chat', 'Click center beacon to pause for chat');
         return { root: group(table, beacon, ...seats), seats, beacon };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.solved : step >= 0.8;
-        p.beacon.scale.setScalar(ok ? 1.25 : 0.72 + step * 0.35);
-        p.beacon.rotation.y = step * 1.4 + clock * (ok ? 1 : 3.4);
-        p.seats.forEach((seat, i) => { seat.position.y = (ok && i === 2 ? 1.1 : 0.78 + step * 0.1) + Math.sin(clock * 2.5 + i) * 0.04; });
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.solved : step >= 0.8;
+        props.beacon.scale.setScalar(ok ? 1.25 : 0.72 + step * 0.35);
+        props.beacon.rotation.y = step * 1.4 + clock * (ok ? 1 : 3.4);
+        props.seats.forEach((seat, i) => { seat.position.y = (ok && i === 2 ? 1.1 : 0.78 + step * 0.1) + Math.sin(clock * 2.5 + i) * 0.04; });
       },
     },
     {
@@ -2616,8 +2616,8 @@ function buildHearingAccess(level) {
       requiredOrder: true,
       orderHint: 'Pause movement first, fix the caption mismatch, then sync!',
       traps: { faster: 'Speeding up slides steals visual attention from the interpreter!' },
-      progressHint: (f) => f.size === 1 ? 'Paused! Now click the red Caption Card to correct "50" → "15 cm".' : 'Caption fixed! Now click Sync Channels.',
-      readout: (s) => s.solved ? 'SYNCED: 15 cm!' : 'MISMATCH: "50" vs "15 cm"',
+      progressHint: (flags) => flags.size === 1 ? 'Paused! Now click the red Caption Card to correct "50" → "15 cm".' : 'Caption fixed! Now click Sync Channels.',
+      readout: (puzzle) => puzzle.solved ? 'SYNCED: 15 cm!' : 'MISMATCH: "50" vs "15 cm"',
       actions: [
         { label: '1. Pause Demo', id: 'pause' },
         { label: '2. Fix "50"→"15 cm"', id: 'fix' },
@@ -2632,14 +2632,14 @@ function buildHearingAccess(level) {
         syncRing.rotation.x = Math.PI / 2;
         return { root: group(demo, interp, cap, syncRing), demo, cap, syncRing };
       },
-      animate(p, step, clock, live, s) {
-        const paused = live ? s.flags.has('pause') : step >= 0.45;
-        const fixed = live ? s.flags.has('fix') : step >= 0.8;
-        p.cap.children[0].material.color.set(fixed ? COLORS.mint : COLORS.rose);
-        p.cap.children[0].material.emissive.set(fixed ? COLORS.mint : COLORS.rose);
-        p.demo.position.y = paused ? 0.18 : step * 0.35 + Math.sin(clock * 5) * 0.22;
-        p.syncRing.scale.setScalar(fixed ? 1 : 0.65);
-        p.syncRing.rotation.z = step + clock * (fixed ? 0.5 : 2.2);
+      animate(props, step, clock, live, puzzle) {
+        const paused = live ? puzzle.flags.has('pause') : step >= 0.45;
+        const fixed = live ? puzzle.flags.has('fix') : step >= 0.8;
+        props.cap.children[0].material.color.set(fixed ? COLORS.mint : COLORS.rose);
+        props.cap.children[0].material.emissive.set(fixed ? COLORS.mint : COLORS.rose);
+        props.demo.position.y = paused ? 0.18 : step * 0.35 + Math.sin(clock * 5) * 0.22;
+        props.syncRing.scale.setScalar(fixed ? 1 : 0.65);
+        props.syncRing.rotation.z = step + clock * (fixed ? 0.5 : 2.2);
       },
     },
   ]);
@@ -2654,7 +2654,7 @@ function buildVisionAccess(level) {
       required: ['summary', 'route'],
       traps: { bright: 'A brighter color alone doesn’t give a screen reader the chart trend!' },
       progressHint: () => 'Nice! Now complete the second access control.',
-      readout: (s) => `ACCESS ${s.flags.size}/2`,
+      readout: (puzzle) => `ACCESS ${puzzle.flags.size}/2`,
       actions: [
         { label: 'Add Text Summary', id: 'summary' },
         { label: 'Keyboard Focus Path', id: 'route' },
@@ -2667,14 +2667,14 @@ function buildVisionAccess(level) {
         focus.rotation.x = Math.PI / 2;
         return { root: group(guide, focus, ...route.slice(1).map((to, i) => beam(COLORS.mint, route[i], to, 0.22)), shinyBox(COLORS.violet, 0.55, 0.48, -0.6, 0.76, 0.92, 0.7, 0.15)), route, guide, focus };
       },
-      animate(p, step, clock, live, s) {
-        const prog = live ? (s.flags.size / 2) : step;
-        const seg = Math.min(2, Math.floor(prog * 3));
-        const frac = prog === 1 ? 1 : (prog * 3) % 1;
-        const x = p.route[seg][0] + (p.route[seg + 1][0] - p.route[seg][0]) * frac;
-        const z = p.route[seg][2] + (p.route[seg + 1][2] - p.route[seg][2]) * frac;
-        p.guide.position.set(x, 0.36 + Math.sin(clock * 3.5) * 0.04, z);
-        p.focus.position.set(x, 0.2, z);
+      animate(props, step, clock, live, puzzle) {
+        const progress = live ? (puzzle.flags.size / 2) : step;
+        const segment = Math.min(2, Math.floor(progress * 3));
+        const fraction = progress === 1 ? 1 : (progress * 3) % 1;
+        const x = props.route[segment][0] + (props.route[segment + 1][0] - props.route[segment][0]) * fraction;
+        const z = props.route[segment][2] + (props.route[segment + 1][2] - props.route[segment][2]) * fraction;
+        props.guide.position.set(x, 0.36 + Math.sin(clock * 3.5) * 0.04, z);
+        props.focus.position.set(x, 0.2, z);
       },
     },
     {
@@ -2684,7 +2684,7 @@ function buildVisionAccess(level) {
       required: ['ramp'],
       traps: { brick: 'Brick color is decorative here — describe where the ramp begins!' },
       progressHint: () => 'Click the green wheelchair ramp on the left!',
-      readout: (s) => s.solved ? '"RAMP LEFT OF STEPS"' : 'CHOOSE KEY FEATURE',
+      readout: (puzzle) => puzzle.solved ? '"RAMP LEFT OF STEPS"' : 'CHOOSE KEY FEATURE',
       actions: [
         { label: 'Describe Left Ramp', id: 'ramp' },
         { label: 'Describe Brick Color', id: 'brick' },
@@ -2697,10 +2697,10 @@ function buildVisionAccess(level) {
         const beacon = glowBall(COLORS.gold, -1.05, 1.1, 0.4, 0.2, 1.0);
         return { root: group(...steps, ramp, ...decor, beacon), decor, beacon };
       },
-      animate(p, step, clock, live, s) {
-        const ok = live ? s.solved : step >= 0.5;
-        for (const d of p.decor) d.scale.setScalar(ok ? 0.5 : 1 - step * 0.45);
-        p.beacon.position.set(-1.05, 0.9 + step * 0.4 + Math.sin(clock * 3.5) * 0.08, 0.55 - step * 0.9);
+      animate(props, step, clock, live, puzzle) {
+        const ok = live ? puzzle.solved : step >= 0.5;
+        for (const decoration of props.decor) decoration.scale.setScalar(ok ? 0.5 : 1 - step * 0.45);
+        props.beacon.position.set(-1.05, 0.9 + step * 0.4 + Math.sin(clock * 3.5) * 0.08, 0.55 - step * 0.9);
       },
     },
     {
@@ -2712,7 +2712,7 @@ function buildVisionAccess(level) {
       orderHint: 'Select March with keyboard focus first, then sync the table & announcement!',
       traps: { jump: 'Jumping focus back to the top interrupts magnifier & keyboard users!' },
       progressHint: () => 'March selected! Now update the accessible table & announce.',
-      readout: (s) => s.solved ? 'MAR · 42 mm (SYNCED)' : s.flags.has('tab-mar') ? 'MAR FOCUSED · STALE TABLE' : 'FEB · 28 mm',
+      readout: (puzzle) => puzzle.solved ? 'MAR · 42 mm (SYNCED)' : puzzle.flags.has('tab-mar') ? 'MAR FOCUSED · STALE TABLE' : 'FEB · 28 mm',
       actions: [
         { label: '1. Tab to March', id: 'tab-mar' },
         { label: '2. Sync Table & Announce', id: 'sync-table' },
@@ -2730,17 +2730,17 @@ function buildVisionAccess(level) {
         const wave = ring(COLORS.mint, 1.55, 1.65, 0.18, 0.34, 0.035);
         return { root: group(...bars, focus, table, wave), bars, focus, table, wave };
       },
-      animate(p, step, clock, live, s) {
-        const idx = live ? (s.flags.has('tab-mar') ? 1 : 0) : Math.min(2, Math.round(step * 2));
-        const synced = live ? s.solved : step >= 0.75;
-        p.focus.position.set([-1.35, -0.45, 0.45][idx], 0.12, 0);
-        p.bars.forEach((b, i) => {
-          b.material.color.set(i === idx ? COLORS.gold : COLORS.sky);
-          b.material.emissive.set(i === idx ? COLORS.gold : COLORS.sky);
+      animate(props, step, clock, live, puzzle) {
+        const focusIndex = live ? (puzzle.flags.has('tab-mar') ? 1 : 0) : Math.min(2, Math.round(step * 2));
+        const synced = live ? puzzle.solved : step >= 0.75;
+        props.focus.position.set([-1.35, -0.45, 0.45][focusIndex], 0.12, 0);
+        props.bars.forEach((bar, i) => {
+          bar.material.color.set(i === focusIndex ? COLORS.gold : COLORS.sky);
+          bar.material.emissive.set(i === focusIndex ? COLORS.gold : COLORS.sky);
         });
-        p.table.position.y = synced ? 0.25 : 0;
-        p.wave.visible = synced;
-        p.wave.scale.setScalar(0.65 + ((clock * 1.6) % 1) * 0.9);
+        props.table.position.y = synced ? 0.25 : 0;
+        props.wave.visible = synced;
+        props.wave.scale.setScalar(0.65 + ((clock * 1.6) % 1) * 0.9);
       },
     },
   ]);
@@ -2763,26 +2763,26 @@ const EXHIBIT_BUILDERS = {
   'vision-access': buildVisionAccess,
 };
 
-let audioCtx = null;
+let audioContext = null;
 function playLabTone(kind, artStyle) {
   if (typeof document === 'undefined' || document.documentElement.hasAttribute('data-quiet-effects')) return;
   const AudioCtor = globalThis.AudioContext || globalThis.webkitAudioContext;
   if (!AudioCtor) return;
   try {
-    audioCtx ||= new AudioCtor();
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-    const now = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = artStyle === 'pixel' || artStyle === 'retro' ? 'square' : 'sine';
+    audioContext ||= new AudioCtor();
+    if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+    const now = audioContext.currentTime;
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.type = artStyle === 'pixel' || artStyle === 'retro' ? 'square' : 'sine';
     const notes = kind === 'win' ? [523, 659, 784] : kind === 'mistake' ? [220, 175] : [440];
-    notes.forEach((freq, i) => osc.frequency.setValueAtTime(freq, now + i * 0.08));
+    notes.forEach((frequency, i) => oscillator.frequency.setValueAtTime(frequency, now + i * 0.08));
     gain.gain.setValueAtTime(0.05, now);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + notes.length * 0.09 + 0.12);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(now);
-    osc.stop(now + notes.length * 0.09 + 0.14);
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.start(now);
+    oscillator.stop(now + notes.length * 0.09 + 0.14);
   } catch {
     // Audio feedback is optional.
   }
@@ -2797,9 +2797,9 @@ export function buildLessonExhibit(id, level = 'easy') {
 
   function animate(step, clock = 0, options = false) {
     const isLive = typeof options === 'boolean' ? options : Boolean(options?.live);
-    const burstVal = typeof options === 'object' && options ? options.burst || 0 : 0;
+    const burstValue = typeof options === 'object' && options ? options.burst || 0 : 0;
     built.animate(step, clock, isLive);
-    arena.updateArena(clock, burstVal);
+    arena.updateArena(clock, burstValue);
   }
 
   return {
@@ -2924,23 +2924,23 @@ export function addLessonModel(mount, lesson) {
   let stepPreview = 0;
   let liveMode = true;
 
-  const resetBtn = makeButton('↺', () => {
+  const resetButton = makeButton('↺', () => {
     liveMode = true;
     exhibit.reset();
     view.resetView();
     refreshHud();
   }, 'lab-icon-btn');
-  resetBtn.title = t('Restart challenge');
-  resetBtn.setAttribute('aria-label', t('Restart challenge'));
+  resetButton.title = t('Restart challenge');
+  resetButton.setAttribute('aria-label', t('Restart challenge'));
 
-  const zoomInBtn = makeButton('+', () => view.zoom(0.84), 'lab-icon-btn');
-  zoomInBtn.title = t('Zoom in');
-  zoomInBtn.setAttribute('aria-label', t('Zoom in'));
+  const zoomInButton = makeButton('+', () => view.zoom(0.84), 'lab-icon-btn');
+  zoomInButton.title = t('Zoom in');
+  zoomInButton.setAttribute('aria-label', t('Zoom in'));
 
-  const zoomOutBtn = makeButton('−', () => view.zoom(1 / 0.84), 'lab-icon-btn');
-  zoomOutBtn.title = t('Zoom out');
-  zoomOutBtn.setAttribute('aria-label', t('Zoom out'));
-  cornerTools.append(resetBtn, zoomInBtn, zoomOutBtn);
+  const zoomOutButton = makeButton('−', () => view.zoom(1 / 0.84), 'lab-icon-btn');
+  zoomOutButton.title = t('Zoom out');
+  zoomOutButton.setAttribute('aria-label', t('Zoom out'));
+  cornerTools.append(resetButton, zoomInButton, zoomOutButton);
 
   function refreshHud() {
     const levelNames = { easy: t('Easy'), medium: t('Medium'), hard: t('Hard') };
@@ -2979,14 +2979,14 @@ export function addLessonModel(mount, lesson) {
   for (const act of exhibit.actions) {
     gameActions.append(makeButton(act.label, () => dispatchAction(act.id), 'lab-action-btn'));
   }
-  const replayBtn = makeButton('Play Again', () => dispatchAction('reset'), 'lab-replay-btn');
-  gameActions.append(replayBtn);
+  const replayButton = makeButton('Play Again', () => dispatchAction('reset'), 'lab-replay-btn');
+  gameActions.append(replayButton);
 
   const stepButtons = steps.map((description, index) => {
     const button = makeButton(description, () => {
       liveMode = false;
       stepPreview = steps.length > 1 ? index / (steps.length - 1) : 0;
-      stepButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', String(i === index)));
+      stepButtons.forEach((stepButton, i) => stepButton.setAttribute('aria-pressed', String(i === index)));
       exhibit.animate(stepPreview, clock, false);
       view.render();
     }, 'model-step');
@@ -3043,16 +3043,16 @@ export function addLessonModel(mount, lesson) {
   function tick(now) {
     if (destroyed) return;
     frameId = requestAnimationFrame(tick);
-    const dt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
+    const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
     if (document.hidden || !visible || isReducedMotion()) return;
-    clock += dt;
+    clock += seconds;
     if (burst > 0) {
-      burst += dt * 1.3;
+      burst += seconds * 1.3;
       if (burst >= 1) burst = 0;
     }
     if (liveMode) {
-      const tickResult = exhibit.tick(dt, clock);
+      const tickResult = exhibit.tick(seconds, clock);
       if (tickResult?.event === 'win') {
         burst = 0.01;
         playLabTone('win', exhibit.artStyle);

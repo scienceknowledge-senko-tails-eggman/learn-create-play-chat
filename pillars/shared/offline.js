@@ -47,7 +47,7 @@ if ('serviceWorker' in navigator && headerTools) {
   async function showSync() {
     if (!dialog.open) return;
     const queue = await pendingWork().catch(() => []);
-    const conflicts = queue.filter(op => op.error);
+    const conflicts = queue.filter(work => work.error);
     syncStatus.textContent = !queue.length ? '' : conflicts.length
       ? t('{count} edits need review.', { count: conflicts.length }) + ' ' + conflicts[0].error
       : t('{count} edits waiting to sync.', { count: queue.length });

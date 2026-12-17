@@ -53,9 +53,9 @@ function saveViewPreference(mode) {
 
 function formatCountdown(seconds) {
   const clamped = Math.max(0, Math.floor(seconds));
-  const mins = Math.floor(clamped / 60);
-  const secs = clamped % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const minutes = Math.floor(clamped / 60);
+  const secondsLeft = clamped % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(secondsLeft).padStart(2, '0')}`;
 }
 
 function formatTimestamp(epochSeconds) {
@@ -126,9 +126,9 @@ function mountGovernance(root) {
   const countdownNodes = new Map();
 
   const restoreBar = makeElement('div', undefined, 'governance-hidden-restore');
-  const restoreBtn = makeElement('button', t('Show site changes & votes'), 'tool-button');
-  restoreBtn.type = 'button';
-  restoreBar.append(restoreBtn);
+  const restoreButton = makeElement('button', t('Show site changes & votes'), 'tool-button');
+  restoreButton.type = 'button';
+  restoreBar.append(restoreButton);
   root.after(restoreBar);
 
   const bar = makeElement('div', undefined, 'governance-bar');
@@ -143,11 +143,11 @@ function mountGovernance(root) {
   const controls = makeElement('div', undefined, 'governance-bar-controls');
   const proposeLink = makeElement('a', t('Suggest a change'), 'tool-button');
   proposeLink.href = './feedback.html';
-  const toggleMinBtn = makeElement('button', t('Smaller'), 'tool-button');
-  toggleMinBtn.type = 'button';
-  const hideBtn = makeElement('button', t('Hide'), 'tool-button');
-  hideBtn.type = 'button';
-  controls.append(proposeLink, toggleMinBtn, hideBtn);
+  const minimizeButton = makeElement('button', t('Smaller'), 'tool-button');
+  minimizeButton.type = 'button';
+  const hideButton = makeElement('button', t('Hide'), 'tool-button');
+  hideButton.type = 'button';
+  controls.append(proposeLink, minimizeButton, hideButton);
   bar.append(barTitle, controls);
 
   const miniSummary = makeElement('div', undefined, 'governance-mini-summary');
@@ -160,7 +160,7 @@ function mountGovernance(root) {
   const historyWrap = makeElement('div', undefined, 'governance-history');
   historyWrap.hidden = true;
 
-  const filterDefs = [
+  const filterDefinitions = [
     ['all', t('All')],
     ['in_progress', t('Open')],
     ['approved', t('Approved')],
@@ -168,28 +168,28 @@ function mountGovernance(root) {
     ['history', t('Past Votes & History')],
   ];
   const filterButtons = new Map();
-  for (const [key, label] of filterDefs) {
-    const btn = makeElement('button', label, 'governance-filter');
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', key === activeFilter ? 'true' : 'false');
-    btn.addEventListener('click', () => {
+  for (const [key, label] of filterDefinitions) {
+    const button = makeElement('button', label, 'governance-filter');
+    button.type = 'button';
+    button.setAttribute('aria-pressed', key === activeFilter ? 'true' : 'false');
+    button.addEventListener('click', () => {
       activeFilter = key;
-      for (const [k, node] of filterButtons) {
-        node.setAttribute('aria-pressed', k === activeFilter ? 'true' : 'false');
+      for (const [filterKey, node] of filterButtons) {
+        node.setAttribute('aria-pressed', filterKey === activeFilter ? 'true' : 'false');
       }
       renderProposals();
     });
-    filterButtons.set(key, btn);
-    filtersWrap.append(btn);
+    filterButtons.set(key, button);
+    filtersWrap.append(button);
   }
 
-  const refreshBtn = makeElement('button', t('Refresh'), 'tool-button');
-  refreshBtn.type = 'button';
+  const refreshButton = makeElement('button', t('Refresh'), 'tool-button');
+  refreshButton.type = 'button';
   // Refresh asks the site to check GitHub again now, so new PRs and merges show up.
-  refreshBtn.addEventListener('click', () => {
+  refreshButton.addEventListener('click', () => {
     loadGovernance({ fresh: true }).catch(() => {});
   });
-  toolbar.append(filtersWrap, refreshBtn);
+  toolbar.append(filtersWrap, refreshButton);
   body.append(toolbar, statusLine, listWrap, historyWrap);
   root.replaceChildren(bar, miniSummary, body);
 
@@ -198,23 +198,23 @@ function mountGovernance(root) {
     restoreBar.hidden = viewMode !== 'hidden';
     miniSummary.hidden = viewMode !== 'minimized';
     body.hidden = viewMode !== 'expanded';
-    toggleMinBtn.textContent = viewMode === 'minimized' ? t('Open') : t('Smaller');
-    toggleMinBtn.setAttribute('aria-expanded', viewMode === 'expanded' ? 'true' : 'false');
+    minimizeButton.textContent = viewMode === 'minimized' ? t('Open') : t('Smaller');
+    minimizeButton.setAttribute('aria-expanded', viewMode === 'expanded' ? 'true' : 'false');
   }
 
-  toggleMinBtn.addEventListener('click', () => {
+  minimizeButton.addEventListener('click', () => {
     viewMode = viewMode === 'minimized' ? 'expanded' : 'minimized';
     saveViewPreference(viewMode);
     applyViewMode();
   });
 
-  hideBtn.addEventListener('click', () => {
+  hideButton.addEventListener('click', () => {
     viewMode = 'hidden';
     saveViewPreference(viewMode);
     applyViewMode();
   });
 
-  restoreBtn.addEventListener('click', () => {
+  restoreButton.addEventListener('click', () => {
     viewMode = 'expanded';
     saveViewPreference(viewMode);
     applyViewMode();
@@ -297,19 +297,19 @@ function mountGovernance(root) {
     box.append(topRow, hint);
 
     if (proposal.myVote) {
-      const confirmBtn = makeElement(
+      const confirmButton = makeElement(
         'button',
         proposal.myConfirmed
           ? `✓ ${t('Vote confirmed')} (${proposal.confirmedCount} ${t('confirmed')})`
           : `${t('Confirm my vote')} (${proposal.myVote})`,
         'tool-button',
       );
-      confirmBtn.type = 'button';
-      confirmBtn.disabled = proposal.myConfirmed || busyId === proposal.id;
-      confirmBtn.addEventListener('click', () => {
+      confirmButton.type = 'button';
+      confirmButton.disabled = proposal.myConfirmed || busyId === proposal.id;
+      confirmButton.addEventListener('click', () => {
         handleVote(proposal, 'confirm').catch(() => {});
       });
-      box.append(confirmBtn);
+      box.append(confirmButton);
     }
     return box;
   }
@@ -363,35 +363,35 @@ function mountGovernance(root) {
     card.append(rollout);
 
     const votes = makeElement('div', undefined, 'proposal-votes');
-    const approveBtn = makeElement('button', undefined, `vote-btn is-approve${proposal.myVote === 'approve' ? ' is-active' : ''}`);
-    approveBtn.type = 'button';
-    approveBtn.disabled = !proposal.canVote || busyId === proposal.id;
+    const approveButton = makeElement('button', undefined, `vote-btn is-approve${proposal.myVote === 'approve' ? ' is-active' : ''}`);
+    approveButton.type = 'button';
+    approveButton.disabled = !proposal.canVote || busyId === proposal.id;
     const approveFill = makeElement('span', undefined, 'vote-btn-fill');
     approveFill.style.width = `${proposal.approvalPct}%`;
-    approveBtn.append(
+    approveButton.append(
       approveFill,
       makeElement('span', `${proposal.myVote === 'approve' ? '✓ ' : ''}${t('Approve')}`, 'vote-btn-top'),
       makeElement('span', `${proposal.approvals}/${proposal.threshold} · ${proposal.approvalPct}%`, 'vote-btn-sub'),
     );
-    approveBtn.addEventListener('click', () => {
+    approveButton.addEventListener('click', () => {
       handleVote(proposal, 'approve').catch(() => {});
     });
 
-    const rejectBtn = makeElement('button', undefined, `vote-btn is-reject${proposal.myVote === 'reject' ? ' is-active' : ''}`);
-    rejectBtn.type = 'button';
-    rejectBtn.disabled = !proposal.canVote || busyId === proposal.id;
+    const rejectButton = makeElement('button', undefined, `vote-btn is-reject${proposal.myVote === 'reject' ? ' is-active' : ''}`);
+    rejectButton.type = 'button';
+    rejectButton.disabled = !proposal.canVote || busyId === proposal.id;
     const rejectFill = makeElement('span', undefined, 'vote-btn-fill');
     rejectFill.style.width = `${proposal.rejectionPct}%`;
-    rejectBtn.append(
+    rejectButton.append(
       rejectFill,
       makeElement('span', `${proposal.myVote === 'reject' ? '✕ ' : ''}${t('Reject')}`, 'vote-btn-top'),
       makeElement('span', `${proposal.rejections}/${proposal.threshold} · ${proposal.rejectionPct}%`, 'vote-btn-sub'),
     );
-    rejectBtn.addEventListener('click', () => {
+    rejectButton.addEventListener('click', () => {
       handleVote(proposal, 'reject').catch(() => {});
     });
 
-    votes.append(approveBtn, rejectBtn);
+    votes.append(approveButton, rejectButton);
     card.append(votes);
 
     const logs = Array.isArray(proposal.logs) ? proposal.logs : [];

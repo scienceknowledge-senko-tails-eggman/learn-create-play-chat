@@ -121,9 +121,9 @@ export function validHomepageConfig(raw) {
   return normalizeConfig(raw);
 }
 
-function cleanPlainText(value, maxLen, fallback = '') {
+function cleanPlainText(value, maxLength, fallback = '') {
   if (typeof value !== 'string') return fallback;
-  return value.replace(/[<>]/g, '').trim().slice(0, maxLen) || fallback;
+  return value.replace(/[<>]/g, '').trim().slice(0, maxLength) || fallback;
 }
 
 function normalizeHeroStyle(value) {
@@ -264,11 +264,11 @@ function initHomepageCustomizer() {
   const library = document.getElementById('library');
   if (!library) return;
 
-  const titleEl = document.getElementById('library-title');
-  const subtitleEl = library.querySelector('.hero-copy > p');
-  const destinationsEl = library.querySelector('.playground-destinations');
-  const defaultHeadline = titleEl?.textContent || 'Make yourself at home.';
-  const defaultSubtitle = subtitleEl?.textContent || '';
+  const titleElement = document.getElementById('library-title');
+  const subtitleElement = library.querySelector('.hero-copy > p');
+  const destinationsElement = library.querySelector('.playground-destinations');
+  const defaultHeadline = titleElement?.textContent || 'Make yourself at home.';
+  const defaultSubtitle = subtitleElement?.textContent || '';
 
   const controlsBar = document.getElementById('homepage-controls-bar');
   const previewSlot = document.getElementById('homepage-preview-slot');
@@ -310,8 +310,8 @@ function initHomepageCustomizer() {
   }
 
   function renderDestinationCards(clean) {
-    if (!destinationsEl) return;
-    destinationsEl.replaceChildren();
+    if (!destinationsElement) return;
+    destinationsElement.replaceChildren();
     for (const id of clean.shortcuts) {
       const item = OPTION_CATALOG[id];
       if (!item) continue;
@@ -322,7 +322,7 @@ function initHomepageCustomizer() {
       art.setAttribute('aria-hidden', 'true');
       art.append(makeElement('i'), makeElement('i'), makeElement('i'));
       card.append(art, makeElement('strong', t(item.title)), makeElement('small', t(item.subtitle)));
-      destinationsEl.append(card);
+      destinationsElement.append(card);
     }
   }
 
@@ -338,8 +338,8 @@ function initHomepageCustomizer() {
     const clean = normalizeConfig(config);
     activeConfig = clean;
 
-    if (titleEl) titleEl.textContent = clean.headline || defaultHeadline;
-    if (subtitleEl) subtitleEl.textContent = clean.subtitle || defaultSubtitle;
+    if (titleElement) titleElement.textContent = clean.headline || defaultHeadline;
+    if (subtitleElement) subtitleElement.textContent = clean.subtitle || defaultSubtitle;
     library.dataset.heroStyle = clean.heroStyle;
 
     if (clean.accent) {
@@ -356,9 +356,9 @@ function initHomepageCustomizer() {
     if (shortcutsSection) {
       shortcutsSection.replaceChildren();
       if (clean.note) {
-        const noteEl = makeElement('p', clean.note, 'homepage-personal-note');
-        noteEl.dir = 'auto';
-        shortcutsSection.append(noteEl);
+        const noteElement = makeElement('p', clean.note, 'homepage-personal-note');
+        noteElement.dir = 'auto';
+        shortcutsSection.append(noteElement);
       }
     }
 
@@ -390,55 +390,55 @@ function initHomepageCustomizer() {
     if (controlsBar) {
       controlsBar.replaceChildren();
       const left = makeElement('div', undefined, 'tool-actions');
-      const customizeBtn = makeElement('button', t('Edit main page'), 'tool-button');
-      customizeBtn.type = 'button';
-      customizeBtn.addEventListener('click', () => openDialog('customize'));
-      const syncBtn = makeElement('button', t('Share with friends'), 'tool-button');
-      syncBtn.type = 'button';
-      syncBtn.addEventListener('click', () => openDialog('community'));
-      left.append(customizeBtn, syncBtn);
+      const customizeButton = makeElement('button', t('Edit main page'), 'tool-button');
+      customizeButton.type = 'button';
+      customizeButton.addEventListener('click', () => openDialog('customize'));
+      const syncButton = makeElement('button', t('Share with friends'), 'tool-button');
+      syncButton.type = 'button';
+      syncButton.addEventListener('click', () => openDialog('community'));
+      left.append(customizeButton, syncButton);
 
       if (roomState.invite && roomState.publish) {
-        const pushPartyBtn = makeElement('button', t('Share my page with group'), 'primary');
-        pushPartyBtn.type = 'button';
-        pushPartyBtn.addEventListener('click', () => {
+        const pushPartyButton = makeElement('button', t('Share my page with group'), 'primary');
+        pushPartyButton.type = 'button';
+        pushPartyButton.addEventListener('click', () => {
           roomState.publish(activeConfig).catch(() => {});
         });
-        left.append(pushPartyBtn);
+        left.append(pushPartyButton);
       }
       controlsBar.append(left);
 
       if (roomState.invite && roomState.config && !roomState.ignored && !previewLayout) {
         const pill = makeElement('div', undefined, 'homepage-sync-pill');
         pill.append(makeElement('span', t('Shared with your group')));
-        const keepPartyBtn = makeElement('button', t('Save for me'), 'tool-button');
-        keepPartyBtn.type = 'button';
-        keepPartyBtn.addEventListener('click', () => {
+        const keepPartyButton = makeElement('button', t('Save for me'), 'tool-button');
+        keepPartyButton.type = 'button';
+        keepPartyButton.addEventListener('click', () => {
           localConfig = normalizeConfig(roomState.config);
           saveLocalConfig(localConfig);
           renderTopBars();
         });
-        const ownBtn = makeElement('button', t('Use my own'), 'tool-button');
-        ownBtn.type = 'button';
-        ownBtn.addEventListener('click', () => {
+        const ownButton = makeElement('button', t('Use my own'), 'tool-button');
+        ownButton.type = 'button';
+        ownButton.addEventListener('click', () => {
           roomState.ignored = true;
           applyConfig(localConfig);
         });
-        pill.append(keepPartyBtn, ownBtn);
+        pill.append(keepPartyButton, ownButton);
         controlsBar.append(pill);
       } else if (syncedRef && !previewLayout) {
         const pill = makeElement('div', undefined, 'homepage-sync-pill');
         pill.append(makeElement('span', `${t('Synced live with')} “${syncedRef.name}” (${syncedRef.ownerLabel})`));
-        const detachBtn = makeElement('button', t('Stop syncing'), 'tool-button');
-        detachBtn.type = 'button';
-        detachBtn.addEventListener('click', () => {
+        const detachButton = makeElement('button', t('Stop syncing'), 'tool-button');
+        detachButton.type = 'button';
+        detachButton.addEventListener('click', () => {
           localConfig = normalizeConfig(activeConfig);
           saveLocalConfig(localConfig);
           syncedRef = null;
           saveSyncRef(null);
           applyConfig(localConfig);
         });
-        pill.append(detachBtn);
+        pill.append(detachButton);
         controlsBar.append(pill);
       }
     }
@@ -453,9 +453,9 @@ function initHomepageCustomizer() {
           makeElement('span', ` · ${previewLayout.ownerLabel}`),
         );
         const actions = makeElement('div', undefined, 'tool-actions');
-        const followBtn = makeElement('button', t('Sync live with this main page'), 'primary');
-        followBtn.type = 'button';
-        followBtn.addEventListener('click', () => {
+        const followButton = makeElement('button', t('Sync live with this main page'), 'primary');
+        followButton.type = 'button';
+        followButton.addEventListener('click', () => {
           syncedRef = sanitizeSyncRef({
             id: previewLayout.id,
             invite: previewLayout.invite || '',
@@ -468,9 +468,9 @@ function initHomepageCustomizer() {
           clearLayoutQueryParams();
           applyConfig(next);
         });
-        const copyBtn = makeElement('button', t('Keep as my preference'), 'tool-button');
-        copyBtn.type = 'button';
-        copyBtn.addEventListener('click', () => {
+        const copyButton = makeElement('button', t('Keep as my preference'), 'tool-button');
+        copyButton.type = 'button';
+        copyButton.addEventListener('click', () => {
           localConfig = normalizeConfig(previewLayout.config);
           saveLocalConfig(localConfig);
           syncedRef = null;
@@ -479,14 +479,14 @@ function initHomepageCustomizer() {
           clearLayoutQueryParams();
           applyConfig(localConfig);
         });
-        const cancelBtn = makeElement('button', t('Return to my main page'), 'tool-button');
-        cancelBtn.type = 'button';
-        cancelBtn.addEventListener('click', () => {
+        const cancelButton = makeElement('button', t('Return to my main page'), 'tool-button');
+        cancelButton.type = 'button';
+        cancelButton.addEventListener('click', () => {
           previewLayout = null;
           clearLayoutQueryParams();
           applyConfig(currentEffectiveConfig());
         });
-        actions.append(followBtn, copyBtn, cancelBtn);
+        actions.append(followButton, copyButton, cancelButton);
         banner.append(info, actions);
         previewSlot.append(banner);
       }
@@ -507,10 +507,10 @@ function initHomepageCustomizer() {
   const dialogHead = makeElement('div', undefined, 'homepage-dialog-head');
   const dialogTitle = makeElement('h2', t('Edit Main Page'));
   dialogTitle.id = 'homepage-dialog-title';
-  const closeBtn = makeElement('button', t('Close'), 'tool-button');
-  closeBtn.type = 'button';
-  closeBtn.addEventListener('click', () => dialog.close());
-  dialogHead.append(dialogTitle, closeBtn);
+  const closeButton = makeElement('button', t('Close'), 'tool-button');
+  closeButton.type = 'button';
+  closeButton.addEventListener('click', () => dialog.close());
+  dialogHead.append(dialogTitle, closeButton);
 
   const tabsBar = makeElement('div', undefined, 'homepage-dialog-tabs');
   tabsBar.setAttribute('role', 'tablist');
@@ -519,22 +519,22 @@ function initHomepageCustomizer() {
   document.body.append(dialog);
 
   let activeTab = 'customize';
-  const tabDefs = [
+  const tabDefinitions = [
     ['customize', t('Pick what shows')],
     ['mine', t('Saved setups')],
     ['community', t('Friends & community')],
   ];
   const tabButtons = new Map();
-  for (const [id, label] of tabDefs) {
-    const btn = makeElement('button', label, 'homepage-tab-btn');
-    btn.type = 'button';
-    btn.setAttribute('role', 'tab');
-    btn.addEventListener('click', () => {
+  for (const [id, label] of tabDefinitions) {
+    const button = makeElement('button', label, 'homepage-tab-btn');
+    button.type = 'button';
+    button.setAttribute('role', 'tab');
+    button.addEventListener('click', () => {
       activeTab = id;
       renderDialogTab();
     });
-    tabButtons.set(id, btn);
-    tabsBar.append(btn);
+    tabButtons.set(id, button);
+    tabsBar.append(button);
   }
 
   function openDialog(tab = 'customize') {
@@ -544,8 +544,8 @@ function initHomepageCustomizer() {
   }
 
   function renderDialogTab() {
-    for (const [id, btn] of tabButtons) {
-      btn.setAttribute('aria-selected', id === activeTab ? 'true' : 'false');
+    for (const [id, tabButton] of tabButtons) {
+      tabButton.setAttribute('aria-selected', id === activeTab ? 'true' : 'false');
     }
     dialogBody.replaceChildren();
     if (activeTab === 'customize') renderCustomizeTab();
@@ -576,14 +576,14 @@ function initHomepageCustomizer() {
     presetWrap.append(makeElement('span', t('Quick presets (pick what you want on your main page)')));
     const presetsRow = makeElement('div', undefined, 'homepage-presets');
     for (const preset of PRESETS) {
-      const btn = makeElement('button', t(preset.name), 'tool-button');
-      btn.type = 'button';
-      btn.addEventListener('click', () => {
+      const button = makeElement('button', t(preset.name), 'tool-button');
+      button.type = 'button';
+      button.addEventListener('click', () => {
         Object.assign(draft, cloneValue(preset.config));
         updateLive();
         renderCustomizeTab();
       });
-      presetsRow.append(btn);
+      presetsRow.append(button);
     }
     presetWrap.append(presetsRow);
 
@@ -599,9 +599,9 @@ function initHomepageCustomizer() {
       box.addEventListener('change', () => {
         if (box.checked) {
           if (!draft.shortcuts.includes(id)) draft.shortcuts.push(id);
-          draft.hiddenSections = draft.hiddenSections.filter((s) => s !== 'destinations');
+          draft.hiddenSections = draft.hiddenSections.filter((section) => section !== 'destinations');
         } else {
-          draft.shortcuts = draft.shortcuts.filter((s) => s !== id);
+          draft.shortcuts = draft.shortcuts.filter((shortcut) => shortcut !== id);
         }
         updateLive();
       });
@@ -635,7 +635,7 @@ function initHomepageCustomizer() {
         checkbox.checked = !draft.hiddenSections.includes(secId);
         checkbox.addEventListener('change', () => {
           if (checkbox.checked) {
-            draft.hiddenSections = draft.hiddenSections.filter((s) => s !== secId);
+            draft.hiddenSections = draft.hiddenSections.filter((section) => section !== secId);
           } else if (!draft.hiddenSections.includes(secId)) {
             draft.hiddenSections.push(secId);
           }
@@ -644,25 +644,25 @@ function initHomepageCustomizer() {
         toggleLabel.append(checkbox, makeElement('span', t(SECTION_LABELS[secId] || secId)));
 
         const arrows = makeElement('div', undefined, 'homepage-section-arrows');
-        const upBtn = makeElement('button', '↑', 'tool-button');
-        upBtn.type = 'button';
-        upBtn.disabled = index === 0;
-        upBtn.setAttribute('aria-label', `${t('Move up')} ${SECTION_LABELS[secId]}`);
-        upBtn.addEventListener('click', () => {
+        const upButton = makeElement('button', '↑', 'tool-button');
+        upButton.type = 'button';
+        upButton.disabled = index === 0;
+        upButton.setAttribute('aria-label', `${t('Move up')} ${SECTION_LABELS[secId]}`);
+        upButton.addEventListener('click', () => {
           [draft.sections[index - 1], draft.sections[index]] = [draft.sections[index], draft.sections[index - 1]];
           updateLive();
           paintSections();
         });
-        const downBtn = makeElement('button', '↓', 'tool-button');
-        downBtn.type = 'button';
-        downBtn.disabled = index === draft.sections.length - 1;
-        downBtn.setAttribute('aria-label', `${t('Move down')} ${SECTION_LABELS[secId]}`);
-        downBtn.addEventListener('click', () => {
+        const downButton = makeElement('button', '↓', 'tool-button');
+        downButton.type = 'button';
+        downButton.disabled = index === draft.sections.length - 1;
+        downButton.setAttribute('aria-label', `${t('Move down')} ${SECTION_LABELS[secId]}`);
+        downButton.addEventListener('click', () => {
           [draft.sections[index], draft.sections[index + 1]] = [draft.sections[index + 1], draft.sections[index]];
           updateLive();
           paintSections();
         });
-        arrows.append(upBtn, downBtn);
+        arrows.append(upButton, downButton);
         row.append(toggleLabel, arrows);
         sectionList.append(row);
       });
@@ -705,7 +705,7 @@ function initHomepageCustomizer() {
     noteInput.addEventListener('input', () => {
       draft.note = noteInput.value;
       if (draft.note.trim()) {
-        draft.hiddenSections = draft.hiddenSections.filter((s) => s !== 'shortcuts');
+        draft.hiddenSections = draft.hiddenSections.filter((section) => section !== 'shortcuts');
       }
       updateLive();
     });
@@ -713,8 +713,8 @@ function initHomepageCustomizer() {
 
     const styleLabel = makeElement('label', t('Hero banner style'), 'homepage-field');
     const styleSelect = makeElement('select');
-    for (const [val, label] of [['standard', 'Standard (with 3D clubhouse)'], ['compact', 'Compact banner'], ['minimal', 'Minimal (text only)']]) {
-      styleSelect.append(new Option(t(label), val, false, draft.heroStyle === val));
+    for (const [value, label] of [['standard', 'Standard (with 3D clubhouse)'], ['compact', 'Compact banner'], ['minimal', 'Minimal (text only)']]) {
+      styleSelect.append(new Option(t(label), value, false, draft.heroStyle === value));
     }
     styleSelect.addEventListener('change', () => {
       draft.heroStyle = styleSelect.value;
@@ -744,22 +744,22 @@ function initHomepageCustomizer() {
     visLabel.append(visSelect);
 
     const saveActions = makeElement('div', undefined, 'tool-actions');
-    const saveBtn = makeElement('button', t('Save & get sync link'), 'primary');
-    saveBtn.type = 'submit';
-    const resetBtn = makeElement('button', t('Reset to default'), 'tool-button');
-    resetBtn.type = 'button';
-    resetBtn.addEventListener('click', () => {
+    const saveButton = makeElement('button', t('Save & get sync link'), 'primary');
+    saveButton.type = 'submit';
+    const resetButton = makeElement('button', t('Reset to default'), 'tool-button');
+    resetButton.type = 'button';
+    resetButton.addEventListener('click', () => {
       Object.assign(draft, cloneValue(DEFAULT_CONFIG));
       currentEditingId = null;
       updateLive();
       renderCustomizeTab();
     });
-    saveActions.append(saveBtn, resetBtn);
+    saveActions.append(saveButton, resetButton);
     saveBox.append(nameLabel, visLabel, saveActions, status);
 
     saveBox.addEventListener('submit', async (event) => {
       event.preventDefault();
-      saveBtn.disabled = true;
+      saveButton.disabled = true;
       status.textContent = t('Saving homepage preference…');
       try {
         await ensureSession();
@@ -783,7 +783,7 @@ function initHomepageCustomizer() {
       } catch (error) {
         status.textContent = error?.message || t('Could not save layout right now.');
       } finally {
-        saveBtn.disabled = false;
+        saveButton.disabled = false;
       }
     });
 
@@ -811,9 +811,9 @@ function initHomepageCustomizer() {
           makeElement('small', `${t('Visibility')}: ${item.visibility}`),
         );
         const actions = makeElement('div', undefined, 'tool-actions');
-        const applyBtn = makeElement('button', t('Load & edit'), 'tool-button');
-        applyBtn.type = 'button';
-        applyBtn.addEventListener('click', () => {
+        const applyButton = makeElement('button', t('Load & edit'), 'tool-button');
+        applyButton.type = 'button';
+        applyButton.addEventListener('click', () => {
           currentEditingId = item.id;
           localConfig = normalizeConfig(item.config);
           saveLocalConfig(localConfig);
@@ -823,39 +823,39 @@ function initHomepageCustomizer() {
           activeTab = 'customize';
           renderDialogTab();
         });
-        actions.append(applyBtn);
+        actions.append(applyButton);
 
         if (item.visibility === 'invite' || item.visibility === 'public') {
-          const shareBtn = makeElement('button', t('Copy sync link'), 'primary');
-          shareBtn.type = 'button';
-          shareBtn.addEventListener('click', () => {
+          const shareButton = makeElement('button', t('Copy sync link'), 'primary');
+          shareButton.type = 'button';
+          shareButton.addEventListener('click', () => {
             const shareUrl = buildShareUrl(item);
             navigator.clipboard?.writeText(shareUrl).then(() => {
-              shareBtn.textContent = t('Copied');
-              setTimeout(() => { shareBtn.textContent = t('Copy sync link'); }, 1500);
+              shareButton.textContent = t('Copied');
+              setTimeout(() => { shareButton.textContent = t('Copy sync link'); }, 1500);
             }).catch(() => {});
           });
-          actions.append(shareBtn);
+          actions.append(shareButton);
         }
 
         const nextVis = item.visibility === 'public' ? 'private' : item.visibility === 'invite' ? 'public' : 'invite';
-        const visBtn = makeElement('button', `${t('Make')} ${nextVis}`, 'tool-button');
-        visBtn.type = 'button';
-        visBtn.addEventListener('click', () => {
+        const visibilityButton = makeElement('button', `${t('Make')} ${nextVis}`, 'tool-button');
+        visibilityButton.type = 'button';
+        visibilityButton.addEventListener('click', () => {
           request('/api/homepage/visibility', { id: item.id, visibility: nextVis })
             .then(() => renderDialogTab())
-            .catch((err) => { status.textContent = err?.message || t('Could not change visibility.'); });
+            .catch((error) => { status.textContent = error?.message || t('Could not change visibility.'); });
         });
 
-        const delBtn = makeElement('button', t('Delete'), 'tool-button');
-        delBtn.type = 'button';
-        delBtn.addEventListener('click', () => {
+        const deleteButton = makeElement('button', t('Delete'), 'tool-button');
+        deleteButton.type = 'button';
+        deleteButton.addEventListener('click', () => {
           request('/api/homepage/delete', { id: item.id })
             .then(() => renderDialogTab())
-            .catch((err) => { status.textContent = err?.message || t('Could not delete layout.'); });
+            .catch((error) => { status.textContent = error?.message || t('Could not delete layout.'); });
         });
 
-        actions.append(visBtn, delBtn);
+        actions.append(visibilityButton, deleteButton);
         card.append(meta, actions);
         list.append(card);
       }
@@ -871,31 +871,31 @@ function initHomepageCustomizer() {
       partyBox.append(makeElement('p', t('You are in a Work Together party room. Sync your chosen main page options with everyone in your party live.'), 'tool-status'));
       const partyActions = makeElement('div', undefined, 'tool-actions');
       if (roomState.publish) {
-        const pushBtn = makeElement('button', t('Sync my main page to party now'), 'primary');
-        pushBtn.type = 'button';
-        pushBtn.addEventListener('click', () => {
+        const pushButton = makeElement('button', t('Sync my main page to party now'), 'primary');
+        pushButton.type = 'button';
+        pushButton.addEventListener('click', () => {
           roomState.ignored = false;
           roomState.publish(activeConfig).catch(() => {});
           dialog.close();
         });
-        partyActions.append(pushBtn);
+        partyActions.append(pushButton);
       }
       if (roomState.config && roomState.ignored) {
-        const followPartyBtn = makeElement('button', t('Follow party main page again'), 'tool-button');
-        followPartyBtn.type = 'button';
-        followPartyBtn.addEventListener('click', () => {
+        const followPartyButton = makeElement('button', t('Follow party main page again'), 'tool-button');
+        followPartyButton.type = 'button';
+        followPartyButton.addEventListener('click', () => {
           roomState.ignored = false;
           applyConfig(roomState.config);
           dialog.close();
         });
-        partyActions.append(followPartyBtn);
+        partyActions.append(followPartyButton);
       }
       partyBox.append(partyActions);
     } else {
       partyBox.append(makeElement('p', t('Open Work together in Community chat to start a private party room (2–8 people) and sync everyone’s main page options live.'), 'tool-status'));
-      const openPartyBtn = makeElement('button', t('Open Work together in Community'), 'tool-button');
-      openPartyBtn.type = 'button';
-      openPartyBtn.addEventListener('click', () => {
+      const openPartyButton = makeElement('button', t('Open Work together in Community'), 'tool-button');
+      openPartyButton.type = 'button';
+      openPartyButton.addEventListener('click', () => {
         dialog.close();
         const panel = document.querySelector('[data-activity-launch]');
         if (panel) {
@@ -906,7 +906,7 @@ function initHomepageCustomizer() {
           location.assign('./community.html#work-together');
         }
       });
-      partyBox.append(openPartyBtn);
+      partyBox.append(openPartyButton);
     }
 
     const inviteForm = makeElement('form', undefined, 'homepage-save-box');
@@ -916,9 +916,9 @@ function initHomepageCustomizer() {
     linkInput.type = 'text';
     linkInput.placeholder = 'https://learn-create-play-chat.vercel.app/?layout=…&invite=…';
     linkInput.style.flex = '1 1 240px';
-    const joinBtn = makeElement('button', t('Preview & sync'), 'primary');
-    joinBtn.type = 'submit';
-    linkRow.append(linkInput, joinBtn);
+    const joinButton = makeElement('button', t('Preview & sync'), 'primary');
+    joinButton.type = 'submit';
+    linkRow.append(linkInput, joinButton);
     const inviteStatus = makeElement('p', '', 'tool-status');
     inviteForm.append(linkRow, inviteStatus);
 
@@ -956,17 +956,17 @@ function initHomepageCustomizer() {
           makeElement('small', `${t('Shared by')} ${item.ownerLabel}`),
         );
         const actions = makeElement('div', undefined, 'tool-actions');
-        const syncBtn = makeElement('button', t('Sync live'), 'primary');
-        syncBtn.type = 'button';
-        syncBtn.addEventListener('click', () => {
+        const syncButton = makeElement('button', t('Sync live'), 'primary');
+        syncButton.type = 'button';
+        syncButton.addEventListener('click', () => {
           syncedRef = sanitizeSyncRef({ id: item.id, invite: '', name: item.name, ownerLabel: item.ownerLabel });
           saveSyncRef(syncedRef);
           applyConfig(item.config);
           dialog.close();
         });
-        const copyBtn = makeElement('button', t('Keep as my preference'), 'tool-button');
-        copyBtn.type = 'button';
-        copyBtn.addEventListener('click', () => {
+        const copyButton = makeElement('button', t('Keep as my preference'), 'tool-button');
+        copyButton.type = 'button';
+        copyButton.addEventListener('click', () => {
           localConfig = normalizeConfig(item.config);
           saveLocalConfig(localConfig);
           syncedRef = null;
@@ -974,7 +974,7 @@ function initHomepageCustomizer() {
           applyConfig(localConfig);
           dialog.close();
         });
-        actions.append(syncBtn, copyBtn);
+        actions.append(syncButton, copyButton);
         card.append(meta, actions);
         galleryList.append(card);
       }

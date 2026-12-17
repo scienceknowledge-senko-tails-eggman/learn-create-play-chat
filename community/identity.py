@@ -108,8 +108,8 @@ def fetch_json(url, *, data=None, token=None):
         headers["Authorization"] = "Bearer " + token
     if data:
         headers["Content-Type"] = "application/x-www-form-urlencoded"
-    with urlopen(Request(url, data=urlencode(data).encode() if data else None, headers=headers), timeout=7) as res:
-        return json.load(res)
+    with urlopen(Request(url, data=urlencode(data).encode() if data else None, headers=headers), timeout=7) as response:
+        return json.load(response)
 
 
 def github_subject(code, verifier, origin):

@@ -182,8 +182,8 @@ async function toggleLocal() {
 
 function localAudioSource() {
   if (!graph) {
-    const AudioCtx = globalThis.AudioContext || globalThis.webkitAudioContext;
-    const context = new AudioCtx();
+    const AudioContext = globalThis.AudioContext || globalThis.webkitAudioContext;
+    const context = new AudioContext();
     const source = context.createMediaElementSource(audio);
     const gain = context.createGain();
     source.connect(gain).connect(context.destination);

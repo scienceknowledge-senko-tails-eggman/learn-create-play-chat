@@ -27,29 +27,30 @@ export function createComputerInput(desktop) {
 
   function receive(identity, action) {
     if (!Array.isArray(action) || action.length > 4) return;
-    const [kind, a, b, c] = action;
+    // key: [code, isDown] · pointer: [x, y, buttons] · wheel: [direction]
+    const [kind, first, second, third] = action;
     if (kind === 'release') {
       release(identity);
-    } else if (kind === 'key' && hasKey(a) && typeof b === 'boolean') {
-      if (b) {
-        if (!held.has(a)) held.set(a, new Set());
-        const owners = held.get(a);
-        if (!owners.size || owners.has(identity)) desktop.key(a, true);
+    } else if (kind === 'key' && hasKey(first) && typeof second === 'boolean') {
+      if (second) {
+        if (!held.has(first)) held.set(first, new Set());
+        const owners = held.get(first);
+        if (!owners.size || owners.has(identity)) desktop.key(first, true);
         owners.add(identity);
       } else {
-        const owners = held.get(a);
+        const owners = held.get(first);
         if (owners?.delete(identity) && !owners.size) {
-          held.delete(a);
-          desktop.key(a, false);
+          held.delete(first);
+          desktop.key(first, false);
         }
       }
-    } else if (kind === 'pointer' && normalized(a) && normalized(b) && Number.isInteger(c) && c >= 0 && c <= 7) {
+    } else if (kind === 'pointer' && normalized(first) && normalized(second) && Number.isInteger(third) && third >= 0 && third <= 7) {
       if (drag && drag !== identity) return;
-      desktop.move(a, b);
-      drag = c ? identity : undefined;
-      mouse(c);
-    } else if (kind === 'wheel' && (a === 1 || a === -1) && (!drag || drag === identity)) {
-      desktop.wheel(a);
+      desktop.move(first, second);
+      drag = third ? identity : undefined;
+      mouse(third);
+    } else if (kind === 'wheel' && (first === 1 || first === -1) && (!drag || drag === identity)) {
+      desktop.wheel(first);
     }
   }
 

@@ -126,15 +126,15 @@ def add_navigation(page, name, prefix):
         for pillar, heading, targets in PILLAR_GROUPS:
             items = []
             for target in targets:
-                label, desc = NAV_LABELS[target]
+                label, description = NAV_LABELS[target]
                 current = ' aria-current="page"' if name == target else ''
-                keywords = escape(f"{label} {desc or ''} {pillar}".lower())
+                keywords = escape(f"{label} {description or ''} {pillar}".lower())
                 items.append(
                     f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>{escape(label)}</a>'
                 )
-            open_attr = ' open' if pillar == active_pillar else ''
+            open_attribute = ' open' if pillar == active_pillar else ''
             yield (
-                f'<details class="sidebar-pillar" data-pillar="{pillar}"{open_attr}>'
+                f'<details class="sidebar-pillar" data-pillar="{pillar}"{open_attribute}>'
                 f'<summary class="sidebar-group">{escape(heading)}</summary>'
                 '<div class="sidebar-pillar-links">'
                 + "\n".join(items)
@@ -168,9 +168,9 @@ def add_navigation(page, name, prefix):
                 items.append(
                     f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
                 )
-            hidden_attr = '' if pillar == active_pillar else ' hidden'
+            hidden_attribute = '' if pillar == active_pillar else ' hidden'
             yield (
-                f'<div class="top-nav-group" data-pillar="{pillar}"{hidden_attr}>'
+                f'<div class="top-nav-group" data-pillar="{pillar}"{hidden_attribute}>'
                 f'<span class="top-nav-group-label">{escape(heading)}</span>'
                 '<div class="top-nav-group-links">'
                 + "\n".join(items)
@@ -262,12 +262,12 @@ def add_navigation(page, name, prefix):
     tab_links = []
     dock_links = []
     for pillar, tab_label, target_route, icon_svg in mobile_tabs:
-        active_attr = ' aria-current="page"' if active_pillar == pillar else ''
+        active_attribute = ' aria-current="page"' if active_pillar == pillar else ''
         tab_links.append(
-            f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
+            f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attribute}>{icon_svg}<span>{tab_label}</span></a>'
         )
         dock_links.append(
-            f'<a class="dock-item" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attr}>{icon_svg}<span>{tab_label}</span></a>'
+            f'<a class="dock-item" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attribute}>{icon_svg}<span>{tab_label}</span></a>'
         )
     dock_bar = (
         '<nav class="desktop-dock" aria-label="Main areas">\n'

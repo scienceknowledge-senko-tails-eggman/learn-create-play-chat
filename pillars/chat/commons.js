@@ -170,7 +170,7 @@ function disposeAvatar(player) {
   });
 }
 
-function makeBuilding(spec, styleCfg) {
+function makeBuilding(spec, styleConfig) {
   const { x, z, color, name, destination, kind } = spec;
   const pavilion = new THREE.Group();
   pavilion.position.set(x, 0, z);
@@ -190,14 +190,14 @@ function makeBuilding(spec, styleCfg) {
       box('#fff4e4', 0, 2.2, 0, 5.8, 3.8, 5.8),
       shinyBox(color, 0, 4.45, 0, 6.4, 0.9, 6.4, 0.28),
       shinyBox('#1d1538', 0, 2.4, 2.95, 4.2, 1.7, 0.2, 0.2),
-      ...[-1.15, 0, 1.15].map((px, i) => shinyBox(['#58f2b8', '#ffcf54', '#ff6495'][i], px, 2.4 + (i === 1 ? 0.32 : 0), 3.12, 0.72, 0.72, 0.14, 0.7)),
+      ...[-1.15, 0, 1.15].map((lampX, i) => shinyBox(['#58f2b8', '#ffcf54', '#ff6495'][i], lampX, 2.4 + (i === 1 ? 0.32 : 0), 3.12, 0.72, 0.72, 0.14, 0.7)),
     );
     spinner = crystal('#58f2b8', 0, 5.65, 0, 0.65, 0.95);
     pavilion.add(spinner);
   } else if (kind === 'studio') {
     pavilion.add(
       box('#fff4e4', 0, 2.15, 0, 5.8, 3.7, 5.8),
-      ...[-1.95, 0, 1.95].map((sx) => shinyBox(color, sx, 4.35, 0, 1.75, 1.2, 6.1, 0.18).rotateZ(0.22)),
+      ...[-1.95, 0, 1.95].map((sailX) => shinyBox(color, sailX, 4.35, 0, 1.75, 1.2, 6.1, 0.18).rotateZ(0.22)),
       shinyBox('#3f2957', 0, 2.35, 2.94, 3.8, 1.5, 0.18, 0.2),
     );
     spinner = group(
@@ -224,8 +224,8 @@ function makeBuilding(spec, styleCfg) {
       cylinder('#5c4230', 0, 0.55, 0, 1.25, 0.22),
       fire,
     );
-    for (const [cx, cz] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) {
-      pavilion.add(cylinder('#fff0da', cx, 2.4, cz, 0.22, 4.2), glowBall('#b5f7d2', cx, 4.95, cz, 0.34, 0.85));
+    for (const [cornerX, cornerZ] of [[-2.1, -2.1], [2.1, -2.1], [-2.1, 2.1], [2.1, 2.1]]) {
+      pavilion.add(cylinder('#fff0da', cornerX, 2.4, cornerZ, 0.22, 4.2), glowBall('#b5f7d2', cornerX, 4.95, cornerZ, 0.34, 0.85));
     }
     spinner = fire;
   }
@@ -233,27 +233,27 @@ function makeBuilding(spec, styleCfg) {
   return { pavilion, spinner, portalPad, spec };
 }
 
-function makeTree(x, z, styleCfg) {
-  const isPixel = styleCfg.artStyle === 'pixel';
+function makeTree(x, z, styleConfig) {
+  const isPixel = styleConfig.artStyle === 'pixel';
   const tree = new THREE.Group();
   tree.position.set(x, 0, z);
   if (isPixel) {
     tree.add(
       box('#8a5733', 0, 0.9, 0, 0.55, 1.8, 0.55),
-      box(styleCfg.treeLeaf, 0, 2.2, 0, 2.1, 1.1, 2.1),
-      box(styleCfg.treeTop, 0, 3.15, 0, 1.35, 0.9, 1.35),
+      box(styleConfig.treeLeaf, 0, 2.2, 0, 2.1, 1.1, 2.1),
+      box(styleConfig.treeTop, 0, 3.15, 0, 1.35, 0.9, 1.35),
     );
   } else {
     tree.add(
       cylinder('#8a5733', 0, 0.85, 0, 0.24, 1.7),
-      cone(styleCfg.treeLeaf, 0, 2.15, 0, 1.35, 1.85, 12),
-      cone(styleCfg.treeTop, 0, 3.15, 0, 0.95, 1.45, 12),
+      cone(styleConfig.treeLeaf, 0, 2.15, 0, 1.35, 1.85, 12),
+      cone(styleConfig.treeTop, 0, 3.15, 0, 0.95, 1.45, 12),
     );
   }
   return tree;
 }
 
-function makeFountain(styleCfg) {
+function makeFountain(styleConfig) {
   const root = new THREE.Group();
   const basin = cylinder('#e8effa', 0, 0.28, 0, 2.6, 0.56);
   const water = cylinder('#47c2ff', 0, 0.45, 0, 2.25, 0.24);
@@ -267,7 +267,7 @@ function makeFountain(styleCfg) {
 }
 
 function buildWorld(styleKey) {
-  const cfg = WORLD_STYLES[styleKey] || WORLD_STYLES.real;
+  const config = WORLD_STYLES[styleKey] || WORLD_STYLES.real;
   if (view) view.destroy();
   remote.clear();
 
@@ -276,19 +276,19 @@ function buildWorld(styleKey) {
     target: [position.x * 0.55, 1.2, position.y * 0.55],
     angle: 0.28,
     pitch: 0.78,
-    background: cfg.sky,
-    rimColor: cfg.rim,
-    fogDensity: cfg.fog,
-    artStyle: cfg.artStyle,
+    background: config.sky,
+    rimColor: config.rim,
+    fogDensity: config.fog,
+    artStyle: config.artStyle,
   });
 
   const ground = tagInteractive(
-    texturedBox(cfg.groundTex, cfg.groundA, cfg.groundB, 0, -0.3, 0, 50, 0.6, 50, { repeat: 8 }),
+    texturedBox(config.groundTex, config.groundA, config.groundB, 0, -0.3, 0, 50, 0.6, 50, { repeat: 8 }),
     'walk-ground',
     'Click ground to walk here',
   );
-  const roadEW = texturedBox(cfg.groundTex, cfg.pathA, cfg.pathB, 0, 0.02, 0, 44, 0.08, 3.6, { repeat: 6 });
-  const roadNS = texturedBox(cfg.groundTex, cfg.pathA, cfg.pathB, 0, 0.025, 0, 3.6, 0.08, 44, { repeat: 6 });
+  const roadEW = texturedBox(config.groundTex, config.pathA, config.pathB, 0, 0.02, 0, 44, 0.08, 3.6, { repeat: 6 });
+  const roadNS = texturedBox(config.groundTex, config.pathA, config.pathB, 0, 0.025, 0, 3.6, 0.08, 44, { repeat: 6 });
   view.scene.add(ground, roadEW, roadNS);
 
   // Glowing ground target ring for click-to-walk
@@ -297,27 +297,27 @@ function buildWorld(styleKey) {
   targetRing.visible = false;
   view.scene.add(targetRing);
 
-  const fountain = makeFountain(cfg);
+  const fountain = makeFountain(config);
   view.scene.add(fountain.root);
 
-  const buildings = SECTIONS.map((spec) => makeBuilding(spec, cfg));
-  view.scene.add(...buildings.map((b) => b.pavilion));
+  const buildings = SECTIONS.map((spec) => makeBuilding(spec, config));
+  view.scene.add(...buildings.map((building) => building.pavilion));
 
   const trees = [];
-  for (const tx of [-19, -5.5, 5.5, 19]) {
-    for (const tz of [-19, -5.5, 5.5, 19]) {
-      if (Math.abs(tx) < 7 && Math.abs(tz) < 7) continue;
-      const tree = makeTree(tx, tz, cfg);
-      trees.push({ tree, phase: tx * 0.3 + tz * 0.5 });
+  for (const treeX of [-19, -5.5, 5.5, 19]) {
+    for (const treeZ of [-19, -5.5, 5.5, 19]) {
+      if (Math.abs(treeX) < 7 && Math.abs(treeZ) < 7) continue;
+      const tree = makeTree(treeX, treeZ, config);
+      trees.push({ tree, phase: treeX * 0.3 + treeZ * 0.5 });
       view.scene.add(tree);
     }
   }
 
   // Warm lamp posts along paths
-  for (const [lx, lz] of [[-4, -14], [4, -14], [-4, 14], [4, 14], [-14, -4], [14, -4], [-14, 4], [14, 4]]) {
+  for (const [lampX, lampZ] of [[-4, -14], [4, -14], [-4, 14], [4, 14], [-14, -4], [14, -4], [-14, 4], [14, 4]]) {
     view.scene.add(
-      cylinder('#3b3752', lx, 1.35, lz, 0.1, 2.7),
-      glowBall('#ffd87a', lx, 2.8, lz, 0.28, 1.05),
+      cylinder('#3b3752', lampX, 1.35, lampZ, 0.1, 2.7),
+      glowBall('#ffd87a', lampX, 2.8, lampZ, 0.28, 1.05),
     );
   }
 
@@ -335,25 +335,25 @@ function buildWorld(styleKey) {
 
   // Floating ambient fireflies
   const fireflies = Array.from({ length: 14 }, (_, i) => {
-    const fly = glowBall(cfg.rim, 0, 2, 0, 0.11, 1.0);
+    const fly = glowBall(config.rim, 0, 2, 0, 0.11, 1.0);
     view.scene.add(fly);
     return { fly, angle: i * 1.3, radius: 5 + (i % 5) * 3.4, y: 1.4 + (i % 4) * 0.7 };
   });
 
   // Collectible exploration stars
-  const stars = STAR_SPOTS.map(([sx, sz], i) => {
-    const star = crystal('#ffd94a', sx, 1.35, sz, 0.42, 1.05);
+  const stars = STAR_SPOTS.map(([starX, starZ], i) => {
+    const star = crystal('#ffd94a', starX, 1.35, starZ, 0.42, 1.05);
     star.visible = !collectedStars.has(i);
     view.scene.add(star);
-    return { star, x: sx, z: sz, index: i };
+    return { star, x: starX, z: starZ, index: i };
   });
 
-  const selfAvatar = makeAvatar('#f4a34d', t('You'), '', cfg.artStyle === 'pixel');
+  const selfAvatar = makeAvatar('#f4a34d', t('You'), '', config.artStyle === 'pixel');
   selfAvatar.position.set(position.x, 0, position.y);
   view.scene.add(selfAvatar);
 
-  worldRefs = { cfg, selfAvatar, fountain, buildings, trees, clouds, fireflies, stars, targetRing, ground };
-  canvas.dataset.artStyle = cfg.artStyle;
+  worldRefs = { cfg: config, selfAvatar, fountain, buildings, trees, clouds, fireflies, stars, targetRing, ground };
+  canvas.dataset.artStyle = config.artStyle;
   view.render();
 }
 
@@ -374,22 +374,22 @@ function mountWorldHud() {
   styleGroup.setAttribute('role', 'group');
   styleGroup.setAttribute('aria-label', t('World art style'));
 
-  const styleBtns = [];
-  for (const [key, cfg] of Object.entries(WORLD_STYLES)) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'commons-style-btn';
-    btn.textContent = t(cfg.label);
-    btn.setAttribute('aria-pressed', String(activeStyle === key));
-    btn.addEventListener('click', () => {
+  const styleButtons = [];
+  for (const [key, style] of Object.entries(WORLD_STYLES)) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'commons-style-btn';
+    button.textContent = t(style.label);
+    button.setAttribute('aria-pressed', String(activeStyle === key));
+    button.addEventListener('click', () => {
       activeStyle = key;
       try { localStorage.setItem(ART_KEY, key); } catch { /* ignore */ }
-      for (const b of styleBtns) b.setAttribute('aria-pressed', String(b === btn));
+      for (const styleButton of styleButtons) styleButton.setAttribute('aria-pressed', String(styleButton === button));
       buildWorld(activeStyle);
       void refresh();
     });
-    styleBtns.push(btn);
-    styleGroup.append(btn);
+    styleButtons.push(button);
+    styleGroup.append(button);
   }
 
   const infoGroup = document.createElement('div');
@@ -428,23 +428,23 @@ canvas?.addEventListener('pointerdown', (event) => {
 });
 canvas?.addEventListener('pointerup', (event) => {
   if (!pointerStart || event.button !== 0 || !view || !worldRefs) return;
-  const dist = Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]);
+  const distance = Math.hypot(event.clientX - pointerStart[0], event.clientY - pointerStart[1]);
   pointerStart = null;
-  if (dist > 8) return;
+  if (distance > 8) return;
 
-  const buildingRoots = worldRefs.buildings.map((b) => b.pavilion);
+  const buildingRoots = worldRefs.buildings.map((building) => building.pavilion);
   const bHit = view.pickHit(event.clientX, event.clientY, buildingRoots);
   if (bHit?.hitAction?.startsWith('enter:')) {
     location.assign(bHit.hitAction.slice(6));
     return;
   }
 
-  const pt = view.pickPoint(event.clientX, event.clientY, [worldRefs.ground]);
-  if (pt) {
-    const nx = THREE.MathUtils.clamp(pt.x, -22, 22);
-    const nz = THREE.MathUtils.clamp(pt.z, -22, 22);
-    walkTarget = { x: nx, z: nz };
-    worldRefs.targetRing.position.set(nx, 0.1, nz);
+  const point = view.pickPoint(event.clientX, event.clientY, [worldRefs.ground]);
+  if (point) {
+    const targetX = THREE.MathUtils.clamp(point.x, -22, 22);
+    const targetZ = THREE.MathUtils.clamp(point.z, -22, 22);
+    walkTarget = { x: targetX, z: targetZ };
+    worldRefs.targetRing.position.set(targetX, 0.1, targetZ);
     worldRefs.targetRing.visible = true;
     scheduleWalkSync();
   }
@@ -452,10 +452,10 @@ canvas?.addEventListener('pointerup', (event) => {
 
 for (const button of document.querySelectorAll('[data-walk]')) {
   button.addEventListener('click', () => {
-    const [dx, dy] = button.dataset.walk.split(',').map(Number);
+    const [stepX, stepY] = button.dataset.walk.split(',').map(Number);
     walkTarget = {
-      x: THREE.MathUtils.clamp(position.x + dx * 2.5, -22, 22),
-      z: THREE.MathUtils.clamp(position.y + dy * 2.5, -22, 22),
+      x: THREE.MathUtils.clamp(position.x + stepX * 2.5, -22, 22),
+      z: THREE.MathUtils.clamp(position.y + stepY * 2.5, -22, 22),
     };
     scheduleWalkSync();
   });
@@ -495,48 +495,48 @@ window.addEventListener('keyup', (event) => {
 
 function animateWorld(now) {
   requestAnimationFrame(animateWorld);
-  const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+  const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
   if (!view || !worldRefs || document.hidden || worldSection?.hidden) return;
 
   const reduced = isReducedMotion();
-  if (!reduced) clock += dt;
+  if (!reduced) clock += seconds;
 
   // Smooth WASD + Click-to-Walk movement
-  let vx = 0;
-  let vz = 0;
-  if (keysHeld.has('ArrowLeft') || keysHeld.has('a')) vx -= 1;
-  if (keysHeld.has('ArrowRight') || keysHeld.has('d')) vx += 1;
-  if (keysHeld.has('ArrowUp') || keysHeld.has('w')) vz -= 1;
-  if (keysHeld.has('ArrowDown') || keysHeld.has('s')) vz += 1;
+  let moveX = 0;
+  let moveZ = 0;
+  if (keysHeld.has('ArrowLeft') || keysHeld.has('a')) moveX -= 1;
+  if (keysHeld.has('ArrowRight') || keysHeld.has('d')) moveX += 1;
+  if (keysHeld.has('ArrowUp') || keysHeld.has('w')) moveZ -= 1;
+  if (keysHeld.has('ArrowDown') || keysHeld.has('s')) moveZ += 1;
 
-  if (vx === 0 && vz === 0 && walkTarget) {
-    const dx = walkTarget.x - position.x;
-    const dz = walkTarget.z - position.y;
-    const dist = Math.hypot(dx, dz);
-    if (dist > 0.35) {
-      vx = dx / dist;
-      vz = dz / dist;
+  if (moveX === 0 && moveZ === 0 && walkTarget) {
+    const offsetX = walkTarget.x - position.x;
+    const offsetZ = walkTarget.z - position.y;
+    const distance = Math.hypot(offsetX, offsetZ);
+    if (distance > 0.35) {
+      moveX = offsetX / distance;
+      moveZ = offsetZ / distance;
     } else {
       walkTarget = null;
       worldRefs.targetRing.visible = false;
     }
   }
 
-  const moving = vx !== 0 || vz !== 0;
+  const moving = moveX !== 0 || moveZ !== 0;
   if (moving) {
-    const mag = Math.hypot(vx, vz) || 1;
+    const magnitude = Math.hypot(moveX, moveZ) || 1;
     const speed = keysHeld.has('Shift') ? 11.5 : 7.2;
-    position.x = THREE.MathUtils.clamp(position.x + (vx / mag) * speed * dt, -22, 22);
-    position.y = THREE.MathUtils.clamp(position.y + (vz / mag) * speed * dt, -22, 22);
-    const targetRot = Math.atan2(vx, vz);
+    position.x = THREE.MathUtils.clamp(position.x + (moveX / magnitude) * speed * seconds, -22, 22);
+    position.y = THREE.MathUtils.clamp(position.y + (moveZ / magnitude) * speed * seconds, -22, 22);
+    const targetRot = Math.atan2(moveX, moveZ);
     worldRefs.selfAvatar.rotation.y = targetRot;
   }
 
   // Smooth jump physics
   if (jumpVelocity !== 0 || avatarY > 0) {
-    avatarY += jumpVelocity * dt;
-    jumpVelocity -= 18 * dt;
+    avatarY += jumpVelocity * seconds;
+    jumpVelocity -= 18 * seconds;
     if (avatarY <= 0) {
       avatarY = 0;
       jumpVelocity = 0;
@@ -580,24 +580,24 @@ function animateWorld(now) {
     const rip = (clock * 0.8) % 1;
     worldRefs.fountain.ripple.scale.setScalar(0.5 + rip * 0.85);
     worldRefs.fountain.droplets.forEach((drop, i) => {
-      const a = (i / 6) * Math.PI * 2 + clock * 1.2;
-      const p = (clock * 1.1 + i * 0.16) % 1;
-      drop.position.set(Math.cos(a) * (0.4 + p * 1.45), 1.9 + Math.sin(p * Math.PI) * 1.2 - p * 1.1, Math.sin(a) * (0.4 + p * 1.45));
+      const angle = (i / 6) * Math.PI * 2 + clock * 1.2;
+      const rise = (clock * 1.1 + i * 0.16) % 1;
+      drop.position.set(Math.cos(angle) * (0.4 + rise * 1.45), 1.9 + Math.sin(rise * Math.PI) * 1.2 - rise * 1.1, Math.sin(angle) * (0.4 + rise * 1.45));
     });
-    for (const b of worldRefs.buildings) {
-      if (b.spinner) b.spinner.rotation.y = clock * 1.1;
-      b.portalPad.scale.setScalar(1 + Math.sin(clock * 3) * 0.05);
+    for (const building of worldRefs.buildings) {
+      if (building.spinner) building.spinner.rotation.y = clock * 1.1;
+      building.portalPad.scale.setScalar(1 + Math.sin(clock * 3) * 0.05);
     }
-    for (const tObj of worldRefs.trees) {
-      tObj.tree.rotation.z = Math.sin(clock * 1.4 + tObj.phase) * 0.025;
+    for (const treeItem of worldRefs.trees) {
+      treeItem.tree.rotation.z = Math.sin(clock * 1.4 + treeItem.phase) * 0.025;
     }
     for (const cloud of worldRefs.clouds) {
-      cloud.position.x += dt * 0.55;
+      cloud.position.x += seconds * 0.55;
       if (cloud.position.x > 25) cloud.position.x = -25;
     }
-    for (const f of worldRefs.fireflies) {
-      const a = f.angle + clock * 0.35;
-      f.fly.position.set(Math.cos(a) * f.radius, f.y + Math.sin(clock * 2 + f.angle) * 0.35, Math.sin(a) * f.radius);
+    for (const firefly of worldRefs.fireflies) {
+      const angle = firefly.angle + clock * 0.35;
+      firefly.fly.position.set(Math.cos(angle) * firefly.radius, firefly.y + Math.sin(clock * 2 + firefly.angle) * 0.35, Math.sin(angle) * firefly.radius);
     }
     if (worldRefs.targetRing.visible) {
       worldRefs.targetRing.scale.setScalar(0.85 + Math.sin(clock * 6) * 0.14);
@@ -607,8 +607,8 @@ function animateWorld(now) {
   for (const token of remote.values()) {
     const target = token.userData.targetPos;
     if (target) {
-      token.position.x = THREE.MathUtils.lerp(token.position.x, target.x, Math.min(1, dt * 5));
-      token.position.z = THREE.MathUtils.lerp(token.position.z, target.z, Math.min(1, dt * 5));
+      token.position.x = THREE.MathUtils.lerp(token.position.x, target.x, Math.min(1, seconds * 5));
+      token.position.z = THREE.MathUtils.lerp(token.position.z, target.z, Math.min(1, seconds * 5));
     }
   }
 
@@ -663,8 +663,8 @@ async function refresh() {
         }),
       );
     }
-    const emptyEl = document.querySelector('#commons-empty');
-    if (emptyEl) emptyEl.hidden = nearby.length > 0;
+    const emptyElement = document.querySelector('#commons-empty');
+    if (emptyElement) emptyElement.hidden = nearby.length > 0;
   } catch {
     /* The local Commons stays available if the connection drops. */
   }

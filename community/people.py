@@ -201,7 +201,7 @@ def field(value, kind):
         value = value.strip().lower()
         if kind == "handle" and re.fullmatch(r"[a-z0-9][a-z0-9_-]{2,23}", value):
             return value
-        if kind == "email" and len(value) <= 250 and not any(c.isspace() for c in value):
+        if kind == "email" and len(value) <= 250 and not any(letter.isspace() for letter in value):
             local, separator, domain = value.partition("@")
             domain_name, _, extension = domain.rpartition(".")
             if local and separator and "@" not in domain and domain_name and extension:
@@ -426,7 +426,7 @@ def ping(db, user, data):
     position = None, None
     if section == "commons" and "x" in data:
         x, y = data.get("x"), data.get("y")
-        if any(type(v) not in (int, float) or not -24 <= v <= 24 for v in (x, y)):
+        if any(type(coordinate) not in (int, float) or not -24 <= coordinate <= 24 for coordinate in (x, y)):
             raise ApiError(400, "Choose a position inside the Commons.")
         position = x, y
     now = int(time.time())
