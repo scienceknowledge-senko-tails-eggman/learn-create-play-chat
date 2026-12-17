@@ -550,8 +550,9 @@ class Governance:
                     if "pull_request" not in issue:
                         self._upsert_github_item(db, issue, is_pr=False, check_deploy=False)
             self.last_sync = time.monotonic()
-        except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error):
-            pass
+        except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error) as error:
+            # Votes still works from saved data, but new PRs will not show until a sync succeeds.
+            logging.warning("Votes could not sync from GitHub: %s", error)
         finally:
             self.sync_lock.release()
 
