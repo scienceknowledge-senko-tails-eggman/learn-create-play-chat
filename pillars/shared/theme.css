@@ -422,3 +422,49 @@ html[data-site-theme="purple-black"]:not([data-high-contrast]) {
 [data-site-theme="purple-black"]:not([data-high-contrast]) .primary {
   font-weight: 800;
 }
+
+/* 10. Arcade Night (Dark · Neon Cabinet) */
+html[data-site-theme="arcade-night"]:not([data-high-contrast]) {
+  background-color: var(--theme-canvas);
+  --arcade-border: color-mix(in srgb, var(--theme-accent) 68%, var(--theme-surface-ink));
+  --arcade-shadow: color-mix(in srgb, var(--theme-secondary) 52%, #050712);
+}
+[data-site-theme="arcade-night"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border-top: 3px solid var(--theme-accent);
+}
+[data-site-theme="arcade-night"]:not([data-high-contrast]) .primary {
+  font-weight: 800;
+}
+
+/* 11. 16-Bit Day (Light · Cartridge) */
+html[data-site-theme="pixel-day"]:not([data-high-contrast]) {
+  background-color: var(--theme-canvas);
+  --arcade-border: #1a2448;
+  --arcade-shadow: color-mix(in srgb, var(--theme-accent) 42%, #1a2448);
+}
+[data-site-theme="pixel-day"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border-top: 3px solid var(--theme-secondary);
+}
+
+/* 12. Handheld LCD (Light · Classic Pocket) */
+html[data-site-theme="handheld-green"]:not([data-high-contrast]) {
+  background-color: var(--theme-canvas);
+  --arcade-border: #174426;
+  --arcade-shadow: #4a7852;
+}
+[data-site-theme="handheld-green"]:not([data-high-contrast]) .primary {
+  font-weight: 800;
+}
+
+/* 13. CRT Synth (Dark · Gold & Cyan) */
+html[data-site-theme="crt-synth"]:not([data-high-contrast]) {
+  background-color: var(--theme-canvas);
+  --arcade-border: color-mix(in srgb, var(--theme-accent) 72%, var(--theme-surface-ink));
+  --arcade-shadow: color-mix(in srgb, var(--theme-secondary) 48%, #090412);
+}
+[data-site-theme="crt-synth"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+  border-top: 3px solid var(--theme-accent);
+}
+[data-site-theme="crt-synth"]:not([data-high-contrast]) .primary {
+  font-weight: 800;
+}

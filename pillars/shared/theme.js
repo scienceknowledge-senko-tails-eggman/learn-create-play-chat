@@ -12,6 +12,10 @@ import { themeLibrarySession } from './theme-library-session.js';
 
 const presets = {
   original: { label: 'White & Blue (Light · 3 colors)', canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
+  'arcade-night': { label: 'Arcade Night (Dark · Neon Cabinet)', canvas: '#0c1022', surface: '#161c38', accent: '#38e8ff', secondary: '#ff4fd8', extra: '#ffd447', rail: '#080b18' },
+  'pixel-day': { label: '16-Bit Day (Light · Cartridge)', canvas: '#edf1ff', surface: '#ffffff', accent: '#2448d8', secondary: '#e03549', extra: '#d99b00', rail: '#dfe6ff' },
+  'handheld-green': { label: 'Handheld LCD (Light · Classic)', canvas: '#d7e8c4', surface: '#eef6e2', accent: '#1d5a32', secondary: '#347a44', rail: '#c7ddb0' },
+  'crt-synth': { label: 'CRT Synth (Dark · Gold & Cyan)', canvas: '#130b20', surface: '#201436', accent: '#ffcb3d', secondary: '#38e4ff', extra: '#ff5eb8', rail: '#0b0614' },
   'black-white': { label: 'Black & White (Dark · 3 colors)', canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
   'white-red': { label: 'White & Red (Light · 3 colors)', canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
   green: { label: 'Green (Light · 3 colors)', canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },

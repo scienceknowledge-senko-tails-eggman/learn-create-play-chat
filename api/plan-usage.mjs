@@ -88,31 +88,33 @@ async function loadVercel() {
   try {
     const to = new Date();
     const from = new Date(to.getTime() - 30 * DAY_MS);
-    const [pricing, team] = await Promise.all([
+    const [pricing, team, mainStatus] = await Promise.all([
       readVercelJson('/v1/billing/pricing'),
       readVercelJson(`/teams/${encodeURIComponent(process.env.VERCEL_USAGE_TEAM_ID)}`).catch(() => null),
+      readGithubJson('/commits/main/status'),
     ]);
     const multiplier = activeLimitMultiplier(team?.billing);
     const products = vercelProductsWithAllowance(pricing?.products);
-    const rows = await Promise.all(products.map(async product => {
-      const { metric } = VERCEL_METRICS[product.slug];
-      const answer = await readVercelJson('/v1/usage-metrics/query', {
-        method: 'POST',
-        body: JSON.stringify({
-          metric,
-          from: from.toISOString(),
-          to: to.toISOString(),
-          format: 'scalar',
-          views: { total: { groupBy: [] } },
-          userAgent: 'learn-create-play-chat-usage-meter',
-        }),
-      });
-      return buildVercelRow(product, answer, multiplier);
-    }));
-    const deploymentTimes = await loadDeploymentTimes(to.getTime()).catch(() => null);
+    const [rows, deploymentTimes] = await Promise.all([
+      Promise.all(products.map(async product => {
+        const { metric } = VERCEL_METRICS[product.slug];
+        const answer = await readVercelJson('/v1/usage-metrics/query', {
+          method: 'POST',
+          body: JSON.stringify({
+            metric,
+            from: from.toISOString(),
+            to: to.toISOString(),
+            format: 'scalar',
+            views: { total: { groupBy: [] } },
+            userAgent: 'learn-create-play-chat-usage-meter',
+          }),
+        });
+        return buildVercelRow(product, answer, multiplier);
+      })),
+      loadDeploymentTimes(to.getTime()).catch(() => null),
+    ]);
     if (deploymentTimes) rows.push(...buildDeploymentRows(deploymentTimes, to.getTime()));
     const cleanRows = rows.filter(Boolean).sort((first, second) => second.percent - first.percent);
-    const mainStatus = await readGithubJson('/commits/main/status');
     const paused = vercelPauseNotice(mainStatus?.statuses);
     return { plan: 'Vercel Hobby', available: cleanRows.length > 0, rows: cleanRows, paused };
   } catch (error) {

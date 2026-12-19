@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-apps-${{ github.event.inputs.version || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   prepare:
     runs-on: ubuntu-latest
@@ -58,6 +62,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: native
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -67,7 +72,7 @@ jobs:
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
       - name: Install desktop dependencies
         working-directory: native/desktop
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build Windows x64 and ARM64 installers
         working-directory: native/desktop
         run: node ./node_modules/electron-builder/cli.js --win --x64 --arm64 --publish never
@@ -83,6 +88,7 @@ jobs:
         with:
           name: release-windows
           path: release-win/*
+          retention-days: 7
           if-no-files-found: error
 
   # Native Swift Mac app (no Electron). One universal build runs on Apple silicon and Intel,
@@ -95,12 +101,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: native
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Sync native version
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen
       - name: Generate Xcode project
         working-directory: native/ios
@@ -122,6 +132,7 @@ jobs:
         with:
           name: release-macos
           path: release-macos/*
+          retention-days: 7
           if-no-files-found: error
 
   desktop-linux:
@@ -146,6 +157,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: native
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -160,7 +172,7 @@ jobs:
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
       - name: Install desktop dependencies
         working-directory: native/desktop
-        run: npm ci --ignore-scripts
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Build AppImage, deb, and rpm (${{ matrix.eb_arch }})
         working-directory: native/desktop
         run: node ./node_modules/electron-builder/cli.js --linux AppImage deb rpm --${{ matrix.eb_arch }} --publish never
@@ -215,6 +227,7 @@ jobs:
         with:
           name: release-linux-${{ matrix.eb_arch }}
           path: release-linux/*
+          retention-days: 7
           if-no-files-found: error
 
   mobile-android:
@@ -225,6 +238,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: native
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -266,6 +280,7 @@ jobs:
         with:
           name: release-android
           path: release-android/*
+          retention-days: 7
           if-no-files-found: error
 
   mobile-ios:
@@ -276,12 +291,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: native
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Sync native version
         run: node native/scripts/sync-version.mjs "${{ needs.prepare.outputs.version }}" "${{ needs.prepare.outputs.build_number }}"
       - name: Install XcodeGen
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
         run: brew install xcodegen
       - name: Generate Xcode project
         working-directory: native/ios
@@ -369,6 +388,7 @@ jobs:
         with:
           name: release-ios
           path: release-ios/*
+          retention-days: 7
           if-no-files-found: error
 
   publish-release:
@@ -383,9 +403,6 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: release-assets
@@ -399,6 +416,7 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
           BASE: https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/download

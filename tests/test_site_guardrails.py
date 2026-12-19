@@ -245,6 +245,51 @@ class SiteGuardrailTests(unittest.TestCase):
         books_source = (ROOT / "pillars" / "learn" / "books.js").read_text(encoding="utf-8")
         self.assertIn("if (!response.ok)", books_source)
 
+    def test_github_workflows_keep_checkout_and_storage_optimizations(self):
+        governance = (ROOT / ".github" / "workflows" / "community-governance.yml").read_text(encoding="utf-8")
+        self.assertNotIn("actions/checkout", governance)
+        for workflow_name in ("cache-trim.yml", "vercel-cleanup.yml", "native-scan.yml", "release-apps.yml"):
+            text = (ROOT / ".github" / "workflows" / workflow_name).read_text(encoding="utf-8")
+            self.assertIn("sparse-checkout:", text, f"{workflow_name} should keep sparse-checkout optimization")
+        release_workflow = (ROOT / ".github" / "workflows" / "release-apps.yml").read_text(encoding="utf-8")
+        self.assertIn("concurrency:", release_workflow)
+        self.assertIn("retention-days: 7", release_workflow)
+        self.assertIn('HOMEBREW_NO_AUTO_UPDATE: "1"', release_workflow)
+        self.assertIn("GH_REPO: ${{ github.repository }}", release_workflow)
+
+    def test_vercel_caching_and_ignore_optimizations(self):
+        config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+        cache_by_source = {}
+        for rule in config.get("headers", []):
+            for header in rule.get("headers", []):
+                if header.get("key") == "Cache-Control":
+                    cache_by_source[rule["source"]] = header["value"]
+        self.assertEqual(cache_by_source.get("/offline-worker.js"), "no-cache")
+        self.assertIn("immutable", cache_by_source.get("/vendor/:path*", ""))
+        self.assertIn("immutable", cache_by_source.get("/chunks/:path*", ""))
+        self.assertIn("stale-while-revalidate", cache_by_source.get("/(.*)\\.(js|mjs|css|json|webmanifest)", ""))
+        vercelignore = (ROOT / ".vercelignore").read_text(encoding="utf-8")
+        self.assertIn("dist/", vercelignore)
+        self.assertIn("prototype/games/godot/editor/godot.editor.wasm.gz", vercelignore)
+
+    def test_retro_arcade_skin_and_themes_stay_synced_and_accessible(self):
+        arcade_themes = ("arcade-night", "pixel-day", "handheld-green", "crt-synth")
+        for relative_path in (
+            "pillars/shared/boot-appearance.js",
+            "pillars/shared/theme.js",
+            "pillars/shared/workspace.js",
+            "pillars/shared/theme.css",
+        ):
+            text = (ROOT / relative_path).read_text(encoding="utf-8")
+            for theme_id in arcade_themes:
+                self.assertIn(theme_id, text, f"{relative_path} is missing arcade theme {theme_id}")
+        custom_look_js = (ROOT / "pillars" / "shared" / "custom-look.js").read_text(encoding="utf-8")
+        self.assertIn("skin: 'arcade'", custom_look_js)
+        custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast])', custom_look_css)
+        self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font])', custom_look_css)
+        self.assertIn('html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"])', custom_look_css)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -11,7 +11,9 @@ const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const WALLPAPERS = [
-  { id: 'none', name: 'None', desc: 'Clean solid color' },
+  { id: 'none', name: 'None', desc: 'Default style backdrop' },
+  { id: 'arcade-grid', name: 'Arcade Grid', desc: 'Retro game grid' },
+  { id: 'scanlines', name: 'CRT Lines', desc: 'Soft arcade monitor lines' },
   { id: 'dots', name: 'Soft Dots', desc: 'Light dot pattern' },
   { id: 'grid', name: 'Grid', desc: 'Clean lines' },
   { id: 'waves', name: 'Waves', desc: 'Slow soft waves' },
@@ -21,9 +23,10 @@ export const WALLPAPERS = [
 ];
 
 export const SKINS = [
-  { id: 'default', name: 'Default', desc: 'Clean normal cards' },
+  { id: 'arcade', name: 'Retro Arcade', desc: 'Classic game buttons & frames' },
+  { id: 'retro', name: '8-Bit Pixel', desc: 'Sharp 0px pixel corners' },
+  { id: 'default', name: 'Clean Modern', desc: 'Smooth rounded cards' },
   { id: 'glass', name: 'Glass', desc: 'See-through frosted blur' },
-  { id: 'retro', name: 'Retro', desc: 'Sharp pixel corners' },
   { id: 'paper', name: 'Paper', desc: 'Flat book style' },
   { id: 'neon', name: 'Neon Glow', desc: 'Glowing color edges' },
   { id: 'soft', name: 'Soft Pill', desc: 'Extra round clouds' },
@@ -46,7 +49,7 @@ export const RADII = [
 
 const DEFAULT_LOOK = {
   wallpaper: 'none',
-  skin: 'default',
+  skin: 'arcade',
   motion: 'calm',
   radius: 'normal',
   blur: 4,

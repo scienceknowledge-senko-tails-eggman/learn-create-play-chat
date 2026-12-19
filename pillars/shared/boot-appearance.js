@@ -3,6 +3,10 @@
   const html = document.documentElement;
   const PRESETS = {
     original: { canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
+    'arcade-night': { canvas: '#0c1022', surface: '#161c38', accent: '#38e8ff', secondary: '#ff4fd8', extra: '#ffd447', rail: '#080b18' },
+    'pixel-day': { canvas: '#edf1ff', surface: '#ffffff', accent: '#2448d8', secondary: '#e03549', extra: '#d99b00', rail: '#dfe6ff' },
+    'handheld-green': { canvas: '#d7e8c4', surface: '#eef6e2', accent: '#1d5a32', secondary: '#347a44', rail: '#c7ddb0' },
+    'crt-synth': { canvas: '#130b20', surface: '#201436', accent: '#ffcb3d', secondary: '#38e4ff', extra: '#ff5eb8', rail: '#0b0614' },
     'black-white': { canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
     'white-red': { canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
     green: { canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },
@@ -155,15 +159,16 @@
     try { customLook = JSON.parse(read('lcpc:custom-look') || '{}') || {}; } catch { customLook = {}; }
     const photo = read('lcpc:custom-wallpaper-img') || '';
     const validPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
-    const validWallpaper = new Set(['none', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
-    const validSkin = new Set(['default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
+    const validWallpaper = new Set(['none', 'arcade-grid', 'scanlines', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
+    const validSkin = new Set(['arcade', 'default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
     const validMotion = new Set(['calm', 'bouncy', 'floating', 'glow', 'off']);
     const validRadius = new Set(['sharp', 'normal', 'round']);
 
     let wallpaper = validWallpaper.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
     if (wallpaper === 'photo' && !validPhoto) wallpaper = 'none';
     if (wallpaper !== 'none') html.dataset.siteWallpaper = wallpaper;
-    if (validSkin.has(customLook.skin) && customLook.skin !== 'default') html.dataset.siteSkin = customLook.skin;
+    const chosenSkin = validSkin.has(customLook.skin) ? customLook.skin : 'arcade';
+    if (chosenSkin !== 'default') html.dataset.siteSkin = chosenSkin;
     if (validMotion.has(customLook.motion) && customLook.motion !== 'calm') html.dataset.siteMotion = customLook.motion;
     if (validRadius.has(customLook.radius) && customLook.radius !== 'normal') html.dataset.siteRadius = customLook.radius;
 

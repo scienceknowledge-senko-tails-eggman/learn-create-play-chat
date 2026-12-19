@@ -2,8 +2,20 @@ native/
 tests/
 docs/
 worker/
+dist/
 .github/
 .community/
+.cursor/
+.continue/
+.amazonq/
+.junie/
+.windsurfrules
+.clinerules
+.aider.conf.yml
+AGENTS.md
+CLAUDE.md
+CODEX.md
+GEMINI.md
 Dockerfile
 render.yaml
 README.md
@@ -12,3 +24,6 @@ deploy/apps/*.xml
 deploy/apps/README.md
 deploy/apps/provision-snapshot.sh
 prototype/games/godot/editor/godot.editor.wasm.gz
+prototype/games/godot/editor/godot.editor.js
+prototype/games/godot/editor/*.woff2
+prototype/games/godot/editor/*.worklet.js
