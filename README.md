@@ -46,11 +46,13 @@ On the home page, you can also choose **Edit main page** to change what it shows
 
 - **Games:** Chess (against the computer, with a friend on the same device, or by sharing a link), Sudoku, and Solitaire. Chess also has a 3D board.
 - **Web tools:** The Godot game editor, RetroArch (old game consoles), Ruffle (old Flash games), and itch.io games.
-- **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
-- **YouTube:** Watch lesson videos, or paste a video or playlist link.
-- **Shared apps:** Open small Linux, Windows, or Android apps in a safe sandbox for 10 minutes. You choose how much internet the app can use. You can also try your own Android app (`.apk`, up to 3 MB). Closing the app deletes its files.
+- Each game has its own entry in the Play menu.
 
 ### Chat
+
+- **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
+- **YouTube:** Watch lesson videos, or paste a video or playlist link.
+- **Cloud Apps:** Use modern Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for 10 minutes, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Closing the app deletes its files.
 
 - **3D World:** Walk around with the keyboard or buttons. Pick a look: Real 3D, Retro Arcade, Pixel Voxel, or Twilight Cozy. Collect 8 stars.
 - **Rooms:** Text rooms (General, Learning together, Daily life) and voice rooms (Study room, Coffee chat). Voice rooms can use a camera and show live captions.
@@ -122,8 +124,8 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 | **Home** | `pillars/home/` | `main` | Home, Votes, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
 | **Learn** | `pillars/learn/` | `pillar/learn` | Sessions & Subjects, Study & 3D Books, Learning Library | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
 | **Create** | `pillars/create/` | `pillar/create` | Media Studio, Dashboards, Themes, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
-| **Play** | `pillars/play/` | `pillar/play` | Games, Listening Room, YouTube, Shared apps | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
+| **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube, Cloud Apps | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) |
 
 Other useful files:
@@ -163,7 +165,7 @@ The offline video tool uses FFmpeg WebAssembly core 0.12.10, under GPL-2.0-or-la
 ## Contributors
 
 - **OpenAI Codex:** building features, tests, and docs. [Codex on GitHub](https://github.com/codex)
-- **Google Antigravity:** network settings for Shared apps, faster sandbox start-up, support for bigger Android apps, tests, and docs. [Antigravity on GitHub](https://github.com/google-antigravity)
+- **Google Antigravity:** network settings for Cloud Apps (then called Shared apps), faster sandbox start-up, support for bigger Android apps, tests, and docs. [Antigravity on GitHub](https://github.com/google-antigravity)
 - **Anthropic Claude (Claude Code):** checks across browsers, desktop, and phones, fixes for the iOS, Android, and desktop apps, faster and steadier database writes, GitHub sign-in in the desktop app, the usage meter, and tests. [Claude Code](https://claude.com/claude-code)
 
 Thanks for visiting. See you around.

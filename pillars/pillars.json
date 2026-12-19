@@ -84,30 +84,29 @@
       "name": "Play",
       "branch": "pillar/play",
       "folder": "pillars/play",
-      "summary": "Games (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot launcher), Listening Room music player, YouTube watch room, and Shared Apps.",
+      "summary": "Games, each with its own menu entry: Chess, Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, and the Godot game maker.",
       "pages": [
-        "games.html",
-        "music.html",
-        "youtube.html",
-        "computer.html"
+        "games.html"
       ],
-      "backendModules": [
-        "api/launch.mjs"
-      ]
+      "backendModules": []
     },
     "chat": {
       "name": "Chat",
       "branch": "pillar/chat",
       "folder": "pillars/chat",
-      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, and live presence.",
+      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, live presence, the Listening Room, the YouTube watch room, and Cloud Apps (modern Windows and Android apps used together).",
       "pages": [
         "community.html",
-        "commons.html"
+        "commons.html",
+        "music.html",
+        "youtube.html",
+        "computer.html"
       ],
       "backendModules": [
         "community/server.py",
         "community/hosted_voice.py",
-        "community/captions.py"
+        "community/captions.py",
+        "api/launch.mjs"
       ]
     }
   }

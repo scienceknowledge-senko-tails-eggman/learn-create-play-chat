@@ -34,19 +34,28 @@ const DEFAULT_ALLOWLIST_DOMAINS = Object.freeze([
   '*.openstreetmap.org',
   'open-meteo.com',
   '*.open-meteo.com',
+  // F-Droid, the open-source Android app store, so people can add more apps.
+  'f-droid.org',
+  '*.f-droid.org',
 ]);
 
 export const NETWORK_MODES = Object.freeze(['offline', 'allowlist', 'online']);
 
+// Every Cloud App runs from one snapshot (see deploy/apps/README.md).
+// Offline by default; apps that need the web start on the safe allowlist.
 export const APP_CATALOG = Object.freeze({
-  editor: Object.freeze({ snapshot: 'desktop', defaultNetwork: 'offline' }),
-  calculator: Object.freeze({ snapshot: 'desktop', defaultNetwork: 'offline' }),
-  notepad: Object.freeze({ snapshot: 'desktop', defaultNetwork: 'offline' }),
-  'linux-browser': Object.freeze({ snapshot: 'desktop', defaultNetwork: 'allowlist' }),
-  'win-browser': Object.freeze({ snapshot: 'desktop', defaultNetwork: 'allowlist' }),
-  android: Object.freeze({ snapshot: 'android', defaultNetwork: 'offline' }),
-  'android-reader': Object.freeze({ snapshot: 'android', defaultNetwork: 'allowlist' }),
-  apk: Object.freeze({ snapshot: 'apk', defaultNetwork: 'offline' }),
+  'windows-notepad-plus-plus': Object.freeze({ defaultNetwork: 'offline' }),
+  'windows-7zip': Object.freeze({ defaultNetwork: 'offline' }),
+  'windows-sumatra-pdf': Object.freeze({ defaultNetwork: 'offline' }),
+  'windows-winmerge': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-firefox': Object.freeze({ defaultNetwork: 'allowlist' }),
+  'android-fdroid': Object.freeze({ defaultNetwork: 'allowlist' }),
+  'android-notes': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-paint': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-calculator': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-dungeon': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-minesweeper': Object.freeze({ defaultNetwork: 'offline' }),
+  'android-home': Object.freeze({ defaultNetwork: 'offline' }),
 });
 
 const DOMAIN_PATTERN = /^(?:\*\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;

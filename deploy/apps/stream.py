@@ -1,115 +1,67 @@
-"""Serve one temporary app to the browser holding the launch token."""
+"""Serve one temporary Cloud App to the browser holding the launch token.
+
+What it does: starts a modern Windows app (Wine 10) or Android 12 app, shares its
+screen over VNC on port 8080, and lets the owner install their own APK.
+Branch: pillar/chat (merges to main)
+Connects to: api/launch.mjs, android_session.py, android_input.py, deploy/vercel/computer.js
+"""
 import asyncio
 import hmac
+import json
 import os
 from pathlib import Path
-import re
-import shutil
-import subprocess
 import sys
 import zipfile
 
-DEX_ENTRY = re.compile(r"^classes[0-9]*\.dex$")
-MAX_APK_UNCOMPRESSED = 64 * 1024 * 1024
-MAX_DEX_FILES = 16
-DEFAULT_START_URL = "https://en.wikipedia.org/wiki/Main_Page"
-LINUX_BROWSERS = (
-    ("netsurf-gtk", lambda url: ["netsurf-gtk", url]),
-    ("netsurf", lambda url: ["netsurf", url]),
-    ("firefox-esr", lambda url: ["firefox-esr", "--no-remote", "--new-instance", url]),
-    ("firefox", lambda url: ["firefox", "--no-remote", "--new-instance", url]),
-    ("chromium", lambda url: ["chromium", "--no-sandbox", "--disable-gpu", url]),
-    ("chromium-browser", lambda url: ["chromium-browser", "--no-sandbox", "--disable-gpu", url]),
-    ("falkon", lambda url: ["falkon", url]),
-    ("dillo", lambda url: ["dillo", url]),
-    ("x-www-browser", lambda url: ["x-www-browser", url]),
-)
-ANDROID_APPS = {"android", "android-reader", "apk"}
+import android_session
+
+# Modern Windows apps installed in the snapshot's Wine 10 prefix (see provision-snapshot.sh).
+WINDOWS_APPS = {
+    "windows-notepad-plus-plus": r"C:\Program Files\Notepad++\notepad++.exe",
+    "windows-7zip": r"C:\Program Files\7-Zip\7zFM.exe",
+    "windows-sumatra-pdf": r"C:\Program Files\SumatraPDF\SumatraPDF.exe",
+    "windows-winmerge": r"C:\Program Files\WinMerge\WinMergeU.exe",
+}
+ANDROID_APPS = set(android_session.ANDROID_PACKAGES)
+WINDOWS_SCREEN = "1280x800x24"
 READY_MARKER = Path(".app-ready")
 FAILED_MARKER = Path(".app-failed")
-SKETCH_READY_MARKER = Path(".sketch-ready")
+VNC_PORT_LINE = b"PORT=5900"
+VNC_START_SECONDS = 15
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+UPLOAD_PATH = "/install"
 token = b""
+upload_token = b""
 
 
-def network_enabled(mode=None):
-    value = os.environ.get("APP_NETWORK", "offline") if mode is None else mode
-    return value in ("allowlist", "online")
+def build_windows_command(app):
+    if app not in WINDOWS_APPS:
+        raise ValueError(f"Unknown app: {app}")
+    return ["wine", WINDOWS_APPS[app]]
 
 
-def linux_browser_command(url=DEFAULT_START_URL, which=shutil.which):
-    for binary, builder in LINUX_BROWSERS:
-        if which(binary):
-            return builder(url)
-    raise RuntimeError("No Linux web browser is installed in this snapshot")
-
-
-def build_app_command(app, network_mode=None, which=shutil.which):
-    online = "true" if network_enabled(network_mode) else "false"
-    if app == "editor":
-        return ["xedit", "-geometry", "980x650+10+10"]
-    if app == "calculator":
-        return ["xcalc", "-geometry", "420x560+300+60"]
-    if app == "notepad":
-        return ["wine", "notepad.exe"]
-    if app == "linux-browser":
-        return linux_browser_command(which=which)
-    if app == "win-browser":
-        return ["wine", "iexplore", DEFAULT_START_URL]
-    if app == "android":
-        return [
-            "java", "-Dshared.mode=sketchpad", "-Dshared.network=" + online,
-            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
-            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad",
-        ]
-    if app == "android-reader":
-        return [
-            "java", "-Dshared.mode=reader", "-Dshared.network=" + online,
-            "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
-            "-Drobolectric.dependency.dir=lib", "-cp", ".:lib/*", "community.shared.Sketchpad",
-        ]
-    if app == "apk":
-        return apk_command(network_mode=network_mode)
-    raise ValueError(f"Unknown app: {app}")
-
-
-def validate_apk_archive(path="upload.apk"):
-    with zipfile.ZipFile(path) as apk:
-        names = apk.namelist()
-        dex_files = [name for name in names if DEX_ENTRY.fullmatch(name)]
-        total_size = sum(entry.file_size for entry in apk.infolist())
-        if ("AndroidManifest.xml" not in names or "classes.dex" not in names
-                or total_size > MAX_APK_UNCOMPRESSED
-                or not (1 <= len(dex_files) <= MAX_DEX_FILES)):
-            raise ValueError("Unsupported APK layout")
-    return dex_files
-
-
-def apk_command(network_mode=None):
-    validate_apk_archive("upload.apk")
-    info = subprocess.check_output(["aapt", "dump", "badging", "upload.apk"], timeout=6)
-    launcher = re.search(rb"^launchable-activity: name='([a-zA-Z0-9_.$]+)'", info, re.MULTILINE)
-    if not launcher:
-        raise ValueError("Missing launcher activity")
-    subprocess.run(["java", "-Xmx768m", "-cp", ".:dex/*", "ConvertApk"], check=True, timeout=25)
-    classpath = ".:lib/*:upload-dex/*:upload.jar"
-    online = "true" if network_enabled(network_mode) else "false"
-    return [
-        "java", "-Xmx768m",
-        "-Dshared.launcher=" + launcher[1].decode(),
-        "-Dshared.network=" + online,
-        "-Djava.awt.headless=false", "-Drobolectric.usePreinstrumentedJars=false",
-        "-Drobolectric.dependency.dir=lib", "-cp", classpath, "community.shared.Sketchpad",
-    ]
+def check_apk(path):
+    """Accept only files that look like Android packages (a ZIP with a manifest)."""
+    try:
+        with zipfile.ZipFile(path) as package:
+            return "AndroidManifest.xml" in package.namelist()
+    except zipfile.BadZipFile:
+        return False
 
 
 def write_marker(marker):
     marker.write_text("", encoding="utf-8")
 
 
+def token_matches(key, expected):
+    return bool(expected) and isinstance(key, str) and hmac.compare_digest(key.encode(), expected)
+
+
 async def stream(socket):
+    """Relay the VNC screen to the browser that sent the one-time token."""
     global token
     key = await asyncio.wait_for(socket.recv(), 8)
-    if not token or not isinstance(key, str) or not hmac.compare_digest(key.encode(), token):
+    if not token_matches(key, token):
         await socket.close(4001)
         return
     token = b""
@@ -136,13 +88,49 @@ async def stream(socket):
         await asyncio.gather(*tasks, return_exceptions=True)
 
 
-async def main():
-    from websockets.asyncio.server import serve
+async def install(socket):
+    """Receive one APK in binary chunks, then install and open it on Android."""
+    global upload_token
+    key = await asyncio.wait_for(socket.recv(), 8)
+    if not token_matches(key, upload_token):
+        await socket.close(4001)
+        return
+    upload_token = b""
+    received = 0
+    with android_session.UPLOADED_APK.open("wb") as upload:
+        async for message in socket:
+            if message == "done":
+                break
+            if not isinstance(message, bytes):
+                continue
+            received += len(message)
+            if received > MAX_UPLOAD_BYTES:
+                await socket.send(json.dumps({"error": "Choose an APK up to 200 MB."}))
+                await socket.close(4002)
+                return
+            upload.write(message)
+    if not await asyncio.to_thread(check_apk, android_session.UPLOADED_APK):
+        await socket.send(json.dumps({"error": "This file is not an Android APK."}))
+        return
+    try:
+        package = await asyncio.to_thread(android_session.install_uploaded_apk)
+        await asyncio.to_thread(android_session.open_app, package)
+        await socket.send(json.dumps({"installed": package}))
+    except (ValueError, OSError, android_session.subprocess.SubprocessError):
+        await socket.send(json.dumps({"error": "Android could not install or open this APK."}))
 
-    app_name = sys.argv[1]
-    command = await asyncio.to_thread(build_app_command, app_name)
+
+async def route(socket):
+    if socket.request.path == UPLOAD_PATH:
+        await install(socket)
+    else:
+        await stream(socket)
+
+
+async def start_windows_display(app):
+    command = build_windows_command(app)
     xvfb = await asyncio.create_subprocess_exec(
-        "Xvfb", "-screen", "0", "1024x720x24", "-nolisten", "tcp", "-displayfd", "1",
+        "Xvfb", "-screen", "0", WINDOWS_SCREEN, "-nolisten", "tcp", "-displayfd", "1",
         stdout=asyncio.subprocess.PIPE,
     )
     display_number = (await asyncio.wait_for(xvfb.stdout.readline(), 5)).decode().strip()
@@ -151,30 +139,45 @@ async def main():
     display = f":{display_number}"
     os.environ["DISPLAY"] = display
     await asyncio.create_subprocess_exec("openbox")
-    app = await asyncio.create_subprocess_exec(*command)
+    await asyncio.create_subprocess_exec(*command)
+    return ["-display", display]
+
+
+async def wait_for_vnc_port(vnc):
+    """x11vnc prints a few lines before PORT=5900; wait until that line appears."""
+    async def read_until_port():
+        while line := await vnc.stdout.readline():
+            if line.strip() == VNC_PORT_LINE:
+                return
+        raise RuntimeError("Display unavailable")
+    await asyncio.wait_for(read_until_port(), VNC_START_SECONDS)
+
+
+async def main():
+    from websockets.asyncio.server import serve
+
+    app_name = sys.argv[1]
     if app_name in ANDROID_APPS:
-        for _ in range(350):
-            if app.returncode is not None:
-                raise RuntimeError("Android app exited during startup")
-            if await asyncio.to_thread(SKETCH_READY_MARKER.exists):
-                break
-            await asyncio.sleep(.1)
-        else:
-            raise TimeoutError("Android app startup timed out")
+        await asyncio.to_thread(android_session.start_session, app_name)
+        screen = ["-rawfb", android_session.frame_command(),
+                  "-pipeinput", "python3 " + str(Path(__file__).with_name("android_input.py"))]
+    elif app_name in WINDOWS_APPS:
+        screen = await start_windows_display(app_name)
+    else:
+        raise ValueError(f"Unknown app: {app_name}")
     vnc = await asyncio.create_subprocess_exec(
-        "x11vnc", "-localhost", "-display", display, "-nopw", "-rfbport", "5900", "-quiet",
+        "x11vnc", *screen, "-localhost", "-nopw", "-rfbport", "5900", "-quiet", "-forever",
         stdout=asyncio.subprocess.PIPE,
     )
-    port_line = await asyncio.wait_for(vnc.stdout.readline(), 10)
-    if port_line.strip() != b"PORT=5900":
-        raise RuntimeError("Display unavailable")
-    async with serve(stream, "0.0.0.0", 8080, compression=None, max_size=65536):
+    await wait_for_vnc_port(vnc)
+    async with serve(route, "0.0.0.0", 8080, compression=None, max_size=65536):
         await asyncio.to_thread(write_marker, READY_MARKER)
         await vnc.wait()
 
 
 if __name__ == "__main__":
     token = os.environ.pop("APP_TOKEN").encode()
+    upload_token = token
     os.environ["WINEDEBUG"] = "-all"
     try:
         asyncio.run(main())

@@ -1,7 +1,7 @@
 /*
- * Play Pillar — Saved music links
+ * Chat Pillar — Saved music links
  * What it does: Keeps a short list of playlist links in this browser.
- * Branch: pillar/play (merges to main)
+ * Branch: pillar/chat (merges to main)
  * Connects to: ./music-room.js, ./music.js
  */
 import { t } from './i18n.js';

@@ -1,8 +1,8 @@
 /*
- * Play Pillar — Shared Listening Room
+ * Chat Pillar — Shared Listening Room
  * What it does: Plays local audio tracks or synced music links together
  * inside a calm listening room overlay.
- * Branch: pillar/play (merges to main)
+ * Branch: pillar/chat (merges to main)
  * Connects to: ./music.html, ./music-sources.js, ./i18n.js
  */
 

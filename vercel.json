@@ -104,7 +104,7 @@
     }
   ],
   "functions": {
-    "api/launch.mjs": { "maxDuration": 60, "includeFiles": "deploy/apps/stream.py" },
+    "api/launch.mjs": { "maxDuration": 60, "includeFiles": "deploy/apps/{stream,android_session,android_input}.py" },
     "api/releases.mjs": { "maxDuration": 60 },
     "api/plan-usage.mjs": { "maxDuration": 30 },
     "api/index.py": {

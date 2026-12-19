@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Create Play Chat · Cloud Apps</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./computer.css">
+  <script src="./accessibility.js" defer></script>
+  <script type="module" src="./computer-live.js"></script>
+</head>
+<body>
+  <a href="#computer-main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
+      <nav aria-label="Main">
+        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" href="./terminal.html#ai">Terminal &amp; AI</a>
+        <a class="nav-link" href="./computer.html" aria-current="page">Cloud Apps</a>
+      </nav>
+      <details class="preferences">
+        <summary>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="shell tools-shell" id="computer-main" data-computer tabindex="-1">
+    <header class="tools-header">
+      <h1>Cloud Apps</h1>
+      <p>Run modern Windows and Android apps in the cloud. Open one, then choose Work together to invite friends and turn guest control on or off.</p>
+    </header>
+    <section class="tool-card computer-card">
+      <form id="computer-boot" novalidate>
+        <fieldset class="network-policy">
+          <legend>Network access</legend>
+          <div class="network-options">
+            <label><input type="radio" name="network" value="auto" checked> <span><strong>App default</strong><small>Offline, except Firefox and F-Droid use the safe allowlist</small></span></label>
+            <label><input type="radio" name="network" value="offline"> <span><strong>Offline</strong><small>Block all outbound internet and DNS</small></span></label>
+            <label><input type="radio" name="network" value="allowlist"> <span><strong>Safe allowlist</strong><small>Wikipedia, GitHub, Archive.org, OpenStreetMap, F-Droid</small></span></label>
+            <label><input type="radio" name="network" value="online"> <span><strong>Public internet</strong><small>External websites and APIs (private networks blocked)</small></span></label>
+          </div>
+        </fieldset>
+
+        <section class="app-section" aria-labelledby="windows-apps-title">
+          <h2 id="windows-apps-title">Windows apps <small>Wine 10</small></h2>
+          <div class="app-grid">
+            <button type="submit" value="windows-notepad-plus-plus" data-platform="windows"><span aria-hidden="true">N++</span><strong>Notepad++</strong><small>Code and text editor</small></button>
+            <button type="submit" value="windows-7zip" data-platform="windows"><span aria-hidden="true">7z</span><strong>7-Zip</strong><small>Open and make ZIP and 7z archives</small></button>
+            <button type="submit" value="windows-sumatra-pdf" data-platform="windows"><span aria-hidden="true">PDF</span><strong>SumatraPDF</strong><small>Read PDF, EPUB and comic books</small></button>
+            <button type="submit" value="windows-winmerge" data-platform="windows"><span aria-hidden="true">⇄</span><strong>WinMerge</strong><small>Compare files and folders side by side</small></button>
+          </div>
+        </section>
+
+        <section class="app-section" aria-labelledby="android-apps-title">
+          <h2 id="android-apps-title">Android apps <small>Android 12</small></h2>
+          <div class="app-grid">
+            <button type="submit" value="android-firefox" data-platform="android"><span aria-hidden="true">Fx</span><strong>Firefox</strong><small>Web browser · Network</small></button>
+            <button type="submit" value="android-fdroid" data-platform="android"><span aria-hidden="true">FD</span><strong>F-Droid</strong><small>Free and open-source app store · Network</small></button>
+            <button type="submit" value="android-notes" data-platform="android"><span aria-hidden="true">✎</span><strong>Notes</strong><small>Fossify Notes</small></button>
+            <button type="submit" value="android-paint" data-platform="android"><span aria-hidden="true">🖌</span><strong>Paint</strong><small>Fossify Paint</small></button>
+            <button type="submit" value="android-calculator" data-platform="android"><span aria-hidden="true">±</span><strong>Calculator</strong><small>Fossify Calculator</small></button>
+            <button type="submit" value="android-dungeon" data-platform="android"><span aria-hidden="true">⚔</span><strong>Shattered Pixel Dungeon</strong><small>Dungeon adventure game</small></button>
+            <button type="submit" value="android-minesweeper" data-platform="android"><span aria-hidden="true">✹</span><strong>Antimine</strong><small>Minesweeper puzzle game</small></button>
+            <button type="submit" value="android-home" data-platform="android"><span aria-hidden="true">⌂</span><strong>Android home screen</strong><small>Start from the launcher</small></button>
+          </div>
+        </section>
+
+        <details class="apk-import">
+          <summary>Install your own APK</summary>
+          <p>Choose a trusted Android app (an .apk file up to 200 MB). It installs on a fresh Android 12 phone and opens straight away. Pick Safe allowlist or Public internet above if the app needs internet access. Apps that need Google Play services may not work.</p>
+          <label>APK file <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
+          <button type="submit" class="primary" value="apk" data-platform="android"><strong>Install and open</strong></button>
+        </details>
+        <p>Apps run in temporary Vercel sessions for up to 10 minutes. Closing the app discards its files. The Android screen updates about 7 times a second.</p>
+      </form>
+      <div class="tool-actions">
+        <button id="computer-stop" type="button" class="tool-button" hidden>Close app</button>
+        <div id="android-keys" class="android-keys" role="group" aria-label="Android buttons" hidden>
+          <button type="button" class="tool-button" data-android-key="Escape">◁ Back</button>
+          <button type="button" class="tool-button" data-android-key="F1">○ Home</button>
+          <button type="button" class="tool-button" data-android-key="F2">▢ Recent apps</button>
+        </div>
+        <label id="computer-network-live" class="network-live" hidden>
+          <span>Network</span>
+          <select id="computer-network-select">
+            <option value="offline">Offline</option>
+            <option value="allowlist">Safe allowlist</option>
+            <option value="online">Public internet</option>
+          </select>
+        </label>
+      </div>
+      <p id="computer-status" role="status"></p>
+      <div id="computer-surface" aria-label="Cloud app display" aria-describedby="computer-keys" hidden>
+        <div id="remote-display" hidden></div>
+        <div id="computer-watch" hidden></div>
+        <div id="computer-cursors" aria-hidden="true"></div>
+      </div>
+      <p id="computer-keys" hidden>Click the display to use the mouse and keyboard. Press Ctrl+Escape to return to the page. On Android, Escape is Back, F1 is Home and F2 is Recent apps.</p>
+    </section>
+  </main>
+</body>
+</html>

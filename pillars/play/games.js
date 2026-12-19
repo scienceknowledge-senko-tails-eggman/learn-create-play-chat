@@ -465,24 +465,34 @@ const currentGames = new Map();
 let active;
 let currentName;
 
+// #web-tools shows every web game card; the other routes show only their own card.
+const webToolRoutes = new Set(['web-tools', 'retroarch', 'flash', 'itch']);
+
+function showWebToolCards(name) {
+  for (const card of document.querySelectorAll('[data-web-tool]')) {
+    card.hidden = name !== 'web-tools' && card.dataset.webTool !== name;
+  }
+}
+
 function showRoute() {
   const [name, code] = location.hash.slice(1, 2400).split('=');
   const page = document.documentElement;
+  const webTools = webToolRoutes.has(name);
+  showWebToolCards(webTools ? name : 'web-tools');
   if (page.dataset.experience === 'games') {
-    const webTools = name === 'web-tools';
-    page.dataset.experienceMode = webTools ? name : Object.hasOwn(builders, name) ? name : 'chess';
+    page.dataset.experienceMode = webTools ? 'web-tools' : Object.hasOwn(builders, name) ? name : 'chess';
     get('game').hidden = webTools;
     get('web-tools').hidden = !webTools;
     if (webTools) {
       get('tabletop').open = false;
       for (const link of links) {
-        if (link.hash === '#web-tools') link.setAttribute('aria-current', 'page');
+        if (link.hash === '#' + name) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
       }
       return;
     }
   }
-  if (name === 'web-tools' && active) return;
+  if (webTools && active) return;
   currentName = Object.hasOwn(builders, name) ? name : 'chess';
   const key = currentName + '=' + (code || '');
   if (!currentGames.has(key)) currentGames.set(key, builders[currentName](code));

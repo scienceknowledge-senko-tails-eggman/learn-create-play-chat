@@ -1,8 +1,8 @@
 /*
- * Play Pillar — YouTube Watch Room
+ * Chat Pillar — YouTube Watch Room
  * What it does: Loads educational or shared YouTube links inside a clean,
  * distraction-free player with source attribution.
- * Branch: pillar/play (merges to main)
+ * Branch: pillar/chat (merges to main)
  * Connects to: ./youtube.html, ./youtube-player.js, ./i18n.js
  */
 
