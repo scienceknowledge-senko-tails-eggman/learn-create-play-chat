@@ -304,6 +304,15 @@ dialog[open] {
 .layout-wireframe[data-wire="rail"] { grid-template-columns: 24px 1fr; }
 .layout-wireframe[data-wire="rail"] span:first-child { opacity: .6; }
 
+.calm-theme-group-title {
+  margin: 14px 0 7px;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+.calm-theme-group-title:first-of-type { margin-top: 4px; }
 .calm-theme-swatches {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));

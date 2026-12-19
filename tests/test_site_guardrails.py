@@ -27,6 +27,35 @@ def csp_frame_sources_for(route_source):
     return set()
 
 
+def theme_presets_in(relative_path, list_start):
+    """Return {theme id: {color name: hex}} for one copy of the theme presets."""
+    source = (ROOT / relative_path).read_text(encoding="utf-8")
+    start = source.index(list_start)
+    block = source[start:source.index("\n  };", start) if "PRESETS" in list_start else source.index("\n};", start)]
+    presets = {}
+    # Match one preset line: its id (quoted or bare) and everything inside its braces.
+    for theme_id, body in re.findall(r"^\s*'?([a-z0-9-]+)'?: \{([^}]*)\}", block, re.MULTILINE):
+        # Match each "name: '#rrggbb'" color pair inside the braces.
+        presets[theme_id] = dict(re.findall(r"(\w+): '(#[0-9a-f]{6})'", body))
+    return presets
+
+
+def relative_luminance(hex_color):
+    """Return the WCAG brightness of a #rrggbb color, from 0 (black) to 1 (white)."""
+    channels = []
+    for offset in (1, 3, 5):
+        value = int(hex_color[offset:offset + 2], 16) / 255
+        channels.append(value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4)
+    return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722
+
+
+def best_text_contrast(hex_color):
+    """Return the contrast of the better of dark or light text on this color, like paintTheme picks."""
+    background = relative_luminance(hex_color)
+    dark_text, light_text = relative_luminance("#141418"), relative_luminance("#f7f7fa")
+    return max((max(background, ink) + 0.05) / (min(background, ink) + 0.05) for ink in (dark_text, light_text))
+
+
 class SiteGuardrailTests(unittest.TestCase):
     def test_markdown_docs_have_no_broken_relative_links(self):
         docs = sorted(
@@ -290,6 +319,46 @@ class SiteGuardrailTests(unittest.TestCase):
         self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font])', custom_look_css)
         self.assertIn('html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"])', custom_look_css)
 
+
+    def test_theme_preset_copies_match_everywhere(self):
+        theme_script = theme_presets_in("pillars/shared/theme.js", "const presets = {")
+        boot_script = theme_presets_in("pillars/shared/boot-appearance.js", "const PRESETS = {")
+        self.assertEqual(boot_script, theme_script, "boot-appearance.js colors must match theme.js")
+        workspace = (ROOT / "pillars" / "shared" / "workspace.js").read_text(encoding="utf-8")
+        # Match each Look Studio swatch: its id, group, and color list.
+        swatches = re.findall(r"\{ id: '([a-z0-9-]+)', group: '([^']+)', .*?colors: \[([^\]]+)\] \}", workspace)
+        self.assertEqual([swatch[0] for swatch in swatches], list(theme_script), "Look Studio must list every preset in order")
+        theme_source = (ROOT / "pillars" / "shared" / "theme.js").read_text(encoding="utf-8")
+        for theme_id, group, color_list in swatches:
+            colors = theme_script[theme_id]
+            expected = [colors["canvas"], colors["surface"], colors["accent"]] + ([colors["secondary"]] if "secondary" in colors else [])
+            self.assertEqual(re.findall(r"#[0-9a-f]{6}", color_list), expected, f"{theme_id} swatch colors are out of date")
+            self.assertIn(f"group: '{group}'", theme_source)
+
+    def test_game_console_and_hero_themes_exist_and_stay_readable(self):
+        presets = theme_presets_in("pillars/shared/theme.js", "const presets = {")
+        game_themes = (
+            "ps1", "ps2", "ps3", "ps4", "ps5", "xbox", "xbox-360", "xbox-one", "xbox-series",
+            "gamecube", "wii", "wii-u", "switch", "genesis", "saturn", "dreamcast",
+            "sonic", "mario", "master-chief", "samus", "metroid",
+        )
+        for theme_id in game_themes:
+            self.assertIn(theme_id, presets, f"missing game theme {theme_id}")
+        for theme_id, colors in presets.items():
+            for color_name in ("canvas", "surface", "accent"):
+                # Text and button labels on these colors must reach WCAG AA (4.5:1).
+                self.assertGreaterEqual(best_text_contrast(colors[color_name]), 4.5, f"{theme_id} {color_name} text would be hard to read")
+
+    def test_arcade_top_bar_keeps_names_short_and_current_page_readable(self):
+        custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        location_rule = re.search(r'\.workspace-location \{([^}]*)\}', custom_look_css).group(1)
+        self.assertNotIn("flex-shrink: 0", location_rule, "a long page name must shrink instead of covering Menu")
+        self.assertIn('.workspace-control:not([aria-current="page"])', custom_look_css)
+
+    def test_downloads_page_hides_raw_browser_errors(self):
+        downloads = (ROOT / "pillars" / "home" / "downloads.js").read_text(encoding="utf-8")
+        self.assertNotIn("error?.message ||", downloads)
+        self.assertIn("serverError ||", downloads)
 
 if __name__ == "__main__":
     unittest.main()

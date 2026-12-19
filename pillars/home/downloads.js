@@ -353,16 +353,19 @@ async function mountDownloads(root) {
 
   const env = await detectClientEnvironment();
   let manifest;
+  // Only show the server's own error text. Browser errors (offline, a page that is not JSON) are not readable for people.
+  let serverError = '';
   try {
     const response = await fetch('/downloads/latest', { headers: { Accept: 'application/json' } });
     manifest = await response.json();
     if (!response.ok || !manifest?.available) {
-      throw new Error(manifest?.error || 'Release not available');
+      serverError = typeof manifest?.error === 'string' ? manifest.error : '';
+      throw new Error('Release not available');
     }
-  } catch (error) {
+  } catch {
     body.replaceChildren();
     renderNativeRunningBanner(body);
-    body.append(makeElement('p', error?.message || t('Native app downloads are being prepared. Check back shortly.'), 'downloads-status'));
+    body.append(makeElement('p', serverError || t('Native app downloads are being prepared. Check back shortly.'), 'downloads-status'));
     return;
   }
 
