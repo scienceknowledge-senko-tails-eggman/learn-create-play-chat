@@ -12,7 +12,7 @@ const invite = new URL(location.href).searchParams.get('together');
 const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
-const music = page === '/music.html' ? (await import('../../pillars/play/music-room.js')).musicRoom : null;
+const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
 const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();

@@ -8,11 +8,13 @@ import {
   resolveNetworkMode,
 } from './_network-policy.mjs';
 
-const snapshots = {
-  desktop: process.env.SHARED_APPS_DESKTOP_SNAPSHOT || 'snap_uBKZwcDksgfeAqWAiecwRsTI2s0l',
-  android: process.env.SHARED_APPS_ANDROID_SNAPSHOT || 'snap_dJFbO0iydjomIpLAL0qVio2MA4QD',
-  apk: process.env.SHARED_APPS_APK_SNAPSHOT || 'snap_WDQWmo8CXA8P6FCIHzKAAuzdtvs8',
-};
+// One snapshot holds Wine 10 with the Windows apps and Android 12 with the Android apps.
+const APPS_SNAPSHOT = process.env.SHARED_APPS_SNAPSHOT || 'snap_7440ed8e93eb9ae57a4688fabb3d';
+// Files copied into each new session; they run the app and share its screen.
+const SESSION_FILES = ['stream.py', 'android_session.py', 'android_input.py'];
+const SESSION_MILLISECONDS = 10 * 60 * 1000;
+// Android boots in about 10 seconds; allow 45 before giving up.
+const READY_WAIT_STEPS = 450;
 const digest = value => createHash('sha256').update(value).digest('hex');
 
 function safeDigestEqual(expectedHex, actualHex) {
@@ -64,8 +66,7 @@ export default async function launch(request, response) {
       return response.status(503).json({ error: 'Could not update network access for this session.' });
     }
   }
-  const entry = APP_CATALOG[app];
-  if (!entry) return response.status(400).end();
+  if (!Object.hasOwn(APP_CATALOG, app)) return response.status(400).end();
   let networkMode;
   let networkPolicy;
   try {
@@ -74,14 +75,6 @@ export default async function launch(request, response) {
   } catch (error) {
     const status = error.message.includes('disabled') ? 403 : 400;
     return response.status(status).json({ error: error.message });
-  }
-  const files = [];
-  if (app === 'apk') {
-    const payload = request.body.apk;
-    if (typeof payload !== 'string' || payload.length > 4 * 1024 * 1024 || !payload.startsWith('UEsDB')) {
-      return response.status(400).json({ error: 'Choose a standalone APK up to 3 MiB.' });
-    }
-    files.push({ path: 'upload.apk', content: Buffer.from(payload, 'base64') });
   }
   let instance;
   try {
@@ -92,14 +85,15 @@ export default async function launch(request, response) {
     const key = randomBytes(32).toString('hex');
     instance = await Sandbox.create({
       name: 'shared-' + randomBytes(12).toString('hex'),
-      source: { type: 'snapshot', snapshotId: snapshots[entry.snapshot] },
+      source: { type: 'snapshot', snapshotId: APPS_SNAPSHOT },
       tags: { feature: 'shared-apps', owner: digest(key), network: networkMode },
-      persistent: false, networkPolicy, ports: [8080], timeout: 600000,
+      persistent: false, networkPolicy, ports: [8080], timeout: SESSION_MILLISECONDS,
     });
-    const content = await readFile('deploy/apps/stream.py');
+    const sessionFiles = await Promise.all(SESSION_FILES.map(async path => ({
+      path, content: await readFile('deploy/apps/' + path),
+    })));
     await instance.writeFiles([
-      ...files,
-      { path: 'stream.py', content },
+      ...sessionFiles,
       { path: '.app-network', content: Buffer.from(networkMode) },
     ]);
     await instance.runCommand({
@@ -109,11 +103,7 @@ export default async function launch(request, response) {
       detached: true,
     });
     const ready = await instance.runCommand('bash', ['-c',
-      'for i in {1..450}; do test -e .app-failed && exit 2; test -e .app-ready && exit 0; sleep .1; done; exit 1']);
-    if (ready.exitCode && app === 'apk') {
-      await instance.stop();
-      return response.status(422).json({ error: 'This APK could not start. Try a standalone app with a standard launcher activity and no Play services or native library dependencies.' });
-    }
+      `for i in {1..${READY_WAIT_STEPS}}; do test -e .app-failed && exit 2; test -e .app-ready && exit 0; sleep .1; done; exit 1`]);
     if (ready.exitCode) throw new Error('App display failed to start');
     return response.json({
       name: instance.name,

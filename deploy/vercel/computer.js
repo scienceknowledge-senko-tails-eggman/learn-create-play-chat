@@ -12,6 +12,14 @@ let canvas;
 const desktop = root.querySelector('#remote-display');
 let activeLaunch;
 let activeTitle = '';
+const androidKeys = root.querySelector('#android-keys');
+// Uploads go in 60 KB pieces; the app session accepts messages up to 64 KB.
+const UPLOAD_CHUNK_BYTES = 60 * 1024;
+const MAX_APK_BYTES = 200 * 1024 * 1024;
+// Wait for the socket to send most of what is queued before adding more.
+const UPLOAD_QUEUE_BYTES = 1024 * 1024;
+const UPLOAD_SECONDS = 180;
+let activePlatform = '';
 const networkLabels = {
   offline: 'Offline',
   allowlist: 'Safe allowlist',
@@ -63,6 +71,8 @@ function render() {
       networkSelect.value = activeLaunch.network;
     }
   }
+  androidKeys.hidden = !(activePlatform === 'android' && (ready || (watching && permission)));
+  surface.classList.toggle('portrait', activePlatform === 'android');
   desktop.hidden = !ready;
   watch.hidden = !watching;
   surface.hidden = !ready && !watching;
@@ -78,6 +88,7 @@ async function stopComputer() {
   for (const identity of guestsWithInput.keys()) input?.release(identity);
   canvas = undefined;
   machine = undefined;
+  activePlatform = '';
   ready = false;
   input = undefined;
   guestsWithInput.clear();
@@ -86,34 +97,77 @@ async function stopComputer() {
   await session.destroy().catch(() => {});
 }
 
-function encodeApk(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result.split(',')[1]);
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
+const waitFor = milliseconds => new Promise(resolve => { setTimeout(resolve, milliseconds); });
+
+// Send the APK to the running Android session, then wait for its answer.
+async function uploadApk(url, token, file) {
+  const socket = new WebSocket(url + '/install');
+  socket.binaryType = 'arraybuffer';
+  const answer = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('The upload took too long.')), UPLOAD_SECONDS * 1000);
+    socket.addEventListener('message', message => {
+      clearTimeout(timer);
+      try {
+        resolve(JSON.parse(message.data));
+      } catch {
+        reject(new Error('The app session sent an unreadable answer.'));
+      }
+    }, { once: true });
+    socket.addEventListener('close', () => {
+      clearTimeout(timer);
+      reject(new Error('The upload stopped.'));
+    }, { once: true });
   });
+  answer.catch(() => {});
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+  socket.send(token);
+  for (let start = 0; start < file.size; start += UPLOAD_CHUNK_BYTES) {
+    while (socket.bufferedAmount > UPLOAD_QUEUE_BYTES) await waitFor(50);
+    socket.send(await file.slice(start, start + UPLOAD_CHUNK_BYTES).arrayBuffer());
+    setStatus(`Uploading ${file.name}… ${Math.min(100, Math.round(((start + UPLOAD_CHUNK_BYTES) / file.size) * 100))}%`);
+  }
+  socket.send('done');
+  setStatus('Installing ' + file.name + '…');
+  try {
+    return await answer;
+  } finally {
+    socket.close();
+  }
 }
+
+function pressAndroidKey(code) {
+  sendInput(['key', code, true]);
+  sendInput(['key', code, false]);
+}
+androidKeys.addEventListener('click', event => {
+  const code = event.target.closest('[data-android-key]')?.dataset.androidKey;
+  if (code && canInput()) pressAndroidKey(code);
+});
 
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (booting || machine || guest || !event.submitter?.value) return;
-  const app = event.submitter.value;
+  const choice = event.submitter.value;
   const file = root.querySelector('#apk-file').files[0];
-  if (app === 'apk' && (!file?.size || !/\.apk$/i.test(file.name) || file.size > 3 * 1024 * 1024)) {
-    setStatus('Choose a standalone APK up to 3 MiB.');
+  // The file name must end in .apk (any capital letters).
+  if (choice === 'apk' && (!file?.size || !/\.apk$/i.test(file.name) || file.size > MAX_APK_BYTES)) {
+    setStatus('Choose an APK file up to 200 MB.');
     return;
   }
-  const title = app === 'apk' ? file.name : event.submitter.querySelector('strong').textContent;
+  // Your own APK installs on the Android home screen session.
+  const app = choice === 'apk' ? 'android-home' : choice;
+  const title = choice === 'apk' ? file.name : event.submitter.querySelector('strong').textContent;
   const network = form.querySelector('input[name="network"]:checked')?.value || 'auto';
   booting = true;
   activeTitle = title;
+  activePlatform = event.submitter.dataset.platform || '';
   setStatus('Opening ' + title + '…');
   render();
   try {
-    const data = { app, network };
-    if (app === 'apk') data.apk = await encodeApk(file);
-    const response = await appRequest(data);
+    const response = await appRequest({ app, network });
     const result = await response.json();
     if (!response.ok) {
       setStatus(result.error || 'Could not start the app.');
@@ -130,6 +184,14 @@ form.addEventListener('submit', async event => {
     canvas = await session.connected;
     input = createComputerInput(session);
     ready = true;
+    render();
+    if (choice === 'apk') {
+      const installed = await uploadApk(result.url, result.token, file).catch(error => ({ error: error.message }));
+      if (installed.error) {
+        setStatus(installed.error);
+        return;
+      }
+    }
     const modeLabel = networkLabels[result.network];
     setStatus(modeLabel ? `${title} · ${modeLabel}` : title);
   } catch {
@@ -284,6 +346,12 @@ export const computer = {
   },
   watch(video) {
     remoteVideo = video;
+    if (video && !ready) {
+      video.addEventListener('loadedmetadata', () => {
+        activePlatform = video.videoHeight > video.videoWidth ? 'android' : 'windows';
+        render();
+      }, { once: true });
+    }
     if (video) watch.replaceChildren(video);
     else watch.replaceChildren();
     if (activity && !activity.host) {

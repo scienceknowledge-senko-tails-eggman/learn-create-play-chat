@@ -21,8 +21,8 @@ Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-pla
 | **Home** | `pillars/home/` | `main` | Separate Home section (`Home`, `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
 | **Learn** | `pillars/learn/` | `pillar/learn` | `Sessions & Subjects` (14 3D+Video topics + live sessions), `Study & 3D Books`, `Learning Library` (uploads, languages, religion) |
 | **Create** | `pillars/create/` | `pillar/create` | Unified embedded `Media Studio` (Drawing, Images, Video, Sound & Music), embedded `Dashboards`, `Theme Library`, `Terminal & AI` |
-| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), `Listening Room`, `YouTube`, `Shared apps` |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence) |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), each with its own menu entry |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube`, `Cloud Apps` |
 | **Shared** | `pillars/shared/` | `main` | Shared top/bottom bars, Look Studio/themes, API client, i18n, offline sync, accessibility |
 
 Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot/editor/`) stay in `prototype/` so `vercel.json` jsDelivr rewrites never break.

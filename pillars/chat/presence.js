@@ -30,7 +30,7 @@ const SECTION_LABELS = {
   godot: 'Games',
   music: 'Listening Room',
   youtube: 'YouTube',
-  computer: 'Shared apps',
+  computer: 'Cloud Apps',
   community: 'Community & 3D World',
   commons: 'Community & 3D World',
   feedback: 'Feedback',

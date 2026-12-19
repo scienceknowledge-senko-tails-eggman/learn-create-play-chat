@@ -1,87 +1,100 @@
-"""Unit tests for Shared Apps runner and Vercel asset packaging."""
+"""Unit tests for the Cloud Apps session scripts (Windows via Wine, Android 12)."""
 import importlib.util
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+APPS_FOLDER = ROOT / "deploy" / "apps"
 
 
-def load_stream_module():
-    spec = importlib.util.spec_from_file_location("shared_apps_stream", ROOT / "deploy" / "apps" / "stream.py")
+def load_module(name, file_name):
+    if str(APPS_FOLDER) not in sys.path:
+        sys.path.insert(0, str(APPS_FOLDER))
+    spec = importlib.util.spec_from_file_location(name, APPS_FOLDER / file_name)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
 
 
-stream = load_stream_module()
+stream = load_module("cloud_apps_stream", "stream.py")
+android_input = load_module("cloud_apps_input", "android_input.py")
 
 
-class SharedAppsStreamTests(unittest.TestCase):
-    def test_network_enabled_flag(self):
-        self.assertFalse(stream.network_enabled("offline"))
-        self.assertFalse(stream.network_enabled(""))
-        self.assertTrue(stream.network_enabled("allowlist"))
-        self.assertTrue(stream.network_enabled("online"))
+class FakeClock:
+    def __init__(self):
+        self.now = 0.0
 
-    def test_linux_and_windows_network_commands(self):
-        fake_which = lambda name: "/usr/bin/netsurf-gtk" if name == "netsurf-gtk" else None
+    def __call__(self):
+        return self.now
+
+
+class CloudAppsStreamTests(unittest.TestCase):
+    def test_windows_apps_run_under_wine(self):
         self.assertEqual(
-            stream.build_app_command("linux-browser", "allowlist", which=fake_which),
-            ["netsurf-gtk", stream.DEFAULT_START_URL],
+            stream.build_windows_command("windows-notepad-plus-plus"),
+            ["wine", r"C:\Program Files\Notepad++\notepad++.exe"],
         )
-        self.assertEqual(
-            stream.build_app_command("win-browser", "allowlist"),
-            ["wine", "iexplore", stream.DEFAULT_START_URL],
-        )
-        with self.assertRaises(RuntimeError):
-            stream.build_app_command("linux-browser", "allowlist", which=lambda _: None)
+        with self.assertRaises(ValueError):
+            stream.build_windows_command("android-notes")
 
-    def test_android_modes_forward_network_property(self):
-        sketch = stream.build_app_command("android", "offline")
-        self.assertIn("-Dshared.mode=sketchpad", sketch)
-        self.assertIn("-Dshared.network=false", sketch)
+    def test_windows_and_android_lists_do_not_overlap(self):
+        self.assertFalse(set(stream.WINDOWS_APPS) & stream.ANDROID_APPS)
+        self.assertIn("android-home", stream.ANDROID_APPS)
 
-        reader = stream.build_app_command("android-reader", "online")
-        self.assertIn("-Dshared.mode=reader", reader)
-        self.assertIn("-Dshared.network=true", reader)
-
-    def test_validate_apk_archive_accepts_single_and_multidex(self):
+    def test_check_apk_needs_a_zip_with_a_manifest(self):
         with tempfile.TemporaryDirectory() as temporary_folder:
-            single = Path(temporary_folder) / "single.apk"
-            with zipfile.ZipFile(single, "w") as archive:
+            good = Path(temporary_folder) / "good.apk"
+            with zipfile.ZipFile(good, "w") as archive:
                 archive.writestr("AndroidManifest.xml", b"manifest")
-                archive.writestr("classes.dex", b"dex1")
-            self.assertEqual(stream.validate_apk_archive(single), ["classes.dex"])
+            self.assertTrue(stream.check_apk(good))
 
-            multi = Path(temporary_folder) / "multi.apk"
-            with zipfile.ZipFile(multi, "w") as archive:
-                archive.writestr("AndroidManifest.xml", b"manifest")
-                archive.writestr("classes.dex", b"dex1")
-                archive.writestr("classes2.dex", b"dex2")
-                archive.writestr("classes3.dex", b"dex3")
-            self.assertEqual(
-                stream.validate_apk_archive(multi),
-                ["classes.dex", "classes2.dex", "classes3.dex"],
-            )
+            no_manifest = Path(temporary_folder) / "no-manifest.apk"
+            with zipfile.ZipFile(no_manifest, "w") as archive:
+                archive.writestr("classes.dex", b"dex")
+            self.assertFalse(stream.check_apk(no_manifest))
 
-    def test_validate_apk_archive_rejects_invalid_and_excessive_dex(self):
-        with tempfile.TemporaryDirectory() as temporary_folder:
-            missing_dex = Path(temporary_folder) / "no-dex.apk"
-            with zipfile.ZipFile(missing_dex, "w") as archive:
-                archive.writestr("AndroidManifest.xml", b"manifest")
-            with self.assertRaises(ValueError):
-                stream.validate_apk_archive(missing_dex)
+            not_zip = Path(temporary_folder) / "text.apk"
+            not_zip.write_text("hello", encoding="utf-8")
+            self.assertFalse(stream.check_apk(not_zip))
 
-            too_many = Path(temporary_folder) / "too-many.apk"
-            with zipfile.ZipFile(too_many, "w") as archive:
-                archive.writestr("AndroidManifest.xml", b"manifest")
-                archive.writestr("classes.dex", b"dex1")
-                for number in range(2, stream.MAX_DEX_FILES + 3):
-                    archive.writestr(f"classes{number}.dex", b"dex")
-            with self.assertRaises(ValueError):
-                stream.validate_apk_archive(too_many)
+    def test_token_matches_only_the_expected_value(self):
+        self.assertTrue(stream.token_matches("secret", b"secret"))
+        self.assertFalse(stream.token_matches("wrong", b"secret"))
+        self.assertFalse(stream.token_matches("secret", b""))
+        self.assertFalse(stream.token_matches(b"secret", b"secret"))
+
+
+class AndroidInputTests(unittest.TestCase):
+    def make_translator(self):
+        sent = []
+        clock = FakeClock()
+        return android_input.InputTranslator(sent.append, clock), sent, clock
+
+    def test_tap_becomes_down_and_up(self):
+        translator, sent, _clock = self.make_translator()
+        translator.handle_line("Pointer 1 10 20 1")
+        translator.handle_line("Pointer 1 15 25 0")
+        self.assertEqual(sent, ["cmd input motionevent DOWN 10 20", "cmd input motionevent UP 15 25"])
+
+    def test_typing_text_and_special_keys(self):
+        translator, sent, _clock = self.make_translator()
+        translator.handle_line("Keysym 1 1 65")
+        translator.handle_line("Keysym 1 1 32")
+        translator.handle_line("Keysym 1 1 65307")
+        self.assertEqual(sent, ["cmd input text 'A'", "cmd input text '%s'", "cmd input keyevent 4"])
+
+    def test_key_release_and_shortcuts_are_not_typed(self):
+        translator, sent, _clock = self.make_translator()
+        translator.handle_line("Keysym 1 0 65")
+        translator.handle_line("Keysym 1 1 65507")
+        translator.handle_line("Keysym 1 1 99")
+        self.assertEqual(sent, [])
+
+    def test_text_command_escapes_quotes(self):
+        self.assertEqual(android_input.text_command("it's"), "cmd input text 'it'\\''s'")
 
 
 if __name__ == "__main__":

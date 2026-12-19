@@ -43,7 +43,7 @@ TOOLS = {
     "terminal.html": ("Terminal & AI", "Run playground commands or use the AI task helper in one section."),
     "downloads.html": ("Apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
-    "computer.html": ("Shared apps", "Run a Docker app with friends using a shared screen and controls."),
+    "computer.html": ("Cloud Apps", "Run modern Windows and Android apps in the cloud and use them together with friends."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
 }
 FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
@@ -54,7 +54,16 @@ PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 HOME_NAV_LINKS = {
     "index.html#votes": ("Votes", "Vote on live site changes and browse the public change history."),
 }
-NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS
+# Each game gets its own Play menu entry, so the menu shows what is inside Games.
+GAME_NAV_LINKS = {
+    "games.html#chess": ("Chess", "Play chess against the computer or a friend."),
+    "games.html#sudoku": ("Sudoku", "Fill the number grid in a calm Sudoku puzzle."),
+    "games.html#solitaire": ("Solitaire", "Play a relaxing game of Klondike Solitaire."),
+    "games.html#retroarch": ("Retro consoles", "Play homebrew and your own games in RetroArch emulators."),
+    "games.html#flash": ("Flash games", "Play classic Flash games in the Ruffle player."),
+    "games.html#itch": ("itch.io games", "Browse and play free browser games from itch.io."),
+}
+NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS | GAME_NAV_LINKS
 PILLAR_GROUPS = (
     ("home", "Home", (
         "index.html", "index.html#votes", "feedback.html", "account.html",
@@ -66,10 +75,11 @@ PILLAR_GROUPS = (
         "media.html", "dashboards.html", "themes.html", "terminal.html",
     )),
     ("play", "Play", (
-        "games.html", "music.html", "youtube.html", "computer.html",
+        "games.html", "games.html#chess", "games.html#sudoku", "games.html#solitaire",
+        "games.html#retroarch", "games.html#flash", "games.html#itch", "games/godot/index.html",
     )),
     ("chat", "Chat", (
-        "community.html",
+        "community.html", "music.html", "youtube.html", "computer.html",
     )),
 )
 PAGE_PILLAR = {
@@ -83,7 +93,6 @@ PAGE_PILLAR = {
     "religion.html": "learn",
     "commons.html": "chat",
     "downloads.html": "home",
-    "games/godot/index.html": "play",
     "task.html": "create",
 }
 

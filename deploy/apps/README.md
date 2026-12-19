@@ -1,55 +1,33 @@
-# Vercel app sessions
+# Cloud Apps sessions (Vercel Sandbox)
 
-The Node function (`api/launch.mjs`) uses project OIDC and three project-scoped Ubuntu sandbox snapshots. Each session receives a random single-use stream token. The browser sends it over TLS to the sandbox and uses it to authorize shutdown or live network policy changes. Guests receive the LiveKit stream. Sessions expire after ten minutes and consume the project's Sandbox quota.
+`api/launch.mjs` starts one temporary Vercel Sandbox per session from a single snapshot (`SHARED_APPS_SNAPSHOT`, with a default in the code). It copies `stream.py`, `android_session.py`, and `android_input.py` in, then runs `python3 stream.py <app>`. Each session gets a random single-use token. The browser sends it over TLS to the sandbox and uses it to close the session or change its network access. Guests see the host's LiveKit stream. Sessions end after ten minutes.
+
+## What the snapshot holds
+
+- **Windows apps on Wine 10:** Notepad++, 7-Zip, SumatraPDF, WinMerge. Each runs on Xvfb with Openbox and is shared with `x11vnc`.
+- **Android 12** (redroid in Docker, image `lcpc-android:12`) with apps from F-Droid: Firefox, F-Droid, Fossify Notes, Fossify Paint, Fossify Calculator, Shattered Pixel Dungeon, and Antimine.
+
+Build it with `provision-snapshot.sh` in a fresh sandbox, then stop the sandbox with a snapshot that never expires. Only add modern, maintained apps.
+
+## How Android is shown
+
+The Vercel Sandbox has no `/dev/kvm` and no video encoder, so Android cannot use an emulator or scrcpy video. Instead:
+
+- `android_session.py` boots redroid and copies `screencap` into a raw frame file about 7 times a second.
+- `x11vnc -rawfb` shares that file as the screen.
+- `x11vnc -pipeinput` sends mouse and keyboard events to `android_input.py`, which turns them into `cmd input` commands over one open `adb shell`. In the browser, Escape is Back, F1 is Home, and F2 is Recent apps.
+- Your own APK: the page opens the Android home screen, then uploads the file over the `/install` WebSocket (up to 200 MB). `stream.py` checks it is an APK, installs it, and opens it.
 
 ## Network modes
 
-Users choose a network policy per session (and can switch it live while an app is running via Vercel Sandbox's runtime policy update):
+Users choose a network policy per session and can change it while the app runs:
 
-- `offline` (`deny-all`): blocks all outbound TCP/UDP and DNS. Default for Text editor, Calculator, Notepad, Sketchpad, and uploaded APKs.
-- `allowlist`: allows outbound TLS/HTTPS only to curated educational/public domains (`learn-create-play-chat.vercel.app`, Wikipedia/Wikimedia/Wiktionary, Archive.org, Project Gutenberg, GitHub, OpenStreetMap, Open-Meteo) while denying private/RFC1918 and link-local (`169.254.0.0/16`) subnets. Default for Web browser, Internet Explorer, and Wiki reader.
-- `online`: allows public internet access (`0.0.0.0/0`) while explicitly denying RFC1918, loopback, CGNAT, link-local/metadata, and multicast CIDR ranges.
+- `offline` (`deny-all`): blocks all outbound traffic and DNS. Default for every app except Firefox and F-Droid.
+- `allowlist`: allows only curated public domains (this site, Wikipedia/Wikimedia/Wiktionary, Archive.org, Project Gutenberg, GitHub, OpenStreetMap, Open-Meteo, F-Droid), and denies private and link-local subnets. Default for Firefox and F-Droid.
+- `online`: allows the public internet (`0.0.0.0/0`) but denies RFC1918, loopback, CGNAT, link-local/metadata, and multicast ranges.
 
 Optional Vercel project environment variables:
 
-- `SHARED_APPS_EXTRA_DOMAINS`: comma-separated additional domains/wildcards (for example `*.nasa.gov,api.dictionaryapi.dev`) added to `allowlist` mode.
-- `SHARED_APPS_ALLOW_ONLINE`: set to `0` to disable the `online` (Public internet) mode completely.
-- `SHARED_APPS_DESKTOP_SNAPSHOT`, `SHARED_APPS_ANDROID_SNAPSHOT`, `SHARED_APPS_APK_SNAPSHOT`: override the snapshot IDs in `api/launch.mjs` without editing source code.
-
-## Desktop snapshot (Linux + Windows / Wine)
-
-Create a clean Ubuntu sandbox with outbound networking enabled during setup, copy `provision-snapshot.sh` into `/vercel`, and run:
-
-```sh
-bash provision-snapshot.sh desktop
-```
-
-This installs `xvfb`, `x11vnc`, `x11-apps`, `openbox`, `xfonts-base`, `fonts-dejavu-core`, `ca-certificates`, `netsurf-gtk` (lightweight Linux web browser; you can also install `firefox-esr` if you want full modern JS browsing and `stream.py` will detect it), `wine`, `libgnutls30` (plus `i386` Wine/GnuTLS libs for 32-bit Windows HTTPS when available), `wine-gecko` (for `wine iexplore` and embedded web views), and `python3-websockets`.
-
-Save the snapshot with `expiration: 0` (non-expiring) and set `SHARED_APPS_DESKTOP_SNAPSHOT` (or `snapshots.desktop` in `api/launch.mjs`).
-
-## Android snapshot (Sketchpad + Wiki reader)
-
-Create a second sandbox from the desktop snapshot. Copy `provision-snapshot.sh`, `pom.xml`, and `Sketchpad.java` into `/vercel` and run:
-
-```sh
-bash provision-snapshot.sh android
-```
-
-This installs `openjdk-21-jdk`, `ca-certificates-java`, and `maven`, fetches the Robolectric 4.16.1 + Android 15 dependencies into `lib/`, unpacks `.aar` archives, and compiles `Sketchpad.java`.
-
-`Sketchpad.java` bridges AWT pixels, pointer, and keyboard events to Xvfb, configures `ShadowConnectivityManager` (`NET_CAPABILITY_INTERNET` + `NET_CAPABILITY_VALIDATED`) and grants `INTERNET`/`ACCESS_NETWORK_STATE` permissions based on the session's network mode, and polls `.app-network` in `/vercel` so live network toggles update Android connectivity immediately.
-
-Save the snapshot and set `SHARED_APPS_ANDROID_SNAPSHOT` (or `snapshots.android` in `api/launch.mjs`).
-
-## Standalone APK snapshot (single-DEX & multi-DEX)
-
-Create a third sandbox from the Android snapshot. Copy `provision-snapshot.sh`, `apk-pom.xml`, `ConvertApk.java`, and `Sketchpad.java` into `/vercel` and run:
-
-```sh
-bash provision-snapshot.sh apk
-```
-
-This installs `aapt` and `android-framework-res`, downloads `dex-translator` into `dex/`, and compiles both `Sketchpad.java` and multi-DEX `ConvertApk.java`.
-
-Save the clean snapshot before uploading any APK and set `SHARED_APPS_APK_SNAPSHOT` (or `snapshots.apk` in `api/launch.mjs`). Each launch uses a new nonpersistent sandbox. The 3 MiB limit keeps base64 uploads within the Vercel function request body limit. The loader reads the manifest with `aapt`, translates up to 16 `classes*.dex` files into `upload-dex/`, and starts the launcher activity in Robolectric. It does not verify publisher signatures, and apps depending on Google Play services, native `.so` libraries, or `android.webkit.WebView` rendering remain unsupported.
+- `SHARED_APPS_SNAPSHOT`: the snapshot ID to start sessions from.
+- `SHARED_APPS_EXTRA_DOMAINS`: comma-separated extra domains or wildcards for `allowlist` mode.
+- `SHARED_APPS_ALLOW_ONLINE`: set to `0` to turn off `online` mode.

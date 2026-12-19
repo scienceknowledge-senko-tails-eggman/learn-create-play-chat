@@ -1,8 +1,8 @@
 /*
- * Play Pillar — Header Music Picker
+ * Chat Pillar — Header Music Picker
  * What it does: Adds a lightweight music button to the site header so
  * visitors can play focus audio from any pillar.
- * Branch: pillar/play (merges to main)
+ * Branch: pillar/chat (merges to main)
  * Connects to: ./music-sources.js, ./i18n.js
  */
 

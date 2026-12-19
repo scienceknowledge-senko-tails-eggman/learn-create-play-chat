@@ -62,4 +62,14 @@ function load(button) {
 }
 
 for (const button of tabs) button.addEventListener('click', () => load(button));
+
+// Menu entries like games.html#retroarch open that game straight away.
+const routeEmbeds = { retroarch: 'retroarch', flash: 'ruffle', itch: 'itch-play' };
+function openRouteEmbed() {
+  const embedName = routeEmbeds[location.hash.slice(1)];
+  const button = tabs.find(tab => tab.dataset.embed === embedName);
+  if (button && activeButton !== button) load(button);
+}
+window.addEventListener('hashchange', openRouteEmbed);
+openRouteEmbed();
 close.addEventListener('click', () => unload(true));

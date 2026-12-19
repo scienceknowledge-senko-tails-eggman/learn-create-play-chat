@@ -44,7 +44,7 @@ test('Narrow layouts let large translated controls shrink to their column', () =
     ['shared/experiences', '.game-console .game-heading'],
     ['shared/device-badge', '.device-privacy-form'],
     ['shared/device-badge', '.device-privacy-field'],
-    ['play/youtube', '.youtube-lesson-picker'],
+    ['chat/youtube', '.youtube-lesson-picker'],
   ]) {
     const styles = readFileSync('pillars/' + file + '.css', 'utf8');
     const rule = styles.split(selector + ' {')[1]?.split('}')[0];
