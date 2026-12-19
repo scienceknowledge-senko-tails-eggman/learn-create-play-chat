@@ -38,6 +38,26 @@ html[data-site-wallpaper="dots"]:not([data-high-contrast]) .site-wallpaper-layer
   background-size: 24px 24px;
 }
 
+/* Arcade Grid (retro pixel game matrix) */
+html[data-site-wallpaper="arcade-grid"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 26%, transparent) 1.5px, transparent 1.7px);
+  background-size: 32px 32px, 32px 32px, 32px 32px;
+  background-position: 0 0, 0 0, 16px 16px;
+}
+
+/* CRT Scanlines (gentle, zero-flicker arcade monitor horizontal scanlines) */
+html[data-site-wallpaper="scanlines"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 3px,
+      color-mix(in srgb, var(--theme-canvas-ink, #141418) 8%, transparent) 3px 4px
+    );
+}
+
 /* Studio Grid */
 html[data-site-wallpaper="grid"]:not([data-high-contrast]) .site-wallpaper-layer::before {
   background-image:
@@ -108,8 +128,225 @@ html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-laye
 }
 
 /* ==========================================================================
-   7 CUSTOM SKINS (Transform cards, borders, shadows, buttons & typography)
+   8 CUSTOM SKINS (Transform cards, borders, shadows, buttons & typography)
    ========================================================================== */
+
+/* Skin: Retro Arcade (Default! Classic 16-bit / arcade cabinet look & tactile buttons) */
+:where(html[data-site-skin="arcade"]:not([data-high-contrast])) {
+  --arcade-border: color-mix(in srgb, var(--theme-surface-ink, #182032) 72%, var(--theme-accent, #2855c7));
+  --arcade-shadow: color-mix(in srgb, var(--theme-surface-ink, #182032) 28%, var(--theme-accent, #2855c7));
+  --arcade-bevel: color-mix(in srgb, #ffffff 22%, transparent);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-site-wallpaper]) {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, #2855c7) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, #2855c7) 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Arcade HUD Top Bar, Sidebar & Handheld Dock */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar {
+  border-radius: 8px;
+  border: 2px solid var(--arcade-border);
+  border-block-end-width: 3px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--arcade-shadow) 65%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-location {
+  flex-shrink: 0;
+  border-color: var(--arcade-border);
+  padding-inline: .62rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control {
+  border-color: var(--arcade-border);
+  background: var(--theme-tint, #ebf0f8);
+  padding-inline: .58rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-capsule-nav {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+  padding: 2px;
+  gap: 2px;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-capsule-link {
+  border-radius: 4px;
+  border: 1.5px solid transparent;
+  padding: .3rem .6rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-capsule-link:hover {
+  border-color: var(--arcade-border);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-capsule-link[aria-current="page"] {
+  background: var(--theme-accent, #2855c7);
+  color: var(--theme-accent-ink, #ffffff);
+  border-color: var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-location::before {
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px var(--arcade-border), 0 0 8px color-mix(in srgb, var(--theme-accent, #2855c7) 55%, transparent);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .brand-mark {
+  border-radius: 4px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-kbd {
+  border-radius: 3px;
+  border: 1.5px solid var(--arcade-border);
+  box-shadow: 0 2px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .desktop-dock {
+  border-radius: 8px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 4px 4px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .mobile-tab-bar {
+  border-radius: 0;
+  border-block-start: 3px solid var(--arcade-border);
+  box-shadow: 0 -3px 0 color-mix(in srgb, var(--arcade-shadow) 35%, transparent);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-sidebar {
+  border-radius: 8px;
+  border: 2px solid var(--arcade-border);
+  border-inline-end-width: 3px;
+}
+
+/* Arcade Cabinet Panels & Cartridge Cards */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
+  #library .hero, .idea-strip, .room-panel, .room-sidebar, .game-hero, .game-panel,
+  .game-console, .lesson-panel, .lesson-header, .tools-header, .studio-header,
+  .session-intro, .upload-hero, .religion-header, .listening-header, .youtube-header,
+  .homepage-shortcuts-section, .downloads-platform-card, .downloads-recommended,
+  .downloads-native-banner, .proposal-card, .entry-card, .upload-panel, .study-note,
+  .tradition-card, .web-tool-card, .session-card, .studio-shell, .layout-picker-dialog,
+  .quick-jump-dialog, .site-theme-dialog, .device-privacy-dialog
+) {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 4px 4px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+}
+
+/* Four Home Pillar Cartridges */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-destinations a {
+  border-radius: 8px;
+  border-width: 3px;
+  border-style: solid;
+  box-shadow: 5px 5px 0 var(--arcade-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.34), inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-destinations a:is(:hover, :focus-visible) {
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 var(--arcade-shadow), inset 0 2px 0 rgba(255, 255, 255, 0.38), inset 0 -4px 0 rgba(0, 0, 0, 0.18);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-destinations a:active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 var(--arcade-shadow), inset 0 2px 0 rgba(0, 0, 0, 0.14);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .destination-art i {
+  border-radius: 2px;
+}
+
+/* Tactile Pressable Arcade Buttons & HUD Controls */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .workspace-control, .workspace-location,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .downloads-filter-pill, .dock-item[aria-current], .mobile-tab[aria-current]
+) {
+  border-radius: 5px;
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 3px 3px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar :is(.workspace-control, .workspace-location) {
+  box-shadow: 2px 2px 0 var(--arcade-shadow), inset 0 1px 0 var(--arcade-bevel);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .workspace-control, .workspace-location,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .downloads-filter-pill
+):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .workspace-control, .workspace-location,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .downloads-filter-pill
+):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tabs {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 3px 3px 0 var(--arcade-shadow);
+  padding: 3px;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tab {
+  border-radius: 4px;
+  border: 1.5px solid transparent;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tab[aria-selected="true"] {
+  border-color: var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+}
+
+/* Crisp Arcade Badges & Pixel Meters */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .proposal-badge, .download-badge, .arch-tag, .downloads-pill, .quick-jump-tag, .voter-chip
+) {
+  border-radius: 3px;
+  border: 1.5px solid var(--arcade-border);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 800;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(.usage-bar, .proposal-bar) {
+  border-radius: 3px;
+  border: 1.5px solid var(--arcade-border);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .route-progress-bar {
+  height: 4px;
+}
+
+/* Retro Console HUD Typography (body text stays clean sans-serif; Simple Font overrides cleanly) */
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(
+  h1, h2, h3, .brand, .workspace-location, .workspace-capsule-link, .workspace-control,
+  .sanctuary-tab, .top-nav-filter, .primary, .game-link, .playground-destinations strong,
+  .proposal-badge, .download-badge, .arch-tag, .downloads-pill, .quick-jump-tag
+) {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  letter-spacing: -.015em;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(
+  .workspace-capsule-link, .sanctuary-tab, .top-nav-filter, .downloads-pill
+) {
+  text-transform: uppercase;
+  font-size: .82rem;
+  letter-spacing: .03em;
+}
+
+/* Honor reduced-motion settings inside Retro Arcade skin */
+html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"]) :is(
+  .playground-destinations a, .primary, .submit, .tool-button, .secondary, .game-button,
+  .game-link, .vote-btn, .download-link, .upload-button, .sanctuary-tab, .top-nav-filter,
+  .workspace-control, .workspace-capsule-link, .workspace-location, .sensory-quick-btn,
+  .look-choice-card, .homepage-tab-btn, .governance-filter, .downloads-filter-pill
+) {
+  transition: none !important;
+  transform: none !important;
+}
 
 /* Skin: Glass (Frosted translucent surfaces — shines over wallpapers!) */
 html[data-site-skin="glass"]:not([data-high-contrast]) :is(
@@ -199,10 +436,10 @@ html[data-site-skin="comic"]:not([data-high-contrast]) :is(.primary, .tool-butto
 }
 
 /* Custom Card Corner Override */
-html[data-site-radius="sharp"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
-  border-radius: 4px;
+html[data-site-radius="sharp"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
+  border-radius: 2px;
 }
-html[data-site-radius="round"] :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
+html[data-site-radius="round"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
   border-radius: 28px;
 }
 
@@ -260,6 +497,12 @@ html[data-site-motion="off"] *::after {
   html[data-site-motion="glow"] .primary {
     animation: none !important;
   }
+  html[data-site-skin="arcade"] :is(
+    .playground-destinations a, .primary, .submit, .tool-button, .secondary, .game-button,
+    .game-link, .vote-btn, .download-link, .upload-button, .sanctuary-tab, .top-nav-filter,
+    .workspace-control, .workspace-capsule-link, .workspace-location, .sensory-quick-btn,
+    .look-choice-card, .homepage-tab-btn, .governance-filter, .downloads-filter-pill
+  ),
   html[data-site-motion="bouncy"] :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .sanctuary-tab, .dock-item, .mobile-tab) {
     transition: none !important;
     transform: none !important;
@@ -358,6 +601,17 @@ html[data-site-motion="off"] *::after {
 .wallpaper-preview-box[data-wp="dots"] {
   background-image: radial-gradient(var(--theme-accent, #2653c7) 1.5px, transparent 1.6px);
   background-size: 10px 10px;
+}
+.wallpaper-preview-box[data-wp="arcade-grid"] {
+  background-color: #10152a;
+  background-image:
+    linear-gradient(rgba(56, 232, 255, 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 232, 255, 0.34) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.wallpaper-preview-box[data-wp="scanlines"] {
+  background-color: #171c32;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255, 255, 255, 0.16) 3px 4px);
 }
 .wallpaper-preview-box[data-wp="grid"] {
   background-image:

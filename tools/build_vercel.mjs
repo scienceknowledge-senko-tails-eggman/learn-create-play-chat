@@ -44,10 +44,21 @@ await build({
   legalComments: 'linked',
 });
 
-// Minify static browser JS, CSS, and JSON assets in dist/ to shrink deployments and speed up page loads.
+// Minify static browser JS, CSS, and JSON assets in parallel batches to speed up Vercel and CI builds.
+const BUILD_BATCH_SIZE = 16;
+
+async function runInBatches(items, batchSize, worker) {
+  for (let offset = 0; offset < items.length; offset += batchSize) {
+    await Promise.all(items.slice(offset, offset + batchSize).map(worker));
+  }
+}
+
 const minifySkip = new Set(['cli.mjs', 'offline-worker.js', 'activity-live.js', 'voice-live.js', 'computer-live.js']);
+const codeFiles = [];
 for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chunks/**', 'games/godot/editor/**'] })) {
-  if (minifySkip.has(file)) continue;
+  if (!minifySkip.has(file)) codeFiles.push(file);
+}
+await runInBatches(codeFiles, BUILD_BATCH_SIZE, async file => {
   const fullPath = 'dist/' + file;
   const source = await readFile(fullPath, 'utf8');
   const loader = file.endsWith('.css') ? 'css' : 'js';
@@ -58,12 +69,17 @@ for await (const file of glob('**/*.{js,mjs,css}', { cwd: 'dist', exclude: ['chu
     legalComments: 'none',
   });
   await writeFile(fullPath, result.code, 'utf8');
-}
+});
+
+const jsonFiles = [];
 for await (const file of glob('*.{json,webmanifest}', { cwd: 'dist' })) {
+  jsonFiles.push(file);
+}
+await runInBatches(jsonFiles, BUILD_BATCH_SIZE, async file => {
   const fullPath = 'dist/' + file;
   const parsed = JSON.parse(await readFile(fullPath, 'utf8'));
   await writeFile(fullPath, JSON.stringify(parsed), 'utf8');
-}
+});
 
 // Build the offline ServiceWorker manifest across both dist/ and GitHub/CDN-offloaded assets
 // (all served same-origin with HTTP 200 via vercel.json Edge rewrites).
@@ -101,14 +117,16 @@ for (const dir of ['cmaps', 'standard_fonts', 'wasm']) {
 
 const pack = [...packDiskMap.keys()].sort((left, right) => left.localeCompare(right, 'en'));
 const revisions = {};
-// Keep module URLs stable so imports share a single instance of each module.
-for (const path of pack.filter(path => !path.endsWith('.html'))) {
-  revisions[path] = await fileRevision(path);
-}
 async function fileRevision(path) {
   return createHash('sha256').update(await readFile(packDiskMap.get(path))).digest('hex').slice(0, 24);
 }
-for (const path of pack.filter(path => path.endsWith('.html'))) {
+// Keep module URLs stable so imports share a single instance of each module.
+const assetPaths = pack.filter(path => !path.endsWith('.html'));
+await runInBatches(assetPaths, BUILD_BATCH_SIZE, async path => {
+  revisions[path] = await fileRevision(path);
+});
+const htmlPaths = pack.filter(path => path.endsWith('.html'));
+await runInBatches(htmlPaths, BUILD_BATCH_SIZE, async path => {
   const file = packDiskMap.get(path);
   const page = await readFile(file, 'utf8');
   const versioned = page.replace(/(href|src)="([.][/][^"?#]+[.](?:css|png|webp|svg|ico))"/g,
@@ -118,7 +136,7 @@ for (const path of pack.filter(path => path.endsWith('.html'))) {
     });
   await writeFile(file, versioned);
   revisions[path] = await fileRevision(path);
-}
+});
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) {
   hash.update(file).update(revisions[file]);

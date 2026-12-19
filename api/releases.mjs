@@ -93,7 +93,7 @@ async function fetchLatestReleaseState() {
   return cachedState;
 }
 
-function jsonResponse(payload, status = 200, cacheControl = 'public, s-maxage=300, stale-while-revalidate=600') {
+function jsonResponse(payload, status = 200, cacheControl = 'public, s-maxage=600, stale-while-revalidate=1800') {
   return new Response(JSON.stringify(payload), {
     status,
     headers: {
@@ -141,7 +141,7 @@ async function handleWasmAsset(request, wasmName, isHead) {
   const responseHeaders = new Headers({
     'Content-Type': contentType,
     'Accept-Ranges': 'bytes',
-    'Cache-Control': 'public, s-maxage=3600, max-age=300, must-revalidate',
+    'Cache-Control': 'public, s-maxage=86400, max-age=3600, stale-while-revalidate=604800',
     'Cross-Origin-Resource-Policy': 'same-origin',
     'X-Content-Type-Options': 'nosniff',
   });

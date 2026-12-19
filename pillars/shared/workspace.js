@@ -50,7 +50,11 @@ const SITE_LAYOUTS = [
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(layout => layout.id));
 
 const CALM_THEMES = [
-  { id: 'original', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
+  { id: 'original', name: 'White & Blue', mood: 'Light · Classic', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
+  { id: 'arcade-night', name: 'Arcade Night', mood: 'Dark · Neon Cabinet', colors: ['#0c1022', '#161c38', '#38e8ff', '#ff4fd8'] },
+  { id: 'pixel-day', name: '16-Bit Day', mood: 'Light · Cartridge', colors: ['#edf1ff', '#ffffff', '#2448d8', '#e03549'] },
+  { id: 'handheld-green', name: 'Handheld LCD', mood: 'Light · Pocket', colors: ['#d7e8c4', '#eef6e2', '#1d5a32'] },
+  { id: 'crt-synth', name: 'CRT Synth', mood: 'Dark · Gold & Cyan', colors: ['#130b20', '#201436', '#ffcb3d', '#38e4ff'] },
   { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#111214', '#1c1d21', '#f2f3f5'] },
   { id: 'white-red', name: 'White & Red', mood: 'Light · 3 colors', colors: ['#fbf5f5', '#ffffff', '#be2b3a'] },
   { id: 'green', name: 'Green', mood: 'Light · 3 colors', colors: ['#e8f3ec', '#f7fcf9', '#226d49'] },
