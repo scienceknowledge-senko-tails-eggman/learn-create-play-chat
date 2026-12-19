@@ -153,14 +153,22 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+/* The page name may shrink and end with "…" so long names never push Menu or Apps under the tabs. */
 html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-location {
-  flex-shrink: 0;
   border-color: var(--arcade-border);
   padding-inline: .62rem;
 }
-html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control {
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar-left > .workspace-control {
+  flex-shrink: 0;
+}
+/* Skip the current page's button so it keeps its accent fill and readable text. */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control:not([aria-current="page"]) {
   border-color: var(--arcade-border);
   background: var(--theme-tint, #ebf0f8);
+  padding-inline: .58rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control[aria-current="page"] {
+  border-color: var(--arcade-border);
   padding-inline: .58rem;
 }
 html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-capsule-nav {
@@ -223,7 +231,7 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   .homepage-shortcuts-section, .downloads-platform-card, .downloads-recommended,
   .downloads-native-banner, .proposal-card, .entry-card, .upload-panel, .study-note,
   .tradition-card, .web-tool-card, .session-card, .studio-shell, .layout-picker-dialog,
-  .quick-jump-dialog, .site-theme-dialog, .device-privacy-dialog
+  .quick-jump-dialog, .site-theme-dialog, .device-privacy-dialog, .downloads-tip, .tabletop-panel
 ) {
   border-radius: 6px;
   border: 2px solid var(--arcade-border);
@@ -286,6 +294,26 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
 ):active {
   transform: translate(2px, 2px);
   box-shadow: 1px 1px 0 var(--arcade-shadow);
+}
+/* Learn page tabs, difficulty buttons, and subject headings use the same chunky arcade frames */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .learn-hub-tabs {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 3px 3px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(.learn-hub-tab, .level-picker button) {
+  border-radius: 4px;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .level-picker button {
+  border-width: 2px;
+  border-color: var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .subject-category > :is(h2, h3) {
+  border-radius: 4px;
+  border-block: 2px solid var(--arcade-border);
+  border-inline-end: 2px solid var(--arcade-border);
+  box-shadow: 3px 3px 0 var(--arcade-shadow);
 }
 html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tabs {
   border-radius: 6px;

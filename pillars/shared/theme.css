@@ -138,8 +138,8 @@ html[data-site-theme]:not([data-high-contrast]) {
 
 [data-site-theme]:not([data-high-contrast]) :is(
   .hero, .lesson-header, .tools-header, .session-intro, .studio-header, .room-sidebar, .voice-intro,
-  .voice-captions, .message.helper, .room-empty, .subject-category > h3, .web-tool-card,
-  .round-feedback, .sticky-board .study-note, .course-card, .reply-content, .message-list, .hero-visual,
+  .voice-captions, .message.helper, .room-empty, .subject-category > :is(h2, h3), .web-tool-card,
+  .downloads-tip, .round-feedback, .sticky-board .study-note, .course-card, .reply-content, .message-list, .hero-visual,
   .studio-preview, .completion-status, .upload-hero, .religion-header, .passage-card blockquote,
   .notebook-preview, .tabletop-panel, .listening-track, .media-timeline li, .usage-card,
   .homepage-sync-pill, .homepage-preview-banner, .homepage-personal-note, .homepage-shortcut-card,

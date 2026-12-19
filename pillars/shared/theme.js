@@ -10,21 +10,45 @@ import { localizeStatic, t } from './i18n.js';
 import { request } from './api.js';
 import { themeLibrarySession } from './theme-library-session.js';
 
+// Each preset belongs to one group so the theme pickers can show short, sorted lists.
+// Keep ids and colors in step with boot-appearance.js and workspace.js (tests/test_site_guardrails.py checks this).
+const PRESET_GROUPS = ['Arcade & retro', 'Game consoles', 'Game heroes', 'Simple colors'];
 const presets = {
-  original: { label: 'White & Blue (Light · 3 colors)', canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
-  'arcade-night': { label: 'Arcade Night (Dark · Neon Cabinet)', canvas: '#0c1022', surface: '#161c38', accent: '#38e8ff', secondary: '#ff4fd8', extra: '#ffd447', rail: '#080b18' },
-  'pixel-day': { label: '16-Bit Day (Light · Cartridge)', canvas: '#edf1ff', surface: '#ffffff', accent: '#2448d8', secondary: '#e03549', extra: '#d99b00', rail: '#dfe6ff' },
-  'handheld-green': { label: 'Handheld LCD (Light · Classic)', canvas: '#d7e8c4', surface: '#eef6e2', accent: '#1d5a32', secondary: '#347a44', rail: '#c7ddb0' },
-  'crt-synth': { label: 'CRT Synth (Dark · Gold & Cyan)', canvas: '#130b20', surface: '#201436', accent: '#ffcb3d', secondary: '#38e4ff', extra: '#ff5eb8', rail: '#0b0614' },
-  'black-white': { label: 'Black & White (Dark · 3 colors)', canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
-  'white-red': { label: 'White & Red (Light · 3 colors)', canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
-  green: { label: 'Green (Light · 3 colors)', canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },
-  'yellow-black': { label: 'Yellow & Black (Dark · 3 colors)', canvas: '#131310', surface: '#201f19', accent: '#ebc348', rail: '#0b0b09' },
-  'blue-black': { label: 'Blue & Black (Dark · 3 colors)', canvas: '#0e1118', surface: '#181e2b', accent: '#5ba2f7', rail: '#090b10' },
-  'yellow-white': { label: 'Yellow & White (Light · 3 colors)', canvas: '#fbf2d0', surface: '#ffffff', accent: '#e6b92e', rail: '#f5e6b3' },
-  'black-red': { label: 'Black & Red (Dark · 3 colors)', canvas: '#130e0f', surface: '#21181a', accent: '#e65560', rail: '#0b0809' },
-  'pink-white': { label: 'Pink & White (Light · 3 colors)', canvas: '#fbeff5', surface: '#ffffff', accent: '#bc3173', rail: '#f5dfea' },
-  'purple-black': { label: 'Purple & Black (Dark · 3 colors)', canvas: '#110e17', surface: '#1e182a', accent: '#a97cf5', rail: '#0a080f' },
+  'arcade-night': { group: 'Arcade & retro', label: 'Arcade Night (Dark · Neon Cabinet)', canvas: '#0c1022', surface: '#161c38', accent: '#38e8ff', secondary: '#ff4fd8', extra: '#ffd447', rail: '#080b18' },
+  'pixel-day': { group: 'Arcade & retro', label: '16-Bit Day (Light · Cartridge)', canvas: '#edf1ff', surface: '#ffffff', accent: '#2448d8', secondary: '#e03549', extra: '#d99b00', rail: '#dfe6ff' },
+  'handheld-green': { group: 'Arcade & retro', label: 'Handheld LCD (Light · Classic)', canvas: '#d7e8c4', surface: '#eef6e2', accent: '#1d5a32', secondary: '#347a44', rail: '#c7ddb0' },
+  'crt-synth': { group: 'Arcade & retro', label: 'CRT Synth (Dark · Gold & Cyan)', canvas: '#130b20', surface: '#201436', accent: '#ffcb3d', secondary: '#38e4ff', extra: '#ff5eb8', rail: '#0b0614' },
+  ps1: { group: 'Game consoles', label: 'PS1 Gray (Light · Gray console)', canvas: '#d9d6cf', surface: '#eceae5', accent: '#1f4ea8', secondary: '#d4202c', extra: '#e8a800', rail: '#cac6bd' },
+  ps2: { group: 'Game consoles', label: 'PS2 Black (Dark · Blue glow)', canvas: '#0b0c10', surface: '#17191f', accent: '#3d7bff', secondary: '#8ea6ff', extra: '#b8c0cc', rail: '#050608' },
+  ps3: { group: 'Game consoles', label: 'PS3 Piano Black (Dark · Silver)', canvas: '#0a0a0c', surface: '#1a1b1f', accent: '#c9ced6', secondary: '#d6282e', extra: '#5d8fd8', rail: '#040405' },
+  ps4: { group: 'Game consoles', label: 'PS4 Night Blue (Dark · Light bar)', canvas: '#071225', surface: '#0f1f3a', accent: '#1f8fff', secondary: '#4fc3ff', extra: '#e7eef9', rail: '#040a17' },
+  ps5: { group: 'Game consoles', label: 'PS5 White (Light · Two-tone)', canvas: '#eef1f6', surface: '#ffffff', accent: '#0060d0', secondary: '#12141a', extra: '#4a8cff', rail: '#e1e6ee' },
+  xbox: { group: 'Game consoles', label: 'Original Xbox (Dark · Green jewel)', canvas: '#0d120b', surface: '#172015', accent: '#7bd11d', secondary: '#2f7d1c', extra: '#c6e9a0', rail: '#070a06' },
+  'xbox-360': { group: 'Game consoles', label: 'Xbox 360 (Light · White & green)', canvas: '#eceff1', surface: '#ffffff', accent: '#367a0f', secondary: '#9aa3ab', extra: '#6fcf2a', rail: '#dde2e6' },
+  'xbox-one': { group: 'Game consoles', label: 'Xbox One (Dark · Matte black)', canvas: '#101010', surface: '#1d1d1d', accent: '#1fae1f', secondary: '#9bf00b', extra: '#e8e8e8', rail: '#080808' },
+  'xbox-series': { group: 'Game consoles', label: 'Xbox Series X|S (Dark · Carbon)', canvas: '#0c0d0c', surface: '#191b19', accent: '#9bf00b', secondary: '#1fae1f', extra: '#e8e8e8', rail: '#060706' },
+  gamecube: { group: 'Game consoles', label: 'GameCube (Dark · Indigo & orange)', canvas: '#1a1538', surface: '#272052', accent: '#a597ff', secondary: '#ff9a1f', extra: '#c9c3ff', rail: '#110d27' },
+  wii: { group: 'Game consoles', label: 'Wii (Light · White & sky blue)', canvas: '#f2f5f7', surface: '#ffffff', accent: '#0a77ab', secondary: '#8a959e', extra: '#34beed', rail: '#e5eaee' },
+  'wii-u': { group: 'Game consoles', label: 'Wii U (Dark · Gamepad cyan)', canvas: '#101418', surface: '#1c232a', accent: '#00b4e4', secondary: '#8fd7ea', extra: '#f2f4f6', rail: '#090c0f' },
+  switch: { group: 'Game consoles', label: 'Switch (Dark · Neon red & blue)', canvas: '#1b1c1f', surface: '#2a2b2f', accent: '#ff4554', secondary: '#00c3e3', extra: '#f5f5f5', rail: '#121315' },
+  genesis: { group: 'Game consoles', label: 'Sega Genesis (Dark · 16-bit red)', canvas: '#0b0b0d', surface: '#1a1a1e', accent: '#f0313c', secondary: '#f2c418', extra: '#3c6fd8', rail: '#050506' },
+  saturn: { group: 'Game consoles', label: 'Sega Saturn (Dark · Gray & rings)', canvas: '#1e2126', surface: '#2c3138', accent: '#5b98f0', secondary: '#e9b730', extra: '#e54b4b', rail: '#15171b' },
+  dreamcast: { group: 'Game consoles', label: 'Dreamcast (Light · White & orange)', canvas: '#f4f2ef', surface: '#ffffff', accent: '#b8410f', secondary: '#1f62b8', extra: '#f4a31c', rail: '#e9e5df' },
+  sonic: { group: 'Game heroes', label: 'Sonic (Dark · Blue & gold rings)', canvas: '#0a1d4d', surface: '#13307a', accent: '#f8c51c', secondary: '#e4262c', extra: '#3fa535', rail: '#061237' },
+  mario: { group: 'Game heroes', label: 'Mario (Light · Red & blue)', canvas: '#fff4e0', surface: '#ffffff', accent: '#d3201c', secondary: '#1b4fbb', extra: '#fbd000', rail: '#f9e6c4' },
+  'master-chief': { group: 'Game heroes', label: 'Master Chief (Dark · Olive & gold visor)', canvas: '#14170f', surface: '#252b1c', accent: '#e8a93a', secondary: '#7d8f45', extra: '#4fb3d9', rail: '#0b0d08' },
+  samus: { group: 'Game heroes', label: 'Samus (Dark · Power suit orange)', canvas: '#1a0f0c', surface: '#2c1a14', accent: '#ff6a1f', secondary: '#f7c628', extra: '#5ee05a', rail: '#100806' },
+  metroid: { group: 'Game heroes', label: 'Metroid (Dark · Green & red cores)', canvas: '#0b1410', surface: '#13241b', accent: '#7ce35f', secondary: '#e2343f', extra: '#b9f5a8', rail: '#060c09' },
+  original: { group: 'Simple colors', label: 'White & Blue (Light · 3 colors)', canvas: '#f5f7fb', surface: '#ffffff', accent: '#2855c7', rail: '#ebf0f8' },
+  'black-white': { group: 'Simple colors', label: 'Black & White (Dark · 3 colors)', canvas: '#111214', surface: '#1c1d21', accent: '#f2f3f5', rail: '#0a0b0d' },
+  'white-red': { group: 'Simple colors', label: 'White & Red (Light · 3 colors)', canvas: '#fbf5f5', surface: '#ffffff', accent: '#be2b3a', rail: '#f4e8e9' },
+  green: { group: 'Simple colors', label: 'Green (Light · 3 colors)', canvas: '#e8f3ec', surface: '#f7fcf9', accent: '#226d49', rail: '#d8eadf' },
+  'yellow-black': { group: 'Simple colors', label: 'Yellow & Black (Dark · 3 colors)', canvas: '#131310', surface: '#201f19', accent: '#ebc348', rail: '#0b0b09' },
+  'blue-black': { group: 'Simple colors', label: 'Blue & Black (Dark · 3 colors)', canvas: '#0e1118', surface: '#181e2b', accent: '#5ba2f7', rail: '#090b10' },
+  'yellow-white': { group: 'Simple colors', label: 'Yellow & White (Light · 3 colors)', canvas: '#fbf2d0', surface: '#ffffff', accent: '#e6b92e', rail: '#f5e6b3' },
+  'black-red': { group: 'Simple colors', label: 'Black & Red (Dark · 3 colors)', canvas: '#130e0f', surface: '#21181a', accent: '#e65560', rail: '#0b0809' },
+  'pink-white': { group: 'Simple colors', label: 'Pink & White (Light · 3 colors)', canvas: '#fbeff5', surface: '#ffffff', accent: '#bc3173', rail: '#f5dfea' },
+  'purple-black': { group: 'Simple colors', label: 'Purple & Black (Dark · 3 colors)', canvas: '#110e17', surface: '#1e182a', accent: '#a97cf5', rail: '#0a080f' },
 };
 const legacyAliases = {
   'purple-white': 'pink-white',
@@ -255,10 +279,21 @@ export function updateRoomTheme(source, id, value, publish) {
   refresh();
 }
 
+function presetGroup(groupName) {
+  const group = document.createElement('optgroup');
+  group.label = t(groupName);
+  for (const [id, value] of Object.entries(presets)) {
+    if (value.group === groupName) group.append(new Option(t(value.label), id));
+  }
+  return group;
+}
+
 function options() {
-  choice.replaceChildren(...Object.entries(presets).map(([id, value]) => new Option(t(value.label), id)),
-    ...customs.map(palette => new Option(palette.name, optionFor(palette))),
+  const savedGroup = document.createElement('optgroup');
+  savedGroup.label = t('Your themes');
+  savedGroup.append(...customs.map(palette => new Option(palette.name, optionFor(palette))),
     new Option(t('Design your theme'), 'design'));
+  choice.replaceChildren(...PRESET_GROUPS.map(presetGroup), savedGroup);
 }
 
 function show(theme, option = optionFor(theme)) {

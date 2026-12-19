@@ -49,21 +49,44 @@ const SITE_LAYOUTS = [
 ];
 const VALID_LAYOUTS = new Set(SITE_LAYOUTS.map(layout => layout.id));
 
+// Look Studio swatches, shown in groups. Keep in step with the presets in theme.js (tests/test_site_guardrails.py checks this).
+const THEME_GROUPS = ['Arcade & retro', 'Game consoles', 'Game heroes', 'Simple colors'];
 const CALM_THEMES = [
-  { id: 'original', name: 'White & Blue', mood: 'Light · Classic', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
-  { id: 'arcade-night', name: 'Arcade Night', mood: 'Dark · Neon Cabinet', colors: ['#0c1022', '#161c38', '#38e8ff', '#ff4fd8'] },
-  { id: 'pixel-day', name: '16-Bit Day', mood: 'Light · Cartridge', colors: ['#edf1ff', '#ffffff', '#2448d8', '#e03549'] },
-  { id: 'handheld-green', name: 'Handheld LCD', mood: 'Light · Pocket', colors: ['#d7e8c4', '#eef6e2', '#1d5a32'] },
-  { id: 'crt-synth', name: 'CRT Synth', mood: 'Dark · Gold & Cyan', colors: ['#130b20', '#201436', '#ffcb3d', '#38e4ff'] },
-  { id: 'black-white', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#111214', '#1c1d21', '#f2f3f5'] },
-  { id: 'white-red', name: 'White & Red', mood: 'Light · 3 colors', colors: ['#fbf5f5', '#ffffff', '#be2b3a'] },
-  { id: 'green', name: 'Green', mood: 'Light · 3 colors', colors: ['#e8f3ec', '#f7fcf9', '#226d49'] },
-  { id: 'yellow-black', name: 'Yellow & Black', mood: 'Dark · 3 colors', colors: ['#131310', '#201f19', '#ebc348'] },
-  { id: 'blue-black', name: 'Blue & Black', mood: 'Dark · 3 colors', colors: ['#0e1118', '#181e2b', '#5ba2f7'] },
-  { id: 'yellow-white', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fbf2d0', '#ffffff', '#e6b92e'] },
-  { id: 'black-red', name: 'Black & Red', mood: 'Dark · 3 colors', colors: ['#130e0f', '#21181a', '#e65560'] },
-  { id: 'pink-white', name: 'Pink & White', mood: 'Light · 3 colors', colors: ['#fbeff5', '#ffffff', '#bc3173'] },
-  { id: 'purple-black', name: 'Purple & Black', mood: 'Dark · 3 colors', colors: ['#110e17', '#1e182a', '#a97cf5'] },
+  { id: 'arcade-night', group: 'Arcade & retro', name: 'Arcade Night', mood: 'Dark · Neon Cabinet', colors: ['#0c1022', '#161c38', '#38e8ff', '#ff4fd8'] },
+  { id: 'pixel-day', group: 'Arcade & retro', name: '16-Bit Day', mood: 'Light · Cartridge', colors: ['#edf1ff', '#ffffff', '#2448d8', '#e03549'] },
+  { id: 'handheld-green', group: 'Arcade & retro', name: 'Handheld LCD', mood: 'Light · Classic', colors: ['#d7e8c4', '#eef6e2', '#1d5a32', '#347a44'] },
+  { id: 'crt-synth', group: 'Arcade & retro', name: 'CRT Synth', mood: 'Dark · Gold & Cyan', colors: ['#130b20', '#201436', '#ffcb3d', '#38e4ff'] },
+  { id: 'ps1', group: 'Game consoles', name: 'PS1 Gray', mood: 'Light · Gray console', colors: ['#d9d6cf', '#eceae5', '#1f4ea8', '#d4202c'] },
+  { id: 'ps2', group: 'Game consoles', name: 'PS2 Black', mood: 'Dark · Blue glow', colors: ['#0b0c10', '#17191f', '#3d7bff', '#8ea6ff'] },
+  { id: 'ps3', group: 'Game consoles', name: 'PS3 Piano Black', mood: 'Dark · Silver', colors: ['#0a0a0c', '#1a1b1f', '#c9ced6', '#d6282e'] },
+  { id: 'ps4', group: 'Game consoles', name: 'PS4 Night Blue', mood: 'Dark · Light bar', colors: ['#071225', '#0f1f3a', '#1f8fff', '#4fc3ff'] },
+  { id: 'ps5', group: 'Game consoles', name: 'PS5 White', mood: 'Light · Two-tone', colors: ['#eef1f6', '#ffffff', '#0060d0', '#12141a'] },
+  { id: 'xbox', group: 'Game consoles', name: 'Original Xbox', mood: 'Dark · Green jewel', colors: ['#0d120b', '#172015', '#7bd11d', '#2f7d1c'] },
+  { id: 'xbox-360', group: 'Game consoles', name: 'Xbox 360', mood: 'Light · White & green', colors: ['#eceff1', '#ffffff', '#367a0f', '#9aa3ab'] },
+  { id: 'xbox-one', group: 'Game consoles', name: 'Xbox One', mood: 'Dark · Matte black', colors: ['#101010', '#1d1d1d', '#1fae1f', '#9bf00b'] },
+  { id: 'xbox-series', group: 'Game consoles', name: 'Xbox Series X|S', mood: 'Dark · Carbon', colors: ['#0c0d0c', '#191b19', '#9bf00b', '#1fae1f'] },
+  { id: 'gamecube', group: 'Game consoles', name: 'GameCube', mood: 'Dark · Indigo & orange', colors: ['#1a1538', '#272052', '#a597ff', '#ff9a1f'] },
+  { id: 'wii', group: 'Game consoles', name: 'Wii', mood: 'Light · White & sky blue', colors: ['#f2f5f7', '#ffffff', '#0a77ab', '#8a959e'] },
+  { id: 'wii-u', group: 'Game consoles', name: 'Wii U', mood: 'Dark · Gamepad cyan', colors: ['#101418', '#1c232a', '#00b4e4', '#8fd7ea'] },
+  { id: 'switch', group: 'Game consoles', name: 'Switch', mood: 'Dark · Neon red & blue', colors: ['#1b1c1f', '#2a2b2f', '#ff4554', '#00c3e3'] },
+  { id: 'genesis', group: 'Game consoles', name: 'Sega Genesis', mood: 'Dark · 16-bit red', colors: ['#0b0b0d', '#1a1a1e', '#f0313c', '#f2c418'] },
+  { id: 'saturn', group: 'Game consoles', name: 'Sega Saturn', mood: 'Dark · Gray & rings', colors: ['#1e2126', '#2c3138', '#5b98f0', '#e9b730'] },
+  { id: 'dreamcast', group: 'Game consoles', name: 'Dreamcast', mood: 'Light · White & orange', colors: ['#f4f2ef', '#ffffff', '#b8410f', '#1f62b8'] },
+  { id: 'sonic', group: 'Game heroes', name: 'Sonic', mood: 'Dark · Blue & gold rings', colors: ['#0a1d4d', '#13307a', '#f8c51c', '#e4262c'] },
+  { id: 'mario', group: 'Game heroes', name: 'Mario', mood: 'Light · Red & blue', colors: ['#fff4e0', '#ffffff', '#d3201c', '#1b4fbb'] },
+  { id: 'master-chief', group: 'Game heroes', name: 'Master Chief', mood: 'Dark · Olive & gold visor', colors: ['#14170f', '#252b1c', '#e8a93a', '#7d8f45'] },
+  { id: 'samus', group: 'Game heroes', name: 'Samus', mood: 'Dark · Power suit orange', colors: ['#1a0f0c', '#2c1a14', '#ff6a1f', '#f7c628'] },
+  { id: 'metroid', group: 'Game heroes', name: 'Metroid', mood: 'Dark · Green & red cores', colors: ['#0b1410', '#13241b', '#7ce35f', '#e2343f'] },
+  { id: 'original', group: 'Simple colors', name: 'White & Blue', mood: 'Light · 3 colors', colors: ['#f5f7fb', '#ffffff', '#2855c7'] },
+  { id: 'black-white', group: 'Simple colors', name: 'Black & White', mood: 'Dark · 3 colors', colors: ['#111214', '#1c1d21', '#f2f3f5'] },
+  { id: 'white-red', group: 'Simple colors', name: 'White & Red', mood: 'Light · 3 colors', colors: ['#fbf5f5', '#ffffff', '#be2b3a'] },
+  { id: 'green', group: 'Simple colors', name: 'Green', mood: 'Light · 3 colors', colors: ['#e8f3ec', '#f7fcf9', '#226d49'] },
+  { id: 'yellow-black', group: 'Simple colors', name: 'Yellow & Black', mood: 'Dark · 3 colors', colors: ['#131310', '#201f19', '#ebc348'] },
+  { id: 'blue-black', group: 'Simple colors', name: 'Blue & Black', mood: 'Dark · 3 colors', colors: ['#0e1118', '#181e2b', '#5ba2f7'] },
+  { id: 'yellow-white', group: 'Simple colors', name: 'Yellow & White', mood: 'Light · 3 colors', colors: ['#fbf2d0', '#ffffff', '#e6b92e'] },
+  { id: 'black-red', group: 'Simple colors', name: 'Black & Red', mood: 'Dark · 3 colors', colors: ['#130e0f', '#21181a', '#e65560'] },
+  { id: 'pink-white', group: 'Simple colors', name: 'Pink & White', mood: 'Light · 3 colors', colors: ['#fbeff5', '#ffffff', '#bc3173'] },
+  { id: 'purple-black', group: 'Simple colors', name: 'Purple & Black', mood: 'Dark · 3 colors', colors: ['#110e17', '#1e182a', '#a97cf5'] },
 ];
 
 let preferences = readJson(NAV_KEY, {});
@@ -473,22 +496,30 @@ function createLookStudioDialog() {
     syncDialogState();
   };
 
-  /* Tab 1: Colors (10 Simple Themes + Make Your Own 4-Color Theme) */
+  /* Tab 1: Colors (grouped game and simple themes + Make Your Own 4-Color Theme) */
   const colorsPanel = document.createElement('div');
   colorsPanel.className = 'look-panel';
   const themeHeading = document.createElement('h3');
   themeHeading.className = 'layout-section-title';
   themeHeading.textContent = 'Choose a color theme';
-  const swatchGrid = document.createElement('div');
-  swatchGrid.className = 'calm-theme-swatches';
-  for (const preset of CALM_THEMES) {
-    const themeButton = createThemeSwatchButton(preset, id => {
-      window.dispatchEvent(new CustomEvent('lcpc:select-theme-preset', { detail: { id } }));
-      syncDialogState();
-    });
-    themeSwatches.push(themeButton);
-    swatchGrid.append(themeButton);
-  }
+  const swatchGroups = THEME_GROUPS.map(groupName => {
+    const groupHeading = document.createElement('h4');
+    groupHeading.className = 'calm-theme-group-title';
+    groupHeading.textContent = groupName;
+    const swatchGrid = document.createElement('div');
+    swatchGrid.className = 'calm-theme-swatches';
+    swatchGrid.setAttribute('role', 'group');
+    swatchGrid.setAttribute('aria-label', groupName);
+    for (const preset of CALM_THEMES.filter(theme => theme.group === groupName)) {
+      const themeButton = createThemeSwatchButton(preset, id => {
+        window.dispatchEvent(new CustomEvent('lcpc:select-theme-preset', { detail: { id } }));
+        syncDialogState();
+      });
+      themeSwatches.push(themeButton);
+      swatchGrid.append(themeButton);
+    }
+    return [groupHeading, swatchGrid];
+  }).flat();
   const themeLinksRow = document.createElement('div');
   themeLinksRow.className = 'sensory-quick-row';
   themeLinksRow.style.marginTop = '12px';
@@ -509,7 +540,7 @@ function createLookStudioDialog() {
   });
 
   themeLinksRow.append(libraryLink, roomSyncButton);
-  colorsPanel.append(themeHeading, swatchGrid, buildCustomColorBuilder(), themeLinksRow);
+  colorsPanel.append(themeHeading, ...swatchGroups, buildCustomColorBuilder(), themeLinksRow);
 
   /* Tab 2: Layout + Focus Mode */
   const layoutPanel = document.createElement('div');
