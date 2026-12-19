@@ -5,6 +5,8 @@
 # Afterwards: snapshot the sandbox with no expiry and set SHARED_APPS_SNAPSHOT.
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
+# Download only over HTTPS, and refuse redirects to plain HTTP.
+secure_curl() { curl --proto '=https' --proto-redir '=https' --tlsv1.2 "$@"; }
 
 # --- System packages ---------------------------------------------------------
 sudo dpkg --add-architecture i386
@@ -23,10 +25,10 @@ sleep 1
 wineboot --init
 downloads=$(mktemp -d)
 cd "$downloads"
-curl -fsSLO https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe
-curl -fsSLO https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe
-curl -fsSLO https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64.zip
-curl -fsSLO https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/winmerge-2.16.60.2-x64-exe.zip
+secure_curl -fsSLO https://github.com/notepad-plus-plus/notepad-plus-plus/releases/download/v8.9.9.1/npp.8.9.9.1.Installer.x64.exe
+secure_curl -fsSLO https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe
+secure_curl -fsSLO https://www.sumatrapdfreader.org/dl/rel/3.6.1/SumatraPDF-3.6.1-64.zip
+secure_curl -fsSLO https://github.com/WinMerge/winmerge/releases/download/v2.16.60.2/winmerge-2.16.60.2-x64-exe.zip
 wine npp.8.9.9.1.Installer.x64.exe /S
 wine 7z2606-x64.exe /S
 program_files="$WINEPREFIX/drive_c/Program Files"
@@ -49,20 +51,20 @@ sudo docker run -d --privileged --name android -v /dev/binderfs:/dev/binderfs \
 android="adb -s 127.0.0.1:5555"
 for attempt in $(seq 1 90); do
   adb connect 127.0.0.1:5555 >/dev/null 2>&1 || true
-  [ "$($android shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+  [[ "$($android shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == 1 ]] && break
   sleep 1
 done
 # Package name and F-Droid version code of each app (Firefox is the x86_64 build).
 for app in org.fossify.notes_13 org.fossify.paint_7 com.shatteredpixel.shatteredpixeldungeon_932 \
            dev.lucanlm.antimine_1706031 org.mozilla.fennec_fdroid_1620010; do
-  curl -fsSL -o "$app.apk" "https://f-droid.org/repo/$app.apk"
+  secure_curl -fsSL -o "$app.apk" "https://f-droid.org/repo/$app.apk"
   $android install -r "$app.apk"
 done
-calculator_code=$(curl -fsS https://f-droid.org/api/v1/packages/org.fossify.math \
+calculator_code=$(secure_curl -fsS https://f-droid.org/api/v1/packages/org.fossify.math \
   | python3 -c 'import json, sys; print(json.load(sys.stdin)["suggestedVersionCode"])')
-curl -fsSL -o calculator.apk "https://f-droid.org/repo/org.fossify.math_$calculator_code.apk"
+secure_curl -fsSL -o calculator.apk "https://f-droid.org/repo/org.fossify.math_$calculator_code.apk"
 $android install -r calculator.apk
-curl -fsSL -o fdroid.apk https://f-droid.org/F-Droid.apk
+secure_curl -fsSL -o fdroid.apk https://f-droid.org/F-Droid.apk
 $android install -r fdroid.apk
 $android shell input keyevent HOME
 sleep 2
