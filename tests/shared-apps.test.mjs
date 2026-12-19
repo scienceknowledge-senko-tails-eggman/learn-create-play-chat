@@ -61,6 +61,7 @@ test('parseExtraDomains sanitizes, deduplicates, and validates wildcard hostname
     ['example.org', '*.example.org'],
   );
   assert.ok(DEFAULT_ALLOWLIST_DOMAINS.length > 0);
-  assert.ok(DEFAULT_ALLOWLIST_DOMAINS.includes('f-droid.org'));
+  // A Set lookup checks for the exact domain in the list, not part of a URL.
+  assert.ok(new Set(DEFAULT_ALLOWLIST_DOMAINS).has('f-droid.org'));
   assert.equal(Object.keys(APP_CATALOG).length, 12);
 });
