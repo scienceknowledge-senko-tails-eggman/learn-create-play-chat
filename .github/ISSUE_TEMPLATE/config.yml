@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Share feedback on the site
+    url: https://learn-create-play-chat.vercel.app/feedback.html
+    about: Suggest a change or report a bug without a GitHub account. Feedback shows up in Votes.
+  - name: Report a security problem
+    url: https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/security/advisories/new
+    about: Report security problems privately. Please do not open a public issue.

@@ -4,6 +4,8 @@
 
 [Open the site](https://learn-create-play-chat.vercel.app/) · [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html) · [Share feedback](https://learn-create-play-chat.vercel.app/feedback.html)
 
+[![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/learn-create-play-chat)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 ## What this is
 
 This is a hobby project. It is free. There is no shop, no ads, and no paid plan.
@@ -20,7 +22,7 @@ The bar at the top of every page has:
 - **Home, Learn, Create, Play, Chat:** go straight to each area.
 - **Apps:** download the apps.
 - **Search** (or press ⌘K / Ctrl+K): find any page or tool.
-- **Look:** change colours, wallpaper, skin, motion, and page layout.
+- **Look:** change colours, wallpaper, skin, motion, and page layout. The default look is a retro arcade. There are also themes for game consoles and characters (PlayStation, Xbox, Nintendo, Sega, Sonic, Mario, Master Chief, Samus).
 - **Together:** make a private room with friends.
 - **Nav & Tools:** language, who is online, music, offline download, and accessibility settings.
 - **Focus:** hide the extra bars so you see less on screen.
@@ -44,16 +46,20 @@ On the home page, you can also choose **Edit main page** to change what it shows
 
 ### Play
 
-- **Games:** Chess (against the computer, with a friend on the same device, or by sharing a link), Sudoku, and Solitaire. Chess also has a 3D board.
-- **Web tools:** The Godot game editor, RetroArch (old game consoles), Ruffle (old Flash games), and itch.io games.
-- Each game has its own entry in the Play menu.
+Each game has its own entry in the Play menu:
+
+- **Chess:** against the computer, with a friend on the same device, or by sharing a link. Chess also has a 3D board.
+- **Sudoku** and **Solitaire.**
+- **Retro consoles:** RetroArch, for homebrew and your own game files.
+- **Flash games:** Ruffle plays old Flash games.
+- **itch.io games:** play free browser games.
+- **Godot:** make your own game in the Godot game editor.
 
 ### Chat
 
 - **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
 - **YouTube:** Watch lesson videos, or paste a video or playlist link.
 - **Cloud Apps:** Use modern Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for 10 minutes, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Closing the app deletes its files.
-
 - **3D World:** Walk around with the keyboard or buttons. Pick a look: Real 3D, Retro Arcade, Pixel Voxel, or Twilight Cozy. Collect 8 stars.
 - **Rooms:** Text rooms (General, Learning together, Daily life) and voice rooms (Study room, Coffee chat). Voice rooms can use a camera and show live captions.
 - **Helper rooms:** A private room where an AI can help you.
@@ -154,11 +160,19 @@ You are welcome to add an activity, share art, build a tool, fix a bug, or impro
 2. Wait for the automatic checks to pass.
 3. Wait for approval in Votes.
 
-[Share feedback](https://learn-create-play-chat.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues)
+The [contributing guide](CONTRIBUTING.md) has the full steps.
+
+[Share feedback](https://learn-create-play-chat.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose)
+
+## Community and safety
+
+- [Code of Conduct](CODE_OF_CONDUCT.md): be kind and patient, and how to report a problem.
+- [Contributing guide](CONTRIBUTING.md): how to suggest, build, and get a change approved.
+- [Security policy](SECURITY.md): report security problems privately, not in a public issue.
 
 ## License
 
-I have not chosen a license for my own work yet. Code and files from other projects keep their own licenses, for example Godot, Inter, and chess.js.
+My own work in this project is shared under the [MIT License](LICENSE). Code and files from other projects keep their own licenses, for example Godot (MIT), Inter (SIL Open Font License), and chess.js (BSD-2-Clause). [Bundled works and licenses](docs/hosting.md#works-and-licenses-bundled-with-the-app)
 
 The offline video tool uses FFmpeg WebAssembly core 0.12.10, under GPL-2.0-or-later. [Its source code](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d)
 

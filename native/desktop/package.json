@@ -8,6 +8,7 @@
   "desktopName": "learn-create-play-chat.desktop",
   "main": "src/main.cjs",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "electron .",
     "dist:win": "electron-builder --win --x64 --arm64 --publish never",
