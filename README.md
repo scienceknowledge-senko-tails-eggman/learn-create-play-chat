@@ -169,6 +169,7 @@ The [contributing guide](CONTRIBUTING.md) has the full steps.
 - [Code of Conduct](CODE_OF_CONDUCT.md): be kind and patient, and how to report a problem.
 - [Contributing guide](CONTRIBUTING.md): how to suggest, build, and get a change approved.
 - [Security policy](SECURITY.md): report security problems privately, not in a public issue.
+- [Accessibility statement](ACCESSIBILITY.md): what the site does to help, known limits, and how to report a barrier.
 
 ## License
 
