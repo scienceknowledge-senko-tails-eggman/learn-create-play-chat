@@ -26,7 +26,7 @@ STATIC_FILES = (
     "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
     "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "motion.js", "offline-store.js",
     "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js", "scroll-panel.js",
-    "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
+    "town-square.css", "town-square.js", "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
 )
 SITE_URL = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))["siteUrl"]
 README = f"{REPOSITORY}/blob/main/docs/hosting.md"

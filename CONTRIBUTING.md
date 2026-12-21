@@ -1,13 +1,18 @@
 # Contributing
 
-Thanks for helping make Learn Create Play Chat. You can add an activity, share art, build a tool, fix a bug, or improve accessibility or translations. You can work by hand or with AI.
+Thanks for helping make Learn Create Play Chat. This project is run by its community: you do not need anyone's permission to suggest, build, or even completely change something. The community decides together.
+
+You can add an activity, share art, build a tool, fix a bug, or improve accessibility or translations. You can work by hand or with AI.
 
 By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Not a coder?
 
-- Suggest an idea or report a bug on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html), or [open an issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose).
-- Vote on changes in **Votes** on the home page.
+- Share an idea in the **Ideas** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#ideas). An idea with 5 supporters becomes a vote by itself.
+- Suggest a change or report a bug on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html), or [open an issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose).
+- Vote on changes and discuss them in **Votes**. Sign in with GitHub first: one GitHub account, one vote.
+- Become a **steward**: help with moderation, accessibility, security, reviews, or welcoming people.
+- [Run your own copy](docs/run-your-own.md) and add it to the **Realities** list.
 
 ## Before you start
 
@@ -34,7 +39,8 @@ npm run build                                               # Build the site int
 1. Open a pull request into `main` and fill in the [pull request template](.github/pull_request_template.md). Tick the pillar you changed and the `AGENTS.md` box, or the checks fail.
 2. Keep one open pull request at a time.
 3. Wait for the checks to pass: `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL`.
-4. Wait for approval in **Votes**: the owner approves, or 10 community members do. 10 rejections stop a change, even after the owner approved it.
+4. Ask the community to vote in the Town Square. **10 approvals** pass a change and **10 rejections** stop it. After **7 days**, a change with at least **3 voters** goes the way most of them voted. Nobody, including the person who started the project, can approve alone. The only exception is a public **safety pause** for things like leaked secrets or harmful code.
+5. Reviews come from **review stewards** and anyone else who wants to help. Ask in the change's **Discuss this change** thread.
 
 ## Changes made with AI
 

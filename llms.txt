@@ -8,7 +8,7 @@
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): Plain-English naming and commenting guide (not cryptic, not overly verbose). Code must make sense without an AI explaining it; `tools/check_names.py` checks names in the tests.
 
 ## Five Pillars
-- [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Welcome hero, Votes, Feedback, Account, top-bar Apps.
+- [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Welcome hero, Feedback, Account, top-bar Apps.
 - [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — Sessions & Subjects, Study & 3D Books, Learning Library.
 - [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Unified embedded Media Studio, Dashboards, Theme Library, Terminal & AI.
 - [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot.
@@ -19,5 +19,5 @@
 - Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.
 - Use whole-word names (`closeButton`, not `btn`); `tools/check_names.py` fails the tests on cryptic names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
-- AI-made changes merge only after the owner approves in Votes or 10 community members do (`Community approval` check). Credit the AI in every commit. See AGENTS.md section 6.
+- AI-made changes merge only after the community approves in Votes: 10 approvals, or most of 3+ voters after 7 days, one GitHub account per vote (`Community approval` check). The owner can only pause a change for safety. Credit the AI in every commit. See AGENTS.md section 6.
 - Fill in the PR template (checked by `tools/check_pr_description.py`), keep one open PR at a time, ask for approval only when every check is green, and never push to an approved PR without asking.

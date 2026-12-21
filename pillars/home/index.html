@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
   <title>Learn Create Play Chat · Home</title>
-  <meta name="description" content="A free online clubhouse to play, make things, learn, and hang out together. Share your screen or join in live.">
+  <meta name="description" content="A free clubhouse to learn, make things, play, and chat, run by its community. Everyone votes on what changes next.">
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./governance.css">
+  <link rel="stylesheet" href="./town-square.css">
   <link rel="stylesheet" href="./homepage-customizer.css">
   <script src="./governance.js" type="module"></script>
+  <script src="./town-square.js" type="module"></script>
   <script src="./homepage-customizer.js" type="module"></script>
   <link rel="stylesheet" href="./usage-meter.css">
   <script src="./usage-meter.js" type="module"></script>
@@ -45,7 +47,56 @@
       <div class="homepage-controls-bar" id="homepage-controls-bar"></div>
       <div id="homepage-preview-slot"></div>
 
-      <section class="governance-announcement" id="votes" data-home-section="governance" data-governance-root aria-labelledby="governance-heading"></section>
+      <section class="town-square" id="town-square" data-home-section="governance" data-town-square-root aria-labelledby="town-square-heading">
+        <div class="town-square-intro">
+          <p class="town-square-kicker"><span class="governance-live-dot" aria-hidden="true"></span>Run by its community</p>
+          <h2 id="town-square-heading">Town Square</h2>
+          <p>Everyone here decides what this site becomes. Vote on changes, share ideas, see what comes next, and help as a steward. One GitHub account, one vote.</p>
+          <div class="tool-actions">
+            <a class="primary" href="#votes">Vote on changes <span aria-hidden="true">→</span></a>
+            <a class="tool-button" href="#ideas">Share an idea</a>
+            <a class="tool-button" href="#explore">Explore the site</a>
+          </div>
+        </div>
+        <div class="town-square-tabs" role="tablist" aria-label="Town Square">
+          <button type="button" role="tab" id="square-tab-votes" aria-controls="square-panel-votes" data-square-tab="votes">Votes</button>
+          <button type="button" role="tab" id="square-tab-ideas" aria-controls="square-panel-ideas" data-square-tab="ideas">Ideas</button>
+          <button type="button" role="tab" id="square-tab-roadmap" aria-controls="square-panel-roadmap" data-square-tab="roadmap">Roadmap</button>
+          <button type="button" role="tab" id="square-tab-stewards" aria-controls="square-panel-stewards" data-square-tab="stewards">Stewards</button>
+          <button type="button" role="tab" id="square-tab-realities" aria-controls="square-panel-realities" data-square-tab="realities">Realities</button>
+          <button type="button" role="tab" id="square-tab-run-your-own" aria-controls="square-panel-run-your-own" data-square-tab="run-your-own">Run your own</button>
+        </div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-votes" aria-labelledby="square-tab-votes" data-square-panel="votes">
+          <div class="governance-announcement" id="votes" data-governance-root aria-labelledby="governance-heading"></div>
+        </div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-ideas" aria-labelledby="square-tab-ideas" data-square-panel="ideas" hidden></div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-roadmap" aria-labelledby="square-tab-roadmap" data-square-panel="roadmap" hidden></div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-stewards" aria-labelledby="square-tab-stewards" data-square-panel="stewards" hidden></div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-realities" aria-labelledby="square-tab-realities" data-square-panel="realities" hidden></div>
+        <div class="town-square-panel" role="tabpanel" id="square-panel-run-your-own" aria-labelledby="square-tab-run-your-own" data-square-panel="run-your-own" hidden>
+          <h2>Run your own copy</h2>
+          <p>The code is free (MIT License). Anyone can run their own copy on their own free accounts. Nobody needs permission.</p>
+          <ol class="town-square-steps">
+            <li><strong>Copy the code.</strong> <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/fork" target="_blank" rel="noopener noreferrer">Fork it on GitHub</a>. GitHub's free plan is enough.</li>
+            <li><strong>Put it online.</strong> <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2Flearn-create-play-chat&amp;project-name=learn-create-play-chat&amp;repository-name=learn-create-play-chat&amp;env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,ONE_STEP_GITHUB_REPOSITORY,LCPC_OWNER_GITHUB_IDS,LCPC_GITHUB_CLIENT_ID,LCPC_GITHUB_CLIENT_SECRET&amp;envDescription=Database%2C%20your%20repository%2C%20and%20GitHub%20sign-in%20for%20your%20own%20copy&amp;envLink=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2Flearn-create-play-chat%2Fblob%2Fmain%2Fdocs%2Frun-your-own.md" target="_blank" rel="noopener noreferrer">Deploy to Vercel</a>. This opens <em>your own</em> Vercel dashboard. The free Hobby plan is enough.</li>
+            <li><strong>Add the settings.</strong> A free Turso database, your repository name, and your own GitHub sign-in app. Write <code>none</code> as the owner if you want no owner at all. <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/run-your-own.md" target="_blank" rel="noopener noreferrer">Step-by-step guide</a></li>
+            <li><strong>Join the Realities list.</strong> Open a pull request that adds your copy to <code>community/realities.json</code>. The community votes on it.</li>
+          </ol>
+          <h3>Other ways to run it</h3>
+          <ul class="town-square-links">
+            <li><a href="https://codespaces.new/scienceknowledge-senko-tails-eggman/learn-create-play-chat" target="_blank" rel="noopener noreferrer">Try it in GitHub Codespaces</a>: runs in your browser. Free hours each month.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/run-your-own.md#run-it-on-your-computer" target="_blank" rel="noopener noreferrer">Run it on your computer</a> with Node.js and Python, or with Docker.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/cloudflare-preview.md" target="_blank" rel="noopener noreferrer">Cloudflare Workers</a>, <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/render.yaml" target="_blank" rel="noopener noreferrer">Render</a>, or <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/hosting.md" target="_blank" rel="noopener noreferrer">other hosts</a>.</li>
+          </ul>
+          <h3>See how this site runs</h3>
+          <p>Each Vercel dashboard belongs to one account and holds secret keys, so it cannot be shared safely. Everything else is public:</p>
+          <ul class="town-square-links">
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/deployments" target="_blank" rel="noopener noreferrer">Every deployment</a> to Vercel, with its status.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions" target="_blank" rel="noopener noreferrer">Every automatic check and build</a> on GitHub.</li>
+            <li><a href="#plan-usage">The free plan usage meter</a> at the bottom of this page.</li>
+          </ul>
+        </div>
+      </section>
 
       <section class="hero" data-home-section="hero" aria-labelledby="library-title">
         <div class="hero-copy">
@@ -82,6 +133,7 @@
 
   <footer class="shell site-footer">
     <span>Learn Create Play Chat</span>
+    <a href="./#town-square">Town Square</a>
     <a href="./feedback.html">Feedback</a>
     <a href="./account.html">Account</a>
   </footer>

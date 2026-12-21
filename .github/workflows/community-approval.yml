@@ -1,7 +1,8 @@
 name: Community Approval
 
-# AI-made pull requests need the owner's approval or 10 community approvals in Votes
-# (https://learn-create-play-chat.vercel.app/#votes) before they can merge.
+# AI-made pull requests need the community's approval in Votes
+# (https://learn-create-play-chat.vercel.app/#votes) before they can merge: 10 approvals,
+# or most of at least 3 voters after 7 days. The owner can only pause a change for safety.
 # Sets the "Community approval" commit status. Other PRs pass right away.
 #
 # Safety: the check itself only runs from main (schedule or workflow_dispatch) and reads
@@ -63,6 +64,8 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PULL_NUMBER: ${{ inputs.pull || '' }}
+          # Forks set this Actions variable to their own site address.
+          SITE_URL: ${{ vars.SITE_URL }}
         run: |
           if [ -n "$PULL_NUMBER" ]; then
             python3 tools/community_approval.py --pull "$PULL_NUMBER"

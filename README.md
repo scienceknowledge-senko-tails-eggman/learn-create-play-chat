@@ -1,18 +1,60 @@
 # Learn Create Play Chat
 
-**A free website where people learn, make things, play games, and talk together.**
+**A free website where people learn, make things, play games, and talk together. It is run by its community.**
 
-[Open the site](https://learn-create-play-chat.vercel.app/) · [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html) · [Share feedback](https://learn-create-play-chat.vercel.app/feedback.html)
+[Open the Town Square](https://learn-create-play-chat.vercel.app/#town-square) · [Open the site](https://learn-create-play-chat.vercel.app/) · [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
 
 [![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/learn-create-play-chat)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## What this is
 
-This is a hobby project. It is free. There is no shop, no ads, and no paid plan.
+This is a free, community project. There is no shop, no ads, and no paid plan.
 
 You can do many things in one place. For example, you can play chess, draw on a whiteboard, make music, or talk in a voice room. You can do these alone or with friends.
 
-I made the site with autistic people and people with ADHD in mind. Everyone is welcome.
+The site was made with autistic people and people with ADHD in mind. Everyone is welcome.
+
+## Run by its community
+
+This site belongs to the people who use it, not to one person. It started from a few first ideas. What it becomes next is up to everyone: keep those ideas, change them, or replace them completely.
+
+- **Everyone decides.** Every change, by a person or an AI, goes to a vote in the **Town Square**.
+- **Nobody approves alone.** The person who started the project has no approve button. Their only power is to **pause** a change for safety, such as a leaked password or harmful code. They have to give a public reason, and the votes still decide once the pause ends.
+- **Volunteers help, not managers.** **Stewards** are community members who answer reports, check accessibility and security, review changes, and welcome new people. Anyone can become one.
+- **Anyone can run their own copy.** The code is free. You can put your own version online on free accounts, change anything, and add it to the **Realities** list.
+
+## The Town Square
+
+The Town Square is the first thing you see on the home page. It has six tabs:
+
+| Tab | What you can do |
+| --- | --- |
+| **Votes** | Vote on every proposed change and pull request. Read the reasons and talk about each change under **Discuss this change**. See the full public history. |
+| **Ideas** | Share an idea and support other people's ideas. An idea with **5 supporters** becomes a vote by itself. |
+| **Roadmap** | See **Now** (approved, being applied), **Next** (open votes), **Later** (top ideas), and **Done** (live). It is built only from votes and ideas. |
+| **Stewards** | See who volunteers for what, or sign up yourself: moderation, accessibility, security, reviews, or welcome. You can stop any time. |
+| **Realities** | Visit other versions of this site that community members run. Each one can look and work completely differently. |
+| **Run your own** | Copy the code, put your own version online, and see how this site is built and deployed. |
+
+Reading is open to everyone. To vote, post, or volunteer, sign in with GitHub on the Account page. One GitHub account gives one vote, so nobody can vote many times.
+
+### How a vote works
+
+- **10 approvals** apply a change. **10 rejections** stop it.
+- **The 7-day rule:** while the community is small, a change that has been open for 7 days, with at least **3 voters**, goes the way most of them voted. A tie keeps waiting.
+- When a vote reaches a result, a **5-minute timer** starts. You can still change or confirm your vote. Then the result is final.
+- An approved pull request merges and goes live by itself. A rejected one is closed. If the community rejects a change that is already live, it is undone.
+- **Changes made with AI** follow exactly the same vote.
+
+Anyone can suggest a change on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) or in **Ideas**. You can say whether you used AI, and you choose how your name is shown.
+
+## Other versions: Realities
+
+A **reality** is another copy of the site, run by someone in the community on their own free GitHub and Vercel accounts. It can keep this site's ideas or become something completely different. Each reality has its own address, its own votes, and its own Town Square, and runs at the same time as this one. You can switch between them from the **Realities** tab.
+
+Because each copy runs on its creator's own free plans, adding more realities does not use up this site's free limits.
+
+To add one: [run your own copy](docs/run-your-own.md), then open a pull request that adds it to [`community/realities.json`](community/realities.json). The community votes on it like any other change.
 
 ## Find your way around
 
@@ -27,7 +69,7 @@ The bar at the top of every page has:
 - **Nav & Tools:** language, who is online, music, offline download, and accessibility settings.
 - **Focus:** hide the extra bars so you see less on screen.
 
-On the home page, you can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
+The home page opens on the **Town Square**. Choose **Explore** to see the welcome area and the four main areas. You can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
 
 ## What you can do
 
@@ -107,19 +149,11 @@ There are apps for **Windows, macOS, Linux, Android, and iOS**. The Mac, iPhone,
 
 [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html)
 
-## Votes: how changes are approved
-
-Anyone can suggest a change on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html). You can say whether you used AI, and you can choose how your name is shown.
-
-Every suggestion and pull request shows up in **Votes** on the home page.
-
-- A change goes live when **the owner approves it** or when **10 people approve it**.
-- If **10 people reject it**, it is stopped, even if the owner approved it.
-- **Changes made with AI** must pass the same vote before they can be merged.
-
 ## Free plan usage
 
 The home page has a live meter. It shows how much of the free GitHub and Vercel plans the site uses. You can turn each card over to see other options for when the free plans are not enough.
+
+Everyone can also see [every deployment](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/deployments) and [every automatic check and build](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions). A Vercel dashboard belongs to one account and holds secret keys, so it cannot be shared safely. To get your own dashboard, [run your own copy](docs/run-your-own.md).
 
 ## How the code is organised
 
@@ -127,7 +161,7 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 
 | Pillar | Folder | Branch | What it holds | Guides |
 | --- | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Home, Votes, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
+| **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
 | **Learn** | `pillars/learn/` | `pillar/learn` | Sessions & Subjects, Study & 3D Books, Learning Library | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
 | **Create** | `pillars/create/` | `pillar/create` | Media Studio, Dashboards, Themes, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
 | **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
@@ -150,15 +184,15 @@ node --test tests/*.mjs                                    # Run the JavaScript 
 PYTHONPATH=community python3 -m unittest discover -s tests # Run the Python tests
 ```
 
-The site runs on Vercel, with a Turso database. [Hosting and setup](docs/vercel-migration.md)
+The site runs on Vercel, with a Turso database. [Run your own copy](docs/run-your-own.md) · [Hosting and setup](docs/vercel-migration.md)
 
 ## Help make it
 
-You are welcome to add an activity, share art, build a tool, fix a bug, or improve accessibility or translations. You can work by hand or with AI.
+You are welcome to add an activity, share art, build a tool, fix a bug, or improve accessibility or translations. You can work by hand or with AI. You can also change the site's direction completely, if the community agrees.
 
 1. Make a branch and open a pull request into `main`.
 2. Wait for the automatic checks to pass.
-3. Wait for approval in Votes.
+3. Ask the community to vote in the Town Square.
 
 The [contributing guide](CONTRIBUTING.md) has the full steps.
 
@@ -166,21 +200,23 @@ The [contributing guide](CONTRIBUTING.md) has the full steps.
 
 ## Community and safety
 
-- [Code of Conduct](CODE_OF_CONDUCT.md): be kind and patient, and how to report a problem.
-- [Contributing guide](CONTRIBUTING.md): how to suggest, build, and get a change approved.
+- [Code of Conduct](CODE_OF_CONDUCT.md): be kind and patient, how to report a problem, and how stewards and the community handle it.
+- [Contributing guide](CONTRIBUTING.md): how to suggest, build, and get a change approved by the community.
 - [Security policy](SECURITY.md): report security problems privately, not in a public issue.
 - [Accessibility statement](ACCESSIBILITY.md): what the site does to help, known limits, and how to report a barrier.
+- [Run your own copy](docs/run-your-own.md): fork, deploy on free plans, and join the Realities list.
 
 ## License
 
-My own work in this project is shared under the [MIT License](LICENSE). Code and files from other projects keep their own licenses, for example Godot (MIT), Inter (SIL Open Font License), and chess.js (BSD-2-Clause). [Bundled works and licenses](docs/hosting.md#works-and-licenses-bundled-with-the-app)
+This project is shared under the [MIT License](LICENSE), so anyone may copy, change, and run it. Code and files from other projects keep their own licenses, for example Godot (MIT), Inter (SIL Open Font License), and chess.js (BSD-2-Clause). [Bundled works and licenses](docs/hosting.md#works-and-licenses-bundled-with-the-app)
 
 The offline video tool uses FFmpeg WebAssembly core 0.12.10, under GPL-2.0-or-later. [Its source code](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d)
 
 ## Contributors
 
+- **The community:** everyone who votes, shares ideas, volunteers as a steward, or runs a reality. You decide what this site becomes.
 - **OpenAI Codex:** building features, tests, and docs. [Codex on GitHub](https://github.com/codex)
 - **Google Antigravity:** network settings for Cloud Apps (then called Shared apps), faster sandbox start-up, support for bigger Android apps, tests, and docs. [Antigravity on GitHub](https://github.com/google-antigravity)
 - **Anthropic Claude (Claude Code):** checks across browsers, desktop, and phones, fixes for the iOS, Android, and desktop apps, faster and steadier database writes, GitHub sign-in in the desktop app, the usage meter, and tests. [Claude Code](https://claude.com/claude-code)
 
-Thanks for visiting. See you around.
+Thanks for visiting. See you in the Town Square.

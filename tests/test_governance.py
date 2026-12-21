@@ -60,6 +60,13 @@ class GovernanceTests(unittest.TestCase):
         self.assertNotIn("alice", anon["label"])
         self.assertNotIn("Codex", anon["label"])
 
+    def test_vote_cards_show_the_summary_section_of_a_pull_request(self):
+        body = ("## Which pillar does this change?\n<!-- Tick all -->\n- [x] Home\n\n"
+                "## Summary (short & plain English)\n- What changed: Town Square\n- Why: community\n\n"
+                "## Guidelines followed\n- [x] Read AGENTS.md")
+        self.assertEqual(governance.plain_summary(body), "What changed: Town Square Why: community")
+        self.assertEqual(governance.plain_summary("Just a plain issue <!-- hidden -->"), "Just a plain issue")
+
     def test_proposal_marker_respects_privacy(self):
         marker = governance.format_proposal_marker("ai", requester_name="secret_user", ai_name="Claude", kind="feature")
         self.assertNotIn("secret_user", marker)
@@ -69,121 +76,150 @@ class GovernanceTests(unittest.TestCase):
         self.assertNotIn("requester", meta)
         self.assertEqual(cleaned, "Add dark mode")
 
-    def test_countdown_allows_mid_vote_switch_confirmation_and_overrides_owner_after_expiry(self):
-        start_time = 1_800_000_000
-        self._create_owner()
-        self._create_user("author-1", "Alex")
-        proposal = self.service.create_local_proposal(self.db, "author-1", {
+    def _create_voters(self, prefix, count):
+        voters = []
+        for number in range(count):
+            voter = f"{prefix}-{number}"
+            self._create_user(voter, f"{prefix} {number}", handle=f"{prefix}{number}", github_id=f"{prefix}-github-{number}")
+            voters.append(voter)
+        return voters
+
+    def _propose(self, author="author-1", created=None):
+        self._create_user(author, "Alex")
+        proposal = self.service.create_local_proposal(self.db, author, {
             "kind": "feature",
             "title": "Add keyboard sound toggle",
             "summary": "Let people toggle key clicks in settings.",
             "aiName": "Google Antigravity",
             "privacy": "both",
         })
-        denied = self.service.owner_action(self.db, "owner-1", {
-            "proposalId": proposal["id"],
-            "decision": "denied",
-        }, now=start_time)["proposal"]
-        self.assertEqual(denied["status"], "denied")
-        self.assertTrue(denied["canVote"])
+        if created is not None:
+            self.db.execute("UPDATE governance_proposals SET created = ? WHERE id = ?", (created, proposal["id"]))
+            self.db.commit()
+        return proposal
 
+    def _vote(self, voter, proposal, choice, now):
+        return self.service.cast_vote(self.db, voter, {"proposalId": proposal["id"], "vote": choice}, now=now)["proposal"]
+
+    def _listed(self, proposal, now, user=None):
+        listed = self.service.list_proposals(self.db, user, sync=False, now=now)
+        return next(item for item in listed["proposals"] if item["id"] == proposal["id"]), listed
+
+    def test_countdown_allows_mid_vote_switch_confirmation_and_finalizes_after_expiry(self):
+        start_time = 1_800_000_000
+        proposal = self._propose(created=start_time)
         latest = None
-        for number in range(10):
-            voter = f"voter-{number}"
-            self._create_user(voter, f"Voter {number}", handle=f"voter{number}")
-            latest = self.service.cast_vote(self.db, voter, {
-                "proposalId": proposal["id"],
-                "vote": "approve",
-            }, now=start_time + 10)["proposal"]
+        for voter in self._create_voters("voter", 10):
+            latest = self._vote(voter, proposal, "approve", start_time + 10)
 
-        # Countdown starts instead of immediate lock so voters can confirm or switch!
+        # Countdown starts instead of immediate lock so voters can confirm or switch.
         self.assertEqual(latest["approvals"], 10)
         self.assertTrue(latest["confirming"])
         self.assertTrue(latest["canVote"])
         self.assertEqual(latest["pendingOutcome"], "approved")
         self.assertIsNone(latest["finalOutcome"])
         self.assertEqual(latest["secondsRemaining"], 300)
-        self.assertEqual(len(latest["approvers"]), 10)
 
-        # Voter 0 confirms their selection during countdown.
-        confirmed = self.service.cast_vote(self.db, "voter-0", {
-            "proposalId": proposal["id"],
-            "vote": "confirm",
-        }, now=start_time + 20)["proposal"]
+        confirmed = self._vote("voter-0", proposal, "confirm", start_time + 20)
         self.assertTrue(confirmed["myConfirmed"])
         self.assertEqual(confirmed["confirmedCount"], 1)
 
-        # Voter 9 changes their mind mid-vote -> cancels countdown and logs previous vote!
-        switched = self.service.cast_vote(self.db, "voter-9", {
-            "proposalId": proposal["id"],
-            "vote": "reject",
-        }, now=start_time + 30)["proposal"]
-        self.assertEqual(switched["approvals"], 9)
-        self.assertEqual(switched["rejections"], 1)
+        # Voter 9 changes their mind mid-vote, which cancels the countdown and logs the old vote.
+        switched = self._vote("voter-9", proposal, "reject", start_time + 30)
+        self.assertEqual((switched["approvals"], switched["rejections"]), (9, 1))
         self.assertFalse(switched["confirming"])
-        self.assertIsNone(switched["pendingOutcome"])
         self.assertEqual([rejector["label"] for rejector in switched["rejectors"]], ["@voter9"])
-        events = [entry["event"] for entry in switched["logs"]]
-        self.assertIn("countdown_cancelled", events)
+        self.assertIn("countdown_cancelled", [entry["event"] for entry in switched["logs"]])
         change_log = next(entry for entry in switched["logs"] if entry["event"] == "vote_changed")
-        self.assertEqual(change_log["previousVote"], "approve")
-        self.assertEqual(change_log["newVote"], "reject")
+        self.assertEqual((change_log["previousVote"], change_log["newVote"]), ("approve", "reject"))
 
-        # Voter 9 switches back to approve -> countdown restarts cleanly!
-        restarted = self.service.cast_vote(self.db, "voter-9", {
-            "proposalId": proposal["id"],
-            "vote": "approve",
-        }, now=start_time + 40)["proposal"]
+        restarted = self._vote("voter-9", proposal, "approve", start_time + 40)
         self.assertTrue(restarted["confirming"])
-        self.assertEqual(restarted["pendingOutcome"], "approved")
 
-        # After 300s countdown finishes, listing finalizes automatically and overrides owner!
-        listed = self.service.list_proposals(self.db, "voter-0", sync=False, now=start_time + 341)
-        finalized = next(item for item in listed["proposals"] if item["id"] == proposal["id"])
+        finalized, listed = self._listed(proposal, start_time + 341, "voter-0")
         self.assertEqual(finalized["finalOutcome"], "approved")
         self.assertEqual(finalized["status"], "approved")
-        self.assertTrue(finalized["overrodeOwner"])
         self.assertFalse(finalized["canVote"])
         self.assertTrue(any(log["event"] == "finalized_approved" for log in listed["historyLogs"]))
 
-        # Owner cannot override once finalized.
-        with self.assertRaises(governance.ApiError) as caught:
-            self.service.owner_action(self.db, "owner-1", {
-                "proposalId": proposal["id"],
-                "decision": "denied",
-            }, now=start_time + 350)
-        self.assertEqual(caught.exception.status, 409)
-
-    def test_ten_rejections_override_owner_approval_after_countdown(self):
+    def test_ten_rejections_deny_after_countdown(self):
         start_time = 1_800_000_000
-        self._create_owner()
-        self._create_user("author-1", "Sam")
-        proposal = self.service.create_local_proposal(self.db, "author-1", {
-            "kind": "other",
-            "title": "Change default theme",
-            "summary": "Switch default accent color.",
-            "privacy": "user",
-        })
-        self.service.owner_action(self.db, "owner-1", {
-            "proposalId": proposal["id"],
-            "decision": "approved",
-        }, now=start_time)
-
-        for number in range(10):
-            voter = f"rejector-{number}"
-            self._create_user(voter, f"Rejector {number}")
-            self.service.cast_vote(self.db, voter, {
-                "proposalId": proposal["id"],
-                "vote": "reject",
-            }, now=start_time + 5)
-
-        listed = self.service.list_proposals(self.db, "author-1", sync=False, now=start_time + 310)
-        finalized = next(item for item in listed["proposals"] if item["id"] == proposal["id"])
+        proposal = self._propose(created=start_time)
+        for voter in self._create_voters("rejector", 10):
+            self._vote(voter, proposal, "reject", start_time + 5)
+        finalized, _ = self._listed(proposal, start_time + 310)
         self.assertEqual(finalized["rejections"], 10)
-        self.assertEqual(finalized["rejectionPct"], 100)
         self.assertEqual(finalized["status"], "denied")
         self.assertEqual(finalized["progressPct"], 100)
-        self.assertTrue(finalized["overrodeOwner"])
+
+    def test_only_people_signed_in_with_github_can_vote(self):
+        proposal = self._propose()
+        self._create_user("guest-1", "Guest")
+        with self.assertRaises(governance.ApiError) as caught:
+            self._vote("guest-1", proposal, "approve", 1_800_000_000)
+        self.assertEqual(caught.exception.status, 403)
+        # Old guest votes saved before this rule no longer count.
+        self.db.execute("INSERT INTO governance_votes (proposal_id, voter, vote, created) VALUES (?, 'guest-1', 'approve', 1)",
+                        (proposal["id"],))
+        self.db.commit()
+        listed = self.service.list_proposals(self.db, "guest-1", sync=False)
+        self.assertFalse(listed["canVote"])
+        self.assertEqual(listed["proposals"][0]["approvals"], 0)
+
+    def test_seven_day_rule_lets_most_of_three_voters_decide(self):
+        start_time = 1_800_000_000
+        proposal = self._propose(created=start_time)
+        first, second, third = self._create_voters("member", 3)
+        self._vote(first, proposal, "approve", start_time + 10)
+        self._vote(second, proposal, "approve", start_time + 10)
+        early, _ = self._listed(proposal, start_time + governance.FALLBACK_SECONDS - 60)
+        self.assertFalse(early["confirming"])
+
+        # Two voters are not enough, even after 7 days.
+        waiting, _ = self._listed(proposal, start_time + governance.FALLBACK_SECONDS + 1)
+        self.assertFalse(waiting["confirming"])
+        self.assertIn("7-day rule active", waiting["stage"])
+
+        later = start_time + governance.FALLBACK_SECONDS + 100
+        self._vote(third, proposal, "reject", later)
+        confirming, _ = self._listed(proposal, later + 1)
+        self.assertTrue(confirming["confirming"])
+        self.assertEqual(confirming["pendingOutcome"], "approved")
+        finalized, _ = self._listed(proposal, later + 400)
+        self.assertEqual(finalized["finalOutcome"], "approved")
+        self.assertTrue(any("7-day rule" in (log["detail"] or "") for log in finalized["logs"]))
+
+    def test_seven_day_rule_skips_ties(self):
+        start_time = 1_800_000_000
+        proposal = self._propose(created=start_time)
+        for voter, choice in zip(self._create_voters("member", 4), ("approve", "approve", "reject", "reject")):
+            self._vote(voter, proposal, choice, start_time + 10)
+        tied, _ = self._listed(proposal, start_time + governance.FALLBACK_SECONDS + 10)
+        self.assertFalse(tied["confirming"])
+
+    def test_safety_pause_holds_the_result_until_lifted(self):
+        start_time = 1_800_000_000
+        self._create_owner()
+        proposal = self._propose(created=start_time)
+        for voter in self._create_voters("voter", 10):
+            self._vote(voter, proposal, "approve", start_time + 10)
+        with self.assertRaises(governance.ApiError):
+            self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "approved"},
+                                      now=start_time + 20)
+        paused = self.service.owner_action(self.db, "owner-1", {
+            "proposalId": proposal["id"], "decision": "paused", "reason": "It adds a leaked API key.",
+        }, now=start_time + 20)["proposal"]
+        self.assertEqual(paused["status"], "paused")
+        self.assertEqual(paused["pauseReason"], "It adds a leaked API key.")
+
+        held, _ = self._listed(proposal, start_time + 400)
+        self.assertIsNone(held["finalOutcome"])
+        self.assertEqual(held["status"], "paused")
+
+        lifted = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "clear"},
+                                           now=start_time + 500)["proposal"]
+        self.assertEqual(lifted["finalOutcome"], "approved")
+        self.assertIsNone(lifted["pauseReason"])
 
     def test_owner_names_alone_do_not_grant_owner_rights(self):
         for user_id, handle in (("fake-1", "owner"), ("fake-2", "sayedon"), ("fake-3", "scienceknowledge-senko-tails-eggman")):
@@ -194,18 +230,11 @@ class GovernanceTests(unittest.TestCase):
         self._create_owner("real-owner")
         self.assertTrue(self.service.is_owner(self.db, "real-owner"))
 
-    def test_non_owner_cannot_use_owner_action(self):
-        self._create_user("guest-1", "Guest")
-        proposal = self.service.create_local_proposal(self.db, "guest-1", {
-            "kind": "bug",
-            "title": "Fix button spacing",
-            "summary": "Tighten mobile spacing.",
-            "privacy": "anonymous",
-        })
+    def test_non_owner_cannot_pause(self):
+        proposal = self._propose(author="guest-1")
         with self.assertRaises(governance.ApiError) as caught:
             self.service.owner_action(self.db, "guest-1", {
-                "proposalId": proposal["id"],
-                "decision": "approved",
+                "proposalId": proposal["id"], "decision": "paused", "reason": "No",
             })
         self.assertEqual(caught.exception.status, 403)
 
@@ -213,36 +242,31 @@ class GovernanceTests(unittest.TestCase):
         governance.migrate(self.db)
         governance.migrate(self.db)
 
-
-    def test_owner_decision_on_a_pr_starts_the_approval_check_right_away(self):
+    def test_safety_pause_on_a_pr_starts_the_approval_check_right_away(self):
         self._create_owner()
-        self._create_user("author-1", "Sam")
-        proposal = self.service.create_local_proposal(self.db, "author-1", {
-            "kind": "other", "title": "AI change", "summary": "Fix things.", "privacy": "user",
-        })
+        proposal = self._propose()
         self.db.execute("UPDATE governance_proposals SET github_kind = 'pr', github_number = 57 WHERE id = ?",
                         (proposal["id"],))
         self.db.commit()
         self.service.token = "test-token"
         with mock.patch.object(self.service, "call_github", return_value={}) as call_github:
-            self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "approved"})
+            self.service.owner_action(self.db, "owner-1", {
+                "proposalId": proposal["id"], "decision": "paused", "reason": "Checking a safety report.",
+            })
         call_github.assert_called_once_with(
             "/actions/workflows/community-approval.yml/dispatches", method="POST",
             payload={"ref": "main", "inputs": {"pull": "57"}},
         )
 
-    def test_owner_approval_remembers_the_approved_pr_version(self):
-        self._create_owner()
-        self._create_user("author-1", "Sam")
-        proposal = self.service.create_local_proposal(self.db, "author-1", {
-            "kind": "other", "title": "AI change", "summary": "Fix things.", "privacy": "user",
-        })
+    def test_community_approval_remembers_the_approved_pr_version(self):
+        start_time = 1_800_000_000
+        proposal = self._propose(created=start_time)
         self.db.execute("UPDATE governance_proposals SET pr_head_sha = 'abc123' WHERE id = ?", (proposal["id"],))
         self.db.commit()
-        approved = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "approved"})
-        self.assertEqual(approved["proposal"]["approvedHeadSha"], "abc123")
-        cleared = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "clear"})
-        self.assertIsNone(cleared["proposal"]["approvedHeadSha"])
+        for voter in self._create_voters("voter", 10):
+            self._vote(voter, proposal, "approve", start_time + 10)
+        finalized, _ = self._listed(proposal, start_time + 400)
+        self.assertEqual(finalized["approvedHeadSha"], "abc123")
 
     def test_migration_adds_the_pr_version_columns_to_old_databases(self):
         old = sqlite3.connect(":memory:")
@@ -251,7 +275,7 @@ class GovernanceTests(unittest.TestCase):
         old.execute("CREATE TABLE governance_votes (proposal_id TEXT, user TEXT)")
         governance.migrate(old)
         columns = {row["name"] for row in old.execute("PRAGMA table_info(governance_proposals)")}
-        self.assertTrue({"pr_head_sha", "approved_head_sha"} <= columns)
+        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason"} <= columns)
         old.close()
 
     def test_refresh_checks_github_again_sooner_than_the_normal_cache(self):

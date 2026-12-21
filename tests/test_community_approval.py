@@ -55,27 +55,31 @@ class DecideTest(unittest.TestCase):
         self.assertEqual(decide("Claude", None, COMMIT_TIME)[0], "pending")
         self.assertEqual(decide("Claude", {"ownerDecision": None}, COMMIT_TIME)[0], "pending")
 
-    def test_owner_or_community_approval_passes(self):
-        owner = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME + 60}
+    def test_community_approval_passes(self):
         community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME + 60}
-        self.assertEqual(decide("Claude", owner, COMMIT_TIME)[0], "success")
         self.assertEqual(decide("Claude", community, COMMIT_TIME)[0], "success")
 
-    def test_new_commits_after_approval_need_a_new_approval(self):
-        owner = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME - 60}
+    def test_old_owner_approvals_no_longer_pass(self):
+        owner = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME + 60}
         self.assertEqual(decide("Claude", owner, COMMIT_TIME)[0], "pending")
 
-    def test_rejections_fail_and_community_beats_owner(self):
-        self.assertEqual(decide("Claude", {"ownerDecision": "denied"}, COMMIT_TIME)[0], "failure")
-        self.assertEqual(decide("Claude", {"finalOutcome": "denied", "ownerDecision": "approved"}, COMMIT_TIME)[0], "failure")
-        overruled = {"finalOutcome": "approved", "ownerDecision": "denied", "finalizedAt": COMMIT_TIME + 1}
-        self.assertEqual(decide("Claude", overruled, COMMIT_TIME)[0], "success")
+    def test_new_commits_after_approval_need_a_new_approval(self):
+        community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60}
+        self.assertEqual(decide("Claude", community, COMMIT_TIME)[0], "pending")
+
+    def test_rejections_and_safety_pauses_fail(self):
+        self.assertEqual(decide("Claude", {"finalOutcome": "denied"}, COMMIT_TIME)[0], "failure")
+        paused = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME + 1,
+                  "ownerDecision": "paused", "pauseReason": "Leaked key"}
+        state, description = decide("Claude", paused, COMMIT_TIME)
+        self.assertEqual(state, "failure")
+        self.assertIn("Leaked key", description)
 
 
 class SameChangesTest(unittest.TestCase):
     """Bringing main into an approved PR keeps the approval only if the PR's own changes match."""
 
-    OWNER = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME - 60, "approvedHeadSha": "approved"}
+    APPROVED = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60, "approvedHeadSha": "approved"}
     PULL = {"number": 1, "head": {"sha": "current"}, "base": {"ref": "main"}}
 
     def compare_files(self, by_head):
@@ -85,15 +89,15 @@ class SameChangesTest(unittest.TestCase):
         return mock.patch.object(community_approval, "call", fake_call)
 
     def test_decide_keeps_approval_only_when_changes_match(self):
-        self.assertEqual(decide("Claude", self.OWNER, COMMIT_TIME, same_changes=True)[0], "success")
-        self.assertEqual(decide("Claude", self.OWNER, COMMIT_TIME, same_changes=False)[0], "pending")
+        self.assertEqual(decide("Claude", self.APPROVED, COMMIT_TIME, same_changes=True)[0], "success")
+        self.assertEqual(decide("Claude", self.APPROVED, COMMIT_TIME, same_changes=False)[0], "pending")
         community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60}
         self.assertEqual(decide("Claude", community, COMMIT_TIME, same_changes=True)[0], "success")
 
     def test_only_main_brought_in_keeps_the_approval(self):
         files = [{"filename": "README.md", "status": "modified", "sha": "blob-1"}]
         with self.compare_files({"approved": files, "current": list(files)}):
-            self.assertTrue(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+            self.assertTrue(community_approval.has_same_changes("o/r", "t", self.PULL, self.APPROVED))
 
     def test_any_changed_file_content_needs_a_new_approval(self):
         before = [{"filename": "README.md", "status": "modified", "sha": "blob-1"}]
@@ -101,16 +105,16 @@ class SameChangesTest(unittest.TestCase):
         added = before + [{"filename": "extra.js", "status": "added", "sha": "blob-3"}]
         for after in (edited, added, []):
             with self.subTest(after=after), self.compare_files({"approved": before, "current": after}):
-                self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+                self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.APPROVED))
 
     def test_unknown_or_too_big_changes_need_a_new_approval(self):
         self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, {"ownerDecision": "approved"}))
         huge = [{"filename": str(index), "status": "added", "sha": "x"} for index in range(300)]
         with self.compare_files({"approved": huge, "current": huge}):
-            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.APPROVED))
         error = community_approval.urllib.error.URLError("down")
         with mock.patch.object(community_approval, "call", side_effect=error):
-            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.OWNER))
+            self.assertFalse(community_approval.has_same_changes("o/r", "t", self.PULL, self.APPROVED))
 
 
 class MergedPullTest(unittest.TestCase):
@@ -125,8 +129,8 @@ class MergedPullTest(unittest.TestCase):
                 return pull
             if "state=open" in url:
                 return []
-            return {"proposals": [{"githubKind": "pr", "githubNumber": 1, "ownerDecision": "approved",
-                                   "ownerDecidedAt": COMMIT_TIME + 60}]}
+            return {"proposals": [{"githubKind": "pr", "githubNumber": 1, "finalOutcome": "approved",
+                                   "finalizedAt": COMMIT_TIME + 60}]}
 
         environment = {"GITHUB_TOKEN": "test", "GITHUB_REPOSITORY": "owner/repo"}
         with mock.patch.object(community_approval, "call", fake_call), \

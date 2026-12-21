@@ -13,7 +13,7 @@ The apps update on their own, so please update before you report.
 
 Please **do not** open a public issue, comment, or Feedback post about a security problem.
 
-Report it privately instead: open the repository's **Security** tab and choose **[Report a vulnerability](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/security/advisories/new)**. Only the owner can see it.
+Report it privately instead: open the repository's **Security** tab and choose **[Report a vulnerability](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/security/advisories/new)**. Only the repository's maintainers and security helpers can see it.
 
 Please include:
 
@@ -21,11 +21,14 @@ Please include:
 - steps to show the problem
 - what someone could do with it
 
-## What happens next
+## Who handles reports
 
-- We aim to reply within **7 days**.
-- We will tell you whether we can confirm the problem, and keep you updated while we fix it.
-- After the fix is out, we can credit you in the advisory if you would like.
+This project is run by its community, so security is shared work too.
+
+- **Security stewards** are community volunteers who help check reports. See them in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards). A steward who is trusted by the community can be given GitHub's security helper role, so they can read private reports.
+- There is no fixed reply time. Volunteers help when they can.
+- The fix goes through the normal community vote. While a dangerous change is being checked, it can be **paused for safety** with a public reason that does not reveal the problem.
+- After the fix is out, the advisory is published, and you can be credited if you would like.
 
 ## Please be careful
 

@@ -26,15 +26,24 @@ This code applies everywhere the project lives: the website's rooms, messages, c
 - **On the website:** use the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) and choose to keep the report private.
 - **On GitHub:** use GitHub's [report content](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) tool on the comment, issue, or pull request.
 
-Reports are read by the project owner. We keep the name of the person who reported private.
+## Who handles reports
+
+This project is run by its community, so reports are handled by the community, not by one person.
+
+- **Moderation stewards** read reports and act on them. Stewards are volunteers from the community. You can see who they are in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards), and anyone signed in with GitHub can become one.
+- A steward who is part of the problem steps aside, and another steward handles it.
+- The name of the person who reported stays private.
+- There is no fixed reply time. Volunteers help when they can. For anything dangerous or illegal, also use GitHub's report tool, because GitHub's own staff act on those reports.
 
 ## What happens next
 
-The owner decides what to do, in steps that fit what happened:
+Stewards choose a step that fits what happened:
 
 1. **A reminder** of this code.
-2. **A warning**, and the content may be hidden or removed.
+2. **A warning**, and the content may be hidden or removed. Moderation stewards can remove posts and comments in the Town Square.
 3. **A temporary break** from rooms, messages, or the repository.
-4. **A permanent ban** for serious or repeated harm.
+4. **A permanent ban** for serious or repeated harm. A ban goes to a community vote in the Town Square, without sharing the reporter's name.
+
+Anyone can ask the community to look at a decision again by starting a vote in the Town Square.
 
 This code is adapted from the [Contributor Covenant](https://www.contributor-covenant.org/), version 2.1.

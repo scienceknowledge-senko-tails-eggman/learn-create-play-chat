@@ -53,6 +53,8 @@ If something is hard to read, hear, use, or understand, please tell us:
 - **On the website:** use the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html). No GitHub account needed.
 - **On GitHub:** open an [Accessibility problem issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new?template=accessibility.md).
 
-It helps to say which page or app, what was hard, and what you use (for example a screen reader, keyboard only, or high contrast). We aim to reply within 7 days.
+It helps to say which page or app, what was hard, and what you use (for example a screen reader, keyboard only, or high contrast).
+
+This project is run by its community. **Accessibility stewards** (volunteers you can find in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards)) and anyone else in the community can pick up a report. There is no fixed reply time. You can also share the fix as an idea in the Town Square, so the community can support it and vote on it.
 
 Want to help fix things? See the [contributing guide](CONTRIBUTING.md).

@@ -296,11 +296,14 @@ sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value
 /* ==========================================================================
    Staged One-Thing-At-A-Time Home Hub (Reduces Autism/ADHD Visual Overload)
    ========================================================================== */
+// The Town Square (votes, ideas, roadmap) comes first: the community runs this site.
 const HOME_STAGES = [
-  { id: 'start', label: 'Start', sections: new Set(['hero', 'shortcuts', 'destinations']) },
-  { id: 'votes', label: 'Votes', sections: new Set(['governance']) },
+  { id: 'square', label: 'Town Square', sections: new Set(['governance']) },
+  { id: 'explore', label: 'Explore', sections: new Set(['hero', 'shortcuts', 'destinations']) },
   { id: 'all', label: 'All', sections: null },
 ];
+// Links to any Town Square tab open the Town Square stage.
+const SQUARE_HASHES = new Set(['#town-square', '#votes', '#ideas', '#roadmap', '#stewards', '#realities', '#run-your-own']);
 
 if (root.dataset.experience === 'home' && (location.hash.startsWith('#lesson-') || location.hash === '#subjects')) {
   location.replace('./sessions.html' + location.hash);
@@ -328,7 +331,7 @@ function mountHomeStages() {
       const saved = sessionStorage.getItem(STAGE_KEY);
       if (saved && HOME_STAGES.some(stage => stage.id === saved)) return saved;
     } catch { /* ignore */ }
-    return (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'start';
+    return (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'square';
   }
 
   function applyStage(stageId, animate = false) {
@@ -369,31 +372,35 @@ function mountHomeStages() {
     library.prepend(stageBar);
   }
 
-  // Smoothly switch stage when clicking in-page hero links (#votes)
+  // Smoothly switch stage when clicking in-page links to the Town Square or to Explore.
   library.addEventListener('click', event => {
     const anchor = event.target.closest('a[href^="#"]');
     if (!anchor) return;
     const hash = anchor.getAttribute('href');
-    if (hash === '#votes' && activeStage !== 'votes' && activeStage !== 'all') {
-      applyStage('votes', true);
+    if (SQUARE_HASHES.has(hash) && activeStage === 'explore') applyStage('square', true);
+    if (hash === '#explore' && activeStage === 'square') {
+      event.preventDefault();
+      applyStage('explore', true);
     }
   });
 
   refreshHomeStage = (fromLayoutSwitch = false) => {
     if (fromLayoutSwitch) {
-      const preferred = (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'start';
+      const preferred = (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'square';
       applyStage(preferred, true);
     } else {
       applyStage(activeStage, false);
     }
   };
 
-  if (location.hash === '#votes') activeStage = 'votes';
+  if (SQUARE_HASHES.has(location.hash) && activeStage === 'explore') activeStage = 'square';
+  if (location.hash === '#explore') activeStage = 'explore';
   applyStage(activeStage, false);
 
   window.addEventListener('hashchange', () => {
-    if (location.hash === '#votes') applyStage('votes', true);
-    else if (!location.hash || location.hash === '#start') applyStage('start', true);
+    if (SQUARE_HASHES.has(location.hash) && activeStage === 'explore') applyStage('square', true);
+    else if (location.hash === '#explore') applyStage('explore', true);
+    else if (!location.hash) applyStage('square', true);
   });
 }
 
