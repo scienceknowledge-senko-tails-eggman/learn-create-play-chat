@@ -26,10 +26,6 @@ const jumpButton = document.getElementById('workspace-jump');
 const lookButton = document.getElementById('workspace-look');
 const partyButton = document.getElementById('workspace-party');
 const sidebarCloseButton = document.getElementById('workspace-sidebar-close');
-const mobileSheetLook = document.getElementById('mobile-sheet-look');
-const mobileSheetFocus = document.getElementById('mobile-sheet-focus');
-const mobileSheetParty = document.getElementById('mobile-sheet-party');
-const mobileSheetTools = document.getElementById('mobile-sheet-tools');
 const sidebarSearch = document.getElementById('workspace-search');
 const sidebarEmpty = document.getElementById('workspace-search-empty');
 const activityPanel = document.querySelector('[data-activity-launch]');
@@ -93,6 +89,8 @@ let preferences = readJson(NAV_KEY, {});
 let siteLayout = readLayout();
 let focusMode = readBool(FOCUS_KEY, false);
 let customLook = loadCustomLook();
+// Tools is temporary. Reopening a page should never cover its content.
+let toolsOpen = false;
 let current = { sidebar: false, header: false };
 let refreshHomeStage = null;
 
@@ -142,7 +140,6 @@ function syncPartyButton() {
   const open = Boolean(activityPanel.open);
   partyButton.setAttribute('aria-expanded', String(open));
   partyButton.classList.toggle('is-active', open);
-  mobileSheetParty?.classList.toggle('is-active', open);
 }
 
 function renderWorkspaceNavigation() {
@@ -153,7 +150,7 @@ function renderWorkspaceNavigation() {
   const state = { ...defaultNavState(), ...preferences[device()] };
   current = {
     sidebar: focusMode ? false : state.sidebar === true,
-    header: focusMode ? false : state.header === true,
+    header: !focusMode && toolsOpen,
   };
   const sidebarIsOverlay = !wide.matches || !layoutUsesDockedRail(siteLayout);
 
@@ -169,17 +166,17 @@ function renderWorkspaceNavigation() {
   sections?.setAttribute('aria-expanded', String(current.sidebar));
   topbar?.setAttribute('aria-expanded', String(current.header));
   focus?.setAttribute('aria-pressed', String(focusMode));
-  mobileSheetFocus?.classList.toggle('is-active', focusMode);
   syncPartyButton();
 }
 
 function update(changes) {
-  preferences[device()] = { ...preferences[device()], ...current, ...changes };
+  preferences[device()] = { ...preferences[device()], sidebar: current.sidebar, ...changes };
   writeStorage(NAV_KEY, JSON.stringify(preferences));
   renderWorkspaceNavigation();
 }
 
 function setFocusMode(enabled) {
+  toolsOpen = false;
   focusMode = Boolean(enabled);
   writeStorage(FOCUS_KEY, focusMode ? 'on' : 'off');
   renderWorkspaceNavigation();
@@ -212,6 +209,7 @@ function openSections() {
   if ((siteLayout === 'dock' || siteLayout === 'bento') && wide.matches && sidebar) {
     for (const pillar of sidebar.querySelectorAll('.sidebar-pillar')) pillar.open = true;
   }
+  toolsOpen = false;
   update({ sidebar: true });
   if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
     const target = isTouchOrCompact()
@@ -236,37 +234,28 @@ function toggleParty() {
 
 sections?.addEventListener('click', () => (current.sidebar ? closeSections() : openSections()));
 sidebarCloseButton?.addEventListener('click', () => closeSections());
-topbar?.addEventListener('click', () => update({ header: !current.header }));
+function setTools(open, returnFocus = false) {
+  toolsOpen = open;
+  renderWorkspaceNavigation();
+  if (open && header) {
+    header.scrollTop = 0;
+    lookButton?.focus({ preventScroll: true });
+  } else if (returnFocus) topbar?.focus({ preventScroll: true });
+}
+
+topbar?.addEventListener('click', () => setTools(!toolsOpen));
+document.getElementById('workspace-tools-close')?.addEventListener('click', () => setTools(false, true));
+document.addEventListener('click', event => {
+  if (!toolsOpen || topbar?.contains(event.target)) return;
+  if (!header?.contains(event.target)) setTools(false);
+  else if (event.target.closest('.workspace-shortcuts button, #open-access-tools')) setTools(false, true);
+}, true);
 focus?.addEventListener('click', () => setFocusMode(!focusMode));
 focusExit?.addEventListener('click', () => {
   setFocusMode(false);
-  focus?.focus();
+  topbar?.focus();
 });
 partyButton?.addEventListener('click', toggleParty);
-
-mobileSheetLook?.addEventListener('click', () => {
-  closeSections(false);
-  openLookStudio();
-});
-mobileSheetFocus?.addEventListener('click', () => {
-  closeSections(false);
-  setFocusMode(!focusMode);
-});
-mobileSheetParty?.addEventListener('click', () => {
-  closeSections(false);
-  if (activityPanel) {
-    activityPanel.hidden = false;
-    activityPanel.open = true;
-    syncPartyButton();
-    revealPanel(activityPanel);
-  } else {
-    location.assign('./community.html#work-together');
-  }
-});
-mobileSheetTools?.addEventListener('click', () => {
-  update({ sidebar: false, header: true });
-  header?.querySelector('button, summary')?.focus({ preventScroll: true });
-});
 
 activityPanel?.addEventListener('toggle', syncPartyButton);
 shade?.addEventListener('click', () => closeSections());
@@ -811,7 +800,7 @@ function createQuickJumpDialog() {
   const actions = [
     ['Colors & Layout', openLookStudio],
     ['Work together', toggleParty],
-    ['Settings', () => update({ header: !current.header })],
+    ['Tools', () => setTools(true)],
     ['Focus Mode', () => setFocusMode(!focusMode)],
   ];
   for (const [label, handler] of actions) {
@@ -877,7 +866,9 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
-    if (current.sidebar && (!wide.matches || !layoutUsesDockedRail(siteLayout))) {
+    if (toolsOpen) {
+      if (!event.defaultPrevented) setTools(false, true);
+    } else if (current.sidebar && (!wide.matches || !layoutUsesDockedRail(siteLayout))) {
       closeSections();
     } else if (focusMode) {
       setFocusMode(false);
@@ -907,6 +898,7 @@ document.addEventListener('click', event => {
 
 wide.addEventListener('change', renderWorkspaceNavigation);
 window.addEventListener('pageshow', () => {
+  toolsOpen = false;
   root.classList.remove('is-navigating');
   preferences = readJson(NAV_KEY, preferences);
   siteLayout = readLayout();

@@ -407,7 +407,12 @@ function initHomepageCustomizer() {
         });
         left.append(pushPartyButton);
       }
-      controlsBar.append(left);
+      const tools = document.querySelector('.workspace-shortcuts');
+      if (tools) {
+        left.classList.add('home-tool-actions');
+        tools.querySelector('.home-tool-actions')?.remove();
+        tools.append(left);
+      } else controlsBar.append(left);
 
       if (roomState.invite && roomState.config && !roomState.ignored && !previewLayout) {
         const pill = makeElement('div', undefined, 'homepage-sync-pill');

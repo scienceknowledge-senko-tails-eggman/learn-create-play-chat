@@ -187,6 +187,7 @@ def add_navigation(page, name, prefix):
                 + '</div></div>'
             )
 
+    apps_current = ' aria-current="page"' if name == "downloads.html" else ''
     nav = "\n        ".join((
         f'<nav class="site-navigation" aria-label="Main" data-active-category="{active_pillar}">',
         '<div class="top-nav-filters" role="group" aria-label="Filter tools by category">',
@@ -196,6 +197,14 @@ def add_navigation(page, name, prefix):
         *top_nav_groups(),
         '</div>',
         '</nav>',
+        '<div class="workspace-tools-title"><strong>Tools</strong>'
+        '<button type="button" id="workspace-tools-close" aria-label="Close tools">×</button></div>',
+        '<div class="workspace-shortcuts">'
+        '<button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Appearance</span></button>'
+        '<button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus mode</span></button>'
+        '<button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>'
+        f'<a class="workspace-control workspace-apps-btn" href="{prefix}downloads.html"{apps_current}><span>Apps</span></a>'
+        '</div>',
         '<div class="site-header-tools" data-header-tools></div>',
     ))
     if name == "games/godot/index.html":
@@ -220,21 +229,16 @@ def add_navigation(page, name, prefix):
             ("chat", "Chat", "community.html"),
         )
     )
-    apps_current = ' aria-current="page"' if name == "downloads.html" else ''
     bar = f'''<div class="workspace-bar">
       <div class="workspace-bar-left">
         <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
         <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="workspace-location" href="{prefix}" data-pillar="{active_pillar}"><span>{label}</span></a>
-        <a class="workspace-control workspace-apps-btn" href="{prefix}downloads.html"{apps_current}><span>Apps</span></a>
       </div>
       <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
       <div class="workspace-bar-right">
         <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
-        <button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Look</span></button>
-        <button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Together</span></button>
-        <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Nav &amp; Tools</span><span class="workspace-chevron" aria-hidden="true">▾</span></button>
-        <button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus</span></button>
+        <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span><span class="workspace-chevron" aria-hidden="true">▾</span></button>
       </div>
     </div>'''
     header_class = "header site-header" if name == "task.html" else "site-header"
@@ -249,12 +253,6 @@ def add_navigation(page, name, prefix):
         '</div>',
         '<div class="sidebar-presence" data-site-presence role="status"></div>',
         '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Search pages and tools…" aria-label="Search pages and tools" autocomplete="off"></div>',
-        '<div class="mobile-sheet-actions">',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-look">Colors &amp; Layout</button>',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-focus">Focus Mode</button>',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-party">Work together</button>',
-        '<button type="button" class="mobile-sheet-chip" id="mobile-sheet-tools">Settings</button>',
-        '</div>',
         '<nav class="sidebar-nav" aria-label="All pages">',
         *pillar_groups(),
         '<p class="sidebar-empty" id="workspace-search-empty" hidden>Nothing found.</p>',

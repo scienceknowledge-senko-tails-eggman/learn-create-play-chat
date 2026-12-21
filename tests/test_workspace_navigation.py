@@ -1,0 +1,26 @@
+"""Shared navigation: keep page links separate from tools across all pillars."""
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_hosted_assets
+
+
+class WorkspaceNavigationTests(unittest.TestCase):
+    def test_tools_have_one_home_and_each_area_remains_reachable(self):
+        for name in build_hosted_assets.PUBLIC_PAGES:
+            with self.subTest(page=name):
+                page = build_hosted_assets.render_vercel(name)
+                bar = page.split('<div class="workspace-bar">')[1].split('<header')[0]
+                header = page.split('id="workspace-header">')[1].split('</header>')[0]
+                for identifier in ("workspace-sections", "workspace-jump", "workspace-topbar"):
+                    self.assertIn(f'id="{identifier}"', bar)
+                for identifier in ("workspace-look", "workspace-focus", "workspace-party", "workspace-tools-close"):
+                    self.assertIn(f'id="{identifier}"', header)
+                    self.assertEqual(page.count(f'id="{identifier}"'), 1)
+                self.assertIn("workspace-apps-btn", header)
+                self.assertNotIn("mobile-sheet-actions", page)
+                self.assertEqual(bar.count('class="workspace-capsule-link"'), 5)
+                self.assertEqual(page.count('class="mobile-tab"'), 5)
