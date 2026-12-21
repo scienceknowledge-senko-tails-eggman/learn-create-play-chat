@@ -6,6 +6,20 @@
  * Connects to: ./community.js, ./voice-capture.js
  */
 
+const CAMERA_INTERVAL_MS = 200;
+const MAX_FRAME_BYTES = 45000;
+
+async function cameraImage(canvas) {
+  const frame = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.53));
+  if (!frame || frame.size > MAX_FRAME_BYTES) return null;
+  const reader = new FileReader();
+  return new Promise((resolve, reject) => {
+    reader.onload = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(frame);
+  });
+}
+
 const SAMPLE_RATE = 16000;
 
 export class VoiceRoom {
@@ -151,7 +165,7 @@ export class VoiceRoom {
     }
     if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera access requires a secure browser preview.');
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 12 } },
+      video: { width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 5 } },
       audio: false,
     });
     if (!this.active) {
@@ -177,18 +191,18 @@ export class VoiceRoom {
       let sending = false;
       this.cameraTimer = setInterval(async () => {
         if (!this.cameraStream || sending || document.hidden || video.readyState < 2) return;
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const image = canvas.toDataURL('image/jpeg', .53).split(',')[1];
-        if (!image || image.length > 60000) return;
         sending = true;
         try {
+          context.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const image = await cameraImage(canvas);
+          if (!image || this.cameraStream !== stream || document.hidden) return;
           await this.request('/api/voice/photo', { peer: this.peer, camera, image });
         } catch {
-          if (this.cameraStream) this.callbacks.connectionError();
+          if (this.cameraStream === stream) this.callbacks.connectionError();
         } finally {
           sending = false;
         }
-      }, 135);
+      }, CAMERA_INTERVAL_MS);
     } catch (error) {
       this.stopCamera();
       throw error;

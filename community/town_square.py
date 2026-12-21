@@ -102,26 +102,31 @@ def can_moderate(db, user):
     return "moderation" in steward_roles(db, user)
 
 
-def vote_counts(db):
-    """Approvals and rejections for every proposal, counting GitHub-signed-in voters only."""
+def vote_counts(db, proposals):
+    """Approvals and rejections for visible proposals, counting GitHub-signed-in voters only."""
+    identifiers = [row["id"] for row in proposals]
+    if not identifiers:
+        return {}
+    placeholders = ", ".join("?" for identifier in identifiers)
     rows = db.execute("""
         SELECT proposal_id,
             SUM(CASE WHEN vote = 'approve' THEN 1 ELSE 0 END) AS approvals,
             SUM(CASE WHEN vote = 'reject' THEN 1 ELSE 0 END) AS rejections
-        FROM governance_votes WHERE """ + governance.GITHUB_VOTER + """
+        FROM governance_votes WHERE proposal_id IN (""" + placeholders + """) AND """ + governance.GITHUB_VOTER + """
         GROUP BY proposal_id
-    """).fetchall()
+    """, tuple(identifiers)).fetchall()
     return {row["proposal_id"]: (int(row["approvals"] or 0), int(row["rejections"] or 0)) for row in rows}
 
 
 def roadmap(db):
     """Now, Next, Later, and Done lists, built only from votes and ideas."""
-    counts = vote_counts(db)
     proposals = db.execute("""
         SELECT id, title, github_url, github_state, deploy_state, owner_decision,
             pending_outcome, final_outcome, finalized_at, updated
         FROM governance_proposals ORDER BY updated DESC LIMIT 200
     """).fetchall()
+
+    counts = vote_counts(db, proposals)
 
     def card(row):
         approvals, rejections = counts.get(row["id"], (0, 0))

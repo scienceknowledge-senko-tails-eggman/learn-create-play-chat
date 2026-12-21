@@ -27,6 +27,14 @@ class TownSquareTests(unittest.TestCase):
             self.db.execute("INSERT INTO connected_accounts VALUES ('github', ?, ?)", (f"github-{user}", user))
         return user
 
+    def test_vote_counts_only_include_requested_proposals(self):
+        voter = self.add_person("voter")
+        for identifier in ("visible", "older"):
+            self.db.execute("INSERT INTO governance_votes (proposal_id, voter, vote, created) VALUES (?, ?, 'approve', 1)",
+                            (identifier, voter))
+        self.assertEqual(town_square.vote_counts(self.db, [{"id": "visible"}]), {"visible": (1, 0)})
+        self.assertEqual(town_square.vote_counts(self.db, []), {})
+
     def test_guests_can_read_but_need_github_to_write(self):
         guest = self.add_person("guest", github=False)
         overview = town_square.overview(self.db, None, {})

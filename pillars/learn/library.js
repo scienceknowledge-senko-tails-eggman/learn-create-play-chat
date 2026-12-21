@@ -9,7 +9,7 @@
 import { appLanguage, languages, localizedLink, t } from './i18n.js';
 import { createDiscussion } from './discussion.js';
 import { downloadLink } from './file-download.js';
-import { markLessonProgress, syncLessonProgress } from './learning-progress.js';
+import { lessonCompleted, markLessonProgress, syncLessonProgress } from './learning-progress.js';
 import { youtubeFrame, youtubeSelection, youtubeWatchUrl } from './youtube-player.js';
 
 const showDiscussion = document.documentElement.hasAttribute('data-pages')
@@ -34,7 +34,6 @@ backgroundMusic.volume = 0.22;
 const completionSound = new Audio('./media/complete.ogg');
 completionSound.preload = 'none';
 completionSound.volume = 0.3;
-const completedInPage = new Set();
 let releaseModel;
 let refreshCompletion;
 
@@ -182,20 +181,10 @@ function renderCards() {
   categories.hidden = false;
 }
 
-function completionKey(lesson, format) {
-  return 'one-step:complete:' + lesson.progressId + ':' + format;
-}
-
 function isComplete(lesson, format) {
   // The two legacy records now belong to one section. Preserve past completions.
   if (format === 'interactive') return isComplete(lesson, 'activity') || isComplete(lesson, 'picture');
-  const key = completionKey(lesson, format);
-  if (completedInPage.has(key)) return true;
-  try {
-    return localStorage.getItem(key) === 'yes';
-  } catch {
-    return false;
-  }
+  return lessonCompleted(lesson.progressId, format);
 }
 
 function refreshCards() {
@@ -273,7 +262,6 @@ function completionControls(lesson, format) {
   function complete(moveFocus = false) {
     if (!container.isConnected || isComplete(lesson, format)) return;
     const record = format === 'interactive' ? 'activity' : format;
-    completedInPage.add(completionKey(lesson, record));
     markLessonProgress(lesson.progressId, record);
     showComplete(true, moveFocus);
     renderProgress(lesson);

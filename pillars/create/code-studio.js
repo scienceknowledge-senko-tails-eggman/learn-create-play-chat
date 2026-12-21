@@ -221,11 +221,28 @@ function currentCode() {
   return input.value;
 }
 
-function saveFile() {
+const SAVE_DELAY_MS = 300;
+let pendingSave;
+let pendingRefresh;
+let acceptedCode = '';
+
+function flushSave() {
+  clearTimeout(pendingSave);
+  pendingSave = undefined;
+  writeJson(FILES_KEY, files);
+}
+
+globalThis.addEventListener('pagehide', () => {
+  if (pendingSave !== undefined) flushSave();
+});
+
+function saveFile(defer = false) {
   if (!codeLoaded || (together && !together.host)) return;
   files[language] = input.value;
   files.language = language;
-  writeJson(FILES_KEY, files);
+  clearTimeout(pendingSave);
+  if (defer) pendingSave = setTimeout(flushSave, SAVE_DELAY_MS);
+  else flushSave();
 }
 
 function measureFont() {
@@ -248,10 +265,29 @@ function positionOf(index) {
   };
 }
 
+let measuredFont;
+let lineWidths = new Map();
+
+function widestLine(lines) {
+  const font = measureFont();
+  if (font !== measuredFont) lineWidths.clear();
+  measuredFont = font;
+  measureContext.font = font;
+  // Retain only lines still in the document.
+  const currentWidths = new Map();
+  let widest = 0;
+  for (const line of lines) {
+    const width = currentWidths.get(line) ?? lineWidths.get(line) ?? measureContext.measureText(line).width;
+    currentWidths.set(line, width);
+    widest = Math.max(widest, width);
+  }
+  lineWidths = currentWidths;
+  return widest;
+}
+
 function sizeEditor() {
   const lines = input.value.split('\n');
-  measureContext.font = measureFont();
-  const widest = Math.max(...lines.map(line => measureContext.measureText(line).width), 0);
+  const widest = widestLine(lines);
   const style = getComputedStyle(input);
   const lineHeight = Number.parseFloat(style.lineHeight) || 28;
   const width = Math.max(editor.clientWidth - gutter.offsetWidth, widest + 80);
@@ -269,6 +305,8 @@ function sizeEditor() {
 }
 
 function refreshEditor() {
+  if (pendingRefresh !== undefined) cancelAnimationFrame(pendingRefresh);
+  pendingRefresh = undefined;
   // Built from text nodes, so typed code can never become HTML.
   highlight.replaceChildren(...highlightTokens(input.value, language).map(token => (token.kind
     ? makeElement('span', `code-token-${token.kind}`, token.text)
@@ -281,7 +319,8 @@ function refreshEditor() {
 function setCode(code, { keepSelection = false } = {}) {
   const start = input.selectionStart;
   const end = input.selectionEnd;
-  input.value = code.slice(0, MAX_CODE);
+  input.value = code;
+  acceptedCode = input.value;
   if (keepSelection) input.setSelectionRange(Math.min(start, input.value.length), Math.min(end, input.value.length));
   refreshEditor();
 }
@@ -315,9 +354,15 @@ function bumpCombo() {
 }
 
 input.addEventListener('input', () => {
-  if (input.value.length > MAX_CODE) input.value = input.value.slice(0, MAX_CODE);
-  refreshEditor();
-  saveFile();
+  // Allow edits that shorten a larger program received from a room.
+  if (input.value.length > MAX_CODE && input.value.length >= acceptedCode.length) {
+    input.value = acceptedCode;
+    say('Edit cancelled. Keep your program within 20,000 characters. Your previous code is unchanged.');
+    return;
+  }
+  acceptedCode = input.value;
+  if (pendingRefresh === undefined) pendingRefresh = requestAnimationFrame(refreshEditor);
+  saveFile(true);
   together?.pushCode(input.value);
   sparkle();
   bumpCombo();
@@ -600,7 +645,7 @@ function chooseLanguage(next, { fromRoom = false } = {}) {
   preview.hidden = next !== 'html';
   drawCanvas.hidden = next === 'html';
   if (!together) {
-    setCode(files[next] || LANGUAGES[next].starter);
+    setCode(files[next] ?? LANGUAGES[next].starter);
     codeLoaded = true;
     files.language = next;
     writeJson(FILES_KEY, files);
@@ -733,6 +778,7 @@ export const codeStudio = {
         if (change.delete && index < selection[0]) shift -= Math.min(change.delete, selection[0] - index);
       }
       input.value = code.toString();
+      acceptedCode = input.value;
       input.setSelectionRange(Math.max(0, selection[0] + shift), Math.max(0, selection[1] + shift));
       refreshEditor();
     });
@@ -754,6 +800,7 @@ export const codeStudio = {
       });
     } else {
       input.value = '';
+      acceptedCode = '';
     }
     setEditable(host);
     refreshEditor();
