@@ -180,3 +180,57 @@ dialog .dialog-error:not(:empty) { margin-top: 10px; }
 @media (max-width: 820px) {
   .community-world-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The directory stays usable without opening the 3D world. */
+#community-main .community-heading h1 { font-size: clamp(1.9rem, 4vw, 2.5rem); letter-spacing: -.035em; }
+.hub-toolbar, .hub-hosts { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.hub-toolbar { margin-block: 1rem; justify-content: space-between; }
+.hub-hosts {
+  background: var(--theme-surface, Canvas);
+  border: 1px solid var(--line, currentColor);
+  border-radius: 1rem;
+  padding: .3rem;
+}
+.hub-hosts button {
+  padding: .6rem .9rem;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 650;
+  border: 1px solid transparent;
+  border-radius: .75rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.hub-hosts button[aria-pressed=true] {
+  background: var(--theme-accent, Highlight);
+  color: var(--theme-accent-ink, HighlightText);
+  border-color: currentColor;
+}
+.hub-hosts button:hover { text-decoration: underline; }
+#directory-note, .external-room { line-height: 1.55; overflow-wrap: anywhere; }
+#directory-note { color: var(--muted); }
+#community-main .room-sidebar { background: var(--theme-surface, Canvas); }
+#community-main .room-item { flex-wrap: wrap; min-height: 44px; }
+.host-badge {
+  margin-inline-start: auto;
+  border-inline-start: 3px solid #6875ee;
+  padding-inline: .45rem;
+  font-size: .8rem;
+  font-weight: 650;
+}
+.host-badge[data-provider=telegram] { border-color: #269ac6; }
+.external-room { padding: clamp(1rem, 4vw, 2rem); max-width: 60ch; }
+.external-room h3 { margin: 0; font-size: 1.5rem; }
+#destination-address { user-select: all; font-family: monospace; }
+#public-form select, #public-form input { width: 100%; min-height: 44px; box-sizing: border-box; }
+#public-form label { display: grid; gap: .3rem; }
+#destination-fields p { font-size: .92rem; line-height: 1.5; }
+#room-sign-in:not([hidden]) { display: block; margin-block: 1rem; }
+@media (max-width: 760px) {
+  .hub-hosts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .hub-hosts button { padding-inline: .3rem; overflow-wrap: anywhere; }
+  .room-sidebar > :is(.new-room, #room-sign-in) { grid-column: 1 / -1; }
+  .room-sidebar .room-section { min-width: 0; }
+  #community-main .room-panel { scroll-margin-top: 5rem; }
+}

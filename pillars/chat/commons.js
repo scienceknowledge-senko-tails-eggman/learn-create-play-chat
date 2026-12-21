@@ -405,13 +405,15 @@ function mountWorldHud() {
 
 const hudNodes = canvas ? mountWorldHud() : null;
 
-if (canvas) {
+function startWorld() {
   try {
     buildWorld(activeStyle);
   } catch {
     if (status) status.textContent = t('3D graphics are unavailable here. You can use the clubhouse links.');
   }
 }
+
+if (canvas && !worldSection?.hidden) startWorld();
 
 function scheduleWalkSync() {
   clearTimeout(syncTimer);
@@ -464,7 +466,11 @@ if (toggleWorldButton && worldSection) {
     worldSection.hidden = nextHidden;
     toggleWorldButton.setAttribute('aria-expanded', String(!nextHidden));
     toggleWorldButton.textContent = t(nextHidden ? 'Show 3D World' : 'Hide 3D World');
-    if (!nextHidden) view?.render();
+    if (!nextHidden) {
+      if (!view) startWorld();
+      view?.render();
+      void refresh();
+    }
   });
 }
 

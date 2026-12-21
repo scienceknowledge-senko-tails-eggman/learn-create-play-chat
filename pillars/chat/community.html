@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f6">
-  <title>Learn Create Play Chat · Community</title>
+  <title>Learn Create Play Chat · Room Hub</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./community.css">
   <link rel="stylesheet" href="./commons.css">
@@ -45,14 +45,14 @@
     <div class="community-heading">
       <div class="community-heading-row">
         <div>
-          <h1>Community &amp; 3D World</h1>
-          <p>Walk freely around the 3D clubhouse while chatting or talking in a voice room.</p>
+          <h1>Room Hub</h1>
+          <p>Find a conversation here, on Discord or on Telegram.</p>
         </div>
-        <button type="button" class="secondary" id="toggle-commons-world" aria-controls="community-world-section" aria-expanded="true">Hide 3D World</button>
+        <button type="button" class="secondary" id="toggle-commons-world" aria-controls="community-world-section" aria-expanded="false">Show 3D World</button>
       </div>
     </div>
 
-    <section class="community-world-section" id="community-world-section" aria-labelledby="commons-world">
+    <section class="community-world-section" id="community-world-section" hidden aria-labelledby="commons-world">
       <div class="community-world-grid">
         <div class="tool-card community-world-stage">
           <div class="community-world-bar">
@@ -77,6 +77,16 @@
       </div>
     </section>
 
+    <div class="hub-toolbar">
+      <div class="hub-hosts" role="group" aria-label="Filter rooms by host">
+        <button type="button" data-host="all" aria-pressed="true">All rooms</button>
+        <button type="button" data-host="site" aria-pressed="false">Here</button>
+        <button type="button" data-host="discord" aria-pressed="false">Discord</button>
+        <button type="button" data-host="telegram" aria-pressed="false">Telegram</button>
+      </div>
+      <button class="secondary" id="refresh-directory" type="button">Refresh rooms</button>
+    </div>
+    <p id="directory-note" role="status" hidden></p>
     <p class="community-status" id="community-status" role="status"></p>
     <div class="community-layout">
       <aside class="room-sidebar" aria-label="Community rooms">
@@ -107,7 +117,8 @@
           <ul id="people-results" aria-live="polite"></ul>
           <a href="./account.html">Profile and privacy</a>
         </section>
-        <button class="secondary new-room" id="new-public" type="button" hidden>New public room</button>
+        <button class="primary new-room" id="new-public" type="button" hidden>+ Add public room</button>
+        <a id="room-sign-in" href="./account.html" hidden>Sign in to add a room</a>
       </aside>
 
       <section class="room-panel" aria-labelledby="room-title">
@@ -128,6 +139,15 @@
             <button class="secondary" id="hide-room" type="button" hidden>Hide room</button>
           </div>
         </header>
+
+        <section class="external-room" id="external-room" hidden>
+          <h3 id="destination-title"></h3>
+          <p>This public link was added by a member. Check the destination before joining. The host runs the conversation under its own rules.</p>
+          <a id="destination-link" class="primary" target="_blank" rel="noopener noreferrer"></a>
+          <p id="destination-address" dir="ltr"></p>
+          <button type="button" class="secondary" id="copy-destination">Copy invite</button>
+          <span id="copy-result" role="status"></span>
+        </section>
 
         <div class="voice-room" id="voice-room" hidden>
           <div class="voice-intro">
@@ -200,6 +220,20 @@
     <form class="tool-form" id="public-form">
       <h2 id="public-dialog-title">New public room</h2>
       <label>Room name <input name="name" maxlength="60" required dir="auto"></label>
+      <label>Host
+        <select name="provider" id="room-provider">
+          <option value="site">Here</option>
+          <option value="discord">Discord</option>
+          <option value="telegram">Telegram</option>
+        </select>
+      </label>
+      <div id="destination-fields" hidden>
+        <label>Public invite or channel link
+          <input type="url" name="link" maxlength="320" id="room-link" disabled autocomplete="off" dir="ltr">
+        </label>
+        <p id="invite-help"></p>
+        <p>Anyone can see and copy this link. Only share rooms you have permission to list. Never paste a private invite or bot token.</p>
+      </div>
       <label>Room type <select name="kind"><option value="shared">Shared chat</option><option value="voice">Voice room</option></select></label>
       <p data-dialog-error role="status"></p>
       <div class="tool-actions"><button class="primary" type="submit">Create room</button><button class="secondary" type="button" id="close-public">Cancel</button></div>

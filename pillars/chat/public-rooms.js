@@ -1,14 +1,29 @@
 /*
  * Chat — Public room preview
- * What it does: Keeps only public room labels for a fast first paint.
+ * What it does: Keeps public room labels and public destinations for a fast first paint.
  * Branch: pillar/chat
  * Connects to: community.js and local storage
  */
 const previewKey = 'lcpc:community:public-rooms';
 
+// Cached entries must never send people to unrelated websites.
+export function destinationFor(room) {
+  if (!room?.provider || !['shared', 'voice'].includes(room.kind)) return null;
+  try {
+    const link = new URL(room.link);
+    const allowed = { discord: ['discord.gg', 'discord.com'], telegram: ['t.me'] };
+    if (!Object.hasOwn(allowed, room.provider) || !allowed[room.provider].includes(link.hostname)) return null;
+    if (link.protocol !== 'https:' || link.username || link.password || link.port) return null;
+    return link.href;
+  } catch {
+    return null;
+  }
+}
+
 function publicLabels(rooms) {
   return rooms.filter(room => ['shared', 'voice'].includes(room.kind) && !room.hidden)
-    .map(({ id, name, kind }) => ({ id, name, kind }));
+    .filter(room => !room.provider || destinationFor(room))
+    .map(({ id, name, kind, provider, link }) => provider ? { id, name, kind, provider, link } : { id, name, kind });
 }
 
 export function readPublicRooms() {
