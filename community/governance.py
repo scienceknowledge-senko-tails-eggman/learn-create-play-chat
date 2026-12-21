@@ -179,7 +179,7 @@ def format_proposal_marker(privacy, requester_name=None, ai_name=None, kind="oth
 # HTML comments, like the hints in the pull request template.
 HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 # The "## Summary ..." section of a pull request, up to the next "## " heading.
-SUMMARY_SECTION = re.compile(r"^##\s*Summary[^\n]*\n(.*?)(?=^##\s|\Z)", re.MULTILINE | re.DOTALL | re.IGNORECASE)
+SUMMARY_SECTION = re.compile(r"^##\s*Summary[^\n]*\n(.*?)(?=(?:^##\s)|(?:\Z))", re.MULTILINE | re.DOTALL | re.IGNORECASE)
 
 
 def plain_summary(body):
