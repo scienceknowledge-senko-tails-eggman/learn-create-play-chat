@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>Learn Create Play Chat · Terminal &amp; AI</title>
+  <title>Learn Create Play Chat · Code, Terminal &amp; AI</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./terminal.css">
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./helper-ai.css">
+  <link rel="stylesheet" href="./code-studio.css">
   <script type="module" src="./terminal.js"></script>
   <script type="module" src="./terminal-setup.js"></script>
   <script type="module" src="./app.js"></script>
@@ -31,15 +32,122 @@
   </header>
   <main class="shell tools-shell terminal-ai-shell" id="main" tabindex="-1">
     <header class="tools-header">
-      <h1>Terminal &amp; AI</h1>
-      <p>Use the built-in terminal and the AI task helper together in one calm space.</p>
+      <h1>Code, Terminal &amp; AI</h1>
+      <p>Write code, use the terminal, or ask the AI — one at a time or all together. Invite a friend to code with you live.</p>
       <div class="tool-actions terminal-view-tabs" role="group" aria-label="Workspace view">
-        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="both" aria-pressed="true">Both</button>
+        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="all" aria-pressed="true">All together</button>
+        <button class="tool-button terminal-view-tab" type="button" data-terminal-view="code" aria-pressed="false">Code</button>
         <button class="tool-button terminal-view-tab" type="button" data-terminal-view="terminal" aria-pressed="false">Terminal</button>
         <button class="tool-button terminal-view-tab" type="button" data-terminal-view="ai" aria-pressed="false">AI Helper</button>
         <a class="tool-button" href="#own-terminal">Use my own terminal</a>
       </div>
     </header>
+
+    <section class="tool-card code-studio" id="code-studio" data-code-studio aria-labelledby="code-studio-heading">
+      <div class="code-studio-top">
+        <div>
+          <h2 id="code-studio-heading">Code Studio</h2>
+          <p>Write a small program, press Run, and watch it work. Emojis, drawings, and paint are welcome.</p>
+        </div>
+        <div class="code-progress" aria-label="Your progress">
+          <strong data-code="level">Level 1</strong>
+          <progress data-code="xp-bar" value="0" max="25"></progress>
+          <span data-code="xp">0 XP</span>
+          <small data-code="badges"></small>
+        </div>
+      </div>
+
+      <div class="code-toolbar">
+        <label class="code-language">Language <select data-code="language"></select></label>
+        <button class="primary code-run" type="button" data-code="run" aria-keyshortcuts="Control+Enter">▶ Run</button>
+        <button class="tool-button" type="button" data-code="stop" disabled>■ Stop</button>
+        <button class="tool-button" type="button" data-code="starter">Starter example</button>
+        <button class="tool-button" type="button" data-code="paint-toggle" aria-pressed="false">🖌 Paint</button>
+        <details class="code-popover">
+          <summary class="tool-button">😀 Emoji</summary>
+          <div class="code-emoji-tray" data-code="emoji-tray" role="group" aria-label="Insert an emoji"></div>
+        </details>
+        <button class="tool-button" type="button" data-open-activity>👥 Code together</button>
+        <details class="code-popover code-settings">
+          <summary class="tool-button">⚙ Look &amp; feel</summary>
+          <div class="code-settings-panel">
+            <label>Text size <input type="range" min="12" max="36" step="1" data-setting="fontSize"></label>
+            <label>Line spacing <input type="range" min="1.2" max="2.4" step="0.1" data-setting="lineSpacing"></label>
+            <label>Font <select data-setting="font">
+              <option value="mono">Code (even letters)</option>
+              <option value="rounded">Rounded and friendly</option>
+              <option value="readable">Extra readable</option>
+              <option value="typewriter">Typewriter</option>
+            </select></label>
+            <label>Colours <select data-setting="theme">
+              <option value="arcade">Arcade neon</option>
+              <option value="pastel">Calm pastel</option>
+              <option value="ocean">Deep ocean</option>
+              <option value="forest">Quiet forest</option>
+              <option value="paper">Light paper</option>
+              <option value="contrast">High contrast</option>
+            </select></label>
+            <label>Cursor colour <input type="color" data-setting="cursorColour"></label>
+            <label><input type="checkbox" data-setting="sparkles"> Sparkles and confetti</label>
+            <label><input type="checkbox" data-setting="combo"> Typing combo counter</label>
+            <label><input type="checkbox" data-setting="sounds"> Game sounds</label>
+            <label>Sound volume <input type="range" min="0.05" max="1" step="0.05" data-setting="soundVolume"></label>
+            <label><input type="checkbox" data-setting="coachLive"> Coach tips while I type</label>
+            <p class="code-note">Effects turn off by themselves when your device asks for reduced motion.</p>
+          </div>
+        </details>
+      </div>
+      <p class="code-hint"><span data-code="file-name"></span> · <span data-code="language-hint"></span></p>
+
+      <div class="code-paint-tools" data-code="paint-tools" hidden>
+        <label>Colour <input type="color" value="#ffd84d" data-code="paint-colour"></label>
+        <label>Brush <input type="range" min="2" max="30" value="6" data-code="paint-size"></label>
+        <label><input type="checkbox" data-code="paint-erase"> Eraser</label>
+        <button class="tool-button" type="button" data-code="paint-clear">Clear paint</button>
+      </div>
+
+      <div class="code-editor" data-code="editor">
+        <pre class="code-gutter" data-code="gutter" aria-hidden="true">1</pre>
+        <div class="code-layers">
+          <pre class="code-highlight" data-code="highlight" aria-hidden="true"></pre>
+          <textarea class="code-input" data-code="input" aria-label="Your code" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" dir="ltr"></textarea>
+          <canvas class="code-paint" data-code="paint" aria-hidden="true"></canvas>
+          <div class="code-cursors" data-code="cursors" aria-hidden="true"></div>
+          <div class="code-effects" data-code="effects" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="code-under-editor">
+        <p class="tool-status" data-code="status" role="status"></p>
+        <span class="code-combo" data-code="combo" aria-hidden="true"></span>
+      </div>
+      <p class="code-note" data-code="room-mode" role="status"></p>
+      <details class="code-answers">
+        <summary>Answers for input() questions</summary>
+        <label>One answer on each line <textarea rows="3" data-code="answers" placeholder="Sam&#10;7"></textarea></label>
+      </details>
+
+      <div class="code-results">
+        <section aria-label="Program output">
+          <h3>Output</h3>
+          <div class="code-output" data-code="output" role="log"></div>
+        </section>
+        <section aria-label="Drawing">
+          <h3>Drawing</h3>
+          <canvas class="code-canvas" data-code="canvas" aria-label="Your program's drawing"></canvas>
+          <iframe class="code-preview" data-code="preview" title="Your web page" sandbox hidden></iframe>
+        </section>
+        <aside class="code-coach" aria-labelledby="code-coach-heading">
+          <h3 id="code-coach-heading">Code coach <span class="code-stars" data-code="stars"></span></h3>
+          <ul data-code="coach"></ul>
+          <div class="tool-actions">
+            <button class="tool-button" type="button" data-code="ai-names">✨ Ask AI for clearer names</button>
+            <button class="ai-provider-button" type="button" data-code="ai-provider">AI provider</button>
+          </div>
+          <p class="code-ai-answer" data-code="ai-answer" role="status" dir="auto"></p>
+        </aside>
+      </div>
+      <div class="code-celebration" data-code="celebration" aria-hidden="true"></div>
+    </section>
 
     <div class="terminal-ai-grid" id="terminal-ai-grid" data-view="both">
       <section class="tool-card terminal-card" id="terminal-panel" aria-labelledby="web-terminal-heading">

@@ -13,6 +13,7 @@ const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
 const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
+const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
 const topic = 'lcpc-activity-v1';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
@@ -66,6 +67,7 @@ if (computer) {
   get('screen').textContent = 'Share app';
   get('control-toggle').lastChild.textContent = ' Allow guests to control the app';
 }
+if (code) get('control-toggle').lastChild.textContent = ' Let guests type code with me';
 localizeStatic(panel);
 const controls = get('controls-list');
 const editing = get('edit');
@@ -127,17 +129,19 @@ function encode(bytes) {
   return btoa(String.fromCharCode(...bytes));
 }
 
-function transmitDraft(bytes, snapshot = false, to) {
+// channel is 'code' for the shared Code Studio, otherwise the shared post draft.
+function transmitDraft(bytes, snapshot = false, to, channel = 'draft') {
   const id = crypto.randomUUID();
   const segments = Math.ceil(bytes.length / 5000);
   if (segments > 52) return status('The shared draft has reached its synchronization limit.');
   for (let index = 0; index < segments; index += 1) {
-    send({ kind: 'draft', id, index, segments, snapshot, part: encode(bytes.subarray(index * 5000, (index + 1) * 5000)) }, true, to);
+    send({ kind: 'draft', channel, id, index, segments, snapshot, part: encode(bytes.subarray(index * 5000, (index + 1) * 5000)) }, true, to);
   }
 }
 
 function receiveDraft(packet, peer) {
-  if (!connection.draft || (connection.host ? !editing.checked : !fromHost(peer))) return;
+  const sharedDoc = packet.channel === 'code' ? connection.codeDoc : connection.draft;
+  if (!sharedDoc || (connection.host ? !editing.checked : !fromHost(peer))) return;
   const { id, index, segments, part } = packet;
   if (!/^[a-f0-9-]{36}$/.test(id) || !Number.isInteger(index) || !Number.isInteger(segments) ||
       segments < 1 || segments > 52 || index < 0 || index >= segments || typeof part !== 'string' || part.length > 6800) return;
@@ -165,7 +169,7 @@ function receiveDraft(packet, peer) {
     offset += chunk.length;
   }
   try {
-    Y.applyUpdate(connection.draft, update, connection.host ? 'guest' : 'host');
+    Y.applyUpdate(sharedDoc, update, connection.host ? 'guest' : 'host');
   } catch {
     // Ignore malformed updates from other clients.
   }
@@ -214,6 +218,20 @@ function draftSetup(room) {
   for (const field of draftFields) field.value = '';
 }
 
+function codeSetup(room) {
+  if (!code) return;
+  room.codeDoc = new Y.Doc();
+  room.codeDoc.on('update', (bytes, origin) => {
+    // The host passes guest edits on to everyone; guests only send their own typing.
+    if (origin !== 'host' && (room.host || room.editable)) transmitDraft(bytes, false, undefined, 'code');
+  });
+  code.connect({
+    doc: room.codeDoc,
+    host: room.host,
+    send: (data, reliable) => { if (connection === room) send(data, reliable); },
+  });
+}
+
 function draftEditor() {
   const form = document.querySelector('#entry-form');
   return form?.closest('section')?.hidden ? null : form;
@@ -257,6 +275,11 @@ function updateMode() {
     ? (allow ? 'Guest mouse and keyboard control is on.' : 'Guests can watch and point. The host controls the app.')
     : (allow ? 'Live editing and play are enabled.' : 'Watching and screen sharing. The host controls editing and play.'));
   if (computer && !connection.host) computer.allowGuestInput(allow ? connection.permission : null);
+  if (code) {
+    code.setEditable(allow);
+    get('mode').textContent = t(allow ? 'Everyone can type code together. Coloured cursors show who is where.'
+      : 'Watching the code live. The host can let guests type.');
+  }
   get('draft').hidden = !connection.draft || (!connection.host && !allow);
   get('draft-actions').hidden = !connection.host;
   for (const field of draftFields) field.readOnly = !connection.host && !allow;
@@ -290,6 +313,11 @@ function synchronize(to) {
     return;
   }
   if (computer) return;
+  if (code) {
+    // Everyone always sees the code, even when only the host can type.
+    transmitDraft(Y.encodeStateAsUpdate(connection.codeDoc), true, to, 'code');
+    return;
+  }
   sendControls(to);
   if (connection.draft && editing.checked) transmitDraft(Y.encodeStateAsUpdate(connection.draft), true, to);
 }
@@ -405,6 +433,8 @@ function onData(bytes, peer, _, dataTopic) {
   } else if (computer && packet.kind === 'computer-input' && connection.host && !host && editing.checked &&
       connection.computerTrack?.readyState === 'live' && connection.permission && packet.permission === connection.permission) {
     computer.receive(peer.identity, packet.input);
+  } else if (code && typeof packet.kind === 'string' && packet.kind.startsWith('code-')) {
+    code.receive(packet, peer.identity, limit(peer.name, 36) || t('Guest'));
   } else if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
@@ -510,8 +540,10 @@ async function leave(show = true) {
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
+  code?.disconnect();
   stopController();
   active.draft?.destroy();
+  active.codeDoc?.destroy();
   for (const cursor of active.cursors.values()) {
     clearTimeout(cursor.timer);
     cursor.node.remove();
@@ -554,6 +586,7 @@ async function start(invitation) {
       },
     });
     draftSetup(active);
+    codeSetup(active);
     room.on(RoomEvent.DataReceived, onData)
       .on(RoomEvent.TrackSubscribed, attach)
       .on(RoomEvent.TrackUnsubscribed, detach)
@@ -565,6 +598,7 @@ async function start(invitation) {
         active.devices.delete(peer.identity);
         people();
         computer?.removePeer(peer.identity);
+        code?.removePeer(peer.identity);
         const cursor = active.cursors.get(peer.identity);
         if (cursor) { clearTimeout(cursor.timer); cursor.node.remove(); active.cursors.delete(peer.identity); }
         if (!active.host && fromHost(peer)) {
@@ -622,7 +656,7 @@ async function start(invitation) {
     get('lobby').hidden = true;
     get('room').hidden = false;
     get('screen').hidden = !!music || !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
-    get('control-toggle').hidden = !grant.host || !supportsControls;
+    get('control-toggle').hidden = !grant.host || (!supportsControls && !code);
     editing.disabled = !!computer;
     music?.connect({
       host: grant.host,

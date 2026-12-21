@@ -87,7 +87,7 @@ The home page opens on the **Town Square**. Choose **Explore** to see the welcom
 - **Media Studio:** Draw (Sketchpad), edit photos (Photopea), edit videos (OmniClip), and make music and sound (UltraBox).
 - **Dashboards:** Make charts (RAWGraphs), graphs (Desmos), diagrams (Mermaid), boards (Excalidraw), and data dashboards (Vega).
 - **Theme Library:** Find colour themes other people made, or save and share your own.
-- **Terminal & AI:** Use a terminal in the browser, or set it up on your own computer. The **AI task helper** gives you one small step when you feel stuck.
+- **Code, Terminal & AI:** The **Code Studio** lets beginners write and run Python, JavaScript, or web pages, draw with code, paint and add emojis on the code page, and earn XP with game-like effects and sounds (all optional). A friendly coach and the AI suggest clear names. Code **live with friends** with coloured cursors and a shared terminal. Use the terminal in the browser or on your own computer, and the **AI task helper** gives you one small step when you feel stuck.
 
 ### Play
 
@@ -166,7 +166,7 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 | --- | --- | --- | --- | --- |
 | **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
 | **Learn** | `pillars/learn/` | `pillar/learn` | Sessions & Subjects, Study & 3D Books, Learning Library | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Media Studio, Dashboards, Themes, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Media Studio, Dashboards, Themes, Code, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
 | **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube, Cloud Apps | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) |

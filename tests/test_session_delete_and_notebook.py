@@ -110,7 +110,10 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertIn('id="task-form"', term_html)
         self.assertIn('id="ai-provider"', term_html)
         self.assertIn('id="reply-card"', term_html)
-        self.assertIn('data-terminal-view="both"', term_html)
+        self.assertIn('data-terminal-view="all"', term_html)
+        self.assertIn('data-terminal-view="code"', term_html)
+        self.assertIn("data-code-studio", term_html)
+        self.assertIn("data-open-activity", term_html)
 
         build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
         create_group = build_src[build_src.index('("create", "Create"'):build_src.index('("play", "Play"')]
