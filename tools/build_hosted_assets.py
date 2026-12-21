@@ -1,5 +1,6 @@
 """Package the browser features supported by the hosted builds."""
 import argparse
+import json
 from html import escape
 import re
 import shutil
@@ -307,18 +308,24 @@ def add_navigation(page, name, prefix):
             marker = '</div>\n  </header>' if name == "games/godot/index.html" else '</header>'
             page = page.replace(marker, f'{preferences}\n    {marker}', 1)
     shared_controls = (
+        ("large-targets", "Bigger controls"), ("remote-navigation", "Arrow key navigation"),
+        ("reading-guide", "Reading guide"), ("calm-view", "Plain background"),
         ("reading-spacing", "More space between lines"), ("readable-font", "Simple font"),
         ("strong-focus", "Clearer button outlines"), ("prefer-captions", "Show captions"),
         ("quiet-effects", "Turn off sound effects"), ("music-off", "Turn off music"),
     )
     controls = "".join(f'<label><input type="checkbox" data-accessibility="{key}"> {label}</label>'
                        for key, label in shared_controls)
+    controls += f'<a href="{prefix}watch.html">Watch view</a>'
+    controls += '<button type="button" id="open-access-tools">Voice and camera controls</button>'
     page = page.replace('<div class="preferences-panel">', '<div class="preferences-panel">' + controls, 1)
     if 'accessibility.css' not in page:
         page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
+    page = page.replace("</head>", f'  <script type="module" src="{prefix}access-tools.js"></script>\n</head>', 1)
     page = page.replace("<head>", f'<head>\n  <script src="{prefix}boot-appearance.js"></script>', 1)
     page = page.replace("<body>", '<body>\n  <div class="site-wallpaper-layer" id="site-wallpaper-layer" aria-hidden="true"></div>\n  <div class="route-progress-bar" id="route-progress-bar" aria-hidden="true"></div>', 1)
+    page = page.replace("<body>", f'<body><a class="watch-shortcut" href="{prefix}watch.html">Watch view</a>', 1)
     return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
                         f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
@@ -353,8 +360,23 @@ def add_activity(page, prefix="./"):
 </head>""", 1)
 
 
+def subject_preview():
+    """Keep lessons readable while the interactive library loads or if scripts fail."""
+    lessons = json.loads(find_source_file("lessons.json").read_text(encoding="utf-8"))
+    cards = []
+    for lesson in lessons:
+        steps = lesson.get("steps") or lesson.get("frames") or []
+        instructions = "".join(f"<li>{escape(step)}</li>" for step in steps)
+        cards.append(f'<details class="subject-card"><summary>{escape(lesson["subject"])}</summary>'
+                     f'<h3>{escape(lesson["title"])}</h3><p>{escape(lesson["idea"])}</p>'
+                     f'<ol>{instructions}</ol></details>')
+    return '<div id="subject-preview" class="subject-grid">' + "".join(cards) + '</div>'
+
+
 def render_vercel(name):
     page = find_source_file(name).read_text(encoding="utf-8")
+    if name == "sessions.html":
+        page = page.replace('<div id="subject-categories" hidden>', subject_preview() + '<div id="subject-categories" hidden>')
     experience = "home" if name == "index.html" else name.removesuffix(".html")
     page = page.replace('<html lang="en">', f'<html lang="en" data-vercel data-experience="{experience}">')
     if name == "community.html":
@@ -410,6 +432,8 @@ def build(platform):
     if platform == "vercel":
         page = find_source_file("offline.html").read_text(encoding="utf-8")
         (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
+        watch = find_source_file("watch.html").read_text(encoding="utf-8")
+        (destination / "watch.html").write_text(watch.replace("<!-- Watch lessons -->", subject_preview()), encoding="utf-8")
         add_discovery_files(destination)
     for name in files:
         shutil.copy2(top_level_assets.get(name) or find_source_file(name), destination / name)

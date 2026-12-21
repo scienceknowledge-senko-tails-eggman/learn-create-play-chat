@@ -48,6 +48,7 @@
       "summary": "Three focused learning hubs: Sessions & Subjects (14 3D+Video topics + live sessions), Study & 3D Books (customizable notebooks, whiteboards, 3D books), and Learning Library (community uploads, 7-language practice, and religion library).",
       "pages": [
         "sessions.html",
+        "watch.html",
         "study.html",
         "uploads.html",
         "books.html",

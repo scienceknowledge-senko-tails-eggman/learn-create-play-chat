@@ -757,3 +757,22 @@ html:not([data-high-contrast],[data-site-theme]) .card-progress.finished { color
   background: var(--theme-accent, #2855c7);
   color: var(--theme-accent-ink, #ffffff);
 }
+
+#subject-preview { align-items: start; }
+#subject-preview details { display: block; min-height: 0; }
+#subject-preview summary { cursor: pointer; padding: .75rem; font-weight: bold; }
+#subject-preview ol { padding-inline-start: 1.4rem; }
+#lesson .lab-corner-tools { flex-wrap: wrap; justify-content: flex-end; }
+#lesson .lab-hud-top { flex-wrap: wrap; gap: .25rem; }
+#lesson .lab-corner-tools .lab-icon-btn { border-radius: .75rem; min-width: 36px; min-height: 36px; }
+@media (max-width: 540px) {
+  #lesson .lab-hud-top-right { flex-wrap: wrap; }
+}
+@media (max-width: 700px) {
+  #lesson .lesson-lab-viewport { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #lesson .lab-hud { display: contents; }
+  #lesson .lab-hud-top { grid-row: 1; padding: .5rem; }
+  #lesson .lesson-lab-canvas { grid-row: 2; grid-column: 1; aspect-ratio: 1.1; }
+  #lesson .lab-hover-hint { grid-row: 2; grid-column: 1; align-self: end; justify-self: center; margin: .5rem; pointer-events: none; z-index: 1; }
+  #lesson .lab-hud-bottom { grid-row: 3; padding: .5rem; }
+}
