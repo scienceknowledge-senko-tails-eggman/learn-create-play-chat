@@ -3,7 +3,17 @@
 **Branch:** `pillar/chat` (merges into `main`)
 **Live Site:** [https://learn-create-play-chat.vercel.app/community.html](https://learn-create-play-chat.vercel.app/community.html)
 
-The **Chat** pillar brings real-time hangouts together into **Community & 3D World**: an open-world 3D clubhouse where you can walk around freely while chatting, talking in voice/video rooms, using private helper rooms, or sending direct messages. It also holds the **Listening Room**, the **YouTube** watch room, and **Cloud Apps** (modern Windows and Android apps you use together).
+The **Chat** pillar brings real-time hangouts together into **Room Hub**: an open-world 3D clubhouse where you can walk around freely while chatting, talking in voice/video rooms, using private helper rooms, or sending direct messages. It also holds the **Listening Room**, the **YouTube** watch room, and **Cloud Apps** (modern Windows and Android apps you use together).
+
+## Hosting rooms
+
+Sign in and choose **Add public room**. Pick **Here** for built-in text or LiveKit voice. To use another host, first create a server or group there. Pick the room type, then paste a public link you have permission to publish.
+
+- **Discord** accepts server invites and channel links. Channel links require existing server access. Create an invite from the intended channel for new members.
+- **Telegram** accepts group usernames and invite links. Voice rooms also accept group call and video chat links.
+- Select a listing to check its address. Copy the Room Hub page address to share the listing, or **Copy invite** for direct access. Refresh rooms to pick up new listings.
+
+The site stores public links and room labels. It checks link formats but cannot verify membership, capacity, expiry or live activity. Anyone can read public links. Host permissions and moderation apply. Each provider handles its own messages and calls. Nothing is mirrored. Use separate channels or groups for simultaneous calls. The existing hide and community deletion controls affect the listing only.
 
 ## Pages & Scripts
 

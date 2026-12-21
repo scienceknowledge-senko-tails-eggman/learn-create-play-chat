@@ -56,6 +56,9 @@ CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rooms (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, owner TEXT
 );
+CREATE TABLE IF NOT EXISTS room_destinations (
+    room TEXT PRIMARY KEY, provider TEXT NOT NULL, link TEXT NOT NULL UNIQUE
+);
 CREATE TABLE IF NOT EXISTS members (
     room TEXT NOT NULL, user TEXT NOT NULL, after_id INTEGER NOT NULL, PRIMARY KEY (room, user)
 );
@@ -176,9 +179,10 @@ def connect(path):
 
 def room_access(db, user, room_id):
     room = db.execute("""
-        SELECT rooms.id, rooms.name, rooms.owner,
+        SELECT rooms.id, rooms.name, rooms.owner, destination.provider,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind, members.after_id
         FROM rooms LEFT JOIN members ON members.room = rooms.id AND members.user = ?
+        LEFT JOIN room_destinations destination ON destination.room = rooms.id
         LEFT JOIN direct_rooms dm ON dm.room = rooms.id
         WHERE rooms.id = ? AND (rooms.kind IN ('shared','voice') OR members.user IS NOT NULL)
     """, (user, room_id)).fetchone()
@@ -198,7 +202,7 @@ def _attach_device(row):
 def list_rooms(db, user):
     cutoff = int(time.time()) - people.PRESENT
     return [_attach_device(row) for row in db.execute("""
-        SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name,
+        SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name, destination.provider, destination.link,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind,
                profile.handle, profile.logo,
                CASE WHEN profile.presence = 'hidden' THEN NULL
@@ -211,6 +215,7 @@ def list_rooms(db, user):
         FROM rooms
         LEFT JOIN members ON members.room = rooms.id AND members.user = ?
         LEFT JOIN hidden ON hidden.room = rooms.id AND hidden.user = ?
+        LEFT JOIN room_destinations destination ON destination.room = rooms.id
         LEFT JOIN direct_rooms dm ON dm.room = rooms.id
         LEFT JOIN sessions peer ON peer.id = CASE WHEN dm.first_user = members.user
              THEN dm.second_user ELSE dm.first_user END
@@ -230,8 +235,16 @@ def add_message(db, room_id, name, body, kind, user=None):
         db.execute("INSERT INTO message_profiles VALUES (?,?)", (result["id"], user))
 
 
-def read_messages(db, user, data):
+def local_room(db, user, data):
+    """External rooms have no second conversation or call on this site."""
     room = room_access(db, user, text(data, "room", 100))
+    if room["provider"]:
+        raise ApiError(400, "Open this room on its hosting platform.")
+    return room
+
+
+def read_messages(db, user, data):
+    room = local_room(db, user, data)
     after = max(cursor(data), room["after_id"] or 0)
     cutoff = int(time.time()) - people.PRESENT
     return {"messages": [_attach_device(row) for row in db.execute("""
@@ -248,7 +261,7 @@ def read_messages(db, user, data):
 
 
 def post_message(db, user, data):
-    room = room_access(db, user, text(data, "room", 100))
+    room = local_room(db, user, data)
     body = text(data, "message", 1500)
     if data.get("helper") is not None:
         raise ApiError(400, "Reload the page to use the live AI helper.")
@@ -265,14 +278,40 @@ def private_room(db, user, data):
     return {"room": room_id}
 
 
+def room_destination(data, kind):
+    provider = data.get("provider", "site")
+    if provider == "site":
+        return None
+    link = text(data, "link", 320)
+    # Discord invite codes and direct links to a specific server channel.
+    discord = r"https://(?:discord\.gg/[\w-]+|discord\.com/(?:invite/[\w-]+|channels/[0-9]+/[0-9]+))/?"
+    # Telegram group invites and public usernames.
+    telegram = r"https://t\.me/(?:\+[\w-]+|joinchat/[\w-]+|[A-Za-z][A-Za-z0-9_]{3,31})/?"
+    # Telegram group call and video chat links.
+    call = r"https://t\.me/(?:call/[\w-]+|[A-Za-z][A-Za-z0-9_]{3,31}\?videochat(?:=[\w-]+)?)"
+    if provider == "discord" and re.fullmatch(discord, link, re.ASCII):
+        return link.rstrip("/")
+    if provider == "telegram":
+        if re.fullmatch(telegram, link, re.ASCII):
+            return link.rstrip("/")
+        if kind == "voice" and re.fullmatch(call, link, re.ASCII):
+            return link
+    raise ApiError(400, "Use a Discord invite or channel link, or a Telegram group or call link matching the room type.")
+
+
 def public_room(db, user, data):
     if not people.profile(db, user)["account"]:
         raise ApiError(403, "Sign in to start a public room.")
     kind = data.get("kind")
     if kind not in ("shared", "voice"):
         raise ApiError(400, "Choose a public chat or voice room.")
+    link = room_destination(data, kind)
+    if link and db.execute("SELECT 1 FROM room_destinations WHERE link = ?", (link,)).fetchone():
+        raise ApiError(409, "That room is already listed.")
     room = secrets.token_urlsafe(12)
     db.execute("INSERT INTO rooms VALUES (?,?,?,?)", (room, text(data, "name", 60), kind, user))
+    if link:
+        db.execute("INSERT INTO room_destinations VALUES (?,?,?)", (room, data["provider"], link))
     return {"room": room}
 
 
@@ -295,7 +334,7 @@ def delete_room(db, user, data):
             return {"deleted": False, "votes": total, "voted": data.get("remove") is not True}
         db.execute("INSERT OR IGNORE INTO archived_rooms VALUES (?)", (room_id,))
     db.execute("DELETE FROM message_profiles WHERE message IN (SELECT id FROM messages WHERE room = ?)", (room_id,))
-    for table in ("members", "invites", "hidden", "messages", "peers", "room_votes"):
+    for table in ("members", "invites", "hidden", "messages", "peers", "room_votes", "room_destinations"):
         db.execute(f"DELETE FROM {table} WHERE room = ?", (room_id,))
     db.execute("DELETE FROM rooms WHERE id = ?", (room_id,))
     return {"deleted": True, "rooms": list_rooms(db, user)}
@@ -347,7 +386,7 @@ def hide_room(db, user, data):
 
 
 def voice_join(db, user, data):
-    room = room_access(db, user, text(data, "room", 100))
+    room = local_room(db, user, data)
     if room["kind"] != "voice":
         raise ApiError(400, "Choose a voice room.")
     now = int(time.time())

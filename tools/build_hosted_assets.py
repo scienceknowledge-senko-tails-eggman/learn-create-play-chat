@@ -29,7 +29,7 @@ PRIMARY = {
     "sessions.html": ("Sessions & Subjects", "Explore 14 interactive 3D subjects or start a casual or competitive learning session."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
     "study.html": ("Study & 3D Books", "Take customizable notes, sketch on whiteboards, or read and create 3D books."),
-    "community.html": ("Community & 3D World", "Walk freely around the 3D clubhouse while chatting or talking in a voice room."),
+    "community.html": ("Room Hub", "Find text and voice rooms here, on Discord or on Telegram, and visit the 3D clubhouse."),
 }
 TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),

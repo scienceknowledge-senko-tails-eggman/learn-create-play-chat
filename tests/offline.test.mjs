@@ -170,3 +170,14 @@ test('offline navigation finds versioned Home scripts by their original paths', 
     assert.equal(await (await response).text(), path);
   }
 });
+
+test('Room Hub checks cached destinations before opening external rooms', async () => {
+  const { destinationFor } = await import('../pillars/chat/public-rooms.js');
+  const room = { kind: 'voice', provider: 'discord', link: 'https://discord.gg/example' };
+  assert.equal(destinationFor(room), room.link);
+  assert.equal(destinationFor({ ...room, provider: 'telegram' }), null);
+  assert.equal(destinationFor({ ...room, kind: 'direct' }), null);
+  for (const link of ['http://discord.gg/example', 'https://discord.gg.example.org/', 'javascript:bad']) {
+    assert.equal(destinationFor({ ...room, link }), null);
+  }
+});

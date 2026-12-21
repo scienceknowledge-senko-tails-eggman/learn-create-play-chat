@@ -8,7 +8,7 @@
 
 import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
-import { readPublicRooms, savePublicRooms } from './public-rooms.js';
+import { destinationFor, readPublicRooms, savePublicRooms } from './public-rooms.js';
 import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 import { createDeviceBadge } from './device-badge.js';
@@ -86,15 +86,46 @@ function launch(work) {
   };
 }
 
+const hostNames = { discord: 'Discord', telegram: 'Telegram', site: t('Here') };
+let hostFilter = 'all';
+
+function selectHost(host) {
+  hostFilter = host;
+  for (const button of document.querySelectorAll('[data-host]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.host === host));
+  }
+  renderRoomList();
+}
+
+for (const button of document.querySelectorAll('[data-host]')) {
+  button.addEventListener('click', () => selectHost(button.dataset.host));
+}
+byId('refresh-directory').addEventListener('click', launch(async event => {
+  const button = event.currentTarget;
+  button.disabled = true;
+  try {
+    await loadRooms();
+    if (current && !rooms.some(room => room.id === current.id)) openRoom(rooms.find(room => !room.hidden)?.id);
+  } finally {
+    button.disabled = false;
+  }
+}));
+
 function renderRoomList() {
   for (const list of Object.values(lists)) list.replaceChildren();
   for (const room of rooms) {
     if (room.hidden && !showHidden.checked) continue;
+    if (hostFilter !== 'all' && (room.provider || 'site') !== hostFilter) continue;
     const button = node('button', undefined, 'room-item');
     button.type = 'button';
     const icon = node('span', room.logo || icons[room.kind], 'room-icon');
     icon.setAttribute('aria-hidden', 'true');
     button.append(icon, node('span', room.kind === 'individual' ? room.name : t(room.name)));
+    if (room.provider) {
+      const badge = node('span', hostNames[room.provider], 'host-badge');
+      badge.dataset.provider = room.provider;
+      button.append(badge);
+    }
     if (room.presence) button.append(node('span', t(room.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
     if (room.interface) {
       button.append(node('span', t(room.interface === 'cli' ? 'CLI outside the website' : 'Website GUI'), 'room-hidden-label'));
@@ -106,6 +137,17 @@ function renderRoomList() {
     button.addEventListener('click', () => openRoom(room.id, true));
     lists[room.kind].append(button);
   }
+  const external = ['discord', 'telegram'].includes(hostFilter);
+  const note = byId('directory-note');
+  note.hidden = !external;
+  if (external) {
+    const count = lists.shared.childElementCount + lists.voice.childElementCount;
+    note.textContent = count ? t('Choose a room to see its invite. Your current room stays open until you switch.')
+      : t('No rooms listed for this host yet. Create a group or server there first, then add its public invite here.');
+  }
+  for (const list of [lists.shared, lists.voice]) list.parentElement.hidden = external && !list.childElementCount;
+  lists.individual.parentElement.hidden = external;
+  byId('people-section').hidden = external || !hasAccount;
 }
 
 function resetVoice() {
@@ -145,6 +187,23 @@ function updateRoomHeader() {
     individual: t('Only room members can read this conversation. Guests see messages from when they join.'),
   };
   byId('room-description').textContent = current ? detail[current.kind] : t('Open a room from the list to get started.');
+  const destination = current && destinationFor(current);
+  byId('external-room').hidden = !current?.provider;
+  byId('copy-result').textContent = '';
+  const link = byId('destination-link');
+  link.removeAttribute('href');
+  if (current?.provider) {
+    const host = hostNames[current.provider];
+    byId('room-description').textContent = t('Messages and calls stay on the host platform.');
+    byId('destination-title').textContent = host;
+    byId('destination-address').textContent = destination || t('This invite is unavailable.');
+    byId('copy-destination').hidden = !destination;
+    link.hidden = !destination;
+    if (destination) {
+      link.href = destination;
+      link.textContent = t('Open in') + ' ' + host + ' ↗';
+    }
+  }
   const isPrivate = current?.kind === 'individual';
   byId('invite-room').hidden = !current?.owned || !isPrivate;
   byId('delete-room').hidden = !current?.owned || !isPrivate;
@@ -154,8 +213,24 @@ function updateRoomHeader() {
   byId('hide-room').textContent = current?.hidden ? t('Restore room') : t('Hide room');
 }
 
+byId('copy-destination').addEventListener('click', async () => {
+  const room = current;
+  const link = destinationFor(room);
+  if (!link) return;
+  try {
+    await navigator.clipboard.writeText(link);
+    if (current === room) byId('copy-result').textContent = t('Invite copied.');
+  } catch {
+    if (current === room) byId('copy-result').textContent = t('Select the link above to copy it.');
+  }
+});
+
 function openRoom(id, moveFocus = false) {
   const room = rooms.find((item) => item.id === id);
+  if (moveFocus && (room?.provider || location.hash.startsWith('#room='))) {
+    const fragment = room?.provider ? '#room=' + encodeURIComponent(room.id) : '';
+    history.replaceState(history.state, '', location.pathname + location.search + fragment);
+  }
   if (current?.id === room?.id) return;
   resetVoice();
   clearTimeout(refreshTimer);
@@ -172,8 +247,8 @@ function openRoom(id, moveFocus = false) {
   renderRoomList();
 
   const individual = current?.kind === 'individual';
-  const hasVoice = current?.kind === 'voice';
-  byId('text-room').hidden = !current;
+  const hasVoice = current?.kind === 'voice' && !current.provider;
+  byId('text-room').hidden = !current || Boolean(current.provider);
   byId('voice-room').hidden = !hasVoice;
   byId('room-chat-heading').hidden = !hasVoice;
   byId('helper-modes').hidden = !individual;
@@ -183,8 +258,11 @@ function openRoom(id, moveFocus = false) {
   emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
   updateComposerNote();
   helperStatus.textContent = '';
-  if (current) refreshMessages(version).catch(report);
-  if (moveFocus) byId('room-title').focus({ preventScroll: true });
+  if (current && !current.provider) refreshMessages(version).catch(report);
+  if (moveFocus) {
+    byId('room-title').focus({ preventScroll: true });
+    if (room?.provider) byId('external-room').closest('.room-panel').scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function showMessages(messages) {
@@ -226,6 +304,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 async function refreshMessages(activeVersion) {
+  if (!current || current.provider || activeVersion !== version) return;
   pollingVersion = activeVersion;
   let received = false;
   try {
@@ -593,13 +672,31 @@ byId('vote-room').addEventListener('click', launch(async () => {
     openRoom(rooms.find(item=>!item.hidden)?.id,true);
   } else await refreshVotes(id);
 }));
-byId('new-public').addEventListener('click', () => byId('public-dialog').showModal());
+const provider = byId('room-provider');
+function updateDestination() {
+  const external = provider.value !== 'site';
+  byId('destination-fields').hidden = !external;
+  const link = byId('room-link');
+  link.disabled = !external;
+  link.required = external;
+  byId('invite-help').textContent = provider.value === 'discord'
+    ? t('Create a Discord server and channel first. Copy its discord.gg invite or discord.com channel link.')
+    : t('Create a Telegram group or call first. Copy the t.me invite. For a call link, choose Voice room.');
+}
+provider.addEventListener('change', updateDestination);
+byId('new-public').addEventListener('click', () => {
+  byId('public-form').reset();
+  provider.value = hostFilter === 'all' ? 'site' : hostFilter;
+  updateDestination();
+  byId('public-dialog').showModal();
+});
 byId('close-public').addEventListener('click', () => byId('public-dialog').close());
 byId('public-form').addEventListener('submit', launch(async event => {
   event.preventDefault();
   const {room} = await request('/api/rooms/create', Object.fromEntries(new FormData(event.currentTarget)));
   await loadRooms();
   byId('public-dialog').close();
+  selectHost(provider.value);
   openRoom(room, true);
 }));
 let activeSearch = '';
@@ -656,6 +753,17 @@ byId('find-people').addEventListener('submit', launch(async event => {
 
 async function openFromLink() {
   const fragment = location.hash.slice(1);
+  const listing = new URLSearchParams(fragment).get('room');
+  if (listing) {
+    const room = rooms.find(item => item.id === listing && item.provider && !item.hidden);
+    if (room) {
+      selectHost(room.provider);
+      openRoom(room.id, true);
+      return;
+    }
+    report(new Error('This room listing is hidden or no longer available.'));
+    return;
+  }
   const invite = new URLSearchParams(fragment).get('invite');
   if (invite) {
     history.replaceState(null, '', location.pathname);
@@ -691,6 +799,7 @@ function applyBootstrap(sessionInfo, nextRooms) {
   hasAccount = Boolean(sessionInfo.account);
   byId('people-section').hidden = !hasAccount;
   byId('new-public').hidden = !hasAccount;
+  byId('room-sign-in').hidden = hasAccount;
   byId('profile-button').textContent = sessionInfo.name;
   byId('profile-button').disabled = false;
   byId('new-room').disabled = false;

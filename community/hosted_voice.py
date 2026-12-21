@@ -9,7 +9,7 @@ import time
 from urllib.parse import urlsplit
 
 from api_validation import ApiError, text
-from server import room_access
+from server import local_room
 
 
 ACTIVITY_PAGES = frozenset({
@@ -27,7 +27,7 @@ def encoded(value):
 
 
 def token(db, user, data):
-    room = room_access(db, user, text(data, "room", 100))
+    room = local_room(db, user, data)
     if room["kind"] != "voice":
         raise ApiError(400, "Choose a voice room.")
     return room_grant(db, user, room["id"], 8, ("camera", "microphone"))
