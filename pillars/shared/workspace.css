@@ -254,7 +254,7 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 }
 
 .mobile-sheet-handle { display: none; }
-.mobile-sheet-actions { display: none; }
+
 
 .playground-sidebar-top {
   display: flex;
@@ -927,27 +927,6 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
     margin: .1rem auto .45rem;
     flex: none;
   }
-  .mobile-sheet-actions {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: .55rem;
-    margin-block: .15rem .35rem;
-  }
-  .mobile-sheet-chip {
-    min-height: 42px;
-    padding: .45rem .75rem;
-    border-radius: 14px;
-    border: 1px solid var(--line, #e2d9f3);
-    background: var(--theme-tint, #f7f4ff);
-    color: var(--theme-surface-ink, #1f1638);
-    font-size: .85rem;
-    font-weight: 740;
-  }
-  .mobile-sheet-chip.is-active {
-    background: var(--pillar-play-soft, #e3faf5);
-    border-color: rgba(12, 159, 132, 0.45);
-    color: #086e5b;
-  }
   /* 2-column calm feature tile grid inside each mobile accordion */
   .playground-sidebar .sidebar-pillar-links {
     display: grid;
@@ -1033,16 +1012,145 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 
 @media (max-width: 480px) {
   .workspace-location::before { display: none; }
-  .workspace-look-btn > span:last-child,
-  .workspace-tools-btn > span:not(.workspace-icon, .workspace-chevron) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
   .workspace-look-btn, .workspace-tools-btn { min-width: 40px; justify-content: center; }
 }
 
 /* The Apps page already has an active Apps button, so the location pill would repeat it. */
 .workspace-bar-left:has(.workspace-apps-btn[aria-current="page"]) .workspace-location { display: none; }
+
+/* Pages live in Menu. Keep only the main areas and frequent actions in the bar. */
+html[data-workspace-ready] .workspace-bar :is(.workspace-location, .workspace-mobile-brand),
+html[data-workspace-ready] #workspace-header .site-navigation,
+html[data-workspace-ready] .homepage-controls-bar:empty { display: none !important; }
+
+html[data-workspace-ready] #workspace-sections:not([hidden]) { display: inline-flex; }
+html[data-workspace-ready] .workspace-bar :is(.workspace-control, .workspace-capsule-nav, .workspace-capsule-link) {
+  box-shadow: none !important;
+  border-color: transparent !important;
+  text-decoration: none;
+}
+html[data-workspace-ready] .workspace-bar .workspace-control:not(:hover, [aria-expanded=true]) {
+  background: transparent !important;
+}
+html[data-workspace-ready] .workspace-bar .workspace-control { min-height: 42px; }
+@media (min-width: 861px) {
+  html[data-workspace-ready]:not([data-site-layout="dock"], [data-site-layout="rail"][data-workspace-sidebar]) .workspace-capsule-nav {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  html[data-site-layout="sanctuary"][data-workspace-ready] .workspace-bar {
+    width: min(1040px, calc(100% - 32px));
+    box-sizing: border-box;
+  }
+}
+@media (max-width: 860px) {
+  html[data-workspace-ready] .workspace-bar .workspace-capsule-nav { display: none; }
+  html[data-workspace-ready] .workspace-bar .workspace-jump-label { display: inline; }
+  html[data-workspace-ready] .workspace-bar { flex-wrap: wrap; gap: 2px; padding-inline: .4rem; }
+  html[data-workspace-ready] .workspace-bar-right { flex-shrink: 1; flex-wrap: wrap; }
+}
+@media (max-width: 370px) {
+  html[data-workspace-ready] .workspace-bar :is(.workspace-jump-label, .workspace-chevron) { display: none; }
+}
+
+/* Keep the tools panel in view even when opened halfway down a long page. */
+html[data-workspace-ready] #workspace-header:not([hidden]) {
+  display: block;
+  position: fixed;
+  inset: auto;
+  inset-block-start: calc(var(--workspace-bar) + 1.4rem);
+  inset-inline-end: max(10px, (100% - 1040px) / 2);
+  z-index: 45;
+  width: min(25rem, calc(100% - 20px));
+  max-height: calc(100vh - var(--workspace-bar) - 8rem);
+  max-height: calc(100dvh - var(--workspace-bar) - 8rem);
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: 1rem;
+  color: var(--theme-surface-ink, CanvasText);
+  background: var(--theme-surface, Canvas);
+  box-shadow: 0 12px 40px rgb(15 23 42 / 18%);
+}
+#workspace-header .header-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  padding: 0;
+  gap: .8rem;
+}
+#workspace-header .workspace-shortcuts, #workspace-header .home-tool-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+#workspace-header .home-tool-actions { grid-column: 1 / -1; margin: 0; }
+#workspace-header .workspace-shortcuts :is(button, a):not([hidden]) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .55rem;
+  font-size: .91rem;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  box-shadow: none;
+}
+#workspace-header :is(.preferences, .community-preferences, .site-header-tools) {
+  width: 100%;
+  flex-wrap: wrap;
+  margin: 0;
+  box-sizing: border-box;
+}
+#workspace-header .preferences-panel {
+  position: static;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: none;
+  box-shadow: none;
+}
+#workspace-header .preferences-panel label { min-height: 42px; }
+@media (max-width: 360px) {
+  #workspace-header .workspace-shortcuts, #workspace-header .home-tool-actions { grid-template-columns: 1fr; }
+}
+
+.workspace-tools-title { display: none; }
+[data-workspace-ready] .workspace-tools-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 1.1rem;
+}
+#workspace-tools-close {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 1.45rem;
+  border: none;
+  border-radius: .65rem;
+  background: var(--theme-tint, Canvas);
+  color: inherit;
+  cursor: pointer;
+}
+#workspace-header .workspace-shortcuts :is(button, a):not([hidden]),
+#workspace-header .site-header-tools button {
+  border-radius: .65rem;
+  border: 1px solid var(--line, currentColor);
+  box-shadow: none;
+}
+#workspace-header .home-tool-actions {
+  padding-block-start: .75rem;
+  margin-block-start: .25rem;
+  border-block-start: 1px solid var(--line, currentColor);
+}
+#workspace-header .workspace-shortcuts :is(button, a):hover,
+#workspace-tools-close:hover { text-decoration: underline; }
+#workspace-header .workspace-shortcuts > :is(button, a) { min-width: 0; }
+html[data-workspace-ready] #workspace-header .workspace-shortcuts { width: 100%; }
