@@ -20,10 +20,16 @@ export function destinationFor(room) {
   }
 }
 
+// True when the conversation happens only on Discord or Telegram.
+// Rooms connected by our bots can be read and used here instead.
+export function isElsewhere(room) {
+  return Boolean(room?.provider) && !room.bridged;
+}
+
 function publicLabels(rooms) {
   return rooms.filter(room => ['shared', 'voice'].includes(room.kind) && !room.hidden)
     .filter(room => !room.provider || destinationFor(room))
-    .map(({ id, name, kind, provider, link }) => provider ? { id, name, kind, provider, link } : { id, name, kind });
+    .map(({ id, name, kind, provider, link, bridged }) => provider ? { id, name, kind, provider, link, bridged } : { id, name, kind });
 }
 
 export function readPublicRooms() {

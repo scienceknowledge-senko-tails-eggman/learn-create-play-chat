@@ -107,6 +107,7 @@
       "backendModules": [
         "community/server.py",
         "community/hosted_voice.py",
+        "community/chat_bridge.py",
         "community/captions.py",
         "api/launch.mjs"
       ]
