@@ -19,7 +19,7 @@ const LONG_FUNCTION = 40;
 // Each pattern finds names that the code creates, per language.
 const NAME_PATTERNS = {
   // "name = value" at the start of a line, "def name(", and "for name in".
-  python: [/^\s*([A-Za-z_]\w*)\s*=(?!=)/gm, /\bdef\s+([A-Za-z_]\w*)/g, /\bfor\s+([A-Za-z_]\w*)\s+in\b/g],
+  python: [/^[ \t]*([A-Za-z_]\w*)[ \t]*=(?!=)/gm, /\bdef\s+([A-Za-z_]\w*)/g, /\bfor\s+([A-Za-z_]\w*)\s+in\b/g],
   // "let/const/var name", "function name(", and arrow function parameters are skipped on purpose.
   javascript: [/\b(?:let|const|var)\s+([A-Za-z_$][\w$]*)/g, /\bfunction\s+([A-Za-z_$][\w$]*)/g],
   html: [],

@@ -7,16 +7,7 @@
  * Connects to: ./code-studio.js, ./python-worker.js
  */
 
-// Pyodide runs Python in the browser. On Vercel it is served through the same address
-// (see vercel.json), because the site only allows scripts from itself.
-const PYODIDE_VERSION = '0.29.5';
-const PYODIDE_CDN = `https://cdn.jsdelivr.net/pyodide/v${PYODIDE_VERSION}/full/`;
 const RUN_LIMIT_MS = 20000;
-
-function pyodideAddress() {
-  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
-  return local ? PYODIDE_CDN : new URL('/vendor/pyodide/', location.origin).href;
-}
 
 // The helpers JavaScript code can use: print(), input(), and draw.*.
 function javascriptPrelude(answers) {
@@ -74,7 +65,7 @@ function startPython(onStatus) {
     pythonWorker.addEventListener('message', listen);
   });
   onStatus('Getting Python ready. The first time takes a little while…');
-  pythonWorker.postMessage({ kind: 'load', address: pyodideAddress() });
+  pythonWorker.postMessage({ kind: 'load' });
   return pythonReady;
 }
 

@@ -87,8 +87,8 @@ const JAVASCRIPT_KEYWORDS = 'async await break case catch class const continue d
 const TOKEN_PATTERNS = {
   python: /(?<comment>#[^\n]*)|(?<text>"""[\s\S]*?"""|'''[\s\S]*?'''|f?"(?:\\.|[^"\\\n])*"|f?'(?:\\.|[^'\\\n])*')|(?<number>\b\d+(?:\.\d+)?\b)|(?<word>\b[A-Za-z_]\w*\b)|(?<emoji>\p{Extended_Pictographic})/gu,
   javascript: /(?<comment>\/\/[^\n]*|\/\*[\s\S]*?\*\/)|(?<text>`(?:\\.|[^`\\])*`|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(?<number>\b\d+(?:\.\d+)?\b)|(?<word>\b[A-Za-z_$][\w$]*\b)|(?<emoji>\p{Extended_Pictographic})/gu,
-  // HTML: comments, tags with their name, attribute values in quotes, and emoji.
-  html: /(?<comment><!--[\s\S]*?-->)|(?<tag><\/?[A-Za-z][\w-]*)|(?<text>"[^"\n]*"|'[^'\n]*')|(?<emoji>\p{Extended_Pictographic})/gu,
+  // HTML: comments (ending in --> or --!>, or still open at the end), tags with their name, attribute values in quotes, and emoji.
+  html: /(?<comment><!--[\s\S]*?(?:--!?>|$))|(?<tag><\/?[A-Za-z][\w-]*)|(?<text>"[^"\n]*"|'[^'\n]*')|(?<emoji>\p{Extended_Pictographic})/gu,
 };
 const KEYWORDS = {
   python: new Set(PYTHON_KEYWORDS.split(' ')),
@@ -100,25 +100,39 @@ export function escapeHtml(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
-// Turns code into HTML with <span class="code-token-…"> around each part.
-export function highlightCode(code, language) {
+// True when the next character after the spaces at "position" is "(".
+function callFollows(code, position) {
+  let next = position;
+  while (code[next] === ' ' || code[next] === '\t') next += 1;
+  return code[next] === '(';
+}
+
+// Splits code into parts: { kind, text }. kind is null for plain text, otherwise
+// comment, text, number, keyword, function, name, emoji, or tag.
+export function highlightTokens(code, language) {
   const pattern = TOKEN_PATTERNS[language] || TOKEN_PATTERNS.python;
   const keywords = KEYWORDS[language] || KEYWORDS.python;
-  let html = '';
+  const tokens = [];
   let last = 0;
   for (const match of code.matchAll(pattern)) {
-    html += escapeHtml(code.slice(last, match.index));
-    const [kind] = Object.entries(match.groups).find(([, value]) => value !== undefined);
-    let className = kind;
+    if (match.index > last) tokens.push({ kind: null, text: code.slice(last, match.index) });
+    let [kind] = Object.entries(match.groups).find(([, value]) => value !== undefined);
+    const end = match.index + match[0].length;
     if (kind === 'word') {
-      const following = code.slice(match.index + match[0].length).trimStart();
-      if (keywords.has(match[0])) className = 'keyword';
-      else if (following.startsWith('(')) className = 'function';
-      else className = 'name';
+      if (keywords.has(match[0])) kind = 'keyword';
+      else kind = callFollows(code, end) ? 'function' : 'name';
     }
-    html += `<span class="code-token-${className}">${escapeHtml(match[0])}</span>`;
-    last = match.index + match[0].length;
+    tokens.push({ kind, text: match[0] });
+    last = end;
   }
   // A trailing new line needs a space after it, or the last empty line would not show.
-  return html + escapeHtml(code.slice(last)) + ' ';
+  tokens.push({ kind: null, text: code.slice(last) + ' ' });
+  return tokens;
+}
+
+// The same parts as HTML with <span class="code-token-…"> around each one.
+export function highlightCode(code, language) {
+  return highlightTokens(code, language).map(token => (token.kind
+    ? `<span class="code-token-${token.kind}">${escapeHtml(token.text)}</span>`
+    : escapeHtml(token.text))).join('');
 }

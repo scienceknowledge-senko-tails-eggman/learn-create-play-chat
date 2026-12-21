@@ -6,6 +6,13 @@
  * Connects to: ./code-run.js
  */
 
+// Pyodide runs Python in the browser. On Vercel it is served through the same address
+// (see vercel.json), because the site only allows scripts from itself. The worker picks the
+// address itself, so a message can never point it somewhere else.
+const PYODIDE_CDN = 'https://cdn.jsdelivr.net/pyodide/v0.29.5/full/';
+const PYODIDE_ADDRESS = ['localhost', '127.0.0.1'].includes(self.location.hostname)
+  ? PYODIDE_CDN : new URL('/vendor/pyodide/', self.location.origin).href;
+
 let python = null;
 let answers = [];
 
@@ -15,9 +22,9 @@ function drawing(shape) {
   return (...values) => send('draw', { shape, values: values.map(value => (value?.toJs ? value.toJs() : value)) });
 }
 
-async function load(address) {
-  importScripts(address + 'pyodide.js');
-  python = await self.loadPyodide({ indexURL: address });
+async function load() {
+  importScripts(PYODIDE_ADDRESS + 'pyodide.js');
+  python = await self.loadPyodide({ indexURL: PYODIDE_ADDRESS });
   python.setStdout({ batched: text => send('print', { text }) });
   python.setStderr({ batched: text => send('error', { text }) });
   python.registerJsModule('draw', {
@@ -38,10 +45,12 @@ builtins.draw = draw
 }
 
 self.addEventListener('message', async event => {
+  // Only the page that started this worker can talk to it; a dedicated worker gets an empty origin.
+  if (event.origin && event.origin !== self.location.origin) return;
   const message = event.data || {};
   if (message.kind === 'load') {
     try {
-      await load(String(message.address));
+      await load();
       send('ready');
     } catch {
       send('load-error', { text: 'Python could not load. Check your internet connection and try again.' });

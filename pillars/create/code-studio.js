@@ -13,7 +13,7 @@
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
 import { createHelperAi } from './helper-ai.js';
-import { LANGUAGES, highlightCode } from './code-languages.mjs';
+import { LANGUAGES, highlightTokens } from './code-languages.mjs';
 import { reviewCode } from './code-coach.mjs';
 import { CANVAS_HEIGHT, CANVAS_WIDTH, drawShape, runCode } from './code-run.js';
 
@@ -172,8 +172,8 @@ function playSound(kind) {
 
 /* ---------- XP, levels, and achievements ---------- */
 
-function levelFor(xp) {
-  return Math.floor(Math.sqrt(xp / 25)) + 1;
+function levelFor(points) {
+  return Math.floor(Math.sqrt(points / 25)) + 1;
 }
 
 function renderProgress() {
@@ -240,10 +240,10 @@ function positionOf(index) {
   const style = getComputedStyle(input);
   measureContext.font = measureFont();
   const before = input.value.slice(0, index).split('\n');
-  const lineHeight = parseFloat(style.lineHeight) || settings.fontSize * settings.lineSpacing;
+  const lineHeight = Number.parseFloat(style.lineHeight) || settings.fontSize * settings.lineSpacing;
   return {
-    left: parseFloat(style.paddingLeft) + measureContext.measureText(before.at(-1)).width,
-    top: parseFloat(style.paddingTop) + (before.length - 1) * lineHeight,
+    left: Number.parseFloat(style.paddingLeft) + measureContext.measureText(before.at(-1)).width,
+    top: Number.parseFloat(style.paddingTop) + (before.length - 1) * lineHeight,
     height: lineHeight,
   };
 }
@@ -253,7 +253,7 @@ function sizeEditor() {
   measureContext.font = measureFont();
   const widest = Math.max(...lines.map(line => measureContext.measureText(line).width), 0);
   const style = getComputedStyle(input);
-  const lineHeight = parseFloat(style.lineHeight) || 28;
+  const lineHeight = Number.parseFloat(style.lineHeight) || 28;
   const width = Math.max(editor.clientWidth - gutter.offsetWidth, widest + 80);
   const height = Math.max(editor.clientHeight, (lines.length + 2) * lineHeight + 24);
   for (const layer of [input.parentElement, input, highlight, cursorLayer, effectsLayer]) {
@@ -269,7 +269,10 @@ function sizeEditor() {
 }
 
 function refreshEditor() {
-  highlight.innerHTML = highlightCode(input.value, language);
+  // Built from text nodes, so typed code can never become HTML.
+  highlight.replaceChildren(...highlightTokens(input.value, language).map(token => (token.kind
+    ? makeElement('span', `code-token-${token.kind}`, token.text)
+    : document.createTextNode(token.text))));
   sizeEditor();
   renderRemoteCursors();
   if (settings.coachLive) renderCoach();
@@ -386,8 +389,8 @@ function renderPaint() {
   context.globalCompositeOperation = 'source-over';
 }
 
-function setPainting(on) {
-  painting = on && !input.readOnly;
+function setPainting(turnOn) {
+  painting = turnOn && !input.readOnly;
   root.classList.toggle('is-painting', painting);
   paintButton.setAttribute('aria-pressed', String(painting));
   byName('paint-tools').hidden = !painting;
