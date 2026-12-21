@@ -15,7 +15,7 @@ import people
 import server
 
 SETTINGS = {"DISCORD_BOT_TOKEN": "discord-key", "DISCORD_CHANNEL_ID": "5",
-            "TELEGRAM_BOT_TOKEN": "telegram-key", "TELEGRAM_CHAT_ID": "-100"}
+            "TELEGRAM_BOT_TOKEN": "12:telegram-key", "TELEGRAM_CHAT_ID": "-100"}
 
 
 def discord_message(identifier, body, **changes):
@@ -55,7 +55,7 @@ class ChatBridgeTest(unittest.TestCase):
         return server.room_messages(self.db, room, {})["messages"]
 
     def deliver(self, update, secret=None):
-        secret = chat_bridge.telegram_secret("telegram-key") if secret is None else secret
+        secret = chat_bridge.telegram_secret("12:telegram-key") if secret is None else secret
         chat_bridge.receive_telegram(self.connect, secret, update)
 
     def test_rooms_stay_plain_links_until_the_bot_is_set_up(self):
@@ -99,6 +99,11 @@ class ChatBridgeTest(unittest.TestCase):
         self.deliver({"update_id": 2})
         self.assertEqual(self.messages("telegram"), [])
 
+    def test_a_wrong_telegram_key_never_reaches_the_address(self):
+        with mock.patch.object(chat_bridge, "send_json") as sent, self.assertRaises(server.ApiError):
+            chat_bridge.telegram_request("12:key/../other", "getMe", {})
+        sent.assert_not_called()
+
     def test_telegram_repeats_edits_and_photos(self):
         self.deliver(telegram_update(1, "Helo"))
         self.deliver(telegram_update(1, "Helo"))
@@ -119,10 +124,10 @@ class ChatBridgeTest(unittest.TestCase):
                          [("Member", "@everyone hi", "person")])
 
     def test_failed_sends_are_not_saved_and_fast_sends_are_limited(self):
-        with mock.patch.object(chat_bridge, "urlopen", side_effect=OSError("telegram-key")):
+        with mock.patch.object(chat_bridge, "urlopen", side_effect=OSError("12:telegram-key")):
             with self.assertRaises(server.ApiError) as failure:
                 chat_bridge.post_message(self.connect, "telegram", "telegram", "member", {"message": "Hello"})
-        self.assertNotIn("telegram-key", str(failure.exception))
+        self.assertNotIn("12:telegram-key", str(failure.exception))
         self.assertEqual(self.messages("telegram"), [])
         answers = [{"result": {"message_id": number}} for number in range(20)]
         with mock.patch.object(chat_bridge, "send_json", side_effect=answers):

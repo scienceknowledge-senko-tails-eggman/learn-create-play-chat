@@ -33,9 +33,9 @@ Without the four settings below, both rooms stay plain links. Keep the bot keys 
 | `DISCORD_BOT_TOKEN` | Discord Developer Portal → Bot. Turn on **Message Content Intent** too |
 | `DISCORD_CHANNEL_ID` | The channel to connect |
 | `TELEGRAM_BOT_TOKEN` | `@BotFather`. Also turn off **Group Privacy**, then remove the bot from the group and add it again |
-| `TELEGRAM_CHAT_ID` | `python3 tools/connect_telegram.py <key file>` lists it |
+| `TELEGRAM_CHAT_ID` | Put the key in `TELEGRAM_BOT_TOKEN`, then `python3 tools/connect_telegram.py` lists it |
 
-After Telegram's settings are live, run `python3 tools/connect_telegram.py <key file> --deliver-to https://learn-create-play-chat.vercel.app` once.
+After Telegram's settings are live, run `python3 tools/connect_telegram.py --deliver-to https://learn-create-play-chat.vercel.app` once.
 
 ## Pages & Scripts
 

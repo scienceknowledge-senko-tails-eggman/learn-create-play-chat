@@ -82,6 +82,9 @@ def discord_request(query="", payload=None):
 
 
 def telegram_request(token, method, payload):
+    # A bot key is digits, a colon, then letters, digits, "_" or "-". Nothing else may enter the address.
+    if not re.fullmatch(r"[0-9]+:[A-Za-z0-9_-]+", token):
+        raise ApiError(503, "The Telegram bot key is not valid.")
     return send_json(f"https://api.telegram.org/bot{token}/{method}", payload)["result"]
 
 
