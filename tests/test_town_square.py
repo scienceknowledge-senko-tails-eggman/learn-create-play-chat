@@ -1,0 +1,114 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+import governance
+import people
+import server
+import town_square
+
+
+class TownSquareTests(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(":memory:")
+        self.db.row_factory = sqlite3.Row
+        self.db.executescript(server.SCHEMA + people.SCHEMA + governance.SCHEMA + town_square.SCHEMA)
+
+    def tearDown(self):
+        self.db.close()
+
+    def add_person(self, user, github=True):
+        self.db.execute("INSERT INTO sessions VALUES (?, ?)", (user, user.title()))
+        self.db.execute("INSERT INTO accounts (user, handle) VALUES (?, ?)", (user, user))
+        if github:
+            self.db.execute("INSERT INTO connected_accounts VALUES ('github', ?, ?)", (f"github-{user}", user))
+        return user
+
+    def test_guests_can_read_but_need_github_to_write(self):
+        guest = self.add_person("guest", github=False)
+        overview = town_square.overview(self.db, None, {})
+        self.assertEqual(overview["ideas"], [])
+        self.assertFalse(overview["me"]["github"])
+        with self.assertRaises(town_square.ApiError) as caught:
+            town_square.add_idea(self.db, guest, {"title": "Dark mode", "body": "Please"})
+        self.assertEqual(caught.exception.status, 403)
+
+    def test_five_supporters_turn_an_idea_into_a_vote(self):
+        author = self.add_person("author")
+        ideas = town_square.add_idea(self.db, author, {"title": "Add a quiet room", "body": "No music, no voice."})["ideas"]
+        idea = ideas[0]["id"]
+        for number in range(town_square.SUPPORTS_TO_PROPOSE - 1):
+            town_square.support_idea(self.db, self.add_person(f"fan{number}"), {"idea": idea})
+        self.assertIsNone(town_square.list_ideas(self.db, author)[0]["proposalId"])
+        # Supporting twice still counts once.
+        town_square.support_idea(self.db, "fan0", {"idea": idea})
+        self.assertEqual(town_square.list_ideas(self.db, author)[0]["supports"], town_square.SUPPORTS_TO_PROPOSE - 1)
+
+        ideas = town_square.support_idea(self.db, self.add_person("last"), {"idea": idea})["ideas"]
+        self.assertEqual(ideas[0]["proposalId"], f"idea-{idea}")
+        proposal = self.db.execute("SELECT * FROM governance_proposals WHERE id = ?", (f"idea-{idea}",)).fetchone()
+        self.assertEqual(proposal["title"], "Add a quiet room")
+        self.assertEqual(town_square.roadmap(self.db)["next"][0]["title"], "Add a quiet room")
+
+    def test_comments_can_be_removed_by_their_author_or_a_moderation_steward(self):
+        author = self.add_person("author")
+        other = self.add_person("other")
+        steward = self.add_person("steward")
+        governance.insert_local_proposal(self.db, "site-1", title="Bigger buttons", summary="Easier to tap",
+                                         kind="feature", requester="author", ai_name=None, privacy="user", detail="test")
+        comments = town_square.add_comment(self.db, author, {"proposal": "site-1", "body": "Yes please"})["comments"]
+        self.assertEqual(comments[0]["authorLabel"], "@author")
+        with self.assertRaises(town_square.ApiError):
+            town_square.remove_comment(self.db, other, {"comment": comments[0]["id"]})
+        with self.assertRaises(town_square.ApiError):
+            town_square.join_stewards(self.db, steward, {"roles": ["owner"]})
+        town_square.join_stewards(self.db, steward, {"roles": ["moderation"], "note": "Evenings"})
+        self.assertEqual(town_square.list_stewards(self.db)[0]["roles"], ["moderation"])
+        remaining = town_square.remove_comment(self.db, steward, {"comment": comments[0]["id"]})["comments"]
+        self.assertEqual(remaining, [])
+
+    def test_comments_are_rate_limited(self):
+        author = self.add_person("author")
+        governance.insert_local_proposal(self.db, "site-1", title="Title", summary="Summary", kind="other",
+                                         requester="author", ai_name=None, privacy="user", detail="test")
+        for _ in range(town_square.COMMENTS_PER_MINUTE):
+            town_square.add_comment(self.db, author, {"proposal": "site-1", "body": "Hello"})
+        with self.assertRaises(town_square.ApiError) as caught:
+            town_square.add_comment(self.db, author, {"proposal": "site-1", "body": "Hello"})
+        self.assertEqual(caught.exception.status, 429)
+
+    def test_realities_keep_only_https_sites_with_github_code(self):
+        entries = [
+            {"name": "Good", "url": "https://good.vercel.app/", "repository": "https://github.com/someone/fork"},
+            {"name": "Plain", "url": "http://plain.example/", "repository": "https://github.com/someone/fork"},
+            {"name": "Script", "url": "javascript:alert(1)", "repository": "https://github.com/someone/fork"},
+            {"name": "Elsewhere", "url": "https://elsewhere.example/", "repository": "https://example.com/code"},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            listing = Path(folder) / "realities.json"
+            listing.write_text(json.dumps(entries))
+            with mock.patch.object(town_square, "REALITIES_FILE", listing):
+                self.assertEqual([item["name"] for item in town_square.load_realities()], ["Good"])
+
+    def test_the_shipped_realities_list_is_valid(self):
+        raw = json.loads(town_square.REALITIES_FILE.read_text())
+        self.assertEqual(len(town_square.load_realities()), len(raw))
+        self.assertEqual(raw[0]["name"], "Main")
+
+
+class HomepageOrderTests(unittest.TestCase):
+    def test_town_square_comes_before_everything_else_on_the_homepage(self):
+        page = (Path(__file__).resolve().parents[1] / "pillars" / "home" / "index.html").read_text()
+        square = page.index('id="town-square"')
+        self.assertLess(square, page.index('data-home-section="hero"'))
+        self.assertLess(square, page.index('data-home-section="destinations"'))
+        for tab in ("votes", "ideas", "roadmap", "stewards", "realities", "run-your-own"):
+            self.assertIn(f'data-square-tab="{tab}"', page)
+            self.assertIn(f'data-square-panel="{tab}"', page)
+
+
+if __name__ == "__main__":
+    unittest.main()

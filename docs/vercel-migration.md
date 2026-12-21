@@ -1,5 +1,7 @@
 # Run Learn Create Play Chat on Vercel
 
+To run your own copy on free accounts, start with [Run your own copy](run-your-own.md).
+
 Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. The production site is public at [learn-create-play-chat.vercel.app](https://learn-create-play-chat.vercel.app/). The GitHub repository triggers Vercel builds from `main`.
 
 ## Connect GitHub and the services

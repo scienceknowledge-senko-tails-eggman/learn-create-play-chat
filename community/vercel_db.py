@@ -130,13 +130,13 @@ class Connection:
 APP_SCHEMA = (
     server.SCHEMA + server.practice.SCHEMA + server.study.SCHEMA
     + server.people.SCHEMA + server.identity.SCHEMA + server.feedback.SCHEMA + server.governance.SCHEMA
-    + server.homepage_layouts.SCHEMA
+    + server.town_square.SCHEMA + server.homepage_layouts.SCHEMA
     + server.uploads.SCHEMA + server.discussion.SCHEMA + server.themes.SCHEMA + server.sync_data.SCHEMA
     + "CREATE TABLE IF NOT EXISTS app_schema (id INTEGER PRIMARY KEY, version INTEGER NOT NULL);"
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 10
+SCHEMA_VERSION = 11
 
 
 class Database:

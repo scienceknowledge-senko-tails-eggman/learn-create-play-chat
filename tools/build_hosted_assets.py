@@ -52,7 +52,7 @@ PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
 # Five-pillar grouping (Home · Learn · Create · Play · Chat) for top navigation & sidebar.
 HOME_NAV_LINKS = {
-    "index.html#votes": ("Votes", "Vote on live site changes and browse the public change history."),
+    "index.html#town-square": ("Town Square", "Vote on changes, share ideas, see the roadmap, meet stewards, and run your own copy."),
 }
 # Each game gets its own Play menu entry, so the menu shows what is inside Games.
 GAME_NAV_LINKS = {
@@ -66,7 +66,7 @@ GAME_NAV_LINKS = {
 NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS | GAME_NAV_LINKS
 PILLAR_GROUPS = (
     ("home", "Home", (
-        "index.html", "index.html#votes", "feedback.html", "account.html",
+        "index.html", "index.html#town-square", "feedback.html", "account.html",
     )),
     ("learn", "Learn", (
         "sessions.html", "study.html", "uploads.html",

@@ -23,7 +23,7 @@
       "name": "Home",
       "branch": "main",
       "folder": "pillars/home",
-      "summary": "Separate Home section with Welcome hero, community voting & announcements, feedback, account, and top-bar native app downloads.",
+      "summary": "Separate Home section led by the Town Square (community votes, ideas, roadmap, stewards, realities, and run-your-own), then the Welcome hero, feedback, account, and top-bar native app downloads.",
       "pages": [
         "index.html",
         "feedback.html",
@@ -33,6 +33,7 @@
       ],
       "backendModules": [
         "community/governance.py",
+        "community/town_square.py",
         "community/homepage_layouts.py",
         "community/feedback.py",
         "community/identity.py",

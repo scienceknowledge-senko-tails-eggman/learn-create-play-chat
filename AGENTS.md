@@ -18,7 +18,7 @@ Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-pla
 
 | Pillar | Folder | Branch | What lives here |
 | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Separate Home section (`Home`, `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
+| **Home** | `pillars/home/` | `main` | Separate Home section (`Town Square` with `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
 | **Learn** | `pillars/learn/` | `pillar/learn` | `Sessions & Subjects` (14 3D+Video topics + live sessions), `Study & 3D Books`, `Learning Library` (uploads, languages, religion) |
 | **Create** | `pillars/create/` | `pillar/create` | Unified embedded `Media Studio` (Drawing, Images, Video, Sound & Music), embedded `Dashboards`, `Theme Library`, `Terminal & AI` |
 | **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), each with its own menu entry |
@@ -57,22 +57,25 @@ npm run build
 
 ## 6. AI Changes Need Approval in Votes (Guardrail)
 
-Every pull request shows up in **Votes** on the home page. A change made with an AI agent merges only after:
+This project is run by its community, not by one person. Every pull request shows up in **Votes** in the **Town Square** at the top of the home page. A change made with an AI agent merges only after the community approves it:
 
-- **the owner approves it in Votes**, or **10 community members approve it**. The community can still reject with 10 votes, even over the owner.
+- **10 approvals** apply a change, and **10 rejections** stop it.
+- **The 7-day rule:** after 7 days open, a change with at least **3 voters** goes the way most of them voted. Ties wait.
+- **One GitHub account, one vote.** Only people signed in with GitHub can vote.
+- **The owner cannot approve alone.** The owner can only **pause a change for safety** (leaked secrets, malware, illegal content), with a public reason. Votes keep counting, and the result applies when the pause ends.
 
 Rules for AI agents:
 
 1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
 2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. Pushing new commits after approval needs a new approval, unless they only bring in `main` and the PR's own file changes stay exactly the same.
-   - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the owner or the community approves, even when nobody is around. Votes start the check right away.
-3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the owner settings in `community/governance.py`, `tools/check_names.py`, or `tools/check_pr_description.py` to get around it.
+   - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the community approves, even when nobody is around. Votes start the check right away.
+3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the voting rules and owner settings in `community/governance.py`, `tools/check_names.py`, or `tools/check_pr_description.py` to get around it.
 4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
 5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and pillars/learn/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the pillar and the guidelines you followed. `Regression tests` fails until the pillar and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
-6. **One open PR at a time.** Finish (merge or close) your PR before opening the next one, unless the owner asks for more. If several are open, merge them in the order they were opened, and tell the owner which one to approve first.
-7. **Ask for approval only when every check is green.** Wait for `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL` to pass, fix any finding, and only then tell the owner "ready to approve in Votes".
-8. **Never push to an approved PR without asking.** A new commit cancels the approval. If a check fails after the owner approved, stop, explain the problem in plain words, and ask before pushing a fix.
-9. **Report back plainly.** When done, tell the owner: what changed for people using the site, the checks you ran, which guidelines you followed, and what they need to do next (if anything).
+6. **One open PR at a time.** Finish (merge or close) your PR before opening the next one, unless the person you work for asks for more. If several are open, merge them in the order they were opened, and say which one the community should vote on first.
+7. **Ask for votes only when every check is green.** Wait for `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL` to pass, fix any finding, and only then say "ready for the community vote in the Town Square".
+8. **Never push to an approved PR without asking.** A new commit cancels the approval. If a check fails after the community approved, stop, explain the problem in plain words, and ask before pushing a fix.
+9. **Report back plainly.** When done, tell the person you work for: what changed for people using the site, the checks you ran, which guidelines you followed, and what they need to do next (if anything).
 
 ## 7. Easy to Maintain (Humans & AI)
 

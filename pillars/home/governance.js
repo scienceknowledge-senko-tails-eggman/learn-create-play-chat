@@ -1,15 +1,16 @@
 /*
- * Home Pillar — Community Voting & Announcements
- * What it does: Shows active site proposals, lets people vote and confirm
- * choices after the timer, and displays the public change history log.
+ * Home Pillar — Votes, the heart of the Town Square
+ * What it does: Shows proposed site changes, lets people signed in with GitHub vote and
+ * confirm after the timer, holds a discussion under each change, and shows the public history.
+ * The community decides: 10 approvals, or most of 3+ voters after 7 days. The owner can only
+ * pause a change for safety, with a public reason.
  * Branch: main (Home pillar)
- * Connects to: /api/governance, ./api.js, ./i18n.js
+ * Connects to: /api/governance, /api/square/comments, ./api.js, ./i18n.js
  */
 
 import { request } from './api.js';
 import { t } from './i18n.js';
 
-const VIEW_STORAGE_KEY = 'lcpc:governance-view';
 const REFRESH_INTERVAL_MS = 120000;
 
 function makeElement(tag, text, className) {
@@ -29,26 +30,6 @@ function safeGitHubUrl(raw) {
     // Ignore malformed URLs.
   }
   return null;
-}
-
-function readViewPreference() {
-  try {
-    const saved = localStorage.getItem(VIEW_STORAGE_KEY);
-    if (saved === 'minimized' || saved === 'hidden' || saved === 'expanded') {
-      return saved;
-    }
-  } catch {
-    // Default to compact banner so live votes stay visible without crowding the hero.
-  }
-  return 'minimized';
-}
-
-function saveViewPreference(mode) {
-  try {
-    localStorage.setItem(VIEW_STORAGE_KEY, mode);
-  } catch {
-    // Preference still applies for the current page session.
-  }
 }
 
 function formatCountdown(seconds) {
@@ -116,41 +97,37 @@ function renderLogList(logs, includeProposalTitle) {
 }
 
 function mountGovernance(root) {
-  let viewMode = readViewPreference();
   let activeFilter = 'all';
   let latestData = null;
   let sessionReady = false;
   let busyId = null;
   let finalizePending = false;
   const openDetailsIds = new Set();
+  const openCommentIds = new Set();
+  // Comments and unsent drafts survive the regular refresh, which redraws every card.
+  const commentCache = new Map();
+  const commentDrafts = new Map();
+  const pauseDrafts = new Map();
   const countdownNodes = new Map();
-
-  const restoreBar = makeElement('div', undefined, 'governance-hidden-restore');
-  const restoreButton = makeElement('button', t('Show site changes & votes'), 'tool-button');
-  restoreButton.type = 'button';
-  restoreBar.append(restoreButton);
-  root.after(restoreBar);
 
   const bar = makeElement('div', undefined, 'governance-bar');
   const barTitle = makeElement('div', undefined, 'governance-bar-title');
   const dot = makeElement('span', undefined, 'governance-live-dot');
   dot.setAttribute('aria-hidden', 'true');
-  const heading = makeElement('h2', t('Site Changes & Votes'));
+  const heading = makeElement('h3', t('Votes'));
   heading.id = 'governance-heading';
-  const rulePill = makeElement('span', t('10 Yes votes apply it · 10 No votes cancel it · Timer to confirm'), 'governance-rule-pill');
+  const rulePill = makeElement('span', t('10 Yes apply it · 10 No stop it · After 7 days, most of 3+ voters decides · 1 GitHub account = 1 vote'), 'governance-rule-pill');
   barTitle.append(dot, heading, rulePill);
 
   const controls = makeElement('div', undefined, 'governance-bar-controls');
   const proposeLink = makeElement('a', t('Suggest a change'), 'tool-button');
   proposeLink.href = './feedback.html';
-  const minimizeButton = makeElement('button', t('Smaller'), 'tool-button');
-  minimizeButton.type = 'button';
-  const hideButton = makeElement('button', t('Hide'), 'tool-button');
-  hideButton.type = 'button';
-  controls.append(proposeLink, minimizeButton, hideButton);
+  const signInLink = makeElement('a', t('Sign in with GitHub to vote'), 'primary');
+  signInLink.href = './account.html';
+  signInLink.hidden = true;
+  controls.append(signInLink, proposeLink);
   bar.append(barTitle, controls);
 
-  const miniSummary = makeElement('div', undefined, 'governance-mini-summary');
   const body = makeElement('div', undefined, 'governance-body');
   const toolbar = makeElement('div', undefined, 'governance-toolbar');
   const filtersWrap = makeElement('div', undefined, 'governance-filters');
@@ -165,6 +142,7 @@ function mountGovernance(root) {
     ['in_progress', t('Open')],
     ['approved', t('Approved')],
     ['denied', t('Not approved')],
+    ['paused', t('Paused for safety')],
     ['history', t('Past Votes & History')],
   ];
   const filterButtons = new Map();
@@ -191,34 +169,7 @@ function mountGovernance(root) {
   });
   toolbar.append(filtersWrap, refreshButton);
   body.append(toolbar, statusLine, listWrap, historyWrap);
-  root.replaceChildren(bar, miniSummary, body);
-
-  function applyViewMode() {
-    root.hidden = viewMode === 'hidden';
-    restoreBar.hidden = viewMode !== 'hidden';
-    miniSummary.hidden = viewMode !== 'minimized';
-    body.hidden = viewMode !== 'expanded';
-    minimizeButton.textContent = viewMode === 'minimized' ? t('Open') : t('Smaller');
-    minimizeButton.setAttribute('aria-expanded', viewMode === 'expanded' ? 'true' : 'false');
-  }
-
-  minimizeButton.addEventListener('click', () => {
-    viewMode = viewMode === 'minimized' ? 'expanded' : 'minimized';
-    saveViewPreference(viewMode);
-    applyViewMode();
-  });
-
-  hideButton.addEventListener('click', () => {
-    viewMode = 'hidden';
-    saveViewPreference(viewMode);
-    applyViewMode();
-  });
-
-  restoreButton.addEventListener('click', () => {
-    viewMode = 'expanded';
-    saveViewPreference(viewMode);
-    applyViewMode();
-  });
+  root.replaceChildren(bar, body);
 
   async function ensureSession() {
     if (sessionReady) return;
@@ -253,28 +204,156 @@ function mountGovernance(root) {
     }
   }
 
-  async function handleOwnerDecision(proposal, decision) {
+  async function handleSafetyPause(proposal, decision) {
     if (busyId) return;
+    const reason = (pauseDrafts.get(proposal.id) || '').trim();
+    if (decision === 'paused' && !reason) {
+      statusLine.textContent = t('Write a public reason before pausing a change.');
+      return;
+    }
     busyId = proposal.id;
     renderProposals();
     try {
       await ensureSession();
-      const next = proposal.ownerDecision === decision ? 'clear' : decision;
       const result = await request('/api/governance/owner', {
         proposalId: proposal.id,
-        decision: next,
+        decision,
+        reason,
       });
+      pauseDrafts.delete(proposal.id);
       if (result?.proposal && latestData) {
         latestData.proposals = latestData.proposals.map((item) =>
           item.id === result.proposal.id ? result.proposal : item);
       }
       statusLine.textContent = '';
     } catch (error) {
-      statusLine.textContent = error?.message || t('Could not update owner decision.');
+      statusLine.textContent = error?.message || t('Could not update the safety pause.');
     } finally {
       busyId = null;
       renderProposals();
     }
+  }
+
+  async function loadComments(proposalId) {
+    try {
+      const result = await request(`/api/square/comments?proposal=${encodeURIComponent(proposalId)}`);
+      commentCache.set(proposalId, result.comments || []);
+    } catch (error) {
+      commentCache.set(proposalId, { error: error?.message || t('Comments are unavailable right now.') });
+    }
+    renderProposals();
+  }
+
+  async function sendComment(proposalId, path, payload) {
+    try {
+      await ensureSession();
+      const result = await request(path, payload);
+      commentCache.set(proposalId, result.comments || []);
+      if (path === '/api/square/comments') commentDrafts.delete(proposalId);
+    } catch (error) {
+      statusLine.textContent = error?.message || t('Could not save your comment.');
+    }
+    renderProposals();
+  }
+
+  function renderComments(proposal) {
+    const cached = commentCache.get(proposal.id);
+    const details = makeElement('details', undefined, 'proposal-comments');
+    details.open = openCommentIds.has(proposal.id);
+    const count = Array.isArray(cached) ? ` (${cached.length})` : '';
+    details.append(makeElement('summary', `${t('Discuss this change')}${count}`));
+    details.addEventListener('toggle', () => {
+      if (details.open) {
+        openCommentIds.add(proposal.id);
+        if (!commentCache.has(proposal.id)) loadComments(proposal.id).catch(() => {});
+      } else {
+        openCommentIds.delete(proposal.id);
+      }
+    });
+    if (!details.open) return details;
+
+    if (!cached) {
+      details.append(makeElement('p', t('Loading comments…'), 'governance-log-detail'));
+      return details;
+    }
+    if (cached.error) {
+      details.append(makeElement('p', cached.error, 'governance-log-detail'));
+      return details;
+    }
+    const list = makeElement('ul', undefined, 'proposal-comment-list');
+    for (const comment of cached) {
+      const item = makeElement('li', undefined, 'proposal-comment');
+      const meta = makeElement('span', `${comment.authorLabel} · ${formatTimestamp(comment.created)}`, 'governance-log-meta');
+      const words = makeElement('p', comment.body);
+      words.dir = 'auto';
+      item.append(meta, words);
+      if (comment.removable) {
+        const removeButton = makeElement('button', t('Remove'), 'tool-button');
+        removeButton.type = 'button';
+        removeButton.addEventListener('click', () => {
+          sendComment(proposal.id, '/api/square/comments/remove', { comment: comment.id }).catch(() => {});
+        });
+        item.append(removeButton);
+      }
+      list.append(item);
+    }
+    if (!cached.length) list.append(makeElement('li', t('No comments yet. Start the conversation.'), 'governance-log-detail'));
+    details.append(list);
+
+    if (!latestData?.canVote) {
+      const signIn = makeElement('a', t('Sign in with GitHub to join the discussion'));
+      signIn.href = './account.html';
+      details.append(signIn);
+      return details;
+    }
+    const form = makeElement('form', undefined, 'proposal-comment-form');
+    const label = makeElement('label', t('Your comment'));
+    const box = makeElement('textarea');
+    box.maxLength = 1000;
+    box.rows = 2;
+    box.value = commentDrafts.get(proposal.id) || '';
+    box.addEventListener('input', () => commentDrafts.set(proposal.id, box.value));
+    label.append(box);
+    const sendButton = makeElement('button', t('Post comment'), 'tool-button');
+    sendButton.type = 'submit';
+    form.append(label, sendButton);
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      if (!box.value.trim()) return;
+      sendComment(proposal.id, '/api/square/comments', { proposal: proposal.id, body: box.value }).catch(() => {});
+    });
+    details.append(form);
+    return details;
+  }
+
+  function renderSafetyPause(proposal) {
+    const pauseBar = makeElement('div', undefined, 'proposal-owner-bar');
+    if (proposal.ownerDecision === 'paused') {
+      pauseBar.append(makeElement('span', t('You paused this change for safety. Lifting the pause lets the vote decide again.')));
+      const liftButton = makeElement('button', t('Lift safety pause'), 'tool-button');
+      liftButton.type = 'button';
+      liftButton.disabled = busyId === proposal.id;
+      liftButton.addEventListener('click', () => {
+        handleSafetyPause(proposal, 'clear').catch(() => {});
+      });
+      pauseBar.append(liftButton);
+      return pauseBar;
+    }
+    const label = makeElement('label', t('Owner safety pause (only for safety or legal problems). Public reason:'));
+    const reasonInput = makeElement('input');
+    reasonInput.type = 'text';
+    reasonInput.maxLength = 200;
+    reasonInput.value = pauseDrafts.get(proposal.id) || '';
+    reasonInput.addEventListener('input', () => pauseDrafts.set(proposal.id, reasonInput.value));
+    label.append(reasonInput);
+    const pauseButton = makeElement('button', t('Pause for safety'), 'tool-button');
+    pauseButton.type = 'button';
+    pauseButton.disabled = busyId === proposal.id;
+    pauseButton.addEventListener('click', () => {
+      handleSafetyPause(proposal, 'paused').catch(() => {});
+    });
+    pauseBar.append(label, pauseButton);
+    return pauseBar;
   }
 
   function renderCountdownBox(proposal) {
@@ -340,6 +419,12 @@ function mountGovernance(root) {
       card.append(summary);
     }
 
+    if (proposal.pauseReason) {
+      const pauseNote = makeElement('p', `${t('Paused for safety')}: ${proposal.pauseReason}`, 'proposal-pause-note');
+      pauseNote.dir = 'auto';
+      card.append(pauseNote);
+    }
+
     if (proposal.confirming && proposal.confirmUntil) {
       card.append(renderCountdownBox(proposal));
     }
@@ -365,7 +450,8 @@ function mountGovernance(root) {
     const votes = makeElement('div', undefined, 'proposal-votes');
     const approveButton = makeElement('button', undefined, `vote-btn is-approve${proposal.myVote === 'approve' ? ' is-active' : ''}`);
     approveButton.type = 'button';
-    approveButton.disabled = !proposal.canVote || busyId === proposal.id;
+    const mayVote = proposal.canVote && Boolean(latestData?.canVote);
+    approveButton.disabled = !mayVote || busyId === proposal.id;
     const approveFill = makeElement('span', undefined, 'vote-btn-fill');
     approveFill.style.width = `${proposal.approvalPct}%`;
     approveButton.append(
@@ -379,7 +465,7 @@ function mountGovernance(root) {
 
     const rejectButton = makeElement('button', undefined, `vote-btn is-reject${proposal.myVote === 'reject' ? ' is-active' : ''}`);
     rejectButton.type = 'button';
-    rejectButton.disabled = !proposal.canVote || busyId === proposal.id;
+    rejectButton.disabled = !mayVote || busyId === proposal.id;
     const rejectFill = makeElement('span', undefined, 'vote-btn-fill');
     rejectFill.style.width = `${proposal.rejectionPct}%`;
     rejectButton.append(
@@ -416,27 +502,11 @@ function mountGovernance(root) {
     if (logs.length) {
       details.append(renderLogList(logs, false));
     }
-    if (isOwner && proposal.canVote) {
-      const ownerBar = makeElement('div', undefined, 'proposal-owner-bar');
-      ownerBar.append(makeElement('span', t('Owner shortcut (community can override with 10 votes):')));
-      const ownerApprove = makeElement('button', proposal.ownerDecision === 'approved' ? t('Clear owner approval') : t('Owner approve'), 'tool-button');
-      ownerApprove.type = 'button';
-      ownerApprove.disabled = busyId === proposal.id;
-      ownerApprove.addEventListener('click', () => {
-        handleOwnerDecision(proposal, 'approved').catch(() => {});
-      });
-      const ownerDeny = makeElement('button', proposal.ownerDecision === 'denied' ? t('Clear owner denial') : t('Owner deny'), 'tool-button');
-      ownerDeny.type = 'button';
-      ownerDeny.disabled = busyId === proposal.id;
-      ownerDeny.addEventListener('click', () => {
-        handleOwnerDecision(proposal, 'denied').catch(() => {});
-      });
-      ownerBar.append(ownerApprove, ownerDeny);
-      card.append(ownerBar);
+    if (isOwner && proposal.githubState !== 'merged' && !proposal.finalOutcome) {
+      card.append(renderSafetyPause(proposal));
     }
 
-    card.append(details);
-
+    card.append(details, renderComments(proposal));
 
     const footer = makeElement('div', undefined, 'proposal-footer');
     footer.append(makeElement('span', proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized')));
@@ -455,18 +525,7 @@ function mountGovernance(root) {
   function renderProposals() {
     countdownNodes.clear();
     const proposals = latestData?.proposals || [];
-    const activeCount = proposals.filter((item) => item.status === 'in_progress').length;
-    const lead = proposals[0];
-
-    miniSummary.replaceChildren();
-    if (lead) {
-      miniSummary.append(
-        makeElement('span', `${activeCount} ${t('in progress')} · ${t('Latest')}: ${lead.title}`),
-        makeElement('span', `${lead.statusLabel} · ${lead.progressPct}%`, 'governance-mini-progress'),
-      );
-    } else {
-      miniSummary.append(makeElement('span', t('No proposed site changes yet. Submit one in Feedback!')));
-    }
+    signInLink.hidden = !latestData || Boolean(latestData.canVote);
 
     if (activeFilter === 'history') {
       listWrap.hidden = true;
@@ -522,6 +581,8 @@ function mountGovernance(root) {
     try {
       const data = await request(fresh ? '/api/governance?fresh=1' : '/api/governance');
       latestData = data;
+      // Do not redraw while someone is typing a comment or a pause reason.
+      if (root.contains(document.activeElement) && document.activeElement.matches('textarea, input')) return;
       renderProposals();
     } catch (error) {
       if (!latestData) {
@@ -530,14 +591,13 @@ function mountGovernance(root) {
     }
   }
 
-  applyViewMode();
   loadGovernance().catch(() => {});
   globalThis.addEventListener('lcpc:governance-refresh', () => {
     loadGovernance().catch(() => {});
   });
   setInterval(tickCountdowns, 1000);
   setInterval(() => {
-    if (!document.hidden && viewMode !== 'hidden') {
+    if (!document.hidden && !root.closest('[hidden]')) {
       loadGovernance().catch(() => {});
     }
   }, REFRESH_INTERVAL_MS);

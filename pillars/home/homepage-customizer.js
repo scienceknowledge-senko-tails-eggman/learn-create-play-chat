@@ -15,7 +15,7 @@ const SYNC_KEY = 'lcpc:homepage-sync-v1';
 const SYNC_INTERVAL_MS = 120000;
 
 const SECTION_LABELS = {
-  governance: 'Live Site Changes & Voting',
+  governance: 'Town Square (votes, ideas, roadmap)',
   hero: 'Welcome Hero & 3D Clubhouse',
   shortcuts: 'Personal Note & Quick Bar',
   destinations: 'Main Page Options (Learn, Create, Play, Chat)',
@@ -67,7 +67,7 @@ const PRESETS = [
       subtitle: 'Focused on games, voice rooms, music, and the 3D world.',
       note: '',
       heroStyle: 'compact',
-      sections: ['hero', 'destinations', 'governance', 'shortcuts'],
+      sections: ['governance', 'hero', 'destinations', 'shortcuts'],
       hiddenSections: ['shortcuts'],
       shortcuts: ['games', 'chat', 'music', 'computer'],
       filterNavigation: true,
@@ -81,7 +81,7 @@ const PRESETS = [
       subtitle: 'Focused on subjects, sessions, notebooks, 3D books, and languages.',
       note: 'One step at a time — take breaks whenever you need.',
       heroStyle: 'minimal',
-      sections: ['hero', 'shortcuts', 'destinations', 'governance'],
+      sections: ['governance', 'hero', 'shortcuts', 'destinations'],
       hiddenSections: [],
       shortcuts: ['learn', 'study', 'languages', 'sessions', 'books', 'uploads'],
       filterNavigation: true,
@@ -95,7 +95,7 @@ const PRESETS = [
       subtitle: 'Drawing, sound & music, video, dashboards, and shared listening rooms.',
       note: '',
       heroStyle: 'compact',
-      sections: ['hero', 'destinations', 'governance', 'shortcuts'],
+      sections: ['governance', 'hero', 'destinations', 'shortcuts'],
       hiddenSections: ['shortcuts'],
       shortcuts: ['create', 'dashboards', 'themes', 'terminal', 'music', 'chat'],
       filterNavigation: false,

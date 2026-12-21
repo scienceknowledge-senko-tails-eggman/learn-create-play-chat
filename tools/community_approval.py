@@ -1,8 +1,9 @@
 """Community approval check for AI-made pull requests.
 
 What it does: Sets a "Community approval" commit status on each open PR. A PR made with
-an AI agent passes only after the owner approves it in Votes, or the community approves
-it with 10 votes. Other PRs pass right away.
+an AI agent passes only after the community approves it in the Town Square: 10 approvals,
+or, after 7 days, most of at least 3 voters (one GitHub account, one vote). The owner can
+only pause a change for safety, never approve it alone. Other PRs pass right away.
 Branch: main (runs from .github/workflows/community-approval.yml)
 Connects to: community/governance.py (AI names), /api/governance (live votes)
 
@@ -24,6 +25,7 @@ from governance import AI_PATTERNS, parse_proposal_marker  # noqa: E402
 API = "https://api.github.com"
 STATUS_CONTEXT = "Community approval"
 VOTES_URL = "https://learn-create-play-chat.vercel.app/#votes"
+WAITING_RULE = "needs 10 community approvals in Votes, or most of 3+ voters after 7 days."
 # Lines that name the tool that wrote a change. Only these are searched, so a normal
 # word like "cursor" in a title never marks a PR as AI-made.
 AI_CREDIT_LINE = re.compile(r"^\s*(co-authored-by:|generated with|made with|assisted-by:|written by|ai:)(.*)$",
@@ -91,10 +93,12 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False):
         return "success", "Not an AI-made change."
     if proposal is None:
         return "pending", f"{ai_name} change: waiting for it to appear in Votes."
+    if proposal.get("ownerDecision") == "paused":
+        reason = proposal.get("pauseReason") or "no reason given"
+        return "failure", f"Paused for safety: {reason}"
     final = proposal.get("finalOutcome")
-    owner = proposal.get("ownerDecision")
     if final == "denied":
-        return "failure", "The community voted no (10 rejections)."
+        return "failure", "The community voted no."
     if final == "approved":
         approved_at = parse_time(proposal.get("finalizedAt"))
         if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
@@ -102,16 +106,7 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False):
                 return "success", "Approved by the community vote. Only main was brought in since."
             return "pending", "New commits came after the community vote. A new approval is needed."
         return "success", "Approved by the community vote."
-    if owner == "denied":
-        return "failure", "The owner said no in Votes. 10 community approvals can still pass it."
-    if owner == "approved":
-        approved_at = parse_time(proposal.get("ownerDecidedAt"))
-        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
-            if same_changes:
-                return "success", "Approved by the owner in Votes. Only main was brought in since."
-            return "pending", "New commits came after the owner approved. Approve again in Votes."
-        return "success", "Approved by the owner in Votes."
-    return "pending", f"{ai_name} change: needs owner approval or 10 community approvals in Votes."
+    return "pending", f"{ai_name} change: {WAITING_RULE}"
 
 
 def call(method, url, token=None, payload=None):
@@ -204,7 +199,8 @@ def main():
     options = parser.parse_args()
     token = os.environ["GITHUB_TOKEN"]
     repository = os.environ["GITHUB_REPOSITORY"]
-    site = os.environ.get("SITE_URL", "https://learn-create-play-chat.vercel.app")
+    # A fork sets the SITE_URL Actions variable so its check reads its own Town Square.
+    site = os.environ.get("SITE_URL") or "https://learn-create-play-chat.vercel.app"
 
     if options.pull:
         pulls = [call("GET", f"{API}/repos/{repository}/pulls/{options.pull}", token)]

@@ -30,6 +30,7 @@ import identity
 import study
 import sync_data
 import themes
+import town_square
 import uploads
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -450,6 +451,7 @@ GET_ROUTES = {
     **discussion.GET_ROUTES,
     **themes.GET_ROUTES,
     **homepage_layouts.GET_ROUTES,
+    **town_square.GET_ROUTES,
     "/api/rooms": lambda db, user, data: {"rooms": list_rooms(db, user)},
     "/api/messages": read_messages,
     "/api/account/options": lambda db, user, data: identity.options(db, user),
@@ -464,6 +466,7 @@ POST_ROUTES = {
     **discussion.POST_ROUTES,
     **themes.POST_ROUTES,
     **homepage_layouts.POST_ROUTES,
+    **town_square.POST_ROUTES,
     "/api/name": set_name,
     "/api/sync/progress": sync_data.progress,
     "/api/media/suggest/prepare": media_studio.prepare_suggestion,
@@ -629,7 +632,7 @@ class Handler(SimpleHTTPRequestHandler):
                     token = None
                     if url.path not in routes:
                         raise ApiError(404, "This action is unavailable.")
-                    if not session and url.path not in (themes.PUBLIC_ROUTES | homepage_layouts.PUBLIC_ROUTES):
+                    if not session and url.path not in (themes.PUBLIC_ROUTES | homepage_layouts.PUBLIC_ROUTES | town_square.PUBLIC_ROUTES):
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
                     if url.path == "/api/presence":
                         data = {**data, "_session_interface": session["client"]}
@@ -977,7 +980,7 @@ def main():
     args.database.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     with closing(connect(args.database)) as db, db:
         db.execute("PRAGMA journal_mode=WAL")
-        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + homepage_layouts.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
+        db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + town_square.SCHEMA + homepage_layouts.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         governance.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
