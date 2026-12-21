@@ -24,3 +24,11 @@ class WorkspaceNavigationTests(unittest.TestCase):
                 self.assertNotIn("mobile-sheet-actions", page)
                 self.assertEqual(bar.count('class="workspace-capsule-link"'), 5)
                 self.assertEqual(page.count('class="mobile-tab"'), 5)
+
+    def test_home_has_one_tab_per_topic_and_no_duplicate_intro_buttons(self):
+        page = build_hosted_assets.render_vercel("index.html")
+        intro = page.split('class="town-square-intro">')[1].split('class="town-square-tabs"')[0]
+        self.assertNotIn("<a ", intro)
+        for topic in ("votes", "ideas", "roadmap", "stewards", "realities", "run-your-own"):
+            self.assertEqual(page.count(f'data-square-tab="{topic}"'), 1)
+            self.assertEqual(page.count(f'data-square-panel="{topic}"'), 1)

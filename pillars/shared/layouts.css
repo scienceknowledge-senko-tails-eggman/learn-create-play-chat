@@ -138,59 +138,30 @@ dialog[open] {
 /* ==========================================================================
    Staged One-Thing-At-A-Time Home Navigation
    ========================================================================== */
-.home-stage-bar {
+#library .home-stage-bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
-  margin: 14px 0 12px;
+  justify-content: flex-end;
+  margin-block: .75rem;
 }
-.sanctuary-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-  border: 1px solid var(--line, #e2dcd1);
-  background: var(--theme-surface, #fdfbf7);
-  box-shadow: var(--shadow-soft, 0 4px 14px rgba(34, 31, 43, 0.04));
-  max-width: 100%;
-  overflow-x: auto;
-  scrollbar-width: none;
+.home-stage-bar select {
+  font: inherit;
+  font-weight: 600;
+  font-size: .9rem;
+  min-height: 44px;
+  padding-inline: .7rem;
+  border: 1px solid var(--line, currentColor);
+  border-radius: .7rem;
+  background: var(--theme-surface, Canvas);
+  color: var(--theme-surface-ink, CanvasText);
 }
-.sanctuary-tabs::-webkit-scrollbar { display: none; }
-.sanctuary-tab {
-  flex: none;
-  min-height: 36px;
-  padding: 6px 14px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted, #5d586b);
-  font-size: .85rem;
-  font-weight: 700;
-  transition: background-color .18s ease, color .18s ease, transform .18s ease;
-}
-@media (max-width: 480px) {
-  .home-stage-bar .sanctuary-tabs {
-    flex-wrap: wrap;
-    border-radius: 22px;
-    justify-content: center;
-    gap: 2px;
+@media (min-width: 375px) {
+  html:not([data-site-layout="bento"]) #library .home-stage-bar:not([data-view="explore"]):has(~ #town-square:not([hidden])) {
+    float: inline-end;
+    margin: clamp(.85rem, 3vw, 2rem);
+    position: relative;
+    z-index: 1;
   }
-  .home-stage-bar .sanctuary-tab { padding-inline: clamp(5px, 2vw, 10px); }
 }
-.sanctuary-tab:hover {
-  color: var(--text, #221f2b);
-  background: var(--theme-tint, #f1ede5);
-}
-.sanctuary-tab[aria-selected="true"] {
-  background: var(--theme-accent, #3f528c);
-  color: var(--theme-accent-ink, #fdfbf7);
-  box-shadow: 0 3px 10px rgba(34, 31, 43, 0.18);
-}
-
 .is-stage-hidden { display: none !important; }
 .is-stage-entering {
   animation: stage-enter .28s cubic-bezier(.22, 1, .36, 1);
@@ -898,4 +869,12 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
+}
+
+/* Align the Home content with the floating navigation in the Simple layout. */
+@media (min-width: 861px) {
+  html[data-site-layout="sanctuary"][data-experience="home"] main#main.shell {
+    width: min(1040px, calc(100% - 32px));
+    margin-inline: auto;
+  }
 }

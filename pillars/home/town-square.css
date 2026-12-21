@@ -1,83 +1,53 @@
 /* Home Pillar — Town Square: the community hub shown first on the homepage. */
 
-.town-square {
-  margin-block: 14px 22px;
-  border: 1px solid var(--line, #e2dcd1);
-  border-radius: 22px;
-  background: var(--theme-surface, #fcfbf8);
-  box-shadow: var(--shadow-soft, 0 6px 20px rgba(34, 31, 43, 0.05));
-  overflow: hidden;
+#town-square {
+  margin-block: 1rem 1.5rem;
+  background: var(--theme-surface, Canvas);
+  color: var(--theme-surface-ink, CanvasText);
+  border: 1px solid var(--line, currentColor);
+  border-radius: 1.15rem;
+  padding: clamp(.85rem, 3vw, 2rem);
 }
-
-.town-square-intro {
-  padding: 22px 22px 14px;
-  background: var(--theme-tint, #efece5);
-}
-
-.town-square-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 6px;
-  font-size: .8rem;
-  font-weight: 760;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--purple, #4a558c);
-}
-
 .town-square-intro h2 {
-  margin: 0 0 6px;
-  font-size: clamp(1.8rem, 4.4vw, 2.8rem);
-  line-height: 1.05;
-  color: var(--text, #221f2b);
+  margin: 0;
+  font-size: clamp(1.65rem, 3vw, 2.2rem);
+  line-height: 1.2;
+  letter-spacing: -.035em;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
 }
-
-.town-square-intro p {
-  max-width: 62ch;
-  margin: 0 0 12px;
-  color: var(--text, #221f2b);
-}
-
+.town-square-intro p { clear: both; line-height: 1.5; margin: .4rem 0 1rem; }
 .town-square-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  padding: 10px 16px;
-  border-block: 1px solid var(--line, #e2dcd1);
+  gap: .25rem;
+  border-block-end: 1px solid var(--line, currentColor);
 }
-
 .town-square-tabs [role="tab"] {
-  min-height: 40px;
-  padding: 6px 14px;
-  border: 1px solid var(--line, #dad3c7);
-  border-radius: 999px;
+  min-height: 46px;
+  padding: .55rem .85rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
   background: transparent;
-  color: var(--text, #221f2b);
+  color: inherit;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
-
+.town-square-tabs [role="tab"]:hover { text-decoration: underline; }
 .town-square-tabs [role="tab"][aria-selected="true"] {
-  background: var(--purple, #4a558c);
-  border-color: var(--purple, #4a558c);
-  color: #fff;
+  border-color: currentColor;
+  font-weight: 800;
+  background: var(--theme-tint, ButtonFace);
+  border-radius: .6rem .6rem 0 0;
 }
-
-.town-square-tabs [role="tab"]:focus-visible {
-  outline: 3px solid var(--purple, #4a558c);
-  outline-offset: 2px;
-}
-
-.town-square-panel {
-  padding: 16px 20px 20px;
-}
-
-.town-square-panel > .governance-announcement {
+.town-square-tabs [role="tab"]:focus-visible { outline: 3px solid Highlight; outline-offset: -3px; }
+.town-square-panel { padding-block-start: 1.2rem; min-width: 0; }
+#town-square #votes {
   margin: 0;
-  border: 0;
-  border-radius: 0;
+  padding: 0;
+  border: none;
   box-shadow: none;
   background: transparent;
 }
@@ -281,22 +251,18 @@
   justify-self: start;
 }
 
-@media (max-width: 560px) {
-  .town-square-intro {
-    padding: 16px 14px 10px;
-  }
-
-  .town-square-panel {
-    padding: 12px 12px 16px;
-  }
-
+@media (max-width: 700px) {
   .town-square-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding: 8px 10px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding-bottom: .55rem;
   }
-
   .town-square-tabs [role="tab"] {
-    flex: 0 0 auto;
+    padding: .4rem .15rem;
+    overflow-wrap: anywhere;
+    font-size: .91rem;
   }
+}
+@media (max-width: 355px) {
+  .town-square-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

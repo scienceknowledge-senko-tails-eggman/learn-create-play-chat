@@ -151,3 +151,22 @@ test('offline updates reuse unchanged files and roll back failed downloads', asy
   assert.ok(stores.has('lcpc-offline-second'));
   assert.equal(stores.has('lcpc-offline-broken'), false);
 });
+
+test('offline navigation finds versioned Home scripts by their original paths', async () => {
+  const origin = 'https://club.example';
+  const handlers = {};
+  globalThis.self = { location: { origin }, addEventListener(name, handler) { handlers[name] = handler; } };
+  globalThis.packVersion = 'home';
+  globalThis.packFiles = ['/workspace.js', '/homepage-customizer.js', '/governance.js', '/town-square.js'];
+  globalThis.fetch = async () => { throw new Error('Offline'); };
+  globalThis.caches = { open: async () => ({ match: async path => new Response(path) }) };
+  await import('../deploy/vercel/offline-worker.js?home');
+  for (const path of packFiles) {
+    let response;
+    handlers.fetch({
+      request: new Request(origin + path + '?v=updated'),
+      respondWith(value) { response = value; },
+    });
+    assert.equal(await (await response).text(), path);
+  }
+});

@@ -287,9 +287,9 @@ sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value
    ========================================================================== */
 // The Town Square (votes, ideas, roadmap) comes first: the community runs this site.
 const HOME_STAGES = [
-  { id: 'square', label: 'Town Square', sections: new Set(['governance']) },
+  { id: 'square', label: 'Community', sections: new Set(['governance']) },
   { id: 'explore', label: 'Explore', sections: new Set(['hero', 'shortcuts', 'destinations']) },
-  { id: 'all', label: 'All', sections: null },
+  { id: 'all', label: 'All sections', sections: null },
 ];
 // Links to any Town Square tab open the Town Square stage.
 const SQUARE_HASHES = new Set(['#town-square', '#votes', '#ideas', '#roadmap', '#stewards', '#realities', '#run-your-own']);
@@ -307,13 +307,11 @@ function mountHomeStages() {
   const stageBar = document.createElement('div');
   stageBar.className = 'home-stage-bar';
 
-  const tablist = document.createElement('div');
-  tablist.className = 'sanctuary-tabs';
-  tablist.setAttribute('role', 'tablist');
-  tablist.setAttribute('aria-label', 'Home sections');
-
+  const picker = document.createElement('select');
+  picker.setAttribute('aria-label', 'Home view');
+  for (const stage of HOME_STAGES) picker.append(new Option(stage.label, stage.id));
+  picker.addEventListener('change', () => applyStage(picker.value, true));
   let activeStage = readInitialStage();
-  const buttons = new Map();
 
   function readInitialStage() {
     try {
@@ -328,9 +326,8 @@ function mountHomeStages() {
     try { sessionStorage.setItem(STAGE_KEY, stageId); } catch { /* ignore */ }
     const stageDefinition = HOME_STAGES.find(stage => stage.id === stageId) || HOME_STAGES[0];
 
-    for (const [id, stageButton] of buttons) {
-      stageButton.setAttribute('aria-selected', String(id === stageDefinition.id));
-    }
+    picker.value = stageDefinition.id;
+    stageBar.dataset.view = stageDefinition.id;
     for (const sectionElement of library.querySelectorAll('[data-home-section]')) {
       const key = sectionElement.dataset.homeSection;
       const show = !stageDefinition.sections || stageDefinition.sections.has(key);
@@ -343,18 +340,7 @@ function mountHomeStages() {
     }
   }
 
-  for (const stage of HOME_STAGES) {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'sanctuary-tab';
-    button.setAttribute('role', 'tab');
-    button.textContent = stage.label;
-    button.addEventListener('click', () => applyStage(stage.id, true));
-    buttons.set(stage.id, button);
-    tablist.append(button);
-  }
-
-  stageBar.append(tablist);
+  stageBar.append(picker);
   if (controlsBar) {
     controlsBar.insertAdjacentElement('afterend', stageBar);
   } else {
