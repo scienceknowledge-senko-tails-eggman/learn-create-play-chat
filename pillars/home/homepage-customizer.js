@@ -35,7 +35,7 @@ const OPTION_CATALOG = {
   books: { title: '3D Books', subtitle: 'Page-turning document and lesson reader', href: './study.html#books', dest: 'learn', navHref: './study.html' },
   dashboards: { title: 'Dashboards', subtitle: 'Embedded charts, graphs, and visual boards', href: './dashboards.html', dest: 'create', navHref: './dashboards.html' },
   computer: { title: 'Cloud Apps', subtitle: 'Modern Windows and Android apps, used together', href: './computer.html', dest: 'chat', navHref: './computer.html' },
-  terminal: { title: 'Terminal & AI', subtitle: 'Playground CLI and AI task helper together', href: './terminal.html', dest: 'create', navHref: './terminal.html' },
+  terminal: { title: 'Code, Terminal & AI', subtitle: 'Code Studio, playground terminal, and AI helper together', href: './terminal.html', dest: 'create', navHref: './terminal.html' },
   religion: { title: 'Religion Library', subtitle: 'World traditions and scripture reader', href: './uploads.html#religion', dest: 'learn', navHref: './uploads.html' },
   uploads: { title: 'Learning Library', subtitle: 'Community uploads, languages, and religion library', href: './uploads.html', dest: 'learn', navHref: './uploads.html' },
   themes: { title: 'Theme Library', subtitle: 'Design and share color palettes', href: './themes.html', dest: 'create', navHref: './themes.html' },

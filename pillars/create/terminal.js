@@ -3,12 +3,20 @@
  * What it does: Runs safe built-in commands and sends supported tasks to
  * the backend playground from a clean command bar.
  * Branch: pillar/create (merges to main)
- * Connects to: ./terminal-commands.mjs, ./api.js, ./i18n.js
+ * Connects to: ./terminal-commands.mjs, ./api.js, ./i18n.js, ./code-studio.js (run, lang, coach, starter)
  */
 
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 import { askPlayground, commandHelp, parseTerminalInput, runTerminalCommand } from './terminal-commands.mjs';
+import { codeCommand } from './code-studio.js';
+
+const codeHelp = [
+  ['run', 'Run the code in the Code Studio'],
+  ['lang <python|javascript|html>', 'Switch the Code Studio language'],
+  ['coach', 'Show stars and tips for clear, beautiful code'],
+  ['starter', 'Load the starter example'],
+];
 
 const terminalRequest = (path, data) => request('/api/' + path, data);
 const form = document.getElementById('terminal-form');
@@ -19,7 +27,9 @@ const account = document.getElementById('terminal-account');
 const login = document.getElementById('terminal-login');
 const controls = [...document.querySelectorAll('[data-command]'), form.querySelector('button')];
 
-function append(text, echo = false) {
+// remote is true when the line came from someone else in a Work together room.
+function append(text, echo = false, remote = false) {
+  if (!remote) globalThis.dispatchEvent(new CustomEvent('lcpc:terminal-output', { detail: { text, echo } }));
   const line = document.createElement('pre');
   line.dir = 'auto';
   line.textContent = text;
@@ -72,7 +82,12 @@ async function run(line) {
   }
   append('› ' + line, true);
   if (command === 'help') {
-    append([...commandHelp, ['clear', 'Clear command output']].map(([usage, description]) => `${usage} — ${t(description)}`).join('\n'));
+    append([...commandHelp, ...codeHelp, ['clear', 'Clear command output']].map(([usage, description]) => `${usage} — ${t(description)}`).join('\n'));
+    return;
+  }
+  const codeReply = codeCommand(command, argument);
+  if (codeReply !== null) {
+    append(codeReply);
     return;
   }
   running = true;
@@ -97,6 +112,7 @@ form.addEventListener('submit', event => {
   if (running) return;
   const line = input.value.trim();
   input.value = '';
+  input.dispatchEvent(new Event('input'));
   input.focus();
   void run(line);
 });
@@ -108,18 +124,33 @@ for (const button of document.querySelectorAll('[data-command]')) {
   });
 }
 
+// Lines from other people in a Work together room appear here too.
+globalThis.addEventListener('lcpc:terminal-remote', event => {
+  const { text, echo, name } = event.detail;
+  append(echo ? `${text}   · ${name}` : text, echo, true);
+});
+
 const viewButtons = [...document.querySelectorAll('[data-terminal-view]')];
 const splitGrid = document.getElementById('terminal-ai-grid');
+const codePanel = document.getElementById('code-studio');
 const terminalPanel = document.getElementById('terminal-panel');
 const aiPanel = document.getElementById('ai-panel');
 const ownTerminalSection = document.getElementById('own-terminal-section');
+const VIEWS = ['all', 'code', 'terminal', 'ai'];
 
+// "all" shows the code, terminal, and AI together; the others show one part.
 function setTerminalView(view, persist = false) {
-  const mode = ['both', 'terminal', 'ai'].includes(view) ? view : 'both';
-  if (splitGrid) splitGrid.dataset.view = mode;
-  if (terminalPanel) terminalPanel.hidden = mode === 'ai';
-  if (aiPanel) aiPanel.hidden = mode === 'terminal';
-  if (ownTerminalSection) ownTerminalSection.hidden = mode === 'ai';
+  let mode = view === 'both' ? 'all' : view;
+  if (!VIEWS.includes(mode)) mode = 'all';
+  const shows = part => mode === 'all' || mode === part;
+  if (splitGrid) {
+    splitGrid.dataset.view = mode === 'all' ? 'both' : mode;
+    splitGrid.hidden = mode === 'code';
+  }
+  if (codePanel) codePanel.hidden = !shows('code');
+  if (terminalPanel) terminalPanel.hidden = !shows('terminal');
+  if (aiPanel) aiPanel.hidden = !shows('ai');
+  if (ownTerminalSection) ownTerminalSection.hidden = !shows('terminal');
   for (const button of viewButtons) {
     button.setAttribute('aria-pressed', String(button.dataset.terminalView === mode));
   }
@@ -133,14 +164,13 @@ for (const button of viewButtons) {
 }
 
 if (viewButtons.length) {
-  let initialView = 'both';
-  if (location.hash === '#ai') initialView = 'ai';
-  else if (location.hash === '#terminal') initialView = 'terminal';
+  let initialView = 'all';
+  const fromAddress = location.hash.slice(1);
+  if (VIEWS.includes(fromAddress)) initialView = fromAddress;
   else {
     try {
-      const saved = localStorage.getItem('lcpc:terminal-ai-view');
-      if (saved === 'both' || saved === 'terminal' || saved === 'ai') initialView = saved;
-    } catch { /* Default to showing both together. */ }
+      initialView = localStorage.getItem('lcpc:terminal-ai-view') || 'all';
+    } catch { /* Default to showing everything together. */ }
   }
   setTerminalView(initialView, false);
 }

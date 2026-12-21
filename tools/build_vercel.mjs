@@ -34,7 +34,7 @@ await build({
       build.onResolve({ filter: /^livekit-client$/ }, () => ({ path: '/vendor/livekit-client.mjs', external: true }));
       build.onResolve({ filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
       build.onResolve(
-        { filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/(theme|api|music-room|homepage-customizer|device-badge)\.js$/ },
+        { filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/(theme|api|music-room|homepage-customizer|device-badge|code-studio)\.js$/ },
         ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }),
       );
     },

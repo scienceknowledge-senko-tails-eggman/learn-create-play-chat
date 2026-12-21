@@ -66,7 +66,7 @@
       "name": "Create",
       "branch": "pillar/create",
       "folder": "pillars/create",
-      "summary": "Four focused creation hubs: unified embedded Media Studio (Drawing, Images, Video, Sound & Music), embedded Dashboards, Theme Library, and merged Terminal & AI.",
+      "summary": "Four focused creation hubs: unified embedded Media Studio (Drawing, Images, Video, Sound & Music), embedded Dashboards, Theme Library, and merged Code, Terminal & AI (beginner Code Studio with live co-coding).",
       "pages": [
         "media.html",
         "dashboards.html",
