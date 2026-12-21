@@ -375,20 +375,32 @@ export function stage(
   canvas.setAttribute('aria-hidden', 'true');
   if (isPixel) canvas.style.imageRendering = 'pixelated';
   container.append(canvas);
-  let pointer;
-  canvas.addEventListener('pointerdown', (event) => {
+  const pointers = new Map();
+  function span() {
+    const [first, second] = pointers.values();
+    return Math.hypot(first.x - second.x, first.y - second.y);
+  }
+  function zoom(factor) {
+    radius = THREE.MathUtils.clamp(radius * factor, size * 0.44, size * 2);
+    render();
+  }
+  canvas.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
-    pointer = { x: event.clientX, y: event.clientY };
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
     canvas.setPointerCapture(event.pointerId);
   });
-  canvas.addEventListener('pointermove', (event) => {
-    if (!pointer) return;
-    turn((pointer.x - event.clientX) * 0.008, (event.clientY - pointer.y) * 0.006);
-    pointer = { x: event.clientX, y: event.clientY };
+  canvas.addEventListener('pointermove', event => {
+    const previous = pointers.get(event.pointerId);
+    if (!previous) return;
+    const distance = pointers.size === 2 ? span() : 0;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 1) {
+      turn((previous.x - event.clientX) * 0.008, (event.clientY - previous.y) * 0.006);
+    } else if (distance > 0 && span() > 0) zoom(distance / span());
   });
-  canvas.addEventListener('lostpointercapture', () => {
-    pointer = undefined;
-  });
+  for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    canvas.addEventListener(name, event => pointers.delete(event.pointerId));
+  }
   const observer = new ResizeObserver(render);
   observer.observe(container);
   render();
@@ -438,10 +450,7 @@ export function stage(
       }
       return hits[0] ? { object: hits[0].object, hitAction: null, hint: '' } : null;
     },
-    zoom(factor) {
-      radius = THREE.MathUtils.clamp(radius * factor, size * 0.44, size * 2);
-      render();
-    },
+    zoom,
     focus(x, y, z) {
       focus.set(x, y, z);
     },

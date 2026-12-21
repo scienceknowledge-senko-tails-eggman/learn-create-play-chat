@@ -45,3 +45,85 @@ html[data-high-contrast] {
   transition: none !important;
   scroll-behavior: auto !important;
 }
+
+html[data-large-targets] :is(button, summary, .nav-link, .preferences-panel label, .tool-button) {
+  min-block-size: 48px !important;
+  min-inline-size: 48px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+html[data-large-targets] input:is([type=checkbox],[type=radio]) { width: 1.5rem; height: 1.5rem; }
+html[data-calm-view] body { background-image: none !important; }
+html[data-calm-view] :is(.site-wallpaper-layer, .route-progress-bar) { display: none !important; }
+html[data-remote-navigation] :focus, .lesson-lab-canvas:focus-visible {
+  outline: 4px solid Highlight !important;
+  outline-offset: -4px;
+}
+.access-guide, .access-hand {
+  position: fixed;
+  pointer-events: none;
+  z-index: 2147483646;
+}
+[data-reading-guide] .access-guide {
+  inset-inline: 0;
+  top: 50%;
+  border-bottom: 3px solid Highlight;
+  height: 1.6em;
+  background: color-mix(in srgb, Highlight 12%, transparent);
+  transform: translateY(-100%);
+}
+.access-hand {
+  width: 26px;
+  height: 26px;
+  border: 4px solid Highlight;
+  box-shadow: 0 0 0 3px CanvasText, inset 0 0 0 2px Canvas;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.access-tools:not([hidden]) {
+  position: fixed;
+  inset-inline-end: 10px;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2147483645;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  align-items: center;
+  width: min(23rem, calc(100vw - 20px));
+  box-sizing: border-box;
+  padding: .85rem;
+  border: 2px solid currentColor;
+  border-radius: 1rem;
+  color: var(--theme-ink, CanvasText);
+  background: var(--theme-surface, Canvas);
+  max-height: 50dvh;
+  overflow: auto;
+}
+.access-tools p { margin: 0; font-size: .95rem; line-height: 1.45; }
+.access-tools button, #open-access-tools {
+  min-height: 44px;
+  padding: .5rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: .65rem;
+  color: inherit;
+  background: var(--theme-tint, Canvas);
+  cursor: pointer;
+}
+.access-tools button[aria-pressed=true] { font-weight: bold; border-width: 3px; }
+
+/* A short route out of the full layout on watch-sized screens. */
+@media (max-width: 280px) {
+  .watch-shortcut {
+    display: block;
+    position: fixed;
+    inset: auto 8% 10%;
+    z-index: 2147483644;
+    padding: .75rem;
+    border-radius: 1rem;
+    text-align: center;
+    color: CanvasText;
+    background: Canvas;
+    border: 2px solid currentColor;
+  }
+}
+@media (min-width: 281px) { .watch-shortcut { display: none; } }

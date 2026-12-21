@@ -179,6 +179,7 @@ function renderCards() {
   }
   refreshCards();
   categories.hidden = false;
+  document.querySelector('#subject-preview')?.remove();
 }
 
 function isComplete(lesson, format) {

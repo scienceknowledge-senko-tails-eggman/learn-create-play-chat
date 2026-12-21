@@ -2896,7 +2896,10 @@ export function addLessonModel(mount, lesson) {
   guide.className = 'model-guide';
   const steps = lesson.steps || lesson.frames;
   const hint = document.createElement('figcaption');
-  hint.textContent = t('Click glowing 3D objects directly or use the controls below. Drag to orbit camera.');
+  hint.textContent = t('Tap a glowing object. Drag to turn or pinch to zoom. Left and right choose actions, Enter plays them. Up and down zoom. W A S D turn. P pauses. Escape moves to controls.');
+  hint.id = 'lab-instructions';
+  canvas.setAttribute('aria-describedby', hint.id);
+  hoverPill.setAttribute('role', 'status');
   figure.append(viewport, gameActions, guide, hint);
   mount.append(figure);
 
@@ -2947,7 +2950,8 @@ export function addLessonModel(mount, lesson) {
     const rankPart = status.rank ? ` · Rank ${status.rank}` : '';
     scoreBadge.textContent = `${status.score} / ${LEVEL_MAX_SCORE[level]} pts${rankPart}`;
     progressFill.style.width = `${Math.round(clamp01(status.progress) * 100)}%`;
-    feedbackText.textContent = t(status.feedback || status.mission);
+    const message = t(status.feedback || status.mission);
+    if (feedbackText.textContent !== message) feedbackText.textContent = message;
     feedbackText.dataset.tone = status.tone || 'info';
     readoutBadge.textContent = status.readout;
     viewport.classList.toggle('is-solved', Boolean(status.solved));
@@ -2961,14 +2965,16 @@ export function addLessonModel(mount, lesson) {
       playLabTone('win', exhibit.artStyle);
     } else if (outcome?.event === 'mistake') {
       playLabTone('mistake', exhibit.artStyle);
-      viewport.classList.remove('is-shake');
-      void viewport.offsetWidth;
-      viewport.classList.add('is-shake');
+      if (!paused && !motionIsReduced()) {
+        viewport.classList.remove('is-shake');
+        void viewport.offsetWidth;
+        viewport.classList.add('is-shake');
+      }
     } else if (outcome?.event === 'step') {
       playLabTone('step', exhibit.artStyle);
     }
     refreshHud();
-    if (motionIsReduced()) {
+    if (paused || motionIsReduced()) {
       exhibit.animate(stepPreview, clock, true);
       view.render();
     }
@@ -2994,13 +3000,72 @@ export function addLessonModel(mount, lesson) {
     return button;
   });
 
+  let selected = 0;
+  let paused = false;
+  const pause = makeButton('Pause', () => {
+    paused = !paused;
+    pause.textContent = t(paused ? 'Resume' : 'Pause');
+  }, 'lab-icon-btn');
+  pause.style.width = 'auto';
+  const advance = makeButton('Step', () => {
+    paused = true;
+    pause.textContent = t('Resume');
+    liveMode = true;
+    // Timed challenges remain playable without continuous motion.
+    const stepSeconds = 0.05;
+    for (let i = 0; i < 5; i++) {
+      clock += stepSeconds;
+      if (exhibit.tick(stepSeconds, clock)?.event) break;
+    }
+    refreshHud();
+    exhibit.animate(stepPreview, clock, true);
+    view.render();
+  }, 'lab-icon-btn');
+  advance.style.width = 'auto';
+  advance.title = t('Advance the challenge by a quarter second');
+  cornerTools.append(pause, advance);
+
+  // Outline the actual object so colour alone never identifies the target.
+  const outline = new THREE.BoxHelper(exhibit.model, 0xffdc39);
+  outline.visible = false;
+  outline.userData.ownMaterial = true;
+  outline.material.depthTest = false;
+  outline.renderOrder = 10;
+  let highlighted;
+  view.scene.add(outline);
+  function highlight(object) {
+    if (highlighted === object) return;
+    highlighted = object;
+    outline.visible = Boolean(object);
+    if (object) outline.setFromObject(object);
+    view.render();
+  }
+  function chooseAction(direction) {
+    const count = exhibit.actions.length;
+    if (!count) return;
+    selected = (selected + direction + count) % count;
+    const action = exhibit.actions[selected];
+    hoverPill.textContent = t(action.label);
+    hoverPill.hidden = false;
+    let target;
+    exhibit.model.traverse(node => {
+      if (!target && node.userData.hitAction === action.id) target = node;
+    });
+    highlight(target);
+  }
+
   let startPoint;
   view.canvas.addEventListener('pointerdown', (event) => {
-    startPoint = [event.clientX, event.clientY];
+    canvas.focus({ preventScroll: true });
+    startPoint = event.isPrimary ? [event.clientX, event.clientY] : undefined;
   });
   view.canvas.addEventListener('pointermove', (event) => {
-    if (event.buttons) return;
+    if (event.buttons) {
+      if (startPoint && Math.hypot(event.clientX - startPoint[0], event.clientY - startPoint[1]) >= 7) startPoint = undefined;
+      return;
+    }
     const hit = view.pickHit(event.clientX, event.clientY, [exhibit.model]);
+    highlight(hit?.hitAction ? hit.object : null);
     if (hit?.hitAction) {
       view.canvas.style.cursor = 'pointer';
       if (hit.hint) {
@@ -3012,7 +3077,9 @@ export function addLessonModel(mount, lesson) {
       hoverPill.hidden = true;
     }
   });
+  view.canvas.addEventListener('pointercancel', () => { startPoint = undefined; });
   view.canvas.addEventListener('pointerleave', () => {
+    highlight(null);
     hoverPill.hidden = true;
   });
   view.canvas.addEventListener('pointerup', (event) => {
@@ -3024,13 +3091,25 @@ export function addLessonModel(mount, lesson) {
     if (hit?.hitAction) dispatchAction(hit.hitAction);
   });
 
-  canvas.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.key === 'Enter') {
-      event.preventDefault();
-      if (exhibit.actions[0]) dispatchAction(exhibit.actions[0].id);
-    } else if (event.key.toLowerCase() === 'r') {
-      dispatchAction('reset');
+  canvas.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const commands = {
+      Escape: () => pause.focus(),
+      ArrowLeft: () => chooseAction(-1),
+      ArrowRight: () => chooseAction(1),
+      ArrowUp: () => view.zoom(0.84),
+      ArrowDown: () => view.zoom(1 / 0.84),
+      a: () => view.turn(-0.2), d: () => view.turn(0.2),
+      w: () => view.turn(0, 0.12), s: () => view.turn(0, -0.12),
+      r: () => resetButton.click(), p: () => pause.click(),
+      Enter: () => activate(), ' ': () => activate(),
+    };
+    function activate() {
+      if (!event.repeat && exhibit.actions[selected]) dispatchAction(exhibit.actions[selected].id);
     }
+    if (!Object.hasOwn(commands, event.key)) return;
+    event.preventDefault();
+    commands[event.key]();
   });
 
   const observer = typeof IntersectionObserver === 'function'
@@ -3043,7 +3122,7 @@ export function addLessonModel(mount, lesson) {
     frameId = requestAnimationFrame(tick);
     const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
     lastFrame = now;
-    if (document.hidden || !visible || motionIsReduced()) return;
+    if (paused || document.hidden || !visible || motionIsReduced()) return;
     clock += seconds;
     if (burst > 0) {
       burst += seconds * 1.3;
@@ -3060,6 +3139,7 @@ export function addLessonModel(mount, lesson) {
       refreshHud();
     }
     exhibit.animate(stepPreview, clock, { live: liveMode, burst });
+    if (highlighted) outline.setFromObject(highlighted);
     view.render();
   }
 
