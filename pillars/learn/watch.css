@@ -17,4 +17,5 @@ details[open] summary { background: Highlight; color: HighlightText; }
 :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 ol { padding-inline-start: 1.35rem; }
 li { margin-block: .8rem; }
-@media (shape: round) { body { padding: 25vh 15vw; } }
+/* Leave room for curved edges on compact, nearly square displays. */
+@media (max-width: 480px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 10/9) { body { padding: 25vh 15vw; } }

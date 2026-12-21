@@ -21,6 +21,12 @@ class SubjectReaderTests(unittest.TestCase):
         self.assertIn("<!-- Watch lessons -->", watch)
         self.assertNotIn("<script", watch)
 
+    def test_watch_padding_uses_screen_dimensions(self):
+        styles = (ROOT / "pillars/learn/watch.css").read_text()
+        self.assertNotIn("(shape:", styles)
+        self.assertIn("min-aspect-ratio", styles)
+        self.assertIn("max-aspect-ratio", styles)
+
     def test_access_controls_on_each_main_pillar(self):
         for page in ("index", "sessions", "terminal", "games", "community"):
             html = build_hosted_assets.render_vercel(page + ".html")
