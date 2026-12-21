@@ -39,7 +39,7 @@ npm run build                                               # Build the site int
 1. Open a pull request into `main` and fill in the [pull request template](.github/pull_request_template.md). Tick the pillar you changed and the `AGENTS.md` box, or the checks fail.
 2. Keep one open pull request at a time.
 3. Wait for the checks to pass: `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL`.
-4. Ask the community to vote in the Town Square. **10 approvals** pass a change and **10 rejections** stop it. After **7 days**, a change with at least **3 voters** goes the way most of them voted. Nobody, including the person who started the project, can approve alone. The only exception is a public **safety pause** for things like leaked secrets or harmful code.
+4. Ask the community to vote in the Town Square. **10 approvals** pass a change and **10 rejections** stop it. After **7 days**, a change with at least **3 voters** goes the way most of them voted. The community comes first. The person who started the project is only a **backup**: they can approve a change while nobody in the community has rejected it, so work does not stop when few people are around. One rejection cancels that backup approval. They can also use a public **safety pause** for things like leaked secrets or harmful code.
 5. Reviews come from **review stewards** and anyone else who wants to help. Ask in the change's **Discuss this change** thread.
 
 ## Changes made with AI

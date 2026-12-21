@@ -221,6 +221,43 @@ class GovernanceTests(unittest.TestCase):
         self.assertEqual(lifted["finalOutcome"], "approved")
         self.assertIsNone(lifted["pauseReason"])
 
+    def test_owner_backup_approval_works_only_while_the_community_is_quiet(self):
+        start_time = 1_800_000_000
+        self._create_owner()
+        proposal = self._propose(created=start_time)
+        self.db.execute("UPDATE governance_proposals SET pr_head_sha = 'abc123' WHERE id = ?", (proposal["id"],))
+        self.db.commit()
+        backup = self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "backup"},
+                                           now=start_time + 10)["proposal"]
+        self.assertEqual(backup["ownerDecision"], "backup")
+        self.assertEqual(backup["statusLabel"], "Owner Backup Approval")
+        self.assertEqual(backup["approvedHeadSha"], "abc123")
+
+        # One community rejection cancels the backup approval.
+        (critic,) = self._create_voters("critic", 1)
+        cancelled = self._vote(critic, proposal, "reject", start_time + 20)
+        self.assertNotEqual(cancelled["statusLabel"], "Owner Backup Approval")
+        self.assertIn("cancelled by a community rejection", cancelled["stage"])
+
+        # While someone has rejected it, the owner cannot use the backup again.
+        self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "clear"}, now=start_time + 30)
+        with self.assertRaises(governance.ApiError) as caught:
+            self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "backup"},
+                                      now=start_time + 40)
+        self.assertEqual(caught.exception.status, 409)
+
+    def test_owner_backup_cannot_change_a_decided_vote(self):
+        start_time = 1_800_000_000
+        self._create_owner()
+        proposal = self._propose(created=start_time)
+        for voter in self._create_voters("rejector", 10):
+            self._vote(voter, proposal, "reject", start_time + 5)
+        self._listed(proposal, start_time + 400)
+        with self.assertRaises(governance.ApiError) as caught:
+            self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "backup"},
+                                      now=start_time + 500)
+        self.assertEqual(caught.exception.status, 409)
+
     def test_owner_names_alone_do_not_grant_owner_rights(self):
         for user_id, handle in (("fake-1", "owner"), ("fake-2", "sayedon"), ("fake-3", "scienceknowledge-senko-tails-eggman")):
             self._create_user(user_id, "Not the owner", handle=handle)

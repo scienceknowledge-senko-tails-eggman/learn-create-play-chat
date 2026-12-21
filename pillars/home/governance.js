@@ -204,7 +204,7 @@ function mountGovernance(root) {
     }
   }
 
-  async function handleSafetyPause(proposal, decision) {
+  async function handleOwnerBackup(proposal, decision) {
     if (busyId) return;
     const reason = (pauseDrafts.get(proposal.id) || '').trim();
     if (decision === 'paused' && !reason) {
@@ -227,7 +227,7 @@ function mountGovernance(root) {
       }
       statusLine.textContent = '';
     } catch (error) {
-      statusLine.textContent = error?.message || t('Could not update the safety pause.');
+      statusLine.textContent = error?.message || t('Could not update the owner backup controls.');
     } finally {
       busyId = null;
       renderProposals();
@@ -326,7 +326,7 @@ function mountGovernance(root) {
     return details;
   }
 
-  function renderSafetyPause(proposal) {
+  function renderOwnerBackup(proposal) {
     const pauseBar = makeElement('div', undefined, 'proposal-owner-bar');
     if (proposal.ownerDecision === 'paused') {
       pauseBar.append(makeElement('span', t('You paused this change for safety. Lifting the pause lets the vote decide again.')));
@@ -334,7 +334,7 @@ function mountGovernance(root) {
       liftButton.type = 'button';
       liftButton.disabled = busyId === proposal.id;
       liftButton.addEventListener('click', () => {
-        handleSafetyPause(proposal, 'clear').catch(() => {});
+        handleOwnerBackup(proposal, 'clear').catch(() => {});
       });
       pauseBar.append(liftButton);
       return pauseBar;
@@ -350,9 +350,31 @@ function mountGovernance(root) {
     pauseButton.type = 'button';
     pauseButton.disabled = busyId === proposal.id;
     pauseButton.addEventListener('click', () => {
-      handleSafetyPause(proposal, 'paused').catch(() => {});
+      handleOwnerBackup(proposal, 'paused').catch(() => {});
     });
     pauseBar.append(label, pauseButton);
+
+    // Backup approval keeps the owner from being locked out while nobody else is voting.
+    if (proposal.ownerDecision === 'backup') {
+      pauseBar.append(makeElement('span', t('You gave a backup approval. Any community rejection cancels it.')));
+      const clearButton = makeElement('button', t('Remove backup approval'), 'tool-button');
+      clearButton.type = 'button';
+      clearButton.disabled = busyId === proposal.id;
+      clearButton.addEventListener('click', () => {
+        handleOwnerBackup(proposal, 'clear').catch(() => {});
+      });
+      pauseBar.append(clearButton);
+    } else if (!proposal.rejections) {
+      const backupButton = makeElement('button', t('Backup approve (nobody has objected)'), 'tool-button');
+      backupButton.type = 'button';
+      backupButton.disabled = busyId === proposal.id;
+      backupButton.addEventListener('click', () => {
+        handleOwnerBackup(proposal, 'backup').catch(() => {});
+      });
+      pauseBar.append(backupButton);
+    } else {
+      pauseBar.append(makeElement('span', t('Someone rejected this change, so the community vote decides.')));
+    }
     return pauseBar;
   }
 
@@ -503,7 +525,7 @@ function mountGovernance(root) {
       details.append(renderLogList(logs, false));
     }
     if (isOwner && proposal.githubState !== 'merged' && !proposal.finalOutcome) {
-      card.append(renderSafetyPause(proposal));
+      card.append(renderOwnerBackup(proposal));
     }
 
     card.append(details, renderComments(proposal));
