@@ -8,7 +8,7 @@
 
 import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
-import { destinationFor, readPublicRooms, savePublicRooms } from './public-rooms.js';
+import { destinationFor, isElsewhere, readPublicRooms, savePublicRooms } from './public-rooms.js';
 import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 import { createDeviceBadge } from './device-badge.js';
@@ -188,11 +188,18 @@ function updateRoomHeader() {
   };
   byId('room-description').textContent = current ? detail[current.kind] : t('Open a room from the list to get started.');
   const destination = current && destinationFor(current);
-  byId('external-room').hidden = !current?.provider;
+  byId('external-room').hidden = !isElsewhere(current);
+  const hostApp = byId('open-host-app');
+  hostApp.hidden = !current?.bridged || !destination;
+  if (!hostApp.hidden) {
+    hostApp.href = destination;
+    hostApp.textContent = t('Open in') + ' ' + hostNames[current.provider] + ' ↗';
+    byId('room-description').textContent = t('Messages here also appear in our {host} community. Anyone can read them.', { host: hostNames[current.provider] });
+  }
   byId('copy-result').textContent = '';
   const link = byId('destination-link');
   link.removeAttribute('href');
-  if (current?.provider) {
+  if (isElsewhere(current)) {
     const host = hostNames[current.provider];
     byId('room-description').textContent = t('Messages and calls stay on the host platform.');
     byId('destination-title').textContent = host;
@@ -247,8 +254,12 @@ function openRoom(id, moveFocus = false) {
   renderRoomList();
 
   const individual = current?.kind === 'individual';
-  const hasVoice = current?.kind === 'voice' && !current.provider;
-  byId('text-room').hidden = !current || Boolean(current.provider);
+  const hasVoice = Boolean(current?.bridged) || (current?.kind === 'voice' && !current.provider);
+  byId('text-room').hidden = !current || isElsewhere(current);
+  byId('host-call-note').hidden = !current?.bridged;
+  const needsSignIn = Boolean(current?.bridged) && !hasAccount;
+  byId('bridge-sign-in').hidden = !needsSignIn;
+  composer.hidden = needsSignIn;
   byId('voice-room').hidden = !hasVoice;
   byId('room-chat-heading').hidden = !hasVoice;
   byId('helper-modes').hidden = !individual;
@@ -258,10 +269,10 @@ function openRoom(id, moveFocus = false) {
   emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
   updateComposerNote();
   helperStatus.textContent = '';
-  if (current && !current.provider) refreshMessages(version).catch(report);
+  if (current && !isElsewhere(current)) refreshMessages(version).catch(report);
   if (moveFocus) {
     byId('room-title').focus({ preventScroll: true });
-    if (room?.provider) byId('external-room').closest('.room-panel').scrollIntoView({ block: 'nearest' });
+    if (isElsewhere(room)) byId('external-room').closest('.room-panel').scrollIntoView({ block: 'nearest' });
   }
 }
 
@@ -278,6 +289,11 @@ function showMessages(messages) {
     const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
       : message.kind === 'helper' ? t(message.author) : message.author;
     meta.append(node('strong', author));
+    if (['discord', 'telegram'].includes(message.kind)) {
+      const badge = node('span', hostNames[message.kind], 'host-badge');
+      badge.dataset.provider = message.kind;
+      meta.append(badge);
+    }
     if (message.kind !== 'helper') {
       const deviceBadge = createDeviceBadge(message.device);
       if (deviceBadge) meta.append(deviceBadge);
@@ -303,20 +319,25 @@ document.addEventListener('visibilitychange', () => {
   refreshMessages(version).catch(report);
 });
 
+function messagePath(room) {
+  return room.bridged ? '/api/bridge/messages' : '/api/messages';
+}
+
 async function refreshMessages(activeVersion) {
-  if (!current || current.provider || activeVersion !== version) return;
+  if (!current || isElsewhere(current) || activeVersion !== version) return;
   pollingVersion = activeVersion;
   let received = false;
   try {
     if ((hostedPreview || onVercel) && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
-    const { messages } = await request('/api/messages?' + params);
+    const { messages, reachable } = await request(messagePath(current) + '?' + params);
     pollFailures = 0;
     if (version === activeVersion) {
       received = messages.length > 0;
       idleMessagePolls = received ? 0 : Math.min(idleMessagePolls + 1, 4);
       showMessages(messages);
       if (status.textContent && !status.querySelector('button')) status.textContent = '';
+      if (reachable === false) status.textContent = t('New messages from the other app may be delayed.');
     }
   } catch (error) {
     if (version === activeVersion && error.status === 404) {
@@ -348,6 +369,7 @@ async function refreshMessages(activeVersion) {
 function updateComposerNote() {
   byId('composer-note').textContent = current?.kind === 'individual' && helperMode.value
     ? t('The selected AI receives only your current prompt. Room members can read your prompt and reply.')
+    : current?.bridged ? t('Your display name and message will be sent to {host}.', { host: hostNames[current.provider] })
     : current?.kind === 'voice' ? t('Room chat is visible to people who have access to this room.') : '';
 }
 helperMode.addEventListener('change', updateComposerNote);
@@ -366,7 +388,7 @@ composer.addEventListener('submit', launch(async (event) => {
   button.disabled = true;
   try {
     const { messages } = await (mode ? reply(message, mode, roomDetails)
-      : request('/api/messages', { ...roomDetails, message }));
+      : request(messagePath(current), { ...roomDetails, message }));
     if (version === activeVersion) {
       showMessages(messages);
       if (messageInput.value === submittedValue) messageInput.value = '';

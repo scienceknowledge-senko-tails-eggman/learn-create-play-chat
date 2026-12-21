@@ -13,7 +13,29 @@ Sign in and choose **Add public room**. Pick **Here** for built-in text or LiveK
 - **Telegram** accepts group usernames and invite links. Voice rooms also accept group call and video chat links.
 - Select a listing to check its address. Copy the Room Hub page address to share the listing, or **Copy invite** for direct access. Refresh rooms to pick up new listings.
 
-The site stores public links and room labels. It checks link formats but cannot verify membership, capacity, expiry or live activity. Anyone can read public links. Host permissions and moderation apply. Each provider handles its own messages and calls. Nothing is mirrored. Use separate channels or groups for simultaneous calls. The existing hide and community deletion controls affect the listing only.
+The site stores public links and room labels. It checks link formats but cannot verify membership, capacity, expiry or live activity. Anyone can read public links. Host permissions and moderation apply. Each provider handles its own messages and calls. Only our two connected rooms copy messages (see below). Use separate channels or groups for simultaneous calls. The existing hide and community deletion controls affect the listing only.
+
+## Connected Discord and Telegram rooms
+
+Our own Discord channel and Telegram group open inside Room Hub. `community/chat_bridge.py` does the copying.
+
+- Everyone can read. People need to sign in to send.
+- Messages sent here show up there as `Name (from the website): message`.
+- Discord is checked every few seconds while someone has the room open. Telegram delivers messages to us.
+- The newest 200 messages are kept. Files show as labels such as `[Photo]`.
+- Messages deleted on Discord are removed here while they are among the newest 50. Telegram does not tell bots about deletions.
+- Each room also has a call on this site. Discord and Telegram calls stay in their own apps.
+
+Without the four settings below, both rooms stay plain links. Keep the bot keys in Vercel, never in the code.
+
+| Setting | Where it comes from |
+| --- | --- |
+| `DISCORD_BOT_TOKEN` | Discord Developer Portal → Bot. Turn on **Message Content Intent** too |
+| `DISCORD_CHANNEL_ID` | The channel to connect |
+| `TELEGRAM_BOT_TOKEN` | `@BotFather`. Also turn off **Group Privacy**, then remove the bot from the group and add it again |
+| `TELEGRAM_CHAT_ID` | `python3 tools/connect_telegram.py <key file>` lists it |
+
+After Telegram's settings are live, run `python3 tools/connect_telegram.py <key file> --deliver-to https://learn-create-play-chat.vercel.app` once.
 
 ## Pages & Scripts
 
@@ -31,6 +53,7 @@ The site stores public links and room labels. It checks link formats but cannot 
 
 - `community/server.py` — Core rooms, messages, sessions, presence, and local static server
 - `community/hosted_voice.py` — Hosted voice room signaling and membership
+- `community/chat_bridge.py` — Copies messages to and from our Discord channel and Telegram group
 - `community/captions.py` — Optional live voice captions
 - `api/launch.mjs` — Vercel Sandbox launcher and live network access policy for Cloud Apps
 

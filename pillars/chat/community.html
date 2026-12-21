@@ -133,6 +133,7 @@
             <p class="room-description" id="room-description">Open a room from the list to get started.</p>
           </div>
           <div class="room-actions">
+            <a class="secondary" id="open-host-app" target="_blank" rel="noopener noreferrer" hidden></a>
             <button class="secondary" id="invite-room" type="button" hidden>Invite someone</button>
             <button class="secondary" id="delete-room" type="button" hidden>Delete room</button>
             <button class="secondary" id="vote-room" type="button" hidden>Vote to delete</button>
@@ -157,6 +158,7 @@
               <p>Join with your microphone and camera off. Spoken audio can be captioned in English for people in the call.</p>
             </div>
           </div>
+          <p id="host-call-note" hidden>This call is for people on this website. Discord and Telegram calls are separate.</p>
           <div class="voice-actions">
             <button class="primary" id="join-voice" type="button">Join muted</button>
             <button class="secondary" id="enable-mic" type="button" hidden>Unmute microphone</button>
@@ -182,6 +184,7 @@
           <div class="message-list" id="messages" role="log" aria-label="Messages">
             <p class="room-empty" id="empty-chat"></p>
           </div>
+          <p class="composer-note" id="bridge-sign-in" hidden>You can read this room. <a href="./account.html">Sign in to send messages</a>.</p>
           <form class="composer" id="composer">
             <div class="helper-modes" id="helper-modes" hidden>
               <label for="helper-mode">Reply mode</label>

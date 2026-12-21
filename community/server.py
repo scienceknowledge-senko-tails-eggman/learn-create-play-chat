@@ -18,6 +18,7 @@ from urllib.parse import parse_qs, quote, urlsplit
 
 from api_validation import ApiError, text
 from captions import Captions
+import chat_bridge
 import discussion
 import feedback
 import governance
@@ -77,7 +78,7 @@ CREATE TABLE IF NOT EXISTS hidden (
 CREATE TABLE IF NOT EXISTS peers (
     id TEXT PRIMARY KEY, room TEXT NOT NULL, user TEXT NOT NULL, seen INTEGER NOT NULL
 );
-"""
+""" + chat_bridge.SCHEMA
 
 ROOMS = [
     ("general", "General", "shared", None),
@@ -179,7 +180,7 @@ def connect(path):
 
 def room_access(db, user, room_id):
     room = db.execute("""
-        SELECT rooms.id, rooms.name, rooms.owner, destination.provider,
+        SELECT rooms.id, rooms.name, rooms.owner, destination.provider, destination.link,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind, members.after_id
         FROM rooms LEFT JOIN members ON members.room = rooms.id AND members.user = ?
         LEFT JOIN room_destinations destination ON destination.room = rooms.id
@@ -196,6 +197,8 @@ def _attach_device(row):
     device = people.decode_device(item.pop("device_json", None))
     if device:
         item["device"] = device
+    if chat_bridge.is_connected(item.get("provider"), item.get("link")):
+        item["bridged"] = True
     return item
 
 
@@ -243,8 +246,18 @@ def local_room(db, user, data):
     return room
 
 
+def bridged_room(db, user, data):
+    room = room_access(db, user, text(data, "room", 100))
+    if not chat_bridge.is_connected(room["provider"], room["link"]):
+        raise ApiError(400, "This room is not connected to Discord or Telegram.")
+    return room
+
+
 def read_messages(db, user, data):
-    room = local_room(db, user, data)
+    return room_messages(db, local_room(db, user, data), data)
+
+
+def room_messages(db, room, data):
     after = max(cursor(data), room["after_id"] or 0)
     cutoff = int(time.time()) - people.PRESENT
     return {"messages": [_attach_device(row) for row in db.execute("""
@@ -334,7 +347,8 @@ def delete_room(db, user, data):
             return {"deleted": False, "votes": total, "voted": data.get("remove") is not True}
         db.execute("INSERT OR IGNORE INTO archived_rooms VALUES (?)", (room_id,))
     db.execute("DELETE FROM message_profiles WHERE message IN (SELECT id FROM messages WHERE room = ?)", (room_id,))
-    for table in ("members", "invites", "hidden", "messages", "peers", "room_votes", "room_destinations"):
+    for table in ("members", "invites", "hidden", "messages", "peers", "room_votes", "room_destinations",
+                  "bridge_rooms", "bridge_messages"):
         db.execute(f"DELETE FROM {table} WHERE room = ?", (room_id,))
     db.execute("DELETE FROM rooms WHERE id = ?", (room_id,))
     return {"deleted": True, "rooms": list_rooms(db, user)}
@@ -385,10 +399,19 @@ def hide_room(db, user, data):
     return {"rooms": list_rooms(db, user)}
 
 
-def voice_join(db, user, data):
+def callable_room(db, user, data):
+    """Voice rooms have calls. Connected Discord and Telegram rooms get a call on this site too."""
+    room = room_access(db, user, text(data, "room", 100))
+    if chat_bridge.is_connected(room["provider"], room["link"]):
+        return room
     room = local_room(db, user, data)
     if room["kind"] != "voice":
         raise ApiError(400, "Choose a voice room.")
+    return room
+
+
+def voice_join(db, user, data):
+    room = callable_room(db, user, data)
     now = int(time.time())
     db.execute("DELETE FROM peers WHERE seen < ?", (now - VOICE_EXPIRY,))
     if db.execute("SELECT COUNT(*) FROM peers WHERE room = ?", (room["id"],)).fetchone()[0] >= 8:
@@ -743,6 +766,40 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Feedback database operation failed")
             self.json_response(503, {"error": "Feedback is temporarily unavailable. Try again."})
 
+    def bridge_api(self, data):
+        """Read or send messages in a room that is connected to Discord or Telegram."""
+        try:
+            cursor(data)
+            with closing(self.connect()) as db:
+                session = self.normalize_session(db)
+                if not session:
+                    raise ApiError(401, "Your browser session has ended. Reload to continue.")
+                room = bridged_room(db, session["id"], data)
+            reachable = True
+            if self.command == "POST":
+                chat_bridge.post_message(self.connect, room["id"], room["provider"], session["id"], data)
+            elif room["provider"] == "discord":
+                reachable = chat_bridge.refresh_discord(self.connect, room["id"])
+            with closing(self.connect()) as db:
+                response = room_messages(db, room, data)
+            self.json_response(200, {**response, "reachable": reachable})
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            self.log_error("Chat bridge database operation failed")
+            self.json_response(503, {"error": "Community is temporarily unavailable. Try again."})
+
+    def telegram_delivery(self, data):
+        try:
+            chat_bridge.receive_telegram(self.connect, self.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), data)
+            self.json_response(200, {})
+        except ApiError as error:
+            self.json_response(error.status, {"error": str(error)})
+        except sqlite3.Error:
+            # Telegram delivers the message again later when it gets an error.
+            self.log_error("Telegram delivery could not be saved")
+            self.json_response(503, {"error": "Try again later."})
+
     def governance_api(self, path, data):
         try:
             with closing(self.connect()) as db:
@@ -958,6 +1015,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.feedback_api({key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path == "/api/governance":
             self.governance_api(url.path, {key: values[-1] for key, values in parse_qs(url.query).items()})
+        elif url.path == "/api/bridge/messages":
+            self.bridge_api({key: values[-1] for key, values in parse_qs(url.query).items()})
         elif url.path.startswith("/api/uploads/files/"):
             self.download_upload(url.path.removeprefix("/api/uploads/files/"))
         elif url.path.startswith("/api/uploads/media/"):
@@ -1001,6 +1060,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.feedback_api(data)
         elif url.path.startswith("/api/governance/"):
             self.governance_api(url.path, data)
+        elif url.path == "/api/bridge/messages":
+            self.bridge_api(data)
+        elif url.path == chat_bridge.WEBHOOK_PATH:
+            self.telegram_delivery(data)
         elif url.path == "/api/helper":
             self.helper_api(data)
         elif rendering_media or url.path == "/api/media/suggest":

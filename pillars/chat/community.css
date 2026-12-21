@@ -57,6 +57,7 @@
 .message-meta time { color: var(--muted); font-size: .77rem; }
 .message-body { margin: 4px 0 0; line-height: 1.51; white-space: pre-wrap; overflow-wrap: anywhere; }
 .composer { padding: 12px 19px 13px; border-top: 1px solid var(--line); display: grid; gap: 7px; }
+.composer[hidden] { display: none; }
 .composer label, dialog label { color: var(--text, #182032); font-weight: 670; font-size: .88rem; }
 .compose-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 9px; }
 .composer textarea, dialog input, .helper-modes select {
@@ -220,6 +221,9 @@ dialog .dialog-error:not(:empty) { margin-top: 10px; }
   font-weight: 650;
 }
 .host-badge[data-provider=telegram] { border-color: #269ac6; }
+#bridge-sign-in, #host-call-note { padding: .8rem 1.2rem; font-size: .95rem; margin: 0; }
+#community-main .room-actions { flex-shrink: 1; min-width: 0; }
+#open-host-app:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; }
 .external-room { padding: clamp(1rem, 4vw, 2rem); max-width: 60ch; }
 .external-room h3 { margin: 0; font-size: 1.5rem; }
 #destination-address { user-select: all; font-family: monospace; }
