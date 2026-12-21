@@ -12,19 +12,24 @@ let lessonIds = [];
 let syncing = false;
 let dirty = true;
 
-function readSavedProgress(storageKey) {
+const unsavedProgress = new Set();
+
+export function lessonCompleted(lesson, format) {
+  const storageKey = prefix + lesson + ':' + format;
+  if (unsavedProgress.has(storageKey)) return true;
   try {
-    return localStorage.getItem(storageKey);
+    return localStorage.getItem(storageKey) === 'yes';
   } catch {
-    return null;
+    return false;
   }
 }
 
 function writeSavedProgress(storageKey, value) {
   try {
     localStorage.setItem(storageKey, value);
+    unsavedProgress.delete(storageKey);
   } catch {
-    // Keep progress in memory when browser storage is blocked or full.
+    unsavedProgress.add(storageKey);
   }
 }
 
@@ -62,7 +67,7 @@ async function syncOnce() {
   const completed = [];
   for (const id of lessonIds) {
     for (const format of formats) {
-      if (readSavedProgress(prefix + id + ':' + format) === 'yes') completed.push([id, format]);
+      if (lessonCompleted(id, format)) completed.push([id, format]);
     }
   }
   dirty = false;

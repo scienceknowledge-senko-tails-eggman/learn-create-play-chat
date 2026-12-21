@@ -1,0 +1,88 @@
+/*
+ * What it does: Exercises browser behaviour with controlled storage, time and camera frames.
+ * Branch: Create, Learn and Chat
+ * Connects to: code-studio.js, learning-progress.js and voice.js
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const read = path => readFileSync(new URL('../pillars/' + path, import.meta.url), 'utf8');
+const ignore = () => {};
+
+test('a burst of edits schedules one refresh and saves the last valid program on exit', () => {
+  const source = read('create/code-studio.js');
+  const events = {};
+  const input = { addEventListener(name, listener) { events[name] = listener; } };
+  let frames = 0;
+  let saved;
+  let warning;
+  const context = {
+    input, addEventListener: input.addEventListener, codeLoaded: true, language: 'python',
+    files: {}, FILES_KEY: 'files', MAX_CODE: 20000, together: null,
+    requestAnimationFrame: () => ++frames, refreshEditor: ignore,
+    clearTimeout: ignore, setTimeout: () => 1, sparkle: ignore, bumpCombo: ignore, playSound: ignore,
+    say(message) { warning = message; }, writeJson(key, files) { saved = files.python; },
+  };
+  runInNewContext(source.slice(source.indexOf('const SAVE_DELAY_MS'), source.indexOf('function measureFont')) +
+    source.slice(source.indexOf("input.addEventListener('input'"), source.indexOf('function insertText')), context);
+  for (const value of ['first', 'last', 'x'.repeat(20001)]) {
+    input.value = value;
+    events.input();
+  }
+  assert.equal(input.value, 'last');
+  assert.ok(warning.includes('20,000'));
+  assert.equal(frames, 1);
+  assert.equal(saved, undefined);
+  events.pagehide();
+  assert.equal(saved, 'last');
+});
+
+test('lesson sync includes local completions and retains remote progress when storage is blocked', async () => {
+  const source = read('learn/learning-progress.js');
+  let sent;
+  const context = {
+    navigator: { onLine: false }, window: { addEventListener: ignore, dispatchEvent: ignore },
+    Event, setInterval: ignore, lesson: 'stars',
+    async request(path, body) {
+      if (path === '/api/sync/progress') {
+        sent = body.completed;
+        return { completed: [['stars', 'video']] };
+      }
+    },
+  };
+  runInNewContext(source.slice(source.indexOf('const prefix')).replaceAll('export ', '') +
+    "\nlessonIds = [lesson]; markLessonProgress(lesson, 'picture');", context);
+  await context.syncOnce();
+  assert.equal(JSON.stringify(sent), JSON.stringify([['stars', 'picture']]));
+  assert.equal(context.lessonCompleted('stars', 'video'), true);
+});
+
+test('stopping a camera drops an unfinished frame and prevents overlapping encodes', async () => {
+  let tick;
+  let finish;
+  let encodes = 0;
+  const requests = [];
+  const canvas = {
+    getContext: () => ({ drawImage: ignore }),
+    toBlob(callback) { finish = callback; encodes++; },
+  };
+  const video = { play: ignore, videoWidth: 320, videoHeight: 240, readyState: 2 };
+  const context = {
+    navigator: { mediaDevices: { getUserMedia: async () => ({ getTracks: () => [] }) } },
+    document: { createElement: name => name === 'video' ? video : canvas },
+    setInterval(callback) { tick = callback; }, clearInterval: ignore,
+    FileReader: class { readAsDataURL() { this.result = 'data:image/jpeg;base64,AAAA'; this.onload(); } },
+  };
+  const Room = runInNewContext(read('chat/voice.js').replace('export class VoiceRoom', 'class VoiceRoom') + '\nVoiceRoom', context);
+  const room = new Room(async path => { requests.push(path); return { camera: 1 }; }, { localCamera: ignore });
+  await room.setCamera(true);
+  const pending = tick();
+  await tick();
+  assert.equal(encodes, 1);
+  room.stopCamera();
+  finish({ size: 3 });
+  await pending;
+  assert.deepEqual(requests, ['/api/voice/camera']);
+});
