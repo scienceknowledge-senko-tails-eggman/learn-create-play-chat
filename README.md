@@ -19,7 +19,9 @@ The site was made with autistic people and people with ADHD in mind. Everyone is
 This site belongs to the people who use it, not to one person. It started from a few first ideas. What it becomes next is up to everyone: keep those ideas, change them, or replace them completely.
 
 - **Everyone decides.** Every change, by a person or an AI, goes to a vote in the **Town Square**.
-- **Nobody approves alone.** The person who started the project has no approve button. Their only power is to **pause** a change for safety, such as a leaked password or harmful code. They have to give a public reason, and the votes still decide once the pause ends.
+- **The community comes first.** The person who started the project is only a **backup**, so the site does not get stuck while few people use it:
+  - They can give a **backup approval** to a change, but only while nobody in the community has rejected it. One rejection cancels it, and the community vote decides. 10 rejections can still undo a change after it goes live.
+  - They can **pause** a change for safety, such as a leaked password or harmful code. They have to give a public reason, and the votes still decide once the pause ends.
 - **Volunteers help, not managers.** **Stewards** are community members who answer reports, check accessibility and security, review changes, and welcome new people. Anyone can become one.
 - **Anyone can run their own copy.** The code is free. You can put your own version online on free accounts, change anything, and add it to the **Realities** list.
 
@@ -41,6 +43,7 @@ Reading is open to everyone. To vote, post, or volunteer, sign in with GitHub on
 ### How a vote works
 
 - **10 approvals** apply a change. **10 rejections** stop it.
+- **Owner backup:** while nobody has rejected a change, the project's owner can approve it as a backup. Any rejection cancels the backup.
 - **The 7-day rule:** while the community is small, a change that has been open for 7 days, with at least **3 voters**, goes the way most of them voted. A tie keeps waiting.
 - When a vote reaches a result, a **5-minute timer** starts. You can still change or confirm your vote. Then the result is final.
 - An approved pull request merges and goes live by itself. A rejected one is closed. If the community rejects a change that is already live, it is undone.

@@ -63,6 +63,17 @@ class DecideTest(unittest.TestCase):
         owner = {"ownerDecision": "approved", "ownerDecidedAt": COMMIT_TIME + 60}
         self.assertEqual(decide("Claude", owner, COMMIT_TIME)[0], "pending")
 
+    def test_owner_backup_passes_only_without_community_rejections(self):
+        backup = {"ownerDecision": "backup", "ownerDecidedAt": COMMIT_TIME + 60, "rejections": 0}
+        self.assertEqual(decide("Claude", backup, COMMIT_TIME)[0], "success")
+        rejected = {**backup, "rejections": 1}
+        self.assertEqual(decide("Claude", rejected, COMMIT_TIME)[0], "pending")
+        stale = {**backup, "ownerDecidedAt": COMMIT_TIME - 60}
+        self.assertEqual(decide("Claude", stale, COMMIT_TIME)[0], "pending")
+        self.assertEqual(decide("Claude", stale, COMMIT_TIME, same_changes=True)[0], "success")
+        denied = {**backup, "finalOutcome": "denied"}
+        self.assertEqual(decide("Claude", denied, COMMIT_TIME)[0], "failure")
+
     def test_new_commits_after_approval_need_a_new_approval(self):
         community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60}
         self.assertEqual(decide("Claude", community, COMMIT_TIME)[0], "pending")

@@ -16,7 +16,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 2. **The Town Square comes first.** The community runs this site, so the Town Square stays the first thing on the homepage.
 3. **Preserve the 4 pillar entry cards** (Learn, Create, Play, Chat) and keep their links pointing to the flat live URLs (`./sessions.html`, `./media.html`, `./games.html`, `./community.html`).
 4. **Never change `manifest.webmanifest` or icon filenames** without checking `tools/build_vercel.mjs` and `tools/build_hosted_assets.py`.
-5. **The owner's only power is a safety pause**, and it comes only from the linked GitHub account ID (`DEFAULT_OWNER_GITHUB_IDS` in `community/governance.py`), never from a handle anyone could pick. Never give the owner, or any one person, a way to approve changes alone.
+5. **The community comes first; the owner is only a backup.** The owner can pause a change for safety, and can give a backup approval only while nobody has rejected the change. Owner rights come only from the linked GitHub account ID (`DEFAULT_OWNER_GITHUB_IDS` in `community/governance.py`), never from a handle anyone could pick. Never let a backup approval win over a community rejection.
 6. **Use plain English names** (for example `makeElement`, `renderVoterGroup`, `activeFilter`) and keep changes scoped to `pillars/home/` plus its backend modules.
 
 ## Quick Check

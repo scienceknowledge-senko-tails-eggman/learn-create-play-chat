@@ -2,8 +2,10 @@
 
 What it does: Sets a "Community approval" commit status on each open PR. A PR made with
 an AI agent passes only after the community approves it in the Town Square: 10 approvals,
-or, after 7 days, most of at least 3 voters (one GitHub account, one vote). The owner can
-only pause a change for safety, never approve it alone. Other PRs pass right away.
+or, after 7 days, most of at least 3 voters (one GitHub account, one vote). The community
+comes first. The owner is a backup: a backup approval passes only while nobody in the
+community has rejected the change, and the owner can pause a change for safety. Other PRs
+pass right away.
 Branch: main (runs from .github/workflows/community-approval.yml)
 Connects to: community/governance.py (AI names), /api/governance (live votes)
 
@@ -106,6 +108,15 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False):
                 return "success", "Approved by the community vote. Only main was brought in since."
             return "pending", "New commits came after the community vote. A new approval is needed."
         return "success", "Approved by the community vote."
+    if proposal.get("ownerDecision") == "backup":
+        if int(proposal.get("rejections") or 0) > 0:
+            return "pending", f"A community rejection cancelled the owner backup approval. {ai_name} change: {WAITING_RULE}"
+        approved_at = parse_time(proposal.get("ownerDecidedAt"))
+        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+            if same_changes:
+                return "success", "Owner backup approval, no community objections. Only main was brought in since."
+            return "pending", "New commits came after the owner backup approval. A new approval is needed."
+        return "success", "Owner backup approval, no community objections."
     return "pending", f"{ai_name} change: {WAITING_RULE}"
 
 

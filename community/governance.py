@@ -2,7 +2,10 @@
 
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
-One GitHub account gives one vote. The owner can only pause a change for safety, with a public reason.
+One GitHub account gives one vote. The community comes first.
+The owner is only a backup: they can pause a change for safety, with a public reason, and they can
+approve a change while the community is quiet (a backup approval). Any community rejection cancels a
+backup approval, and 10 rejections still undo a change after it merges.
 """
 from datetime import datetime
 import json
@@ -344,6 +347,16 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
         return _state_payload("in_progress", "In Progress · Deploying", 80, approve_pct, reject_pct,
                               "Deploying change · Community voting remains open",
                               can_vote=True)
+
+    if owner_decision == "backup" and github_state == "open":
+        if rejections == 0:
+            return _state_payload("in_progress", "Owner Backup Approval", max(60, vote_progress), approve_pct, reject_pct,
+                                  "Approved by the owner as a backup while the community is quiet · "
+                                  "Any rejection cancels it · 10 rejections undo it after merge",
+                                  can_vote=True)
+        rule_note = "Owner backup approval cancelled by a community rejection · The community vote decides"
+        return _state_payload("in_progress", "In Progress · Voting", vote_progress, approve_pct, reject_pct,
+                              rule_note, can_vote=True)
 
     if github_state == "closed":
         return _state_payload("denied", "Closed · Vote Open", max(10, vote_progress), approve_pct, reject_pct,
@@ -1118,39 +1131,54 @@ class Governance:
         return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
 
     def owner_action(self, db, user, data, *, now=None):
-        """The owner's only power: pause a change for safety, with a public reason, or lift the pause.
+        """The owner's backup powers. The community always comes first.
 
-        A pause never approves or rejects. Votes keep counting, and the result applies when the
-        pause ends. Use it only for safety or legal problems, such as leaked secrets or malware.
+        - "paused": hold a change for safety or legal problems, with a public reason. Votes keep
+          counting, and the result applies when the pause ends.
+        - "backup": approve a change while the community is quiet, so the owner is never locked out.
+          It only works while nobody has rejected the change. Any rejection cancels it, and
+          10 rejections still undo the change after it merges.
+        - "clear": remove the pause or the backup approval.
         """
         current_time = int(time.time()) if now is None else int(now)
         if not self.is_owner(db, user):
-            raise ApiError(403, "Only the site owner can pause a change for safety. Voting is open to everyone signed in with GitHub.")
+            raise ApiError(403, "Only the site owner can use the backup controls. Voting is open to everyone signed in with GitHub.")
         proposal_id = text(data, "proposalId", 80)
         decision = data.get("decision")
-        if decision not in ("paused", "clear"):
-            raise ApiError(400, "Choose paused or clear.")
+        if decision not in ("paused", "backup", "clear"):
+            raise ApiError(400, "Choose paused, backup, or clear.")
         reason = text(data, "reason", PAUSE_REASON_LIMIT) if decision == "paused" else None
         self.finalize_due(db, now=current_time)
         proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if not proposal:
             raise ApiError(404, "That proposed change was not found.")
-        if decision == "paused" and proposal["github_state"] == "merged":
+        if decision != "clear" and proposal["github_state"] == "merged":
             raise ApiError(409, "This change is already merged. The community can vote to undo it.")
+        if decision != "clear" and proposal["final_outcome"]:
+            raise ApiError(409, "The community has already decided this change.")
+        approvals, rejections = self._vote_counts(db, proposal_id)
+        if decision == "backup" and rejections:
+            raise ApiError(409, "Someone in the community rejected this change, so the community vote decides.")
 
-        value = "paused" if decision == "paused" else None
+        value = None if decision == "clear" else decision
         actor_label = self._voter_label(db, user)
+        if value == "paused":
+            event, detail = "safety_pause", f"Safety pause: {reason}"
+        elif value == "backup":
+            event, detail = "owner_backup", "Owner backup approval while the community is quiet. Any rejection cancels it."
+        elif proposal["owner_decision"] == "backup":
+            event, detail = "owner_backup_cleared", "Owner backup approval removed. The community vote decides."
+        else:
+            event, detail = "safety_pause_lifted", "Safety pause lifted. The community vote decides again."
         with db:
             db.execute("BEGIN IMMEDIATE")
             db.execute("""
                 UPDATE governance_proposals
-                SET owner_decision = ?, owner_decided_at = ?, pause_reason = ?, updated = ?
+                SET owner_decision = ?, owner_decided_at = ?, pause_reason = ?, updated = ?,
+                    approved_head_sha = CASE WHEN ? = 'backup' THEN pr_head_sha ELSE approved_head_sha END
                 WHERE id = ?
-            """, (value, current_time if value else None, reason, current_time, proposal_id))
-            approvals, rejections = self._vote_counts(db, proposal_id)
-            detail = f"Safety pause: {reason}" if value else "Safety pause lifted. The community vote decides again."
-            self._record_log(db, proposal_id, "safety_pause" if value else "safety_pause_lifted", actor_label,
-                             approvals, rejections, detail=detail, now=current_time)
+            """, (value, current_time if value else None, reason, current_time, value, proposal_id))
+            self._record_log(db, proposal_id, event, actor_label, approvals, rejections, detail=detail, now=current_time)
 
         if not value:
             self.finalize_due(db, now=current_time)
