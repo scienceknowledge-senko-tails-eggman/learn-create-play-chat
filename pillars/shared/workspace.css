@@ -1154,3 +1154,51 @@ html[data-workspace-ready] #workspace-header:not([hidden]) {
 #workspace-tools-close:hover { text-decoration: underline; }
 #workspace-header .workspace-shortcuts > :is(button, a) { min-width: 0; }
 html[data-workspace-ready] #workspace-header .workspace-shortcuts { width: 100%; }
+
+/* Keep shared utilities aligned even when presence is unavailable. */
+html[data-workspace-ready] #workspace-header .site-header-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+#workspace-header .site-header-tools > :is(button, .language-picker),
+#workspace-header .presence-trigger {
+  width: 100%;
+  min-height: 44px;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: .5rem;
+  font-size: .92rem;
+  font-weight: 600;
+  border: 1px solid var(--line, currentColor);
+  background: var(--theme-surface, Canvas);
+  color: var(--theme-surface-ink, CanvasText);
+  border-radius: .65rem;
+}
+#workspace-header .header-device-pill {
+  grid-column: 1 / -1;
+  order: 2;
+  justify-content: center;
+}
+#workspace-header .presence-popover-anchor:has(.presence-trigger[hidden]) { display: none; }
+#workspace-header .language-picker:not(:has(~ .presence-popover-anchor .presence-trigger:not([hidden]))) {
+  grid-column: 1 / -1;
+}
+#workspace-header .home-tool-actions:empty { display: none; }
+html[data-workspace-ready][data-site-skin="arcade"]:not([data-high-contrast]) :is(.workspace-bar, .mobile-tab-bar) {
+  border: 1px solid var(--line, currentColor);
+  box-shadow: 0 3px 12px rgb(15 23 42 / 7%);
+}
+#workspace-header .site-header-tools select.language-picker {
+  max-width: 100%;
+  justify-self: stretch;
+}
+html[data-workspace-ready]:not([data-high-contrast]) :is(#workspace-header, #town-square, .home-stage-bar) {
+  --line: color-mix(in srgb, var(--theme-surface-ink, CanvasText) 18%, transparent);
+}
+html[data-workspace-ready]:not([data-high-contrast]) #workspace-header :is(.workspace-control, .tool-button),
+html[data-workspace-ready]:not([data-high-contrast]) #town-square .governance-toolbar :is(button, a) {
+  border: 1px solid var(--line, currentColor);
+  box-shadow: none;
+  border-radius: .65rem;
+}

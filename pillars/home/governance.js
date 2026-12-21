@@ -110,27 +110,23 @@ function mountGovernance(root) {
   const pauseDrafts = new Map();
   const countdownNodes = new Map();
 
-  const bar = makeElement('div', undefined, 'governance-bar');
-  const barTitle = makeElement('div', undefined, 'governance-bar-title');
-  const dot = makeElement('span', undefined, 'governance-live-dot');
-  dot.setAttribute('aria-hidden', 'true');
-  const heading = makeElement('h3', t('Votes'));
+  const rules = makeElement('details', undefined, 'vote-rules');
+  const summary = makeElement('summary', t('How voting works'));
+  const heading = makeElement('h2', t('Votes'));
   heading.id = 'governance-heading';
-  const rulePill = makeElement('span', t('10 Yes apply it · 10 No stop it · After 7 days, most of 3+ voters decides · 1 GitHub account = 1 vote'), 'governance-rule-pill');
-  barTitle.append(dot, heading, rulePill);
+  heading.hidden = Boolean(root.closest('#town-square'));
+  rules.append(summary, makeElement('p', t('Each GitHub account gets one vote. Ten approvals pass a change and ten rejections stop it. After seven days, a majority decides if at least three people voted. Ties stay open.')));
 
-  const controls = makeElement('div', undefined, 'governance-bar-controls');
   const proposeLink = makeElement('a', t('Suggest a change'), 'tool-button');
   proposeLink.href = './feedback.html';
   const signInLink = makeElement('a', t('Sign in with GitHub to vote'), 'primary');
   signInLink.href = './account.html';
   signInLink.hidden = true;
-  controls.append(signInLink, proposeLink);
-  bar.append(barTitle, controls);
 
   const body = makeElement('div', undefined, 'governance-body');
   const toolbar = makeElement('div', undefined, 'governance-toolbar');
-  const filtersWrap = makeElement('div', undefined, 'governance-filters');
+  const filter = makeElement('select');
+  filter.setAttribute('aria-label', t('Filter votes'));
   const statusLine = makeElement('p', t('Loading votes…'), 'governance-status');
   statusLine.setAttribute('role', 'status');
   const listWrap = makeElement('div', undefined, 'governance-list');
@@ -138,28 +134,20 @@ function mountGovernance(root) {
   historyWrap.hidden = true;
 
   const filterDefinitions = [
-    ['all', t('All')],
+    ['all', t('All votes')],
     ['in_progress', t('Open')],
     ['approved', t('Approved')],
     ['denied', t('Not approved')],
     ['paused', t('Paused for safety')],
     ['history', t('Past Votes & History')],
   ];
-  const filterButtons = new Map();
   for (const [key, label] of filterDefinitions) {
-    const button = makeElement('button', label, 'governance-filter');
-    button.type = 'button';
-    button.setAttribute('aria-pressed', key === activeFilter ? 'true' : 'false');
-    button.addEventListener('click', () => {
-      activeFilter = key;
-      for (const [filterKey, node] of filterButtons) {
-        node.setAttribute('aria-pressed', filterKey === activeFilter ? 'true' : 'false');
-      }
-      renderProposals();
-    });
-    filterButtons.set(key, button);
-    filtersWrap.append(button);
+    filter.append(new Option(label, key));
   }
+  filter.addEventListener('change', () => {
+    activeFilter = filter.value;
+    renderProposals();
+  });
 
   const refreshButton = makeElement('button', t('Refresh'), 'tool-button');
   refreshButton.type = 'button';
@@ -167,9 +155,9 @@ function mountGovernance(root) {
   refreshButton.addEventListener('click', () => {
     loadGovernance({ fresh: true }).catch(() => {});
   });
-  toolbar.append(filtersWrap, refreshButton);
+  toolbar.append(filter, refreshButton, signInLink, proposeLink);
   body.append(toolbar, statusLine, listWrap, historyWrap);
-  root.replaceChildren(bar, body);
+  root.replaceChildren(heading, body, rules);
 
   async function ensureSession() {
     if (sessionReady) return;

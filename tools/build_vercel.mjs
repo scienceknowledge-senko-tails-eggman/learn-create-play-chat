@@ -129,11 +129,17 @@ const htmlPaths = pack.filter(path => path.endsWith('.html'));
 await runInBatches(htmlPaths, BUILD_BATCH_SIZE, async path => {
   const file = packDiskMap.get(path);
   const page = await readFile(file, 'utf8');
-  const versioned = page.replace(/(href|src)="([.][/][^"?#]+[.](?:css|png|webp|svg|ico))"/g,
+  // Match relative stylesheets and images in the page.
+  let versioned = page.replace(/(href|src)="([.][/][^"?#]+[.](?:css|png|webp|svg|ico))"/g,
     (original, attribute, asset) => {
       const revision = revisions[asset.slice(1)];
       return revision ? `${attribute}="${asset}?v=${revision}"` : original;
     });
+  // Only version entry scripts that are never imported by other modules.
+  for (const script of ['workspace.js', 'homepage-customizer.js', 'governance.js', 'town-square.js']) {
+    const revision = revisions['/' + script];
+    if (revision) versioned = versioned.replaceAll(`src="./${script}"`, `src="./${script}?v=${revision}"`);
+  }
   await writeFile(file, versioned);
   revisions[path] = await fileRevision(path);
 });

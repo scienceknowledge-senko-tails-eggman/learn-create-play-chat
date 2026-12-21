@@ -77,7 +77,15 @@ function mountTownSquare(root) {
     tab.addEventListener('keydown', (event) => {
       const index = TAB_NAMES.indexOf(name);
       const moves = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: TAB_NAMES.length - 1 };
-      if (!(event.key in moves)) return;
+      // On narrow screens the tabs wrap. Follow the visible column with up and down.
+      if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+        const first = tabs.get(TAB_NAMES[0]);
+        const columns = TAB_NAMES.findIndex(key => tabs.get(key).offsetTop !== first.offsetTop);
+        if (columns < 1) return;
+        moves.ArrowUp = index - columns;
+        moves.ArrowDown = index + columns;
+      }
+      if (!Object.hasOwn(moves, event.key)) return;
       event.preventDefault();
       const next = TAB_NAMES[(moves[event.key] + TAB_NAMES.length) % TAB_NAMES.length];
       selectTab(next, { focus: true });
