@@ -65,13 +65,13 @@ function writeFilters() {
   history.replaceState(history.state, '', url);
 }
 function makeChips() {
-  const all = makeButton(t('Everything'), () => { chosen.clear(); applyFilters(); });
+  const all = makeButton(t('Everything'), () => { chosen.clear(); void applyFilters(); });
   all.dataset.kind = '';
   chips.append(all, ...POST_KINDS.map((kind) => {
     const chip = makeButton(`${kind.icon} ${t(kind.many)}`, () => {
       if (chosen.has(kind.id)) chosen.delete(kind.id);
       else chosen.add(kind.id);
-      applyFilters();
+      void applyFilters();
     });
     chip.dataset.kind = kind.id;
     return chip;

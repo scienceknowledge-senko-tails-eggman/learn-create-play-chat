@@ -222,7 +222,7 @@ export function visionAccessWorld(renderer, level) {
   lampBeam.position.set(lastX, 3.75, lastZ - 1.7);
   const trail = spots.map(([x, z], i) => {
     const plate = group(softBox(paint('#ffcf33', { rough: 0.6 }), 0, 0.03, 0, 0.95, 0.1, 0.95, 0.03), ...[-0.26, 0, 0.26].flatMap((left) => [-0.26, 0, 0.26].map((deep) => ball(paint('#1c1833'), left, 0.09, deep, 0.065))));
-    if (i) world.add(placeAt(rod(paint('#ffcf33'), [spots[i - 1][0], 0.03, spots[i - 1][1]], [x, 0.03, z], 0.07), 0, 0, 0).parent ? group() : group());
+    if (i) world.add(rod(paint('#ffcf33'), [spots[i - 1][0], 0.03, spots[i - 1][1]], [x, 0.03, z], 0.07));
     return world.add(placeAt(plate, x, 0, z));
   });
   const pip = world.pip({ colour: '#7a5cff' }, spots[0][0], 0.1, spots[0][1], Math.PI, 1.15);
