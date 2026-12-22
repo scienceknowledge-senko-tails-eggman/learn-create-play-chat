@@ -5,6 +5,7 @@
  * Connects to: ./vendor/three.module.js, ../home/clubhouse-scene.js, ../play/games-table.js
  */
 import * as THREE from './vendor/three.module.js';
+import { frontViews } from './front-views.js';
 
 export { THREE };
 const materials = new Map();
@@ -318,6 +319,8 @@ export function stage(
     artStyle = 'real',
   } = {},
 ) {
+  const viewName = Symbol('scene');
+  frontViews.add(viewName);
   const isPixel = artStyle === 'pixel';
   const isRetro = artStyle === 'retro';
   const renderer = new THREE.WebGLRenderer({
@@ -463,6 +466,7 @@ export function stage(
     },
     destroy() {
       destroyed = true;
+      frontViews.delete(viewName);
       observer.disconnect();
       scene.traverse((node) => {
         node.geometry?.dispose();

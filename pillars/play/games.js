@@ -33,7 +33,8 @@ const shareUrl = get('game-url');
 const shareStatus = get('share-status');
 const heading = get('game-title');
 const instructions = get('game-instructions');
-const links = [...document.querySelectorAll('.game-link')];
+// The place tiles above the page list the same games, so both rows show which game is open.
+const links = [...document.querySelectorAll('.game-link, .place-row a')];
 
 function element(tag, className, text) {
   const node = document.createElement(tag);

@@ -754,13 +754,6 @@ button, a, summary, input[type="checkbox"], input[type="radio"], select {
 .quick-jump-item:hover {
   background: var(--p-soft, #efeaff);
 }
-.quick-jump-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--p-accent, #5b3df5);
-  flex: none;
-}
 .quick-jump-title { flex: 1; min-width: 0; }
 .quick-jump-tag {
   font-size: .74rem;

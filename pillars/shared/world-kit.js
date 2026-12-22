@@ -191,7 +191,9 @@ export function sign(text, { colour = '#ffffff', back = '#1c1640', size = 1 } = 
   context.fillText(text, width / 2, 55);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  const board = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false }));
+  const board = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true, depthWrite: false, fog: false }));
+  // Drawn last, so see-through water never covers the words.
+  board.renderOrder = 2;
   board.scale.set((width / 104) * 0.62 * size, 0.62 * size, 1);
   return board;
 }

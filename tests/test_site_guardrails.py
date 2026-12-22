@@ -3,12 +3,16 @@ import json
 from pathlib import Path
 import re
 import sqlite3
+import sys
 import unittest
 
 import people
 import practice
 import server
 import study
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import build_hosted_assets
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -298,12 +302,46 @@ class SiteGuardrailTests(unittest.TestCase):
             for theme_id in arcade_themes:
                 self.assertIn(theme_id, text, f"{relative_path} is missing arcade theme {theme_id}")
         custom_look_js = (ROOT / "pillars" / "shared" / "custom-look.js").read_text(encoding="utf-8")
-        self.assertIn("skin: 'arcade'", custom_look_js)
+        self.assertIn("{ id: 'arcade', name: 'Retro Arcade'", custom_look_js)
         custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
         self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast])', custom_look_css)
         self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font])', custom_look_css)
         self.assertIn('html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"])', custom_look_css)
 
+    def test_game_world_is_the_starting_look_everywhere(self):
+        custom_look_js = (ROOT / "pillars" / "shared" / "custom-look.js").read_text(encoding="utf-8")
+        boot_script = (ROOT / "pillars" / "shared" / "boot-appearance.js").read_text(encoding="utf-8")
+        self.assertIn("wallpaper: 'living',\n  skin: 'world',", custom_look_js)
+        self.assertIn("customLook.wallpaper : 'living';", boot_script)
+        self.assertIn("customLook.skin : 'world';", boot_script)
+        version = re.search(r"LOOK_VERSION = (\d+);", custom_look_js).group(1)
+        self.assertIn(f"customLook.version !== {version}", boot_script, "both scripts must agree on the saved look version")
+        for name in ("WALLPAPERS", "SKINS"):
+            block = custom_look_js.split(f"export const {name} = [")[1].split("];")[0]
+            for choice in re.findall(r"id: '([a-z-]+)'", block):
+                self.assertIn(f"'{choice}'", boot_script, f"boot-appearance.js does not know {choice}")
+
+    def test_every_page_has_its_area_places_and_real_icons(self):
+        icons = set(re.findall(r'<symbol id="([a-z]+)"', (ROOT / "pillars" / "shared" / "game-icons.svg").read_text(encoding="utf-8")))
+        for name in build_hosted_assets.PUBLIC_PAGES:
+            if "/" in name:
+                continue
+            with self.subTest(page=name):
+                page = build_hosted_assets.render_vercel(name)
+                self.assertRegex(page, r'<html data-area="(home|learn|create|play|chat)"')
+                self.assertEqual(page.count('class="area-banner"'), 0 if name == "index.html" else 1)
+                self.assertEqual(page.count('id="world-map"'), 1 if name == "index.html" else 0)
+                self.assertLessEqual(set(re.findall(r"game-icons\.svg#([a-z]+)", page)), icons)
+
+    def test_white_words_stay_readable_on_every_area_colour(self):
+        game_look = (ROOT / "pillars" / "shared" / "game-look.css").read_text(encoding="utf-8")
+        area_colours = re.findall(r"--area: (#[0-9a-f]{6});", game_look)
+        self.assertEqual(len(area_colours), 5)
+        for colour in area_colours:
+            channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            light = [value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels]
+            luminance = light[0] * 0.2126 + light[1] * 0.7152 + light[2] * 0.0722
+            self.assertGreaterEqual(1.05 / (luminance + 0.05), 4.5, f"white on {colour} would be hard to read")
 
     def test_theme_preset_copies_match_everywhere(self):
         theme_script = theme_presets_in("pillars/shared/theme.js", "const presets = {")
