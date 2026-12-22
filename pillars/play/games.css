@@ -79,6 +79,14 @@
 .web-tool-card .game-actions { margin: 0; }
 .web-tool-card .game-button { display: inline-flex; align-items: center; }
 .web-tool-source { color: var(--purple); text-underline-offset: 3px; }
+.roblox-form { display: grid; gap: 9px; justify-items: start; width: 100%; }
+.roblox-form p { margin: 0; }
+.roblox-form p:empty { display: none; }
+.roblox-form input { width: 100%; min-height: 44px; padding: 8px 11px; font: inherit; }
+#roblox-share-field { display: grid; gap: 4px; width: 100%; }
+#roblox-share-field[hidden], #roblox-found[hidden] { display: none; }
+.web-tool-steps { margin: 0; padding-inline-start: 1.4em; line-height: 1.5; }
+.web-tool-steps li + li { margin-block-start: 5px; }
 .game-embed-panel { margin-block-start: 18px; }
 .game-embed-panel .game-heading { margin-block-end: 8px; }
 .game-embed-panel h3 { margin: 0; }

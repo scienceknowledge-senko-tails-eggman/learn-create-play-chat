@@ -85,7 +85,7 @@
       "name": "Play",
       "branch": "pillar/play",
       "folder": "pillars/play",
-      "summary": "Games, each with its own menu entry: Chess, Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, and the Godot game maker.",
+      "summary": "Games, each with its own menu entry: Chess, Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, Roblox and Roblox Studio links, and the Godot game maker.",
       "pages": [
         "games.html"
       ],

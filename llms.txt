@@ -11,7 +11,7 @@
 - [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Welcome hero, Feedback, Account, top-bar Apps.
 - [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
 - [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Create (one composer with a built-in Studio), Theme Library, Terminal & AI.
-- [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot.
+- [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
 - [Chat](pillars/chat/AGENTS.md): `pillars/chat/` (`pillar/chat`) — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube, Cloud Apps.
 - [Shared](pillars/shared/README.md): `pillars/shared/` (`main`) — Top/bottom bars, Look Studio, API, i18n, offline sync.
 

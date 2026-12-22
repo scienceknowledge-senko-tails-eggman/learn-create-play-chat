@@ -62,6 +62,7 @@ GAME_NAV_LINKS = {
     "games.html#retroarch": ("Retro consoles", "Play homebrew and your own games in RetroArch emulators."),
     "games.html#flash": ("Flash games", "Play classic Flash games in the Ruffle player."),
     "games.html#itch": ("itch.io games", "Browse and play free browser games from itch.io."),
+    "games.html#roblox": ("Roblox", "Open and share Roblox games, and start making your own in Roblox Studio."),
 }
 NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS | GAME_NAV_LINKS
 PILLAR_GROUPS = (
@@ -76,7 +77,8 @@ PILLAR_GROUPS = (
     )),
     ("play", "Play", (
         "games.html", "games.html#chess", "games.html#sudoku", "games.html#solitaire",
-        "games.html#retroarch", "games.html#flash", "games.html#itch", "games/godot/index.html",
+        "games.html#retroarch", "games.html#flash", "games.html#itch",
+        "games.html#roblox", "games/godot/index.html",
     )),
     ("chat", "Chat", (
         "community.html", "music.html", "youtube.html", "computer.html",

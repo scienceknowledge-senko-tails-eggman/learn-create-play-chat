@@ -12,6 +12,7 @@
   <script src="./accessibility.js" defer></script>
   <script src="./games.js" type="module"></script>
   <script src="./games/web-tools.js" type="module"></script>
+  <script src="./games/roblox.js" type="module"></script>
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -44,6 +45,7 @@
         <a href="#retroarch" class="game-link">Retro consoles</a>
         <a href="#flash" class="game-link">Flash games</a>
         <a href="#itch" class="game-link">itch.io games</a>
+        <a href="#roblox" class="game-link">Roblox</a>
         <a href="./games/godot/" class="game-link">Make a game</a>
       </nav>
     </header>
@@ -102,6 +104,38 @@
             <button type="button" class="game-button" data-embed="itch" aria-expanded="false" aria-controls="game-embed-panel">Show itch.io widget</button>
           </div>
           <a class="web-tool-source" href="https://itch.io/games/platform-web" target="_blank" rel="noopener noreferrer">Browse itch.io</a>
+        </article>
+        <article class="web-tool-card" data-web-tool="roblox">
+          <h3>Play Roblox</h3>
+          <p>Paste a Roblox game link to play it or share it with friends here. The game opens in Roblox, and you need a Roblox account.</p>
+          <form id="roblox-form" class="roblox-form" novalidate>
+            <label for="roblox-link">Roblox game link</label>
+            <input id="roblox-link" type="text" inputmode="url" autocomplete="off" spellcheck="false" dir="ltr" maxlength="500" placeholder="https://www.roblox.com/games/…" aria-describedby="roblox-status">
+            <button type="submit" class="game-button">Find the game</button>
+            <p id="roblox-status" role="status"></p>
+            <div id="roblox-found" class="game-actions" hidden>
+              <a id="roblox-play" class="game-button" href="https://www.roblox.com/charts" target="_blank" rel="noopener noreferrer">Play in Roblox</a>
+              <button id="roblox-share" type="button" class="game-button">Share game link</button>
+            </div>
+            <label id="roblox-share-field" hidden><span>Share link</span><input id="roblox-share-link" readonly dir="ltr"></label>
+          </form>
+          <a class="web-tool-source" href="https://www.roblox.com/charts" target="_blank" rel="noopener noreferrer">Find popular Roblox games</a>
+          <a class="web-tool-source" href="https://www.roblox.com/download" target="_blank" rel="noopener noreferrer">Get the Roblox app</a>
+          <p class="web-tool-note">People can chat in Roblox games. If you are a child, ask an adult first.</p>
+        </article>
+        <article class="web-tool-card" data-web-tool="roblox">
+          <h3>Make games with Roblox Studio</h3>
+          <p>Roblox Studio is a free app for Windows and Mac computers. It does not run on phones or in a browser.</p>
+          <ol class="web-tool-steps">
+            <li>Install Roblox Studio and sign in with your Roblox account.</li>
+            <li>Follow a beginner lesson and build your first place.</li>
+            <li>Publish it, then paste its link here to share it with friends.</li>
+          </ol>
+          <div class="game-actions">
+            <a class="game-button" href="https://create.roblox.com/docs/studio/setup" target="_blank" rel="noopener noreferrer">Get Roblox Studio</a>
+            <a class="game-button" href="https://create.roblox.com/docs/tutorials" target="_blank" rel="noopener noreferrer">Beginner lessons</a>
+          </div>
+          <a class="web-tool-source" href="https://create.roblox.com/dashboard/creations" target="_blank" rel="noopener noreferrer">Open my Roblox creations</a>
         </article>
       </div>
       <section id="game-embed-panel" class="game-embed-panel" aria-labelledby="game-embed-title" hidden>

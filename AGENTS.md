@@ -21,7 +21,7 @@ Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-pla
 | **Home** | `pillars/home/` | `main` | Separate Home section (`Town Square` with `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
 | **Learn** | `pillars/learn/` | `pillar/learn` | `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
 | **Create** | `pillars/create/` | `pillar/create` | `Create` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI` |
-| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Godot), each with its own menu entry |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each with its own menu entry |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube`, `Cloud Apps` |
 | **Shared** | `pillars/shared/` | `main` | Shared top/bottom bars, Look Studio/themes, API client, i18n, offline sync, accessibility |
 

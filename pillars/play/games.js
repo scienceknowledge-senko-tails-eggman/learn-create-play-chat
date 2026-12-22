@@ -466,7 +466,7 @@ let active;
 let currentName;
 
 // #web-tools shows every web game card; the other routes show only their own card.
-const webToolRoutes = new Set(['web-tools', 'retroarch', 'flash', 'itch']);
+const webToolRoutes = new Set(['web-tools', 'retroarch', 'flash', 'itch', 'roblox']);
 
 function showWebToolCards(name) {
   for (const card of document.querySelectorAll('[data-web-tool]')) {

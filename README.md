@@ -98,6 +98,7 @@ Each game has its own entry in the Play menu:
 - **Retro consoles:** RetroArch, for homebrew and your own game files.
 - **Flash games:** Ruffle plays old Flash games.
 - **itch.io games:** play free browser games.
+- **Roblox:** paste a Roblox game link to play it or share it with friends. It opens in Roblox. You can also get **Roblox Studio** (Windows and Mac) and beginner lessons to make your own game.
 - **Godot:** make your own game in the Godot game editor.
 
 ### Chat
