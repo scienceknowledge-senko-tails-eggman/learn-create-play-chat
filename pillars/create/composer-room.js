@@ -64,12 +64,12 @@ function push() {
     for (const key of known.keys()) if ((key.startsWith('block:') || key.startsWith('mark:')) && !next.has(key)) map.delete(key);
   }, 'mine');
   room.known = next;
-  if (room.host) sharePhotos();
+  if (room.host) void sharePhotos();
 }
 // Guests see a small copy of the host's photos. The full files stay with the host until the post is saved.
 async function sharePhotos() {
   const { map } = room;
-  for (const id of composer.post.blocks.flatMap(blockFiles)) {
+  for (const id of composer.post.blocks.flatMap((block) => blockFiles(block))) {
     const key = 'photo:' + id;
     const file = composer.files.get(id);
     if (map.has(key) || !file?.blob?.type.startsWith('image/')) continue;

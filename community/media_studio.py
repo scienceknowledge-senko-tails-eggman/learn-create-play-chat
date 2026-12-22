@@ -1,5 +1,6 @@
 """Turn a short description into a safe plan for a Studio scene with the chosen AI."""
 import json
+import math
 import re
 
 from api_validation import ApiError
@@ -56,7 +57,7 @@ def prepare_suggestion(db, user, data):
 
 
 def number(value, low, high):
-    if type(value) not in (int, float) or value != value:
+    if type(value) not in (int, float) or (isinstance(value, float) and math.isnan(value)):
         raise ValueError
     return round(min(high, max(low, value)), 3)
 

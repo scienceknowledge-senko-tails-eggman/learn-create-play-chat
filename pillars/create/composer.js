@@ -157,7 +157,7 @@ export function createComposer(root, start, { draftKey, onSaved, onClose }) {
     clearTimeout(draftTimer);
     saved.textContent = '';
     draftTimer = setTimeout(async () => {
-      const used = new Set(post.blocks.flatMap(blockFiles));
+      const used = new Set(post.blocks.flatMap((block) => blockFiles(block)));
       try {
         await saveDraft(draftKey, { ...post, id: entryId, revision, public: wantsPublic, updated: Date.now(), files: files.all().filter((file) => used.has(file.id)) });
         if (!destroyed) saved.textContent = '✓ ' + t('Draft kept on this device');
@@ -318,7 +318,7 @@ export function createComposer(root, start, { draftKey, onSaved, onClose }) {
       const changedCopy = blocks.some((block, i) => block !== wanted[i]);
       const content = writePost(blocks);
       if (content.length > MAX_CONTENT) throw new Error('This post is too long. Split it into two posts.');
-      const used = [...new Set(blocks.flatMap(blockFiles))].map(files.get).filter((file) => file && !file.preview);
+      const used = [...new Set(blocks.flatMap((block) => blockFiles(block)))].map(files.get).filter((file) => file && !file.preview);
       const cover = await makeCover(blocks, files);
       const fresh = used.filter((file) => !onServer.has(file.id));
       if (cover) fresh.push({ id: crypto.randomUUID(), name: COVER_NAME, size: cover.size, blob: cover });

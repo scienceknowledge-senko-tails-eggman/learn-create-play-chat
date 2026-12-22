@@ -146,8 +146,8 @@ export function showPost(root, blocks, { files = [], onQuiz } = {}) {
       box.removeAttribute('aria-busy');
     };
     live += 1;
-    if (live <= LIVE_AT_ONCE) return run();
-    box.append(makeButton('▶ ' + t('Open: {name}', { name }), run, 'post-start'));
+    if (live <= LIVE_AT_ONCE) void run();
+    else box.append(makeButton('▶ ' + t('Open: {name}', { name }), run, 'post-start'));
   }
   for (const block of blocks) {
     const box = makeElement(block.type === 'file' ? 'figure' : 'div', undefined, 'post-block is-' + block.type);
@@ -157,7 +157,7 @@ export function showPost(root, blocks, { files = [], onQuiz } = {}) {
       writeWords(box, block.text);
     } else if (block.type === 'quiz') createQuiz(box, block, { onDone: onQuiz });
     else if (block.type === 'youtube') makeYouTube(box, block);
-    else if (block.type === 'file') makeFile(box, block, files);
+    else if (block.type === 'file') void makeFile(box, block, files);
     else if (block.type === 'book') parts.push(createBookView(box, block));
     else if (block.type === 'board') parts.push(createBoardView(box, block.marks));
     else if (block.type === 'world') later(box, t(BLOCKS.world.name), (place) => createStage(place, { world: block.world, style: block.style || undefined, level: block.level }));

@@ -61,7 +61,7 @@ export function createTransport({ getProject, compositor, sound, onTime = () => 
       time = Math.max(0, Math.min(next, getProject().seconds));
       compositor.syncVideos(getProject(), time, false);
       paint();
-      if (wasPlaying) this.play();
+      if (wasPlaying) this.play().catch(stop);
     },
     async play() {
       if (playing) return;

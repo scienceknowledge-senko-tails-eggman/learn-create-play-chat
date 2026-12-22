@@ -158,7 +158,7 @@ export function createStudio(root, { project: first, kind = 'video', files, onCh
   addBar.setAttribute('aria-label', t('Add to this project'));
   const picker = makeElement('input');
   Object.assign(picker, { type: 'file', multiple: true, accept: 'image/*,video/*,audio/*', hidden: true });
-  picker.addEventListener('change', () => { addFiles([...picker.files]); picker.value = ''; });
+  picker.addEventListener('change', () => { void addFiles([...picker.files]); picker.value = ''; });
   async function addFiles(list) {
     for (const file of list) {
       say('Opening {name}…', { name: file.name });
@@ -322,7 +322,7 @@ export function createStudio(root, { project: first, kind = 'video', files, onCh
       step(event.shiftKey ? 'redo' : 'undo');
       return;
     }
-    if (event.key === ' ' && event.target === cover) { event.preventDefault(); togglePlay(); return; }
+    if (event.key === ' ' && event.target === cover) { event.preventDefault(); void togglePlay(); return; }
     const layer = current();
     if (event.target !== cover || !layer) return;
     if (['Delete', 'Backspace'].includes(event.key)) { event.preventDefault(); change(removeLayer(work(), selected)); select(''); return; }
@@ -334,7 +334,7 @@ export function createStudio(root, { project: first, kind = 'video', files, onCh
   view.addEventListener('dragover', (event) => event.preventDefault());
   view.addEventListener('drop', (event) => {
     event.preventDefault();
-    if (event.dataTransfer.files.length) addFiles([...event.dataTransfer.files]);
+    if (event.dataTransfer.files.length) void addFiles([...event.dataTransfer.files]);
   });
 
   // Side panel, timeline and music.

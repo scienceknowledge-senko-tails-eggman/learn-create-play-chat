@@ -287,7 +287,7 @@ function editFile(root, block, { change, say, files }) {
     try {
       const saved = files.add(await shrinkPhoto(file).catch(() => file));
       change({ file: saved.id, name: saved.name });
-      show(saved.id);
+      await show(saved.id);
     } catch (error) { say(error.message); }
   });
   async function show(id) {
@@ -305,8 +305,8 @@ function editFile(root, block, { change, say, files }) {
     holder.append(makeElement('p', file.name));
   }
   root.append(makeButton('📂 ' + t('Choose a file'), () => picker.click(), 'game-button'), picker, holder, makeField('Describe it for people who cannot see or hear it', words));
-  show(block.file);
-  return { update(next) { setText(words, next.words); if (next.file !== block.file) show(next.file); block = next; } };
+  void show(block.file);
+  return { update(next) { setText(words, next.words); if (next.file !== block.file) void show(next.file); block = next; } };
 }
 
 function editYouTube(root, block, { change, say }) {

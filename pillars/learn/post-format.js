@@ -62,7 +62,7 @@ export function readPost(content, files = []) {
     }
   }
   if (!blocks.length && content && !content.startsWith('{"version":')) blocks = [{ id: 'text', type: 'text', text: content }];
-  const used = new Set(blocks.flatMap(blockFiles));
+  const used = new Set(blocks.flatMap((block) => blockFiles(block)));
   for (const file of files) if (!used.has(file.id)) blocks.push({ id: 'file-' + file.id, type: 'file', file: file.id, name: file.name, words: '' });
   return blocks;
 }
