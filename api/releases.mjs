@@ -108,7 +108,6 @@ const GITHUB_OWNER_WASM = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge
 const GITHUB_REPO_WASM = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
 const WASM_RELEASE_TAG = process.env.WASM_ASSETS_TAG || 'web-wasm-assets';
 const ALLOWED_WASM_ASSETS = new Map([
-  ['ffmpeg-core.wasm', 'application/wasm'],
   ['godot.editor.wasm.gz', 'application/gzip'],
 ]);
 

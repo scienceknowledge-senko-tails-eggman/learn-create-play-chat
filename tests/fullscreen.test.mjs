@@ -46,8 +46,8 @@ test('Closing a tool cancels a delayed fallback and repeated clicks share a requ
   assert.equal(panel.classList.contains('viewport-panel'), false);
 });
 
-test('Full view lets the toolbar wrap and the editor shrink on short screens', () => {
-  const styles = readFileSync('pillars/create/media.css', 'utf8');
-  assert.ok(styles.includes('#creative-embed:is(:fullscreen,.viewport-panel) iframe { height: 100%; min-height: 0; }'));
-  assert.ok(styles.includes('#creative-embed:is(:fullscreen,.viewport-panel) .creative-embed-bar { flex: none; }'));
+test('Full view lets the 3D view shrink and the Studio scroll on short screens', () => {
+  const stage = readFileSync('pillars/learn/posts.css', 'utf8');
+  assert.ok(stage.includes('.stage:is(:fullscreen, .viewport-panel) .stage-view { flex: 1; height: auto; min-height: 0; }'));
+  assert.ok(readFileSync('pillars/create/media.css', 'utf8').includes('.studio:is(:fullscreen, .viewport-panel) { overflow: auto;'));
 });

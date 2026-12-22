@@ -31,13 +31,12 @@ test('Long feedback options cannot expand the form grid', () => {
   assert.ok(styles.includes('#feedback-form select { width: 100%; }'));
 });
 
-for (const name of ['media', 'dashboards']) {
-  test(name + ' keeps the picker visible when the default tool loads', () => {
-    const source = readFileSync('pillars/create/' + name + '.js', 'utf8');
-    assert.ok(source.includes('if (focusHeading) {\n    embedSection.scrollIntoView('));
-    assert.ok(source.includes('(defaultButton, false)'));
-  });
-}
+test('Create and Explore use our own tools, never embedded editors from other sites', () => {
+  for (const name of ['create/media.html', 'create/media.js', 'create/studio.js', 'learn/sessions.html', 'learn/library.js']) {
+    const source = readFileSync('pillars/' + name, 'utf8');
+    assert.doesNotMatch(source, /<iframe|photopea|sketch\.io|omniclip|ultrabox|rawgraphs|desmos|mermaid|excalidraw|vega\./i, name);
+  }
+});
 
 test('Narrow layouts let large translated controls shrink to their column', () => {
   for (const [file, selector] of [

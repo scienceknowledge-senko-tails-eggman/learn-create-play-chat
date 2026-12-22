@@ -26,7 +26,7 @@ PLATFORMS = {
 PRIMARY = {
     "index.html": ("Home", None),
     "games.html": ("Games", "Play chess, Sudoku, and Solitaire, or explore browser games and game-making tools."),
-    "sessions.html": ("Sessions & Subjects", "Explore 14 interactive 3D subjects or start a casual or competitive learning session."),
+    "sessions.html": ("Explore", "Step inside 14 living 3D topics, and see the games, videos, books, and posts people share."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
     "study.html": ("Study & 3D Books", "Take customizable notes, sketch on whiteboards, or read and create 3D books."),
     "community.html": ("Room Hub", "Find text and voice rooms here, on Discord or on Telegram, and visit the 3D clubhouse."),
@@ -35,9 +35,8 @@ TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
     "youtube.html": ("YouTube", "Watch lesson videos, open YouTube links, and share a private viewing room."),
     "music.html": ("Listening Room", "Play music and share it live with friends in a private room."),
-    "dashboards.html": ("Dashboards", "Build charts, graphs, diagrams, and visual boards with embedded browser tools."),
-    "media.html": ("Media Studio", "Draw, edit images, cut video, or make sound and music in one embedded studio."),
-    "uploads.html": ("Learning Library", "Community uploads, 7-language practice, and the world religion library in one place."),
+    "media.html": ("Create", "Make a game, 3D book, whiteboard, animation, video, picture, music, or article in one place, alone or together."),
+    "uploads.html": ("Languages & Religion", "Practice seven languages and explore the world religion library in one place."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
@@ -73,7 +72,7 @@ PILLAR_GROUPS = (
         "sessions.html", "study.html", "uploads.html",
     )),
     ("create", "Create", (
-        "media.html", "dashboards.html", "themes.html", "terminal.html",
+        "media.html", "themes.html", "terminal.html",
     )),
     ("play", "Play", (
         "games.html", "games.html#chess", "games.html#sudoku", "games.html#solitaire",
@@ -363,7 +362,7 @@ def subject_preview():
     lessons = json.loads(find_source_file("lessons.json").read_text(encoding="utf-8"))
     cards = []
     for lesson in lessons:
-        steps = lesson.get("steps") or lesson.get("frames") or []
+        steps = lesson["frames"]
         instructions = "".join(f"<li>{escape(step)}</li>" for step in steps)
         cards.append(f'<details class="subject-card"><summary>{escape(lesson["subject"])}</summary>'
                      f'<h3>{escape(lesson["title"])}</h3><p>{escape(lesson["idea"])}</p>'
@@ -380,9 +379,6 @@ def render_vercel(name):
     if name == "community.html":
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
-    if name == "uploads.html":
-        page = page.replace("Up to 5 files. Each file can be up to 10 MB, with 12 MB total per entry.",
-                            "Up to 5 files. New attachments can total up to 3 MiB per save, with 12 MiB total per entry.")
     return add_activity(add_navigation(add_metadata(page, name), name, "./"))
 
 
@@ -436,8 +432,6 @@ def build(platform):
     for name in files:
         shutil.copy2(top_level_assets.get(name) or find_source_file(name), destination / name)
     if platform == "vercel":
-        # Keep subject cards available with the same deployment as the lesson data.
-        shutil.copytree(CDN_ASSETS / "media/topic-photos", destination / "media/topic-photos")
         (destination / "i18n").mkdir()
         for locale in (CDN_ASSETS / "i18n").glob("*.json"):
             shutil.copy2(locale, destination / "i18n")

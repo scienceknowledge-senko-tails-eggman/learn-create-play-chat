@@ -1,107 +1,78 @@
 /*
- * Learn — Topic scene regression tests
- * What it does: Exercises all models without a GPU.
+ * Learn — Topic world tests
+ * What it does: Builds all 14 worlds without a GPU, tells their stories and plays every game until it is won.
  * Branch: pillar/learn
- * Connects to: lesson-lab.js, scene.js and lessons.json
+ * Connects to: topic-wins.json, flat-site.mjs, topic-worlds.js, world-game.js and lessons.json
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { existsSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { flatSite, pretendBrowser } from './flat-site.mjs';
 
-async function loadModels(context) {
-  // Reproduce the flat site paths without importing browser-only translations.
-  const root = await mkdtemp(join(tmpdir(), 'topic-scenes-'));
-  context.after(() => rm(root, { recursive: true, force: true }));
-  await mkdir(join(root, 'vendor'));
-  await writeFile(join(root, 'package.json'), '{"type":"module"}');
-  await writeFile(join(root, 'i18n.js'), 'export const t = text => text;');
-  await copyFile('pillars/learn/lesson-lab.js', join(root, 'lesson-lab.js'));
-  await copyFile('pillars/shared/scene.js', join(root, 'scene.js'));
-  await copyFile('pillars/shared/motion.js', join(root, 'motion.js'));
-  for (const name of ['three.core.js', 'three.module.js']) {
-    await copyFile('node_modules/three/build/' + name, join(root, 'vendor', name));
-  }
-  return import(pathToFileURL(join(root, 'lesson-lab.js')).href);
-}
+const LEVELS = ['easy', 'medium', 'hard'];
+const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+const wins = JSON.parse(await readFile('tests/topic-wins.json', 'utf8'));
+pretendBrowser();
 
-function snapshot(model) {
+function snapshot(scene) {
   const state = [];
-  model.updateMatrixWorld(true);
-  model.traverseVisible(node => {
+  scene.updateMatrixWorld(true);
+  scene.traverseVisible((node) => {
     if (!node.isMesh) return;
     assert.ok(node.matrixWorld.elements.every(Number.isFinite));
-    state.push([node.visible, node.material.color.getHex(), ...node.matrixWorld.elements]);
+    state.push(node.matrixWorld.elements.map((number) => number.toFixed(3)).join());
   });
-  assert.ok(state.length > 2);
-  return state;
+  assert.ok(state.length > 20);
+  return state.join('|');
 }
 
-test('each topic has three distinct model states at every difficulty', async context => {
-  const { buildLessonExhibit } = await loadModels(context);
-  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
-  for (const lesson of lessons) {
-    for (const level of ['easy', 'medium', 'hard']) {
-      const { model, animate } = buildLessonExhibit(lesson.id, level);
-      const steps = lesson.levels[level]?.steps || lesson.frames;
-      assert.equal(steps.length, 3);
-      const states = steps.map((description, index) => {
-        assert.ok(description.trim());
-        animate(index / 2);
-        return JSON.stringify(snapshot(model));
-      });
-      assert.equal(new Set(states).size, 3, lesson.id + ' ' + level);
-    }
-  }
-});
+function letTimePass(world, seconds) {
+  for (let time = 0; time < seconds; time += 0.1) world.game.update(time, 0.1);
+}
 
-test('every topic changes its 3D model and gameplay actions across difficulties', async context => {
-  const { buildLessonExhibit } = await loadModels(context);
-  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+test('every topic has a world, a cover and its own look at each level', async (context) => {
+  const { TOPIC_WORLDS } = await (await flatSite(context))('topic-worlds.js');
+  assert.deepEqual(Object.keys(TOPIC_WORLDS).sort(), lessons.map((lesson) => lesson.id).sort());
   for (const lesson of lessons) {
-    const levelSnapshots = ['easy', 'medium', 'hard'].map((level) => {
-      const { model, animate, actions, hud } = buildLessonExhibit(lesson.id, level);
-      assert.ok(actions.length >= 2, `${lesson.id} ${level} needs interactive game actions`);
-      animate(0.5);
-      const info = hud(0.5, { primary: 0, secondary: 0, toggle: false, pulse: 0, burst: 0 });
-      assert.ok(info.mission.trim() && info.readout.trim(), `${lesson.id} ${level} needs HUD readout`);
-      return JSON.stringify(snapshot(model));
+    assert.ok(existsSync(`pillars/learn/cover-${lesson.id}.webp`), lesson.id);
+    const looks = LEVELS.map((level) => {
+      const world = TOPIC_WORLDS[lesson.id].build(null, level);
+      assert.ok(world.game.mission && world.game.win && world.game.controls().length, `${lesson.id} ${level}`);
+      assert.equal(world.shots.length, 3);
+      for (const time of [0, 1, 2]) world.animate(time, 0.1, {});
+      return snapshot(world.scene) + world.game.mission;
     });
-    assert.equal(new Set(levelSnapshots).size, 3, `${lesson.id} should vary visually across easy, medium, and hard`);
+    assert.equal(new Set(looks).size, 3, lesson.id);
   }
+  assert.ok(new Set(Object.values(TOPIC_WORLDS).map((world) => world.style)).size >= 7);
 });
 
-test('topics use diverse art styles and require solving real goals instead of random click XP', async context => {
-  const { buildLessonExhibit } = await loadModels(context);
-  const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
-  const styles = new Set();
-  for (const lesson of lessons) {
-    for (const level of ['easy', 'medium', 'hard']) {
-      const exhibit = buildLessonExhibit(lesson.id, level);
-      styles.add(exhibit.artStyle);
-      const initial = exhibit.getStatus();
-      assert.equal(initial.solved, false, `${lesson.id} ${level} should start unsolved`);
-      assert.equal(initial.score, 0, `${lesson.id} ${level} should start at 0 score`);
+test('every game starts unsolved and can be won', async (context) => {
+  const { TOPIC_WORLDS } = await (await flatSite(context))('topic-worlds.js');
+  for (const { id } of lessons) {
+    for (const level of LEVELS) {
+      const world = TOPIC_WORLDS[id].build(null, level);
+      assert.equal(world.game.solved, false);
+      if (id === 'education') {
+        // The memory game shows a new pattern each time, so this player watches and repeats it.
+        let seen = [];
+        world.game.onTell(({ text, fields }) => { if (text === '{n}: {name}') seen.push(fields.name); });
+        for (let round = 0; round < 3 && !world.game.solved; round++) {
+          seen = [];
+          world.game.act('show');
+          letTimePass(world, 9);
+          for (const name of seen) world.game.act(world.game.controls().find((control) => control.label === name).id);
+        }
+      } else {
+        for (const step of wins[id][level]) {
+          world.game.act(...[step].flat());
+          letTimePass(world, 22);
+        }
+      }
+      assert.equal(world.game.solved, true, `${id} ${level}`);
+      world.game.restart();
+      assert.equal(world.game.solved, false);
     }
   }
-  assert.ok(styles.size >= 5, `Expected at least 5 distinct art styles, got: ${[...styles].join(', ')}`);
-
-  // Verify wrong move gives mistake feedback and zero win score (no free XP on wrong clicks).
-  const techEasy = buildLessonExhibit('technology', 'easy');
-  const bad = techEasy.interact('send');
-  assert.equal(bad.event, 'mistake');
-  assert.equal(techEasy.getStatus().solved, false);
-  assert.equal(techEasy.getStatus().score, 0);
-
-  // Verify solving the real sequence wins and awards score + rank.
-  techEasy.reset();
-  techEasy.interact('open');
-  techEasy.interact('type');
-  const win = techEasy.interact('send');
-  assert.equal(win.event, 'win');
-  assert.equal(techEasy.getStatus().solved, true);
-  assert.equal(techEasy.getStatus().score, 100);
-  assert.equal(techEasy.getStatus().rank, 'S');
 });

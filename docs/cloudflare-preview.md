@@ -4,10 +4,10 @@ The preview runs the app pages and selected community features at one Workers ad
 
 | Available in the preview | Pending migration |
 | --- | --- |
-| Built-in lessons, lesson comments, language practice, and scripture reading | Uploaded subjects, posts, and their comments |
+| Built-in lessons, lesson comments, language practice, and scripture reading | Shared topics, posts, and their comments |
 | Shared text chat and private helper rooms with single-use invitations | Voice, camera, live captions, and live learning sessions |
 | “Give me one step” and “Ask me a question” using Workers AI | Personal AI providers and collaborative notebooks and whiteboards |
-| Games with the public Vercel link for the Godot editor | Media Studio and direct feedback submissions to GitHub |
+| Games with the public Vercel link for the Godot editor | The Create page and direct feedback submissions to GitHub |
 
 Preview guest names are tied to a browser cookie with a 90-day lifetime. Clearing the cookie ends access to the corresponding private rooms and author controls. New guests in a private room see messages added after they join. The helper sends the current prompt to Cloudflare for inference. Shared chats and lesson comments are visible to other preview guests. Use sample data during testing.
 

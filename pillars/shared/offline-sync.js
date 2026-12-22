@@ -92,7 +92,8 @@ function showLocal(key, base, pending) {
     } else if (key.startsWith('uploads:') && path === '/api/uploads/save') {
       const query = new URLSearchParams(key.slice(8));
       const entry = result.entry;
-      if (query.get('kind') && query.get('kind') !== entry.kind) continue;
+      if (query.get('kind') && !query.get('kind').split(',').includes(entry.kind)) continue;
+      if (query.get('subject') && query.get('subject').toLowerCase() !== entry.subject.toLowerCase()) continue;
       if (query.get('q') && ![entry.topic, entry.subject].some(text => text.toLowerCase().includes(query.get('q').toLowerCase()))) continue;
       if (Number(query.get('offset')) > 0) continue;
       base = { nextOffset: null, ...base, entries: upsert(base?.entries || [], entry) };
@@ -316,7 +317,7 @@ export async function offlineRequest(path, data, options) {
       (path === '/api/study/draw' && data.shape !== 'erase') || (path === '/api/uploads/save' && !data.id)) {
     data = { ...data, newId: crypto.randomUUID() };
   }
-  if (path === '/api/uploads/save') data = { ...data, fileIds: data.files.map(() => crypto.randomUUID()) };
+  if (path === '/api/uploads/save') data = { ...data, fileIds: data.fileIds ?? data.files.map(() => crypto.randomUUID()) };
   const owner = scope;
   const id = crypto.randomUUID();
   const group = groupFor(path, data);

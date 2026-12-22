@@ -14,7 +14,10 @@ const page = location.pathname.endsWith('/index.html')
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
 const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
 const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
+const post = page === '/media.html' ? (await import('../../pillars/create/composer-room.js')).postRoom : null;
 const topic = 'lcpc-activity-v1';
+// One shared update may use this many packets, enough for a long post with small photo copies.
+const MAX_SEGMENTS = 200;
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const panel = document.querySelector('[data-activity-launch]');
@@ -45,16 +48,6 @@ panel.innerHTML = `
         <div data-controls-list></div>
         <button type="button" data-gamepad aria-pressed="false" hidden>Use controller</button>
       </section>
-      <section data-draft hidden aria-label="Shared draft">
-        <h2>Shared draft</h2>
-        <div class="activity-actions" data-draft-actions hidden>
-          <button type="button" data-import>Copy editor into draft</button>
-          <button type="button" data-transfer>Use draft in editor</button>
-        </div>
-        <label>Subject <input data-text="subject" maxlength="80"></label>
-        <label>Title <input data-text="topic" maxlength="120"></label>
-        <label>Content <textarea data-text="content" maxlength="12000" rows="5"></textarea></label>
-      </section>
     </div>
     <p data-status role="status"></p>
   </div>`;
@@ -68,12 +61,12 @@ if (computer) {
   get('control-toggle').lastChild.textContent = ' Allow guests to control the app';
 }
 if (code) get('control-toggle').lastChild.textContent = ' Let guests type code with me';
+if (post) get('control-toggle').lastChild.textContent = ' Let guests edit this post with me';
 localizeStatic(panel);
 const controls = get('controls-list');
 const editing = get('edit');
 const status = message => { get('status').textContent = t(message); };
-const draftFields = [...panel.querySelectorAll('[data-text]')];
-const supportsControls = !!computer || ['/', '/games.html', '/uploads.html', '/media.html'].includes(page);
+const supportsControls = !!computer || ['/', '/games.html', '/sessions.html'].includes(page);
 let connection;
 let joining = false;
 let syncTimer;
@@ -129,22 +122,22 @@ function encode(bytes) {
   return btoa(String.fromCharCode(...bytes));
 }
 
-// channel is 'code' for the shared Code Studio, otherwise the shared post draft.
-function transmitDraft(bytes, snapshot = false, to, channel = 'draft') {
+// channel is 'code' for the shared Code Studio and 'post' for a post on the Create page.
+function transmitDraft(bytes, snapshot, to, channel) {
   const id = crypto.randomUUID();
   const segments = Math.ceil(bytes.length / 5000);
-  if (segments > 52) return status('The shared draft has reached its synchronization limit.');
+  if (segments > MAX_SEGMENTS) return status('The shared draft has reached its synchronization limit.');
   for (let index = 0; index < segments; index += 1) {
     send({ kind: 'draft', channel, id, index, segments, snapshot, part: encode(bytes.subarray(index * 5000, (index + 1) * 5000)) }, true, to);
   }
 }
 
 function receiveDraft(packet, peer) {
-  const sharedDoc = packet.channel === 'code' ? connection.codeDoc : connection.draft;
+  const sharedDoc = packet.channel === 'code' ? connection.codeDoc : connection.postDoc;
   if (!sharedDoc || (connection.host ? !editing.checked : !fromHost(peer))) return;
   const { id, index, segments, part } = packet;
   if (!/^[a-f0-9-]{36}$/.test(id) || !Number.isInteger(index) || !Number.isInteger(segments) ||
-      segments < 1 || segments > 52 || index < 0 || index >= segments || typeof part !== 'string' || part.length > 6800) return;
+      segments < 1 || segments > MAX_SEGMENTS || index < 0 || index >= segments || typeof part !== 'string' || part.length > 6800) return;
   const incoming = connection.incoming;
   const now = Date.now();
   for (const [key, group] of incoming) if (now - group.created > 10000) incoming.delete(key);
@@ -175,47 +168,14 @@ function receiveDraft(packet, peer) {
   }
 }
 
-function renderDraft() {
-  if (!connection?.draft) return;
-  for (const field of draftFields) {
-    const value = connection.draft.getText(field.dataset.text).toString().slice(0, field.maxLength);
-    if (field.value !== value) {
-      const start = field.selectionStart;
-      const end = field.selectionEnd;
-      field.value = value;
-      if (document.activeElement === field && start !== null) field.setSelectionRange(Math.min(start, value.length), Math.min(end, value.length));
-    }
-  }
-}
-
-function writeText(key, value) {
-  const field = draftFields.find(item => item.dataset.text === key);
-  if (!connection?.draft || !field || (!connection.host && !connection.editable)) return;
-  const text = connection.draft.getText(key);
-  const previous = text.toString();
-  value = value.slice(0, field.maxLength);
-  let start = 0;
-  while (start < value.length && previous[start] === value[start]) start += 1;
-  let beforeEnd = previous.length;
-  let afterEnd = value.length;
-  while (beforeEnd > start && afterEnd > start && previous[beforeEnd - 1] === value[afterEnd - 1]) {
-    beforeEnd -= 1;
-    afterEnd -= 1;
-  }
-  connection.draft.transact(() => {
-    if (beforeEnd > start) text.delete(start, beforeEnd - start);
-    if (afterEnd > start) text.insert(start, value.slice(start, afterEnd));
+function postSetup(room) {
+  if (!post) return;
+  room.postDoc = new Y.Doc();
+  room.postDoc.on('update', (bytes, origin) => {
+    // The host passes guest edits on to everyone; guests only send their own changes.
+    if (origin !== 'host' && (room.host || room.editable)) transmitDraft(bytes, false, undefined, 'post');
   });
-}
-
-function draftSetup(room) {
-  if (page !== '/uploads.html') return;
-  room.draft = new Y.Doc();
-  room.draft.on('update', (bytes, origin) => {
-    renderDraft();
-    if (origin !== 'host' && (room.host || room.editable)) transmitDraft(bytes);
-  });
-  for (const field of draftFields) field.value = '';
+  post.connect({ doc: room.postDoc, host: room.host });
 }
 
 function codeSetup(room) {
@@ -231,38 +191,6 @@ function codeSetup(room) {
     send: (data, reliable) => { if (connection === room) send(data, reliable); },
   });
 }
-
-function draftEditor() {
-  const form = document.querySelector('#entry-form');
-  return form?.closest('section')?.hidden ? null : form;
-}
-
-for (const field of draftFields) {
-  field.addEventListener('input', () => writeText(field.dataset.text, field.value));
-}
-get('import').addEventListener('click', () => {
-  if (!connection?.host) return;
-  const form = draftEditor();
-  if (!form) return status('Open a topic, post, or article in the editor first.');
-  if (draftFields.some(field => field.value) && !window.confirm(t('Replace the shared draft with the open editor text?'))) return;
-  connection.draft.transact(() => {
-    for (const field of draftFields) writeText(field.dataset.text, form.elements.namedItem(field.dataset.text).value);
-  });
-  status('Editor text copied into the room draft.');
-});
-get('transfer').addEventListener('click', () => {
-  if (!connection?.host) return;
-  const form = draftEditor();
-  if (!form) return status('Open a topic, post, or article in the editor first.');
-  if (draftFields.some(field => form.elements.namedItem(field.dataset.text).value)
-      && !window.confirm(t('Replace the open editor text with the shared draft?'))) return;
-  for (const field of draftFields) {
-    const target = form.elements.namedItem(field.dataset.text);
-    target.value = field.value;
-    target.dispatchEvent(new Event('input', { bubbles: true }));
-  }
-  status('Shared text copied into the editor. Save when it is ready.');
-});
 
 function updateMode() {
   if (!connection) return;
@@ -280,9 +208,11 @@ function updateMode() {
     get('mode').textContent = t(allow ? 'Everyone can type code together. Coloured cursors show who is where.'
       : 'Watching the code live. The host can let guests type.');
   }
-  get('draft').hidden = !connection.draft || (!connection.host && !allow);
-  get('draft-actions').hidden = !connection.host;
-  for (const field of draftFields) field.readOnly = !connection.host && !allow;
+  if (post) {
+    post.setEditable(allow);
+    get('mode').textContent = t(allow ? 'Everyone can edit this post together. The host adds files and saves it.'
+      : 'Watching the post live. The host can let guests edit.');
+  }
   get('remote').hidden = connection.host || !allow || !connection.catalog?.entries.length;
   if (get('remote').hidden) stopController();
   get('gamepad').hidden = page !== '/games.html' || !navigator.getGamepads;
@@ -318,8 +248,11 @@ function synchronize(to) {
     transmitDraft(Y.encodeStateAsUpdate(connection.codeDoc), true, to, 'code');
     return;
   }
+  if (post) {
+    transmitDraft(Y.encodeStateAsUpdate(connection.postDoc), true, to, 'post');
+    return;
+  }
   sendControls(to);
-  if (connection.draft && editing.checked) transmitDraft(Y.encodeStateAsUpdate(connection.draft), true, to);
 }
 
 function scheduleControls() {
@@ -329,8 +262,7 @@ function scheduleControls() {
 root?.addEventListener('input', scheduleControls);
 root?.addEventListener('change', scheduleControls);
 if (root && supportsControls && !computer) {
-  const source = page === '/uploads.html' ? document.querySelector('#entry-media-dialog') : root;
-  if (source) new MutationObserver(scheduleControls).observe(source, { subtree: true, childList: true,
+  new MutationObserver(scheduleControls).observe(root, { subtree: true, childList: true,
     characterData: true, attributes: true, attributeFilter: ['hidden', 'open'] });
 }
 editing.addEventListener('change', () => {
@@ -542,7 +474,8 @@ async function leave(show = true) {
   music?.disconnect();
   code?.disconnect();
   stopController();
-  active.draft?.destroy();
+  post?.disconnect();
+  active.postDoc?.destroy();
   active.codeDoc?.destroy();
   for (const cursor of active.cursors.values()) {
     clearTimeout(cursor.timer);
@@ -585,7 +518,7 @@ async function start(invitation) {
         if (host) send({ kind: 'computer-input', permission, input }, true, host.identity);
       },
     });
-    draftSetup(active);
+    postSetup(active);
     codeSetup(active);
     room.on(RoomEvent.DataReceived, onData)
       .on(RoomEvent.TrackSubscribed, attach)
@@ -656,7 +589,7 @@ async function start(invitation) {
     get('lobby').hidden = true;
     get('room').hidden = false;
     get('screen').hidden = !!music || !grant.host || (!computer && !navigator.mediaDevices?.getDisplayMedia);
-    get('control-toggle').hidden = !grant.host || (!supportsControls && !code);
+    get('control-toggle').hidden = !grant.host || (!supportsControls && !code && !post);
     editing.disabled = !!computer;
     music?.connect({
       host: grant.host,

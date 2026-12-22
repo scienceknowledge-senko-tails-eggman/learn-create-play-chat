@@ -1,0 +1,67 @@
+{
+  "technology": {
+    "easy": ["right", "forward", "forward", "undo", "forward", "right", "right", "left", "undo", "right", "forward", "forward", "run"],
+    "medium": ["right", "forward", "left", "forward3", "forward", "right", "forward3", "run"],
+    "hard": ["forward", "repeat", "repeat", "left", "undo", "right", "forward", "undo", "repeat", "run"]
+  },
+  "engineering": {
+    "easy": ["bay0", "bay1", "bay2", "go"],
+    "medium": ["bay0", "bay2", "bay3", "bay0", "bay1", "bay0", "bay0", "bay1", "bay0", "go"],
+    "hard": ["bay1", "bay0", "bay0", "bay2", "bay0", "bay1", "bay0", "bay3", "bay0", "go"]
+  },
+  "farming": {
+    "easy": ["day", "day", ["water", 20], "day", "day", "day", "day", "day"],
+    "medium": ["day", "day", ["light", 70], "day", "day", "day", "day", "day", "day"],
+    "hard": [["light", 60], "day", "day", "day", "day", "day", "day", "day", "day"]
+  },
+  "autism": {
+    "easy": [["sound", 5], ["movement", 90], ["light", 5], "ask"],
+    "medium": [["sound", 20], ["light", 0], "ask", ["light", 90], ["movement", 35], ["sound", 65], "ask"],
+    "hard": [["light", 70], ["sound", 70], ["movement", 10], "ask", ["light", 50], ["sound", 40], ["movement", 30], "ask", ["light", 10], ["sound", 10], ["movement", 10], "ask"]
+  },
+  "adhd": {
+    "easy": ["split", "split", "start"],
+    "medium": ["split", "park0", "split", "park0", "park0", "start"],
+    "hard": ["split", "split", "park1", "split", "park0", "start"]
+  },
+  "robotics": {
+    "easy": ["drive"],
+    "medium": [["distance", 2.2], "drive"],
+    "hard": [["speed", 3], ["distance", 4.2], "drive"]
+  },
+  "math": {
+    "easy": ["cup0", "cup1"],
+    "medium": ["cup0", "cup1", "undo", "cup2"],
+    "hard": ["cup1", "cup2", "cup2", "cup0"]
+  },
+  "science": {
+    "easy": [["temperature", 37], "check", ["temperature", 114], "check"],
+    "medium": [["temperature", 91], "check"],
+    "hard": ["add", "add", "add", "add", "remove", "add", "remove", "add", "add", "check"]
+  },
+  "healthcare": {
+    "easy": ["worry", "medicine", "when", "check"],
+    "medium": ["help", "change", "worry", "check"],
+    "hard": ["pain", "refill", "next", "check"]
+  },
+  "philosophy": {
+    "easy": ["saw", "wet", "check"],
+    "medium": ["compare", "again", "check"],
+    "hard": ["cost", "counts", "critic", "check"]
+  },
+  "color-vision": {
+    "easy": ["fruit2", "fruit5", "fruit0", "fruit4"],
+    "medium": ["fruit0", "fruit6"],
+    "hard": ["fruit7", "fruit0", "fruit4", "fruit6"]
+  },
+  "hearing-access": {
+    "easy": ["flash", "captions", "check"],
+    "medium": ["sign", "shake", "captions", "check"],
+    "hard": ["shake", "sign", "captions", "flash", "check"]
+  },
+  "vision-access": {
+    "easy": ["right", "left", "left"],
+    "medium": ["ahead", "ahead", "left", "right"],
+    "hard": ["right", "left", "left", "right", "left"]
+  }
+}

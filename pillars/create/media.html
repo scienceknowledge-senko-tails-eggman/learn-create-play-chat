@@ -4,10 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>Learn Create Play Chat · Media Studio</title>
+  <title>Learn Create Play Chat · Create</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./accessibility.css">
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./youtube.css">
+  <link rel="stylesheet" href="./helper-ai.css">
+  <link rel="stylesheet" href="./posts.css">
   <link rel="stylesheet" href="./media.css">
   <script src="./accessibility.js" defer></script>
   <script src="./media.js" type="module"></script>
@@ -18,8 +21,8 @@
     <div class="shell header-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
       <nav aria-label="Main">
-        <a class="nav-link" href="./">Learn</a>
-        <a class="nav-link" href="./uploads.html">Community learning library</a>
+        <a class="nav-link" href="./sessions.html">Explore</a>
+        <a class="nav-link" href="./media.html" aria-current="page">Create</a>
       </nav>
       <details class="preferences">
         <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
@@ -30,35 +33,32 @@
       </details>
     </div>
   </header>
-  <main class="shell studio-main" id="main" tabindex="-1">
-    <header class="studio-header hero-copy">
-      <h1>Media Studio</h1>
-      <p>Draw, edit images, cut video, or make sound and music right here in one place.</p>
-    </header>
-    <section class="studio-shell media-start" aria-labelledby="creative-apps-title">
-      <h2 id="creative-apps-title">Choose an editor</h2>
-      <p class="studio-hint" id="creative-app-summary">Pick a tool below to open it right inside the page. Save or export your finished work directly from the editor.</p>
-      <div class="tool-actions creative-apps" role="group" aria-label="Embedded creative editors">
-        <button type="button" class="tool-button creative-tab" data-creative-app="drawing" aria-pressed="false">Drawing (Sketchpad)</button>
-        <button type="button" class="tool-button creative-tab" data-creative-app="photopea" aria-pressed="false">Images (Photopea)</button>
-        <button type="button" class="tool-button creative-tab" data-creative-app="omniclip" aria-pressed="false">Video (OmniClip)</button>
-        <button type="button" class="tool-button creative-tab" data-creative-app="soundmusic" aria-pressed="false">Sound &amp; Music (UltraBox)</button>
-      </div>
-      <section id="creative-embed" aria-labelledby="creative-embed-title" hidden>
-        <div class="creative-embed-bar">
-          <div>
-            <h3 id="creative-embed-title" tabindex="-1">Editor</h3>
-            <p class="studio-hint" id="creative-embed-note"></p>
-          </div>
-          <div class="tool-actions">
-            <button class="tool-button" type="button" id="creative-embed-expand">Fill the window</button>
-            <button class="tool-button" type="button" id="creative-embed-close">Close editor</button>
-            <a class="tool-button" id="creative-embed-link" href="https://sketch.io/sketchpad/" target="_blank" rel="noopener noreferrer">Open in a new tab</a>
-          </div>
+  <main class="shell create-main" id="main" tabindex="-1">
+    <div id="create-home">
+      <header class="create-head">
+        <div>
+          <h1 id="create-title" tabindex="-1">What will you make?</h1>
+          <p>Pick one to start. You can mix everything in one post, then share it in Explore.</p>
         </div>
-        <div id="creative-embed-mount"></div>
+        <button type="button" class="game-button" data-open-activity>👥 Make it together</button>
+      </header>
+      <div class="create-tiles" id="create-tiles" role="group" aria-label="Start something new"></div>
+      <p id="create-status" class="composer-status" role="status"></p>
+      <section aria-labelledby="work-title">
+        <h2 id="work-title">My work</h2>
+        <div class="create-work" id="my-work"></div>
+        <p id="work-empty" hidden>Things you make will appear here.</p>
+        <button type="button" class="chip" id="more-work" hidden>Show more</button>
       </section>
-    </section>
+      <section class="create-links" aria-labelledby="links-title">
+        <h2 id="links-title">Private notes and code</h2>
+        <a href="./study.html">📝 Notebooks and whiteboards</a>
+        <a href="./study.html#books">📚 Read a PDF or document as a 3D book</a>
+        <a href="./terminal.html">⌨️ Write code</a>
+        <a href="./games/godot/">🕹️ Godot game engine</a>
+      </section>
+    </div>
+    <div id="create-editor" hidden></div>
   </main>
 </body>
 </html>

@@ -13,10 +13,13 @@ MIB = 1024 * 1024
 MAX_FILE = 10 * MIB
 MAX_TOTAL = 12 * MIB
 MAX_REQUEST = 4 * ((MAX_TOTAL + 2) // 3) + 65536
-MAX_FILES = 5
+MAX_FILES = 12
+MAX_CONTENT = 200_000
+COVER_NAME = "cover.webp"
 DELETE_VOTES = 10
 PAGE_SIZE = 24
-KINDS = ("topic", "post", "article")
+# These match POST_KINDS in pillars/learn/post-format.js.
+KINDS = ("topic", "game", "animation", "video", "picture", "music", "book", "board", "article", "post")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS learning_entries (
@@ -96,7 +99,7 @@ def prepare(data):
     """Decode and check new files before opening a SQLite write transaction."""
     files = data.get("files", [])
     if not isinstance(files, list) or len(files) > MAX_FILES:
-        raise ApiError(400, "You can attach up to 5 files.")
+        raise ApiError(400, f"You can attach up to {MAX_FILES} files.")
     decoded = []
     size = 0
     for file in files:
@@ -138,9 +141,11 @@ def list_entries(db, user, data):
         raise ApiError(400, INVALID)
     order = {"newest": "updated", "views": "views", "likes": "likes", "downloads": "downloads"}
     sort = order.get(data.get("sort"), "updated")
-    kind = data.get("kind", "")
-    if kind not in ("", *KINDS):
+    # Several kinds can be shown together: "game,video".
+    kinds = [kind for kind in checked_text(data, "kind", 200, optional=True).split(",") if kind]
+    if not set(kinds) <= set(KINDS):
         raise ApiError(400, INVALID)
+    subject = checked_text(data, "subject", 80, optional=True).casefold()
     query = checked_text(data, "q", 100, optional=True).casefold()
     try:
         offset = int(data.get("offset", 0))
@@ -151,13 +156,15 @@ def list_entries(db, user, data):
     visibility = "owner = ?" if scope == "mine" else "public = 1"
     args = (user,) if scope == "mine" else ()
     rows = db.execute(f"""
-        SELECT id, subject, topic, kind, public, views, likes, downloads, votes
+        SELECT id, subject, topic, kind, public, views, likes, downloads, votes, updated,
+          (SELECT f.id FROM learning_files f WHERE f.entry = learning_entries.id AND f.name = ? LIMIT 1) AS cover
         FROM learning_entries WHERE {visibility}
-          AND (? = '' OR kind = ?)
+          AND (? = '' OR instr(?, ',' || kind || ',') > 0)
+          AND (? = '' OR subject_fold = ?)
           AND (instr(subject_fold, ?) > 0 OR instr(topic_fold, ?) > 0)
         ORDER BY {sort} DESC, updated DESC, id
         LIMIT ? OFFSET ?
-    """, (*args, kind, kind, query, query, PAGE_SIZE + 1, offset)).fetchall()
+    """, (COVER_NAME, *args, "".join(kinds), f",{','.join(kinds)},", subject, subject, query, query, PAGE_SIZE + 1, offset)).fetchall()
     return {"entries": [dict(row) for row in rows[:PAGE_SIZE]],
             "nextOffset": offset + PAGE_SIZE if len(rows) > PAGE_SIZE else None}
 
@@ -207,7 +214,7 @@ def save_entry(db, user, data):
         raise ApiError(400, INVALID)
     subject = checked_text(data, "subject", 80, optional=kind != "topic")
     topic = checked_text(data, "topic", 120)
-    content = checked_text(data, "content", 12000, optional=True)
+    content = checked_text(data, "content", MAX_CONTENT, optional=True)
     public = data.get("public", False)
     if not isinstance(public, bool):
         raise ApiError(400, INVALID)
@@ -230,7 +237,7 @@ def save_entry(db, user, data):
         keep, existing = [], {}
     size = sum(existing[key] for key in keep) + sum(len(blob) for _, blob in incoming)
     if len(keep) + len(incoming) > MAX_FILES:
-        raise ApiError(400, "You can attach up to 5 files.")
+        raise ApiError(400, f"You can attach up to {MAX_FILES} files.")
     if size > MAX_TOTAL:
         raise ApiError(400, "Attachments can total up to 12 MiB per entry.")
     if not (content or keep or incoming):

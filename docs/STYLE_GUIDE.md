@@ -61,7 +61,7 @@ At the top of every main script or page module, include a tiny summary block so 
 
 - **Home** (`pillars/home/`): homepage, voting & announcements, navigation, account, feedback, native downloads.
 - **Learn** (`pillars/learn/`): lessons, sessions, languages, study space, 3D books, community uploads, religion library.
-- **Create** (`pillars/create/`): Media Studio, dashboards, Godot web editor, theme library, AI task helper, terminal.
+- **Create** (`pillars/create/`): Create page and Studio, Godot web editor, theme library, AI task helper, terminal.
 - **Play** (`pillars/play/`): games (each with its own menu entry).
 - **Chat** (`pillars/chat/`): community chat/voice/video rooms, helper rooms, live presence, 3D Commons, music listening room, YouTube watch room, Cloud Apps.
 - **Shared** (`pillars/shared/`): only utilities used across multiple pillars.

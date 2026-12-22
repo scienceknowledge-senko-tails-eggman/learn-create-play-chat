@@ -4,8 +4,10 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 
 ## What You Own Here
 
-- Unified embedded Media Studio (`media.html`, `media.js`, `media.css` — Drawing via Sketchpad, Images via Photopea, Video via OmniClip, combined Sound & Music via UltraBox).
-- Embedded Dashboards (`dashboards.html`, `dashboards.js` — RAWGraphs, Desmos, Mermaid Live, Excalidraw, Vega Editor).
+- Create page (`media.html`, `media.js`, `media.css`): start tiles, My work, and one composer (`composer.js`, `block-editors.js`, `post-drafts.js`, `post-cover.js`). A post is a list of blocks; the format lives in `../learn/post-format.js`.
+- Studio (`studio.js` and `studio-*.js`): layers and a timeline for photos, video, 3D, drawing, text, and sound. `studio-project.js` holds the rules without any page code, so test new edits there.
+- Game maker (`game-maker.js`) and whiteboard (`board.js`).
+- Editing one post together (`composer-room.js`) goes through `deploy/vercel/activity.js` (`channel: 'post'`).
 - Theme Library (`themes.html`, `theme-library.js`, `theme-library-session.js`, `community/themes.py`).
 - Merged Code, Terminal & AI (`terminal.html`, `terminal.js`, `terminal-commands.mjs`, `app.js`, `helper-ai.js`, `cli.mjs`).
 - Code Studio (`code-studio.js/.css`, `code-languages.mjs`, `code-coach.mjs`, `code-run.js`, `python-worker.js`): runs code only in workers (Python through Pyodide at `/vendor/pyodide/`), never with `eval`. Live co-coding goes through `deploy/vercel/activity.js` (`channel: 'code'`).
@@ -13,8 +15,8 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 
 ## Keep In Mind
 
-1. **Keep `vercel.json` CSP `frame-src` updated** whenever adding or changing an embedded tool on `/media.html` or `/dashboards.html`.
-2. **Keep `media-editor.js` intact**—`pillars/learn/uploads.js` still imports `asBase64` and `createMediaEditor` for upload attachments.
+1. **Everything on the Create page is ours.** Do not embed editors from other sites; add a block or a Studio layer instead.
+2. **Names are shared with the server.** Post kinds are also in `community/uploads.py`, and scene names (styles, worlds, things) in `community/media_studio.py`. `tests/studio-and-posts.test.mjs` checks both.
 3. **Do NOT move `prototype/games/godot/editor/`**—those large binaries are served through `vercel.json` jsDelivr rewrites.
 4. **Never store or log user AI API keys on the server.** Keep personal keys local or passed only as requested.
 

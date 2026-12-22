@@ -2,7 +2,7 @@
  * Create Pillar — AI Task Helper
  * What it does: Lets people pick an AI provider (open model, this device, or their own key) and ask for one small next step.
  * Branch: pillar/create (merges to main)
- * Connects to: ./api.js, ./media-editor.js
+ * Connects to: ./api.js, ./studio-idea.js
  */
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
@@ -64,9 +64,9 @@ async function directCompletion({ provider, endpoint, key, model }, system, mess
       method: 'POST', headers, credentials: 'omit', redirect: 'error',
       referrerPolicy: 'no-referrer', cache: 'no-store', signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(40000)]) : AbortSignal.timeout(40000),
       body: JSON.stringify({
-        model, max_tokens: schema ? 350 : 256,
+        model, max_tokens: schema ? 600 : 256,
         ...(schema && { response_format: { type: 'json_schema', json_schema: {
-          name: 'media_edits', strict: true, schema,
+          name: 'studio_scene', strict: true, schema,
         } } }),
         messages: [
           { role: 'system', content: system },

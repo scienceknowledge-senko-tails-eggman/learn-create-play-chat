@@ -38,10 +38,9 @@ class FileResponseTests(unittest.TestCase):
         self.assertEqual(response.read(), b"data")
 
     def test_invalid_media_is_never_sent(self):
-        for options in ({"preview": True}, {"rendered": True}):
-            response = self.response(b"invalid media", "photo.jpg", **options)
-            self.assertEqual(response.status, 404)
-            self.assertNotIn(b"invalid media", response.read())
+        response = self.response(b"invalid media", "photo.jpg", preview=True)
+        self.assertEqual(response.status, 404)
+        self.assertNotIn(b"invalid media", response.read())
 
     def test_preview_ranges(self):
         data = b"OggS0123456789"
@@ -51,12 +50,3 @@ class FileResponseTests(unittest.TestCase):
         self.assertEqual(response.getheader("Content-Range"), "bytes 4-7/14")
         self.assertEqual(response.read(), b"0123")
         self.assertEqual(self.response(data, "sample.ogg", "bytes=14-", preview=True).status, 416)
-
-    def test_rendered_download_keeps_media_type(self):
-        for name, data, mime in (("clip.mp4", b"0000ftyp", "video/mp4"),
-                                 ("track.mp3", b"ID3", "audio/mpeg"),
-                                 ("image.jpg", b"\xff\xd8\xff", "image/jpeg")):
-            response = self.response(data, name, rendered=True)
-            self.assertEqual(response.getheader("Content-Type"), mime)
-            self.assertIn("attachment;", response.getheader("Content-Disposition"))
-            self.assertEqual(response.read(), data)

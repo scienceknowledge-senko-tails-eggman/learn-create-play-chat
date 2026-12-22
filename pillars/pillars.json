@@ -45,7 +45,7 @@
       "name": "Learn",
       "branch": "pillar/learn",
       "folder": "pillars/learn",
-      "summary": "Three focused learning hubs: Sessions & Subjects (14 3D+Video topics + live sessions), Study & 3D Books (customizable notebooks, whiteboards, 3D books), and Learning Library (community uploads, 7-language practice, and religion library).",
+      "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
       "pages": [
         "sessions.html",
         "watch.html",
@@ -67,10 +67,9 @@
       "name": "Create",
       "branch": "pillar/create",
       "folder": "pillars/create",
-      "summary": "Four focused creation hubs: unified embedded Media Studio (Drawing, Images, Video, Sound & Music), embedded Dashboards, Theme Library, and merged Code, Terminal & AI (beginner Code Studio with live co-coding).",
+      "summary": "One Create page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding).",
       "pages": [
         "media.html",
-        "dashboards.html",
         "themes.html",
         "terminal.html",
         "task.html",

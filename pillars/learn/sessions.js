@@ -432,7 +432,7 @@ function syncTabFromHash() {
   const hash = location.hash;
   if (hash.startsWith('#session=') || hash.startsWith('#join=') || hash === '#sessions') {
     selectLearnTab('sessions');
-  } else if (hash.startsWith('#lesson-') || hash === '#subjects') {
+  } else if (hash.startsWith('#lesson-') || hash.startsWith('#entry=') || hash === '#subjects' || !hash) {
     selectLearnTab('subjects');
   }
 }
@@ -440,10 +440,10 @@ function syncTabFromHash() {
 for (const button of sessionsTabButtons) {
   button.addEventListener('click', () => {
     selectLearnTab(button.dataset.sessionsTab);
-    if (button.dataset.sessionsTab === 'sessions' && (location.hash.startsWith('#lesson-') || location.hash === '#subjects')) {
-      history.replaceState(null, '', '#sessions');
-    } else if (button.dataset.sessionsTab === 'subjects' && location.hash === '#sessions') {
-      history.replaceState(null, '', '#subjects');
+    if (button.dataset.sessionsTab === 'sessions' && !location.hash.startsWith('#session=')) {
+      location.hash = '#sessions';
+    } else if (button.dataset.sessionsTab === 'subjects' && location.hash.startsWith('#session')) {
+      location.hash = '#subjects';
     }
   });
 }

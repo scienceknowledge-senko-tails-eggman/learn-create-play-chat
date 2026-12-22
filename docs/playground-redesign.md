@@ -6,12 +6,8 @@
 | --- | --- |
 | Welcome page and guest access | Load the home page without an account. Guest exploration, sign-in, and the learning, creation, game, and hangout entrances are all visible. |
 | Consistent top bar and sidebar | Move across Learn, Games, Sessions, Languages, Study Space, Community, Feedback, and Account. More tools has the AI helper, shared computer, and other destinations on every page. Wide screens also have a persistent sidebar. |
-| Community library errors | Browse public learning material, then open the entry form and its Media Studio. An upstream response that is not JSON displays a readable error. |
-| Lesson thumbnails and hover motion | Each of the 14 subject cards has new artwork rendered from its own model. Hover or focus a card. Enable Reduce motion to turn off the visual transitions. |
-| Interactive 3D lesson materials | Open Picture in any lesson. Drag or use the rotate buttons, then step through the model animation. The original illustration and explanation remain available under Reference illustration. Video has its own captioned player and transcript. |
-| Hands-on activities | Move a tile onto the workbench with a touch gesture or mouse drag. The Place button provides an equivalent keyboard path. Feedback explains the result and a correct placement saves progress. |
-| Blank media projects | In Media Studio, make a drawing with a pen and text, sequence a beat using four tracks, or build a video from title and image scenes. Send the result to the same editor used for uploaded files, where you can make manual or AI-assisted adjustments, export, or save to your library. |
-| Advanced image, video, music, and audio editors | Open Photopea, OmniClip, BeepBox, or AudioMass from Advanced editors. Each also has a link to open its own site. External editors require a connection and may need their own full browser tab for some features. |
+| Topics | Open any topic in Explore. Watch the story, play the game on each level, change the art style, and answer the quiz. |
+| Create | Make each of the ten kinds, save it, then find it in Explore with the filters. Edit, remix, and delete it. |
 | Animated 3D games | Chess, Sudoku, and Solitaire have a depth view and an interactive, rotatable WebGL table. The 3D table and keyboard board play the same game state. Shared rooms continue to use the existing game controls. |
 | Large web-tool views | Use Fill the window in Godot, RetroArch, Ruffle, the itch.io player or widget, or an advanced media editor. Exit full view returns to its page. |
 | Notebook editing | Make several entries, format headings, bold and italic text, add lists and checkable tasks, search the notebook, and export it as Markdown. Invite another editor if you want to work together. |

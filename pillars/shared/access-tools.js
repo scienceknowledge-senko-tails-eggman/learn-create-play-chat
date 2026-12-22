@@ -92,12 +92,12 @@ function activate(control) {
     return;
   }
   if (panel.contains(control)) return;
-  if (control.matches('.lesson-lab-canvas')) {
+  if (control.matches('.stage-view')) {
     control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     return;
   }
   // Keep submissions, account changes and purchases on their usual confirmation path.
-  if (control.matches('summary, .preferences-panel input[type=checkbox], [data-sessions-tab], [data-format], [data-lesson-level], .lab-icon-btn, .lab-action-btn')) {
+  if (control.matches('summary, .preferences-panel input[type=checkbox], [data-sessions-tab], button.stage-icon, button.game-button, button.chip')) {
     control.click();
   } else if (control.matches('a[href]') && control.origin === location.origin && !control.hasAttribute('download')) {
     control.click();
@@ -124,7 +124,7 @@ function stopVoice() {
 function command(words) {
   const focused = document.activeElement;
   const keys = new Map([['left','ArrowLeft'], ['right','ArrowRight'], ['zoom in','ArrowUp'], ['zoom out','ArrowDown']]);
-  if (keys.has(words) && focused.matches('.lesson-lab-canvas')) {
+  if (keys.has(words) && focused.matches('.stage-view')) {
     focused.dispatchEvent(new KeyboardEvent('keydown', { key: keys.get(words) }));
     return;
   }

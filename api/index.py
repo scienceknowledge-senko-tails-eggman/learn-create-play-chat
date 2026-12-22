@@ -9,7 +9,6 @@ import os
 from pathlib import Path
 from threading import Lock
 import re
-import shutil
 import sys
 import time
 from urllib.parse import parse_qsl, urlencode, urlsplit
@@ -98,14 +97,6 @@ class HostedRequest(server.Handler):
 
     def json_body_limit(self, large_request):
         return 4 * (MAX_UPLOAD // 3) + 65536 if large_request else super().json_body_limit(False)
-
-    def render_media(self, data):
-        ffmpeg = shutil.which("ffmpeg")
-        ffprobe = shutil.which("ffprobe")
-        if not ffmpeg or not ffprobe:
-            raise ApiError(422, "Media editing runs directly in your browser on the hosted site. Reload the page to use the browser media engine.")
-        return server.media_studio.render(data, max_file=4_000_000, max_source=MAX_UPLOAD,
-                                         binaries=(ffmpeg, ffprobe))
 
     def api(self, url, routes, data):
         if self.command == "POST":

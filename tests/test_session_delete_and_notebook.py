@@ -70,7 +70,7 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
             study.new_item(self.db, "host", {"doc": board["doc"], "body": "b" * 4001})
         self.assertEqual(board_limit.exception.status, 400)
 
-    def test_vercel_csp_allows_media_dashboard_and_game_embeds(self):
+    def test_vercel_csp_allows_games_and_no_old_editors(self):
         config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
         csp_by_source = {}
         for rule in config.get("headers", []):
@@ -78,15 +78,9 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
                 if header.get("key") == "Content-Security-Policy":
                     csp_by_source[rule["source"]] = header["value"]
 
-        media_csp = csp_by_source.get("/media.html", "")
-        for origin in ("https://sketch.io", "https://www.photopea.com", "https://omniclip.app", "https://ultraabox.github.io"):
-            self.assertIn(origin, media_csp)
-        self.assertNotIn("beepbox.co", media_csp)
-        self.assertNotIn("audiomass.co", media_csp)
-
-        dash_csp = csp_by_source.get("/dashboards.html", "")
-        for origin in ("https://app.rawgraphs.io", "https://www.desmos.com", "https://mermaid.live", "https://excalidraw.com", "https://vega.github.io"):
-            self.assertIn(origin, dash_csp)
+        # The Create page has its own editors, so it needs no extra sites.
+        self.assertNotIn("/media.html", csp_by_source)
+        self.assertIn({"source": "/dashboards.html", "destination": "/media.html", "permanent": True}, config["redirects"])
 
         games_csp = csp_by_source.get("/games.html", "")
         for origin in ("https://web.libretro.com", "https://ruffle.rs", "https://itch.io", "https://*.itch.zone"):
@@ -94,16 +88,9 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
 
     def test_create_tab_and_merged_terminal_ai_and_media_studio(self):
         media_html = (ROOT / "pillars" / "create" / "media.html").read_text(encoding="utf-8")
-        self.assertIn('data-creative-app="drawing"', media_html)
-        self.assertIn('data-creative-app="soundmusic"', media_html)
-        self.assertNotIn('id="media-studio"', media_html)
-        self.assertNotIn('data-creative-app="beepbox"', media_html)
-        self.assertNotIn('data-creative-app="audiomass"', media_html)
-
-        dash_html = (ROOT / "pillars" / "create" / "dashboards.html").read_text(encoding="utf-8")
-        self.assertIn('data-dashboard-app="rawgraphs"', dash_html)
-        self.assertIn('data-dashboard-app="desmos"', dash_html)
-        self.assertIn('data-dashboard-app="mermaid"', dash_html)
+        for part in ("create-tiles", "my-work", "create-editor"):
+            self.assertIn(f'id="{part}"', media_html)
+        self.assertFalse((ROOT / "pillars" / "create" / "dashboards.html").exists())
 
         term_html = (ROOT / "pillars" / "create" / "terminal.html").read_text(encoding="utf-8")
         self.assertIn('id="terminal-form"', term_html)
