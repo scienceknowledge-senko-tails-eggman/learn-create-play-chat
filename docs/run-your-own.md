@@ -67,7 +67,7 @@ python3 community/server.py --port 3000                     # Start the site wit
 
 Then open <http://127.0.0.1:3000/>. You can also try it without installing anything in [GitHub Codespaces](https://codespaces.new/scienceknowledge-senko-tails-eggman/learn-create-play-chat), which has free hours each month.
 
-The repository also has a [`Dockerfile`](../Dockerfile), a [`render.yaml`](../render.yaml) for Render (a paid plan), and a [Cloudflare Workers preview](cloudflare-preview.md). [More hosting options](hosting.md)
+The repository also has a [`Dockerfile`](../Dockerfile) and a [`render.yaml`](../render.yaml) for Render (a paid plan). [More hosting options](hosting.md)
 
 ## Why the Vercel dashboard is not shared
 

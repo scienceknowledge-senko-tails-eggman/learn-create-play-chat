@@ -13,7 +13,6 @@ import { VoiceRoom } from './voice.js';
 import { createHelperAi } from './helper-ai.js';
 import { createDeviceBadge } from './device-badge.js';
 
-const hostedPreview = document.documentElement.hasAttribute('data-hosted');
 const onVercel = document.documentElement.hasAttribute('data-vercel');
 const byId = (id) => document.getElementById(id);
 const status = byId('community-status');
@@ -328,7 +327,7 @@ async function refreshMessages(activeVersion) {
   pollingVersion = activeVersion;
   let received = false;
   try {
-    if ((hostedPreview || onVercel) && document.hidden) return;
+    if (onVercel && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
     const { messages, reachable } = await request(messagePath(current) + '?' + params);
     pollFailures = 0;
@@ -354,9 +353,7 @@ async function refreshMessages(activeVersion) {
     if (version === activeVersion) {
       pollingVersion = undefined;
       let baseDelay = 1050;
-      if (hostedPreview) {
-        baseDelay = 12000;
-      } else if (onVercel) {
+      if (onVercel) {
         // Stay snappy during active chat, then ease off when a room is quiet to save serverless usage.
         baseDelay = received ? 3500 : Math.min(18000, 5000 + idleMessagePolls * 3000);
       }

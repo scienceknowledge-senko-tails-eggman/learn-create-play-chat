@@ -17,8 +17,8 @@ sys.path.insert(0, str(COMMUNITY))
 
 # When you change the database tables: bump SCHEMA_VERSION in community/vercel_db.py,
 # then set both values below to the new version and the fingerprint this test prints.
-EXPECTED_VERSION = 13
-EXPECTED_FINGERPRINT = "7fb2ddb76e7ab24b"
+EXPECTED_VERSION = 14
+EXPECTED_FINGERPRINT = "0883b532e160c914"
 
 
 def load_vercel_db():

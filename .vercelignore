@@ -1,7 +1,6 @@
 native/
 tests/
 docs/
-worker/
 dist/
 .github/
 .community/

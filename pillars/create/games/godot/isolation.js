@@ -1,4 +1,4 @@
-// GitHub Pages does not configure response headers. Limit isolation to this tool.
+// Godot needs these safety headers. This adds them for the editor when the server does not send them.
 self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
