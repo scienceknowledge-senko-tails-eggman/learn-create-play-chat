@@ -127,7 +127,7 @@ def local_completion(system, message, *, max_tokens=100, schema=None):
                "temperature": 0.2 if schema else 0.3, "max_tokens": max_tokens}
     if schema:
         payload["response_format"] = {"type": "json_schema",
-                                      "json_schema": {"name": "media_edits", "strict": True, "schema": schema}}
+                                      "json_schema": {"name": "studio_scene", "strict": True, "schema": schema}}
     return completion(url, headers, payload, "local")
 
 
@@ -138,7 +138,7 @@ def generate(data, provider, mode, language, message):
 def generate_with_provider(data, provider, system, message, *, schema=None):
     headers = {"Content-Type": "application/json"}
     if provider == "local":
-        return local_completion(system, message, max_tokens=350 if schema else 100, schema=schema)
+        return local_completion(system, message, max_tokens=600 if schema else 100, schema=schema)
     else:
         key, model = provider_options(data, provider)
         if provider == "gemini":

@@ -2,20 +2,17 @@ import { t } from '../../pillars/shared/i18n.js';
 
 const CLICK_SELECTORS = {
   '/games.html': '#game-board button, #game-board select, #undo, #hint',
-  '/': '#format-buttons button, #lesson-panel button',
+  '/sessions.html': '#lesson .stage-panel button, #lesson .quiz-choice',
 };
-const MEDIA_FIELDS = 'input[type=number], input[type=checkbox], select';
 
 function openSurface(node) {
   return node && !node.closest('[hidden], dialog:not([open])') && node.getClientRects().length > 0;
 }
 
 export function hostControls(page) {
-  const root = page === '/uploads.html' ? document.querySelector('#entry-media-dialog[open] [data-controls]')
-    : page === '/media.html' ? document.querySelector('[data-controls]') : null;
-  const selector = root ? MEDIA_FIELDS : CLICK_SELECTORS[page];
+  const selector = CLICK_SELECTORS[page];
   if (!selector) return [];
-  return [...(root || document).querySelectorAll(selector)].filter(openSurface).slice(0, 96);
+  return [...document.querySelectorAll(selector)].filter(openSurface).slice(0, 96);
 }
 
 export function describeControls(nodes, page) {

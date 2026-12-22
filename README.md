@@ -78,14 +78,14 @@ The home page opens on the **Town Square**. Choose **Explore** to see the welcom
 
 ### Learn
 
-- **Sessions & Subjects:** 14 subjects. Each one has a 3D activity and videos. You can leave comments. You can also start a live quiz session with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
+- **Explore:** One place for everything to see, read, play, and hear. It has 14 topics, each a living 3D world with a short story, a game on 3 levels, a quick quiz, and a video. It also shows what people share: games, animations, videos, pictures, music, 3D books, whiteboards, articles, and posts. Choose one kind, several, or all of them, and filter by subject. Switch any 3D world between 8 art styles: realistic, cartoon, retro, pixel art, oil painting, pencil sketch, neon, and dream.
+- **Live quizzes:** Start a quiz with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
 - **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
-- **Learning Library:** Share learning topics, posts, and blog articles with files. People can like, comment, and download them. It also has a **Languages** page (read, listen, speak, and write everyday phrases) and a **Religion library**.
+- **Languages & Religion:** Read, listen, speak, and write everyday phrases in 7 languages, and explore the religion library.
 
 ### Create
 
-- **Media Studio:** Draw (Sketchpad), edit photos (Photopea), edit videos (OmniClip), and make music and sound (UltraBox).
-- **Dashboards:** Make charts (RAWGraphs), graphs (Desmos), diagrams (Mermaid), boards (Excalidraw), and data dashboards (Vega).
+- **Create:** One editor for everything you share. Make a game, a 3D book, a whiteboard, an animation, a video, a picture, music, an article, or a whole topic, and mix them in one post. The built-in **Studio** edits photos, video, and sound in layers on a timeline, with 3D worlds and objects, drawing, text, a music maker, voice recording, and the same 8 art styles. Describe a scene in words to get a start. Remix any topic or shared post, or edit one post together with friends.
 - **Theme Library:** Find colour themes other people made, or save and share your own.
 - **Code, Terminal & AI:** The **Code Studio** lets beginners write and run Python, JavaScript, or web pages, draw with code, paint and add emojis on the code page, and earn XP with game-like effects and sounds (all optional). A friendly coach and the AI suggest clear names. Code **live with friends** with coloured cursors and a shared terminal. Use the terminal in the browser or on your own computer, and the **AI task helper** gives you one small step when you feel stuck.
 
@@ -165,8 +165,8 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 | Pillar | Folder | Branch | What it holds | Guides |
 | --- | --- | --- | --- | --- |
 | **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
-| **Learn** | `pillars/learn/` | `pillar/learn` | Sessions & Subjects, Study & 3D Books, Learning Library | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Media Studio, Dashboards, Themes, Code, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Learn** | `pillars/learn/` | `pillar/learn` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Create (games, books, boards, Studio), Themes, Code, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
 | **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube, Cloud Apps | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) |
@@ -212,8 +212,6 @@ The [contributing guide](CONTRIBUTING.md) has the full steps.
 ## License
 
 This project is shared under the [MIT License](LICENSE), so anyone may copy, change, and run it. Code and files from other projects keep their own licenses, for example Godot (MIT), Inter (SIL Open Font License), and chess.js (BSD-2-Clause). [Bundled works and licenses](docs/hosting.md#works-and-licenses-bundled-with-the-app)
-
-The offline video tool uses FFmpeg WebAssembly core 0.12.10, under GPL-2.0-or-later. [Its source code](https://github.com/ffmpegwasm/ffmpeg.wasm/tree/c3a763857c5e615ae8674715ad5e4f63ff469e9d)
 
 ## Contributors
 

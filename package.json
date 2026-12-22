@@ -13,7 +13,6 @@
     "esbuild": "0.28.2"
   },
   "dependencies": {
-    "@ffmpeg/core": "0.12.10",
     "@novnc/novnc": "1.7.0",
     "@vercel/sandbox": "5.4.0",
     "fflate": "0.8.4",

@@ -2,97 +2,74 @@
   {
     "id": "technology",
     "subject": "Technology",
-    "title": "Give a computer clear steps",
+    "category": "science-technology",
     "color": "sky",
-    "summary": "See how an ordered set of instructions solves a small problem.",
-    "picture": "Three numbered instruction blocks are joined by arrows from left to right.",
-    "idea": "An algorithm is an ordered set of instructions for doing a task. The order can change what happens.",
-    "example": "To send a short message, open a conversation, type your message, then press send.",
+    "summary": "Program a drone over a night city.",
     "frames": [
-      "An algorithm is an ordered set of instructions.",
-      "First open the conversation. Then type the message.",
-      "Press send after the message is ready."
+      "A computer only does what its steps say.",
+      "The drone follows each step in order.",
+      "One wrong step sends it the wrong way."
     ],
-    "prompt": "You’ve opened a conversation. What’s the next instruction?",
+    "title": "Fly the delivery drone",
+    "idea": "A program is a list of steps. The computer runs them from first to last. Change the order and the result changes.",
+    "prompt": "The drone turned too early. What should you fix?",
     "choices": [
       [
-        "Type the message",
-        "Type the message first so there’s something ready to send."
+        "The order of the steps",
+        "Order decides where the drone goes."
       ],
       [
-        "Press send",
-        "Sending comes after typing. The order matters here."
+        "The colour of the drone",
+        "Order decides where the drone goes."
+      ],
+      [
+        "The size of the city",
+        "Order decides where the drone goes."
       ]
     ],
-    "category": "science-technology",
     "correct": 0,
     "youtube": {
       "id": "kM9ASKAni_s",
       "title": "Computer Science Basics: Algorithms",
       "channel": "LearnFree"
     },
-    "photo": {
-      "alt": "Hands typing on a computer keyboard.",
-      "page": "https://commons.wikimedia.org/wiki/File:Keyboard_with_fingers.jpg",
-      "author": "Cangjie6",
-      "license": "CC BY-SA 4.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
     "levels": {
       "medium": {
-        "title": "When should Send turn on?",
-        "summary": "Test a rule before sending a message.",
-        "idea": "A sequence says what happens next. A condition decides whether that next step should run. Check the message after removing spaces at both ends, because a space can look like an empty box.",
-        "steps": [
-          "Read the draft.",
-          "Remove spaces at both ends for the check.",
-          "If any text remains, enable Send. Otherwise leave it off."
-        ],
-        "example": "The draft “  Hi  ” passes because two letters remain. A draft made of five spaces fails. The original draft can stay on screen while the program checks a copy.",
-        "prompt": "Which draft passes a rule that requires text after trimming spaces?",
+        "title": "Shorter programs with loops",
+        "idea": "A loop repeats a step for you. “Forward 3 times” is one card, but three moves. Loops make programs shorter and easier to fix.",
+        "prompt": "How many moves does “Forward 3 times”, then “Turn left” make?",
         "choices": [
           [
-            "An empty box",
-            "There are no characters to send."
+            "2 moves",
+            "The loop makes 3 moves and the turn makes 1 more."
           ],
           [
-            "A question mark between spaces",
-            "The question mark remains after trimming."
+            "4 moves",
+            "The loop makes 3 moves and the turn makes 1 more."
           ],
           [
-            "Three spaces",
-            "All three disappear during the check."
+            "3 moves",
+            "The loop makes 3 moves and the turn makes 1 more."
           ]
         ],
         "correct": 1
       },
       "hard": {
-        "title": "Send a message exactly once",
-        "summary": "Design a message queue that can retry without sending duplicates.",
-        "idea": "A network can lose a reply after a server has already saved a message. A timeout only tells the sender that it did not see confirmation. The sender needs a way to distinguish a retry from a second message with identical text.",
-        "steps": [
-          "Give each new message an ID and store that ID with the draft before sending.",
-          "At the server, enforce one saved entry per sender and ID, even if two attempts arrive together.",
-          "Return the saved result on a retry. Remove the queued draft only when its ID is confirmed."
-        ],
-        "example": "Mina sends “Yes” twice on purpose. The two messages have IDs 17 and 18. A lost confirmation causes the app to retry 17. The server sees 17, 18, 17 and keeps two entries. Comparing the words alone would erase a real message.",
-        "prompt": "A queue sends drafts A, B, A and C, all with the same text. The letters are stable IDs for one sender. How many entries should the server store?",
+        "title": "Patterns inside patterns",
+        "idea": "Repeating a group of steps can double the whole route. Look for a part that happens again, then write it once.",
+        "prompt": "You have 2 steps. You press Repeat twice. How many steps run?",
         "choices": [
           [
-            "One",
-            "This would merge separate drafts that happen to use the same words."
+            "4 steps",
+            "2 steps become 4, and then 4 become 8."
           ],
           [
-            "Four",
-            "The second A is another attempt to send the first draft."
+            "6 steps",
+            "2 steps become 4, and then 4 become 8."
           ],
           [
-            "Three",
-            "The distinct IDs are A, B and C. Only A is repeated."
-          ],
-          [
-            "Two",
-            "B and C both have new IDs, so both need entries."
+            "8 steps",
+            "2 steps become 4, and then 4 become 8."
           ]
         ],
         "correct": 2
@@ -102,97 +79,74 @@
   {
     "id": "robotics",
     "subject": "Robotics",
-    "title": "How a robot reacts to an obstacle",
+    "category": "science-technology",
     "color": "mint",
-    "summary": "Follow a robot as it senses, checks a rule, and acts.",
-    "picture": "A wheeled robot faces a block. Dotted lines show its distance sensor checking the space ahead.",
-    "idea": "A sensor gives a robot information about its surroundings. A program checks that information and tells the robot what to do. Motors can then move the robot or bring it to a stop.",
-    "example": "A rolling robot can follow a simple rule: stop when a distance sensor says a block is too close.",
+    "summary": "Stop a Mars rover before it hits a rock.",
     "frames": [
-      "A distance sensor checks the space in front of the robot.",
-      "The program checks whether the obstacle is close.",
-      "The robot stops when the obstacle is too close."
+      "A sensor measures the space ahead.",
+      "A rule checks: is the rock too close?",
+      "The motors brake, and the rover slides to a stop."
     ],
-    "prompt": "The sensor detects a block nearby. What can the program do to avoid a collision?",
+    "title": "Sense, decide, stop",
+    "idea": "Robots repeat a loop: sense, decide, act. The sensor gives a number. The rule decides. The motors move.",
+    "prompt": "Which part decides when to brake?",
     "choices": [
       [
-        "Tell the motors to stop",
-        "Stopping keeps the robot from rolling into the nearby block."
+        "The wheels",
+        "The program compares the number with its rule."
       ],
       [
-        "Tell the motors to go faster",
-        "Going faster brings the robot closer to the block. A stop rule gives it time to stay clear."
+        "The rule in the program",
+        "The program compares the number with its rule."
+      ],
+      [
+        "The rock",
+        "The program compares the number with its rule."
       ]
     ],
-    "correct": 0,
-    "category": "science-technology",
+    "correct": 1,
     "youtube": {
       "id": "RmIpfdcwID8",
       "title": "Building Obstacle Avoiding Robot Arduino using 3 Ultrasonic Sensors",
       "channel": "Lee Curiosity"
     },
-    "photo": {
-      "alt": "A wheeled robot with three ultrasonic sensors.",
-      "page": "https://commons.wikimedia.org/wiki/File:LEGO_Robot.jpg",
-      "author": "BlackforAesthetics",
-      "license": "CC BY-SA 3.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/3.0"
-    },
     "levels": {
       "medium": {
-        "title": "Where should a robot stop?",
-        "summary": "Trace a distance sensor through a stop rule.",
-        "idea": "A sensor reading is a number with a unit. A threshold is the boundary where the robot changes its action. The words “at most” include the boundary itself.",
-        "steps": [
-          "Read the distance in centimetres.",
-          "Compare it with the stop threshold.",
-          "Tell the wheels to stop if the reading is at or below the threshold."
-        ],
-        "example": "A rover stops at 12 cm or closer. Readings fall from 20 to 15 to 12 cm. The first two keep the rover moving. At 12 cm the comparison becomes true. Replace “at most” with “less than” and the same rover would still be moving at exactly 12 cm.",
-        "prompt": "A robot stops at 10 cm or closer. Which reading first triggers a stop in the sequence 16, 11, 10, 8 cm?",
+        "title": "Leave room to slide",
+        "idea": "Moving things need space to stop. Dust and ice make the slide longer, so the rover must brake earlier.",
+        "prompt": "The rover slides 1.2 m. It must stop 0.5 m from the rock. When should it brake?",
         "choices": [
           [
-            "11 cm",
-            "Eleven is still greater than ten."
+            "0.7 m away",
+            "Add the slide and the gap: 1.2 + 0.5 = 1.7."
           ],
           [
-            "8 cm",
-            "Eight also meets the rule, but it comes later."
+            "0.5 m away",
+            "Add the slide and the gap: 1.2 + 0.5 = 1.7."
           ],
           [
-            "10 cm",
-            "The boundary counts, so the third reading triggers the stop."
+            "1.7 m away",
+            "Add the slide and the gap: 1.2 + 0.5 = 1.7."
           ]
         ],
         "correct": 2
       },
       "hard": {
-        "title": "Why a robot stops and starts too often",
-        "summary": "Build a stop rule that accounts for delay and noisy readings.",
-        "idea": "A moving rover still travels between sensing an obstacle and responding. It also needs distance to slow down. A small measurement error can make a single threshold switch the motors on and off repeatedly. Use separate stop and restart thresholds to keep the previous state inside a buffer zone.",
-        "steps": [
-          "Multiply speed by response time to estimate travel during the delay.",
-          "Add the measured braking distance and a margin to get the stop threshold.",
-          "Choose a larger restart threshold. Between the two thresholds, keep the current motor state."
-        ],
-        "example": "A model rover travels at 20 cm per second. In 0.2 seconds it moves 4 cm. With 3 cm for braking and a 2 cm margin, it stops at 9 cm or less. It restarts only above 13 cm. Readings of 8, 10 and 12 cm leave it stopped.",
-        "prompt": "A rover stops at 9 cm or less and restarts only above 13 cm. Starting in motion, it reads 9, 11, 13, 14 and 12 cm. What happens?",
+        "title": "Speed changes everything",
+        "idea": "Twice the speed needs about four times the braking distance. Going slower is often the safest fix.",
+        "prompt": "A rover needs 1 m to brake. About how much does it need at double speed?",
         "choices": [
           [
-            "Stops at 9, restarts at 14 and stays moving at 12",
-            "The last reading is inside the buffer, so the rover keeps its moving state."
+            "4 m",
+            "Braking distance grows with speed times speed."
           ],
           [
-            "Restarts at 11",
-            "That uses the stop threshold for both decisions."
+            "2 m",
+            "Braking distance grows with speed times speed."
           ],
           [
-            "Restarts at 13",
-            "The restart rule says above 13, which excludes equality."
-          ],
-          [
-            "Stops again at 12",
-            "While moving, the rover must reach 9 or less to stop."
+            "1 m",
+            "Braking distance grows with speed times speed."
           ]
         ],
         "correct": 0
@@ -202,297 +156,228 @@
   {
     "id": "engineering",
     "subject": "Engineering",
-    "title": "Why structures use triangles",
+    "category": "science-technology",
     "color": "gold",
-    "summary": "See how adding a diagonal brace changes a frame.",
-    "picture": "A square frame sits next to a square with a diagonal brace that divides it into two triangles.",
-    "idea": "A square frame with joints that can pivot can lean sideways. Adding a diagonal brace makes two triangles. Their sides hold the shape in place.",
-    "example": "You might see diagonal braces on a bridge or shelf. They help the frame resist changing shape.",
+    "summary": "Brace a bridge and drive a truck across.",
     "frames": [
-      "A frame with pivoting joints can lean sideways.",
-      "A diagonal brace makes two triangles inside the frame.",
-      "The triangles help the frame hold its shape."
+      "A square frame can lean over.",
+      "One diagonal makes two triangles.",
+      "Triangles hold their shape, so the bridge stays up."
     ],
-    "prompt": "Which change helps an unbraced square frame keep its shape?",
+    "title": "Triangles hold the bridge",
+    "idea": "You can push a square into a slanted shape without bending its sides. A triangle cannot change shape unless a side bends or breaks.",
+    "prompt": "What makes a wobbly square frame stiff?",
     "choices": [
       [
-        "Add a diagonal brace",
-        "A diagonal divides the square into two triangles and helps the frame resist leaning."
+        "A coat of paint",
+        "The diagonal turns the square into triangles."
       ],
       [
-        "Paint the frame a new color",
-        "Paint changes how the frame looks. A diagonal brace changes how it holds its shape."
+        "A longer square",
+        "The diagonal turns the square into triangles."
+      ],
+      [
+        "A diagonal bar",
+        "The diagonal turns the square into triangles."
       ]
     ],
-    "category": "science-technology",
-    "correct": 0,
+    "correct": 2,
     "youtube": {
       "id": "lBdXir1-bV8",
       "title": "Why Do Bridges Use Triangles? | Engineering for Kids",
       "channel": "Think Like Future Builders"
     },
-    "photo": {
-      "alt": "Diagonal steel members form triangles across a canal bridge.",
-      "page": "https://commons.wikimedia.org/wiki/File:ErieCanalRRBridge04_1A.jpg",
-      "author": "User:Leonard G.",
-      "license": "Public domain",
-      "terms": ""
-    },
     "levels": {
       "medium": {
-        "title": "A rectangle that won’t lean",
-        "summary": "Predict which frame will resist a sideways push.",
-        "idea": "A frame can change shape even when none of its bars change length. Imagine four strips of card joined with pins. Push the top edge sideways and the square becomes a leaning parallelogram.",
-        "steps": [
-          "Keep the bottom edge still.",
-          "Watch the distance between opposite corners as the frame leans.",
-          "Pin a rigid strip across those corners to keep that distance fixed."
-        ],
-        "example": "The diagonal divides the frame into two triangles. With fixed side lengths, each triangle keeps its angles. The original square can no longer lean freely at the pins.",
-        "prompt": "Which change stops a pin-jointed rectangle from leaning without changing any bar lengths?",
+        "title": "Push or pull?",
+        "idea": "Bars get squeezed or stretched. A thick bar can take a push. A thin cable only works when it is pulled.",
+        "prompt": "Which part goes loose when you push on it?",
         "choices": [
           [
-            "Add heavier corner pins",
-            "Weight does not fix the angle at a pivot."
+            "A cable",
+            "Cables can pull, but they cannot push back."
           ],
           [
-            "Join opposite corners with a rigid strip",
-            "The diagonal fixes the distance that would change during leaning."
+            "A steel beam",
+            "Cables can pull, but they cannot push back."
           ],
           [
-            "Paint the top edge",
-            "Marking the bar can show movement but cannot restrain it."
+            "A stone block",
+            "Cables can pull, but they cannot push back."
+          ]
+        ],
+        "correct": 0
+      },
+      "hard": {
+        "title": "Follow the load",
+        "idea": "The truck pushes down. That force travels through the frame to both banks. In this bridge, cables that slope down toward the middle get stretched.",
+        "prompt": "A truck stops in the exact middle. How much of its weight does each bank carry?",
+        "choices": [
+          [
+            "All of it",
+            "In the middle, both banks share the weight equally."
+          ],
+          [
+            "Half",
+            "In the middle, both banks share the weight equally."
+          ],
+          [
+            "None of it",
+            "In the middle, both banks share the weight equally."
           ]
         ],
         "correct": 1
-      },
-      "hard": {
-        "title": "What happens when the load reverses?",
-        "summary": "Compare a rigid brace with a cable under reversed loads.",
-        "idea": "A cable resists tension when pulled tight, but it can go slack when its ends move closer. A rigid brace can also resist compression, up to the point where it bends or buckles. The direction of a sideways load therefore matters in a frame with flexible ties.",
-        "steps": [
-          "Label the corners of a rectangular frame and hold the bottom edge fixed.",
-          "Shift the top edge right in a sketch. The diagonal from bottom left to top right lengthens, while the other shortens.",
-          "Reverse the shift and trace which diagonal is now in tension."
-        ],
-        "example": "In a model with two crossed cables, one tie limits rightward movement and the other limits leftward movement. A single cable can perform well in a one-direction test and fail the reversed test. Compare both directions with the same push and record sideways displacement.",
-        "prompt": "A frame has one cable from bottom left to top right. What best explains why the frame leans when its top edge is pushed left?",
-        "choices": [
-          [
-            "The cable stretches farther during a leftward push",
-            "The upper attachment moves closer to the bottom-left corner."
-          ],
-          [
-            "The bottom bar must get longer",
-            "The pinned joints can rotate without lengthening that bar."
-          ],
-          [
-            "A single cable fixes both diagonals",
-            "It only resists a change that pulls it taut."
-          ],
-          [
-            "The cable shortens its span and goes slack",
-            "A flexible tie cannot push the corners apart. An opposing tie could take tension in that direction."
-          ]
-        ],
-        "correct": 3
       }
     }
   },
   {
     "id": "math",
     "subject": "Math",
-    "title": "One half and two quarters",
+    "category": "science-technology",
     "color": "rose",
-    "summary": "Compare two fractions using the same amount of space.",
-    "picture": "Two equal bars are shown. One of two sections is shaded in the first bar. Two of four sections are shaded in the second bar.",
-    "idea": "Fractions can use different numbers and still represent the same share. One half and two quarters cover the same amount when the wholes are the same size.",
-    "example": "Cut two identical sandwiches into different numbers of pieces. One of two pieces from the first is the same amount as two of four from the second.",
+    "summary": "Pour fractions to fill a glowing tank.",
     "frames": [
-      "Start with two bars of the same size.",
-      "Shade one of two parts on the first bar.",
-      "Two of four parts on the second bar cover the same amount."
+      "The tank is one whole.",
+      "Cups are parts of that whole.",
+      "Cut the parts to the same size, then count them."
     ],
-    "prompt": "Which fraction fills the same amount as one half?",
+    "title": "Fill it to three quarters",
+    "idea": "A fraction is a part of a whole. One half is the same as two quarters, so 1/2 + 1/4 makes 3/4.",
+    "prompt": "Which amount is the same as 1/2?",
     "choices": [
       [
-        "One quarter",
-        "One quarter fills one of four equal parts. Two of those parts make a half."
+        "2/4",
+        "Two quarters cover the same space as one half."
       ],
       [
-        "Two quarters",
-        "Two quarters cover half of the same whole."
+        "1/4",
+        "Two quarters cover the same space as one half."
+      ],
+      [
+        "3/4",
+        "Two quarters cover the same space as one half."
       ]
     ],
-    "category": "science-technology",
-    "correct": 1,
+    "correct": 0,
     "youtube": {
       "id": "N1X0vf5PUz4",
       "title": "Intro to equivalent fractions | Fractions | 4th grade | Khan Academy",
       "channel": "Khan Academy"
     },
-    "photo": {
-      "alt": "A pizza divided into eight slices.",
-      "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg",
-      "author": "igorovsyannykov",
-      "license": "CC0",
-      "terms": "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
-    },
     "levels": {
       "medium": {
-        "title": "Three quarters of a pizza",
-        "summary": "Find equivalent fractions by regrouping pizza slices.",
-        "idea": "The denominator tells you how many equal pieces form the whole. The numerator counts selected pieces. Splitting every piece into two doubles both counts and keeps the share unchanged.",
-        "steps": [
-          "Start with three of four equal slices.",
-          "Cut every quarter into two equal slices.",
-          "Count six selected eighths out of eight."
-        ],
-        "example": "Three quarters and six eighths name the same area of one pizza. Dividing both 6 and 8 by 2 takes you back to 3 and 4. You can check this on the photo. Group the eight equal slices into four pairs. Three pairs take up three quarters of the circle.",
-        "prompt": "A pizza has 12 equal slices. How many slices make the same share as three quarters?",
+        "title": "Halves, thirds and sixths",
+        "idea": "To add fractions, use parts of the same size. In sixths, 1/2 is 3/6 and 1/3 is 2/6.",
+        "prompt": "What is 1/2 + 1/3?",
         "choices": [
           [
-            "9",
-            "Each quarter contains three slices. Three groups of three make nine."
+            "2/5",
+            "3/6 + 2/6 = 5/6."
           ],
           [
-            "6",
-            "Six slices make half of twelve."
+            "5/6",
+            "3/6 + 2/6 = 5/6."
           ],
           [
-            "8",
-            "Eight twelfths simplifies to two thirds."
-          ]
-        ],
-        "correct": 0
-      },
-      "hard": {
-        "title": "Different fractions, equal amounts",
-        "summary": "Compare fractional shares when the wholes have different sizes.",
-        "idea": "Equivalent fractions describe equal proportions. To compare actual amounts, attach a unit to each whole and multiply its size by the fraction. You can reverse this calculation to find the whole that would give a particular portion.",
-        "steps": [
-          "Express both wholes in the same unit.",
-          "Divide each whole by its denominator, then multiply by its numerator.",
-          "Subtract the two amounts. If they match, check whether the fractions and the original wholes also match."
-        ],
-        "example": "A half of a 600 g loaf is 300 g. Two quarters of an 800 g loaf weigh 400 g. The proportions match but the portions differ by 100 g. To get 300 g from the larger loaf you need 300/800, which reduces to 3/8.",
-        "prompt": "You have three fifths of a 500 g loaf. Which share of a 720 g loaf weighs the same?",
-        "choices": [
-          [
-            "Three fifths",
-            "That would give 432 g from the larger loaf."
-          ],
-          [
-            "Five twelfths",
-            "Three fifths of 500 is 300. Each twelfth of 720 is 60 and five weigh 300 g."
-          ],
-          [
-            "One half",
-            "Half of 720 is 360 g."
-          ],
-          [
-            "Five sixths",
-            "This gives 600 g, twice the target."
+            "1/6",
+            "3/6 + 2/6 = 5/6."
           ]
         ],
         "correct": 1
+      },
+      "hard": {
+        "title": "Find a shared size",
+        "idea": "Thirds, quarters and sixths all fit into twelfths. Change every fraction to twelfths before you add.",
+        "prompt": "What is 1/3 + 1/4 + 1/6?",
+        "choices": [
+          [
+            "3/13",
+            "4/12 + 3/12 + 2/12 = 9/12, the same as 3/4."
+          ],
+          [
+            "11/12",
+            "4/12 + 3/12 + 2/12 = 9/12, the same as 3/4."
+          ],
+          [
+            "9/12",
+            "4/12 + 3/12 + 2/12 = 9/12, the same as 3/4."
+          ]
+        ],
+        "correct": 2
       }
     }
   },
   {
     "id": "science",
     "subject": "Science",
-    "title": "Water can change state",
+    "category": "science-technology",
     "color": "blue",
-    "summary": "Follow water from ice to liquid to water vapor.",
-    "picture": "An ice cube, a water drop, and rising lines represent solid water, liquid water, and water vapor.",
-    "idea": "Water can be solid, liquid, or gas. Warming ice can turn it into liquid water. Liquid water can become water vapor through evaporation.",
-    "example": "An ice cube melts in a warm room. A shallow puddle can slowly evaporate, even when it hasn’t boiled.",
+    "summary": "Heat ice and watch its particles break free.",
     "frames": [
-      "Ice is water in its solid state.",
-      "As ice warms, it can melt into liquid water.",
-      "Liquid water can evaporate into water vapor, a gas."
+      "In ice, particles hold their places and shake.",
+      "With heat they slide past each other. That is liquid water.",
+      "With more heat they fly apart as gas."
     ],
-    "prompt": "An ice cube turns into liquid water. What is that change called?",
+    "title": "Ice, water, steam",
+    "idea": "Ice, water and steam are the same stuff. Heat makes the tiny particles move faster, and that changes the state.",
+    "prompt": "What happens to the particles when ice melts?",
     "choices": [
       [
-        "Melting",
-        "Melting is a change from solid to liquid."
+        "They disappear",
+        "It is still water. Only the movement changed."
       ],
       [
-        "Evaporation",
-        "Evaporation is liquid turning into gas. Ice becoming liquid is melting."
+        "They start to slide past each other",
+        "It is still water. Only the movement changed."
+      ],
+      [
+        "They turn into a new material",
+        "It is still water. Only the movement changed."
       ]
     ],
-    "category": "science-technology",
-    "correct": 0,
+    "correct": 1,
     "youtube": {
       "id": "JQ4WduVp9k4",
       "title": "States of matter for kids - What are the states of matter? Solid, liquid and gas",
       "channel": "Smile and Learn - English"
     },
-    "photo": {
-      "alt": "Ice cubes melting on a wet surface.",
-      "page": "https://commons.wikimedia.org/wiki/File:Ice_cubes_openphoto.jpg",
-      "author": "Darren Hester",
-      "license": "CC BY-SA 2.5",
-      "terms": "https://creativecommons.org/licenses/by-sa/2.5"
-    },
     "levels": {
       "medium": {
-        "title": "Where do the droplets come from?",
-        "summary": "Follow water as it melts, evaporates and condenses.",
-        "idea": "Water molecules move between the liquid surface and the air. Evaporation can happen at room temperature. Cooling moist air can turn some of its invisible water vapor back into liquid droplets.",
-        "steps": [
-          "Watch ice melt inside a sealed cold bottle.",
-          "Dry the outside and leave it in humid air.",
-          "Look for new drops on the outside as nearby air cools."
-        ],
-        "example": "Water on the outside of an intact bottle comes from the surrounding air. A second bottle at room temperature helps you compare the effect of a cold surface.",
-        "prompt": "An intact, sealed bottle is cold and dry on the outside. New droplets form outside. What is their likely source?",
+        "title": "Boiling on a mountain",
+        "idea": "Air presses down on water. High on a mountain it presses less, so water boils below 100 °C. At about 3,000 m it boils near 90 °C.",
+        "prompt": "Why does pasta take longer to cook on a high mountain?",
         "choices": [
           [
-            "Ice passing through the bottle",
-            "The sealed wall separates the ice from the air."
+            "The water never boils",
+            "Water boils at a lower temperature there, so it cooks more slowly."
           ],
           [
-            "The bottle turning into water",
-            "The surface helps cool the air but does not supply the water."
+            "The pasta is heavier",
+            "Water boils at a lower temperature there, so it cooks more slowly."
           ],
           [
-            "Water vapor in the air",
-            "Cooling the nearby air causes vapor to condense."
+            "The boiling water is cooler",
+            "Water boils at a lower temperature there, so it cooks more slowly."
           ]
         ],
         "correct": 2
       },
       "hard": {
-        "title": "Heat without a rise in temperature",
-        "summary": "Use mass and temperature to separate changes of state from energy transfer.",
-        "idea": "A thermometer measures temperature. During melting, energy can change how water molecules are arranged while the temperature stays almost constant. A scale answers a different question about how much material remains inside the boundary you chose.",
-        "steps": [
-          "Define the system to include the vessel, ice, liquid and trapped vapor.",
-          "Compare the mass of the same sealed system before and after melting. Keep the outside dry.",
-          "Repeat with an open vessel and consider whether water vapor crossed its boundary."
-        ],
-        "example": "At normal atmospheric pressure, a mixture of pure ice and water near equilibrium can stay close to 0 °C while ice melts. A sealed vessel weighing 250 g still weighs about 250 g after melting. If an open vessel drops from 250 g to 247 g without spills, evaporation is one plausible route for the missing mass.",
-        "prompt": "A sealed jar of ice and water absorbs heat. Its mass stays constant and its temperature stays near 0 °C as ice disappears. Which explanation fits all three observations?",
+        "title": "Heat you cannot see",
+        "idea": "While ice melts, the thermometer stays at 0 °C. The heat breaks up the ice instead of making it warmer.",
+        "prompt": "Ice and water are mixed and slowly heated. What does the thermometer show?",
         "choices": [
           [
-            "Energy goes into melting and the water stays inside",
-            "A change of phase can absorb energy at nearly constant temperature in this mixture."
+            "0 °C until the ice is gone",
+            "All the heat goes into melting first."
           ],
           [
-            "No energy entered the jar",
-            "The changing proportion of ice and liquid is evidence of energy transfer."
+            "It rises the whole time",
+            "All the heat goes into melting first."
           ],
           [
-            "The melted ice lost its mass",
-            "Liquid water still contributes to the measured mass."
-          ],
-          [
-            "All the water boiled away",
-            "Boiling at ordinary pressure would require a much higher temperature."
+            "It drops below 0 °C",
+            "All the heat goes into melting first."
           ]
         ],
         "correct": 0
@@ -502,609 +387,471 @@
   {
     "id": "autism",
     "subject": "Autism",
-    "title": "Sensory experiences",
+    "category": "people-everyday",
     "color": "lilac",
-    "summary": "Explore why the same place can feel different to different people.",
-    "picture": "Three panels show a light, a speaker, and a fabric swatch. Light, sound, and texture can all affect how a place feels.",
-    "idea": "An autistic person might notice sound, light, or textures more or less strongly. The same input can feel pleasant to one person and uncomfortable to another. Sensory needs can also change with the situation.",
-    "example": "A busy café may feel inviting on one day and exhausting on another. A quieter seat, a short break, or leaving are options a person can choose.",
+    "summary": "Tune light, sound and movement for each visitor.",
     "frames": [
-      "People can experience the same place differently.",
-      "Light, sound, and texture are all sensory inputs.",
-      "Ask what helps and let the person choose."
+      "One place can feel very different to different people.",
+      "Light, sound and movement can each be too much, or too little.",
+      "Change the place, and people can feel at ease."
     ],
-    "prompt": "A café feels too loud today. Which choice gives the person more control?",
+    "title": "Find a comfortable mix",
+    "idea": "Many autistic people sense light, sound, touch or movement more strongly or less strongly than others. What helps is different for each person.",
+    "prompt": "A friend covers their ears in a loud room. What is a kind first step?",
     "choices": [
       [
-        "Offer a quieter seat and let them choose",
-        "A choice gives the person room to decide what feels right today."
+        "Tell them to get used to it",
+        "Changing the place is often easier than enduring it."
       ],
       [
-        "Insist they stay at the same table",
-        "The same seat may still feel overwhelming. Offering a choice gives the person more control."
+        "Turn the sound up",
+        "Changing the place is often easier than enduring it."
+      ],
+      [
+        "Offer a quieter place",
+        "Changing the place is often easier than enduring it."
       ]
     ],
-    "source": [
-      "National Autistic Society · Sensory differences",
-      "https://www.autism.org.uk/advice-and-guidance/topics/sensory-differences/sensory-differences"
-    ],
-    "category": "people-everyday",
-    "correct": 0,
+    "correct": 2,
     "youtube": {
       "id": "QMpyDF0Pvf8",
       "title": "AUTISM AND SENSORY PROCESSING|Purple Ella",
       "channel": "PurpleElla | Autism & ADHD Coach"
     },
-    "photo": {
-      "alt": "A child wearing ear defenders near an aircraft.",
-      "page": "https://commons.wikimedia.org/wiki/File:494th_Fighter_Squadron_homecoming_151008-F-ER377-203.jpg",
-      "author": "Senior Airman Trevor McBride",
-      "license": "Public domain",
-      "terms": ""
-    },
     "levels": {
       "medium": {
-        "title": "Finding a more comfortable seat",
-        "summary": "Match a sensory adjustment to a person’s own description.",
-        "idea": "A room can feel different depending on the combination of sound, light, smell and movement. Some people seek a particular sensation while avoiding another. Asking about the specific experience helps you offer useful choices without assuming that everyone wants quiet.",
-        "steps": [
-          "Ask which part of the situation matters right now.",
-          "Offer a few options, including a way to pause or leave.",
-          "Let the person choose and check whether the change helped."
-        ],
-        "example": "At a café, Noor enjoys the music but finds the grinder painful. A table farther from the counter lets Noor keep listening while reducing sudden bursts of noise. On another day, takeaway may work better.",
-        "prompt": "Noor wants to stay for the music and says the grinder hurts. Which option best matches both preferences?",
+        "title": "Too much and too little",
+        "idea": "Someone can avoid one feeling and look for another. A person may need dim light and also love to sway. Moving like this can help a person feel calm.",
+        "prompt": "Sam rocks while reading and looks relaxed. What should you do?",
         "choices": [
           [
-            "Cancel the outing immediately",
-            "Noor wants to stay. Leaving can still be offered as a choice."
+            "Let Sam rock",
+            "It is not hurting anyone, and it may help Sam stay calm."
           ],
           [
-            "Ask whether a seat away from the grinder would help",
-            "This targets the sudden sound while preserving the part Noor enjoys."
+            "Stop the rocking",
+            "It is not hurting anyone, and it may help Sam stay calm."
           ],
           [
-            "Turn up the music",
-            "More sound may increase discomfort and leaves the grinder nearby."
+            "Take the book away",
+            "It is not hurting anyone, and it may help Sam stay calm."
+          ]
+        ],
+        "correct": 0
+      },
+      "hard": {
+        "title": "Needs change from day to day",
+        "idea": "Tiredness and stress can lower what a person can take in. Yesterday’s setting may not fit today. Asking works better than guessing.",
+        "prompt": "What is the best way to know what someone needs today?",
+        "choices": [
+          [
+            "Use last week’s setting",
+            "People know their own senses best, and the answer can change."
+          ],
+          [
+            "Ask them",
+            "People know their own senses best, and the answer can change."
+          ],
+          [
+            "Copy what others need",
+            "People know their own senses best, and the answer can change."
           ]
         ],
         "correct": 1
-      },
-      "hard": {
-        "title": "A sensory plan that can change",
-        "summary": "Design a flexible plan for a changing sensory environment.",
-        "idea": "A person can notice a sound intensely and also need movement to concentrate. Fatigue, predictability and control can change how demanding the same room feels. A plan that works during a short visit may need revision during a long event. Use the person’s description as your main evidence.",
-        "steps": [
-          "Separate the person’s goal from the barrier. Ask what they want to take part in and which parts are difficult.",
-          "Agree on adjustments that can be changed independently, such as advance warning, seating or a quiet exit.",
-          "Choose a low-effort signal for adjusting the plan and ask afterward which parts helped. Silence alone cannot tell you whether someone was comfortable."
-        ],
-        "example": "Sam wants to demonstrate a project but finds applause painful and may lose access to speech under stress. The group agrees on silent applause, shares the running order and accepts a typed pause signal. When the timetable changes, the organizer sends a written update and asks whether Sam wants a later slot.",
-        "prompt": "Sam uses the agreed pause signal just before presenting. The room is quiet and Sam looks calm. Which response best respects the plan?",
-        "choices": [
-          [
-            "Continue because the room is quiet",
-            "Sound is only one factor. Sam has already signaled a need to pause."
-          ],
-          [
-            "Ask Sam to explain aloud before pausing",
-            "This makes support depend on speech at the moment it may be difficult."
-          ],
-          [
-            "Pause and offer the agreed written choices for returning",
-            "The signal is enough to pause. Sam can choose whether and how to resume."
-          ],
-          [
-            "Remove Sam from every future event",
-            "A request for a break gives no evidence about preferences for future events."
-          ]
-        ],
-        "correct": 2
       }
-    }
+    },
+    "source": [
+      "National Autistic Society · Sensory differences",
+      "https://www.autism.org.uk/advice-and-guidance/topics/sensory-differences/sensory-differences"
+    ]
   },
   {
     "id": "adhd",
     "subject": "ADHD",
-    "title": "Making a task easier to start",
+    "category": "people-everyday",
     "color": "peach",
-    "summary": "Find a first action when a task feels big or unclear.",
-    "picture": "A long task list sits beside one large card with a check mark, showing how one action can be easier to focus on.",
-    "idea": "Some people with ADHD find it hard to start a task even when they want to do it. A smaller, visible action can give you a place to begin.",
-    "example": "If “write my report” feels big, try “open the document.” Choose a starting point that fits your energy and situation.",
+    "summary": "Break a giant task and climb to the top.",
     "frames": [
-      "Starting a task can take effort, even when you want to do it.",
-      "Make the first action small and specific.",
-      "For a report, try opening the document first."
+      "A huge task can be hard to start.",
+      "Break it into steps you can see.",
+      "Start one small step. Then take the next."
     ],
-    "prompt": "You want to begin a report. Which action has the smallest scope?",
+    "title": "Make the first step small",
+    "idea": "ADHD can make it hard to start, plan or keep going. It is not laziness. A small, clear step is easier to begin than a big, vague one.",
+    "prompt": "Which first step is easiest to start?",
     "choices": [
       [
-        "Finish the whole report",
-        "That describes the end goal. A starting action can be as small as opening the document."
+        "Put one cup in the sink",
+        "You can see it, do it and finish it in a minute."
       ],
       [
-        "Open the report document",
-        "Opening the document is a specific action. You can decide what to do after that."
+        "Clean the whole house",
+        "You can see it, do it and finish it in a minute."
+      ],
+      [
+        "Get organised",
+        "You can see it, do it and finish it in a minute."
       ]
     ],
-    "source": [
-      "NIMH · Attention-Deficit/Hyperactivity Disorder",
-      "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd"
-    ],
-    "category": "people-everyday",
-    "correct": 1,
+    "correct": 0,
     "youtube": {
       "id": "hlObsAeFNVk",
       "title": "How to Do Something That Should Be Easy (But...Is...Not)",
       "channel": "How to ADHD"
     },
-    "photo": {
-      "alt": "A pencil rests on a blank lined pad.",
-      "page": "https://commons.wikimedia.org/wiki/File:Legal_pad_and_pencil.jpg",
-      "author": "Jonas Petersson (UU)",
-      "license": "CC BY-SA 4.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
     "levels": {
       "medium": {
-        "title": "Find the first visible action",
-        "summary": "Turn a vague task into an action you can see and start.",
-        "idea": "A task such as “study” hides several decisions. You may need to choose a topic, find a file and decide how long to work. Moving one decision outside your head can make starting easier.",
-        "steps": [
-          "Pick one action with a visible result.",
-          "Put the tool or reminder where you will see it at the right time.",
-          "Decide what counts as enough for this attempt."
-        ],
-        "example": "Instead of “finish the project,” put a blank page beside your keyboard and write one possible title after lunch. You can stop after the title or choose a second small step.",
-        "prompt": "You want to start a report but keep getting stuck choosing a topic. Which first step addresses that decision?",
+        "title": "Park the distraction",
+        "idea": "New ideas and phone sounds pull attention away. Write the idea down or move the phone, then come back later. Parking is not losing.",
+        "prompt": "A great idea pops up during homework. What can you do?",
         "choices": [
           [
-            "Write two possible topics on a note",
-            "This gives the decision a small, visible starting point."
+            "Do it right now",
+            "A quick note keeps the idea safe and frees your attention."
           ],
           [
-            "Promise to finish the report today",
-            "The unresolved topic choice is still there."
+            "Note it and go on",
+            "A quick note keeps the idea safe and frees your attention."
           ],
           [
-            "Redesign the entire filing system",
-            "That adds another task before the topic decision."
-          ]
-        ],
-        "correct": 0
-      },
-      "hard": {
-        "title": "What made it easier to start?",
-        "summary": "Test whether a starting strategy helps with the actual obstacle.",
-        "idea": "Getting started and returning after an interruption can involve different barriers. A reminder can help you notice a task but still leave you wondering what to do first. A short personal experiment can distinguish noticing a cue from acting on it, while allowing for changes in energy and workload.",
-        "steps": [
-          "Choose an outcome you care about, such as beginning a draft within ten minutes of a reminder. Record whether you noticed the cue separately.",
-          "Try the reminder alone on several comparable days. Then add a written next action while keeping the cue and time similar.",
-          "Compare the two sets of attempts, note any major changes in context and decide whether the benefit is worth the effort."
-        ],
-        "example": "Lee notices all five morning reminders but starts once. With a file link and the instruction “write one question,” Lee starts four times in five attempts. That is a rise from 20% to 80%. The second week also had fewer meetings, so the note is promising but its effect is uncertain.",
-        "prompt": "Lee wants to know whether the written next action helped or the lighter schedule made the difference. What is a useful next comparison?",
-        "choices": [
-          [
-            "Add three more reminders each day",
-            "This changes the cue even though Lee noticed all the original reminders."
-          ],
-          [
-            "Compare Monday morning with Friday night",
-            "Large differences in time and energy make the result harder to interpret."
-          ],
-          [
-            "Conclude the note always works",
-            "Ten attempts with a schedule change cannot establish that."
-          ],
-          [
-            "Alternate the two approaches on days with similar meeting loads",
-            "Matching the context makes it easier to assess the extra written step."
-          ]
-        ],
-        "correct": 3
-      }
-    }
-  },
-  {
-    "id": "healthcare",
-    "subject": "Healthcare",
-    "title": "Prepare for a healthcare appointment",
-    "color": "sky",
-    "summary": "Make a short note to help you ask what matters to you.",
-    "picture": "A note has three spaces for your main concern, an example, and a question.",
-    "idea": "A short note can help you remember what you want to say at an appointment. You can read it aloud or show it to the clinician.",
-    "example": "Write one concern, when you noticed it, and one question you want to ask. You can ask for written instructions or a quieter waiting area if that would help.",
-    "frames": [
-      "Write down one thing you want to discuss.",
-      "Add an example or a detail about when it happens.",
-      "Bring a question you want answered before you leave."
-    ],
-    "prompt": "You sometimes forget your questions during appointments. What could help you remember one?",
-    "choices": [
-      [
-        "Write it before you go and bring the note",
-        "A note gives you something to look at or show if speaking feels hard."
-      ],
-      [
-        "Wait until you’re leaving to think of a question",
-        "You may have less time to talk then. Writing down a question earlier keeps it handy."
-      ]
-    ],
-    "correct": 0,
-    "source": [
-      "MedlinePlus · Talking with your doctor",
-      "https://medlineplus.gov/talkingwithyourdoctor.html"
-    ],
-    "category": "people-everyday",
-    "youtube": {
-      "id": "BincCVl-YsI",
-      "title": "5 Ways to Make the Most of Your Doctor Visit",
-      "channel": "National Institute on Aging"
-    },
-    "photo": {
-      "alt": "A clinician meets with two people at a desk.",
-      "page": "https://commons.wikimedia.org/wiki/File:CP25_Leukemia_Patient_Consultation_%289123625%29.jpg",
-      "author": "U.S. Navy photo by Petty Officer 2nd Class Jonas Womack",
-      "license": "Public domain",
-      "terms": ""
-    },
-    "levels": {
-      "medium": {
-        "title": "What to put in an appointment note",
-        "summary": "Organize an appointment note around a question you want answered.",
-        "idea": "A short timeline can turn a general concern into information a clinician can use. Include what you noticed, when it happened and how it affected your day. You can mention communication preferences at the top of the note.",
-        "steps": [
-          "Write one observation in your own words.",
-          "Add a specific example with a time or frequency.",
-          "End with a question and your preferred way to receive the answer."
-        ],
-        "example": "A note might read “I have woken up three nights this week and felt tired in class. What should I track before our next visit? Please write the plan down.”",
-        "prompt": "Which note gives a clinician an observation, a time pattern and a question?",
-        "choices": [
-          [
-            "“I feel different.”",
-            "This describes a change but leaves the time pattern and the question open."
-          ],
-          [
-            "“I know exactly what caused this.”",
-            "A conclusion alone leaves out what happened and when."
-          ],
-          [
-            "“I woke twice last night. What should I record?”",
-            "The note gives a count, a time window and a clear question."
-          ]
-        ],
-        "correct": 2
-      },
-      "hard": {
-        "title": "When follow-up instructions conflict",
-        "summary": "Separate observations from possible explanations and confirm the follow-up plan.",
-        "idea": "A timeline can show that two events happened close together without proving that one caused the other. Bringing a record of changes, uncertainties and priorities can help a clinician ask focused questions. A useful follow-up plan also makes clear who will do what and when.",
-        "steps": [
-          "List dated observations and effects on daily life. Mark estimates so they do not look like exact measurements.",
-          "Put possible explanations in a separate question. Include relevant changes in routine and an up-to-date medication list for the clinician to review.",
-          "Before leaving, restate the plan in your own words and ask the clinician to correct any differences. Request a written copy if helpful."
-        ],
-        "example": "Ari began a new work shift and changed a prescription in the same week. Sleep became shorter soon after. Ari brings both dates, a sleep record and a question about possible causes. The clinician suggests a review. Ari asks who will arrange it, when to expect contact and what to do if things change sooner.",
-        "prompt": "Ari’s paper says the clinic will call, but Ari remembers being asked to book the review. What resolves the uncertainty most directly?",
-        "choices": [
-          [
-            "Show both versions to the clinic and confirm responsibility and timing in writing",
-            "This checks the precise conflict and creates a usable record."
-          ],
-          [
-            "Assume the most recent memory must be right",
-            "Memory alone cannot settle two conflicting instructions."
-          ],
-          [
-            "Wait indefinitely for a call",
-            "The follow-up could be missed if Ari was expected to book."
-          ],
-          [
-            "Use the sleep record to decide who calls",
-            "The record supports the clinical discussion but says nothing about scheduling."
-          ]
-        ],
-        "correct": 0
-      }
-    }
-  },
-  {
-    "id": "philosophy",
-    "subject": "Philosophy",
-    "title": "What makes a reason strong?",
-    "color": "lilac",
-    "summary": "Practice linking a reason to a claim.",
-    "picture": "A card marked Reason points to a card marked Claim. The arrow shows that a reason should support the claim.",
-    "idea": "A claim says what you think is true or what you think should happen. A reason explains why. A stronger reason connects to the claim and uses information you can check.",
-    "example": "If you say the library should stay open longer, a survey showing that students need evening access gives a reason that connects to the claim.",
-    "frames": [
-      "Start with a claim: the library should stay open longer.",
-      "Ask why. A survey might show people need evening access.",
-      "Check that the reason connects to the claim and can be checked."
-    ],
-    "prompt": "Which reason better supports keeping the library open in the evening?",
-    "choices": [
-      [
-        "The library has a blue door",
-        "The door color can be checked, but it tells you little about when people need the library."
-      ],
-      [
-        "A survey shows students can visit after class in the evening",
-        "The survey is something you can check, and it connects the opening hours to when students can visit."
-      ]
-    ],
-    "correct": 1,
-    "category": "people-everyday",
-    "youtube": {
-      "id": "NKEhdsnKKHs",
-      "title": "How to Argue - Philosophical Reasoning: Crash Course Philosophy #2",
-      "channel": "CrashCourse"
-    },
-    "photo": {
-      "alt": "Four speakers discuss a question on stage.",
-      "page": "https://commons.wikimedia.org/wiki/File:TC_Sessions_Robotics.jpg",
-      "author": "Max Morse for TechCrunch",
-      "license": "CC BY 2.0",
-      "terms": "https://creativecommons.org/licenses/by/2.0"
-    },
-    "levels": {
-      "medium": {
-        "title": "Spot the missing assumption",
-        "summary": "Find the hidden assumption connecting a reason to a claim.",
-        "idea": "An argument links evidence to a conclusion. A hidden assumption is an unstated idea the argument needs. Making that idea explicit helps you decide what evidence to look for next.",
-        "steps": [
-          "State the conclusion in one sentence.",
-          "Identify the evidence offered for it.",
-          "Ask what else must be true for that evidence to support the conclusion."
-        ],
-        "example": "“Students work late, so the library should open later” assumes that students would use the library during extra hours. Asking students when they would visit can test that assumption. Try imagining a day when the library is closed for repairs. Students could work late at home without needing the library at all.",
-        "prompt": "“The library needs more desks because every desk was taken at noon.” Which assumption is most relevant to a permanent expansion?",
-        "choices": [
-          [
-            "The desks are made of wood",
-            "Material does not show whether demand exceeds capacity."
-          ],
-          [
-            "The shortage happens often enough to justify more desks",
-            "A permanent change needs evidence beyond a one-time rush."
-          ],
-          [
-            "The library has a website",
-            "A website alone tells us nothing about demand for desks."
+            "Try never to have ideas",
+            "A quick note keeps the idea safe and frees your attention."
           ]
         ],
         "correct": 1
       },
       "hard": {
-        "title": "What can the evidence tell us?",
-        "summary": "Weigh competing explanations and distinguish evidence from a value judgment.",
-        "idea": "A factual claim describes what happens. A value judgment concerns what matters or what ought to happen. Even strong evidence about demand cannot by itself settle how to divide a limited budget. A good argument states its priorities and takes the strongest alternative seriously.",
-        "steps": [
-          "Write the proposed decision and the value it serves. Improving access for evening workers might be one priority.",
-          "Check how the evidence was collected. A survey at noon can miss people who cannot attend at noon.",
-          "Compare the proposal with a realistic alternative using the same criteria. Look for a result that would change your mind."
-        ],
-        "example": "A library can fund two extra evening hours or a weekend opening. Eighty of 100 current afternoon visitors prefer evenings. Weekend workers and people who cannot visit yet are absent from the sample. A short pilot of both schedules could count new visitors and compare costs. The decision still depends on how much weight the library gives to reaching previously excluded people.",
-        "prompt": "Which conclusion is justified by the afternoon survey alone?",
+        "title": "Make time visible",
+        "idea": "Some people with ADHD find it hard to feel time passing. A visible timer, tiny steps and a friend nearby can help. Try things and keep what works for you.",
+        "prompt": "A task has 6 steps of 5 minutes, with a 5-minute break in the middle. How long is it?",
         "choices": [
           [
-            "Evening hours will attract exactly 80 new visitors",
-            "The people surveyed already visit, and a stated preference does not guarantee attendance."
+            "30 minutes",
+            "6 × 5 = 30, plus the 5-minute break."
           ],
           [
-            "Weekend opening has no value",
-            "The survey misses some people who could benefit from weekends."
+            "25 minutes",
+            "6 × 5 = 30, plus the 5-minute break."
           ],
           [
-            "Most respondents preferred evenings, but the wider community’s preference is uncertain",
-            "This describes the sample accurately and acknowledges who might be missing."
-          ],
-          [
-            "The library must choose evenings",
-            "A policy decision also needs priorities, costs and evidence about alternatives."
+            "35 minutes",
+            "6 × 5 = 30, plus the 5-minute break."
           ]
         ],
         "correct": 2
+      }
+    },
+    "source": [
+      "NIMH · Attention-Deficit/Hyperactivity Disorder",
+      "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd"
+    ]
+  },
+  {
+    "id": "healthcare",
+    "subject": "Healthcare",
+    "category": "people-everyday",
+    "color": "sky",
+    "summary": "Pack the right things for a doctor visit.",
+    "frames": [
+      "An appointment can be short.",
+      "Bring your main worry and a list of your medicines.",
+      "Say the important thing first."
+    ],
+    "title": "Get ready for a visit",
+    "idea": "Write down what worries you, when it started and what medicines you take. A list helps when you feel nervous.",
+    "prompt": "What should you say first?",
+    "choices": [
+      [
+        "The weather",
+        "Then it gets time even if the visit is short."
+      ],
+      [
+        "Your biggest worry",
+        "Then it gets time even if the visit is short."
+      ],
+      [
+        "The smallest detail",
+        "Then it gets time even if the visit is short."
+      ]
+    ],
+    "correct": 1,
+    "youtube": {
+      "id": "BincCVl-YsI",
+      "title": "5 Ways to Make the Most of Your Doctor Visit",
+      "channel": "National Institute on Aging"
+    },
+    "levels": {
+      "medium": {
+        "title": "Describe what changed",
+        "idea": "Say what you feel, where, since when, and what makes it better or worse. You can also say what helps you talk, like writing or extra time.",
+        "prompt": "Which description helps the most?",
+        "choices": [
+          [
+            "I feel bad",
+            "It says what, where and since when."
+          ],
+          [
+            "Something is wrong somewhere",
+            "It says what, where and since when."
+          ],
+          [
+            "Sharp pain in my left knee since Monday",
+            "It says what, where and since when."
+          ]
+        ],
+        "correct": 2
+      },
+      "hard": {
+        "title": "Check that you understood",
+        "idea": "Before you leave, repeat the plan in your own words. This shows if something is unclear. You can bring someone or ask for written notes.",
+        "prompt": "Why repeat the plan back?",
+        "choices": [
+          [
+            "To find mistakes early",
+            "If something was misheard, you can fix it right there."
+          ],
+          [
+            "To make the visit longer",
+            "If something was misheard, you can fix it right there."
+          ],
+          [
+            "To test the doctor",
+            "If something was misheard, you can fix it right there."
+          ]
+        ],
+        "correct": 0
+      }
+    },
+    "source": [
+      "MedlinePlus · Talking with your doctor",
+      "https://medlineplus.gov/talkingwithyourdoctor.html"
+    ]
+  },
+  {
+    "id": "philosophy",
+    "subject": "Philosophy",
+    "category": "people-everyday",
+    "color": "lilac",
+    "summary": "Weigh reasons on a golden scale.",
+    "frames": [
+      "A claim says that something is true.",
+      "Reasons can be strong or weak.",
+      "Strong reasons can be checked, and they fit the claim."
+    ],
+    "title": "Strong or weak?",
+    "idea": "A strong reason really supports the claim, and other people can check it. A loud voice or a wish does not add any weight.",
+    "prompt": "Which reason best supports “It rained last night”?",
+    "choices": [
+      [
+        "I love rain",
+        "Other people can check it, and it fits the claim."
+      ],
+      [
+        "Everyone should like rain",
+        "Other people can check it, and it fits the claim."
+      ],
+      [
+        "The ground is wet everywhere",
+        "Other people can check it, and it fits the claim."
+      ]
+    ],
+    "correct": 2,
+    "youtube": {
+      "id": "NKEhdsnKKHs",
+      "title": "How to Argue - Philosophical Reasoning: Crash Course Philosophy #2",
+      "channel": "CrashCourse"
+    },
+    "levels": {
+      "medium": {
+        "title": "One case is not enough",
+        "idea": "One example can be luck. A fair test compares two groups that differ in only one thing, and other people repeat it.",
+        "prompt": "How do you test if plant food works?",
+        "choices": [
+          [
+            "Compare plants with and without it",
+            "A comparison shows whether the food made the difference."
+          ],
+          [
+            "Ask a famous person",
+            "A comparison shows whether the food made the difference."
+          ],
+          [
+            "Look at one plant once",
+            "A comparison shows whether the food made the difference."
+          ]
+        ],
+        "correct": 0
+      },
+      "hard": {
+        "title": "Answer the best objection",
+        "idea": "Good thinkers face the strongest argument against them. Attacking a person or a silly version of the idea proves nothing.",
+        "prompt": "Someone disagrees with your plan. What makes your case stronger?",
+        "choices": [
+          [
+            "Laugh at them",
+            "A claim that survives its best objection is stronger."
+          ],
+          [
+            "Answer their best argument",
+            "A claim that survives its best objection is stronger."
+          ],
+          [
+            "Say it louder",
+            "A claim that survives its best objection is stronger."
+          ]
+        ],
+        "correct": 1
       }
     }
   },
   {
     "id": "education",
     "subject": "Education",
-    "title": "Practice by recalling",
+    "category": "people-everyday",
     "color": "peach",
-    "summary": "Try remembering one idea before looking at your notes.",
-    "picture": "Three panels show a closed notebook, a remembered idea, and an open notebook for checking.",
-    "idea": "Retrieval practice means trying to remember something before looking it up. Then you can check your answer and correct what you missed. Start with one small idea.",
-    "example": "After learning that ice melting turns solid water into liquid, close your notes and try to say or write that idea in your own words.",
+    "summary": "Remember glowing lanterns in the dark.",
     "frames": [
-      "Choose one idea from a lesson and close your notes.",
-      "Try to say or write the idea from memory.",
-      "Open your notes and check what you remembered."
+      "Look at the pattern once.",
+      "Hide it, and pull it out of your memory.",
+      "Each time you remember, the memory gets stronger."
     ],
-    "prompt": "Which action practices remembering before checking?",
+    "title": "Remember without looking",
+    "idea": "Trying to remember something is a strong way to learn it. It often works better than reading the same page again.",
+    "prompt": "What helps you learn a list for tomorrow?",
     "choices": [
       [
-        "Read the answer first and copy it",
-        "Copying can make a useful note. To practice recall, try an answer before you look."
+        "Hide it and try to say it",
+        "Pulling it from memory makes it stronger."
       ],
       [
-        "Close the notes, try an answer, then check it",
-        "This gives you a chance to remember the idea and to fix anything you missed."
+        "Only look at it again",
+        "Pulling it from memory makes it stronger."
+      ],
+      [
+        "Put it under your pillow",
+        "Pulling it from memory makes it stronger."
       ]
     ],
-    "correct": 1,
-    "category": "people-everyday",
+    "correct": 0,
     "youtube": {
       "id": "Pjrqc6UMDKM",
       "title": "Study Strategies: Retrieval Practice",
       "channel": "The Learning Scientists"
     },
-    "photo": {
-      "alt": "Vocabulary flashcards spread across a table.",
-      "page": "https://commons.wikimedia.org/wiki/File:Flash_cards_for_language_learning.jpg",
-      "author": "bfishadow",
-      "license": "CC BY 2.0",
-      "terms": "https://creativecommons.org/licenses/by/2.0"
-    },
     "levels": {
       "medium": {
-        "title": "Practice recalling an idea",
-        "summary": "Build a recall routine that includes correction and a second attempt.",
-        "idea": "Recognizing an answer on a page can feel easier than producing it from memory. A short question gives you a way to check what you can retrieve. Answering aloud, drawing or typing can all work.",
-        "steps": [
-          "Hide the answer and try to recall one idea.",
-          "Compare your response with a reliable explanation and identify one difference.",
-          "Hide the answer again and try a fresh example later."
-        ],
-        "example": "A learner remembers evaporation as “water boiling.” After checking, they add that water can evaporate below boiling temperature. Later they explain why a damp towel dries in a room.",
-        "prompt": "Which task checks whether you can retrieve a new word’s meaning without seeing it?",
+        "title": "Mistakes show the way",
+        "idea": "A wrong answer is useful if you check it soon. It shows what to practise next, so you do not waste time on what you already know.",
+        "prompt": "You get 2 of 10 words wrong. What should you practise most?",
         "choices": [
           [
-            "Cover the definition and explain the word in your own way",
-            "You have to produce the meaning from memory."
+            "The 8 easy words",
+            "Practice helps most where there is a gap."
           ],
           [
-            "Copy the visible definition twice",
-            "Copying lets you use the visible text throughout."
+            "The 2 wrong words",
+            "Practice helps most where there is a gap."
           ],
           [
-            "Highlight the definition in a bright color",
-            "Highlighting can help locate it later, but it does not check retrieval."
+            "Ten brand-new words",
+            "Practice helps most where there is a gap."
           ]
         ],
-        "correct": 0
+        "correct": 1
       },
       "hard": {
-        "title": "Can you apply it somewhere new?",
-        "summary": "Separate immediate performance, delayed recall and transfer.",
-        "idea": "A high score immediately after reviewing notes can reflect temporary familiarity. Delayed recall asks what remains accessible later. Transfer asks whether you can use an idea in a different situation. The three measures can lead to different choices about how to study.",
-        "steps": [
-          "Choose two sets of material of similar difficulty. Give each the same total study time and vary one practice method.",
-          "Test both sets after the same delay without notes. Keep the scoring rule consistent and record the total number of questions.",
-          "Add an unfamiliar example that depends on the same principle. Check whether the learner can explain the reasoning as well as supply a term."
-        ],
-        "example": "After rereading, a learner answers 9 of 10 questions immediately and 5 the next day. After recall practice, the scores are 7 and 6. Recall practice has a one-question advantage after the delay, but the word sets may differ. Swapping methods across new sets would help check whether the pattern repeats.",
-        "prompt": "A learner correctly defines evaporation the next day. Which question most directly tests transfer?",
+        "title": "Space it out",
+        "idea": "We forget fast at first and then more slowly. Short reviews on different days beat one long session.",
+        "prompt": "You have one hour to study before Friday. Which plan is best?",
         "choices": [
           [
-            "Spell the word evaporation",
-            "Spelling tests another skill."
+            "60 minutes on Thursday night",
+            "Same time, but each new day makes you recall it again."
           ],
           [
-            "Repeat yesterday’s definition",
-            "This repeats the recall task."
+            "60 minutes on Friday morning",
+            "Same time, but each new day makes you recall it again."
           ],
           [
-            "Choose the definition from yesterday’s list",
-            "Familiar alternatives may cue recognition."
-          ],
-          [
-            "Explain why laundry dries faster in moving air",
-            "An unfamiliar application requires connecting evaporation with the removal of moist air."
+            "15 minutes on 4 days",
+            "Same time, but each new day makes you recall it again."
           ]
         ],
-        "correct": 3
+        "correct": 2
       }
     }
   },
   {
     "id": "farming",
     "subject": "Farming",
-    "title": "What a seedling needs to grow",
+    "category": "science-technology",
     "color": "gold",
-    "summary": "Explore light, water, and roots with a young bean plant.",
-    "picture": "A bean seedling has leaves above the soil and roots below. A sun and water drops show two things the seedling needs.",
-    "idea": "A young bean plant uses light to make sugars. Its roots take in water and nutrients from the soil and also need air. Soil that stays soaked can leave too little air around the roots.",
-    "example": "Check the soil before watering. For a bean seedling, aim for soil that is moist and can drain.",
+    "summary": "Grow a flower in seven days.",
     "frames": [
-      "A young bean plant uses light to make sugars.",
-      "Its roots take in water and nutrients and need air.",
-      "Moist soil that drains gives roots access to both air and water."
+      "A seed starts with water and warmth.",
+      "Leaves use light to make food.",
+      "Balance helps the plant bloom."
     ],
-    "prompt": "The soil is already soaked. What is a useful next step?",
+    "title": "Water, light and time",
+    "idea": "Plants need light, water, air and the right warmth. Leaves use light to make sugar, which is the plant’s food.",
+    "prompt": "Where does a plant make its food?",
     "choices": [
       [
-        "Check that excess water can drain",
-        "Good drainage lets air reach the roots. Check the soil again before watering."
+        "In the flower pot",
+        "Leaves catch light and use it to make sugar."
       ],
       [
-        "Add more water right away",
-        "More water can fill the air spaces in already soaked soil. Check the drainage first."
+        "In its leaves",
+        "Leaves catch light and use it to make sugar."
+      ],
+      [
+        "In the watering can",
+        "Leaves catch light and use it to make sugar."
       ]
     ],
-    "correct": 0,
-    "category": "people-everyday",
+    "correct": 1,
     "youtube": {
       "id": "w77zPAtVTuI",
       "title": "Bean Time-Lapse - 25 days | Soil cross section",
       "channel": "GPhase"
     },
-    "photo": {
-      "alt": "Bean seedlings at successive stages of growth.",
-      "page": "https://commons.wikimedia.org/wiki/File:Navy_Bean_Seed_to_Seedling_Germination.jpg",
-      "author": "B. Domangue",
-      "license": "CC BY-SA 4.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
     "levels": {
       "medium": {
-        "title": "Why is the seedling drooping?",
-        "summary": "Use soil and light clues to decide what a bean seedling needs.",
-        "idea": "A drooping leaf can have several causes. Dry soil can limit the water reaching a plant. Soil that stays saturated can leave too little oxygen for roots. A quick check gives you more information than a fixed watering schedule.",
-        "steps": [
-          "Check the soil just below the surface.",
-          "Look for drainage holes and water sitting in the tray.",
-          "Notice whether the seedling gets enough light and whether it leans toward a window."
-        ],
-        "example": "A pot feels heavy, its soil is wet and its tray is full. Emptying the tray and checking that water can drain makes more sense than automatically adding another cup.",
-        "prompt": "A seedling is drooping in soaked soil. What should you check first?",
+        "title": "Too much is a problem too",
+        "idea": "Roots need air from the small gaps in soil. If the soil stays soaked, water fills the gaps and the roots can rot.",
+        "prompt": "The soil is wet, but the plant droops. What should you do?",
         "choices": [
           [
-            "Add a second daily watering",
-            "Adding water may keep air out of already saturated soil."
+            "Add more water",
+            "The roots may be short of air, not water."
           ],
           [
-            "Check drainage and standing water",
-            "Roots need oxygen. This checks whether water is preventing air from reaching them."
+            "Take away the light",
+            "The roots may be short of air, not water."
           ],
           [
-            "Count the leaves alone",
-            "Leaf count does not reveal whether the roots are sitting in water."
+            "Let the soil dry a little",
+            "The roots may be short of air, not water."
           ]
         ],
-        "correct": 1
+        "correct": 2
       },
       "hard": {
-        "title": "How much does light affect growth?",
-        "summary": "Design a fair comparison of light and seedling growth.",
-        "idea": "A tall seedling can be stretching toward scarce light. Height alone can give a misleading picture of plant development. A fair comparison changes one factor where possible and records several outcomes across multiple plants.",
-        "steps": [
-          "Choose similar seedlings of the same variety and randomly divide them between two light conditions. Use the same pot size and soil.",
-          "Measure light exposure, keep soil moisture comparable and monitor temperature. A sunnier position may also dry the pots more quickly.",
-          "Track changes in height, leaf count and stem strength over the same period. Compare the spread within groups before drawing conclusions."
-        ],
-        "example": "After one week the low-light group averages 14 cm with two pale leaves. The brighter group averages 10 cm with four green leaves and thicker stems. The first group is taller, but the other observations challenge a claim that it grew better overall. A temperature difference between locations would complicate the comparison further.",
-        "prompt": "In the next trial, every bright pot is also warmer. What adjustment would help isolate the effect of light?",
+        "title": "Read the weather",
+        "idea": "Hot, dry days pull more water out of soil and leaves. Check the soil with a finger instead of watering by the clock.",
+        "prompt": "Which day needs the most water?",
         "choices": [
           [
-            "Keep temperatures comparable and vary light across randomly assigned pots",
-            "This reduces a competing explanation while preserving the comparison of interest."
+            "A hot, windy day",
+            "Heat and wind dry leaves and soil faster."
           ],
           [
-            "Measure height twice as often",
-            "More readings cannot separate temperature from light."
+            "A cool, cloudy day",
+            "Heat and wind dry leaves and soil faster."
           ],
           [
-            "Give fertilizer only to the shorter group",
-            "That introduces another difference between groups."
-          ],
-          [
-            "Keep only the tallest plant in each group",
-            "Selecting extremes hides how the other plants responded."
+            "A foggy day",
+            "Heat and wind dry leaves and soil faster."
           ]
         ],
         "correct": 0
@@ -1114,313 +861,244 @@
   {
     "id": "color-vision",
     "subject": "Color vision",
-    "title": "Read information without relying on color",
+    "category": "people-everyday",
     "color": "gold",
-    "summary": "Explore color vision differences and use labels and shapes to make meaning clear.",
-    "picture": "The first two indicators use colored circles alone. The next two add the words Ready and Wait, plus a check and pause symbol.",
-    "idea": "People with color vision differences can find some colors harder to tell apart. Red and green are common examples. Other types affect blue and yellow, and some people see very little color. Labels and shapes can make the same information clearer to everyone.",
-    "example": "A form can use the word Error beside an icon and the field that needs attention. The label still works when the colors look similar.",
+    "summary": "Find ripe fruit when red and green look alike.",
     "frames": [
-      "People may distinguish the same pair of colors differently.",
-      "Words and symbols can carry the meaning as well as color.",
-      "Look for the label Ready or Wait when the dots look similar."
+      "Many people see red and green clearly.",
+      "Some people see them as almost the same.",
+      "A shape or a word helps everyone."
     ],
-    "prompt": "Which set of indicators still explains what to do when the colors look alike?",
+    "title": "More than colour",
+    "idea": "Colour blindness usually means that some colours look alike, not that everything is grey. Red and green are the most common mix-up.",
+    "prompt": "A game marks good with green and bad with red. What helps?",
     "choices": [
       [
-        "Two colored dots by themselves",
-        "When the dots look similar, their meaning can be unclear."
+        "Use brighter red and green",
+        "A shape carries the meaning without any colour."
       ],
       [
-        "Indicators with the words Ready and Wait",
-        "The labels keep the meaning clear even if the colors look alike."
+        "Make the marks smaller",
+        "A shape carries the meaning without any colour."
+      ],
+      [
+        "Add ✓ and ✗",
+        "A shape carries the meaning without any colour."
       ]
     ],
-    "correct": 1,
-    "source": [
-      "National Eye Institute · Color blindness",
-      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness"
-    ],
-    "category": "people-everyday",
+    "correct": 2,
     "youtube": {
       "id": "Hui87z2Vx8o",
       "title": "Web Accessibility Perspectives: Colors with Good Contrast",
       "channel": "W3C Web Accessibility Initiative (WAI)"
     },
-    "photo": {
-      "alt": "A traffic signal uses different shapes for its lights.",
-      "page": "https://commons.wikimedia.org/wiki/File:Colourblind_traffic_signal.JPG",
-      "author": "Sprocket at English Wikipedia",
-      "license": "CC BY-SA 3.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/3.0/"
-    },
     "levels": {
       "medium": {
-        "title": "A calendar that works in grayscale",
-        "summary": "Give each status a cue that survives a change in color.",
-        "idea": "A colored dot can be hard to interpret when two hues look similar. A second cue should carry the meaning independently. Text labels, distinct shapes and line patterns can help in different situations.",
-        "steps": [
-          "List the states a person must distinguish.",
-          "Assign each state a clear word and a distinct symbol.",
-          "Cover the color or view the design in grayscale and try to identify every state."
-        ],
-        "example": "A delivery tracker uses a check mark with “Delivered,” a clock with “Waiting” and an exclamation mark with “Delayed.” Color can help scanning while the words explain each symbol. If you remove the labels, ask a new reader to explain the clock. They might read it as “late” instead of “waiting.”",
-        "prompt": "A booking calendar uses red and green squares. Which change makes availability clear even in grayscale?",
+        "title": "Light and dark help too",
+        "idea": "Two colours can look alike and still differ in brightness. A strong light and dark difference stays visible for most people.",
+        "prompt": "Which pair is easiest to tell apart?",
         "choices": [
           [
-            "Increase the saturation of both colors",
-            "Brighter hues can still have similar gray values."
+            "Dark blue and light yellow",
+            "One is dark and one is light."
           ],
           [
-            "Add a key with red and green squares only",
-            "The reader still has to distinguish those same colors."
+            "Olive green and brown",
+            "One is dark and one is light."
           ],
           [
-            "Label the dates “Free” or “Booked”",
-            "The words carry the meaning without a color match."
-          ]
-        ],
-        "correct": 2
-      },
-      "hard": {
-        "title": "Follow a line across a busy chart",
-        "summary": "Audit a chart for color dependence, contrast and ambiguous crossings.",
-        "idea": "A chart can pass a contrast check against its background yet still be confusing where two lines meet. Contrast measures a brightness difference. Identifying a series also depends on tracking the right line and matching it to its label. Test these tasks separately.",
-        "steps": [
-          "Identify the exact question the chart should answer. Ask a reader to locate the higher series after a crossing.",
-          "Label lines directly, combine solid and dashed strokes with distinct point markers and keep labels away from intersections.",
-          "Check the chart at its smallest intended size and in grayscale. Offer the underlying values as a table for precise comparison."
-        ],
-        "example": "A chart plots two bus routes. At 8:00 the solid line with circles reads 12 minutes and the dashed line with triangles reads 9. At 9:00 they read 8 and 14. Labels only at the left edge make the crossing hard to follow. Repeating markers and labeling both endpoints lets a reader confirm which route became slower.",
-        "prompt": "Both routes use dark, high-contrast lines, but readers still swap them after a crossing. Which revision addresses that failure?",
-        "choices": [
-          [
-            "Make both lines equally thick",
-            "The lines remain indistinguishable at the crossing."
-          ],
-          [
-            "Repeat distinct markers along each line and directly label the endpoints",
-            "Readers can trace a series on either side of the crossing and verify its identity."
-          ],
-          [
-            "Darken both lines again",
-            "That can improve background contrast without identifying either route."
-          ],
-          [
-            "Use a larger legend with color swatches alone",
-            "A larger swatch still requires matching by hue."
-          ]
-        ],
-        "correct": 1
-      }
-    }
-  },
-  {
-    "id": "hearing-access",
-    "subject": "Deaf and hard of hearing",
-    "title": "Give people several ways to join a conversation",
-    "color": "sky",
-    "summary": "Explore different hearing experiences, captions, text chat, and sign language.",
-    "picture": "Three panels show a speaker, a caption bubble with words, and a two-way text chat.",
-    "idea": "People can have different degrees and types of hearing loss. Some hear speech in quiet rooms and struggle in noisy rooms. Others hear little or no speech. People may use sign language, captions, hearing devices, text, or a combination. Ask what works for the person.",
-    "example": "A voice room can show captions for spoken words and offer room chat for people who want to type. A sign language interpreter can provide access when that is the person’s preferred language.",
-    "frames": [
-      "People have different hearing experiences and communication preferences.",
-      "Captions put spoken words into text.",
-      "Room chat gives people a way to type a reply during the call."
-    ],
-    "prompt": "A person says they can’t follow the call by listening. Which response gives them options?",
-    "choices": [
-      [
-        "Offer captions and room chat, then ask what works for them",
-        "Captions and chat offer different ways to follow the conversation and join in."
-      ],
-      [
-        "Tell them to keep turning up the volume",
-        "Volume may help some people. Follow the person’s preference and offer ways to use text."
-      ]
-    ],
-    "correct": 0,
-    "source": [
-      "World Health Organization · Deafness and hearing loss",
-      "https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss"
-    ],
-    "category": "people-everyday",
-    "youtube": {
-      "id": "iWO5N3n1DXU",
-      "title": "Web Accessibility Perspectives: Video Captions",
-      "channel": "W3C Web Accessibility Initiative (WAI)"
-    },
-    "photo": {
-      "alt": "An interpreter signs during a training session.",
-      "page": "https://commons.wikimedia.org/wiki/File:Ghanaian_sign_language_interpreter_working_at_University_of_Education_Winneba.jpg",
-      "author": "Uprising Man",
-      "license": "CC BY-SA 4.0",
-      "terms": "https://creativecommons.org/licenses/by-sa/4.0"
-    },
-    "levels": {
-      "medium": {
-        "title": "Time to read and reply",
-        "summary": "Plan a conversation with a visual way to follow and respond.",
-        "idea": "Hearing speech, following the discussion and joining in are separate tasks. A person may prefer captions for listening and text for replying, or request a sign language interpreter. Ask about preferences before the meeting.",
-        "steps": [
-          "Confirm how each participant wants to follow and contribute.",
-          "Share the agenda in writing and arrange the requested access support.",
-          "Take turns, pause for written replies and record decisions in shared text."
-        ],
-        "example": "In a study room, one learner follows captions and types responses. The host waits for replies and reads the chat before moving on. The learner can correct a mistaken caption by pointing to the shared notes. The host can also put the next question in chat before asking it aloud. That gives everyone a chance to prepare.",
-        "prompt": "A participant follows captions and types answers. The group keeps moving on before the answers appear. What helps?",
-        "choices": [
-          [
-            "Add a pause and check chat before each decision",
-            "This gives the participant a real opportunity to contribute."
-          ],
-          [
-            "Make the captions larger only",
-            "Larger text does not create time for a response."
-          ],
-          [
-            "Turn up the speaker volume",
-            "The barrier is the pace of the discussion."
+            "Red and dark green",
+            "One is dark and one is light."
           ]
         ],
         "correct": 0
       },
       "hard": {
-        "title": "Timing a live demonstration",
-        "summary": "Coordinate interpretation, captions and visual materials during a live demonstration.",
-        "idea": "A learner cannot always watch an interpreter, follow captions and inspect a changing diagram at the same moment. Automatic captions may also misrecognize technical terms or lose speaker changes. The timing and accuracy of each channel can determine whether someone can participate.",
-        "steps": [
-          "Agree on the preferred language and access arrangements in advance. Send a glossary, slides and names to interpreters or captioners.",
-          "Divide the demonstration into short actions. Pause movement while explaining a change, then leave time to inspect the result.",
-          "Provide a visible way to flag errors. Confirm corrections in writing before a decision or time-sensitive task continues."
-        ],
-        "example": "A robotics instructor says “fifteen centimetres” while captions display “fifty.” A student flags the mismatch in chat. The instructor pauses the animation, checks the intended value, writes “15 cm” next to the diagram and waits for everyone to confirm before restarting. A corrected transcript preserves the change for later review.",
-        "prompt": "A presenter changes slides while an interpreter is still signing the previous explanation. Which response best protects access to both sources?",
+        "title": "Test it without colour",
+        "idea": "View a chart in grey. If you can still read it, colour is an extra and not the only clue. Labels next to the lines work better than a colour key.",
+        "prompt": "A line chart has 4 colours and a colour key. What is the best fix?",
         "choices": [
           [
-            "Increase the slide transition speed",
-            "That shortens the time available for visual attention."
+            "Add 4 more colours",
+            "Then nobody has to match colours at all."
           ],
           [
-            "Replace the interpreter with automatic captions",
-            "This removes a requested language channel and leaves the timing issue."
+            "Write each name next to its line",
+            "Then nobody has to match colours at all."
           ],
           [
-            "Restore the slide, let the interpretation finish and allow viewing time",
-            "The audience can attend to each source before the next idea begins."
-          ],
-          [
-            "Send the slides after the event only",
-            "Later access does not restore the opportunity to ask a question now."
+            "Make the key bigger",
+            "Then nobody has to match colours at all."
           ]
         ],
-        "correct": 2
+        "correct": 1
       }
-    }
+    },
+    "source": [
+      "National Eye Institute · Color blindness",
+      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/color-blindness"
+    ]
   },
   {
-    "id": "vision-access",
-    "subject": "Blindness and low vision",
-    "title": "Make the same information available in more ways",
-    "color": "lilac",
-    "summary": "See how descriptions, large text, and keyboard controls help people use the same page.",
-    "picture": "Three panels show a larger letter A, a button with a label, and a keyboard key for keyboard navigation.",
-    "idea": "Blindness and low vision cover a range of experiences. Some people can read with magnification, some have limited central or side vision, and some use a screen reader for most information. Useful design includes clear text descriptions, labeled controls, and keyboard access.",
-    "example": "A chart can have a short text summary of the trend. A person can read the summary in large text or hear it with a screen reader.",
+    "id": "hearing-access",
+    "subject": "Hearing access",
+    "category": "people-everyday",
+    "color": "sky",
+    "summary": "Send one message that everyone can get.",
     "frames": [
-      "People with blindness or low vision can have different access needs.",
-      "Larger text and contrast can help some people read.",
-      "Text descriptions and labeled controls can help screen reader and keyboard users."
+      "A sound message reaches only some guests.",
+      "Captions, light, vibration and sign language reach more.",
+      "Several ways at once means nobody misses out."
     ],
-    "prompt": "A chart shows that daily rainfall increased. What helps a person using a screen reader?",
+    "title": "More than one way in",
+    "idea": "Deaf and hard-of-hearing people use different things: captions, sign language, hearing devices, lip-reading or text. Ask what works.",
+    "prompt": "A video has important speech. What should you add?",
     "choices": [
       [
-        "Add a text summary of the trend",
-        "A screen reader can read the summary. It gives the person the main information from the chart."
+        "Accurate captions",
+        "Captions show the words to anyone who misses the sound."
       ],
       [
-        "Change the chart to a brighter color",
-        "A brighter color can help some people see a chart. A text summary gives a screen reader the information."
+        "Louder music",
+        "Captions show the words to anyone who misses the sound."
+      ],
+      [
+        "A faster speaker",
+        "Captions show the words to anyone who misses the sound."
       ]
     ],
     "correct": 0,
-    "source": [
-      "National Eye Institute · Low vision",
-      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/low-vision"
-    ],
-    "category": "people-everyday",
     "youtube": {
-      "id": "F3A1VffiOH4",
-      "title": "Web Accessibility Perspectives: Text to Speech - Audio Described Version",
+      "id": "iWO5N3n1DXU",
+      "title": "Web Accessibility Perspectives: Video Captions",
       "channel": "W3C Web Accessibility Initiative (WAI)"
-    },
-    "photo": {
-      "alt": "A finger traces raised Braille dots.",
-      "page": "https://commons.wikimedia.org/wiki/File:Reading_Braille.jpg",
-      "author": "Stefan Malmesjö",
-      "license": "CC BY 2.0",
-      "terms": "https://creativecommons.org/licenses/by/2.0"
     },
     "levels": {
       "medium": {
-        "title": "Describe what matters in an image",
-        "summary": "Describe an image according to the task it supports.",
-        "idea": "A useful text alternative communicates the part of an image that a person needs. The same photo might illustrate a location, explain a process or simply decorate a page. Its purpose guides the description.",
-        "steps": [
-          "Identify what the reader needs to do.",
-          "Write the information that would be lost if the picture disappeared.",
-          "Read the description with the surrounding text and remove unnecessary repetition."
-        ],
-        "example": "A photograph shows a library entrance. For a visitor finding the ramp, “Ramp begins to the left of the main steps” is more useful than a description of the brick color. A decorative border needs no spoken description. If the same photograph appears beside identical written directions, repeating the full directions in the image description can slow the reader down.",
-        "prompt": "A chart answers whether attendance rose from Monday to Tuesday. Which text gives that information?",
+        "title": "Good conversation habits",
+        "idea": "Face the person, keep your mouth visible, take turns and reduce noise. If something is missed, say it in another way.",
+        "prompt": "Your friend missed a sentence. What helps most?",
         "choices": [
           [
-            "“A colorful bar chart”",
-            "This names the image type but leaves out the result."
+            "Say “never mind”",
+            "New words give another chance. “Never mind” shuts people out."
           ],
           [
-            "“Attendance rose from 12 on Monday to 18 on Tuesday.”",
-            "The trend and values answer the question directly."
+            "Say it again in other words",
+            "New words give another chance. “Never mind” shuts people out."
           ],
           [
-            "“Two bars with a title”",
-            "The reader cannot tell which day had more visitors."
+            "Shout it",
+            "New words give another chance. “Never mind” shuts people out."
           ]
         ],
         "correct": 1
       },
       "hard": {
-        "title": "Make an interactive chart accessible",
-        "summary": "Make an interactive chart usable with magnification, keyboard navigation and a screen reader.",
-        "idea": "A summary can explain a trend but cannot replace an interactive task such as comparing selected dates. A person using magnification may see only part of the chart. Someone using a keyboard needs a predictable route through controls, and a screen reader needs names, states and meaningful updates.",
-        "steps": [
-          "Define the task and list the controls required to complete it. Give each control a visible label and a programmatic name that match.",
-          "Test the route using only the keyboard. Check focus visibility at high zoom and make information shown on hover available on focus as well.",
-          "After a filter changes, announce a short result and update a structured table. Keep focus on the control so the next change is easy to make."
-        ],
-        "example": "A learner selects March in a rainfall chart. The graph changes but the table still shows February. A screen reader user hears no update, while a magnifier user loses the filter when focus jumps to the chart. Updating the table and announcing “March, 42 millimetres” with focus left on the selector addresses both barriers.",
-        "prompt": "The filter is keyboard accessible, but after it changes, a screen reader still reports the previous month’s values. What needs fixing?",
+        "title": "Plan for every signal",
+        "idea": "An alarm that only makes sound can be missed. Safe alerts use sound together with light, vibration or text.",
+        "prompt": "A fire alarm must reach a deaf guest who is asleep. What works?",
         "choices": [
           [
-            "Give every chart bar a brighter color",
-            "Color cannot correct stale data."
+            "A louder bell",
+            "You can feel vibration while you sleep."
           ],
           [
-            "Add a longer description of the original chart",
-            "A fixed description will still be outdated after filtering."
+            "A poster in the hall",
+            "You can feel vibration while you sleep."
           ],
           [
-            "Move focus to the first item on the page",
-            "This interrupts the task and leaves the wrong values in place."
-          ],
-          [
-            "Update the accessible table and announce the new result",
-            "Both the underlying data and the notification must reflect the selected month."
+            "A vibrating pad under the pillow",
+            "You can feel vibration while you sleep."
           ]
         ],
-        "correct": 3
+        "correct": 2
       }
-    }
+    },
+    "source": [
+      "World Health Organization · Deafness and hearing loss",
+      "https://www.who.int/news-room/fact-sheets/detail/deafness-and-hearing-loss"
+    ]
+  },
+  {
+    "id": "vision-access",
+    "subject": "Vision access",
+    "category": "people-everyday",
+    "color": "lilac",
+    "summary": "Reach a lighthouse through thick fog.",
+    "frames": [
+      "Low vision can feel like fog, glare or missing areas.",
+      "Sound, touch and strong contrast give other clues.",
+      "The same information in more ways helps everyone arrive."
+    ],
+    "title": "Find another clue",
+    "idea": "Low vision means that glasses alone cannot fully fix sight. Bigger text, strong contrast, sound and touch can carry the same information.",
+    "prompt": "Which sign is easiest to read with low vision?",
+    "choices": [
+      [
+        "Small grey letters on white",
+        "Size and contrast make the letters stand out."
+      ],
+      [
+        "Big black letters on white",
+        "Size and contrast make the letters stand out."
+      ],
+      [
+        "Yellow letters on white",
+        "Size and contrast make the letters stand out."
+      ]
+    ],
+    "correct": 1,
+    "youtube": {
+      "id": "F3A1VffiOH4",
+      "title": "Web Accessibility Perspectives: Text to Speech - Audio Described Version",
+      "channel": "W3C Web Accessibility Initiative (WAI)"
+    },
+    "levels": {
+      "medium": {
+        "title": "Say what matters",
+        "idea": "A screen reader speaks the text on a page. Pictures need a short description that says what matters. “Image 4” helps nobody.",
+        "prompt": "Which picture description is most useful?",
+        "choices": [
+          [
+            "Picture",
+            "It says what is shown and where."
+          ],
+          [
+            "IMG_2041",
+            "It says what is shown and where."
+          ],
+          [
+            "Red bus at the town hall stop",
+            "It says what is shown and where."
+          ]
+        ],
+        "correct": 2
+      },
+      "hard": {
+        "title": "Works without a mouse",
+        "idea": "Many people use only a keyboard or a screen reader. Every button needs a name, a visible outline and an order that makes sense.",
+        "prompt": "You press Tab and cannot see where you are. What is missing?",
+        "choices": [
+          [
+            "A visible outline",
+            "The outline shows which button is selected."
+          ],
+          [
+            "A bigger picture",
+            "The outline shows which button is selected."
+          ],
+          [
+            "A new colour theme",
+            "The outline shows which button is selected."
+          ]
+        ],
+        "correct": 0
+      }
+    },
+    "source": [
+      "National Eye Institute · Low vision",
+      "https://www.nei.nih.gov/learn-about-eye-health/eye-conditions-and-diseases/low-vision"
+    ]
   }
 ]

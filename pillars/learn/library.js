@@ -1,638 +1,315 @@
 /*
- * Learn Pillar — Main Lesson Library
- * What it does: Loads lessons across easy, medium, and hard levels, tracks
- * progress, and opens inline discussions and videos.
+ * Learn Pillar — Explore
+ * What it does: One place to find and open everything: built-in topics and what the community shared.
  * Branch: pillar/learn (merges to main)
- * Connects to: ./lessons.json, ./learning-progress.js, ./discussion.js
+ * Connects to: ./sessions.html, ./lessons.json, ./topic-page.js, ./post-card.js, ./post-viewer.js, ./discussion.js, /api/uploads
  */
-
-import { appLanguage, languages, localizedLink, t } from './i18n.js';
+import { request } from './api.js';
+import { createWorldView } from './art-engine.js';
 import { createDiscussion } from './discussion.js';
-import { downloadLink } from './file-download.js';
-import { lessonCompleted, markLessonProgress, syncLessonProgress } from './learning-progress.js';
-import { youtubeFrame, youtubeSelection, youtubeWatchUrl } from './youtube-player.js';
+import { t } from './i18n.js';
+import { makeButton, makeElement, stylePicker } from './learn-stage.js';
+import { syncLessonProgress } from './learning-progress.js';
+import { motionIsReduced } from './motion.js';
+import { keepWork } from './offline-sync.js';
+import { postCard } from './post-card.js';
+import { COVER_NAME, fileBlob } from './post-files.js';
+import { POST_KINDS, postKind, readPost } from './post-format.js';
+import { showPost } from './post-viewer.js';
+import { showTopic, topicBadge } from './topic-page.js';
+import { TOPIC_WORLDS, worldMaker } from './topic-worlds.js';
 
-const showDiscussion = document.documentElement.hasAttribute('data-pages')
-  ? () => {} : createDiscussion(document.querySelector('#entry-discussion'));
-const library = document.querySelector('#library');
-const lessonPage = document.querySelector('#lesson');
-const lessonTitle = document.querySelector('#lesson-title');
-const lessonHeader = document.querySelector('#lesson-header');
-const lessonPanel = document.querySelector('#lesson-panel');
-const progressLabel = document.querySelector('#lesson-progress');
-const defaultPageTitle = document.title;
-const categories = document.querySelector('#subject-categories');
-const formatButtons = document.querySelectorAll('[data-format]');
-const music = document.querySelector('#music');
-const effects = document.querySelector('#effects');
-const audioStatus = document.querySelector('#audio-status');
-
-const backgroundMusic = new Audio('./media/music.ogg');
-backgroundMusic.preload = 'none';
-backgroundMusic.loop = true;
-backgroundMusic.volume = 0.22;
-const completionSound = new Audio('./media/complete.ogg');
-completionSound.preload = 'none';
-completionSound.volume = 0.3;
-let releaseModel;
-let refreshCompletion;
+const DAY_MS = 86_400_000;
+const SEARCH_WAIT_MS = 300;
+const byId = (id) => document.getElementById(id);
+const list = byId('library');
+const itemPage = byId('lesson');
+const itemBody = byId('item-body');
+const results = byId('explore-results');
+const status = byId('explore-status');
+const itemStatus = byId('item-status');
+const chips = byId('kind-chips');
+const search = byId('explore-search');
+const subject = byId('explore-subject');
+const sort = byId('explore-sort');
+const more = byId('explore-more');
+const pageTitle = document.title;
+const session = request('/api/session', {}).catch(() => null);
+const showDiscussion = createDiscussion(byId('entry-discussion'), () => session);
 
 let lessons = [];
-let currentLesson = null;
-let renderedHash;
-const levels = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
-function routeLevel() {
-  const value = new URLSearchParams(location.search).get('level');
-  return Object.hasOwn(levels, value) ? value : 'easy';
-}
-let level = routeLevel();
+let hero = null;
+let open = null;
+let entry = null;
+let route = 0;
+let listRound = 0;
+let nextOffset = null;
+const chosen = new Set();
+const say = (text, fields) => { (itemPage.hidden ? status : itemStatus).textContent = text ? t(text, fields) : ''; };
 
-function atLevel(lesson) {
-  const variant = lesson.levels?.[level];
-  return {
-    ...lesson, ...variant,
-    progressId: variant ? lesson.id + ':' + level : lesson.id,
-    level,
-  };
+// ——— Filters. The address keeps them, so a filtered page can be shared. ———
+function readFilters() {
+  const params = new URLSearchParams(location.search);
+  chosen.clear();
+  for (const id of (params.get('show') || '').split(',')) if (POST_KINDS.some((kind) => kind.id === id)) chosen.add(id);
+  search.value = params.get('q') || '';
+  subject.value = params.get('subject') || '';
+  sort.value = params.get('sort') || 'newest';
 }
-
-function lessonTool(route, lesson) {
-  const query = new URLSearchParams({ lesson: lesson.id, level: lesson.level });
-  return localizedLink('./' + route + '.html?' + query);
-}
-
-function photoPath(lesson) {
-  return './media/topic-photos/' + lesson.id + '.webp';
-}
-
-function selectLevel(value) {
-  if (value === level) return;
+function writeFilters() {
   const url = new URL(location.href);
-  url.searchParams.set('level', value);
+  for (const [name, value] of [['show', [...chosen].join(',')], ['q', search.value.trim()], ['subject', subject.value], ['sort', sort.value === 'newest' ? '' : sort.value]]) {
+    if (value) url.searchParams.set(name, value);
+    else url.searchParams.delete(name);
+  }
   history.replaceState(history.state, '', url);
-  applyLevel();
 }
-
-function applyLevel() {
-  level = routeLevel();
-  for (const button of document.querySelectorAll('[data-lesson-level]')) {
-    button.setAttribute('aria-pressed', String(button.dataset.lessonLevel === level));
-  }
-  refreshCards();
-  if (!currentLesson) return;
-  const base = lessons.find(item => item.id === currentLesson.id);
-  currentLesson = atLevel(base);
-  renderLessonHeading();
-  renderProgress(currentLesson);
-  const active = [...formatButtons].find(button => button.getAttribute('aria-pressed') === 'true');
-  if (active) showFormat(active);
-}
-
-function renderLessonHeading() {
-  lessonTitle.textContent = t(currentLesson.title);
-  document.querySelector('#lesson-summary').textContent = t(currentLesson.summary);
-  document.title = lessonTitle.textContent + ' · Learn Create Play Chat';
-}
-
-for (const picker of document.querySelectorAll('.level-picker')) {
-  picker.setAttribute('role', 'group');
-  picker.setAttribute('aria-label', t('Difficulty'));
-  picker.append(element('strong', t('Difficulty')));
-  for (const [value, name] of Object.entries(levels)) {
-    const button = element('button', t(name));
-    button.type = 'button';
-    button.dataset.lessonLevel = value;
-    button.setAttribute('aria-pressed', String(level === value));
-    button.addEventListener('click', () => selectLevel(value));
-    picker.append(button);
-  }
-}
-
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-
-function mediaPath(lesson, extension) {
-  return './media/' + lesson.id + '.' + extension;
-}
-
-function setupIdeas() {
-  const link = document.querySelector('#idea-link');
-  const shuffle = document.querySelector('#shuffle-idea');
-  if (!link || !shuffle) return;
-  const choices = [
-    ['Play chess', './games.html#chess'],
-    ['Solve a Sudoku', './games.html#sudoku'],
-    ['Play Solitaire', './games.html#solitaire'],
-  ];
-  if (document.documentElement.hasAttribute('data-vercel')) {
-    choices.push(['Make a beat', './media.html'], ['Listen to music', './music.html'],
-      ['Explore the Commons', './community.html']);
-  }
-  const topics = lessons.map(lesson => [lesson.subject, '#lesson-' + lesson.id]);
-  // Alternate lessons and other activities so the larger library never dominates.
-  let pool = Math.random() < .5 ? topics : choices;
-  const decks = new Map([[topics, []], [choices, []]]);
-  function suggest() {
-    const deck = decks.get(pool);
-    if (!deck.length) deck.push(...pool);
-    const [[title, href]] = deck.splice(Math.floor(Math.random() * deck.length), 1);
-    link.href = href;
-    link.textContent = t(title);
-    pool = pool === topics ? choices : topics;
-  }
-  if (!topics.length) return;
-  suggest();
-  shuffle.addEventListener('click', suggest);
-  document.querySelector('.idea-strip').hidden = false;
-}
-
-const cardProgress = new Map();
-
-function renderCards() {
-  for (const lesson of lessons) {
-    const card = element('a', undefined, 'subject-card');
-    card.href = '#lesson-' + lesson.id;
-    const image = element('img', undefined, 'subject-art ' + lesson.color);
-    image.src = photoPath(lesson);
-    image.loading = 'lazy';
-    image.alt = '';
-    image.width = 960;
-    image.height = 540;
-    const info = element('div', undefined, 'card-info');
-    info.append(
-      element('span', t(lesson.subject), 'card-subject'),
-      element('h4', t(lesson.title)),
-      element('p', t(lesson.summary))
-    );
-    const arrow = element('span', '→', 'card-arrow');
-    arrow.setAttribute('aria-hidden', 'true');
-    const footer = element('span', undefined, 'card-footer');
-    const progress = element('span', undefined, 'card-progress');
-    cardProgress.set(lesson, { progress, title: info.querySelector('h4'), summary: info.querySelector('p') });
-    footer.append(progress, arrow);
-    card.append(image, info, footer);
-    categories.querySelector('[data-category="' + lesson.category + '"]').append(card);
-  }
-  refreshCards();
-  categories.hidden = false;
-  document.querySelector('#subject-preview')?.remove();
-}
-
-function isComplete(lesson, format) {
-  // The two legacy records now belong to one section. Preserve past completions.
-  if (format === 'interactive') return isComplete(lesson, 'activity') || isComplete(lesson, 'picture');
-  return lessonCompleted(lesson.progressId, format);
-}
-
-function refreshCards() {
-  for (const [base, { progress, title, summary }] of cardProgress) {
-    const lesson = atLevel(base);
-    title.textContent = t(lesson.title);
-    summary.textContent = t(lesson.summary);
-    const doneCount = [...formatButtons].filter(button => isComplete(lesson, button.dataset.format)).length;
-    progress.hidden = !doneCount;
-    progress.classList.toggle('finished', doneCount === formatButtons.length);
-    progress.textContent = doneCount === formatButtons.length ? '✓ ' + t('Lesson complete')
-      : t('{n} of {total} formats complete', { n: doneCount, total: formatButtons.length });
-  }
-}
-
-function renderProgress(lesson) {
-  let completed = 0;
-  for (const button of formatButtons) {
-    const done = isComplete(lesson, button.dataset.format);
-    button.querySelector('.format-done').hidden = !done;
-    if (done) completed += 1;
-  }
-  progressLabel.textContent = t('{n} of {total} formats complete', { n: completed, total: formatButtons.length });
-}
-
-function completionControls(lesson, format) {
-  const container = element('div', undefined, 'step-footer');
-  const names = { interactive: t('Activity complete'), video: t('Video complete') };
-  const message = names[format];
-  const status = element('div', undefined, 'completion-status');
-  status.setAttribute('role', 'status');
-  status.tabIndex = -1;
-  const check = element('span', '✓', 'completion-check');
-  check.hidden = true;
-  check.setAttribute('aria-hidden', 'true');
-  const label = element('span');
-  status.append(check, label);
-  container.append(status);
-
-  const markButton = element('button', format === 'video' ? t('Mark video complete') : t('Mark 3D complete'), 'activity-choice');
-  markButton.type = 'button';
-  markButton.addEventListener('click', () => complete(true));
-  container.prepend(markButton);
-
-  function showComplete(animate, moveFocus) {
-    check.hidden = false;
-    container.classList.add('step-finished');
-    if (animate) status.classList.add('completed-now');
-    markButton.hidden = true;
-    const next = [...formatButtons].find(button => !isComplete(lesson, button.dataset.format));
-    const target = next?.dataset.format || 'subjects';
-    if (container.dataset.next === target) return;
-    container.dataset.next = target;
-    label.textContent = next ? message : t('Lesson complete');
-    container.querySelector('[data-followup]')?.remove();
-    if (next) {
-      const action = element('button', next.firstChild.textContent.trim(), 'activity-choice');
-      action.type = 'button';
-      action.dataset.followup = '';
-      action.addEventListener('click', () => {
-        next.click();
-        next.focus();
-        next.scrollIntoView({ block: 'center' });
-      });
-      container.append(action);
-    } else {
-      const back = element('a', t('All subjects'), 'back-link');
-      back.href = '#subjects';
-      back.dataset.followup = '';
-      container.append(back);
-    }
-    if (moveFocus) status.focus();
-  }
-
-  function complete(moveFocus = false) {
-    if (!container.isConnected || isComplete(lesson, format)) return;
-    const record = format === 'interactive' ? 'activity' : format;
-    markLessonProgress(lesson.progressId, record);
-    showComplete(true, moveFocus);
-    renderProgress(lesson);
-    if (effects?.checked && !document.documentElement.hasAttribute('data-quiet-effects')) {
-      completionSound.currentTime = 0;
-      completionSound.play().catch(() => {
-        if (audioStatus) audioStatus.textContent = t('The completion sound could not play.');
-      });
-    }
-  }
-
-  refreshCompletion = () => {
-    if (isComplete(lesson, format)) showComplete(false, false);
-  };
-  refreshCompletion();
-  return { container, complete };
-}
-
-function updatePage(moveFocus) {
-  refreshCompletion = undefined;
-  releaseModel?.();
-  releaseModel = undefined;
-  if (location.hash === '#lesson-mechanics') history.replaceState(null, '', '#lesson-robotics');
-  const hash = location.hash;
-  renderedHash = hash;
-  const nextLesson = lessons.find((lesson) => hash === '#lesson-' + lesson.id);
-  if (!nextLesson) {
-    delete document.documentElement.dataset.experienceMode;
-    if (currentLesson) document.title = defaultPageTitle;
-    currentLesson = null;
-    showDiscussion(null);
-    lessonPage.hidden = true;
-    lessonPanel.replaceChildren();
-    refreshCards();
-    library.hidden = false;
-    if (hash === '#subjects') {
-      const subjects = document.querySelector('#subjects');
-      if (moveFocus) subjects?.focus({ preventScroll: true });
-      subjects?.scrollIntoView();
-    } else if (moveFocus && !hash) {
-      (document.querySelector('#library-title') || document.querySelector('#subjects'))?.focus();
-    }
-    return;
-  }
-
-  currentLesson = atLevel(nextLesson);
-  document.documentElement.dataset.experienceMode = 'lesson';
-  showDiscussion({ lesson: nextLesson.id });
-  lessonHeader.className = 'lesson-header ' + currentLesson.color;
-  document.querySelector('#lesson-subject').textContent = t(currentLesson.subject);
-  renderLessonHeading();
-  lessonPanel.hidden = true;
-  lessonPanel.replaceChildren();
-  formatButtons.forEach((button) => button.setAttribute('aria-pressed', 'false'));
-  renderProgress(currentLesson);
-  library.hidden = true;
-  lessonPage.hidden = false;
-  showFormat(formatButtons[0]);
-  window.scrollTo(0, 0);
-  lessonTitle.focus({ preventScroll: true });
-}
-
-function appendReading(lesson) {
-  const reading = element('div', undefined, 'lesson-reading');
-  reading.append(element('p', t(lesson.idea)));
-  if (lesson.steps) {
-    const steps = element('ol');
-    for (const step of lesson.steps) steps.append(element('li', t(step)));
-    reading.append(steps);
-  }
-  reading.append(element('strong', t('Example')), element('p', t(lesson.example)));
-  lessonPanel.append(reading);
-}
-
-function renderInteractive(lesson, complete) {
-  const lab = element('div', t('Loading 3D…'), 'topic-scene');
-  lab.setAttribute('aria-busy', 'true');
-  lessonPanel.append(lab);
-  import('./lesson-lab.js').then(({ addLessonModel }) => {
-    if (!lab.isConnected) return;
-    lab.replaceChildren();
-    releaseModel = addLessonModel(lab, lesson);
-  }).catch(() => {
-    lab.textContent = t('3D is unavailable. Follow the steps and try the activity below.');
-    if (!lesson.steps) {
-      const frames = element('ol');
-      for (const frame of lesson.frames) frames.append(element('li', t(frame)));
-      lab.append(frames);
-    }
-  }).finally(() => lab.setAttribute('aria-busy', 'false'));
-  appendReading(lesson);
-  renderActivity(lesson, complete);
-  const reference = element('details', undefined, 'lesson-reference');
-  const credit = element('a', lesson.photo.author + ' · ' + lesson.photo.license);
-  credit.href = lesson.photo.page;
-  reference.append(element('summary', t('Reference illustration')),
-    downloadLink(mediaPath(lesson, 'webp'), t('Download picture')), ' · ', credit, ' · ', t('Cropped'));
-  if (lesson.photo.terms) {
-    const license = element('a', lesson.photo.license);
-    license.href = lesson.photo.terms;
-    reference.append(' · ', license);
-  }
-  lessonPanel.append(reference);
-}
-
-function renderCustomVideo(root, lesson, complete) {
-  const video = element('video');
-  video.controls = true;
-  video.playsInline = true;
-  video.preload = 'metadata';
-  video.src = mediaPath(lesson, 'mp4');
-  video.addEventListener('ended', () => complete());
-  video.setAttribute('aria-label', t('Video: {title}', { title: t(lesson.title) }));
-  const captions = element('track');
-  captions.kind = 'captions';
-  captions.label = languages[appLanguage];
-  captions.srclang = appLanguage;
-  captions.src = appLanguage === 'en' ? mediaPath(lesson, 'vtt') : './i18n/captions/' + appLanguage + '/' + lesson.id + '.vtt';
-  captions.default = true;
-  video.append(captions);
-
-  const transcript = element('details');
-  const summary = element('summary', t('Read the transcript'));
-  const lines = element('ol');
-  lines.append(...lesson.frames.map((line) => element('li', t(line))));
-  transcript.append(summary, lines);
-  const downloads = element('div', undefined, 'tool-actions');
-  downloads.append(downloadLink(mediaPath(lesson, 'mp4'), t('Download video')),
-    downloadLink(captions.src, t('Download captions'), lesson.id + '-' + appLanguage + '.vtt'));
-  root.append(video, downloads, transcript);
-}
-
-function renderVideo(lesson, complete) {
-  const selection = youtubeSelection(lesson.youtube?.id);
-  const heading = element('h3', t('Watch the idea'));
-  const player = element('section', undefined, 'lesson-video-choice');
-  player.setAttribute('aria-label', t('Lesson video'));
-  lessonPanel.append(heading);
-  if (!selection) {
-    renderCustomVideo(player, lesson, complete);
-    lessonPanel.append(player);
-    return;
-  }
-
-  const options = element('div', undefined, 'tool-actions lesson-video-options');
-  options.setAttribute('role', 'group');
-  options.setAttribute('aria-label', t('Video source'));
-  const youtube = element('button', 'YouTube', 'tool-button');
-  const custom = element('button', t('Custom video'), 'tool-button');
-  youtube.type = custom.type = 'button';
-  options.append(youtube, custom);
-  lessonPanel.append(options, player);
-
-  function choose(useYouTube) {
-    youtube.setAttribute('aria-pressed', String(useYouTube));
-    custom.setAttribute('aria-pressed', String(!useYouTube));
-    player.querySelector('video')?.pause();
-    player.replaceChildren();
-    if (!useYouTube) {
-      renderCustomVideo(player, lesson, complete);
-      return;
-    }
-
-    const { title, channel } = lesson.youtube;
-    const credits = element('p', `${title} · ${channel}`, 'youtube-credit');
-    const actions = element('div', undefined, 'tool-actions');
-    const link = element('a', t('Open on YouTube'), 'tool-button');
-    link.href = youtubeWatchUrl(selection);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    actions.append(link);
-    if (document.documentElement.hasAttribute('data-vercel')) {
-      const watch = element('a', t('Watch together'), 'tool-button');
-      watch.href = lessonTool('youtube', lesson);
-      actions.append(watch);
-    }
-    const embed = element('div', undefined, 'youtube-stage');
-    embed.append(youtubeFrame(selection, title));
-    player.append(credits, embed, actions);
-  }
-
-  youtube.addEventListener('click', () => { if (youtube.getAttribute('aria-pressed') !== 'true') choose(true); });
-  custom.addEventListener('click', () => { if (custom.getAttribute('aria-pressed') !== 'true') choose(false); });
-  choose(navigator.onLine);
-}
-
-function renderActivity(lesson, complete) {
-  const prompt = element('p', t(lesson.prompt));
-  const instructions = element('p', t('Drag a tile onto the workbench, or select a tile and use the Place button.'));
-  const tray = element('div', undefined, 'lesson-tile-tray');
-  const surface = element('div', undefined, 'lesson-drop-surface');
-  const placed = element('div', t('Drop a tile here'), 'lesson-placed');
-  const feedback = element('p', undefined, 'activity-feedback');
-  feedback.setAttribute('role', 'status');
-  let selected = -1;
-  const tiles = [];
-  const place = element('button', t('Place selected tile'), 'activity-choice');
-  place.type = 'button';
-  place.disabled = true;
-  function choose(index) {
-    selected = index;
-    tiles.forEach((tile, tileIndex) => tile.setAttribute('aria-pressed', String(tileIndex === index)));
-    place.disabled = false;
-  }
-  function apply(index) {
-    if (!lesson.choices[index]) return;
-    choose(index);
-    placed.textContent = t(lesson.choices[index][0]);
-    surface.dataset.result = index === lesson.correct ? 'correct' : 'retry';
-    feedback.textContent = t(lesson.choices[index][1]);
-    if (index === lesson.correct) complete();
-  }
-  for (const [index, [label]] of lesson.choices.entries()) {
-    const tile = element('button', t(label), 'activity-choice lesson-tile');
-    tile.type = 'button';
-    tile.setAttribute('aria-pressed', 'false');
-    tile.addEventListener('click', () => choose(index));
-    let ghost;
-    let pointer;
-    let origin;
-    tile.addEventListener('pointerdown', event => {
-      if (event.button !== 0) return;
-      origin = [event.clientX, event.clientY];
-      pointer = event.pointerId;
-      tile.setPointerCapture(pointer);
+function makeChips() {
+  const all = makeButton(t('Everything'), () => { chosen.clear(); applyFilters(); });
+  all.dataset.kind = '';
+  chips.append(all, ...POST_KINDS.map((kind) => {
+    const chip = makeButton(`${kind.icon} ${t(kind.many)}`, () => {
+      if (chosen.has(kind.id)) chosen.delete(kind.id);
+      else chosen.add(kind.id);
+      applyFilters();
     });
-    tile.addEventListener('pointermove', event => {
-      if (event.pointerId !== pointer) return;
-      if (!ghost && Math.hypot(event.clientX-origin[0],event.clientY-origin[1]) > 8) {
-        ghost = element('span', t(label), 'lesson-drag-ghost');
-        ghost.setAttribute('aria-hidden','true');
-        document.body.append(ghost);
-        choose(index);
-      }
-      if (ghost) {
-        ghost.style.left = event.clientX + 'px';
-        ghost.style.top = event.clientY + 'px';
-      }
-    });
-    tile.addEventListener('pointerup', event => {
-      if (ghost) {
-        const target = document.elementFromPoint(event.clientX,event.clientY);
-        if (surface.contains(target)) apply(index);
-        ghost.remove();
-        ghost = undefined;
-      }
-      pointer = undefined;
-    });
-    tile.addEventListener('lostpointercapture', () => {
-      pointer = undefined;
-      ghost?.remove();
-      ghost = undefined;
-    });
-    tiles.push(tile);
-    tray.append(tile);
-  }
-  place.addEventListener('click', () => apply(selected));
-  surface.append(placed,place);
-  lessonPanel.append(element('h3', t('Try the idea')), prompt, instructions, tray, surface, feedback);
-  const hint = element('details');
-  hint.append(element('summary', t('Review the idea')), element('p', t(lesson.idea)));
-  lessonPanel.append(hint);
+    chip.dataset.kind = kind.id;
+    return chip;
+  }));
+}
+function showFilters() {
+  for (const chip of chips.children) chip.setAttribute('aria-pressed', String(chip.dataset.kind ? chosen.has(chip.dataset.kind) : !chosen.size));
+}
+function applyFilters() {
+  showFilters();
+  writeFilters();
+  return showResults();
 }
 
-const renderFormat = { interactive: renderInteractive, video: renderVideo };
-for (const button of formatButtons) {
-  button.addEventListener('click', () => {
-    if (!currentLesson || button.getAttribute('aria-pressed') === 'true') return;
-    showFormat(button);
+function matchingTopics() {
+  if (chosen.size && !chosen.has('topic')) return [];
+  const words = search.value.trim().toLowerCase();
+  return lessons.filter((lesson) => {
+    if (subject.value && lesson.subject !== subject.value) return false;
+    const text = [lesson.subject, lesson.title, lesson.summary].flatMap((part) => [part, t(part)]).join(' ').toLowerCase();
+    return text.includes(words);
   });
 }
 
-function showFormat(button) {
-  formatButtons.forEach((option) => option.setAttribute('aria-pressed', String(option === button)));
-  releaseModel?.();
-  releaseModel = undefined;
-  lessonPanel.querySelector('video')?.pause();
-  lessonPanel.replaceChildren();
-  const format = button.dataset.format;
-  document.documentElement.dataset.experienceMode = format;
-  const { container, complete } = completionControls(currentLesson, format);
-  renderFormat[format](currentLesson, complete);
-  if (format === 'video') appendReading(currentLesson);
-  if (currentLesson.source) {
-    const [label, href] = currentLesson.source;
-    const source = element('a', t(label), 'lesson-source');
-    source.href = href;
-    lessonPanel.append(source);
+async function showResults(append = false) {
+  const mine = ++listRound;
+  if (!append) {
+    results.replaceChildren(...matchingTopics().map((lesson) => postCard(
+      { kind: 'topic', topic: t(lesson.title), subject: t(lesson.subject) },
+      { href: '#lesson-' + lesson.id, cover: `./cover-${lesson.id}.webp`, badge: topicBadge(lesson) },
+    )));
+    nextOffset = null;
   }
-  lessonPanel.append(container);
-  if (document.documentElement.hasAttribute('data-vercel')) {
-    const tools = element('div', undefined, 'tool-actions');
-    for (const [route,label] of [['books','Read as a 3D book'],['dashboards','Explore lesson data']]) {
-      const link = element('a', t(label), 'tool-button');
-      link.href = lessonTool(route, currentLesson);
-      tools.append(link);
+  more.hidden = true;
+  results.setAttribute('aria-busy', 'true');
+  say('');
+  try {
+    await session;
+    const params = new URLSearchParams({ scope: 'public', q: search.value.trim(), kind: [...chosen].join(','), subject: subject.value, sort: sort.value, offset: append ? nextOffset : 0 });
+    const data = await request('/api/uploads?' + params);
+    if (mine !== listRound) return;
+    results.append(...data.entries.map((item) => postCard(item, { href: '#entry=' + encodeURIComponent(item.id) })));
+    ({ nextOffset } = data);
+    more.hidden = nextOffset === null;
+  } catch (error) {
+    if (mine === listRound) say(navigator.onLine ? error.message : 'You are offline. The built-in topics still work.');
+  } finally {
+    if (mine === listRound) {
+      results.removeAttribute('aria-busy');
+      byId('explore-empty').hidden = results.childElementCount > 0;
     }
-    lessonPanel.append(tools);
   }
-  lessonPanel.hidden = false;
 }
 
-window.addEventListener('lcpc-accessibility', event => {
-  if (event.detail === 'quiet-effects' && document.documentElement.hasAttribute('data-quiet-effects')) completionSound.pause();
-  if (event.detail === 'music-off' && document.documentElement.hasAttribute('data-music-off')) {
-    if (music) music.checked = false;
-    backgroundMusic.pause();
-  }
-});
-window.addEventListener('lcpc-provider-music', () => {
-  if (music) music.checked = false;
-  backgroundMusic.pause();
-});
-music?.addEventListener('change', async () => {
-  if (audioStatus) audioStatus.textContent = '';
-  if (!music.checked || document.documentElement.hasAttribute('data-music-off')) {
-    backgroundMusic.pause();
+// ——— The living banner. A different topic leads every day. ———
+function showHero() {
+  if (hero || !lessons.length) return;
+  const box = byId('explore-hero');
+  const lesson = lessons[Math.floor(Date.now() / DAY_MS) % lessons.length];
+  const start = (pick) => {
+    hero?.destroy();
+    const screen = byId('hero-view');
+    try {
+      hero = createWorldView(screen, { makeWorld: worldMaker(pick.id), style: TOPIC_WORLDS[pick.id].style, interactive: false });
+      if (motionIsReduced()) hero.setPaused(true);
+    } catch { box.classList.add('is-plain'); }
+    byId('hero-subject').textContent = t(pick.subject);
+    byId('hero-title').textContent = t(pick.title);
+    byId('hero-open').href = '#lesson-' + pick.id;
+    const styles = byId('hero-style');
+    styles.replaceChildren(stylePicker(TOPIC_WORLDS[pick.id].style, (id) => {
+      if (!hero) return;
+      hero.look.style = id;
+      hero.paintNow();
+    }).box);
+    byId('hero-next').onclick = () => start(lessons[(lessons.indexOf(pick) + 1) % lessons.length]);
+  };
+  start(lesson);
+  box.hidden = false;
+}
+function hideHero() {
+  hero?.destroy();
+  hero = null;
+}
+
+// ——— One open item. ———
+function closeItem() {
+  open?.destroy();
+  open = null;
+  entry = null;
+  itemBody.replaceChildren();
+}
+function setHeading({ kind, title, subject: about, note = '' }) {
+  const details = postKind(kind);
+  byId('item-kind').textContent = [`${details.icon} ${t(details.name)}`, about, note].filter(Boolean).join(' · ');
+  byId('lesson-title').textContent = title;
+  document.title = title + ' · Learn Create Play Chat';
+}
+function showActions(...actions) { byId('item-actions').replaceChildren(...actions.filter(Boolean)); }
+function linkButton(text, href, main = false) {
+  const link = makeElement('a', text, 'game-button' + (main ? ' is-main' : ''));
+  link.href = href;
+  return link;
+}
+const shareButton = () => makeButton('🔗 ' + t('Copy link'), async () => {
+  try {
+    await navigator.clipboard.writeText(location.href);
+    say('Link copied.');
+  } catch { say('Copy the link from your address bar.'); }
+}, 'game-button');
+
+function openTopic(lesson) {
+  setHeading({ kind: 'topic', title: t(lesson.title), subject: t(lesson.subject) });
+  showActions(linkButton('✎ ' + t('Make my own version'), './media.html#remix=topic:' + lesson.id), shareButton());
+  open = showTopic(itemBody, lesson, { session });
+  showDiscussion({ lesson: lesson.id });
+}
+
+async function react(kind) {
+  const active = !(kind === 'likes' ? entry.liked : entry.voted);
+  try {
+    const answer = await request('/api/uploads/react', { id: entry.id, kind, active });
+    if (answer.deleted) {
+      location.hash = '#subjects';
+      say('This post reached 10 deletion votes and was deleted.');
+      return;
+    }
+    ({ entry } = answer);
+    showEntryActions();
+    say(kind === 'likes' ? (active ? 'Like added.' : 'Like removed.') : (active ? 'Deletion vote added.' : 'Deletion vote removed.'));
+  } catch (error) { say(error.message); }
+}
+function showEntryActions() {
+  const { id } = entry;
+  const like = !entry.owned && makeButton(`${entry.liked ? '♥' : '♡'} ${t('Like')} · ${entry.likes}`, () => react('likes'), 'game-button');
+  if (like) like.setAttribute('aria-pressed', String(entry.liked));
+  const vote = !entry.owned && makeButton(`${t('Vote to delete')} · ${entry.votes}/10`, () => react('votes'), 'chip');
+  if (vote) vote.setAttribute('aria-pressed', String(entry.voted));
+  const remove = entry.owned && makeButton('🗑 ' + t('Delete'), async () => {
+    if (!window.confirm(t('Delete this post and all of its files?'))) return;
+    try {
+      await request('/api/uploads/delete', { id, revision: entry.revision });
+      location.hash = '#subjects';
+      say('Your post was deleted.');
+    } catch (error) { say(error.message); }
+  }, 'game-button');
+  const files = entry.files.filter((file) => file.name !== COVER_NAME);
+  const offline = entry.owned && files.length > 0 && makeButton('📥 ' + t('Keep files offline'), async () => {
+    try {
+      for (const file of files) await keepWork('file:' + file.id, await fileBlob(file));
+      say('Files kept on this device.');
+    } catch (error) { say(error.message); }
+  }, 'game-button');
+  showActions(
+    entry.owned && linkButton('✎ ' + t('Edit'), './media.html#edit=' + encodeURIComponent(id), true),
+    like, linkButton('✎ ' + t('Remix'), './media.html#remix=entry:' + encodeURIComponent(id)), shareButton(), offline, remove, vote,
+  );
+}
+async function openEntry(id, mine) {
+  setHeading({ kind: 'post', title: t('Opening…') });
+  showActions();
+  await session;
+  const answer = await request('/api/uploads/view', { id });
+  if (mine !== route) return;
+  ({ entry } = answer);
+  setHeading({ kind: entry.kind, title: entry.topic, subject: entry.subject, note: entry.public ? '' : t('Private') });
+  const files = entry.files.filter((file) => file.name !== COVER_NAME);
+  const body = makeElement('div', undefined, 'post-view');
+  itemBody.append(body);
+  open = showPost(body, readPost(entry.content, files), { files });
+  showEntryActions();
+  showDiscussion(entry.public ? { entry: entry.id } : null);
+}
+
+async function showRoute(focus = true) {
+  const mine = ++route;
+  const { hash } = location;
+  // An old name for the robotics topic.
+  if (hash === '#lesson-mechanics') history.replaceState(null, '', '#lesson-robotics');
+  if (hash.startsWith('#session') || hash.startsWith('#join=')) { hideHero(); closeItem(); return; }
+  const lesson = lessons.find((item) => location.hash === '#lesson-' + item.id);
+  const id = new URLSearchParams(hash.slice(1)).get('entry');
+  const wasOpen = !itemPage.hidden;
+  closeItem();
+  itemStatus.textContent = '';
+  if (!lesson && !id) {
+    itemPage.hidden = true;
+    list.hidden = false;
+    document.title = pageTitle;
+    showDiscussion(null);
+    showHero();
+    await showResults();
+    if (focus && wasOpen) byId('subjects').focus();
     return;
   }
-  try {
-    await backgroundMusic.play();
-  } catch {
-    if (music.checked && audioStatus) audioStatus.textContent = t('Background music could not play.');
-    music.checked = false;
+  hideHero();
+  list.hidden = true;
+  itemPage.hidden = false;
+  window.scrollTo(0, 0);
+  if (focus) byId('lesson-title').focus({ preventScroll: true });
+  if (lesson) { openTopic(lesson); return; }
+  try { await openEntry(id, mine); }
+  catch (error) {
+    if (mine !== route) return;
+    setHeading({ kind: 'post', title: t('This post is not available') });
+    say(error.message);
   }
-});
+}
 
-effects?.addEventListener('change', () => {
-  if (audioStatus) audioStatus.textContent = '';
-  if (!effects.checked) completionSound.pause();
+let searchTimer;
+search.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(applyFilters, SEARCH_WAIT_MS);
 });
-
+byId('explore-filters').addEventListener('submit', (event) => { event.preventDefault(); return applyFilters(); });
+subject.addEventListener('change', applyFilters);
+sort.addEventListener('change', applyFilters);
+more.addEventListener('click', () => showResults(true));
 document.querySelector('.skip-link')?.addEventListener('click', (event) => {
   event.preventDefault();
-  const main = document.querySelector('#main, main');
-  main?.focus({ preventScroll: true });
-  main?.scrollIntoView();
+  document.querySelector('main').focus();
 });
+window.addEventListener('hashchange', () => showRoute());
+window.addEventListener('lcpc-progress', () => { open?.showProgress?.(); });
 
-// History traversal can change both query and fragment without firing hashchange.
-function followRoute() {
-  if (routeLevel() !== level) applyLevel();
-  if (renderedHash !== location.hash) updatePage(true);
-}
-window.addEventListener('popstate', followRoute);
-window.addEventListener('hashchange', followRoute);
 async function initialize() {
+  makeChips();
   try {
     const response = await fetch('./lessons.json');
     if (!response.ok) throw new Error('Library request failed.');
     lessons = await response.json();
-    renderCards();
-    updatePage(false);
-    setupIdeas();
-  } catch {
-    const error = document.querySelector('#load-error');
-    error.textContent = t('The lesson list could not load. Refresh the page to try again.');
-    error.hidden = false;
-  }
+  } catch { say('The topics could not load. Refresh the page to try again.'); }
+  for (const lesson of lessons) subject.add(new Option(t(lesson.subject), lesson.subject));
+  byId('subject-preview')?.remove();
+  readFilters();
+  showFilters();
+  byId('explore-body').hidden = false;
+  await showRoute(false);
+  syncLessonProgress();
 }
-initialize().catch(console.error);
-
-function refreshProgress() {
-  if (currentLesson) {
-    renderProgress(currentLesson);
-    refreshCompletion?.();
-  } else refreshCards();
-}
-window.addEventListener('lcpc-progress', refreshProgress);
-window.addEventListener('storage', event => {
-  if (event.key?.startsWith('one-step:complete:')) refreshProgress();
-});
-syncLessonProgress();
+initialize().catch((error) => say(error.message));

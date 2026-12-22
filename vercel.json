@@ -28,18 +28,6 @@
       ]
     },
     {
-      "source": "/media.html",
-      "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; frame-src 'self' https://sketch.io https://www.photopea.com https://omniclip.app https://ultraabox.github.io https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://embed.music.apple.com https://w.soundcloud.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://github.com; upgrade-insecure-requests" }
-      ]
-    },
-    {
-      "source": "/dashboards.html",
-      "headers": [
-        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: http://127.0.0.1:* http://localhost:*; frame-src 'self' https://app.rawgraphs.io https://www.desmos.com https://mermaid.live https://excalidraw.com https://vega.github.io https://www.youtube-nocookie.com https://www.youtube.com https://open.spotify.com https://embed.music.apple.com https://w.soundcloud.com; frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://github.com; upgrade-insecure-requests" }
-      ]
-    },
-    {
       "source": "/games/godot/editor/(.*)",
       "headers": [
         { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' https: wss: blob: data:; frame-ancestors 'self'; object-src 'none'; base-uri 'self'" }
@@ -62,7 +50,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     },
     {
-      "source": "/(media|media-engine|i18n)/:path*",
+      "source": "/(media|i18n)/:path*",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400" }]
     },
     {
@@ -77,6 +65,9 @@
       ]
     }
   ],
+  "redirects": [
+    { "source": "/dashboards.html", "destination": "/media.html", "permanent": true }
+  ],
   "rewrites": [
     { "source": "/app-session", "destination": "/api/launch" },
     { "source": "/downloads/latest", "destination": "/api/releases" },
@@ -84,8 +75,6 @@
     { "source": "/downloads/altstore.json", "destination": "/api/releases?format=altstore" },
     { "source": "/downloads/ios-manifest.plist", "destination": "/api/releases?format=ios-manifest" },
     { "source": "/downloads/file/:asset", "destination": "/api/releases?asset=:asset" },
-    { "source": "/media-engine/ffmpeg-core.wasm", "destination": "/api/releases?wasm=ffmpeg-core.wasm" },
-    { "source": "/media-engine/ffmpeg-core.js", "destination": "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js" },
     { "source": "/games/godot/editor/godot.editor.wasm.gz", "destination": "/api/releases?wasm=godot.editor.wasm.gz" },
     { "source": "/games/godot/editor/:file([^/]+\\.(?:js|woff2|png|svg|txt))", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/games/godot/editor/:file" },
     { "source": "/media/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/media/:path*" },

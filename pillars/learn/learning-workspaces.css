@@ -9,13 +9,5 @@
 .book-page canvas { display:block; width:100%; height:auto; }
 .book-toolbar { margin-block:18px 4px; flex-wrap:wrap; align-items:center; }
 .book-toolbar input { width:68px; min-height:38px; }
-.dashboard-sheet { overflow:auto; max-height:480px; max-width:100%; }
-.dashboard-sheet table { border-collapse:collapse; width:100%; }
-.dashboard-sheet :is(td,th) { border:1px solid var(--line); padding:3px; }
-.dashboard-sheet input { width:min(145px,32vw); min-width:5rem; min-height:36px; padding:5px; font:inherit; color:#292041; background:white; }
-.dashboard-sheet thead input { font-weight:760; background:#f0e9ff; }
-.dashboard-chart { margin:0; }
-.dashboard-chart svg { display:block; width:100%; height:auto; background:#faf5ff; color:#2e1c50; border-radius:12px; }
-.dashboard-chart figcaption { margin-block:10px; }
-[data-high-contrast] .book-page, [data-high-contrast] .dashboard-chart svg { background:white; color:#000; }
+[data-high-contrast] .book-page { background:white; color:#000; }
 @media (max-width:760px) { .learning-workspace { grid-template-columns:minmax(0,1fr); } }

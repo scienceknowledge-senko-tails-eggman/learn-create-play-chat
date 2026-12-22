@@ -170,21 +170,6 @@ class SiteGuardrailTests(unittest.TestCase):
                 "https://*.itch.zone",
                 *music_hosts,
             },
-            "/media.html": {
-                "https://sketch.io",
-                "https://www.photopea.com",
-                "https://omniclip.app",
-                "https://ultraabox.github.io",
-                *music_hosts,
-            },
-            "/dashboards.html": {
-                "https://app.rawgraphs.io",
-                "https://www.desmos.com",
-                "https://mermaid.live",
-                "https://excalidraw.com",
-                "https://vega.github.io",
-                *music_hosts,
-            },
         }
         for route_source, required_hosts in expected_by_route.items():
             allowed_hosts = csp_frame_sources_for(route_source)

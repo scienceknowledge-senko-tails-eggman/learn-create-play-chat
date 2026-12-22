@@ -15,8 +15,8 @@ SLUG = "learn-create-play-chat"
 PREVIOUS_SLUG = "creative-platform"
 AVAILABLE = ("index.html", "games.html", "languages.html", "religion.html")
 SERVER_PAGES = {
-    "community": "Community", "sessions": "Live sessions", "study": "Study Space",
-    "media": "Media Studio", "uploads": "Community learning library", "task": "AI task helper",
+    "community": "Community", "sessions": "Explore", "study": "Study Space",
+    "media": "Create", "uploads": "Languages and religion", "task": "AI task helper",
     "account": "Account", "commons": "3D Commons", "downloads": "Native apps", "youtube": "YouTube",
 }
 STATIC_FILES = (
@@ -24,7 +24,7 @@ STATIC_FILES = (
     "downloads.css", "downloads.js", "file-download.js", "fullscreen.js", "full-view.js", "games.css", "games.js",
     "games-table.js", "governance.css", "governance.js", "homepage-customizer.css", "homepage-customizer.js",
     "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
-    "lesson-lab.js", "lessons.json", "library.css", "library.js", "media-url.js", "motion.js", "offline-store.js",
+    "lessons.json", "library.css", "media-url.js", "motion.js", "offline-store.js",
     "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js", "scroll-panel.js",
     "town-square.css", "town-square.js", "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
 )

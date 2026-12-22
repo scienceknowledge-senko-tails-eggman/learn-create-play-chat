@@ -2,7 +2,7 @@
 
 The public app runs on [Vercel](https://learn-create-play-chat.vercel.app/). GitHub hosts the source and issue tracker. The [Vercel deployment guide](vercel-migration.md) covers Turso for community data, LiveKit for voice and camera, and the available AI connections.
 
-The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, FFmpeg, captions, and the open model. The model runs on the container’s loopback interface. On the Docker deployment, SQLite is stored on a mounted volume at `/data`.
+The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, captions, and the open model. The model runs on the container’s loopback interface. On the Docker deployment, SQLite is stored on a mounted volume at `/data`.
 
 ## Alternative VM deployment
 
@@ -10,7 +10,7 @@ The alternative configuration is an [Oracle Cloud Always Free Ampere A1 VM](http
 
 1. In the Oracle Cloud console, create an Ubuntu 24.04 Arm VM in the account’s home region. Use a public subnet with an internet route and a public IPv4 address. Allow inbound TCP 80 and 443 in the VM’s network rules.
 2. In the VM creation form’s initialization script or cloud-init field, paste [the deployment configuration](../deploy/oci-cloud-init.yml). Oracle runs the setup after the VM starts. It pulls the public GitHub repository, builds the app, and checks for updates every 15 minutes. The app’s database survives container updates on the VM disk.
-3. Open `https://<VM-public-IPv4>.sslip.io/` from the public IP shown in the Oracle console. Caddy obtains the HTTPS certificate. Wait for `/api/health` to return `{"status":"ready"}`, then verify the AI, private rooms, media rendering, and data persistence before switching the public GitHub entry point.
+3. Open `https://<VM-public-IPv4>.sslip.io/` from the public IP shown in the Oracle console. Caddy obtains the HTTPS certificate. Wait for `/api/health` to return `{"status":"ready"}`, then verify the AI, private rooms, and data persistence before switching the public GitHub entry point.
 4. After the full URL is verified, update the repository website setting and README if the app is moving to that address.
 
 For GitHub Issues submission from inside the app, place a repository-scoped Issues write token in the host’s protected environment file as `ONE_STEP_GITHUB_ISSUES_TOKEN`. With the token unset, the app can still link to the public issues tracker. If the repository is renamed, set `ONE_STEP_GITHUB_REPOSITORY` to its new `owner/repository` name.
@@ -19,7 +19,7 @@ Before migrating any existing data, take a SQLite backup using SQLite’s backup
 
 ## Developer use
 
-For development only, run `python3 community/server.py --port 3000`. The app includes support for local [Vosk captions](https://alphacephei.com/vosk/) and FFmpeg video and audio rendering. The production container bundles both plus the pinned Qwen2.5 model. `ONE_STEP_LOCAL_AI_URL` and `ONE_STEP_LOCAL_AI_MODEL` can point a deployment to an existing compatible inference server.
+For development only, run `python3 community/server.py --port 3000`. The app includes support for local [Vosk captions](https://alphacephei.com/vosk/). Pictures, video, and sound are made in the browser. The production container bundles Vosk plus the pinned Qwen2.5 model. `ONE_STEP_LOCAL_AI_URL` and `ONE_STEP_LOCAL_AI_MODEL` can point a deployment to an existing compatible inference server.
 
 ## Works and licenses bundled with the app
 

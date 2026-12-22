@@ -29,5 +29,4 @@ The Account page shows your most recently active interface. The browser terminal
 
 - Open **Music** from the site header to paste track, album, or playlist links from SoundCloud, Spotify, or Apple Music. You can also import a text or M3U file containing links. Your list is saved in this browser. Providers handle playback through their embedded players and determine which tracks and lengths are available.
 - Open **3D books** from **More tools**. Write a new book or import PDF, DOCX, PPTX, EPUB, Markdown, plain text, or an exported book. PDF import renders the original pages. Office and EPUB imports turn document text into readable pages. Page buttons and arrow keys turn the pages, and the flip respects the site's Reduce motion setting.
-- **Dashboards** offers an editable spreadsheet, CSV and TSV imports, cell references, SUM, AVERAGE, MIN and MAX formulas, and bar and line charts. Download calculated values as CSV or download a chart as SVG. Built-in lessons link to an example dataset and a book version.
-- Lesson videos use the same animated 3D models as the lessons, with captions and transcripts. User-imported documents and spreadsheets stay in the browser unless you choose to export them.
+- Topics are 3D worlds drawn live by the graphics chip. User-imported documents stay in the browser unless you choose to export them.

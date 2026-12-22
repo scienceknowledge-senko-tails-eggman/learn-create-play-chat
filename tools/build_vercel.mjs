@@ -1,9 +1,7 @@
 import { glob, readFile, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
 import { createHash } from 'node:crypto';
 import { build, transform } from 'esbuild';
 
-const require = createRequire(import.meta.url);
 await build({
   entryPoints: ['pillars/create/cli.mjs'],
   outfile: 'dist/cli.mjs',
@@ -34,7 +32,7 @@ await build({
       build.onResolve({ filter: /^livekit-client$/ }, () => ({ path: '/vendor/livekit-client.mjs', external: true }));
       build.onResolve({ filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/i18n\.js$/ }, () => ({ path: '/i18n.js', external: true }));
       build.onResolve(
-        { filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/(theme|api|music-room|homepage-customizer|device-badge|code-studio)\.js$/ },
+        { filter: /^\.\.\/\.\.\/pillars\/(?:shared|home|learn|create|play|chat)\/(theme|api|music-room|homepage-customizer|device-badge|code-studio|composer-room)\.js$/ },
         ({ path }) => ({ path: '/' + path.split('/').at(-1), external: true }),
       );
     },
@@ -86,8 +84,6 @@ await runInBatches(jsonFiles, BUILD_BATCH_SIZE, async file => {
 const worker = await readFile('deploy/vercel/offline-worker.js', 'utf8');
 const vercelConfig = await readFile('vercel.json', 'utf8');
 const packDiskMap = new Map([
-  ['/media-engine/ffmpeg-core.js', require.resolve('@ffmpeg/core')],
-  ['/media-engine/ffmpeg-core.wasm', require.resolve('@ffmpeg/core/wasm')],
   ['/vendor/livekit-client.mjs', 'node_modules/livekit-client/dist/livekit-client.esm.mjs'],
   ['/vendor/three.module.js', 'node_modules/three/build/three.module.js'],
   ['/vendor/three.core.js', 'node_modules/three/build/three.core.js'],

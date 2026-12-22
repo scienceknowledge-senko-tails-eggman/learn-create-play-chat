@@ -20,25 +20,17 @@ class LessonTests(unittest.TestCase):
         self.db.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, name TEXT)")
         self.db.executemany("INSERT INTO sessions VALUES (?, ?)", [("a", "Alex"), ("b", "Ben")])
 
-    def test_graded_content_and_photos(self):
-        sources = set()
+    def test_every_level_is_new_short_and_answerable(self):
         for lesson in self.library:
             with self.subTest(lesson=lesson["id"]):
-                photo = lesson["photo"]
-                self.assertTrue(all(photo[key] for key in ("author", "license", "page", "alt")))
-                self.assertNotIn(photo["page"], sources)
-                sources.add(photo["page"])
-                file = practice.LIBRARY.parents[2] / "prototype" / "media" / "topic-photos" / (lesson["id"] + ".webp")
-                self.assertEqual(file.read_bytes()[8:12], b"WEBP")
+                self.assertEqual(len(lesson["frames"]), 3)
+                self.assertTrue(lesson["summary"] and lesson["youtube"]["id"])
                 levels = [lesson, lesson["levels"]["medium"], lesson["levels"]["hard"]]
-                for key in ("title", "idea", "example", "prompt"):
+                for key in ("title", "idea", "prompt"):
                     self.assertEqual(len({level[key] for level in levels}), 3)
-                previous = 0
                 for level in levels:
-                    steps = level.get("steps") or level["frames"]
-                    length = len(" ".join([level["idea"], *steps, level["example"]]).split())
-                    self.assertGreater(length, previous)
-                    previous = length
+                    # Short ideas are easier to read: at most 45 words.
+                    self.assertLessEqual(len(level["idea"].split()), 45)
                     choices = level["choices"]
                     self.assertIn(level["correct"], range(len(choices)))
                     self.assertTrue(all(answer and feedback for answer, feedback in choices))

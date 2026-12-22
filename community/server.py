@@ -597,9 +597,6 @@ class Handler(SimpleHTTPRequestHandler):
     def json_body_limit(self, large_request):
         return uploads.MAX_REQUEST if large_request else 65536
 
-    def render_media(self, data):
-        return media_studio.render(data)
-
     def reply_slot(self, user, provider):
         return helper_ai.reply_slot(user)
 
@@ -831,11 +828,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.log_error("Governance database operation failed")
             self.json_response(503, {"error": "Live voting is temporarily unavailable. Try again."})
 
-    def send_file(self, content, name, *, preview=False, rendered=False):
+    def send_file(self, content, name, *, preview=False):
         # Only recognized media may be displayed inline. Arbitrary attachments
         # always download as opaque bytes, regardless of their extension.
         mime = "application/octet-stream"
-        if preview or rendered:
+        if preview:
             mime = uploads.media_type(name, content[:16])
             if not mime:
                 self.json_response(404, {"error": "This file is unavailable."})
@@ -896,27 +893,21 @@ class Handler(SimpleHTTPRequestHandler):
             return
         self.send_file(file["content"], file["name"], preview=preview)
 
-    def studio_api(self, data, *, render=False):
+    def studio_api(self, data):
         try:
             with closing(self.connect()) as db:
                 session = self.normalize_session(db)
                 if not session:
                     raise ApiError(401, "Your browser session has ended. Reload to continue.")
-            if render:
-                content, _, filename = self.render_media(data)
-            else:
-                result = self.studio_suggestion(session["id"], data)
+            result = self.studio_suggestion(session["id"], data)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
             return
         except (OSError, sqlite3.Error):
-            self.log_error("Media Studio operation failed")
-            self.json_response(503, {"error": "The media editor is temporarily unavailable."})
+            self.log_error("Studio suggestion failed")
+            self.json_response(503, {"error": "The Studio helper is temporarily unavailable."})
             return
-        if render:
-            self.send_file(content, filename, rendered=True)
-        else:
-            self.json_response(200, result)
+        self.json_response(200, result)
 
     def health(self):
         try:
@@ -1032,12 +1023,10 @@ class Handler(SimpleHTTPRequestHandler):
             return
         url = urlsplit(self.path)
         saving_upload = url.path == "/api/uploads/save"
-        rendering_media = url.path == "/api/media/render"
-        large_request = saving_upload or rendering_media
         try:
             length = int(self.headers.get("Content-Length", "0"))
-            limit = self.json_body_limit(large_request)
-            if large_request and length > limit:
+            limit = self.json_body_limit(saving_upload)
+            if saving_upload and length > limit:
                 self.json_response(413, {"error": "This request exceeds the upload size limit."})
                 return
             if not 0 < length <= limit:
@@ -1066,8 +1055,8 @@ class Handler(SimpleHTTPRequestHandler):
             self.telegram_delivery(data)
         elif url.path == "/api/helper":
             self.helper_api(data)
-        elif rendering_media or url.path == "/api/media/suggest":
-            self.studio_api(data, render=rendering_media)
+        elif url.path == "/api/media/suggest":
+            self.studio_api(data)
         else:
             self.api(url, POST_ROUTES, data)
 

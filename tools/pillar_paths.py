@@ -17,7 +17,7 @@ SOURCE_DIRS = (
     CDN_ASSETS,
 )
 
-TOP_LEVEL_EXTENSIONS = (".css", ".js", ".mjs", ".json", ".ico", ".png", ".webmanifest")
+TOP_LEVEL_EXTENSIONS = (".css", ".js", ".mjs", ".json", ".ico", ".png", ".webp", ".webmanifest")
 EXTRA_TOP_LEVEL_FILES = ("install-cli.sh", "install-cli.ps1")
 
 

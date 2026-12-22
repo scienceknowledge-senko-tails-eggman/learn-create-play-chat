@@ -3,15 +3,15 @@
 **Branch:** `pillar/learn` (merges into `main`)
 **Live Site:** [https://learn-create-play-chat.vercel.app/sessions.html](https://learn-create-play-chat.vercel.app/sessions.html)
 
-The **Learn** pillar is organized into **three focused hubs**: **Sessions & Subjects**, **Study & 3D Books**, and **Learning Library**.
+The **Learn** pillar has **Explore** (topics and everything people share), **Live quizzes**, **Study & 3D Books**, and **Languages & Religion**.
 
 ## Pages & Scripts
 
 | Live URL | Files | What it does |
 | --- | --- | --- |
-| `/sessions.html` | `sessions.html`, `sessions.js`, `sessions.css`, `learning-round.js`, `lessons.json`, `library.js`, `library.css`, `lesson-lab.js`, `learning-progress.js`, `discussion.js` | **Sessions & Subjects**: all 14 playable 60fps 3D game labs & videos (scaling visually and mechanically across Easy, Medium, and Hard) plus Casual & Competitive live sessions with host delete |
+| `/sessions.html` | `sessions.html`, `library.js`, `posts.css`, `lessons.json`, `topic-page.js`, `learn-stage.js`, `topic-worlds.js`, `worlds-*.js`, `world-game.js`, `post-*.js`, `book-view.js`, `learning-progress.js`, `discussion.js`, `sessions.js`, `sessions.css`, `learning-round.js` | **Explore**: 14 living 3D topics (story, game on 3 levels, quiz, video, 8 art styles) and shared posts with kind and subject filters. **Live quizzes**: Casual & Competitive sessions |
 | `/study.html` | `study.html`, `study.js`, `study-tools.js`, `study.css`, `learning-workspaces.css`, `books.js`, `book-import.js` | **Study & 3D Books**: customizable notebooks (templates, paper, fonts, layouts, 10,000-char limit), whiteboards, and the 3D book reader/importer |
-| `/uploads.html` | `uploads.html`, `uploads.js`, `uploads.css`, `languages.js`, `language-practice.json`, `religion.js`, `religions.json`, `religion.css` | **Learning Library**: community uploads merged with 7-language spoken practice (`#languages`) and the searchable religion library (`#religion`) |
+| `/uploads.html` | `uploads.html`, `uploads.js`, `languages.js`, `language-practice.json`, `religion.js`, `religions.json`, `religion.css` | **Languages & Religion**: 7-language spoken practice (`#languages`) and the searchable religion library (`#religion`) |
 
 *(Standalone routes `/books.html`, `/languages.html`, and `/religion.html` also remain available for older bookmarks.)*
 
@@ -19,7 +19,7 @@ The **Learn** pillar is organized into **three focused hubs**: **Sessions & Subj
 
 - `community/practice.py` — Lessons, quiz rounds, live sessions, and host session deletion
 - `community/study.py` — Customizable notebooks and whiteboards
-- `community/uploads.py` — Community learning uploads
+- `community/uploads.py` — Shared posts, their files, likes, and filters
 - `community/discussion.py` — Lesson comments and discussion threads
 - `community/sync_data.py` — Offline sync for notes, books, and progress
 
