@@ -247,9 +247,24 @@ function mountTownSquare(root) {
     panel.append(grid);
   }
 
+  function moderatorApproval({ handle, approved, approvals, needed, mine, canApprove }) {
+    const state = approved ? t('Approved moderator') : `${t('Moderator waiting for approval')}: ${approvals}/${needed}`;
+    const parts = [makeElement('p', state, 'town-square-meta')];
+    if (canApprove) {
+      const button = makeElement('button', mine ? t('Take back my approval') : t('Approve as moderator'), 'tool-button');
+      button.type = 'button';
+      button.setAttribute('aria-label', `${button.textContent}: @${handle}`);
+      button.addEventListener('click', () => {
+        act('/api/square/stewards/approve', { handle, approve: !mine }).catch(() => {});
+      });
+      parts.push(button);
+    }
+    return parts;
+  }
+
   function renderStewards(panel) {
     panel.replaceChildren(makeElement('h2', t('Stewards')));
-    panel.append(makeElement('p', t('Stewards are volunteers who answer reports, check accessibility and security, review changes, and welcome people. Anyone signed in with GitHub can become one, and can stop any time.')));
+    panel.append(makeElement('p', t('Stewards are volunteers who answer reports, check accessibility and security, review changes, and welcome people. Anyone signed in with GitHub can become one, and can stop any time. Moderators can remove other people’s posts, so the site owner or 10 people must approve them first.')));
     panel.append(statusLine());
     if (!square) return;
 
@@ -263,6 +278,7 @@ function mountTownSquare(root) {
         note.dir = 'auto';
         item.append(note);
       }
+      if (steward.moderator) item.append(...moderatorApproval(steward.moderator));
       list.append(item);
     }
     if (!square.stewards?.length) list.append(makeElement('li', t('No stewards yet. You could be the first.'), 'town-square-meta'));

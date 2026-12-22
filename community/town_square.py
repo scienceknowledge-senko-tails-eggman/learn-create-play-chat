@@ -39,10 +39,17 @@ CREATE TABLE IF NOT EXISTS square_stewards (
     user TEXT PRIMARY KEY REFERENCES sessions(id) ON DELETE CASCADE, label TEXT NOT NULL,
     roles TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS square_moderator_approvals (
+    steward TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    approver TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    by_owner INTEGER NOT NULL, created INTEGER NOT NULL, PRIMARY KEY (steward, approver)
+);
 """
 
 # An idea with this many supporters becomes a proposal in Votes automatically.
 SUPPORTS_TO_PROPOSE = 5
+# Moderators can remove other people's posts, so the owner or this many people must approve them first.
+APPROVALS_TO_MODERATE = governance.VOTE_THRESHOLD
 IDEAS_PER_DAY = 5
 COMMENTS_PER_MINUTE = 6
 PAGE = 30
@@ -97,8 +104,20 @@ def steward_roles(db, user):
     return row["roles"].split(",") if row else []
 
 
+def is_owner(db, user):
+    return governance.Governance(None).is_owner(db, user)
+
+
+def enough_approvals(approvals, by_owner):
+    return bool(by_owner) or approvals >= APPROVALS_TO_MODERATE
+
+
 def can_moderate(db, user):
-    return "moderation" in steward_roles(db, user)
+    if "moderation" not in steward_roles(db, user):
+        return False
+    row = db.execute("SELECT COUNT(*) AS approvals, MAX(by_owner) AS by_owner FROM square_moderator_approvals "
+                     "WHERE steward = ?", (user,)).fetchone()
+    return enough_approvals(row["approvals"], row["by_owner"])
 
 
 def vote_counts(db, proposals):
@@ -167,17 +186,37 @@ def list_ideas(db, user):
     } for row in rows]
 
 
-def list_stewards(db):
-    rows = db.execute("SELECT label, roles, note, created FROM square_stewards ORDER BY created").fetchall()
-    return [{"label": row["label"], "roles": row["roles"].split(","), "note": row["note"],
-             "since": row["created"]} for row in rows]
+def list_stewards(db, user):
+    """Everyone who volunteers. Never includes the session id, because that is private."""
+    rows = db.execute("""
+        SELECT square_stewards.*, accounts.handle, COUNT(approval.approver) AS approvals,
+            MAX(approval.by_owner) AS by_owner, MAX(approval.approver = ?) AS mine
+        FROM square_stewards LEFT JOIN accounts ON accounts.user = square_stewards.user
+            LEFT JOIN square_moderator_approvals approval ON approval.steward = square_stewards.user
+        GROUP BY square_stewards.user ORDER BY square_stewards.created
+    """, (user or "",)).fetchall()
+    may_approve = github_linked(db, user)
+    owner = is_owner(db, user)
+    stewards = []
+    for row in rows:
+        roles = row["roles"].split(",")
+        steward = {"label": "@" + row["handle"] if row["handle"] else row["label"], "roles": roles,
+                   "note": row["note"], "since": row["created"]}
+        if "moderation" in roles:
+            steward["moderator"] = {
+                "handle": row["handle"], "approved": enough_approvals(row["approvals"], row["by_owner"]),
+                "approvals": row["approvals"], "needed": APPROVALS_TO_MODERATE, "mine": bool(row["mine"]),
+                "canApprove": may_approve and bool(row["handle"]) and (owner or row["user"] != user),
+            }
+        stewards.append(steward)
+    return stewards
 
 
 def overview(db, user, data):
     return {
         "ideas": list_ideas(db, user),
         "roadmap": roadmap(db),
-        "stewards": list_stewards(db),
+        "stewards": list_stewards(db, user),
         "roles": STEWARD_ROLES,
         "realities": load_realities(),
         "supportsToPropose": SUPPORTS_TO_PROPOSE,
@@ -300,12 +339,37 @@ def join_stewards(db, user, data):
         INSERT INTO square_stewards (user, label, roles, note, created) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(user) DO UPDATE SET label = excluded.label, roles = excluded.roles, note = excluded.note
     """, (user, author_label(db, user), ",".join(sorted(set(roles))), note, int(time.time())))
-    return {"stewards": list_stewards(db), "roles": steward_roles(db, user)}
+    if "moderation" not in roles:
+        forget_approvals(db, user)
+    return {"stewards": list_stewards(db, user), "roles": steward_roles(db, user)}
 
 
 def leave_stewards(db, user, data):
     db.execute("DELETE FROM square_stewards WHERE user = ?", (user,))
-    return {"stewards": list_stewards(db), "roles": []}
+    forget_approvals(db, user)
+    return {"stewards": list_stewards(db, user), "roles": []}
+
+
+def forget_approvals(db, steward):
+    """Someone who stops moderating needs new approvals to start again."""
+    db.execute("DELETE FROM square_moderator_approvals WHERE steward = ?", (steward,))
+
+
+def approve_moderator(db, user, data):
+    require_github(db, user)
+    account = db.execute("SELECT user FROM accounts WHERE handle = ?", (text(data, "handle", 80),)).fetchone()
+    if not account or "moderation" not in steward_roles(db, account["user"]):
+        raise ApiError(404, "That person is not asking to be a moderator.")
+    steward = account["user"]
+    if data.get("approve") is False:
+        db.execute("DELETE FROM square_moderator_approvals WHERE steward = ? AND approver = ?", (steward, user))
+        return {"stewards": list_stewards(db, user)}
+    owner = is_owner(db, user)
+    if steward == user and not owner:
+        raise ApiError(403, "You cannot approve yourself.")
+    db.execute("INSERT OR IGNORE INTO square_moderator_approvals VALUES (?, ?, ?, ?)",
+               (steward, user, int(owner), int(time.time())))
+    return {"stewards": list_stewards(db, user)}
 
 
 PUBLIC_ROUTES = frozenset({"/api/square", "/api/square/comments"})
@@ -321,4 +385,5 @@ POST_ROUTES = {
     "/api/square/comments/remove": remove_comment,
     "/api/square/stewards": join_stewards,
     "/api/square/stewards/leave": leave_stewards,
+    "/api/square/stewards/approve": approve_moderator,
 }

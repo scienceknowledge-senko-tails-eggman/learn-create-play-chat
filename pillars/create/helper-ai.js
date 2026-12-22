@@ -91,9 +91,8 @@ async function directCompletion({ provider, endpoint, key, model }, system, mess
 }
 
 export function createHelperAi(button) {
-  const hostedPreview = document.documentElement.hasAttribute('data-hosted');
   const onVercel = document.documentElement.hasAttribute('data-vercel');
-  const available = hostedPreview ? { local: providers.local } : { ...providers };
+  const available = { ...providers };
   if (onVercel) delete available.local;
   let connection = onVercel ? null : { provider: 'local' };
   const titleId = `ai-settings-title-${++dialogSequence}`;
@@ -104,9 +103,7 @@ export function createHelperAi(button) {
   dialog.innerHTML = `
     <form autocomplete="off">
       <h2 id="${titleId}" data-translate>AI provider</h2>
-      <p data-translate>${hostedPreview
-        ? 'The hosting preview uses a hosted open model.'
-        : 'Use LM Studio or Ollama on this device, or connect a provider with your own API key.'}</p>
+      <p data-translate>Use LM Studio or Ollama on this device, or connect a provider with your own API key.</p>
       <label><span data-translate>Choose a provider</span><select name="provider"></select></label>
       <div data-connection-fields hidden>
         <label data-endpoint-field hidden><span data-endpoint-label></span>
@@ -165,7 +162,7 @@ export function createHelperAi(button) {
     form.querySelector('[data-model-label]').textContent = t(direct ? 'Model ID' : 'Model ID (optional)');
     model.placeholder = defaults[value] || '';
     let detail = 'No API key is needed. Learn Create Play Chat sends your current prompt to its open model.';
-    if (local && (hostedPreview || onVercel)) detail = 'The hosted AI service receives your current prompt. No API key is needed.';
+    if (local && onVercel) detail = 'The hosted AI service receives your current prompt. No API key is needed.';
     if (value === 'custom') detail = 'Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Learn Create Play Chat.';
     if (value === 'lmstudio') detail = 'Start the local server in LM Studio, enable CORS, and use the model ID shown there. Your browser connects directly to this device.';
     if (value === 'ollama') detail = 'Run Ollama with the site allowed in OLLAMA_ORIGINS, and enter an installed model name such as llama3.2.';

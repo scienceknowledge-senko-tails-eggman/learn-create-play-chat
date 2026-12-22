@@ -1,26 +1,12 @@
-"""Package the browser features supported by the hosted builds."""
-import argparse
+"""Put every page, script and picture of the site into dist/."""
 import json
 from html import escape
 import re
 import shutil
 
-from build_pages import AVAILABLE, REPOSITORY, ROOT, STATIC_FILES, copy_three_modules, info_page, redirect_page
-from pillar_paths import CDN_ASSETS, copy_games_tree, find_source_file, list_top_level_assets
+from pillar_paths import CDN_ASSETS, ROOT, copy_games_tree, find_source_file, list_top_level_assets
 
-SOURCE = CDN_ASSETS
 PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
-DEFERRED = ("sessions", "study", "media", "uploads", "computer")
-DEFERRED_LINK = re.compile(r'<a\b[^>]*href="\./(?:' + "|".join(DEFERRED) + r')\.html[^"]*"[^>]*>.*?</a>', re.DOTALL)
-HOSTED_FILES = (
-    "app.js", "styles.css", "community.css", "community.js", "public-rooms.js", "helper-ai.css",
-    "helper-ai.js", "voice.js", "voice-capture.js",
-)
-PLATFORMS = {
-    "cloudflare": (ROOT / "worker" / "dist", "cloudflare-preview.md"),
-    "vercel": (ROOT / "dist", "vercel-migration.md"),
-}
-
 
 # The same destinations drive the Vercel header and public sitemap.
 PRIMARY = {
@@ -399,94 +385,35 @@ def render_vercel(name):
     return add_navigation(add_metadata(page, name), name, "./")
 
 
-def render(name, platform, docs):
-    if platform == "vercel":
-        return render_vercel(name)
-    page = find_source_file(name).read_text(encoding="utf-8")
-    page = DEFERRED_LINK.sub("", page)
-    page = page.replace('<html lang="en">', f'<html lang="en" data-hosted="{platform}">')
-    if name == "community.html":
-        page = page.replace('aria-labelledby="voice-heading">', 'aria-labelledby="voice-heading" hidden>')
-        page = page.replace("Drop in to chat or join a voice room. When you find something to do together, "
-                            "open Work together on that activity’s page and share the invite.",
-                            "Chat in a shared room or open your private task helper.")
-    elif name == "task.html":
-        page = page.replace("Only your current prompt is sent to the selected AI.",
-                            "The hosted AI service receives your current prompt.")
-    elif name == "index.html":
-        page = page.replace("Drop into a game, sketch on a whiteboard, make something, or just chat. "
-                            "It’s all in one place. Open Work together to share your screen or invite friends to join in.",
-                            "Learn something new, play a game, or chat together.")
-        page = page.replace('<div id="library">', f"""<aside class="pages-notice" aria-label="Hosting preview">
-      <p>This hosting preview uses separate guest profiles and conversations.</p>
-      <a href="{docs}">See what is included</a>
-    </aside>
-    <div id="library">""", 1)
-        page = page.replace("</head>", '  <link rel="stylesheet" href="./pages.css">\n</head>')
-    return page
-
-
-def build(platform):
-    destination, guide = PLATFORMS[platform]
-    docs = f"{REPOSITORY}/blob/main/docs/{guide}"
+def build():
+    destination = ROOT / "dist"
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir()
-    pages = (*AVAILABLE, "community.html", "task.html")
-    top_level_assets = list_top_level_assets()
-    files = (*STATIC_FILES, *HOSTED_FILES)
-    if platform == "vercel":
-        pages = tuple(name for name in PUBLIC_PAGES if "/" not in name)
-        files = tuple(sorted(top_level_assets))
-    for name in pages:
-        (destination / name).write_text(render(name, platform, docs), encoding="utf-8")
-    if platform == "vercel":
-        page = find_source_file("offline.html").read_text(encoding="utf-8")
-        (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
-        watch = find_source_file("watch.html").read_text(encoding="utf-8")
-        (destination / "watch.html").write_text(watch.replace("<!-- Watch lessons -->", subject_preview()), encoding="utf-8")
-        add_discovery_files(destination)
-    for name in files:
-        shutil.copy2(top_level_assets.get(name) or find_source_file(name), destination / name)
-    if platform == "vercel":
-        (destination / "i18n").mkdir()
-        for locale in (CDN_ASSETS / "i18n").glob("*.json"):
-            shutil.copy2(locale, destination / "i18n")
-        # Other media, captions, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
-        ignore = shutil.ignore_patterns(
-            "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",
-            "GODOT-COPYRIGHT.txt", "GODOT-LICENSE.txt", "INTER-LICENSE.txt", "favicon.png", "logo.svg",
-        )
-        copy_games_tree(destination, include_godot=True, ignore=ignore)
-    else:
-        copy_three_modules(destination)
-        for directory in ("i18n", "media"):
-            shutil.copytree(CDN_ASSETS / directory, destination / directory)
-        copy_games_tree(destination, include_godot=False)
-    if platform == "vercel":
-        godot_page = destination / "games" / "godot" / "index.html"
-        page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')
-        name = "games/godot/index.html"
-        godot_page.write_text(add_navigation(add_metadata(page, name), name, "../../"), encoding="utf-8")
-        return
-
-    for route_name in ("account.html", "commons.html"):
-        (destination / route_name).write_text(redirect_page(PUBLIC_SITE + route_name), encoding="utf-8")
-    godot = destination / "games" / "godot"
-    godot.mkdir()
-    (godot / "index.html").write_text(redirect_page(PUBLIC_SITE + "games/godot/"), encoding="utf-8")
-    (destination / "feedback.html").write_text(info_page(
-        "Feedback", "Report a bug, suggest a feature, or read public feedback on GitHub.",
-        f"{REPOSITORY}/issues", "Open GitHub Issues",
-    ), encoding="utf-8")
-    (destination / "pages.css").write_text("""
-.pages-notice { padding: 12px; margin-block: 18px; border: 1px solid var(--line); border-radius: 10px; }
-.pages-notice p { margin: 0 0 5px; }
-.pages-info { padding-block: 30px; }
-""", encoding="utf-8")
+    for name, source in list_top_level_assets().items():
+        shutil.copy2(source, destination / name)
+    for name in PUBLIC_PAGES:
+        if "/" not in name:
+            (destination / name).write_text(render_vercel(name), encoding="utf-8")
+    page = find_source_file("offline.html").read_text(encoding="utf-8")
+    (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
+    watch = find_source_file("watch.html").read_text(encoding="utf-8")
+    (destination / "watch.html").write_text(watch.replace("<!-- Watch lessons -->", subject_preview()), encoding="utf-8")
+    add_discovery_files(destination)
+    (destination / "i18n").mkdir()
+    for locale in (CDN_ASSETS / "i18n").glob("*.json"):
+        shutil.copy2(locale, destination / "i18n")
+    # Other media, captions, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
+    ignore = shutil.ignore_patterns(
+        "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",
+        "GODOT-COPYRIGHT.txt", "GODOT-LICENSE.txt", "INTER-LICENSE.txt", "favicon.png", "logo.svg",
+    )
+    copy_games_tree(destination, ignore=ignore)
+    name = "games/godot/index.html"
+    godot_page = destination / name
+    page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')
+    godot_page.write_text(add_navigation(add_metadata(page, name), name, "../../"), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--platform", choices=PLATFORMS, default="cloudflare")
-    build(parser.parse_args().platform)
+    build()

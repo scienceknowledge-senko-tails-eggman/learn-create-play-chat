@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "build": "python3 tools/build_hosted_assets.py --platform vercel && node tools/build_vercel.mjs"
+    "build": "python3 tools/build_hosted_assets.py && node tools/build_vercel.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2"

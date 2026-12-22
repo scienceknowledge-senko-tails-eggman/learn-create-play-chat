@@ -74,9 +74,43 @@ class TownSquareTests(unittest.TestCase):
         with self.assertRaises(town_square.ApiError):
             town_square.join_stewards(self.db, steward, {"roles": ["owner"]})
         town_square.join_stewards(self.db, steward, {"roles": ["moderation"], "note": "Evenings"})
-        self.assertEqual(town_square.list_stewards(self.db)[0]["roles"], ["moderation"])
+        self.assertEqual(town_square.list_stewards(self.db, None)[0]["roles"], ["moderation"])
+        with self.assertRaises(town_square.ApiError):
+            town_square.remove_comment(self.db, steward, {"comment": comments[0]["id"]})
+        self.approve_as_owner("steward")
         remaining = town_square.remove_comment(self.db, steward, {"comment": comments[0]["id"]})["comments"]
         self.assertEqual(remaining, [])
+
+    def approve_as_owner(self, handle):
+        owner = self.add_person("owner")
+        with mock.patch.object(town_square.governance.Governance, "is_owner", side_effect=lambda db, user: user == owner):
+            return town_square.approve_moderator(self.db, owner, {"handle": handle})["stewards"]
+
+    def test_moderators_need_the_owner_or_ten_people(self):
+        volunteer = self.add_person("volunteer")
+        guest = self.add_person("guest", github=False)
+        town_square.join_stewards(self.db, volunteer, {"roles": ["moderation"]})
+        for person in (volunteer, guest):
+            with self.assertRaises(town_square.ApiError) as refused:
+                town_square.approve_moderator(self.db, person, {"handle": "volunteer"})
+            self.assertEqual(refused.exception.status, 403)
+        for number in range(town_square.APPROVALS_TO_MODERATE):
+            self.assertFalse(town_square.can_moderate(self.db, volunteer))
+            fan = self.add_person(f"fan{number}")
+            for _ in range(2):  # Approving twice still counts once.
+                stewards = town_square.approve_moderator(self.db, fan, {"handle": "volunteer"})["stewards"]
+        self.assertTrue(stewards[0]["moderator"]["approved"])
+        self.assertTrue(town_square.can_moderate(self.db, volunteer))
+        town_square.approve_moderator(self.db, "fan0", {"handle": "volunteer", "approve": False})
+        self.assertFalse(town_square.can_moderate(self.db, volunteer))
+
+    def test_a_moderator_who_stops_needs_new_approval(self):
+        volunteer = self.add_person("volunteer")
+        town_square.join_stewards(self.db, volunteer, {"roles": ["moderation"]})
+        self.assertTrue(self.approve_as_owner("volunteer")[0]["moderator"]["approved"])
+        town_square.join_stewards(self.db, volunteer, {"roles": ["welcome"]})
+        town_square.join_stewards(self.db, volunteer, {"roles": ["moderation"]})
+        self.assertFalse(town_square.can_moderate(self.db, volunteer))
 
     def test_comments_are_rate_limited(self):
         author = self.add_person("author")

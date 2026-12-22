@@ -16,7 +16,7 @@ const BIGGER_OPTIONS = {
   ],
   vercel: [
     { kind: 'Upgrade', name: 'Vercel Pro', cost: '$20 a month', detail: '10 times more: 10 million requests and 1 TB of data each month, and far more deployments a day. Nothing pauses at the limit; extra use is billed.' },
-    { kind: 'Move free', name: 'Cloudflare Workers', cost: 'Free plan', detail: 'Unlimited data for pages and files, and 100,000 server calls a day. A Cloudflare preview set-up already exists in worker/.' },
+    { kind: 'Move free', name: 'Cloudflare Workers', cost: 'Free plan', detail: 'Unlimited data for pages and files, and 100,000 server calls a day. Moving means new server code.' },
     { kind: 'Move', name: 'Render or Oracle Cloud', cost: 'Free tiers or paid', detail: 'The project already has render.yaml and an Oracle Cloud set-up, but they need more upkeep.' },
   ],
 };
