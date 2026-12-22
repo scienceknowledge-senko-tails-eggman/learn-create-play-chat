@@ -6,16 +6,22 @@
  */
 import * as THREE from './vendor/three.module.js';
 import { artStyle, COLOUR_VISION, PAINT_FRAGMENT, PAINT_VERTEX, PICTURE_SETTINGS } from './art-styles.js';
+import { frontViews } from './front-views.js';
+import { currentQuality, GRAPHICS_CHANGED, stepDownQuality } from './graphics-settings.js';
 import { motionIsReduced } from './motion.js';
 
 const SLOW_FRAME_MS = 30;
 const FRAMES_PER_SPEED_CHECK = 40;
 const LOWEST_SHARPNESS = 0.5;
+// Checks in a row that may be slow before the automatic setting picks a lower level.
+const SLOW_CHECKS_ALLOWED = 2;
+// While a game or lesson world is on screen, the world behind the page moves this many times a second.
+const RESTING_FRAMES = 10;
 const HIGHEST_PITCH = 1.35;
 const LOWEST_PITCH = 0.04;
 
 /* One graphics-card canvas that can paint a 3D scene or a flat picture in an art style. */
-export function createPainter({ canvas } = {}) {
+export function createPainter({ canvas, samples = 4 } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -24,7 +30,7 @@ export function createPainter({ canvas } = {}) {
 
   // The 3D world is drawn here first with bright light values, then painted in a style.
   const lightTarget = new THREE.WebGLRenderTarget(4, 4, {
-    type: THREE.HalfFloatType, samples: 4, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
+    type: THREE.HalfFloatType, samples, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
   });
   const uniforms = {
     picture: { value: null }, size: { value: new THREE.Vector2(4, 4) }, time: { value: 0 }, strength: { value: 1 },
@@ -169,9 +175,13 @@ function disposeWorld(root) {
   });
 }
 
-/* Puts a living world on the page. `makeWorld` builds it; see ../learn/topic-worlds.js. */
-export function createWorldView(container, { makeWorld, style = 'natural', interactive = true, onPick, onFrame, sway = true }) {
-  const painter = createPainter();
+/*
+ * Puts a living world on the page. `makeWorld` builds it; see ../learn/topic-worlds.js.
+ * `backdrop` is for the world behind a page: it rests while another world is on screen.
+ */
+export function createWorldView(container, { makeWorld, style = 'natural', interactive = true, onPick, onFrame, sway = true, backdrop = false }) {
+  let quality = currentQuality();
+  const painter = createPainter({ samples: quality.samples });
   const world = makeWorld(painter.renderer);
   const orbit = createOrbitCamera(world.camera);
   const { canvas } = painter;
@@ -185,11 +195,31 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   let lastFrame = 0;
   let frameRequest = 0;
   let onScreen = true;
+  let still = false;
   let paused = false;
   let destroyed = false;
   let slowTotal = 0;
   let framesCounted = 0;
+  let slowChecks = 0;
   let touchedAt = -10;
+  const viewName = Symbol('world view');
+
+  function applyQuality() {
+    quality = currentQuality();
+    // A lesson or game must always be visible, so only the world behind the page can turn off.
+    if (!backdrop && !quality.frames) quality = { ...quality, ratio: Math.max(quality.ratio, 1), frames: 30 };
+    painter.renderer.shadowMap.enabled = quality.shadows > 0;
+    world.scene.traverse((node) => {
+      if (node.isDirectionalLight && quality.shadows) {
+        node.shadow.mapSize.set(quality.shadows, quality.shadows);
+        node.shadow.map?.dispose();
+        node.shadow.map = null;
+      }
+      for (const material of [node.material].flat()) if (material) material.needsUpdate = true;
+    });
+    sharpness = 1;
+    wake();
+  }
 
   function paint(seconds, jump) {
     const width = container.clientWidth;
@@ -200,7 +230,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     if (sway && !calm && !paused && time - touchedAt > 4) orbit.goal.yaw += Math.sin(time * 0.25) * 0.0011;
     orbit.update(seconds, jump || calm);
     world.animate(time, seconds, { calm });
-    const ratio = Math.min(devicePixelRatio || 1, 1.75) * sharpness;
+    const ratio = Math.min(devicePixelRatio || 1, quality.ratio) * sharpness;
     painter.paintWorld(world.scene, orbit.camera, width * ratio, height * ratio, { ...look, time: calm ? 1 : time });
     onFrame?.(time, seconds);
   }
@@ -211,27 +241,43 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     slowTotal += milliseconds;
     framesCounted += 1;
     if (framesCounted < FRAMES_PER_SPEED_CHECK) return;
-    if (slowTotal / framesCounted > SLOW_FRAME_MS && sharpness > LOWEST_SHARPNESS) sharpness *= 0.8;
+    const isSlow = slowTotal / framesCounted > Math.max(SLOW_FRAME_MS, 1600 / quality.frames);
+    slowChecks = isSlow ? slowChecks + 1 : 0;
+    if (isSlow && sharpness > LOWEST_SHARPNESS) sharpness *= 0.8;
     slowTotal = 0;
     framesCounted = 0;
+    if (slowChecks > SLOW_CHECKS_ALLOWED) {
+      slowChecks = 0;
+      stepDownQuality();
+    }
   }
 
   function frame(now) {
     frameRequest = 0;
     if (destroyed || !onScreen || document.hidden) return;
     const milliseconds = lastFrame ? now - lastFrame : 16;
+    const resting = backdrop && frontViews.size > 0;
+    const framesWanted = resting ? RESTING_FRAMES : quality.frames;
+    // Wait for the next turn when this level asks for fewer pictures. 3 ms allows for uneven screens.
+    if (lastFrame && milliseconds < 1000 / framesWanted - 3) {
+      schedule();
+      return;
+    }
     lastFrame = now;
-    keepSmooth(milliseconds);
-    const seconds = Math.min(0.05, milliseconds / 1000);
+    if (!resting) keepSmooth(milliseconds);
+    const seconds = Math.min(resting ? 0.12 : 0.05, milliseconds / 1000);
     if (!paused) time += seconds;
     paint(paused ? 0 : seconds, false);
     schedule();
   }
   function schedule() {
-    if (!frameRequest && !destroyed && onScreen && !document.hidden) frameRequest = requestAnimationFrame(frame);
+    if (!frameRequest && !destroyed && onScreen && !document.hidden && quality.frames && !still) frameRequest = requestAnimationFrame(frame);
   }
   function wake() {
     lastFrame = 0;
+    if (!backdrop && onScreen && !document.hidden && !destroyed) frontViews.add(viewName);
+    else frontViews.delete(viewName);
+    if ((!quality.frames || still) && onScreen) paint(0, true);
     schedule();
   }
 
@@ -239,14 +285,20 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     onScreen = entry.isIntersecting;
     wake();
   });
-  screenWatcher.observe(container);
+  // The world behind the page always fills the window, so its owner decides when it can be seen.
+  if (!backdrop) screenWatcher.observe(container);
   document.addEventListener('visibilitychange', wake);
+  window.addEventListener(GRAPHICS_CHANGED, applyQuality);
 
   const ray = new THREE.Raycaster();
-  function pickAt(clientX, clientY) {
+  function rayAt(clientX, clientY) {
     const area = canvas.getBoundingClientRect();
     const spot = new THREE.Vector2(((clientX - area.left) / area.width) * 2 - 1, 1 - ((clientY - area.top) / area.height) * 2);
     ray.setFromCamera(spot, orbit.camera);
+    return ray.ray;
+  }
+  function pickAt(clientX, clientY) {
+    rayAt(clientX, clientY);
     for (const hit of ray.intersectObject(world.scene, true)) {
       for (let node = hit.object; node; node = node.parent) if (node.userData.pick) return node.userData.pick;
     }
@@ -290,8 +342,8 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     }
   }
 
+  applyQuality();
   paint(0, true);
-  schedule();
 
   return {
     world,
@@ -304,12 +356,27 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     turn(yaw, pitch) { touchedAt = time; orbit.turn(yaw, pitch); },
     zoom(factor) { touchedAt = time; orbit.zoom(factor); },
     moveTo(shot) { touchedAt = time; orbit.move(shot); },
+    pickAt,
+    rayAt,
+    // Stops drawing while nothing of the world can be seen, for example under a full-width page.
+    setOnScreen(value) {
+      if (value === onScreen) return;
+      onScreen = value;
+      wake();
+    },
+    // One painted picture instead of a moving one, for people who asked for less motion.
+    setStill(value) {
+      still = value;
+      wake();
+    },
     paintNow() { paint(0, true); },
     destroy() {
       destroyed = true;
       cancelAnimationFrame(frameRequest);
       screenWatcher.disconnect();
       document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener(GRAPHICS_CHANGED, applyQuality);
+      frontViews.delete(viewName);
       disposeWorld(world.scene);
       painter.destroy();
       canvas.remove();

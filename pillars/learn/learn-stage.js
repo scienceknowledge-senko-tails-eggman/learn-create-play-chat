@@ -6,6 +6,7 @@
  */
 import { ART_STYLES } from './art-styles.js';
 import { createWorldView } from './art-engine.js';
+import { playSound } from './game-sounds.js';
 import { fullscreenControl } from './fullscreen.js';
 import { t } from './i18n.js';
 import { LEVELS } from './world-game.js';
@@ -25,34 +26,6 @@ export function makeButton(text, action, className = 'chip') {
   node.type = 'button';
   node.addEventListener('click', action);
   return node;
-}
-
-let soundRoom;
-/* Short friendly sounds. `side` is -1 for the left ear and 1 for the right ear. */
-export function playTone(kind, side = 0) {
-  if (document.documentElement.hasAttribute('data-quiet-effects')) return;
-  try {
-    soundRoom ||= new AudioContext();
-    if (soundRoom.state === 'suspended') soundRoom.resume().catch(() => {});
-    const notes = { good: [659, 880], win: [523, 659, 784, 1047], try: [262, 233], info: [440], bell: [988, 1318] }[kind] || [440];
-    notes.forEach((pitch, i) => {
-      const start = soundRoom.currentTime + i * (kind === 'bell' ? 0.02 : 0.09);
-      const tone = soundRoom.createOscillator();
-      const volume = soundRoom.createGain();
-      const ears = soundRoom.createStereoPanner();
-      tone.type = kind === 'try' ? 'triangle' : 'sine';
-      tone.frequency.value = pitch;
-      ears.pan.value = side;
-      volume.gain.setValueAtTime(0.0001, start);
-      volume.gain.exponentialRampToValueAtTime(kind === 'info' ? 0.025 : 0.07, start + 0.015);
-      volume.gain.exponentialRampToValueAtTime(0.0001, start + (kind === 'bell' ? 1.1 : 0.28));
-      tone.connect(volume).connect(ears).connect(soundRoom.destination);
-      tone.start(start);
-      tone.stop(start + 1.2);
-    });
-  } catch {
-    // Sound is a nice extra. The words on screen say the same thing.
-  }
 }
 
 /* The row of art style buttons, also used by the Studio and the front page. */
@@ -295,7 +268,7 @@ export function createStage(root, { world = 'science', style, level = 'easy', st
           const side = live.game.bell?.();
           if (typeof side === 'number' && time > nextBell) {
             nextBell = time + BELL_SECONDS;
-            playTone('bell', side);
+            playSound('bell', side);
           }
         }
         view.look.haze = live.haze?.() || 0;
@@ -304,7 +277,7 @@ export function createStage(root, { world = 'science', style, level = 'easy', st
     });
     view.world.game.onTell(({ text, tone, fields, solved }) => {
       say(text, tone, fields);
-      playTone(solved ? 'win' : tone);
+      playSound(solved ? 'win' : tone);
       if (solved) onWin?.(currentLevel);
       refresh();
     });

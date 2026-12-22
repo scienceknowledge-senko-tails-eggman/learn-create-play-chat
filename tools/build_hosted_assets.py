@@ -84,6 +84,24 @@ PILLAR_GROUPS = (
         "community.html", "music.html", "youtube.html", "computer.html",
     )),
 )
+# Which picture in game-icons.svg stands for each destination.
+PLACE_ICONS = {
+    "index.html": "home", "index.html#town-square": "square", "feedback.html": "feedback", "account.html": "account",
+    "sessions.html": "explore", "study.html": "study", "uploads.html": "languages",
+    "media.html": "create", "themes.html": "themes", "terminal.html": "code",
+    "games.html": "games", "games.html#chess": "chess", "games.html#sudoku": "sudoku", "games.html#solitaire": "cards",
+    "games.html#retroarch": "retro", "games.html#flash": "flash", "games.html#itch": "itch",
+    "games.html#roblox": "roblox", "games/godot/index.html": "godot",
+    "community.html": "chat", "music.html": "music", "youtube.html": "video", "computer.html": "cloud",
+}
+# The five main buttons: area, words, page and picture.
+MAIN_AREAS = (
+    ("home", "Home", "", "home"),
+    ("learn", "Learn", "sessions.html", "explore"),
+    ("create", "Create", "media.html", "create"),
+    ("play", "Play", "games.html", "games"),
+    ("chat", "Chat", "community.html", "chat"),
+)
 PAGE_PILLAR = {
     **{
         target: pillar
@@ -130,8 +148,28 @@ def add_metadata(page, name):
     return page.replace("</head>", "  " + "\n  ".join(tags) + "\n</head>", 1)
 
 
+def place_icon(icon, prefix):
+    return f'<svg class="place-icon" aria-hidden="true"><use href="{prefix}game-icons.svg#{icon}"/></svg>'
+
+
+def area_banner(name, prefix, active_pillar):
+    """The big area name and the row of places in this area, shown on the moving world above each page."""
+    heading, targets = next((heading, targets) for pillar, heading, targets in PILLAR_GROUPS if pillar == active_pillar)
+    tiles = []
+    for target in targets:
+        current = ' aria-current="page"' if name == target else ''
+        tiles.append(f'<a class="place-tile" href="{prefix}{route(target)}"{current}>{place_icon(PLACE_ICONS[target], prefix)}'
+                     f'<span>{escape(NAV_LABELS[target][0])}</span></a>')
+    return (f'<section class="area-banner" aria-label="Places in this area">'
+            f'<p class="area-name">{escape(heading)}</p><nav class="place-row" aria-label="Places in this area">'
+            + "\n".join(tiles) + '</nav></section>')
+
+
 def add_navigation(page, name, prefix):
     active_pillar = PAGE_PILLAR.get(name, "learn")
+    page = page.replace("<html ", f'<html data-area="{active_pillar}" ', 1)
+    if name != "index.html":
+        page = page.replace("<main", area_banner(name, prefix, active_pillar) + "\n  <main", 1)
 
     def pillar_groups():
         for pillar, heading, targets in PILLAR_GROUPS:
@@ -141,7 +179,8 @@ def add_navigation(page, name, prefix):
                 current = ' aria-current="page"' if name == target else ''
                 keywords = escape(f"{label} {description or ''} {pillar}".lower())
                 items.append(
-                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>{escape(label)}</a>'
+                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>'
+                    f'{place_icon(PLACE_ICONS[target], prefix)}{escape(label)}</a>'
                 )
             open_attribute = ' open' if pillar == active_pillar else ''
             yield (
@@ -221,14 +260,8 @@ def add_navigation(page, name, prefix):
     capsule_links = "".join(
         f'<a class="workspace-capsule-link" href="{prefix}{target_route}" data-pillar="{pillar}"'
         + (' aria-current="page"' if active_pillar == pillar else '')
-        + f'>{cap_label}</a>'
-        for pillar, cap_label, target_route in (
-            ("home", "Home", ""),
-            ("learn", "Learn", "sessions.html"),
-            ("create", "Create", "media.html"),
-            ("play", "Play", "games.html"),
-            ("chat", "Chat", "community.html"),
-        )
+        + f'>{place_icon(icon, prefix)}<span>{cap_label}</span></a>'
+        for pillar, cap_label, target_route, icon in MAIN_AREAS
     )
     bar = f'''<div class="workspace-bar">
       <div class="workspace-bar-left">
@@ -238,6 +271,8 @@ def add_navigation(page, name, prefix):
       </div>
       <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
       <div class="workspace-bar-right">
+        <button type="button" class="workspace-control workspace-picture-btn" id="workspace-sound" aria-label="Sound effects" aria-pressed="true" hidden>{place_icon("sound", prefix)}{place_icon("mute", prefix)}</button>
+        <button type="button" class="workspace-control workspace-picture-btn" id="workspace-graphics" aria-label="Graphics and sound settings" aria-haspopup="dialog" hidden>{place_icon("graphics", prefix)}</button>
         <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
         <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span><span class="workspace-chevron" aria-hidden="true">▾</span></button>
       </div>
@@ -261,16 +296,10 @@ def add_navigation(page, name, prefix):
         '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close menu" tabindex="-1" hidden></button>',
     ))
     page = page.replace('</header>', '</header>\n' + rail, 1)
-    mobile_tabs = (
-        ("home", "Home", "", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5Z"/></svg>'),
-        ("learn", "Learn", "sessions.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5C4 5.4 4.9 4.5 6 4.5h5c1.1 0 2 .9 2 2v13c0-.8-.7-1.5-1.5-1.5H6c-1.1 0-2-.9-2-2v-9.5Zm16 0c0-1.1-.9-2-2-2h-3c-1.1 0-2 .9-2 2v13c0-.8.7-1.5 1.5-1.5H18c1.1 0 2-.9 2-2v-9.5Z"/></svg>'),
-        ("create", "Create", "media.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.4L20 11l-5.4 2.6L12 19l-2.6-5.4L4 11l5.4-2.6L12 3Z"/></svg>'),
-        ("play", "Play", "games.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="11" rx="4"/><path d="M8 10.5v4M6 12.5h4M15.5 11.5h.01M17.5 13.5h.01"/></svg>'),
-        ("chat", "Chat", "community.html", '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 18.5 4 21l3.2-.9A8.5 8.5 0 1 0 5 18.5Z"/></svg>'),
-    )
     tab_links = []
     dock_links = []
-    for pillar, tab_label, target_route, icon_svg in mobile_tabs:
+    for pillar, tab_label, target_route, icon in MAIN_AREAS:
+        icon_svg = place_icon(icon, prefix)
         active_attribute = ' aria-current="page"' if active_pillar == pillar else ''
         tab_links.append(
             f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attribute}>{icon_svg}<span>{tab_label}</span></a>'
@@ -353,6 +382,9 @@ def add_activity(page, prefix="./"):
     return page.replace("</head>", f"""  <link rel="stylesheet" href="{prefix}activity.css">
   <link rel="stylesheet" href="{prefix}theme.css">
   <link rel="stylesheet" href="{prefix}custom-look.css">
+  <link rel="stylesheet" href="{prefix}game-look.css">
+  <script type="module" src="{prefix}living-background.js"></script>
+  <script type="module" src="{prefix}game-feel.js"></script>
   <script type="module" src="{prefix}theme.js"></script>
   <script type="module" src="{prefix}offline.js"></script>
   <script type="module" src="{prefix}activity-loader.js"></script>

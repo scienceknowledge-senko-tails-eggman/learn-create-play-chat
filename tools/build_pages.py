@@ -25,7 +25,7 @@ STATIC_FILES = (
     "games-table.js", "governance.css", "governance.js", "homepage-customizer.css", "homepage-customizer.js",
     "i18n.js", "language-practice.json", "language-tools.css", "languages.js", "learning-progress.js",
     "lessons.json", "library.css", "media-url.js", "motion.js", "offline-store.js",
-    "offline-sync.js", "religion.css", "religion.js", "religions.json", "scene.js", "scroll-panel.js",
+    "offline-sync.js", "religion.css", "religion.js", "religions.json", "front-views.js", "scene.js", "scroll-panel.js",
     "town-square.css", "town-square.js", "usage-meter.css", "usage-meter.js", "youtube-player.js", "youtube.css",
 )
 SITE_URL = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))["siteUrl"]

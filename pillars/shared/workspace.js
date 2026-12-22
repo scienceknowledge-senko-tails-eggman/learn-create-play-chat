@@ -5,6 +5,8 @@
  * Pillar & branch: Shared Core (used by all 5 pillars on main)
  * Connects to: ./custom-look.js, ./theme.js, and every pillar HTML page.
  */
+import { buildGraphicsPanel } from './graphics-panel.js';
+import { t } from './i18n.js';
 import { revealPanel } from './scroll-panel.js';
 import {
   applyCustomLook,
@@ -24,6 +26,7 @@ const focusExit = document.getElementById('workspace-focus-exit');
 const shade = document.getElementById('workspace-shade');
 const jumpButton = document.getElementById('workspace-jump');
 const lookButton = document.getElementById('workspace-look');
+const graphicsButton = document.getElementById('workspace-graphics');
 const partyButton = document.getElementById('workspace-party');
 const sidebarCloseButton = document.getElementById('workspace-sidebar-close');
 const sidebarSearch = document.getElementById('workspace-search');
@@ -454,7 +457,7 @@ function createLookStudioDialog() {
   closeButton.addEventListener('click', () => dialog.close());
   head.append(title, closeButton);
 
-  /* 4 clean tabs so the studio stays calm and uncluttered */
+  /* 5 clean tabs so the studio stays calm and uncluttered */
   const tabBar = document.createElement('div');
   tabBar.className = 'look-studio-tabs';
   tabBar.setAttribute('role', 'tablist');
@@ -575,13 +578,17 @@ function createLookStudioDialog() {
   sensorySection.append(sensoryHeading, sensoryRow);
   layoutPanel.append(layoutHeading, layoutGrid, sensorySection);
 
-  /* Tab 3: Wallpaper (7 built-in + custom photo upload + blur/fade) */
+  /* Tab 3: Wallpaper (built-in choices + custom photo upload + blur/fade) */
   const wallpaperTab = buildWallpaperPanel(customLook, handleLookChange);
 
   /* Tab 4: Skin & Motion (7 skins + 5 animation styles + corners + reset) */
   const skinMotionTab = buildSkinMotionPanel(customLook, handleLookChange, handleResetAll);
 
+  /* Tab 5: Graphics & sound (picture quality, art style, sound volume) */
+  const graphicsTab = buildGraphicsPanel();
+
   const tabs = [
+    ['graphics', t('Graphics & sound'), graphicsTab.panel],
     ['colors', 'Colors', colorsPanel],
     ['wallpaper', 'Wallpaper', wallpaperTab.panel],
     ['skin', 'Skin & Motion', skinMotionTab.panel],
@@ -620,6 +627,7 @@ function createLookStudioDialog() {
     motionQuickButton.setAttribute('aria-pressed', String(root.hasAttribute('data-reduced-motion')));
     wallpaperTab.sync();
     skinMotionTab.sync();
+    graphicsTab.sync();
   }
 
   dialog.append(head, tabBar, body);
@@ -630,8 +638,8 @@ function createLookStudioDialog() {
   });
   window.addEventListener('lcpc:theme-changed', syncDialogState);
 
-  selectTab('colors');
-  dialog.openStudio = () => {
+  dialog.openStudio = (tab = 'colors') => {
+    selectTab(tab);
     Object.assign(customLook, loadCustomLook());
     syncDialogState();
     dialog.showModal();
@@ -639,12 +647,13 @@ function createLookStudioDialog() {
   return dialog;
 }
 
-function openLookStudio() {
+function openLookStudio(tab) {
   if (!lookDialog) lookDialog = createLookStudioDialog();
-  lookDialog.openStudio();
+  lookDialog.openStudio(tab);
 }
 
-lookButton?.addEventListener('click', openLookStudio);
+lookButton?.addEventListener('click', () => openLookStudio());
+graphicsButton?.addEventListener('click', () => openLookStudio('graphics'));
 
 /* ==========================================================================
    Quick-Jump Command Palette (Cmd/Ctrl+K)
@@ -668,6 +677,7 @@ function collectFeatures() {
       href: link.getAttribute('href') || './',
       pillar: link.dataset.pillar || 'learn',
       keywords: (link.dataset.keywords || '').toLowerCase(),
+      icon: link.querySelector('.place-icon'),
       current: link.getAttribute('aria-current') === 'page',
     });
   }
@@ -682,9 +692,6 @@ function createQuickJumpItem(item, selected, onHover) {
   if (selected) link.classList.add('is-selected');
   if (item.current) link.setAttribute('aria-current', 'page');
 
-  const dot = document.createElement('span');
-  dot.className = 'quick-jump-dot';
-  dot.setAttribute('aria-hidden', 'true');
 
   const title = document.createElement('span');
   title.className = 'quick-jump-title';
@@ -694,7 +701,8 @@ function createQuickJumpItem(item, selected, onHover) {
   tag.className = 'quick-jump-tag';
   tag.textContent = PILLAR_LABELS[item.pillar] || item.pillar;
 
-  link.append(dot, title, tag);
+  if (item.icon) link.append(item.icon.cloneNode(true));
+  link.append(title, tag);
   link.addEventListener('mouseenter', onHover);
   return link;
 }
@@ -784,7 +792,8 @@ function createQuickJumpDialog() {
   const foot = document.createElement('div');
   foot.className = 'quick-jump-foot';
   const actions = [
-    ['Colors & Layout', openLookStudio],
+    ['Colors & Layout', () => openLookStudio()],
+    ['Graphics & sound', () => openLookStudio('graphics')],
     ['Work together', toggleParty],
     ['Tools', () => setTools(true)],
     ['Focus Mode', () => setFocusMode(!focusMode)],
@@ -963,7 +972,7 @@ root.setAttribute('data-workspace-ready', '');
 applyCustomLook(customLook, false);
 renderWorkspaceNavigation();
 mountHomeStages();
-for (const button of [sections, topbar, focus, jumpButton, lookButton, partyButton]) {
+for (const button of [sections, topbar, focus, jumpButton, lookButton, partyButton, graphicsButton]) {
   if (button) button.hidden = false;
 }
 if (!document.documentElement.hasAttribute('data-vercel') && partyButton) partyButton.hidden = true;

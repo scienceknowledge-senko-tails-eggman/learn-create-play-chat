@@ -626,6 +626,7 @@ html[data-site-motion="off"] *::after {
   border: 1px solid rgba(128, 128, 148, 0.28);
   background-color: var(--theme-canvas, #f6f8fc);
 }
+.wallpaper-preview-box[data-wp="living"] { background: linear-gradient(#2f86e8, #bfe6ff 55%, #58b84e 56%, #3f9e4d); }
 .wallpaper-preview-box[data-wp="dots"] {
   background-image: radial-gradient(var(--theme-accent, #2653c7) 1.5px, transparent 1.6px);
   background-size: 10px 10px;

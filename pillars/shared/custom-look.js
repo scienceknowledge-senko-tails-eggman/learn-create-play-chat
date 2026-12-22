@@ -11,6 +11,7 @@ const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const WALLPAPERS = [
+  { id: 'living', name: 'Living World', desc: 'A moving 3D world in every area' },
   { id: 'none', name: 'None', desc: 'Default style backdrop' },
   { id: 'arcade-grid', name: 'Arcade Grid', desc: 'Retro game grid' },
   { id: 'scanlines', name: 'CRT Lines', desc: 'Soft arcade monitor lines' },
@@ -23,6 +24,7 @@ export const WALLPAPERS = [
 ];
 
 export const SKINS = [
+  { id: 'world', name: 'Game World', desc: 'Big colourful game buttons' },
   { id: 'arcade', name: 'Retro Arcade', desc: 'Classic game buttons & frames' },
   { id: 'retro', name: '8-Bit Pixel', desc: 'Sharp 0px pixel corners' },
   { id: 'default', name: 'Clean Modern', desc: 'Smooth rounded cards' },
@@ -48,13 +50,17 @@ export const RADII = [
 ];
 
 const DEFAULT_LOOK = {
-  wallpaper: 'none',
-  skin: 'arcade',
+  wallpaper: 'living',
+  skin: 'world',
   motion: 'calm',
   radius: 'normal',
   blur: 4,
   dim: 50,
 };
+
+// Looks saved before the game worlds existed have no version. Their old starting look moves to the new one.
+export const LOOK_VERSION = 2;
+const OLD_START = { wallpaper: 'none', skin: 'arcade' };
 
 const VALID_WALLPAPERS = new Set([...WALLPAPERS.map(wallpaper => wallpaper.id), 'photo']);
 const VALID_SKINS = new Set(SKINS.map(skin => skin.id));
@@ -78,6 +84,9 @@ function safeWrite(key, value) {
 export function loadCustomLook() {
   let raw = {};
   try { raw = JSON.parse(safeRead(LOOK_KEY) || '{}') || {}; } catch { raw = {}; }
+  if (raw.version !== LOOK_VERSION) {
+    for (const [part, oldChoice] of Object.entries(OLD_START)) if (raw[part] === oldChoice) delete raw[part];
+  }
   const blur = Number.isFinite(Number(raw.blur)) ? Math.min(16, Math.max(0, Number(raw.blur))) : DEFAULT_LOOK.blur;
   const dim = Number.isFinite(Number(raw.dim)) ? Math.min(85, Math.max(10, Number(raw.dim))) : DEFAULT_LOOK.dim;
   return {
@@ -121,7 +130,7 @@ export function applyCustomLook(look, persist = false) {
   }
 
   if (persist) {
-    safeWrite(LOOK_KEY, JSON.stringify({ ...look, wallpaper }));
+    safeWrite(LOOK_KEY, JSON.stringify({ ...look, wallpaper, version: LOOK_VERSION }));
   }
 }
 

@@ -42,6 +42,31 @@
     </div>
   </header>
 
+  <section class="world-map" id="world-map" data-at="home" aria-labelledby="world-map-title">
+    <div class="world-map-field" id="world-map-field" role="application" aria-label="Island map. Arrow keys walk, Enter goes in."></div>
+    <div class="world-map-words">
+      <h1 id="world-map-title">Learn Create Play Chat</h1>
+      <p>Walk to an island, or pick a place below.</p>
+      <div class="world-map-scores">
+        <span class="world-map-stars" id="world-map-stars" role="img" aria-label="Stars to find">★ 0/10</span>
+        <a class="world-map-enter" id="world-map-enter" href="./sessions.html" hidden>Go in</a>
+      </div>
+      <p class="world-map-news" id="world-map-news" role="status"></p>
+    </div>
+    <div class="world-map-pad" id="world-map-pad" role="group" aria-label="Walk">
+      <button type="button" data-way="ArrowUp" aria-label="Walk up">▲</button>
+      <button type="button" data-way="ArrowLeft" aria-label="Walk left">◀</button>
+      <button type="button" data-way="ArrowRight" aria-label="Walk right">▶</button>
+      <button type="button" data-way="ArrowDown" aria-label="Walk down">▼</button>
+    </div>
+    <nav class="world-map-places" aria-label="Choose a place">
+      <a class="place-tile is-big" data-area="learn" href="./sessions.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#explore"/></svg><span>Learn</span><small>14 living 3D topics</small></a>
+      <a class="place-tile is-big" data-area="create" href="./media.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#create"/></svg><span>Create</span><small>Games, art, video and music</small></a>
+      <a class="place-tile is-big" data-area="play" href="./games.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#games"/></svg><span>Play</span><small>Chess, retro games and more</small></a>
+      <a class="place-tile is-big" data-area="chat" href="./community.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#chat"/></svg><span>Chat</span><small>Talk and hang out</small></a>
+    </nav>
+  </section>
+
   <main class="shell" id="main" tabindex="-1">
     <div id="library">
       <div class="homepage-controls-bar" id="homepage-controls-bar"></div>

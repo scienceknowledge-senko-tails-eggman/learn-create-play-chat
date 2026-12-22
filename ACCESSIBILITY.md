@@ -15,7 +15,8 @@ We aim to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www
 - Simple font
 - Clearer button outlines
 - Show captions
-- Turn off sound effects
+- Turn off sound effects (also the speaker button in the top bar)
+- Plain background, or Graphics & sound → Still picture or Colours only, to stop the moving world behind the page
 - Turn off music
 
 Your choices are saved in your browser and follow you to every page.

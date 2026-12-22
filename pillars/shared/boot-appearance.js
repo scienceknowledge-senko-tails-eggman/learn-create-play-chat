@@ -179,17 +179,22 @@
     /* Apply custom wallpaper, skin, motion & corners before first paint */
     let customLook = {};
     try { customLook = JSON.parse(read('lcpc:custom-look') || '{}') || {}; } catch { customLook = {}; }
+    // Looks saved before the game worlds existed have no version. Keep in step with custom-look.js.
+    if (customLook.version !== 2) {
+      if (customLook.wallpaper === 'none') delete customLook.wallpaper;
+      if (customLook.skin === 'arcade') delete customLook.skin;
+    }
     const photo = read('lcpc:custom-wallpaper-img') || '';
     const validPhoto = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo);
-    const validWallpaper = new Set(['none', 'arcade-grid', 'scanlines', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
-    const validSkin = new Set(['arcade', 'default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
+    const validWallpaper = new Set(['living', 'none', 'arcade-grid', 'scanlines', 'dots', 'grid', 'waves', 'stars', 'aurora', 'stripes', 'photo']);
+    const validSkin = new Set(['world', 'arcade', 'default', 'glass', 'retro', 'paper', 'neon', 'soft', 'comic']);
     const validMotion = new Set(['calm', 'bouncy', 'floating', 'glow', 'off']);
     const validRadius = new Set(['sharp', 'normal', 'round']);
 
-    let wallpaper = validWallpaper.has(customLook.wallpaper) ? customLook.wallpaper : 'none';
+    let wallpaper = validWallpaper.has(customLook.wallpaper) ? customLook.wallpaper : 'living';
     if (wallpaper === 'photo' && !validPhoto) wallpaper = 'none';
     if (wallpaper !== 'none') html.dataset.siteWallpaper = wallpaper;
-    const chosenSkin = validSkin.has(customLook.skin) ? customLook.skin : 'arcade';
+    const chosenSkin = validSkin.has(customLook.skin) ? customLook.skin : 'world';
     if (chosenSkin !== 'default') html.dataset.siteSkin = chosenSkin;
     if (validMotion.has(customLook.motion) && customLook.motion !== 'calm') html.dataset.siteMotion = customLook.motion;
     if (validRadius.has(customLook.radius) && customLook.radius !== 'normal') html.dataset.siteRadius = customLook.radius;

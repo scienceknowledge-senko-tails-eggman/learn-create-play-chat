@@ -67,12 +67,12 @@ The bar at the top of every page has:
 - **Home, Learn, Create, Play, Chat:** go straight to each area.
 - **Apps:** download the apps.
 - **Search** (or press ⌘K / Ctrl+K): find any page or tool.
-- **Look:** change colours, wallpaper, skin, motion, and page layout. The default look is a retro arcade. There are also themes for game consoles and characters (PlayStation, Xbox, Nintendo, Sega, Sonic, Mario, Master Chief, Samus).
+- **Look:** change colours, wallpaper, skin, motion, and page layout. The starting look is **Game World**: a moving 3D world behind every page, big colourful buttons, and sound effects. **Graphics & sound** has the picture quality (automatic, or six levels), 8 art styles, and the sound volume. There are also themes for game consoles and characters (PlayStation, Xbox, Nintendo, Sega, Sonic, Mario, Master Chief, Samus).
 - **Together:** make a private room with friends.
 - **Nav & Tools:** language, who is online, music, offline download, and accessibility settings.
 - **Focus:** hide the extra bars so you see less on screen.
 
-The home page opens on the **Town Square**. Choose **Explore** to see the welcome area and the four main areas. You can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
+The home page opens on a **playable island map**. Walk with the arrow keys or WASD, tap where you want to go, or use the four big buttons. The **Town Square** is right below it. Choose **Explore** to see the welcome area and the four main areas. You can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
 
 ## What you can do
 

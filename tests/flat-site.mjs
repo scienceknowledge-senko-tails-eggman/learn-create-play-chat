@@ -35,7 +35,7 @@ export async function flatSite(context) {
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'vendor'));
   await writeFile(join(root, 'package.json'), '{"type":"module"}');
-  for (const pillar of ['shared', 'learn', 'create', 'chat']) {
+  for (const pillar of ['shared', 'home', 'learn', 'create', 'chat']) {
     for (const name of await readdir('pillars/' + pillar)) if (name.endsWith('.js')) await copyFile(`pillars/${pillar}/${name}`, join(root, name));
   }
   // Translations need a page, so tests read the English text.
