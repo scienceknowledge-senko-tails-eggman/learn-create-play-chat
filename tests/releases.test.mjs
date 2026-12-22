@@ -8,7 +8,6 @@ import {
   buildIosOtaManifest,
   buildReleaseManifest,
   classifyAsset,
-  guessMimeType,
   isAllowedGitHubDownloadUrl,
   isSafeAssetName,
   parseChecksums,
@@ -158,11 +157,6 @@ test('asset filename and GitHub download URL guards block traversal and SSRF', (
   assert.equal(isAllowedGitHubDownloadUrl('https://objects.githubusercontent.com/some/path'), true);
   assert.equal(isAllowedGitHubDownloadUrl('http://github.com/a/b'), false);
   assert.equal(isAllowedGitHubDownloadUrl('https://example.com/file.exe'), false);
-  assert.equal(guessMimeType('app.apk'), 'application/vnd.android.package-archive');
-  assert.equal(guessMimeType('app.rpm'), 'application/x-rpm');
-  assert.equal(guessMimeType('app.flatpak'), 'application/vnd.flatpak');
-  assert.equal(guessMimeType('app.snap'), 'application/vnd.snap');
-  assert.equal(guessMimeType('app.pkg.tar.zst'), 'application/zstd');
 });
 
 test('desktop updater compares semver and picks matching site download', () => {

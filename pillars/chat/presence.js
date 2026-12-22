@@ -44,7 +44,7 @@ function sectionFromPath(pathname) {
   return pathname.slice(1).replace(/\.html$/, '');
 }
 
-export function getPresencePrivacyMode() {
+function getPresencePrivacyMode() {
   try {
     const saved = localStorage.getItem(PRIVACY_KEY);
     return VALID_PRIVACY.has(saved) ? saved : 'auto';
@@ -53,7 +53,7 @@ export function getPresencePrivacyMode() {
   }
 }
 
-export function setPresencePrivacyMode(mode) {
+function setPresencePrivacyMode(mode) {
   const safe = VALID_PRIVACY.has(mode) ? mode : 'auto';
   try {
     localStorage.setItem(PRIVACY_KEY, safe);

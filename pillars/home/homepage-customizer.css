@@ -43,20 +43,6 @@
   background: var(--theme-surface, #ffffff);
 }
 
-.homepage-shortcuts-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 12px;
-}
-
-.homepage-shortcuts-head h2 {
-  margin: 0;
-  font-size: 1.15rem;
-}
-
 .homepage-personal-note {
   margin: 0 0 14px;
   padding: 11px 14px;
@@ -66,40 +52,6 @@
   color: var(--text, #221f2b);
   font-size: .94rem;
   line-height: 1.5;
-}
-
-.homepage-shortcuts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
-  gap: 10px;
-}
-
-.homepage-shortcut-card {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 13px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--line, #e5e0e9);
-  background: var(--theme-bg, #faf9f6);
-  text-decoration: none;
-  color: var(--text, #28233a);
-  transition: transform .16s ease, border-color .16s ease;
-}
-
-.homepage-shortcut-card:hover,
-.homepage-shortcut-card:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--home-accent, var(--purple, #5334a3));
-}
-
-.homepage-shortcut-card strong {
-  font-size: .94rem;
-}
-
-.homepage-shortcut-card small {
-  font-size: .8rem;
-  color: var(--muted, #605773);
 }
 
 #library[data-hero-style="compact"] .hero {
@@ -307,14 +259,4 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .homepage-shortcut-card {
-    transition: none;
-  }
-  .homepage-shortcut-card:hover,
-  .homepage-shortcut-card:focus-visible {
-    transform: none;
-  }
 }

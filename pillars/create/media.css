@@ -10,6 +10,8 @@
 .create-head h1 { margin: 0; font-size: clamp(1.9rem, 5vw, 3rem); }
 .create-head p { margin: .3rem 0 0; color: var(--muted); }
 .create-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .8rem; margin-block: 1.2rem 2rem; }
+/* Holds the space until the tiles are drawn, so the page does not jump. */
+.create-tiles:empty { min-height: 330px; }
 .create-tile { display: grid; align-content: end; gap: .15rem; min-height: 158px; padding: 1rem; border-radius: 22px; text-decoration: none; color: #fff; text-shadow: 0 1px 3px #0009; background: linear-gradient(150deg, var(--kind), color-mix(in srgb, var(--kind) 48%, #15122b)); transition: transform .16s, box-shadow .16s; }
 .create-tile:is(:hover, :focus-visible) { transform: translateY(-4px) rotate(-.6deg); box-shadow: 0 16px 30px color-mix(in srgb, var(--kind) 38%, transparent); }
 .create-tile strong { font-size: 1.2rem; }
@@ -153,12 +155,14 @@
 
 @media (max-width: 900px) {
   .create-tiles { grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); }
+  .create-tiles:empty { min-height: 670px; }
   .studio, .game-layout, .composer-details { grid-template-columns: minmax(0, 1fr); }
   .studio { padding: .3rem; }
   .studio-side { max-height: none; }
 }
 @media (max-width: 560px) {
   .create-tiles, .create-work { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+  .create-tiles:empty { min-height: 760px; }
   .create-tile { min-height: 142px; padding: .8rem; }
   .studio-add, .composer-add, .game-palette { flex-wrap: nowrap; overflow-x: auto; padding-block-end: .5rem; }
   .studio-add > *, .composer-add > *, .game-palette > * { flex: none; }

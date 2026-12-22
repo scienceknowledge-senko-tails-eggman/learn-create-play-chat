@@ -9,6 +9,7 @@ This folder holds the small set of shared building blocks used across **Home, Le
 
 | Area | Files | What it does |
 | --- | --- | --- |
+| **Every page's start** | `site.js`, `site.css` | One list of the shared scripts and one list of the shared styles. Add a new site-wide file here. `tools/bundle_site.mjs` packs each page into small files, so pages open faster |
 | **Workspace & Navigation** | `workspace.js`, `workspace.css`, `navigation.css`, `layouts.css`, `playground.css`, `experiences.css` | Top bar, sidebar, quick-jump search, Focus Mode, and page layout modes |
 | **Look Studio & Themes** | `theme.js`, `theme.css`, `custom-look.js`, `custom-look.css`, `boot-appearance.js` | Built-in themes in 4 groups (Arcade & retro, Game consoles, Game heroes, Simple colors), custom 3/4/5-color builder, wallpapers, skins, and animations |
 | **Game World look** | `game-look.css`, `game-feel.js`, `game-sounds.js`, `game-icons.svg`, `game-title.woff2`, `game-text.woff2` | Area colours, place tiles, buttons, sparks, sound effects, icons, and the two fonts (`FONT-LICENSES.txt`) |

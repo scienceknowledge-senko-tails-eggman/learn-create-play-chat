@@ -35,7 +35,7 @@ export const SKINS = [
   { id: 'comic', name: 'Bold Comic', desc: 'Thick outline & shadow' },
 ];
 
-export const MOTIONS = [
+const MOTIONS = [
   { id: 'calm', name: 'Calm', desc: 'Gentle smooth motion' },
   { id: 'bouncy', name: 'Bouncy', desc: 'Playful spring bounce' },
   { id: 'floating', name: 'Floating', desc: 'Slow soft floating' },
@@ -43,7 +43,7 @@ export const MOTIONS = [
   { id: 'off', name: 'Off', desc: 'No animations' },
 ];
 
-export const RADII = [
+const RADII = [
   { id: 'sharp', name: 'Sharp' },
   { id: 'normal', name: 'Normal' },
   { id: 'round', name: 'Very Round' },
@@ -99,7 +99,7 @@ export function loadCustomLook() {
   };
 }
 
-export function loadSavedPhotoUrl() {
+function loadSavedPhotoUrl() {
   const saved = safeRead(WALLPAPER_IMAGE_KEY);
   return saved && SAFE_DATA_IMAGE_RE.test(saved) ? saved : '';
 }

@@ -130,6 +130,9 @@ def add_metadata(page, name):
         '<meta name="referrer" content="same-origin">',
         '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>',
         '<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">',
+        # Fetch the letters early, so words do not change shape after the page shows.
+        '<link rel="preload" href="/game-title.woff2" as="font" type="font/woff2" crossorigin>',
+        '<link rel="preload" href="/game-text.woff2" as="font" type="font/woff2" crossorigin>',
         '<link rel="icon" href="/favicon.ico" sizes="any">',
         '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
         '<link rel="manifest" href="/manifest.webmanifest">',
@@ -350,19 +353,12 @@ def add_navigation(page, name, prefix):
     if 'accessibility.css' not in page:
         page = page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}accessibility.css">\n'
                             f'  <script src="{prefix}accessibility.js" defer></script>\n</head>', 1)
-    page = page.replace("</head>", f'  <script type="module" src="{prefix}access-tools.js"></script>\n</head>', 1)
     page = page.replace("<head>", f'<head>\n  <script src="{prefix}boot-appearance.js"></script>', 1)
     page = page.replace("<body>", '<body>\n  <div class="site-wallpaper-layer" id="site-wallpaper-layer" aria-hidden="true"></div>\n  <div class="route-progress-bar" id="route-progress-bar" aria-hidden="true"></div>', 1)
     page = page.replace("<body>", f'<body><a class="watch-shortcut" href="{prefix}watch.html">Watch view</a>', 1)
-    return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}navigation.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}playground.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}workspace.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}layouts.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}experiences.css">\n'
-                        f'  <link rel="stylesheet" href="{prefix}device-badge.css">\n'
-                        f'  <script type="module" src="{prefix}workspace.js"></script>\n'
-                        f'  <script type="module" src="{prefix}presence.js"></script>\n'
-                        f'  <script type="module" src="{prefix}music.js"></script>\n</head>', 1)
+    # site.css and site.js bring in everything that all pages share.
+    return page.replace("</head>", f'  <link rel="stylesheet" href="{prefix}site.css">\n'
+                        f'  <script type="module" src="{prefix}site.js"></script>\n</head>', 1)
 
 
 def add_discovery_files(destination):
@@ -376,19 +372,6 @@ def add_discovery_files(destination):
     llms_file = ROOT / "llms.txt"
     if llms_file.is_file():
         shutil.copy2(llms_file, destination / "llms.txt")
-
-
-def add_activity(page, prefix="./"):
-    return page.replace("</head>", f"""  <link rel="stylesheet" href="{prefix}activity.css">
-  <link rel="stylesheet" href="{prefix}theme.css">
-  <link rel="stylesheet" href="{prefix}custom-look.css">
-  <link rel="stylesheet" href="{prefix}game-look.css">
-  <script type="module" src="{prefix}living-background.js"></script>
-  <script type="module" src="{prefix}game-feel.js"></script>
-  <script type="module" src="{prefix}theme.js"></script>
-  <script type="module" src="{prefix}offline.js"></script>
-  <script type="module" src="{prefix}activity-loader.js"></script>
-</head>""", 1)
 
 
 def subject_preview():
@@ -413,7 +396,7 @@ def render_vercel(name):
     if name == "community.html":
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
-    return add_activity(add_navigation(add_metadata(page, name), name, "./"))
+    return add_navigation(add_metadata(page, name), name, "./")
 
 
 def render(name, platform, docs):
@@ -484,8 +467,7 @@ def build(platform):
         godot_page = destination / "games" / "godot" / "index.html"
         page = godot_page.read_text(encoding="utf-8").replace('<html lang="en">', '<html lang="en" data-vercel data-experience="godot">')
         name = "games/godot/index.html"
-        page = add_navigation(add_metadata(page, name), name, "../../")
-        godot_page.write_text(add_activity(page, "../../"), encoding="utf-8")
+        godot_page.write_text(add_navigation(add_metadata(page, name), name, "../../"), encoding="utf-8")
         return
 
     for route_name in ("account.html", "commons.html"):

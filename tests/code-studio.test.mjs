@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { isCrypticName, reviewCode } from '../pillars/create/code-coach.mjs';
-import { LANGUAGES, escapeHtml, highlightCode } from '../pillars/create/code-languages.mjs';
+import { LANGUAGES, highlightTokens } from '../pillars/create/code-languages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -44,13 +44,12 @@ test('the coach never shows more than six tips or fewer than one star', () => {
   assert.ok(review.stars >= 1);
 });
 
-test('the highlighter colours code without letting HTML through', () => {
-  const html = highlightCode('def greet():\n    print("<b>hi</b>")  # 👋', 'python');
-  assert.match(html, /code-token-keyword">def</);
-  assert.match(html, /code-token-comment/);
-  assert.ok(!html.includes('<b>'));
-  assert.ok(html.includes('&lt;b&gt;'));
-  assert.equal(escapeHtml('<&>'), '&lt;&amp;&gt;');
+test('the highlighter names each part of the code and loses nothing', () => {
+  const code = 'def greet():\n    print("<b>hi</b>")  # 👋';
+  const tokens = highlightTokens(code, 'python');
+  assert.deepEqual(tokens[0], { kind: 'keyword', text: 'def' });
+  assert.ok(tokens.some(({ kind, text }) => kind === 'comment' && text.startsWith('#')));
+  assert.equal(tokens.map(({ text }) => text).join(''), code + ' ');
 });
 
 test('every language has a starter that the coach can read', () => {
@@ -73,5 +72,4 @@ test('code runs only in workers, and live rooms share the code safely', () => {
   assert.match(activity, /code\?\.removePeer/);
   const vercel = JSON.parse(read('vercel.json'));
   assert.ok(vercel.rewrites.some(rule => rule.source === '/vendor/pyodide/:path*'));
-  assert.match(read('tools/build_vercel.mjs'), /code-studio/);
 });

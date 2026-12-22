@@ -413,12 +413,6 @@ dialog[open] {
   background: var(--p-soft, var(--theme-tint, #eaeef7));
   color: var(--p-accent, var(--purple, #3f528c));
 }
-.dock-divider {
-  width: 1px;
-  height: 30px;
-  background: var(--line, #e2dcd1);
-  margin-inline: 2px;
-}
 
 /* ==========================================================================
    LAYOUT 1: SANCTUARY — Floating Pill Top Island + Detached Floating Drawer
@@ -553,11 +547,6 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
   [data-site-layout="bento"][data-experience="home"] #library > .governance-announcement {
     grid-column: 1 / 8;
   }
-  [data-site-layout="bento"][data-experience="home"] #library > .idea-strip {
-    grid-column: 8 / -1;
-    margin-block: 0;
-    align-content: center;
-  }
   [data-site-layout="bento"] .subject-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
@@ -567,13 +556,6 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
     align-items: center;
     gap: 14px;
     min-height: 132px;
-  }
-  [data-site-layout="bento"] .subject-art {
-    width: 140px;
-    height: 100%;
-    min-height: 98px;
-    flex: none;
-    aspect-ratio: 4 / 3;
   }
 }
 [data-site-layout="bento"] .playground-destinations a {
@@ -742,13 +724,6 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
   box-shadow: none;
   border: 1px solid var(--line, #ded8cc);
 }
-[data-site-layout="editorial"] .subject-category > h3 {
-  background: transparent;
-  border-inline-start: 0;
-  border-bottom: 1.5px solid var(--line, #dcd5c9);
-  border-radius: 0;
-  padding-inline: 0;
-}
 
 /* ==========================================================================
    LAYOUT 5: WORKSPACE RAIL — Deep Pro IDE Split Sidebar + Compact Studio Chrome
@@ -811,7 +786,6 @@ html[data-site-layout="bento"]:not([data-site-theme], [data-high-contrast]) {
 [data-focus-mode] .workspace-bar,
 [data-focus-mode] .mobile-tab-bar,
 [data-focus-mode] .desktop-dock,
-[data-focus-mode] .idea-strip,
 [data-focus-mode] .site-footer,
 [data-focus-mode] .homepage-controls-bar,
 [data-focus-mode] .governance-announcement {

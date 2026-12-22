@@ -16,7 +16,7 @@ const TYPES = {
   png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', wav: 'audio/wav', mp3: 'audio/mpeg',
   ogg: 'audio/ogg', opus: 'audio/ogg', m4a: 'audio/mp4', mp4: 'video/mp4', webm: 'video/webm',
 };
-export const fileType = (file) => file.mediaType || file.blob?.type || TYPES[file.name.split('.').pop().toLowerCase()] || '';
+const fileType = (file) => file.mediaType || file.blob?.type || TYPES[file.name.split('.').pop().toLowerCase()] || '';
 export const fileFamily = (file) => fileType(file).split('/')[0];
 
 /* The file itself. Files of your own posts are kept on this device for offline use. */

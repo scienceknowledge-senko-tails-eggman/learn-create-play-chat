@@ -117,14 +117,13 @@ html[data-site-theme]:not([data-high-contrast]) {
 
 /* Keep labels paired with their surface across EVERY component and dialog, including dark themes. */
 [data-site-theme]:not([data-high-contrast]) :is(
-  .site-header, .skip-link, .preferences-panel, .subject-card, .lesson-panel, .page .card, .room-panel,
-  .tool-card, .game-panel, .game-console, .session-card, .studio-shell, .studio-dialog, .activity-panel,
-  .tradition-card, .scripture-section, .study-note, dialog, .entry-card, .upload-panel, .feedback-item,
+  .site-header, .skip-link, .preferences-panel, .subject-card, .page .card, .room-panel,
+  .tool-card, .game-panel, .game-console, .session-card, .activity-panel,
+  .tradition-card, .study-note, dialog,
   .sticky-board, .homepage-dialog, .homepage-shortcuts-section, .governance-announcement, .downloads-section,
   .downloads-tip, .checksum-row, .usage-meter, .usage-option,
   .device-privacy-dialog, .quick-jump-dialog, .layout-picker-dialog, .playground-sidebar,
-  .workspace-bar, .mobile-tab-bar, .desktop-dock, .sanctuary-tabs
-) {
+  .workspace-bar, .mobile-tab-bar, .desktop-dock) {
   background: var(--theme-surface);
   color: var(--theme-surface-ink);
   border-color: var(--line);
@@ -137,17 +136,15 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(
-  .hero, .lesson-header, .tools-header, .session-intro, .studio-header, .room-sidebar, .voice-intro,
-  .voice-captions, .message.helper, .room-empty, .subject-category > :is(h2, h3), .web-tool-card,
-  .downloads-tip, .round-feedback, .sticky-board .study-note, .course-card, .reply-content, .message-list, .hero-visual,
-  .studio-preview, .completion-status, .upload-hero, .religion-header, .passage-card blockquote,
-  .notebook-preview, .tabletop-panel, .listening-track, .media-timeline li, .usage-card,
-  .homepage-sync-pill, .homepage-preview-banner, .homepage-personal-note, .homepage-shortcut-card,
-  .homepage-section-row, .homepage-shortcut-chip, .homepage-saved-card, .homepage-tab-btn,
-  .governance-bar, .governance-rule-pill, .governance-filter, .proposal-card, .proposal-rollout,
-  .governance-log-item, .proposal-log-wrap, .governance-countdown-box, .proposal-countdown,
+  .hero, .tools-header, .session-intro, .room-sidebar, .voice-intro,
+  .voice-captions, .message.helper, .room-empty, .web-tool-card,
+  .downloads-tip, .round-feedback, .sticky-board .study-note, .reply-content, .message-list, .hero-visual, .religion-header, .passage-card blockquote,
+  .notebook-preview, .tabletop-panel, .listening-track, .usage-card,
+  .homepage-sync-pill, .homepage-preview-banner, .homepage-personal-note,
+  .homepage-section-row, .homepage-shortcut-chip, .homepage-tab-btn, .proposal-card, .proposal-rollout,
+  .governance-log-item, .proposal-countdown,
   .downloads-pill, .downloads-native-banner, .downloads-recommended, .downloads-filter-bar,
-  .downloads-filter-pill, .downloads-platform-card, .downloads-file-row, .downloads-guide-box,
+  .downloads-filter-pill,
   .device-privacy-card, .device-privacy-preview, .playground-destinations a, .layout-option-card,
   .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn,
   .top-nav-filter, .site-navigation[data-active-category="all"] .top-nav-group
@@ -161,19 +158,17 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(
-  .hero-copy > p, .lesson-header > p, .studio-header > p, .section-kicker, .card-subject, .card-arrow,
+  .hero-copy > p, .section-kicker,
   .room-kind, .room-item, .room-icon, .room-section h3, .room-hidden-label, .hidden-toggle,
   .room-description, .room-empty, .message-meta strong, .composer label, .voice-intro p, .composer-note,
-  .tool-status, .session-status, .studio-hint, .game-status, .reply-mode,
-  .governance-bar h2, .governance-mini-summary, .governance-mini-progress, .proposal-attribution,
+  .tool-status, .session-status, .game-status, .reply-mode, .proposal-attribution,
   .proposal-summary, .proposal-stage, .proposal-pct, .playground-destinations small,
   .downloads-header p, .downloads-recommended p, .downloads-native-banner p
 ) { color: var(--text); }
 
 [data-site-theme]:not([data-high-contrast]) :is(
   .community-status, dialog .dialog-error, .tool-status[data-error],
-  .session-status.session-error, .upload-danger
-) {
+  .session-status.session-error) {
   color: color-mix(in srgb, #f26b6b 76%, var(--theme-surface-ink));
 }
 
@@ -187,34 +182,12 @@ html[data-site-theme]:not([data-high-contrast]) {
   border-bottom-color: var(--line);
 }
 
-[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface {
-  background: var(--theme-tint);
-  color: var(--theme-surface-ink);
-  border-color: var(--line);
-}
-[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface[data-result="correct"] {
-  background: color-mix(in srgb, #1f9d68 22%, var(--theme-surface));
-  border-color: #24a870;
-  color: var(--theme-surface-ink);
-}
-[data-site-theme]:not([data-high-contrast]) .lesson-drop-surface[data-result="retry"] {
-  background: color-mix(in srgb, #d98218 22%, var(--theme-surface));
-  border-color: #e09128;
-  color: var(--theme-surface-ink);
-}
-[data-site-theme]:not([data-high-contrast]) .lesson-drag-ghost {
-  background: var(--theme-surface);
-  color: var(--theme-surface-ink);
-  border-color: var(--theme-accent);
-}
-
 [data-site-theme]:not([data-high-contrast]) :is(
-  .primary, .submit, .brand-mark, .brand-icon, .reply-icon,
+  .primary, .submit, .brand-mark,
   .site-theme-dialog [data-personal], .site-theme-dialog [data-room-apply],
-  .game-link[aria-current], .format-buttons [aria-pressed="true"], .tool-button[aria-pressed="true"],
-  .upload-button[aria-pressed="true"], .listening-track[aria-pressed="true"], .download-link.is-primary,
-  .homepage-tab-btn[aria-selected="true"], .governance-filter[aria-pressed="true"],
-  .downloads-filter-pill.is-active, .sanctuary-tab[aria-selected="true"],
+  .game-link[aria-current], .tool-button[aria-pressed="true"], .listening-track[aria-pressed="true"], .download-link.is-primary,
+  .homepage-tab-btn[aria-selected="true"],
+  .downloads-filter-pill.is-active,
   .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"],
   .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"],
   .top-nav-filter[aria-pressed="true"]
@@ -225,10 +198,10 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(
-  .preferences summary, .format-buttons button:not([aria-pressed="true"]), .activity-choice,
+  .preferences summary,
   .secondary, .tool-button:not([aria-pressed="true"]), .session-secondary, .game-button,
   .game-link:not([aria-current]), .ai-provider-button, .examples button,
-  .vote-btn, .download-link:not(.is-primary), .upload-button:not([aria-pressed="true"]),
+  .vote-btn, .download-link:not(.is-primary),
   .usage-flip-button, .language-picker, .discussion textarea,
   input:not([type=color], [type=radio], [type=checkbox], [type=range]), select, textarea,
   .homepage-field input[type="text"], .homepage-field textarea, .homepage-field select
@@ -277,9 +250,6 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 [data-site-theme]:not([data-high-contrast]) :is(.chess-cell, .sudoku-cell) { color: #28233a; }
-[data-site-theme]:not([data-high-contrast]) .hero-art span {
-  background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface));
-}
 [data-site-theme]:not([data-high-contrast]) .brand-mark i { background: var(--theme-accent-ink); }
 [data-site-theme]:not([data-high-contrast]) :is(input[type=checkbox], input[type=radio], input[type=range]) {
   accent-color: var(--theme-accent);

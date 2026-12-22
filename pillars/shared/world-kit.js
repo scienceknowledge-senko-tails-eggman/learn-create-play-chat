@@ -58,7 +58,7 @@ void main() {
   gl_FragColor = vec4(colour, 1.0);
 }`;
 
-export const pickRandom = (list, seed) => list[Math.floor(steadyRandom(seed) * list.length)];
+const pickRandom = (list, seed) => list[Math.floor(steadyRandom(seed) * list.length)];
 
 // The same seed always gives the same number, so a world looks the same on every visit.
 export function steadyRandom(seed) {

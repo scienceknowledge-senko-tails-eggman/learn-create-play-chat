@@ -42,7 +42,9 @@ export default async function launch(request, response) {
   const { app, name, token, network } = request.body || {};
   if (app === 'close' || app === 'network') {
     if (!/^shared-[a-f0-9]{24}$/.test(name) || typeof token !== 'string') return response.status(400).end();
-    const instance = await Sandbox.get({ name });
+    const instance = await Sandbox.get({ name }).catch(() => null);
+    // The session has already ended, or never existed.
+    if (!instance) return response.status(404).end();
     if (!safeDigestEqual(instance.tags?.owner, digest(token))) return response.status(403).end();
     if (app === 'close') {
       await instance.stop();

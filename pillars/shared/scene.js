@@ -32,10 +32,10 @@ function drawProceduralPattern(context, kind, primary, secondary) {
     }
     return;
   }
-  if (kind === 'retroGrid' || kind === 'blueprint') {
-    const step = kind === 'blueprint' ? 16 : 24;
-    context.lineWidth = kind === 'blueprint' ? 1 : 2;
-    context.globalAlpha = kind === 'blueprint' ? 0.34 : 0.45;
+  if (kind === 'retroGrid') {
+    const step = 24;
+    context.lineWidth = 2;
+    context.globalAlpha = 0.45;
     for (let i = 0; i <= size; i += step) {
       context.beginPath();
       context.moveTo(i, 0);
@@ -43,13 +43,6 @@ function drawProceduralPattern(context, kind, primary, secondary) {
       context.moveTo(0, i);
       context.lineTo(size, i);
       context.stroke();
-    }
-    return;
-  }
-  if (kind === 'wood') {
-    context.globalAlpha = 0.2;
-    for (let y = 0; y < size; y += 10) {
-      context.fillRect(0, y, size, 3);
     }
     return;
   }
@@ -61,32 +54,6 @@ function drawProceduralPattern(context, kind, primary, secondary) {
       context.moveTo(0, i * 18);
       context.bezierCurveTo(size * 0.3, i * 18 + 14, size * 0.7, i * 18 - 12, size, i * 18 + 6);
       context.stroke();
-    }
-    return;
-  }
-  if (kind === 'tactile') {
-    context.globalAlpha = 0.5;
-    for (let y = 12; y < size; y += 24) {
-      for (let x = 12; x < size; x += 24) {
-        context.beginPath();
-        context.arc(x, y, 5, 0, Math.PI * 2);
-        context.fill();
-      }
-    }
-    return;
-  }
-  if (kind === 'soil') {
-    const step = 16;
-    context.fillStyle = '#4cb963';
-    context.fillRect(0, 0, size, 24);
-    context.fillStyle = secondary;
-    for (let y = 24; y < size; y += step) {
-      for (let x = 0; x < size; x += step) {
-        if ((x * 3 + y * 5) % 48 === 0) {
-          context.globalAlpha = 0.38;
-          context.fillRect(x, y, step, step);
-        }
-      }
     }
     return;
   }
@@ -113,7 +80,7 @@ function drawProceduralPattern(context, kind, primary, secondary) {
   context.strokeRect(2, 2, size - 4, size - 4);
 }
 
-export function proceduralTexture(kind, primary, secondary = '#ffffff') {
+function proceduralTexture(kind, primary, secondary = '#ffffff') {
   if (typeof document === 'undefined') return null;
   const key = `${kind}|${primary}|${secondary}`;
   if (textures.has(key)) return textures.get(key);
@@ -127,7 +94,7 @@ export function proceduralTexture(kind, primary, secondary = '#ffffff') {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.RepeatWrapping;
   texture.wrapT = THREE.RepeatWrapping;
-  if (kind === 'pixel' || kind === 'soil' || kind === 'retroGrid') {
+  if (kind === 'pixel' || kind === 'retroGrid') {
     texture.magFilter = THREE.NearestFilter;
     texture.minFilter = THREE.NearestFilter;
   }
@@ -141,13 +108,6 @@ export function texturedBox(kind, primary, secondary, x, y, z, width = 1, height
   const options = { color: map ? '#ffffff' : primary, roughness, metalness };
   if (map) options.map = map;
   return mesh(new THREE.BoxGeometry(width, height, depth), primary, x, y, z, new THREE.MeshStandardMaterial(options));
-}
-
-export function texturedCylinder(kind, primary, secondary, x, y, z, radius = 0.5, height = 1, { roughness = 0.55, metalness = 0.12, segments = 24 } = {}) {
-  const map = proceduralTexture(kind, primary, secondary);
-  const options = { color: map ? '#ffffff' : primary, roughness, metalness };
-  if (map) options.map = map;
-  return mesh(new THREE.CylinderGeometry(radius, radius, height, segments), primary, x, y, z, new THREE.MeshStandardMaterial(options));
 }
 
 export function tagInteractive(node, hitAction, hint = '') {
@@ -228,22 +188,6 @@ export const glowBall = (color, x, y, z, radius = 0.22, emissiveIntensity = 0.85
       metalness: 0.1,
     }),
   );
-export const glassCylinder = (color, x, y, z, radius = 0.5, height = 1, opacity = 0.34, radiusBottom = radius) =>
-  mesh(
-    new THREE.CylinderGeometry(radius, radiusBottom, height, 24),
-    color,
-    x,
-    y,
-    z,
-    new THREE.MeshStandardMaterial({
-      color,
-      transparent: true,
-      opacity,
-      roughness: 0.15,
-      metalness: 0.1,
-      depthWrite: false,
-    }),
-  );
 export const shinyBox = (color, x, y, z, width = 1, height = 1, depth = 1, emissiveIntensity = 0.18) =>
   mesh(
     new THREE.BoxGeometry(width, height, depth),
@@ -259,14 +203,6 @@ export const shinyBox = (color, x, y, z, width = 1, height = 1, depth = 1, emiss
       metalness: 0.35,
     }),
   );
-
-export function beam(color, from, to, thickness = 0.12) {
-  const delta = new THREE.Vector3(...to).sub(new THREE.Vector3(...from));
-  const node = box(color, 0, 0, 0, thickness, delta.length(), thickness);
-  node.position.copy(new THREE.Vector3(...from).addScaledVector(delta, 0.5));
-  node.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize());
-  return node;
-}
 
 export function textSprite(text, accent = '#341f58') {
   const canvas = document.createElement('canvas');

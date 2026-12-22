@@ -29,7 +29,7 @@ async function pictureOf(blob) {
 }
 
 /* One moment of a 3D world as a picture. */
-export function worldCover(makeWorld, style, time = 2.4) {
+function worldCover(makeWorld, style, time = 2.4) {
   const painter = createPainter();
   try {
     const world = makeWorld(painter.renderer);

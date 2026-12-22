@@ -21,7 +21,7 @@ const DRAFT_WAIT_MS = 1200;
 const SUBJECTS = ['Technology', 'Robotics', 'Engineering', 'Math', 'Science', 'Farming', 'Autism', 'ADHD', 'Healthcare', 'Philosophy', 'Education', 'Color vision', 'Hearing access', 'Vision access', 'Art', 'Music', 'Stories', 'Fun'];
 
 /* The photos, videos and sounds of one post. */
-export function createFiles(saved = []) {
+function createFiles(saved = []) {
   const list = new Map(saved.map((file) => [file.id, file]));
   const get = (id) => list.get(id);
   return {

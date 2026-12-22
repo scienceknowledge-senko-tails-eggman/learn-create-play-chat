@@ -16,7 +16,7 @@ let openShared = () => {};
  * A post as separate small records, so two people editing different blocks never undo each other.
  * Whiteboard marks are also separate, so everyone can draw at the same time.
  */
-export function postRecords({ kind, subject, topic, blocks }) {
+function postRecords({ kind, subject, topic, blocks }) {
   const records = new Map([['kind', kind], ['subject', subject], ['topic', topic], ['order', JSON.stringify(blocks.map((block) => block.id))]]);
   for (const block of blocks) {
     if (block.type !== 'board') { records.set('block:' + block.id, JSON.stringify(block)); continue; }
@@ -26,7 +26,7 @@ export function postRecords({ kind, subject, topic, blocks }) {
   return records;
 }
 
-export function postFromRecords(records) {
+function postFromRecords(records) {
   const read = (key) => { try { return JSON.parse(records.get(key)); } catch { return null; } };
   const saved = [...records.keys()].filter((key) => key.startsWith('block:')).map((key) => key.slice('block:'.length));
   const listed = read('order') || [];

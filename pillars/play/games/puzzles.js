@@ -38,7 +38,7 @@ export const sudokuPeers = Array.from({ length: 81 }, (_, index) => {
   ));
 });
 
-export function candidates(board, index) {
+function candidates(board, index) {
   const used = new Set(sudokuPeers[index].map((other) => board[other]));
   return digits.filter((digit) => !used.has(digit));
 }
@@ -109,7 +109,7 @@ export function matching(first, second) {
   return first && second && first.kind === second.kind && first.column === second.column && first.index === second.index;
 }
 
-export function validCardMove(state, source, destination) {
+function validCardMove(state, source, destination) {
   if (!source || !destination) return false;
   const from = pile(state, source);
   const to = pile(state, destination);

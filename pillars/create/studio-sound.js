@@ -265,7 +265,7 @@ export async function renderSound(project, getBlob) {
 }
 
 /* A WAV file: a 44-byte description, then the sound samples. */
-export function writeWave(buffer) {
+function writeWave(buffer) {
   const channels = buffer.numberOfChannels;
   const bytes = buffer.length * channels * 2;
   const view = new DataView(new ArrayBuffer(44 + bytes));

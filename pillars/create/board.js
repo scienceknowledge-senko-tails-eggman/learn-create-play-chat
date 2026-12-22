@@ -11,7 +11,7 @@ export const BOARD_HEIGHT = 1000;
 const MAX_MARKS = 1500;
 const MAX_POINTS = 600;
 
-export const BRUSHES = {
+const BRUSHES = {
   pen: { name: 'Pen', icon: '✒️' },
   marker: { name: 'Marker', icon: '🖍️' },
   spray: { name: 'Spray', icon: '💨' },

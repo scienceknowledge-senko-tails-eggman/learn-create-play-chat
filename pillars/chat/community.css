@@ -3,8 +3,10 @@
 .community-heading { margin-top: 27px; }
 .community-heading h1 { font-size: clamp(2.1rem, 5.2vw, 3.4rem); margin: 0; }
 .community-heading p { margin: 8px 0 0; color: var(--muted); line-height: 1.5; }
-.community-status { color: #883d37; margin: 0; }
-.community-status:not(:empty) { margin-top: 13px; }
+/* These sizes hold the space while rooms load, so the page does not jump. */
+.community-status { min-height: 1.5em; margin: 8px 0 0; color: #883d37; }
+#shared-rooms:empty { min-height: 230px; }
+#voice-rooms:empty { min-height: 92px; }
 
 .community-layout {
   display: grid;
