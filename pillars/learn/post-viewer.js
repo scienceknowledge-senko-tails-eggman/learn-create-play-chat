@@ -16,7 +16,7 @@ import { youtubeFrame, youtubeSelection, youtubeWatchUrl } from './youtube-playe
 const LIVE_AT_ONCE = 1;
 
 /* Writes plain text with simple marks: "# heading", "- list", "> quote", **bold** and web links. */
-export function writeWords(root, text) {
+function writeWords(root, text) {
   let list;
   for (const line of String(text).split('\n')) {
     const trimmed = line.trim();

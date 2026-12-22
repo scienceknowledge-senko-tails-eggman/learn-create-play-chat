@@ -10,7 +10,7 @@ import { t } from './i18n.js';
 const PREFS_KEY = 'lcpc:device-badge-prefs';
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export const OS_META = {
+const OS_META = {
   windows: { label: 'Windows', color: '#0078D4' },
   macos: { label: 'macOS', color: '#5856D6' },
   linux: { label: 'Linux', color: '#E95420' },
@@ -20,7 +20,7 @@ export const OS_META = {
   unknown: { label: 'Device', color: '#7A718B' },
 };
 
-export const DISTRO_COLORS = {
+const DISTRO_COLORS = {
   ubuntu: '#E95420',
   arch: '#1793D1',
   'arch linux': '#1793D1',
@@ -41,7 +41,7 @@ export const DISTRO_COLORS = {
   gentoo: '#54487A',
 };
 
-export const LINUX_DISTRO_OPTIONS = [
+const LINUX_DISTRO_OPTIONS = [
   '',
   'Ubuntu',
   'Arch Linux',
@@ -61,7 +61,7 @@ export const LINUX_DISTRO_OPTIONS = [
   'Gentoo',
 ];
 
-export const BROWSER_META = {
+const BROWSER_META = {
   'native-app': { label: 'Native App', color: '#6040AE' },
   chrome: { label: 'Chrome', color: '#4285F4' },
   brave: { label: 'Brave', color: '#FB542B' },
@@ -107,7 +107,7 @@ function normalizePrefs(raw) {
   };
 }
 
-export function readDevicePrefs() {
+function readDevicePrefs() {
   try {
     const raw = localStorage.getItem(PREFS_KEY);
     return normalizePrefs(raw ? JSON.parse(raw) : DEFAULT_PREFS);
@@ -116,7 +116,7 @@ export function readDevicePrefs() {
   }
 }
 
-export function saveDevicePrefs(next) {
+function saveDevicePrefs(next) {
   const safe = normalizePrefs(next);
   try {
     localStorage.setItem(PREFS_KEY, JSON.stringify(safe));
@@ -301,7 +301,7 @@ async function detectBrowser(userAgent, userAgentData) {
 
 let cachedDetectedPromise = null;
 
-export function detectRawDevice() {
+function detectRawDevice() {
   if (cachedDetectedPromise) return cachedDetectedPromise;
   cachedDetectedPromise = (async () => {
     const native = globalThis.lcpcNative || null;
@@ -426,7 +426,7 @@ export function sanitizeIncomingDevice(raw) {
   return badge;
 }
 
-export function deviceDotColor(device) {
+function deviceDotColor(device) {
   if (!device?.os) return OS_META.unknown.color;
   if (device.os === 'linux' && device.distro) {
     const key = device.distro.toLowerCase();
@@ -441,7 +441,7 @@ export function deviceDotColor(device) {
   return OS_META[device.os]?.color || OS_META.unknown.color;
 }
 
-export function formatArchLabel(os, arch) {
+function formatArchLabel(os, arch) {
   if (!arch) return '';
   if (os === 'ios') return '';
   if (os === 'macos') {
@@ -570,7 +570,7 @@ export function createDeviceBadge(rawDevice, { compact = false } = {}) {
   return badge;
 }
 
-export async function syncDeviceToServer() {
+async function syncDeviceToServer() {
   const payload = await buildOutgoingDevicePayload();
   try {
     await request('/api/session', {});

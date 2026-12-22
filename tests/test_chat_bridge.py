@@ -156,5 +156,14 @@ class ChatBridgeTest(unittest.TestCase):
             hosted_voice.token(self.db, "guest", {"room": "discord"})
 
 
+    def test_fast_sends_in_the_sites_own_rooms_are_limited(self):
+        self.db.execute("INSERT INTO rooms VALUES ('own','Own room','shared','member')")
+        for _ in range(chat_bridge.SITE_MESSAGES_PER_MINUTE):
+            server.post_message(self.db, "guest", {"room": "own", "message": "Hello"})
+        with self.assertRaises(server.ApiError) as limit:
+            server.post_message(self.db, "guest", {"room": "own", "message": "Hello"})
+        self.assertEqual(limit.exception.status, 429)
+
+
 if __name__ == "__main__":
     unittest.main()

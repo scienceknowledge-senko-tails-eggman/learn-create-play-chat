@@ -43,6 +43,7 @@ DISCORD_PAGE = 50
 KEPT_MESSAGES = 200
 LONGEST_MESSAGE = 4000
 MESSAGES_PER_MINUTE = 10
+SITE_MESSAGES_PER_MINUTE = 30
 # Discord marks ordinary messages as 0 and replies as 19. Others are notices, like "joined the server".
 DISCORD_PERSON_TYPES = (0, 19)
 TELEGRAM_ATTACHMENTS = {
@@ -204,12 +205,12 @@ def refresh_discord(connect, room):
     return True
 
 
-def check_sending_limit(db, room, user):
+def check_sending_limit(db, room, user, limit=MESSAGES_PER_MINUTE):
     since = int((time.time() - 60) * 1000)
     sent = db.execute("SELECT COUNT(*) FROM messages JOIN message_profiles profile ON profile.message = messages.id "
                       "WHERE messages.room = ? AND profile.user = ? AND messages.created > ?",
                       (room, user, since)).fetchone()[0]
-    if sent >= MESSAGES_PER_MINUTE:
+    if sent >= limit:
         raise ApiError(429, "You are sending messages quickly. Wait a minute, then try again.")
 
 

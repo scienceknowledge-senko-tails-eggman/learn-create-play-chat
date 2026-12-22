@@ -229,7 +229,6 @@ class SiteGuardrailTests(unittest.TestCase):
         for selector in (
             ".vote-btn",
             ".download-link",
-            ".upload-button",
             ".usage-meter",
             ".tabletop-panel",
             ".listening-track",
@@ -243,7 +242,7 @@ class SiteGuardrailTests(unittest.TestCase):
         self.assertNotIn("#submit-status[data-error]", feedback_css)
         self.assertNotIn("#list-status[data-error]", feedback_css)
         theme_css = (ROOT / "pillars" / "shared" / "theme.css").read_text(encoding="utf-8")
-        for selector in (".tool-status[data-error]", ".session-status.session-error", ".upload-danger"):
+        for selector in (".tool-status[data-error]", ".session-status.session-error"):
             self.assertIn(selector, theme_css, f"Dark theme error color missing for {selector}")
 
     def test_tool_form_input_styles_do_not_style_checkboxes_or_radios(self):
@@ -257,7 +256,7 @@ class SiteGuardrailTests(unittest.TestCase):
     def test_serverless_upstream_fetches_set_timeouts(self):
         for api_file in ("plan-usage.mjs", "releases.mjs"):
             source = (ROOT / "api" / api_file).read_text(encoding="utf-8")
-            self.assertIn("AbortSignal?.timeout", source, f"api/{api_file} must set an upstream fetch timeout")
+            self.assertIn("AbortSignal.timeout", source, f"api/{api_file} must set an upstream fetch timeout")
 
     def test_books_lesson_fetch_checks_response_ok(self):
         books_source = (ROOT / "pillars" / "learn" / "books.js").read_text(encoding="utf-8")

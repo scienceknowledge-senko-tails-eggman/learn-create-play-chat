@@ -64,7 +64,7 @@ export function stylePicker(current, onChoose) {
 }
 
 /* Buttons and sliders for a game. Kept in place while playing, so a slider never loses focus. */
-export function gameControls(root, act) {
+function gameControls(root, act) {
   let shown = new Map();
   return (controls) => {
     // A new level clears the row, so its buttons are made again even when they have the same names.

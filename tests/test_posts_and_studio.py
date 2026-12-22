@@ -19,6 +19,7 @@ class PostTests(unittest.TestCase):
         self.db.row_factory = sqlite3.Row
         self.db.execute("CREATE TABLE sessions (id TEXT PRIMARY KEY, name TEXT)")
         self.db.execute("INSERT INTO sessions VALUES ('maker', 'Mia')")
+        self.db.execute("CREATE TABLE connected_accounts (user TEXT, provider TEXT)")
         self.db.executescript(uploads.SCHEMA)
 
     def save(self, kind, subject, files=(), content="Hello"):
@@ -47,6 +48,20 @@ class PostTests(unittest.TestCase):
         self.assertEqual(set(science), {"game"})
         self.assertTrue(science["game"]["cover"])
         self.assertIsNone(self.shown()["book"]["cover"])
+
+    def vote_to_delete(self, user, post):
+        return uploads.react(self.db, user, {"id": post, "kind": "votes", "active": True})
+
+    def test_guests_cannot_vote_to_delete_but_github_accounts_can(self):
+        post = self.save("game", "Science")["id"]
+        with self.assertRaises(ApiError) as refused:
+            self.vote_to_delete("guest", post)
+        self.assertEqual(refused.exception.status, 403)
+        for number in range(uploads.DELETE_VOTES):
+            self.assertIn("game", self.shown())
+            self.db.execute("INSERT INTO connected_accounts VALUES (?, 'github')", (f"member{number}",))
+            self.vote_to_delete(f"member{number}", post)
+        self.assertNotIn("game", self.shown())
 
     def test_long_posts_fit_and_too_long_posts_are_refused(self):
         self.save("article", "", content="a" * uploads.MAX_CONTENT)

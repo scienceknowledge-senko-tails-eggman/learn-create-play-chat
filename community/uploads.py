@@ -7,6 +7,7 @@ import time
 import unicodedata
 
 from api_validation import ApiError, text
+from identity import github_linked
 from sync_data import identifier as sync_identifier
 
 MIB = 1024 * 1024
@@ -283,6 +284,9 @@ def react(db, user, data):
         raise ApiError(400, INVALID)
     if not entry["public"] or entry["owner"] == user:
         raise ApiError(403, "Only visitors can react to public entries.")
+    # Guests can open many sessions, so deletion votes need GitHub: one account, one vote.
+    if kind == "votes" and active and not github_linked(db, user):
+        raise ApiError(403, "Sign in with GitHub on the Account page to vote.")
     if active:
         changed = db.execute("INSERT OR IGNORE INTO learning_reactions VALUES (?, ?, ?)",
                              (entry["id"], user, kind)).rowcount

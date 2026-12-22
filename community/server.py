@@ -278,6 +278,7 @@ def post_message(db, user, data):
     body = text(data, "message", 1500)
     if data.get("helper") is not None:
         raise ApiError(400, "Reload the page to use the live AI helper.")
+    chat_bridge.check_sending_limit(db, room["id"], user, chat_bridge.SITE_MESSAGES_PER_MINUTE)
     name = db.execute("SELECT name FROM sessions WHERE id = ?", (user,)).fetchone()["name"]
     add_message(db, room["id"], name, body, "person", user)
     return read_messages(db, user, data)
@@ -474,7 +475,6 @@ def voice_leave(db, user, data):
         voice_audio.discard(peer)
         voice_cameras.stop(peer)
     return {}
-
 
 
 def voice_camera(db, user, data):

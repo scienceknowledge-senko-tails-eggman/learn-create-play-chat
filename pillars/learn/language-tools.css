@@ -49,7 +49,7 @@ dialog :is(input:where(:not([type="checkbox"], [type="radio"], [type="range"], [
 [data-high-contrast] :is(.tool-button, .tool-form input, .tool-form select, .tool-card textarea) { border-color: #222; }
 html[dir="rtl"] .preferences-panel { right: auto; left: 0; }
 html[dir="rtl"] .skip-link { left: auto; right: 12px; }
-html[dir="rtl"] :is(.score-table th, .score-table td, .room-item, .activity-choice) { text-align: right; }
+html[dir="rtl"] :is(.score-table th, .score-table td, .room-item) { text-align: right; }
 @media (max-width: 800px) {
   .tools-layout { grid-template-columns: minmax(0, 1fr); }
 }

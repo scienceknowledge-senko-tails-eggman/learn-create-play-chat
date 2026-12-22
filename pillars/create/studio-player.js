@@ -128,8 +128,6 @@ export async function savePicture(project, getBlob, { time = 0, type = 'image/pn
   } finally { compositor.destroy(); }
 }
 
-export const saveSound = renderSound;
-
 /* A small player for posts: picture, play button, time line and full view. */
 export function createScenePlayer(root, saved, files) {
   const project = readProject(saved);

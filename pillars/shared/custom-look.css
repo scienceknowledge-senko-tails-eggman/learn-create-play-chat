@@ -225,12 +225,12 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-sidebar {
 /* Arcade Cabinet Panels & Cartridge Cards */
 html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  #library .hero, .idea-strip, .room-panel, .room-sidebar, .game-hero, .game-panel,
-  .game-console, .lesson-panel, .lesson-header, .tools-header, .studio-header,
-  .session-intro, .upload-hero, .religion-header, .listening-header, .youtube-header,
-  .homepage-shortcuts-section, .downloads-platform-card, .downloads-recommended,
-  .downloads-native-banner, .proposal-card, .entry-card, .upload-panel, .study-note,
-  .tradition-card, .web-tool-card, .session-card, .studio-shell, .layout-picker-dialog,
+  #library .hero, .room-panel, .room-sidebar, .game-hero, .game-panel,
+  .game-console, .tools-header,
+  .session-intro, .religion-header, .listening-header, .youtube-header,
+  .homepage-shortcuts-section, .downloads-recommended,
+  .downloads-native-banner, .proposal-card, .study-note,
+  .tradition-card, .web-tool-card, .session-card, .layout-picker-dialog,
   .quick-jump-dialog, .site-theme-dialog, .device-privacy-dialog, .downloads-tip, .tabletop-panel
 ) {
   border-radius: 6px;
@@ -261,9 +261,9 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .destination-art i {
 /* Tactile Pressable Arcade Buttons & HUD Controls */
 html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
-  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .vote-btn, .download-link, .top-nav-filter,
   .workspace-control, .workspace-location,
-  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
   .downloads-filter-pill, .dock-item[aria-current], .mobile-tab[aria-current]
 ) {
   border-radius: 5px;
@@ -277,9 +277,9 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar :is(.work
 }
 html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
-  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .vote-btn, .download-link, .top-nav-filter,
   .workspace-control, .workspace-location,
-  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
   .downloads-filter-pill
 ):hover {
   transform: translate(-1px, -1px);
@@ -287,9 +287,9 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
 }
 html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
-  .vote-btn, .download-link, .upload-button, .top-nav-filter,
+  .vote-btn, .download-link, .top-nav-filter,
   .workspace-control, .workspace-location,
-  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn, .governance-filter,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
   .downloads-filter-pill
 ):active {
   transform: translate(2px, 2px);
@@ -301,33 +301,8 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .learn-hub-tabs {
   border: 2px solid var(--arcade-border);
   box-shadow: 3px 3px 0 var(--arcade-shadow);
 }
-html[data-site-skin="arcade"]:not([data-high-contrast]) :is(.learn-hub-tab, .level-picker button) {
+html[data-site-skin="arcade"]:not([data-high-contrast]) .learn-hub-tab {
   border-radius: 4px;
-}
-html[data-site-skin="arcade"]:not([data-high-contrast]) .level-picker button {
-  border-width: 2px;
-  border-color: var(--arcade-border);
-  box-shadow: 2px 2px 0 var(--arcade-shadow);
-}
-html[data-site-skin="arcade"]:not([data-high-contrast]) .subject-category > :is(h2, h3) {
-  border-radius: 4px;
-  border-block: 2px solid var(--arcade-border);
-  border-inline-end: 2px solid var(--arcade-border);
-  box-shadow: 3px 3px 0 var(--arcade-shadow);
-}
-html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tabs {
-  border-radius: 6px;
-  border: 2px solid var(--arcade-border);
-  box-shadow: 3px 3px 0 var(--arcade-shadow);
-  padding: 3px;
-}
-html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tab {
-  border-radius: 4px;
-  border: 1.5px solid transparent;
-}
-html[data-site-skin="arcade"]:not([data-high-contrast]) .sanctuary-tab[aria-selected="true"] {
-  border-color: var(--arcade-border);
-  box-shadow: 2px 2px 0 var(--arcade-shadow);
 }
 
 /* Crisp Arcade Badges & Pixel Meters */
@@ -340,10 +315,6 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
   letter-spacing: .04em;
   font-weight: 800;
 }
-html[data-site-skin="arcade"]:not([data-high-contrast]) :is(.usage-bar, .proposal-bar) {
-  border-radius: 3px;
-  border: 1.5px solid var(--arcade-border);
-}
 html[data-site-skin="arcade"]:not([data-high-contrast]) .route-progress-bar {
   height: 4px;
 }
@@ -351,14 +322,14 @@ html[data-site-skin="arcade"]:not([data-high-contrast]) .route-progress-bar {
 /* Retro Console HUD Typography (body text stays clean sans-serif; Simple Font overrides cleanly) */
 html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(
   h1, h2, h3, .brand, .workspace-location, .workspace-capsule-link, .workspace-control,
-  .sanctuary-tab, .top-nav-filter, .primary, .game-link, .playground-destinations strong,
+  .top-nav-filter, .primary, .game-link, .playground-destinations strong,
   .proposal-badge, .download-badge, .arch-tag, .downloads-pill, .quick-jump-tag
 ) {
   font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   letter-spacing: -.015em;
 }
 html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(
-  .workspace-capsule-link, .sanctuary-tab, .top-nav-filter, .downloads-pill
+  .workspace-capsule-link, .top-nav-filter, .downloads-pill
 ) {
   text-transform: uppercase;
   font-size: .82rem;
@@ -368,9 +339,9 @@ html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]
 /* Honor reduced-motion settings inside Retro Arcade skin */
 html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"]) :is(
   .playground-destinations a, .primary, .submit, .tool-button, .secondary, .game-button,
-  .game-link, .vote-btn, .download-link, .upload-button, .sanctuary-tab, .top-nav-filter,
+  .game-link, .vote-btn, .download-link, .top-nav-filter,
   .workspace-control, .workspace-capsule-link, .workspace-location, .sensory-quick-btn,
-  .look-choice-card, .homepage-tab-btn, .governance-filter, .downloads-filter-pill
+  .look-choice-card, .homepage-tab-btn, .downloads-filter-pill
 ) {
   transition: none !important;
   transform: none !important;
@@ -380,9 +351,8 @@ html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"]
 html[data-site-skin="glass"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
   .playground-destinations a, .workspace-bar, .playground-sidebar,
-  .desktop-dock, .mobile-tab-bar, .sanctuary-tabs, .room-panel, .room-sidebar,
-  .game-panel, .lesson-panel, .homepage-shortcuts-section, .idea-strip
-) {
+  .desktop-dock, .mobile-tab-bar, .room-panel, .room-sidebar,
+  .game-panel, .homepage-shortcuts-section) {
   background: color-mix(in srgb, var(--theme-surface, #ffffff) 72%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   backdrop-filter: blur(18px) saturate(1.25);
@@ -393,14 +363,13 @@ html[data-site-skin="glass"]:not([data-high-contrast]) :is(
 /* Skin: Retro / Pixel (Sharp 0px corners, bold 2px edges, hard 4px arcade shadows) */
 html[data-site-skin="retro"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, .primary, .tool-button, .workspace-control,
-  .sanctuary-tabs, .sanctuary-tab, #library .hero, .idea-strip, .room-panel, .room-sidebar
+  .playground-destinations a, .primary, .tool-button, .workspace-control, #library .hero, .room-panel, .room-sidebar
 ) {
   border-radius: 0 !important;
 }
 html[data-site-skin="retro"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, .idea-strip, .room-panel
+  .playground-destinations a, .room-panel
 ) {
   border: 2px solid var(--theme-accent, var(--purple, #2653c7));
   box-shadow: 4px 4px 0 var(--theme-accent, var(--purple, #2653c7));
@@ -413,7 +382,7 @@ html[data-site-skin="retro"]:not([data-high-contrast]) :is(h1, h2, h3, .workspac
 /* Skin: Paper (Calm flat book paper, serif headings, subtle hairlines) */
 html[data-site-skin="paper"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, #library .hero, .idea-strip, .room-panel, .room-sidebar
+  .playground-destinations a, #library .hero, .room-panel, .room-sidebar
 ) {
   border-radius: 8px;
   box-shadow: none !important;
@@ -426,8 +395,7 @@ html[data-site-skin="paper"]:not([data-high-contrast]) :is(h1, h2, h3, h4, .work
 /* Skin: Neon Glow (Luminous accent glow around cards, buttons & chrome) */
 html[data-site-skin="neon"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, .workspace-bar, .desktop-dock, .sanctuary-tabs
-) {
+  .playground-destinations a, .workspace-bar, .desktop-dock) {
   border: 1.5px solid var(--theme-accent, var(--purple, #2653c7));
   box-shadow:
     0 0 18px color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 28%, transparent),
@@ -440,7 +408,7 @@ html[data-site-skin="neon"]:not([data-high-contrast]) .primary {
 /* Skin: Soft Pill (Extra-round 28px pillowy cloud surfaces) */
 html[data-site-skin="soft"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, #library .hero, .idea-strip, .room-panel, .room-sidebar
+  .playground-destinations a, #library .hero, .room-panel, .room-sidebar
 ) {
   border-radius: 28px;
   box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08);
@@ -452,7 +420,7 @@ html[data-site-skin="soft"]:not([data-high-contrast]) :is(.primary, .tool-button
 /* Skin: Comic / Bold (Chunky high-contrast borders + offset graphic shadows) */
 html[data-site-skin="comic"]:not([data-high-contrast]) :is(
   .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter,
-  .playground-destinations a, #library .hero, .idea-strip, .room-panel
+  .playground-destinations a, #library .hero, .room-panel
 ) {
   border: 2.5px solid var(--text, #141418);
   box-shadow: 5px 5px 0 var(--text, #141418);
@@ -464,10 +432,10 @@ html[data-site-skin="comic"]:not([data-high-contrast]) :is(.primary, .tool-butto
 }
 
 /* Custom Card Corner Override */
-html[data-site-radius="sharp"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
+html[data-site-radius="sharp"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero) {
   border-radius: 2px;
 }
-html[data-site-radius="round"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero, .idea-strip) {
+html[data-site-radius="round"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .playground-destinations a, #library .hero) {
   border-radius: 28px;
 }
 
@@ -484,7 +452,7 @@ html[data-site-radius="round"]:not([data-high-contrast]) :is(.subject-card, .too
 }
 
 /* Bouncy spring hover & click feel */
-html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .sanctuary-tab, .dock-item, .mobile-tab) {
+html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .dock-item, .mobile-tab) {
   transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s ease, background-color .16s ease;
 }
 html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.subject-card, .playground-destinations a):hover {
@@ -527,11 +495,11 @@ html[data-site-motion="off"] *::after {
   }
   html[data-site-skin="arcade"] :is(
     .playground-destinations a, .primary, .submit, .tool-button, .secondary, .game-button,
-    .game-link, .vote-btn, .download-link, .upload-button, .sanctuary-tab, .top-nav-filter,
+    .game-link, .vote-btn, .download-link, .top-nav-filter,
     .workspace-control, .workspace-capsule-link, .workspace-location, .sensory-quick-btn,
-    .look-choice-card, .homepage-tab-btn, .governance-filter, .downloads-filter-pill
+    .look-choice-card, .homepage-tab-btn, .downloads-filter-pill
   ),
-  html[data-site-motion="bouncy"] :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .sanctuary-tab, .dock-item, .mobile-tab) {
+  html[data-site-motion="bouncy"] :is(.subject-card, .playground-destinations a, .primary, .tool-button, .workspace-control, .dock-item, .mobile-tab) {
     transition: none !important;
     transform: none !important;
   }

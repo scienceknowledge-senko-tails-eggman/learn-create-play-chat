@@ -14,7 +14,7 @@ html {
 button, a, summary, input[type="checkbox"], input[type="radio"], select {
   touch-action: manipulation;
 }
-.downloads-section, .subjects-section {
+.downloads-section {
   content-visibility: auto;
   contain-intrinsic-size: auto 420px;
 }

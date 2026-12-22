@@ -18,10 +18,6 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 10000;
 let cachedSummary = null;
 
-function upstreamSignal() {
-  return typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) : undefined;
-}
-
 function githubHeaders() {
   const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'learn-create-play-chat-usage-meter' };
   const token = process.env.GITHUB_TOKEN || process.env.RELEASES_GITHUB_TOKEN;
@@ -31,10 +27,9 @@ function githubHeaders() {
 
 async function readGithubJson(path) {
   try {
-    const signal = upstreamSignal();
     const response = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}${path}`, {
       headers: githubHeaders(),
-      ...(signal ? { signal } : {}),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     return response.ok ? await response.json() : null;
   } catch {
@@ -55,10 +50,9 @@ async function loadGithub() {
 async function readVercelJson(path, options = {}, query = {}) {
   const token = process.env.VERCEL_USAGE_TOKEN;
   const teamId = process.env.VERCEL_USAGE_TEAM_ID;
-  const signal = upstreamSignal();
   const response = await fetch(`https://api.vercel.com${path}?${new URLSearchParams({ ...query, teamId })}`, {
     ...options,
-    ...(signal ? { signal } : {}),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
   });
   if (!response.ok) throw new Error(`Vercel usage lookup failed (${response.status})`);

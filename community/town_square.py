@@ -12,6 +12,7 @@ import time
 from urllib.parse import urlsplit
 
 from api_validation import ApiError, text
+from identity import github_linked
 import governance
 import people
 
@@ -80,9 +81,7 @@ def load_realities():
 
 
 def require_github(db, user):
-    if not user or not db.execute(
-        "SELECT 1 FROM connected_accounts WHERE user = ? AND provider = 'github'", (user,)
-    ).fetchone():
+    if not user or not github_linked(db, user):
         raise ApiError(403, "Sign in with GitHub on the Account page to take part. One GitHub account, one voice.")
 
 
@@ -183,9 +182,7 @@ def overview(db, user, data):
         "realities": load_realities(),
         "supportsToPropose": SUPPORTS_TO_PROPOSE,
         "me": {
-            "github": bool(user) and db.execute(
-                "SELECT 1 FROM connected_accounts WHERE user = ? AND provider = 'github'", (user,)
-            ).fetchone() is not None,
+            "github": bool(user) and github_linked(db, user),
             "roles": steward_roles(db, user),
         },
     }

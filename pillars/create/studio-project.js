@@ -21,7 +21,7 @@ export const LAYERS = {
   music: { icon: '🎹', name: 'Music maker' },
   sound: { icon: '🎙️', name: 'Sound' },
 };
-export const SOUND_LAYERS = ['music', 'sound'];
+const SOUND_LAYERS = ['music', 'sound'];
 export const isSound = (layer) => SOUND_LAYERS.includes(layer.type);
 export const isPlaced = (layer) => !isSound(layer) && !['world', 'drawing', 'particles'].includes(layer.type);
 
@@ -37,7 +37,7 @@ export const DRUM_ROWS = ['Kick', 'Snare', 'Hat', 'Clap'];
 export const NOTE_ROWS = 8;
 export const INSTRUMENTS = { keys: 'Piano', soft: 'Soft strings', chip: '8-bit', bell: 'Bells', bass: 'Bass', pluck: 'Guitar' };
 
-export const MAX_SECONDS = 120;
+const MAX_SECONDS = 120;
 const MAX_LAYERS = 40;
 const SHORTEST = 0.2;
 const COMMON = { x: 0.5, y: 0.5, size: 1, turn: 0, solid: 1, move: 'none', fade: 0, blend: 'source-over', style: '', settings: {} };

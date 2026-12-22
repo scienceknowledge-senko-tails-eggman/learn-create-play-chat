@@ -496,11 +496,13 @@ window.addEventListener('keyup', (event) => {
   if (keysHeld.delete(key)) scheduleWalkSync();
 });
 
+let worldIsOnScreen = false;
+let nextFrame = 0;
 function animateWorld(now) {
-  requestAnimationFrame(animateWorld);
+  nextFrame = worldIsOnScreen ? requestAnimationFrame(animateWorld) : 0;
   const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
-  if (!view || !worldRefs || document.hidden || worldSection?.hidden) return;
+  if (!view || !worldRefs || !worldIsOnScreen) return;
 
   const reduced = motionIsReduced();
   if (!reduced) clock += seconds;
@@ -618,7 +620,13 @@ function animateWorld(now) {
   view.render();
 }
 
-if (canvas) requestAnimationFrame(animateWorld);
+// The world rests while it is hidden or scrolled away, which saves battery.
+if (canvas) {
+  new IntersectionObserver(([entry]) => {
+    worldIsOnScreen = entry.isIntersecting;
+    if (worldIsOnScreen && !nextFrame) nextFrame = requestAnimationFrame(animateWorld);
+  }).observe(canvas);
+}
 
 async function refresh() {
   if (document.hidden || !navigator.onLine || worldSection?.hidden) return;

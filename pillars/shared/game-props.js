@@ -8,7 +8,7 @@ import { ball, cone, gem, group, hoop, paint, pill, placeAt, rod, shape, softBox
 
 const QUARTER_TURN = Math.PI / 2;
 
-export function closedBook(colour, width = 2.4, high = 0.5, deep = 1.7) {
+function closedBook(colour, width = 2.4, high = 0.5, deep = 1.7) {
   return group(
     softBox(paint('#fff8e6'), 0.06, high / 2, 0, width * 0.94, high * 0.7, deep * 0.94, 0.04),
     softBox(paint(colour, { rough: 0.45 }), 0, high * 0.92, 0, width, high * 0.16, deep, 0.04),
@@ -191,10 +191,4 @@ export function ringedPlanet(colour, ring) {
   band.rotation.x = 1.25;
   band.scale.z = 0.5;
   return group(ball(paint(colour, { rough: 0.6 }), 0, 0, 0, 0.85), band);
-}
-
-export function crystal(colour, size = 1) {
-  const stone = gem(paint(colour, { rough: 0.12, metal: 0.2, glow: 0.35 }), 0, size, 0, size * 0.6);
-  stone.scale.y = 1.8;
-  return stone;
 }

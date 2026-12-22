@@ -1,7 +1,7 @@
 export const GITHUB_OWNER = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
 export const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
 export const SITE_URL = 'https://learn-create-play-chat.vercel.app';
-export const SAFE_ASSET_RE = /^[A-Za-z0-9._-]{1,140}$/;
+const SAFE_ASSET_RE = /^[A-Za-z0-9._-]{1,140}$/;
 
 const PLATFORM_META = {
   windows: {
@@ -36,158 +36,29 @@ const PLATFORM_META = {
   },
 };
 
+// The names our release files use, before and after they were shortened. Group 1 is the chip type.
+const APP = '^(?:LCPC|LearnCreatePlayChat)';
+const LINUX = APP + '-linux-(x64|x86_64|amd64|arm64|aarch64)';
+const MAC = '^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)';
+const rule = (pattern, platform, kind, label, primary, shortLabel = label) =>
+  ({ match: new RegExp(pattern + '$', 'i'), platform, kind, label, shortLabel, primary });
 const ASSET_RULES = [
-  {
-    match: /^(?:LCPC-win|LearnCreatePlayChat-windows)-(x64|arm64)(?:-setup)?\.exe$/i,
-    build: (arch) => ({
-      platform: 'windows',
-      arch,
-      kind: 'installer',
-      label: 'Installer (.exe)',
-      shortLabel: 'Installer (.exe)',
-      primary: true,
-    }),
-  },
-  {
-    match: /^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)\.dmg$/i,
-    build: (arch) => ({
-      platform: 'macos',
-      arch,
-      kind: 'dmg',
-      label: 'Disk Image (.dmg)',
-      shortLabel: 'Disk Image (.dmg)',
-      primary: true,
-    }),
-  },
-  {
-    match: /^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)\.zip$/i,
-    build: (arch) => ({
-      platform: 'macos',
-      arch,
-      kind: 'zip',
-      label: 'Archive (.zip)',
-      shortLabel: 'Archive (.zip)',
-      primary: false,
-    }),
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.AppImage$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'appimage',
-        label: 'AppImage',
-        shortLabel: 'AppImage',
-        primary: true,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.flatpak$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'flatpak',
-        label: 'Flatpak',
-        shortLabel: 'Flatpak',
-        primary: true,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.snap$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'snap',
-        label: 'Snap',
-        shortLabel: 'Snap',
-        primary: false,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.deb$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'deb',
-        label: 'Debian / Ubuntu (.deb)',
-        shortLabel: 'Debian (.deb)',
-        primary: false,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.rpm$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'rpm',
-        label: 'Fedora / RPM (.rpm)',
-        shortLabel: 'Fedora (.rpm)',
-        primary: false,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-linux-(x64|x86_64|amd64|arm64|aarch64)\.pkg\.tar\.zst$/i,
-    build: (rawArch) => {
-      const arch = /arm64|aarch64/i.test(rawArch) ? 'arm64' : 'x64';
-      return {
-        platform: 'linux',
-        arch,
-        kind: 'arch',
-        label: 'Arch (.pkg.tar.zst)',
-        shortLabel: 'Arch (.pkg.tar.zst)',
-        primary: false,
-      };
-    },
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-android-(arm64|x64)\.apk$/i,
-    build: (arch) => ({
-      platform: 'android',
-      arch,
-      kind: 'apk',
-      label: 'Android (.apk)',
-      shortLabel: 'Android (.apk)',
-      primary: true,
-    }),
-  },
-  {
-    match: /^(?:LCPC|LearnCreatePlayChat)-ios-(arm64)\.ipa$/i,
-    build: (arch) => ({
-      platform: 'ios',
-      arch,
-      kind: 'ipa',
-      label: 'iPhone / iPad (.ipa)',
-      shortLabel: 'iPhone / iPad (.ipa)',
-      primary: true,
-    }),
-  },
-  {
-    match: /^(?:LCPC-ios-sim|LearnCreatePlayChat-ios-simulator)-(arm64|x64)\.zip$/i,
-    build: (arch) => ({
-      platform: 'ios',
-      arch,
-      kind: 'simulator',
-      label: 'Simulator (.zip)',
-      shortLabel: 'Simulator (.zip)',
-      primary: arch === 'x64',
-    }),
-  },
+  rule(String.raw`^(?:LCPC-win|LearnCreatePlayChat-windows)-(x64|arm64)(?:-setup)?\.exe`, 'windows', 'installer', 'Installer (.exe)', true),
+  rule(MAC + String.raw`\.dmg`, 'macos', 'dmg', 'Disk Image (.dmg)', true),
+  rule(MAC + String.raw`\.zip`, 'macos', 'zip', 'Archive (.zip)', false),
+  rule(LINUX + String.raw`\.AppImage`, 'linux', 'appimage', 'AppImage', true),
+  rule(LINUX + String.raw`\.flatpak`, 'linux', 'flatpak', 'Flatpak', true),
+  rule(LINUX + String.raw`\.snap`, 'linux', 'snap', 'Snap', false),
+  rule(LINUX + String.raw`\.deb`, 'linux', 'deb', 'Debian / Ubuntu (.deb)', false, 'Debian (.deb)'),
+  rule(LINUX + String.raw`\.rpm`, 'linux', 'rpm', 'Fedora / RPM (.rpm)', false, 'Fedora (.rpm)'),
+  rule(LINUX + String.raw`\.pkg\.tar\.zst`, 'linux', 'arch', 'Arch (.pkg.tar.zst)', false),
+  rule(APP + String.raw`-android-(arm64|x64)\.apk`, 'android', 'apk', 'Android (.apk)', true),
+  rule(APP + String.raw`-ios-(arm64)\.ipa`, 'ios', 'ipa', 'iPhone / iPad (.ipa)', true),
+  rule(String.raw`^(?:LCPC-ios-sim|LearnCreatePlayChat-ios-simulator)-(x64)\.zip`, 'ios', 'simulator', 'Simulator (.zip)', true),
+  rule(String.raw`^(?:LCPC-ios-sim|LearnCreatePlayChat-ios-simulator)-(arm64)\.zip`, 'ios', 'simulator', 'Simulator (.zip)', false),
 ];
+// Linux builds use several names for the same two chips.
+const CHIP_NAMES = { x86_64: 'x64', amd64: 'x64', aarch64: 'arm64' };
 
 export function isSafeAssetName(name) {
   return typeof name === 'string' && SAFE_ASSET_RE.test(name) && !name.includes('..');
@@ -234,19 +105,13 @@ export function parseChecksums(text) {
 export function classifyAsset(asset, checksumMap = new Map()) {
   const name = String(asset?.name || '');
   if (!isSafeAssetName(name)) return null;
-  for (const rule of ASSET_RULES) {
-    const match = name.match(rule.match);
-    if (!match) continue;
-    const arch = match[1].toLowerCase();
-    const meta = rule.build(arch);
+  for (const { match, ...details } of ASSET_RULES) {
+    const chip = match.exec(name)?.[1].toLowerCase();
+    if (!chip) continue;
     return {
       name,
-      platform: meta.platform,
-      arch: meta.arch,
-      kind: meta.kind,
-      label: meta.label,
-      shortLabel: meta.shortLabel,
-      primary: meta.primary,
+      arch: CHIP_NAMES[chip] || chip,
+      ...details,
       size: Number(asset.size) || 0,
       contentType: asset.content_type || 'application/octet-stream',
       sha256: checksumMap.get(name) || null,
@@ -397,22 +262,4 @@ export function buildAltStoreSource(manifest, origin = SITE_URL) {
     }],
     news: [],
   };
-}
-
-export function guessMimeType(filename) {
-  const lower = filename.toLowerCase();
-  if (lower.endsWith('.exe')) return 'application/vnd.microsoft.portable-executable';
-  if (lower.endsWith('.dmg')) return 'application/x-apple-diskimage';
-  if (lower.endsWith('.deb')) return 'application/vnd.debian.binary-package';
-  if (lower.endsWith('.rpm')) return 'application/x-rpm';
-  if (lower.endsWith('.flatpak')) return 'application/vnd.flatpak';
-  if (lower.endsWith('.snap')) return 'application/vnd.snap';
-  if (lower.endsWith('.pkg.tar.zst') || lower.endsWith('.zst')) return 'application/zstd';
-  if (lower.endsWith('.apk')) return 'application/vnd.android.package-archive';
-  if (lower.endsWith('.ipa')) return 'application/octet-stream';
-  if (lower.endsWith('.zip')) return 'application/zip';
-  if (lower.endsWith('.yml') || lower.endsWith('.yaml')) return 'text/yaml; charset=utf-8';
-  if (lower.endsWith('.txt')) return 'text/plain; charset=utf-8';
-  if (lower.endsWith('.json')) return 'application/json; charset=utf-8';
-  return 'application/octet-stream';
 }

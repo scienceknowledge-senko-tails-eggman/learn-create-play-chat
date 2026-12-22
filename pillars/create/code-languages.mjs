@@ -96,10 +96,6 @@ const KEYWORDS = {
   html: new Set(),
 };
 
-export function escapeHtml(text) {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-}
-
 // True when the next character after the spaces at "position" is "(".
 function callFollows(code, position) {
   let next = position;
@@ -128,11 +124,4 @@ export function highlightTokens(code, language) {
   // A trailing new line needs a space after it, or the last empty line would not show.
   tokens.push({ kind: null, text: code.slice(last) + ' ' });
   return tokens;
-}
-
-// The same parts as HTML with <span class="code-token-…"> around each one.
-export function highlightCode(code, language) {
-  return highlightTokens(code, language).map(token => (token.kind
-    ? `<span class="code-token-${token.kind}">${escapeHtml(token.text)}</span>`
-    : escapeHtml(token.text))).join('');
 }

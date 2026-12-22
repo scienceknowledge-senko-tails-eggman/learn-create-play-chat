@@ -3,7 +3,7 @@
 
 const GIGABYTE = 1024 ** 3;
 
-export const GITHUB_LIMITS = Object.freeze({
+const GITHUB_LIMITS = Object.freeze({
   // GitHub asks for repositories to stay under 1 GB and strongly under 5 GB.
   repositorySizeBytes: 1 * GIGABYTE,
   // Each repository gets 10 GB of Actions cache. Older caches are removed when it is full.
@@ -108,7 +108,7 @@ export function activeLimitMultiplier(billing, now = Date.now()) {
 
 // Hobby deployment limits (vercel.com/docs/limits): 100 a day and 32 an hour, previews included.
 // Each older deployment frees a slot when it leaves the window.
-export const VERCEL_DEPLOYMENT_LIMITS = Object.freeze([
+const VERCEL_DEPLOYMENT_LIMITS = Object.freeze([
   { id: 'deployments-day', name: 'Deployments today', limit: 100, windowMs: 24 * 60 * 60 * 1000, note: 'Counted over the last 24 hours.' },
   { id: 'deployments-hour', name: 'Deployments this hour', limit: 32, windowMs: 60 * 60 * 1000, note: 'Counted over the last hour.' },
 ]);

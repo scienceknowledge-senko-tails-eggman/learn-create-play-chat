@@ -8,7 +8,7 @@ import { t } from './i18n.js';
 import { makeButton, makeElement } from './learn-stage.js';
 import { LAYERS, moveLayer, trimLayer } from './studio-project.js';
 
-export function layerName(layer) {
+function layerName(layer) {
   if (layer.type === 'text' && layer.text) return layer.text.slice(0, 40);
   return layer.name || t(LAYERS[layer.type].name);
 }

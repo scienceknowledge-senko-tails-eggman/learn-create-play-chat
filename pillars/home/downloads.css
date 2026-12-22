@@ -269,13 +269,6 @@
   color: var(--theme-accent-ink, #fff);
 }
 
-.download-link-main {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .download-link-arch {
   display: inline-flex;
   align-items: center;
@@ -297,12 +290,6 @@
 .download-link.is-primary .arch-tag {
   background: color-mix(in srgb, currentColor 18%, transparent);
   color: inherit;
-}
-
-.download-link-sub {
-  font-size: .78rem;
-  font-weight: 500;
-  opacity: .84;
 }
 
 .download-size {
@@ -356,19 +343,6 @@
   margin: 0;
   color: var(--muted, #605773);
   font-size: .95rem;
-}
-
-.downloads-footer-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line, #e5e0e9);
-  font-size: .9rem;
-  color: var(--muted, #605773);
 }
 
 .downloads-notes-card {

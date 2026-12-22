@@ -7,7 +7,7 @@
 const maxPages = 150;
 const maxText = 60000;
 
-export function pageText(value) {
+function pageText(value) {
   return String(value ?? '').trim().slice(0, maxText);
 }
 

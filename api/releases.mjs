@@ -1,7 +1,6 @@
 import {
   GITHUB_OWNER,
   GITHUB_REPO,
-  SITE_URL,
   buildAltStoreSource,
   buildIosOtaManifest,
   buildReleaseManifest,
@@ -14,10 +13,6 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 const UPSTREAM_TIMEOUT_MS = 10000;
 const WASM_START_TIMEOUT_MS = 15000;
 let cachedState = null;
-
-function timeoutSignal(milliseconds) {
-  return typeof AbortSignal?.timeout === 'function' ? AbortSignal.timeout(milliseconds) : undefined;
-}
 
 // Give up if GitHub does not start answering in time, but never cut off a big file
 // while it is still streaming to someone on a slow connection.
@@ -47,10 +42,9 @@ async function fetchLatestReleaseState() {
   }
 
   const releaseUrl = `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/releases/latest`;
-  const releaseSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
   const response = await fetch(releaseUrl, {
     headers: githubHeaders(),
-    ...(releaseSignal ? { signal: releaseSignal } : {}),
+    signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
   });
   if (response.status === 404) {
     return null;
@@ -71,10 +65,9 @@ async function fetchLatestReleaseState() {
   let checksumMap = new Map();
   if (checksumAsset && isAllowedGitHubDownloadUrl(checksumAsset.browser_download_url)) {
     try {
-      const checksumSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
       const checksumResponse = await fetch(checksumAsset.browser_download_url, {
         headers: githubHeaders('application/octet-stream'),
-        ...(checksumSignal ? { signal: checksumSignal } : {}),
+        signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
       });
       if (checksumResponse.ok) {
         checksumMap = parseChecksums(await checksumResponse.text());
@@ -104,8 +97,6 @@ function jsonResponse(payload, status = 200, cacheControl = 'public, s-maxage=60
   });
 }
 
-const GITHUB_OWNER_WASM = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
-const GITHUB_REPO_WASM = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
 const WASM_RELEASE_TAG = process.env.WASM_ASSETS_TAG || 'web-wasm-assets';
 const ALLOWED_WASM_ASSETS = new Map([
   ['godot.editor.wasm.gz', 'application/gzip'],
@@ -116,7 +107,7 @@ async function handleWasmAsset(request, wasmName, isHead) {
   if (!contentType) {
     return jsonResponse({ error: 'Asset not found.' }, 404, 'no-store');
   }
-  const upstreamUrl = `https://github.com/${GITHUB_OWNER_WASM}/${GITHUB_REPO_WASM}/releases/download/${WASM_RELEASE_TAG}/${encodeURIComponent(wasmName)}`;
+  const upstreamUrl = `https://github.com/${GITHUB_OWNER}/${GITHUB_REPO}/releases/download/${WASM_RELEASE_TAG}/${encodeURIComponent(wasmName)}`;
   const headers = {
     Accept: 'application/octet-stream',
     'User-Agent': 'learn-create-play-chat-wasm-proxy',
@@ -184,13 +175,11 @@ async function handleRequest(request, isHead = false) {
   }
 
   if (format === 'altstore') {
-    const origin = url.origin && url.origin.startsWith('http') ? url.origin : SITE_URL;
-    return jsonResponse(buildAltStoreSource(state.manifest, origin));
+    return jsonResponse(buildAltStoreSource(state.manifest, url.origin));
   }
 
   if (format === 'ios-manifest') {
-    const origin = url.origin && url.origin.startsWith('http') ? url.origin : SITE_URL;
-    return new Response(buildIosOtaManifest(state.manifest, origin), {
+    return new Response(buildIosOtaManifest(state.manifest, url.origin), {
       status: 200,
       headers: {
         'Content-Type': 'application/xml; charset=utf-8',
@@ -217,12 +206,11 @@ async function handleRequest(request, isHead = false) {
   // GitHub's file CDN without opening any GitHub page and without consuming Vercel bandwidth.
   let directUrl = asset.browser_download_url;
   try {
-    const probeSignal = timeoutSignal(UPSTREAM_TIMEOUT_MS);
     const probe = await fetch(asset.browser_download_url, {
       method: 'HEAD',
       headers: githubHeaders('application/octet-stream'),
       redirect: 'manual',
-      ...(probeSignal ? { signal: probeSignal } : {}),
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
     });
     const location = probe.headers.get('location');
     if (location && isAllowedGitHubDownloadUrl(location)) {
