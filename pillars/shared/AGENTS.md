@@ -15,7 +15,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 3. **Keep pages fast.** `site.js` runs on every page. Load big features only when someone opens them.
 4. **Ask `motionIsReduced()` before you animate anything**, and rest while the tab is hidden.
 5. **Theme colors live in two places.** Change `theme.js` and `boot-appearance.js` together (`tests/test_site_guardrails.py` checks this).
-6. **Rooms are shared by many features.** In `deploy/vercel/activity.js`, give each feature its own packet names (`code-`, `tetris-`) and check every packet, because other people's browsers send them.
+6. **Rooms are shared by many features.** In `deploy/vercel/activity.js`, give each feature its own packet names (`code-`, `block-battle-`) and check every packet, because other people's browsers send them.
 
 ## Quick Check
 

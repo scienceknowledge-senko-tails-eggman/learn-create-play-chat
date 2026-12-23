@@ -1,8 +1,8 @@
 /*
- * Play Pillar — Tetris match with friends online
- * What it does: Keeps one Tetris match in step for everyone in a Work together room: who plays, who is out, and who won.
+ * Play Pillar — Block Battle match with friends online
+ * What it does: Keeps one Block Battle match in step for everyone in a Work together room: who plays, who is out, and who won.
  * Branch: pillar/play (merges to main)
- * Connects to: ./games/tetris.js, deploy/vercel/activity.js
+ * Connects to: ./games/block-battle.js, deploy/vercel/activity.js
  */
 import { newSeed, validSeed } from './games/puzzles.js';
 
@@ -17,7 +17,7 @@ const wholeNumber = (value) => (Number.isInteger(value) && value >= 0 ? value : 
  * The host starts each match and decides who won. Everyone plays their own board
  * on their own device and sends small pictures of it to the others.
  */
-export function createTetrisRoom() {
+export function createBlockBattleRoom() {
   let link = null;
   let actions = null;
   let wantsRoom = false;
@@ -63,7 +63,7 @@ export function createTetrisRoom() {
     link.send(resultPacket(), true);
   }
 
-  const resultPacket = () => ({ kind: 'tetris-end', match: room.match, winner: room.winner });
+  const resultPacket = () => ({ kind: 'block-battle-end', match: room.match, winner: room.winner });
 
   function openRoom() {
     wantsRoom = false;
@@ -77,7 +77,7 @@ export function createTetrisRoom() {
     isPlaying,
     watch(callback) { listener = callback; },
 
-    // --- Used by the Tetris page ---
+    // --- Used by the Block Battle page ---
 
     /* Opens a new room, or joins the one from an invite link. It waits if the room script is still loading. */
     open() {
@@ -90,22 +90,22 @@ export function createTetrisRoom() {
       if (!link || !room.host || room.phase === 'playing' || room.people.length < 2) return false;
       const players = room.people.slice(0, MOST_PLAYERS).map((person) => person.id);
       const match = newSeed();
-      link.send({ kind: 'tetris-start', match, players }, true);
+      link.send({ kind: 'block-battle-start', match, players }, true);
       begin(match, players);
       return true;
     },
     report(picture, score) {
-      if (isPlaying()) link?.send({ kind: 'tetris-board', match: room.match, picture, score }, false);
+      if (isPlaying()) link?.send({ kind: 'block-battle-board', match: room.match, picture, score }, false);
     },
     /* Sends rows to the next player who is still in. */
     sendRows(rows, turn) {
       const rivals = room.players.filter((id) => id !== room.me && room.alive.has(id));
       if (!isPlaying() || !rivals.length) return;
-      link.send({ kind: 'tetris-rows', match: room.match, rows }, true, rivals[turn % rivals.length]);
+      link.send({ kind: 'block-battle-rows', match: room.match, rows }, true, rivals[turn % rivals.length]);
     },
     giveUp() {
       if (!isPlaying()) return;
-      link?.send({ kind: 'tetris-out', match: room.match }, true);
+      link?.send({ kind: 'block-battle-out', match: room.match }, true);
       markOut(room.me);
     },
 
@@ -139,12 +139,12 @@ export function createTetrisRoom() {
     },
     /* Tells a person who just joined, or came back, what is happening. */
     synchronize(to) {
-      if (room.phase === 'playing') link.send({ kind: 'tetris-start', match: room.match, players: room.players }, true, to);
+      if (room.phase === 'playing') link.send({ kind: 'block-battle-start', match: room.match, players: room.players }, true, to);
       else if (room.phase === 'finished') link.send(resultPacket(), true, to);
     },
     receive(packet, sender) {
       if (!link) return;
-      if (packet.kind === 'tetris-start') {
+      if (packet.kind === 'block-battle-start') {
         const { match, players } = packet;
         if (!sender.host || room.host || !validSeed(match) || (match === room.match && room.phase !== 'waiting')) return;
         if (!Array.isArray(players) || players.length < 2 || players.length > MOST_PLAYERS) return;
@@ -152,14 +152,14 @@ export function createTetrisRoom() {
         return;
       }
       if (packet.match !== room.match) return;
-      if (packet.kind === 'tetris-end') {
+      if (packet.kind === 'block-battle-end') {
         if (sender.host && !room.host) finish(room.players.includes(packet.winner) ? packet.winner : null);
       } else if (!room.alive.has(sender.id)) return;
-      else if (packet.kind === 'tetris-out') markOut(sender.id);
-      else if (packet.kind === 'tetris-rows') {
+      else if (packet.kind === 'block-battle-out') markOut(sender.id);
+      else if (packet.kind === 'block-battle-rows') {
         const rows = Math.min(MOST_ROWS_SENT, wholeNumber(packet.rows));
         if (rows && isPlaying()) changed('rows', rows);
-      } else if (packet.kind === 'tetris-board' && BOARD_PICTURE.test(packet.picture)) {
+      } else if (packet.kind === 'block-battle-board' && BOARD_PICTURE.test(packet.picture)) {
         Object.assign(room.boards.get(sender.id), { picture: packet.picture, score: wholeNumber(packet.score) });
         changed('board', sender.id);
       }
@@ -167,4 +167,4 @@ export function createTetrisRoom() {
   });
 }
 
-export const tetrisRoom = createTetrisRoom();
+export const blockBattleRoom = createBlockBattleRoom();

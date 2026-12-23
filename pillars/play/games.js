@@ -1,9 +1,9 @@
 /*
- * Play Pillar — Games Room (Chess, Tetris, Sudoku, Solitaire)
+ * Play Pillar — Games Room (Chess, Block Battle, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls,
  * built-in hints, and optional AI opponent moves.
  * Branch: pillar/play (merges to main)
- * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js, ./games/tetris.js
+ * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js, ./games/block-battle.js
  */
 
 import { t } from './i18n.js';
@@ -11,7 +11,7 @@ import { Chess } from './games/chess-engine.js';
 import { computerMove } from './games/chess-ai.js';
 import { newSeed, validSeed, sudoku, sudokuPeers, deal, suits, pile, matching,
   moveCards, drawCard, cardHint } from './games/puzzles.js';
-import { tetrisController } from './games/tetris.js';
+import { blockBattleController } from './games/block-battle.js';
 
 const get = (id) => document.getElementById(id);
 const board = get('game-board');
@@ -31,7 +31,7 @@ const undo = get('undo');
 const hint = get('hint');
 const share = get('share-game');
 const restart = get('new-game');
-const tetrisStage = get('tetris');
+const blockBattleStage = get('block-battle');
 const shareField = get('share-field');
 const shareUrl = get('game-url');
 const shareStatus = get('share-status');
@@ -467,10 +467,10 @@ function solitaireController(challenge) {
   return instance;
 }
 
-const labels = { chess: 'Chess', tetris: 'Tetris', sudoku: 'Sudoku', solitaire: 'Solitaire' };
+const labels = { chess: 'Chess', 'block-battle': 'Block Battle', sudoku: 'Sudoku', solitaire: 'Solitaire' };
 const builders = {
   chess: chessController,
-  tetris: () => tetrisController({ stage: tetrisStage, announce, configureActions }),
+  'block-battle': () => blockBattleController({ stage: blockBattleStage, announce, configureActions }),
   sudoku: sudokuController, 
   solitaire: solitaireController,
 };
@@ -487,14 +487,14 @@ function showWebToolCards(name) {
   }
 }
 
-// Tetris has its own boards, so the shared board and its 3D view make room for it.
+// Block Battle has its own boards, so the shared board and its 3D view make room for it.
 function showStage(name) {
-  const isTetris = name === 'tetris';
-  tetrisStage.hidden = !isTetris;
-  board.hidden = isTetris;
-  depth.parentElement.hidden = isTetris;
-  if (isTetris) table.open = false;
-  table.hidden = isTetris || !document.documentElement.hasAttribute('data-vercel');
+  const isBlockBattle = name === 'block-battle';
+  blockBattleStage.hidden = !isBlockBattle;
+  board.hidden = isBlockBattle;
+  depth.parentElement.hidden = isBlockBattle;
+  if (isBlockBattle) table.open = false;
+  table.hidden = isBlockBattle || !document.documentElement.hasAttribute('data-vercel');
 }
 
 function showRoute() {

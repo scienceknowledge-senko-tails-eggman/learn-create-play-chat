@@ -5,8 +5,10 @@ What it does: Finds scripts without the short header from AGENTS.md section 7, a
 Branch: main
 Connects to: tests/test_guides.py, AGENTS.md, docs/STYLE_GUIDE.md
 """
+import functools
 import json
 import pathlib
+import posixpath
 import re
 import subprocess
 import sys
@@ -34,8 +36,9 @@ MARKDOWN_PATH = re.compile(rf"`((?:[\w.-]+/)+[\w.-]+{FILE_ENDING})`")
 
 
 def tracked_files(*patterns):
+    """Files Git keeps, plus new ones not added yet. Built files are left out, because GitHub does not have them."""
     listed = subprocess.run(
-        ["git", "ls-files", "--", *patterns], cwd=ROOT, capture_output=True, text=True, check=True
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "--", *patterns], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.splitlines()
     return [name for name in listed if (ROOT / name).is_file()]
 
@@ -55,9 +58,22 @@ def built_site_names():
     return names
 
 
+@functools.cache
+def project_paths():
+    """Every file in the project, and every folder that holds one."""
+    paths = set()
+    for name in tracked_files():
+        paths.add(name)
+        paths.update(str(folder) for folder in pathlib.PurePosixPath(name).parents)
+    return paths
+
+
 def points_to_a_file(reference, written_in, site_names):
-    place = ROOT / pathlib.PurePosixPath(written_in).parent
-    if (place / reference).exists() or (ROOT / reference.lstrip("/")).exists():
+    if reference.startswith("dist/"):
+        return True  # The build makes these files.
+    beside = posixpath.normpath(posixpath.join(posixpath.dirname(written_in), reference))
+    from_top = posixpath.normpath(reference.lstrip("/"))
+    if beside in project_paths() or from_top in project_paths():
         return True
     # Leave out ./ and ../ at the start.
     return re.sub(r"^(?:\.{0,2}/)+", "", reference) in site_names

@@ -16,7 +16,7 @@ PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
 # The same destinations drive the Vercel header and public sitemap.
 PRIMARY = {
     "index.html": ("Home", None),
-    "games.html": ("Games", "Play chess, Tetris, Sudoku, and Solitaire, or explore browser games and game-making tools."),
+    "games.html": ("Games", "Play chess, Block Battle, Sudoku, and Solitaire, or explore browser games and game-making tools."),
     "sessions.html": ("Explore", "Step inside 14 living 3D topics, and see the games, videos, books, and posts people share."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
     "study.html": ("Study & 3D Books", "Take customizable notes, sketch on whiteboards, or read and create 3D books."),
@@ -48,7 +48,7 @@ HOME_NAV_LINKS = {
 # Each game gets its own Play menu entry. The Play button itself opens the first game, Chess.
 GAME_NAV_LINKS = {
     "games.html#chess": ("Chess", "Play chess against the computer or a friend."),
-    "games.html#tetris": ("Tetris", "Play falling blocks alone, with a friend on this device, or online with up to 8 people."),
+    "games.html#block-battle": ("Block Battle", "Play falling blocks alone, with a friend on this device, or online with up to 8 people."),
     "games.html#sudoku": ("Sudoku", "Fill the number grid in a calm Sudoku puzzle."),
     "games.html#solitaire": ("Solitaire", "Play a relaxing game of Klondike Solitaire."),
     "games.html#retroarch": ("Retro consoles", "Play homebrew and your own games in RetroArch emulators."),
@@ -68,7 +68,7 @@ PILLAR_GROUPS = (
         "media.html", "themes.html", "terminal.html", "computer.html",
     )),
     ("play", "Play", (
-        "games.html#chess", "games.html#tetris", "games.html#sudoku", "games.html#solitaire",
+        "games.html#chess", "games.html#block-battle", "games.html#sudoku", "games.html#solitaire",
         "games.html#retroarch", "games.html#flash", "games.html#itch",
         "games.html#roblox", "games/godot/index.html",
     )),
@@ -81,7 +81,7 @@ PLACE_ICONS = {
     "index.html": "home", "index.html#town-square": "square", "feedback.html": "feedback", "account.html": "account",
     "sessions.html": "explore", "study.html": "study", "uploads.html": "languages",
     "media.html": "create", "themes.html": "themes", "terminal.html": "code",
-    "games.html#chess": "chess", "games.html#tetris": "tetris", "games.html#sudoku": "sudoku", "games.html#solitaire": "cards",
+    "games.html#chess": "chess", "games.html#block-battle": "blocks", "games.html#sudoku": "sudoku", "games.html#solitaire": "cards",
     "games.html#retroarch": "retro", "games.html#flash": "flash", "games.html#itch": "itch",
     "games.html#roblox": "roblox", "games/godot/index.html": "godot",
     "community.html": "chat", "music.html": "music", "youtube.html": "video", "computer.html": "cloud",

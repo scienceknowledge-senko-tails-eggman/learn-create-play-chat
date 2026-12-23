@@ -1,16 +1,16 @@
 /*
- * Play Pillar — Tetris
- * What it does: Runs Tetris for one player, two players on one device, or up to eight friends online.
+ * Play Pillar — Block Battle
+ * What it does: Runs Block Battle for one player, two players on one device, or up to eight friends online.
  * Branch: pillar/play (merges to main)
- * Connects to: ../games.js, ./tetris-rules.js, ./tetris-board.js, ../tetris-room.js
+ * Connects to: ../games.js, ./block-battle-rules.js, ./block-battle-board.js, ../block-battle-room.js
  */
 import { t } from '../i18n.js';
 import { motionIsReduced } from '../motion.js';
 import { playSound } from '../game-sounds.js';
-import { tetrisRoom } from '../tetris-room.js';
-import { createPlayerArea, createRivalArea, makeElement } from './tetris-board.js';
+import { blockBattleRoom } from '../block-battle-room.js';
+import { createPlayerArea, createRivalArea, makeElement } from './block-battle-board.js';
 import { newSeed } from './puzzles.js';
-import { createTetris } from './tetris-rules.js';
+import { createBlockBattle } from './block-battle-rules.js';
 
 const COUNTDOWN_STEPS = 3;
 const COUNTDOWN_STEP_MS = 700;
@@ -33,15 +33,15 @@ const TWO_PLAYER_KEYS = [
 const PACE = { solo: 'normal', calm: 'calm', local: 'race', online: 'race' };
 
 /* announce shows words in the status line, and configureActions shows the right buttons above the board. */
-export function tetrisController({ stage, announce, configureActions }) {
-  const seatsBox = stage.querySelector('#tetris-seats');
-  const rivalsBox = stage.querySelector('#tetris-rivals');
-  const onlineBox = stage.querySelector('#tetris-online');
-  const roomButton = stage.querySelector('#tetris-open-room');
-  const inviteButton = stage.querySelector('#tetris-copy-invite');
-  const startButton = stage.querySelector('#tetris-start-match');
-  const pauseButton = stage.querySelector('#tetris-pause');
-  const peopleLine = stage.querySelector('#tetris-people');
+export function blockBattleController({ stage, announce, configureActions }) {
+  const seatsBox = stage.querySelector('#block-battle-seats');
+  const rivalsBox = stage.querySelector('#block-battle-rivals');
+  const onlineBox = stage.querySelector('#block-battle-online');
+  const roomButton = stage.querySelector('#block-battle-open-room');
+  const inviteButton = stage.querySelector('#block-battle-copy-invite');
+  const startButton = stage.querySelector('#block-battle-start-match');
+  const pauseButton = stage.querySelector('#block-battle-pause');
+  const peopleLine = stage.querySelector('#block-battle-people');
   const invited = new URL(location.href).searchParams.has('together');
 
   let playMode = invited ? 'online' : 'solo';
@@ -64,7 +64,7 @@ export function tetrisController({ stage, announce, configureActions }) {
   // --- Players on this device ---
 
   function createSeat(name, keys, seed) {
-    const seat = { name, keys, held: new Map(), game: createTetris(seed, PACE[playMode]), flash: [], flashEnds: 0 };
+    const seat = { name, keys, held: new Map(), game: createBlockBattle(seed, PACE[playMode]), flash: [], flashEnds: 0 };
     seat.area = createPlayerArea({ name, press: (action) => press(seat, action), release: (action) => release(seat, action) });
     return seat;
   }
@@ -129,7 +129,7 @@ export function tetrisController({ stage, announce, configureActions }) {
   }
 
   function sendRows(seat, rows) {
-    if (online()) tetrisRoom.sendRows(rows, rowsSentCount++);
+    if (online()) blockBattleRoom.sendRows(rows, rowsSentCount++);
     else for (const other of seats) if (other !== seat) other.game.receiveRows(rows);
   }
 
@@ -137,7 +137,7 @@ export function tetrisController({ stage, announce, configureActions }) {
     if (online()) {
       seat.area.showCover(t('You are out'));
       announce('You are out. Watch the others finish.');
-      tetrisRoom.giveUp();
+      blockBattleRoom.giveUp();
       return;
     }
     // Two boards can fill up in the same moment, so only the first one decides.
@@ -161,7 +161,7 @@ export function tetrisController({ stage, announce, configureActions }) {
     if (picture === lastPicture) return;
     lastReport = now;
     lastPicture = picture;
-    tetrisRoom.report(picture, seats[0].game.score);
+    blockBattleRoom.report(picture, seats[0].game.score);
   }
 
   function step(now) {
@@ -234,7 +234,7 @@ export function tetrisController({ stage, announce, configureActions }) {
   }
 
   function start() {
-    if (online()) tetrisRoom.start();
+    if (online()) blockBattleRoom.start();
     else begin(newSeed());
   }
 
@@ -261,19 +261,19 @@ export function tetrisController({ stage, announce, configureActions }) {
 
   function showRivals() {
     rivals = new Map();
-    for (const [id, board] of tetrisRoom.boards) {
-      if (id === tetrisRoom.me) continue;
+    for (const [id, board] of blockBattleRoom.boards) {
+      if (id === blockBattleRoom.me) continue;
       const rival = createRivalArea(board.name || t('Guest'));
       rivals.set(id, rival);
     }
     rivalsBox.replaceChildren(...[...rivals.values()].map((rival) => rival.root));
-    for (const [id, rival] of rivals) rival.draw(tetrisRoom.boards.get(id));
+    for (const [id, rival] of rivals) rival.draw(blockBattleRoom.boards.get(id));
   }
 
   function showOnline() {
     onlineBox.hidden = rivalsBox.hidden = !online();
     if (!online()) return;
-    const { phase: roomPhase, host, people, problem } = tetrisRoom;
+    const { phase: roomPhase, host, people, problem } = blockBattleRoom;
     const connected = !['closed', 'opening'].includes(roomPhase);
     roomButton.hidden = connected;
     roomButton.disabled = roomPhase === 'opening';
@@ -293,7 +293,7 @@ export function tetrisController({ stage, announce, configureActions }) {
 
   function matchStarted() {
     showRivals();
-    if (tetrisRoom.isPlaying()) begin(tetrisRoom.match);
+    if (blockBattleRoom.isPlaying()) begin(blockBattleRoom.match);
     else {
       showReady();
       seats[0].area.showCover(t('Next match'));
@@ -302,26 +302,26 @@ export function tetrisController({ stage, announce, configureActions }) {
   }
 
   function matchFinished() {
-    const { winner, me } = tetrisRoom;
+    const { winner, me } = blockBattleRoom;
     releaseAll();
     setPhase('over');
-    const words = !winner ? t('Match over') : winner === me ? t('You won!') : t('{name} wins!', { name: tetrisRoom.nameOf(winner) || tetrisRoom.boards.get(winner)?.name || t('Guest') });
+    const words = !winner ? t('Match over') : winner === me ? t('You won!') : t('{name} wins!', { name: blockBattleRoom.nameOf(winner) || blockBattleRoom.boards.get(winner)?.name || t('Guest') });
     for (const seat of seats) seat.area.showCover(words);
     if (winner) announce(words);
     else announce('The host left, so the match is over.');
     playSound(winner === me ? 'win' : 'info');
   }
 
-  tetrisRoom.watch((what, details) => {
+  blockBattleRoom.watch((what, details) => {
     // A match can start or end while another game is on screen. Then the player is out.
     if (!shown || !online()) {
-      if (what === 'started') tetrisRoom.giveUp();
+      if (what === 'started') blockBattleRoom.giveUp();
       return;
     }
     if (what === 'started') matchStarted();
     else if (what === 'finished') matchFinished();
     else if (what === 'rows') seats[0].game.receiveRows(details);
-    else if (what === 'board') rivals.get(details)?.draw(tetrisRoom.boards.get(details));
+    else if (what === 'board') rivals.get(details)?.draw(blockBattleRoom.boards.get(details));
     else if (what === 'closed') {
       rivalsBox.replaceChildren();
       showReady();
@@ -329,8 +329,8 @@ export function tetrisController({ stage, announce, configureActions }) {
     if (what !== 'board' && what !== 'rows') showOnline();
   });
 
-  roomButton.addEventListener('click', () => tetrisRoom.open());
-  inviteButton.addEventListener('click', () => tetrisRoom.copyInvite());
+  roomButton.addEventListener('click', () => blockBattleRoom.open());
+  inviteButton.addEventListener('click', () => blockBattleRoom.copyInvite());
   startButton.addEventListener('click', start);
   pauseButton.addEventListener('click', togglePause);
 
@@ -376,7 +376,7 @@ export function tetrisController({ stage, announce, configureActions }) {
       : 'Arrow keys move and turn. Space drops the piece. C keeps it for later. Or use the buttons under the board.'
         + (online() ? ' Clear 2 or more rows together to send rows to a rival.' : ' P pauses.'),
     changed(value) {
-      if (online()) tetrisRoom.giveUp();
+      if (online()) blockBattleRoom.giveUp();
       playMode = value;
       this.render();
     },
@@ -391,7 +391,7 @@ export function tetrisController({ stage, announce, configureActions }) {
     },
     /* Runs when the person opens another game. */
     leave() {
-      if (online()) tetrisRoom.giveUp();
+      if (online()) blockBattleRoom.giveUp();
       shown = false;
       releaseAll();
       setPhase('ready');
