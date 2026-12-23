@@ -1,9 +1,9 @@
 /*
- * Play Pillar — Games Room (Chess, Sudoku, Solitaire)
+ * Play Pillar — Games Room (Chess, Tetris, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls,
  * built-in hints, and optional AI opponent moves.
  * Branch: pillar/play (merges to main)
- * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js
+ * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js, ./games/tetris.js
  */
 
 import { t } from './i18n.js';
@@ -11,10 +11,12 @@ import { Chess } from './games/chess-engine.js';
 import { computerMove } from './games/chess-ai.js';
 import { newSeed, validSeed, sudoku, sudokuPeers, deal, suits, pile, matching,
   moveCards, drawCard, cardHint } from './games/puzzles.js';
+import { tetrisController } from './games/tetris.js';
 
 const get = (id) => document.getElementById(id);
 const board = get('game-board');
 const depth = get('game-3d');
+const table = get('tabletop');
 if (depth) {
   try { depth.checked = localStorage.getItem('lcpc:games:3d') !== 'off'; } catch { /* Use the shown setting. */ }
   board.classList.toggle('board-depth',depth.checked);
@@ -28,6 +30,8 @@ const mode = get('play-mode');
 const undo = get('undo');
 const hint = get('hint');
 const share = get('share-game');
+const restart = get('new-game');
+const tetrisStage = get('tetris');
 const shareField = get('share-field');
 const shareUrl = get('game-url');
 const shareStatus = get('share-status');
@@ -76,9 +80,12 @@ function boardFocus(event, index, size, onSelect, canSelect = () => true) {
   }
 }
 
-function configureActions({ canUndo = false, canHint = false, shareLabel = 'Share game link' } = {}) {
+function configureActions({ canUndo = false, canHint = false, canShare = true, canRestart = true,
+  shareLabel = 'Share game link' } = {}) {
   undo.hidden = !canUndo;
   hint.hidden = !canHint;
+  share.hidden = !canShare;
+  restart.hidden = !canRestart;
   share.textContent = t(shareLabel);
 }
 
@@ -460,8 +467,13 @@ function solitaireController(challenge) {
   return instance;
 }
 
-const labels = { chess: 'Chess', sudoku: 'Sudoku', solitaire: 'Solitaire' };
-const builders = { chess: chessController, sudoku: sudokuController, solitaire: solitaireController };
+const labels = { chess: 'Chess', tetris: 'Tetris', sudoku: 'Sudoku', solitaire: 'Solitaire' };
+const builders = {
+  chess: chessController,
+  tetris: () => tetrisController({ stage: tetrisStage, announce, configureActions }),
+  sudoku: sudokuController, 
+  solitaire: solitaireController,
+};
 const currentGames = new Map();
 let active;
 let currentName;
@@ -475,8 +487,19 @@ function showWebToolCards(name) {
   }
 }
 
+// Tetris has its own boards, so the shared board and its 3D view make room for it.
+function showStage(name) {
+  const isTetris = name === 'tetris';
+  tetrisStage.hidden = !isTetris;
+  board.hidden = isTetris;
+  depth.parentElement.hidden = isTetris;
+  if (isTetris) table.open = false;
+  table.hidden = isTetris || !document.documentElement.hasAttribute('data-vercel');
+}
+
 function showRoute() {
   const [name, code] = location.hash.slice(1, 2400).split('=');
+  active?.leave?.();
   const page = document.documentElement;
   const webTools = webToolRoutes.has(name);
   showWebToolCards(webTools ? name : 'web-tools');
@@ -495,6 +518,7 @@ function showRoute() {
   }
   if (webTools && active) return;
   currentName = Object.hasOwn(builders, name) ? name : 'chess';
+  showStage(currentName);
   const key = currentName + '=' + (code || '');
   if (!currentGames.has(key)) currentGames.set(key, builders[currentName](code));
   active = currentGames.get(key);
@@ -516,7 +540,7 @@ mode.addEventListener('change', () => {
   instructions.textContent = t(active.instructions());
   shareField.hidden = true;
 });
-get('new-game').addEventListener('click', () => {
+restart.addEventListener('click', () => {
   if (active.reset) active.reset();
   else active.changed(mode.value);
   shareField.hidden = true;
@@ -543,8 +567,7 @@ document.querySelector('.skip-link').addEventListener('click', (event) => {
 window.addEventListener('hashchange', showRoute);
 showRoute();
 
-const table = get('tabletop');
-if (document.documentElement.hasAttribute('data-vercel') && table) {
+if (document.documentElement.hasAttribute('data-vercel')) {
   let room;
   table.addEventListener('toggle', () => {
     if (!table.open) {
@@ -558,4 +581,4 @@ if (document.documentElement.hasAttribute('data-vercel') && table) {
       get('tabletop-world').textContent = t('3D graphics are unavailable here. Use the keyboard board below.');
     });
   });
-} else if (table) table.hidden = true;
+}
