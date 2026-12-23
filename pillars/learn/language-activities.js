@@ -202,7 +202,7 @@ export function makeActivities({ course, record, report }) {
     for (const item of list) {
       grid.append(inLanguage(makeButton(item.letter, () => {
         show(item);
-        hear(lesson.language, '', item.example);
+        return hear(lesson.language, '', item.example);
       }, 'letter-button'), lesson.language));
     }
     show(list[0]);
