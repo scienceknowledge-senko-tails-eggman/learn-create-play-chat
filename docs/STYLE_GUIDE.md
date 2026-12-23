@@ -27,16 +27,18 @@ Pick simple English words that say what a thing is without turning into a paragr
 
 ## 2. File Headers (4 Short Lines)
 
-At the top of every main script or page module, include a tiny summary block so anyone opening the file knows where they are in 3 seconds:
+At the top of every script (tests may skip it), include a tiny summary block so anyone opening the file knows where they are in 3 seconds:
 
 ```js
 /*
- * Play Pillar — Games Room (Chess, Sudoku, Solitaire)
+ * Play Pillar — Games Room (Chess, Tetris, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls.
  * Branch: pillar/play (merges to main)
  * Connects to: ./games/chess-engine.js, ./games/puzzles.js
  */
 ```
+
+**Checked by the tests:** run `python3 tools/check_guides.py`. It lists scripts without a header, and headers or guides that point to files that no longer exist. When you move or rename a file, fix what it lists.
 
 ## 3. Comments That Help (Not Clutter)
 

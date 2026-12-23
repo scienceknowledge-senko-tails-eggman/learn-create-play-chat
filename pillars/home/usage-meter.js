@@ -1,5 +1,9 @@
-// Live meter that shows everyone how much of the free GitHub and Vercel plans the site uses.
-// Each card can flip over to show simple options for when the free plans are not enough.
+/*
+ * Home Pillar — Free plan meter
+ * What it does: Shows everyone how much of the free GitHub and Vercel plans the site uses. Each card flips over to show simple options for when they are not enough.
+ * Branch: main
+ * Connects to: ./index.html, api/plan-usage.mjs
+ */
 import { motionIsReduced } from './motion.js';
 
 const USAGE_URL = './usage/live';

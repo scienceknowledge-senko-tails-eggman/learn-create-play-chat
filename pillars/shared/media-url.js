@@ -1,3 +1,9 @@
+/*
+ * Shared Core — Safe sound and file addresses
+ * What it does: Makes sure sounds and downloads come only from this site.
+ * Branch: main
+ * Connects to: ../learn/languages.js, ./file-download.js
+ */
 // Downloads and practice audio use packaged assets or locally created blobs.
 export function localMediaURL(value, base = location.href) {
   const url = new URL(value, base);

@@ -1,4 +1,9 @@
-"""Public comments for published community entries and built-in lessons."""
+"""
+Learn Pillar — Comments
+What it does: Saves and shows public comments on shared posts and built-in lessons.
+Branch: pillar/learn (merges to main)
+Connects to: uploads.py, pillars/learn/discussion.js
+"""
 import json
 from pathlib import Path
 import time

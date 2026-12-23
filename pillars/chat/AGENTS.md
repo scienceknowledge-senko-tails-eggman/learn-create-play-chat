@@ -17,7 +17,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 2. **Microphones and cameras always start OFF** until the user explicitly turns them on.
 3. **Keep `presence.js` lightweight**—it loads on every page, so avoid heavy imports or unnecessary polling when the tab is hidden.
 4. **Test WKWebView / mobile origins** if touching `community/server.py` request validation (native iOS/macOS apps may send `Origin: null`).
-7. **Keep `youtube-player.js` exports stable**, since `pillars/learn/library.js` imports it for inline lesson videos.
+5. **Keep `youtube-player.js` exports stable**, since `pillars/learn/library.js` imports it for inline lesson videos.
 
 ## Quick Check
 

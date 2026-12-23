@@ -1,4 +1,9 @@
-// Godot needs these safety headers. This adds them for the editor when the server does not send them.
+/*
+ * Create Pillar — Safety headers for Godot
+ * What it does: Adds the safety headers the Godot editor needs when the server does not send them.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./index.html, ./launch.js
+ */
 self.addEventListener('install', (event) => event.waitUntil(self.skipWaiting()));
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 

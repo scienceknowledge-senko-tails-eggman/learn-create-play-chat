@@ -1,4 +1,8 @@
-"""Keep the GitHub Actions cache (10 GB per repository) from filling up.
+"""
+Tools — GitHub cache cleanup
+What it does: Keeps the GitHub Actions cache (10 GB per repository) from filling up.
+Branch: main
+Connects to: .github/workflows/cache-trim.yml
 
 It deletes:
 1. caches made for pull requests that are no longer open, and

@@ -1,4 +1,9 @@
-"""Turn a short description into a safe plan for a Studio scene with the chosen AI."""
+"""
+Create Pillar — Studio ideas
+What it does: Turns a short description into a safe plan for a Studio scene with the chosen AI.
+Branch: pillar/create (merges to main)
+Connects to: helper_ai.py, pillars/create/studio-idea.js
+"""
 import json
 import math
 import re

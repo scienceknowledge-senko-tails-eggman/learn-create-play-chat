@@ -2,7 +2,7 @@
  * Create Pillar — Whiteboard
  * What it does: A drawing board with brushes, shapes, sticky notes and text. Also paints strokes for the Studio.
  * Branch: pillar/create (merges to main)
- * Connects to: ./composer.js, ./studio-draw.js, ../learn/post-viewer.js
+ * Connects to: ./composer.js, ./studio-layers.js, ../learn/post-viewer.js
  */
 import { t } from './i18n.js';
 

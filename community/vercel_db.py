@@ -1,4 +1,9 @@
-"""Use the community SQL with a durable Turso connection on Vercel."""
+"""
+Shared Core — Database on Vercel
+What it does: Lets the community server use a lasting Turso database on the live site.
+Branch: main
+Connects to: server.py, api/index.py
+"""
 import os
 import re
 import sqlite3

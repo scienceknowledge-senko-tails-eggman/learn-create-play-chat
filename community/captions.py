@@ -1,4 +1,9 @@
-"""Stream short English captions in memory using a local Vosk model."""
+"""
+Chat Pillar — Live captions
+What it does: Turns speech into short English captions in memory with a local Vosk model.
+Branch: pillar/chat (merges to main)
+Connects to: setup_captions.py, server.py, pillars/chat/voice-capture.js
+"""
 from collections import deque
 import json
 import logging

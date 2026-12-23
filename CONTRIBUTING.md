@@ -31,6 +31,7 @@ npm ci --ignore-scripts                                     # Install what the p
 node --test tests/*.mjs                                     # JavaScript tests
 PYTHONPATH=community python3 -m unittest discover -s tests  # Python tests
 python3 tools/check_names.py                                # Checks for short, unclear names
+python3 tools/check_guides.py                               # Checks file headers and old links in guides
 npm run build                                               # Build the site into dist/
 ```
 

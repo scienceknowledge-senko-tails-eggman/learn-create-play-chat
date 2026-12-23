@@ -10,14 +10,15 @@
 ## Five Pillars
 - [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Welcome hero, Feedback, Account, top-bar Apps.
 - [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
-- [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Create (one composer with a built-in Studio), Theme Library, Terminal & AI.
-- [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
-- [Chat](pillars/chat/AGENTS.md): `pillars/chat/` (`pillar/chat`) — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube, Cloud Apps.
-- [Shared](pillars/shared/README.md): `pillars/shared/` (`main`) — Top/bottom bars, Look Studio, API, i18n, offline sync.
+- [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Create (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
+- [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Tetris (online for up to 8), Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
+- [Chat](pillars/chat/AGENTS.md): `pillars/chat/` (`pillar/chat`) — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube.
+- [Shared](pillars/shared/AGENTS.md): `pillars/shared/` (`main`) — Top/bottom bars, Look Studio, API, i18n, offline sync.
 
 ## Hard Guardrails
 - Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.
 - Use whole-word names (`closeButton`, not `btn`); `tools/check_names.py` fails the tests on cryptic names.
+- Keep the 4-line header on scripts and keep guides up to date; `tools/check_guides.py` fails the tests on missing headers and old file names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
 - AI-made changes merge only after the community approves in Votes: 10 approvals, or most of 3+ voters after 7 days, one GitHub account per vote (`Community approval` check). The community comes first; the owner is only a backup (a backup approval works while nobody has rejected the change) and can pause a change for safety. Credit the AI in every commit. See AGENTS.md section 6.
 - Fill in the PR template (checked by `tools/check_pr_description.py`), keep one open PR at a time, ask for approval only when every check is green, and never push to an approved PR without asking.

@@ -1,4 +1,9 @@
-"""Generate replies without passing room history or storing provider credentials."""
+"""
+Create Pillar — AI helper replies
+What it does: Asks the chosen AI for a reply, without passing on room history or saving keys.
+Branch: pillar/create (merges to main)
+Connects to: server.py, media_studio.py, pillars/create/helper-ai.js
+"""
 from contextlib import contextmanager
 from http.client import HTTPException
 import json

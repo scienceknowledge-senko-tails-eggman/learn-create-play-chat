@@ -1,4 +1,9 @@
-"""Private theme storage, invite links, and the public theme gallery."""
+"""
+Create Pillar — Theme Library
+What it does: Saves private themes, invite links, and the public theme gallery.
+Branch: pillar/create (merges to main)
+Connects to: server.py, pillars/create/theme-library.js
+"""
 
 import re
 import secrets

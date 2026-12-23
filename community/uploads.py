@@ -1,4 +1,9 @@
-"""Store community learning entries and enforce visibility at every entry point."""
+"""
+Learn Pillar — Shared posts
+What it does: Saves the posts people share, and checks who may see each one every time.
+Branch: pillar/learn (merges to main)
+Connects to: discussion.py, server.py, pillars/create/media.js
+"""
 import base64
 import binascii
 import secrets

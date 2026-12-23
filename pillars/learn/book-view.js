@@ -2,7 +2,7 @@
  * Learn Pillar — 3D book
  * What it does: Shows pages as an open 3D book you can flip.
  * Branch: pillar/learn (merges to main)
- * Connects to: ./post-viewer.js, ../create/composer.js, ./books.css
+ * Connects to: ./post-viewer.js, ../create/composer.js, ./posts.css
  */
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';

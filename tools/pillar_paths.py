@@ -1,4 +1,9 @@
-"""Find frontend source files across the five pillar folders and shared core."""
+"""
+Tools — Where files live
+What it does: Finds the source file for each page of the built site, across the pillar folders.
+Branch: main
+Connects to: ./build_hosted_assets.py, community/server.py
+"""
 from pathlib import Path
 import shutil
 

@@ -1,4 +1,9 @@
-// The build prepends the versioned file list to this service worker.
+/*
+ * Shared Core — Offline site
+ * What it does: Saves the site on the device, so pages open without internet. The build adds the list of files at the top.
+ * Branch: main
+ * Connects to: tools/build_hosted_assets.py, pillars/shared/offline.js
+ */
 const prefix = 'lcpc-offline-';
 const cacheName = prefix + packVersion;
 const paths = new Set(packFiles);

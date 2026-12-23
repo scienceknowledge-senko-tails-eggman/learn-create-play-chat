@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+/*
+ * Native apps — One version number
+ * What it does: Writes the version from app-config.json into every app project, so all of them match.
+ * Branch: main
+ * Connects to: native/app-config.json, .github/workflows/release-apps.yml
+ */
 import { readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

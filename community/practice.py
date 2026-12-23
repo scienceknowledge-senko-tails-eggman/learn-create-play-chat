@@ -1,4 +1,9 @@
-"""Invite-based learning sessions and server-scored practice questions."""
+"""
+Learn Pillar — Live quizzes
+What it does: Runs quizzes with friends by invite, and checks the answers on the server.
+Branch: pillar/learn (merges to main)
+Connects to: server.py, pillars/learn/lessons.json, pillars/learn/sessions.js
+"""
 import json
 import random
 import re

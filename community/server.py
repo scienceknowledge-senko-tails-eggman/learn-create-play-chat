@@ -1,4 +1,9 @@
-"""Serve Learn Create Play Chat and provide room, invitation, message, and voice APIs."""
+"""
+Shared Core — Community server
+What it does: Serves the site, and answers requests about rooms, invites, messages and voice.
+Branch: main
+Connects to: api/index.py, api_validation.py, and the other files in community/
+"""
 import argparse
 import base64
 from collections import deque

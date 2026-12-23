@@ -1,4 +1,9 @@
-"""Validation shared by the Community and Sessions APIs."""
+"""
+Shared Core — Checks for sent data
+What it does: Checks the words people send, and makes errors that are safe to show.
+Branch: main
+Connects to: community/server.py
+"""
 
 
 class ApiError(Exception):

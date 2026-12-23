@@ -1,3 +1,9 @@
+/*
+ * Tools — Old site version cleanup
+ * What it does: Deletes old Vercel deployments and keeps the newest few.
+ * Branch: main
+ * Connects to: .github/workflows/vercel-cleanup.yml
+ */
 import process from 'node:process';
 
 const token = String(process.env.VERCEL_TOKEN || '').trim();
