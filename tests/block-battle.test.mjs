@@ -1,14 +1,14 @@
 /*
- * Tests — Tetris
- * What it does: Checks the Tetris rules, and plays online matches between pretend friends.
+ * Tests — Block Battle
+ * What it does: Checks the Block Battle rules, and plays online matches between pretend friends.
  * Branch: pillar/play (merges to main)
- * Connects to: ../pillars/play/games/tetris-rules.js, ../pillars/play/tetris-room.js
+ * Connects to: ../pillars/play/games/block-battle-rules.js, ../pillars/play/block-battle-room.js
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { COLUMNS, SENT_ROW_COLOR, createTetris, pieceSquares } from '../pillars/play/games/tetris-rules.js';
-import { createTetrisRoom } from '../pillars/play/tetris-room.js';
+import { COLUMNS, SENT_ROW_COLOR, createBlockBattle, pieceSquares } from '../pillars/play/games/block-battle-rules.js';
+import { createBlockBattleRoom } from '../pillars/play/block-battle-room.js';
 
 const SEED = '0123456789ab';
 const filled = (picture) => [...picture].filter((square) => square !== '0').length;
@@ -16,7 +16,7 @@ const bottomRow = (picture) => picture.slice(-COLUMNS);
 
 test('everyone with the same seed gets the same pieces, and all seven come before any repeats', () => {
   const pieces = (seed) => {
-    const game = createTetris(seed);
+    const game = createBlockBattle(seed);
     const colors = [];
     for (let i = 0; i < 7; i += 1) {
       colors.push([...game.picture()].find((square) => square !== '0') || game.coming()[0]);
@@ -26,7 +26,7 @@ test('everyone with the same seed gets the same pieces, and all seven come befor
     return colors;
   };
   assert.deepEqual(pieces(SEED), pieces(SEED));
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   const seen = new Set();
   for (let i = 0; i < 6; i += 1) {
     seen.add(game.coming()[0]);
@@ -43,7 +43,7 @@ test('four turns bring every piece back to the start', () => {
 });
 
 test('pieces stay inside the walls, fall by themselves, and land', () => {
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   while (game.move(-1));
   assert.equal(game.move(-1), false);
   assert.ok(game.landingSquares().some((index) => index % COLUMNS === 0));
@@ -53,7 +53,7 @@ test('pieces stay inside the walls, fall by themselves, and land', () => {
 });
 
 test('a piece can be kept once until the next piece comes', () => {
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   assert.equal(game.keep(), true);
   assert.equal(game.keep(), false);
   game.drop();
@@ -61,7 +61,7 @@ test('a piece can be kept once until the next piece comes', () => {
 });
 
 test('stacking to the top ends the game once, and nothing moves after that', () => {
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   for (let i = 0; i < 30; i += 1) game.drop();
   assert.equal(game.over, true);
   assert.equal(game.takeEvents().filter((event) => event.kind === 'over').length, 1);
@@ -97,7 +97,7 @@ function playWell(game) {
 }
 
 test('full rows clear, score points, and clearing several together sends rows', () => {
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   for (let i = 0; i < 120 && !game.over; i += 1) playWell(game);
   const events = game.takeEvents();
   const cleared = events.filter((event) => event.kind === 'cleared');
@@ -109,7 +109,7 @@ test('full rows clear, score points, and clearing several together sends rows', 
 });
 
 test('rows from a rival arrive under the pieces when the next piece lands', () => {
-  const game = createTetris(SEED);
+  const game = createBlockBattle(SEED);
   game.receiveRows(2);
   assert.equal(game.waitingRows(), 2);
   assert.equal(filled(bottomRow(game.picture())), 0);
@@ -121,7 +121,7 @@ test('rows from a rival arrive under the pieces when the next piece lands', () =
 
 test('the slow mode never speeds up, and a race always does', () => {
   const levelAfterTwoMinutes = (pace) => {
-    const game = createTetris(SEED, pace);
+    const game = createBlockBattle(SEED, pace);
     for (let i = 0; i < 4; i += 1) game.advance(30_000);
     return game.level;
   };
@@ -135,7 +135,7 @@ function pretendRoom(...names) {
   const rooms = new Map();
   const seen = new Map(everyone.map(({ id }) => [id, []]));
   for (const { id, host } of everyone) {
-    const room = createTetrisRoom();
+    const room = createBlockBattleRoom();
     rooms.set(id, room);
     room.watch((what, details) => seen.get(id).push([what, details]));
     room.connect({ host, me: id, send(packet, reliable, to) {
@@ -189,14 +189,14 @@ test('guests cannot start or end a match, and broken packets change nothing', ()
   const { rooms } = pretendRoom('Ana', 'Ben', 'Cyrus');
   const [ana, ben] = rooms.values();
   const cyrusGuest = { id: 'cyrus', host: false };
-  ben.receive({ kind: 'tetris-start', match: SEED, players: ['ben', 'cyrus'] }, cyrusGuest);
+  ben.receive({ kind: 'block-battle-start', match: SEED, players: ['ben', 'cyrus'] }, cyrusGuest);
   assert.equal(ben.phase, 'waiting');
   ana.start();
   const { match } = ana;
-  ben.receive({ kind: 'tetris-end', match, winner: 'cyrus' }, cyrusGuest);
-  ben.receive({ kind: 'tetris-board', match, picture: '<b>', score: 1 }, cyrusGuest);
-  ben.receive({ kind: 'tetris-rows', match, rows: -5 }, cyrusGuest);
-  ben.receive({ kind: 'tetris-out', match }, { id: 'stranger', host: false });
+  ben.receive({ kind: 'block-battle-end', match, winner: 'cyrus' }, cyrusGuest);
+  ben.receive({ kind: 'block-battle-board', match, picture: '<b>', score: 1 }, cyrusGuest);
+  ben.receive({ kind: 'block-battle-rows', match, rows: -5 }, cyrusGuest);
+  ben.receive({ kind: 'block-battle-out', match }, { id: 'stranger', host: false });
   assert.equal(ben.phase, 'playing');
   assert.equal(ben.alive.size, 3);
   assert.equal(ben.boards.get('cyrus').picture, '0'.repeat(200));
@@ -206,16 +206,16 @@ test('someone who joins during a match watches and plays the next one', () => {
   const { rooms } = pretendRoom('Ana', 'Ben');
   const ana = rooms.get('ana');
   ana.start();
-  const late = createTetrisRoom();
+  const late = createBlockBattleRoom();
   late.connect({ host: false, me: 'dee', send() {} });
   late.peopleChanged([...ana.people, { id: 'dee', name: 'Dee', host: false }]);
-  late.receive({ kind: 'tetris-start', match: ana.match, players: ana.players }, { id: 'ana', host: true });
+  late.receive({ kind: 'block-battle-start', match: ana.match, players: ana.players }, { id: 'ana', host: true });
   assert.equal(late.phase, 'playing');
   assert.equal(late.isPlaying(), false);
 });
 
 test('opening a room waits until the room script is ready', () => {
-  const room = createTetrisRoom();
+  const room = createBlockBattleRoom();
   let opened = 0;
   room.open();
   room.ready({ open: () => { opened += 1; } });
@@ -227,9 +227,9 @@ test('opening a room waits until the room script is ready', () => {
   assert.deepEqual([room.phase, room.problem], ['closed', 'No connection']);
 });
 
-test('Tetris is in the Play menu, and the old Games tile that repeated Chess is gone', async () => {
+test('Block Battle is in the Play menu, and the old Games tile that repeated Chess is gone', async () => {
   const builder = await readFile('tools/build_hosted_assets.py', 'utf8');
   const playGroup = builder.match(/\("play", "Play", \(([^)]*)\)/)[1];
-  assert.match(playGroup, /"games\.html#tetris"/);
+  assert.match(playGroup, /"games\.html#block-battle"/);
   assert.doesNotMatch(playGroup, /"games\.html"/);
 });

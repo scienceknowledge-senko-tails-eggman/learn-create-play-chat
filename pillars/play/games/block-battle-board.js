@@ -1,11 +1,11 @@
 /*
- * Play Pillar — Tetris board pictures
- * What it does: Draws a Tetris board, the small piece boxes, and the board area for one player.
+ * Play Pillar — Block Battle board pictures
+ * What it does: Draws a Block Battle board, the small piece boxes, and the board area for one player.
  * Branch: pillar/play (merges to main)
- * Connects to: ./tetris.js, ./tetris-rules.js, ../games.css
+ * Connects to: ./block-battle.js, ./block-battle-rules.js, ../games.css
  */
 import { t } from '../i18n.js';
-import { COLUMNS, PIECES, VISIBLE_ROWS, pieceSquares } from './tetris-rules.js';
+import { COLUMNS, PIECES, VISIBLE_ROWS, pieceSquares } from './block-battle-rules.js';
 
 // Color 0 is an empty square, 1 to 7 are the pieces, and 8 is a row sent by a rival.
 const COLORS = ['#191335', '#35d0f5', '#ffd34d', '#b07bff', '#4fd96f', '#ff5b6b', '#5b8bff', '#ff9f43', '#8d93aa'];
@@ -87,40 +87,40 @@ const BUTTONS = [
  * press(action) and release(action) run when a button is pushed and let go.
  */
 export function createPlayerArea({ name, press, release }) {
-  const root = makeElement('section', 'tetris-player');
+  const root = makeElement('section', 'block-battle-player');
   root.setAttribute('aria-label', name);
-  const title = makeElement('h3', 'tetris-player-name', name);
-  const frame = makeElement('div', 'tetris-frame');
-  const board = makeElement('canvas', 'tetris-canvas');
+  const title = makeElement('h3', 'block-battle-player-name', name);
+  const frame = makeElement('div', 'block-battle-frame');
+  const board = makeElement('canvas', 'block-battle-canvas');
   board.setAttribute('role', 'img');
-  board.setAttribute('aria-label', t('Tetris board'));
-  const waiting = makeElement('div', 'tetris-waiting');
+  board.setAttribute('aria-label', t('Block Battle board'));
+  const waiting = makeElement('div', 'block-battle-waiting');
   waiting.setAttribute('aria-hidden', 'true');
-  const cover = makeElement('div', 'tetris-cover');
+  const cover = makeElement('div', 'block-battle-cover');
   frame.append(board, waiting, cover);
 
-  const side = makeElement('div', 'tetris-side');
-  const next = makeElement('canvas', 'tetris-pieces');
+  const side = makeElement('div', 'block-battle-side');
+  const next = makeElement('canvas', 'block-battle-pieces');
   next.dataset.pieces = '3';
-  const kept = makeElement('canvas', 'tetris-pieces');
+  const kept = makeElement('canvas', 'block-battle-pieces');
   for (const canvas of [next, kept]) canvas.setAttribute('aria-hidden', 'true');
   const numbers = {};
-  const list = makeElement('dl', 'tetris-numbers');
+  const list = makeElement('dl', 'block-battle-numbers');
   for (const [key, label] of [['score', 'Score'], ['rows', 'Rows'], ['level', 'Level']]) {
     numbers[key] = makeElement('dd', '', '0');
     const pair = makeElement('div');
     pair.append(makeElement('dt', '', t(label)), numbers[key]);
     list.append(pair);
   }
-  const nextBox = makeElement('div', 'tetris-box');
+  const nextBox = makeElement('div', 'block-battle-box');
   nextBox.append(makeElement('span', '', t('Next')), next);
-  const keptBox = makeElement('div', 'tetris-box');
+  const keptBox = makeElement('div', 'block-battle-box');
   keptBox.append(makeElement('span', '', t('Kept')), kept);
   side.append(nextBox, keptBox, list);
 
-  const pad = makeElement('div', 'tetris-pad');
+  const pad = makeElement('div', 'block-battle-pad');
   for (const [action, symbol, label] of BUTTONS) {
-    const button = makeElement('button', 'tetris-key', symbol);
+    const button = makeElement('button', 'block-battle-key', symbol);
     button.type = 'button';
     button.dataset.action = action;
     button.setAttribute('aria-label', t(label));
@@ -173,8 +173,8 @@ export function createPlayerArea({ name, press, release }) {
 
 /* A small view of someone else's board in an online match. */
 export function createRivalArea(name) {
-  const root = makeElement('figure', 'tetris-rival');
-  const canvas = makeElement('canvas', 'tetris-canvas');
+  const root = makeElement('figure', 'block-battle-rival');
+  const canvas = makeElement('canvas', 'block-battle-canvas');
   canvas.setAttribute('aria-hidden', 'true');
   const caption = makeElement('figcaption');
   const person = makeElement('strong', '', name);

@@ -1,8 +1,8 @@
 /*
- * Play Pillar — Tetris rules
- * What it does: Runs one Tetris board (falling pieces, turning, clearing rows, sending rows to rivals) without drawing anything.
+ * Play Pillar — Block Battle rules
+ * What it does: Runs one Block Battle board (falling pieces, turning, clearing rows, sending rows to rivals) without drawing anything.
  * Branch: pillar/play (merges to main)
- * Connects to: ./tetris.js, ./puzzles.js
+ * Connects to: ./block-battle.js, ./puzzles.js
  */
 import { randomFor, shuffle } from './puzzles.js';
 
@@ -37,7 +37,7 @@ export const PIECES = {
 
 /*
  * When a turn does not fit, the piece tries these small nudges [x, y] in order.
- * They follow the standard Tetris turning rules. A turn the other way uses the opposite nudges.
+ * They follow the standard turning rules for falling-block games. A turn the other way uses the opposite nudges.
  */
 const NUDGES_CLOCKWISE = [
   [[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]],
@@ -69,7 +69,7 @@ function nudgesFor(kind, from, direction) {
  * pace is 'calm' (never speeds up), 'normal' (speeds up every 10 rows)
  * or 'race' (also speeds up every 30 seconds, so a match always ends).
  */
-export function createTetris(seed, pace = 'normal') {
+export function createBlockBattle(seed, pace = 'normal') {
   const nextRandom = randomFor(seed);
   // A second list of random numbers, so rows from rivals never change which pieces come next.
   const gapRandom = randomFor([...seed].reverse().join(''));

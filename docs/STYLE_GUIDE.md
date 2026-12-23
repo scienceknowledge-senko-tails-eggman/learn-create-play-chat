@@ -31,7 +31,7 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 
 ```js
 /*
- * Play Pillar — Games Room (Chess, Tetris, Sudoku, Solitaire)
+ * Play Pillar — Games Room (Chess, Block Battle, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls.
  * Branch: pillar/play (merges to main)
  * Connects to: ./games/chess-engine.js, ./games/puzzles.js

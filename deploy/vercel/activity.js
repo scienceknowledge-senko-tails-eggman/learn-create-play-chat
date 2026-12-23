@@ -21,8 +21,8 @@ const computer = page === '/computer.html' ? (await import('./computer.js')).com
 const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
 const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
 const post = page === '/media.html' ? (await import('../../pillars/create/composer-room.js')).postRoom : null;
-const tetris = page === '/games.html' ? (await import('../../pillars/play/tetris-room.js')).tetrisRoom : null;
-const TETRIS_CAPACITY = 8;
+const blockBattle = page === '/games.html' ? (await import('../../pillars/play/block-battle-room.js')).blockBattleRoom : null;
+const BLOCK_BATTLE_CAPACITY = 8;
 const topic = 'lcpc-activity-v1';
 // One shared update may use this many packets, enough for a long post with small photo copies.
 const MAX_SEGMENTS = 200;
@@ -260,7 +260,7 @@ function synchronize(to) {
     transmitDraft(Y.encodeStateAsUpdate(connection.postDoc), true, to, 'post');
     return;
   }
-  tetris?.synchronize(to);
+  blockBattle?.synchronize(to);
   sendControls(to);
 }
 
@@ -315,7 +315,7 @@ function showCursor(identity, name, x, y, surface) {
 
 let lastPointer = 0;
 document.addEventListener('pointermove', event => {
-  if (!connection || computer || tetris?.isPlaying() || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+  if (!connection || computer || blockBattle?.isPlaying() || event.target.closest('input,textarea,[contenteditable],dialog')) return;
   if (!root?.contains(event.target) && !controls.contains(event.target)) return;
   const now = performance.now();
   if (now - lastPointer < 90) return;
@@ -376,8 +376,8 @@ function onData(bytes, peer, _, dataTopic) {
     computer.receive(peer.identity, packet.input);
   } else if (code && typeof packet.kind === 'string' && packet.kind.startsWith('code-')) {
     code.receive(packet, peer.identity, limit(peer.name, 36) || t('Guest'));
-  } else if (tetris && typeof packet.kind === 'string' && packet.kind.startsWith('tetris-')) {
-    tetris.receive(packet, { id: peer.identity, host });
+  } else if (blockBattle && typeof packet.kind === 'string' && packet.kind.startsWith('block-battle-')) {
+    blockBattle.receive(packet, { id: peer.identity, host });
   } else if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
@@ -437,7 +437,7 @@ function people() {
     list.append(chip);
   }
   container.append(countText, list);
-  tetris?.peopleChanged(members.map(peer => ({ id: peer.identity, name: limit(peer.name, 36) || t('Guest'), host: fromHost(peer) })));
+  blockBattle?.peopleChanged(members.map(peer => ({ id: peer.identity, name: limit(peer.name, 36) || t('Guest'), host: fromHost(peer) })));
 }
 
 function attach(track, _, peer) {
@@ -484,7 +484,7 @@ async function leave(show = true) {
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
-  tetris?.disconnect();
+  blockBattle?.disconnect();
   code?.disconnect();
   stopController();
   post?.disconnect();
@@ -617,7 +617,7 @@ async function start(invitation, capacity = Number(get('capacity').value)) {
     if (supportsHomepageSync) {
       updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
     }
-    tetris?.connect({ host: grant.host, me: room.localParticipant.identity, send });
+    blockBattle?.connect({ host: grant.host, me: room.localParticipant.identity, send });
     people();
     announceLocalDevice();
     updateMode();
@@ -627,7 +627,7 @@ async function start(invitation, capacity = Number(get('capacity').value)) {
     await leave(false);
     const problem = error.message || 'Could not join the activity room.';
     status(problem);
-    tetris?.failed(problem);
+    blockBattle?.failed(problem);
   } finally {
     joining = false;
     get('join').disabled = get('create').disabled = false;
@@ -718,8 +718,8 @@ async function copyInvite() {
   if (!connection) return;
   const url = new URL(location.href);
   url.searchParams.set('together', connection.invite);
-  // Friends invited to Tetris should land on Tetris.
-  if (url.hash !== '#tetris') url.hash = '';
+  // Friends invited to Block Battle should land on Block Battle.
+  if (url.hash !== '#block-battle') url.hash = '';
   try { await navigator.clipboard.writeText(url.href); status('Private invite copied. Share it with people you want to join.'); }
   catch { window.prompt(t('Copy this private invite link'), url.href); }
 }
@@ -735,5 +735,5 @@ if (invite) {
   get('create').hidden = true;
   get('capacity').parentElement.hidden = true;
 }
-tetris?.ready({ open: () => (invite ? start(invite) : start(undefined, TETRIS_CAPACITY)), copyInvite });
+blockBattle?.ready({ open: () => (invite ? start(invite) : start(undefined, BLOCK_BATTLE_CAPACITY)), copyInvite });
 window.addEventListener('pagehide', () => leave(false));
