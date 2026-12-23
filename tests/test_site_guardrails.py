@@ -180,6 +180,34 @@ class SiteGuardrailTests(unittest.TestCase):
             missing = sorted(required_hosts - allowed_hosts)
             self.assertEqual(missing, [], f"vercel.json CSP for {route_source} is missing frame-src hosts: {missing}")
 
+    def test_hidden_home_picture_is_not_downloaded_early(self):
+        page = (ROOT / "pillars" / "home" / "index.html").read_text(encoding="utf-8")
+        picture = re.search(r'<img[^>]*id="hero-image"[^>]*>', page).group(0)
+        self.assertIn('loading="lazy"', picture)
+        self.assertNotIn("fetchpriority", picture)
+
+    def test_code_studio_words_are_easy_to_read(self):
+        def brightness(colour):
+            digits = colour.lstrip("#")
+            if len(digits) == 3:
+                digits = "".join(digit * 2 for digit in digits)
+            channels = [int(digits[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+            red, green, blue = (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels)
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        styles = (ROOT / "pillars" / "create" / "code-studio.css").read_text(encoding="utf-8")
+        hard_to_read = []
+        # Every block of rules that sets its own background for the code page.
+        for block in re.findall(r"\{([^}]*--code-background: #[^}]*)\}", styles):
+            # Each colour name and its value, for example "--code-text: #ffd84d".
+            colours = dict(re.findall(r"--code-([\w-]+):\s*(#\w+)", block))
+            background = brightness(colours.pop("background"))
+            for name, colour in colours.items():
+                light, dark = sorted((brightness(colour), background), reverse=True)
+                if (light + 0.05) / (dark + 0.05) < 4.5:
+                    hard_to_read.append(f"{name} {colour}")
+        self.assertEqual(hard_to_read, [])
+
     def test_css_animations_respect_reduced_motion(self):
         missing = []
         for stylesheet in sorted((ROOT / "pillars").rglob("*.css")):

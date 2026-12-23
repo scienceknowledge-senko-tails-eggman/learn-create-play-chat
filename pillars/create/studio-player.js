@@ -11,7 +11,7 @@ import { motionIsReduced } from './motion.js';
 import { fileBlob } from './post-files.js';
 import { createCompositor } from './studio-layers.js';
 import { isSound, readProject } from './studio-project.js';
-import { createSoundPlayer, renderSound } from './studio-sound.js';
+import { createSoundPlayer } from './studio-sound.js';
 
 const SOUND_TYPES = ['audio/mp4', 'audio/ogg;codecs=opus', 'audio/webm;codecs=opus'];
 const VIDEO_TYPES = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'];

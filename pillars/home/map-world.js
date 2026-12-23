@@ -184,6 +184,8 @@ export function mapWorld(renderer, { names, onIsland, onStar, onStep }) {
       steer = { x, z };
       if (x || z) path = [];
     },
+    // True while the player walks, so the picture stays smooth.
+    isBusy() { return Boolean(steer.x || steer.z || path.length); },
     walkTo(target) { path = pathBetween(spot, target); },
     walkToIsland(id) {
       const island = ISLANDS.find((item) => item.id === id);

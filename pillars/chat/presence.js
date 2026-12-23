@@ -91,6 +91,8 @@ if (sidebarCounter) {
   sidebarButton.type = 'button';
   sidebarButton.className = 'sidebar-presence-btn';
   sidebarButton.setAttribute('aria-expanded', 'false');
+  // Shown once there is a number to show.
+  sidebarButton.hidden = true;
   sidebarPanel = document.createElement('div');
   sidebarPanel.className = 'presence-roster-panel is-sidebar-panel';
   sidebarPanel.hidden = true;
@@ -370,17 +372,35 @@ document.addEventListener('keydown', (event) => {
 window.addEventListener('resize', positionHeaderPanel, { passive: true });
 window.addEventListener('scroll', positionHeaderPanel, { passive: true });
 
+// The device and privacy choice the server already has, so each check-in stays small.
+let savedDetails = '';
+
+async function sendPresence(position) {
+  const details = { device: await buildOutgoingDevicePayload(), privacyMode: getPresencePrivacyMode() };
+  const detailsText = JSON.stringify(details);
+  const isNews = detailsText !== savedDetails;
+  // A session lasts for months, so it is only checked when there is something new to save.
+  if (isNews) await request('/api/session', {});
+  try {
+    const presence = await request('/api/presence', { section, ...(isNews ? details : {}), ...position });
+    savedDetails = detailsText;
+    return presence;
+  } catch (error) {
+    // The session may have ended or changed. Start fresh next time.
+    savedDetails = '';
+    throw error;
+  }
+}
+
 export async function updatePresence(position = {}) {
   hasLeft = false;
   lastPingAt = Date.now();
-  await request('/api/session', {});
-  const device = await buildOutgoingDevicePayload();
-  const privacyMode = getPresencePrivacyMode();
-  const presence = await request('/api/presence', { section, device, privacyMode, ...position });
+  const presence = await sendPresence(position);
   latestPresence = presence;
 
   const totalText = t('{count} here now', { count: presence.total });
   if (sidebarButton) {
+    sidebarButton.hidden = false;
     sidebarButton.textContent = `${totalText} ▾`;
     sidebarButton.setAttribute('aria-label', `${totalText} — ${t('Show who is online')}`);
   }
@@ -427,8 +447,8 @@ window.addEventListener('lcpc-presence-privacy', () => {
   }
 });
 
+// Only 'pagehide': a 'beforeunload' listener stops some browsers from keeping the page ready for the Back button.
 window.addEventListener('pagehide', sendLeaveSignal);
-window.addEventListener('beforeunload', sendLeaveSignal);
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
