@@ -335,6 +335,44 @@ class GovernanceTests(unittest.TestCase):
             self.service.list_proposals(self.db, None)
         self.assertEqual(call_github.call_count, 2)
 
+    def _load_with_pull_requests(self, amount):
+        """Load Votes twice with this many pull requests, and count the database trips of the second load."""
+        pulls = [{
+            "number": number, "title": f"Change {number}", "body": "", "state": "open", "head": {"sha": "abc"},
+            "user": {"login": "sam"}, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z",
+        } for number in range(1, amount + 1)]
+        statements = []
+        with mock.patch.object(self.service, "call_github", side_effect=lambda path, **_: pulls if path == "/pulls" else []):
+            self.service.sync_from_github(self.db, force=True)
+            self.db.set_trace_callback(statements.append)
+            self.service.last_sync = float("-inf")
+            result = self.service.list_proposals(self.db, None)
+            self.db.set_trace_callback(None)
+        self.assertEqual(len(result["proposals"]), amount)
+        return statements
+
+    def test_more_proposals_do_not_need_more_database_trips(self):
+        few = self._load_with_pull_requests(2)
+        many = self._load_with_pull_requests(12)
+        self.assertEqual(len(few), len(many))
+        self.assertFalse([statement for statement in many if "UPDATE" in statement], "Nothing changed, so nothing is saved again")
+
+    def test_deploy_checks_happen_before_the_database_is_locked(self):
+        pull = {
+            "number": 7, "title": "Change", "body": "", "state": "closed", "merged_at": "2026-01-02T00:00:00Z",
+            "merge_commit_sha": "abc", "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z",
+        }
+
+        def answer(path, **_):
+            self.assertFalse(self.db.in_transaction, path)
+            if path == "/deployments":
+                return [{"id": 5}]
+            return {"/pulls": [pull], "/deployments/5/statuses": [{"state": "failure"}]}.get(path, [])
+
+        with mock.patch.object(self.service, "call_github", side_effect=answer):
+            result = self.service.list_proposals(self.db, None)
+        self.assertEqual(result["proposals"][0]["deployState"], "failed")
+
     def test_failed_github_sync_is_logged_and_votes_still_load(self):
         self.service.token = "test-token"
         error = governance.URLError("down")
