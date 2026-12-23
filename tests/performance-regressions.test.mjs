@@ -139,3 +139,20 @@ test('the player stops walking when a key is let go outside the page', () => {
   press(' ');
   assert.ok(context.jumpVelocity > 0);
 });
+
+test('Room Hub visitors are counted while its 3D world is closed', () => {
+  const source = read('chat/presence.js');
+  let worldIsClosed = true;
+  let checkIns = 0;
+  const world = { closest: () => (worldIsClosed ? {} : null) };
+  const context = {
+    document: { hidden: false, querySelector: () => world }, navigator: { onLine: true }, lastPingAt: 0,
+    async updatePresence() { checkIns++; }, window: { addEventListener: ignore }, setTimeout: ignore, setInterval: ignore,
+  };
+  runInNewContext(source.slice(source.indexOf('// The server forgets a visitor')), context);
+  context.pingIfVisible(true);
+  assert.equal(checkIns, 1);
+  worldIsClosed = false;
+  context.pingIfVisible(true);
+  assert.equal(checkIns, 1, 'the open world sends its own check-ins');
+});

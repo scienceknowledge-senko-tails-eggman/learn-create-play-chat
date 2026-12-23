@@ -472,6 +472,9 @@ if (toggleWorldButton && worldSection) {
       if (!view) startWorld();
       view?.render();
       void refresh();
+    } else {
+      // The player has left the 3D world, but is still here in the Room Hub.
+      updatePresence().catch(() => {});
     }
   });
 }
