@@ -12,7 +12,7 @@ const MOVES = new Set(['play', 'draw', 'keep', 'sayLastCard']);
 const EVENT_KINDS = new Set(['play', 'draw', 'keep', 'last', 'forgot', 'left']);
 const ALL_CARDS = fullDeck().length;
 
-const isList = (value, length, check) => Array.isArray(value) && value.length === length && value.every(check);
+const isList = (value, length, check) => Array.isArray(value) && value.length === length && value.every((item) => check(item));
 const isCount = (value) => Number.isInteger(value) && value >= 0 && value <= ALL_CARDS;
 const isTrueOrFalse = (value) => typeof value === 'boolean';
 

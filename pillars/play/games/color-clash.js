@@ -332,7 +332,7 @@ export function colorClashController({ stage, announce, configureActions }) {
     render() {
       shown = true;
       configureActions({ canShare: false, canRestart: !online() });
-      openTable();
+      void openTable();
       if (online()) {
         if (colorClashRoom.view) showOnlineView(false);
         showOnline();

@@ -400,7 +400,7 @@ def render_watch(language):
             source = unescape(match["text"])
             return match["before"] + escape(words.get(source, source)) + match["after"]
 
-        page = re.sub(r'(?P<before>>)(?P<text>[^<>]*[^<>\s][^<>]*)(?P<after><)', translated, page)
+        page = re.sub(r'(?P<before>>)(?P<text>[^<>]+)(?P<after><)', translated, page)
         page = re.sub(r'(?P<before>aria-label=")(?P<text>[^"]+)(?P<after>")', translated, page)
         # Links to the full site keep the same language.
         page = re.sub(r'href="(\./(?:[a-z]+\.html)?)"', rf'href="\1?lang={language}"', page)

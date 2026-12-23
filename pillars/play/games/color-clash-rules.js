@@ -214,7 +214,7 @@ export function computerMove(view) {
   const { hand, counts, turn, direction, left, taken } = view;
   const playable = playableCards(view);
   const counted = COLORS.map((color) => ({ color, count: hand.filter((card) => colorOf(card) === color).length }));
-  const favorite = counted.reduce((best, next) => (next.count > best.count ? next : best)).color;
+  const favorite = counted.reduce((best, next) => (next.count > best.count ? next : best), counted[0]).color;
   if (!playable.length) return { kind: taken === null ? 'draw' : 'keep' };
   let next = turn;
   do next = (next + direction + counts.length) % counts.length; while (left[next]);
@@ -225,6 +225,6 @@ export function computerMove(view) {
     const stopsRival = !isNumber(card);
     return (stopsRival === rivalIsClose ? 3 : 2) + (colorOf(card) === favorite ? 1 : 0);
   };
-  const card = playable.reduce((best, other) => (score(other) > score(best) ? other : best));
+  const card = playable.reduce((best, other) => (score(other) > score(best) ? other : best), playable[0]);
   return { kind: 'play', card, color: isWild(card) ? favorite : undefined };
 }
