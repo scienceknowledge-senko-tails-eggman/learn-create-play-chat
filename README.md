@@ -97,6 +97,7 @@ Each game has its own entry in the Play menu:
 
 - **Chess:** against the computer, with a friend on the same device, or by sharing a link. Chess also has a 3D board.
 - **Block Battle:** play alone (with an always slow choice), with a friend on the same device, or online with up to 8 people. For online play, choose **Play online with friends**, then **Open a room**, and send the invite link.
+- **Color Clash:** a 3D card game of matching colors and numbers. Play against the computer, with a friend on the same device, or online with up to 8 people.
 - **Sudoku** and **Solitaire.**
 - **Retro consoles:** RetroArch, for homebrew and your own game files.
 - **Flash games:** Ruffle plays old Flash games.
@@ -170,7 +171,7 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 | **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
 | **Learn** | `pillars/learn/` | `pillar/learn` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
 | **Create** | `pillars/create/` | `pillar/create` | Create (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
-| **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Block Battle, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
+| **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) · [AI guide](pillars/shared/AGENTS.md) |
 

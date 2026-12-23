@@ -41,6 +41,7 @@
       <nav aria-label="Choose a game">
         <a href="#chess" class="game-link">Chess</a>
         <a href="#block-battle" class="game-link">Block Battle</a>
+        <a href="#color-clash" class="game-link">Color Clash</a>
         <a href="#sudoku" class="game-link">Sudoku</a>
         <a href="#solitaire" class="game-link">Solitaire</a>
         <a href="#retroarch" class="game-link">Retro consoles</a>
@@ -75,15 +76,16 @@
           <div id="tabletop-world"></div>
         </details>
         <div id="game-board" class="board-depth"></div>
-        <div id="block-battle" class="block-battle-stage" tabindex="-1" hidden>
-          <div id="block-battle-online" class="block-battle-online" hidden>
-            <div class="game-actions">
-              <button type="button" class="game-button" id="block-battle-open-room" data-open-activity>Open a room</button>
-              <button type="button" class="game-button" id="block-battle-copy-invite" hidden>Copy invite link</button>
-              <button type="button" class="game-button" id="block-battle-start-match" hidden>Start match</button>
-            </div>
-            <p id="block-battle-people"></p>
+        <div id="online-panel" class="online-panel" hidden>
+          <div class="game-actions">
+            <button type="button" class="game-button" id="online-open-room" data-open-activity>Open a room</button>
+            <button type="button" class="game-button" id="online-copy-invite" hidden>Copy invite link</button>
+            <button type="button" class="game-button" id="online-start-match" hidden>Start match</button>
           </div>
+          <p id="online-people"></p>
+        </div>
+        <div id="color-clash" class="color-clash-stage" hidden></div>
+        <div id="block-battle" class="block-battle-stage" tabindex="-1" hidden>
           <div class="block-battle-play">
             <div id="block-battle-seats" class="block-battle-seats"></div>
             <div id="block-battle-rivals" class="block-battle-rivals" hidden></div>
