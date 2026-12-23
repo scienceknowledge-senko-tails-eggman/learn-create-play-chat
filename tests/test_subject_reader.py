@@ -1,4 +1,5 @@
 """Learn and Shared: keep the subject reader and input tools available in built pages."""
+import re
 import json
 from pathlib import Path
 import sys
@@ -26,6 +27,21 @@ class SubjectReaderTests(unittest.TestCase):
         self.assertNotIn("(shape:", styles)
         self.assertIn("min-aspect-ratio", styles)
         self.assertIn("max-aspect-ratio", styles)
+
+    def test_watch_page_is_ready_in_every_language(self):
+        names = re.search(r"export const languages = \{(.*?)\};", (ROOT / "pillars/shared/i18n.js").read_text(), re.S)[1]
+        self.assertEqual(build_hosted_assets.WATCH_LANGUAGES, dict(re.findall(r"(\w+): '([^']+)'", names)))
+        english_words = set(re.findall(r">([^<>]*[a-z]{4}[^<>]*)<", build_hosted_assets.render_watch("en")))
+        for language in build_hosted_assets.WATCH_LANGUAGES:
+            page = build_hosted_assets.render_watch(language)
+            self.assertNotIn("<script", page)
+            self.assertNotIn("<!--", page)
+            self.assertEqual(page.count("aria-current"), 1)
+            self.assertEqual('dir="rtl"' in page, language == "ar")
+            if language != "en":
+                still_english = english_words & set(re.findall(r">([^<>]+)<", page))
+                self.assertLessEqual(still_english, set(build_hosted_assets.WATCH_LANGUAGES.values()), language)
+                self.assertIn(f'href="./games.html?lang={language}"', page)
 
     def test_access_controls_on_each_main_pillar(self):
         for page in ("index", "sessions", "terminal", "games", "community"):

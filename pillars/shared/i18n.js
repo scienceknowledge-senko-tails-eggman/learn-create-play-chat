@@ -35,7 +35,7 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=translations-1', import.meta.url));
+    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=translations-2', import.meta.url));
     if (response.ok) translations = await response.json();
   } catch {
     // English is the fallback for an unavailable translation file.
@@ -62,6 +62,10 @@ export function localizeStatic(root) {
 
 document.title = t(document.title);
 localizeStatic(document.body);
+// The smartwatch page has no scripts, so every language has its own page.
+if (appLanguage !== 'en') {
+  for (const link of document.querySelectorAll('a[href$="watch.html"]')) link.href = link.href.replace(/watch\.html$/, `watch-${appLanguage}.html`);
+}
 
 const picker = document.createElement('select');
 picker.className = 'language-picker';
