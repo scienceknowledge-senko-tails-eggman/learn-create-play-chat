@@ -11,6 +11,7 @@ The owner is only a backup: they can pause a change for safety, with a public re
 approve a change while the community is quiet (a backup approval). Any community rejection cancels a
 backup approval, and 10 rejections still undo a change after it merges.
 """
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 import json
 import logging
@@ -39,6 +40,9 @@ GITHUB_VOTER = ("EXISTS (SELECT 1 FROM connected_accounts linked "
 # How long Votes reuses its last GitHub sync. Refresh in Votes asks for a sync after
 # REFRESH_SYNC_SECONDS instead, so new PRs and merges show up right away.
 SYNC_CACHE_SECONDS = 60
+LOGS_PER_PROPOSAL = 30
+# Only the newest pull requests ask GitHub whether their website update is live.
+DEPLOY_CHECKS = 3
 REFRESH_SYNC_SECONDS = 15
 # GitHub account ID of the repository owner (scienceknowledge-senko-tails-eggman).
 DEFAULT_OWNER_GITHUB_IDS = "114259095"
@@ -559,7 +563,17 @@ class Governance:
             pass
         return "live" if github_state == "merged" else "idle"
 
-    def _upsert_github_item(self, db, raw, *, is_pr, check_deploy=True):
+    def _deploy_states(self, pulls):
+        """Look up the website updates of the newest merged pull requests, all at the same time."""
+        merged = [pull for pull in pulls[:DEPLOY_CHECKS] if pull.get("merged_at")]
+        if not merged:
+            return {}
+        commits = [pull.get("merge_commit_sha") or (pull.get("head") or {}).get("sha") or "" for pull in merged]
+        with ThreadPoolExecutor(max_workers=DEPLOY_CHECKS) as pool:
+            states = pool.map(lambda commit: self._fetch_deploy_state(commit, "merged"), commits)
+            return {int(pull["number"]): state for pull, state in zip(merged, states)}
+
+    def _upsert_github_item(self, db, raw, saved, *, is_pr, deploy_state="idle"):
         number = int(raw["number"])
         proposal_id = f"gh-pr-{number}" if is_pr else f"gh-issue-{number}"
         labels = [label.get("name", "") for label in raw.get("labels", []) if isinstance(label, dict)]
@@ -582,26 +596,26 @@ class Governance:
             head_sha = ""
             pr_head_sha = ""
 
-        if is_pr and github_state == "merged":
-            deploy_state = self._fetch_deploy_state(head_sha, github_state) if check_deploy else "live"
-        else:
-            deploy_state = "idle"
         created = _parse_iso_timestamp(raw.get("created_at"))
         updated = _parse_iso_timestamp(raw.get("updated_at"))
         summary = plain_summary(cleaned_body)[:400]
         github_url = f"{self.github}/{'pull' if is_pr else 'issues'}/{number}"
 
-        existing = db.execute("SELECT id FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
+        existing = saved.get(proposal_id)
         if existing:
-            db.execute("""
-                UPDATE governance_proposals
-                SET title = ?, summary = ?, kind = ?, github_state = ?, deploy_state = ?,
-                    head_sha = ?, pr_head_sha = ?, github_url = ?, updated = ?
-                WHERE id = ?
-            """, (
-                raw.get("title", "")[:140], summary, kind, github_state, deploy_state,
-                head_sha, pr_head_sha, github_url, updated, proposal_id,
-            ))
+            values = {
+                "title": raw.get("title", "")[:140], "summary": summary, "kind": kind,
+                "github_state": github_state, "deploy_state": deploy_state, "head_sha": head_sha,
+                "pr_head_sha": pr_head_sha, "github_url": github_url, "updated": updated,
+            }
+            # Most items are the same as last time, so they need no trip to the database.
+            if any(existing[name] != value for name, value in values.items()):
+                db.execute("""
+                    UPDATE governance_proposals
+                    SET title = ?, summary = ?, kind = ?, github_state = ?, deploy_state = ?,
+                        head_sha = ?, pr_head_sha = ?, github_url = ?, updated = ?
+                    WHERE id = ?
+                """, (*values.values(), proposal_id))
             return
 
         db.execute("""
@@ -644,15 +658,26 @@ class Governance:
         try:
             if not force and time.monotonic() - self.last_sync < max_age:
                 return
-            pulls = self.call_github("/pulls", params={"state": "all", "sort": "updated", "direction": "desc", "per_page": 12})
-            issues = self.call_github("/issues", params={"state": "open", "sort": "updated", "direction": "desc", "per_page": 15})
+            # Ask GitHub everything first. Nobody else can vote while the database is locked for writing.
+            newest = {"sort": "updated", "direction": "desc"}
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                pulls_answer = pool.submit(self.call_github, "/pulls", params={"state": "all", **newest, "per_page": 12})
+                issues_answer = pool.submit(self.call_github, "/issues", params={"state": "open", **newest, "per_page": 15})
+                pulls, issues = pulls_answer.result(), issues_answer.result()
+            pulls = pulls if isinstance(pulls, list) else []
+            issues = [issue for issue in issues if "pull_request" not in issue] if isinstance(issues, list) else []
+            deploy_states = self._deploy_states(pulls)
+            ids = [f"gh-pr-{int(pull['number'])}" for pull in pulls] + [f"gh-issue-{int(issue['number'])}" for issue in issues]
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                for position, pr in enumerate(pulls if isinstance(pulls, list) else ()):
-                    self._upsert_github_item(db, pr, is_pr=True, check_deploy=position < 3)
-                for issue in issues if isinstance(issues, list) else ():
-                    if "pull_request" not in issue:
-                        self._upsert_github_item(db, issue, is_pr=False, check_deploy=False)
+                saved = {row["id"]: row for row in db.execute(
+                    f"SELECT * FROM governance_proposals WHERE id IN ({', '.join('?' for _ in ids)})", ids).fetchall()}
+                for pull in pulls:
+                    finished = "live" if pull.get("merged_at") else "idle"
+                    self._upsert_github_item(db, pull, saved, is_pr=True,
+                                             deploy_state=deploy_states.get(int(pull["number"]), finished))
+                for issue in issues:
+                    self._upsert_github_item(db, issue, saved, is_pr=False)
             self.last_sync = time.monotonic()
         except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error) as error:
             # Votes still works from saved data, but new PRs will not show until a sync succeeds.
@@ -914,13 +939,37 @@ class Governance:
         proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
         if not proposal:
             raise ApiError(404, "That proposed change was not found.")
-        vote_rows = db.execute("""
-            SELECT voter, vote, voter_label, confirmed, created
-            FROM governance_votes
-            WHERE proposal_id = ? AND """ + GITHUB_VOTER + """
-            ORDER BY created DESC
-        """, (proposal_id,)).fetchall()
+        return self._serialize_many(db, [proposal], user, now=now)[0]
 
+    def _serialize_many(self, db, proposals, user, *, now=None):
+        """Read the votes and logs of every proposal together. Each trip to the live database takes time."""
+        if not proposals:
+            return []
+        ids = [proposal["id"] for proposal in proposals]
+        placeholders = ", ".join("?" for _ in ids)
+        votes = {proposal_id: [] for proposal_id in ids}
+        logs = {proposal_id: [] for proposal_id in ids}
+        for row in db.execute(f"""
+            SELECT proposal_id, voter, vote, voter_label, confirmed, created
+            FROM governance_votes
+            WHERE proposal_id IN ({placeholders}) AND {GITHUB_VOTER}
+            ORDER BY created DESC
+        """, ids).fetchall():
+            votes[row["proposal_id"]].append(row)
+        for row in db.execute(f"""
+            SELECT * FROM (
+                SELECT *, ROW_NUMBER() OVER (PARTITION BY proposal_id ORDER BY id DESC) AS newest_first
+                FROM governance_logs
+                WHERE proposal_id IN ({placeholders})
+            )
+            WHERE newest_first <= ?
+            ORDER BY id DESC
+        """, (*ids, LOGS_PER_PROPOSAL)).fetchall():
+            logs[row["proposal_id"]].append(row)
+        return [self._describe(proposal, votes[proposal["id"]], logs[proposal["id"]], user, now)
+                for proposal in proposals]
+
+    def _describe(self, proposal, vote_rows, log_rows, user, now):
         approvers = []
         rejectors = []
         my_vote = None
@@ -946,13 +995,6 @@ class Governance:
         rejections = len(rejectors)
         state = compute_proposal_state(proposal, approvals, rejections, now=now)
         attribution = format_attribution(proposal["requester_name"], proposal["ai_name"], proposal["privacy"])
-        log_rows = db.execute("""
-            SELECT * FROM governance_logs
-            WHERE proposal_id = ?
-            ORDER BY id DESC
-            LIMIT 30
-        """, (proposal_id,)).fetchall()
-
         return {
             "id": proposal["id"],
             "source": proposal["source"],
@@ -994,7 +1036,7 @@ class Governance:
             self.sync_from_github(db, max_age=REFRESH_SYNC_SECONDS if fresh else SYNC_CACHE_SECONDS)
         self.finalize_due(db, now=now)
         rows = db.execute("""
-            SELECT id FROM governance_proposals
+            SELECT * FROM governance_proposals
             ORDER BY
                 CASE WHEN final_outcome IS NULL AND pending_outcome IS NOT NULL THEN 0
                      WHEN github_state = 'open' AND final_outcome IS NULL THEN 1
@@ -1002,7 +1044,7 @@ class Governance:
                 updated DESC
             LIMIT 25
         """).fetchall()
-        proposals = [self._serialize_one(db, row["id"], user, now=now) for row in rows]
+        proposals = self._serialize_many(db, rows, user, now=now)
         history_rows = db.execute("""
             SELECT l.*, p.title AS proposal_title
             FROM governance_logs l

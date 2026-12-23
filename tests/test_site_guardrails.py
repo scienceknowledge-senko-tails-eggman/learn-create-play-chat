@@ -285,6 +285,12 @@ class SiteGuardrailTests(unittest.TestCase):
         self.assertIn("immutable", cache_by_source.get("/vendor/:path*", ""))
         self.assertIn("immutable", cache_by_source.get("/chunks/:path*", ""))
         self.assertIn("stale-while-revalidate", cache_by_source.get("/(.*)\\.(js|mjs|css|json|webmanifest)", ""))
+        versioned = [rule for rule in config["headers"] if rule.get("has") == [{"type": "query", "key": "v"}]]
+        self.assertEqual(len(versioned), 1, "Files with a version in their address can be kept forever")
+        self.assertIn("immutable", versioned[0]["headers"][0]["value"])
+        # Pictures in /media/ come from another server that can lag behind, so their own rule must win by coming later.
+        sources = [rule["source"] for rule in config["headers"]]
+        self.assertLess(sources.index(versioned[0]["source"]), sources.index("/(media|i18n)/:path*"))
         vercelignore = (ROOT / ".vercelignore").read_text(encoding="utf-8")
         self.assertIn("dist/", vercelignore)
         self.assertIn("prototype/games/godot/editor/godot.editor.wasm.gz", vercelignore)
