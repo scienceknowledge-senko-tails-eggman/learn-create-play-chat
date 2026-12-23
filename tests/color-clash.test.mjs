@@ -131,7 +131,7 @@ test('a view shows only your own cards', () => {
   const view = game.view(1);
   assert.deepEqual(view.hand, game.handOf(1));
   assert.deepEqual(game.view(-1).hand, []);
-  assert.deepEqual(Object.keys(view).sort((a, b) => a.localeCompare(b)),
+  assert.deepEqual(Object.keys(view).sort((first, second) => first.localeCompare(second)),
     ['color', 'counts', 'direction', 'events', 'hand', 'left', 'saidLastCard', 'seat', 'taken', 'top', 'turn', 'winner']);
 });
 
