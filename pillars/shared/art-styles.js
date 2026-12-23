@@ -45,6 +45,7 @@ export const PAINT_FRAGMENT = `
 precision highp float;
 precision highp int;
 uniform sampler2D picture;
+uniform bool simplifiedGlow;
 uniform vec2 size;
 uniform float time;
 uniform float strength;
@@ -129,14 +130,16 @@ float edgeAt(vec2 spot, vec2 reach) {
 vec3 glowAt(vec2 spot) {
   vec3 glow = vec3(0.0);
   float reach = size.y * 0.075;
-  for (int i = 0; i < 20; i++) {
-    float part = (float(i) + 0.5) / 20.0;
+  // A moving background needs fewer samples. Keep the same total brightness.
+  int samples = simplifiedGlow ? 6 : 20;
+  for (int i = 0; i < samples; i++) {
+    float part = (float(i) + 0.5) / float(samples);
     // 2.4 radians per step spreads the samples like sunflower seeds.
     float turn = float(i) * 2.4;
     vec2 away = vec2(cos(turn), sin(turn)) * sqrt(part) * reach / size;
     glow += max(colourAt(spot + away, 2.5 + part * 2.0) - 0.6, 0.0) * (1.0 - part);
   }
-  return glow * 0.17;
+  return glow * (3.4 / float(samples));
 }
 
 // Smooths each spot into the calmest of its four neighbour blocks. This makes brush strokes.

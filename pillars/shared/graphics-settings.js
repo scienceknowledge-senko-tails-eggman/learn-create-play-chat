@@ -119,3 +119,21 @@ if (typeof window !== 'undefined') {
     window.dispatchEvent(new Event(GRAPHICS_CHANGED));
   });
 }
+
+// Leave room for input and scrolling on high-density displays. Text stays at full resolution.
+const BACKGROUND_PIXELS = 1_440_000;
+export function worldQuality(level, automatic, backdrop) {
+  if (!automatic || !backdrop || !level.frames) return level;
+  return {
+    ...level,
+    frames: Math.min(60, level.frames),
+    shadows: Math.min(1024, level.shadows),
+    samples: Math.min(2, level.samples),
+    pixelLimit: BACKGROUND_PIXELS,
+  };
+}
+
+export function worldRatio(quality, width, height, density) {
+  const limit = quality.pixelLimit ? Math.sqrt(quality.pixelLimit / (width * height)) : Infinity;
+  return Math.min(density, quality.ratio, limit);
+}

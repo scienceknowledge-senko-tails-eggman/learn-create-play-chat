@@ -83,7 +83,9 @@ function followLine(y) {
   if (root.hasAttribute('data-reading-guide')) guide.style.top = y + 'px';
 }
 document.addEventListener('pointermove', event => followLine(event.clientY));
-document.addEventListener('focusin', event => followLine(event.target.getBoundingClientRect().bottom));
+document.addEventListener('focusin', event => {
+  if (root.hasAttribute('data-reading-guide')) followLine(event.target.getBoundingClientRect().bottom);
+});
 
 function activate(control) {
   if (!control) return;
