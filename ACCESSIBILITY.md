@@ -44,7 +44,7 @@ Your choices are saved in your browser and follow you to every page.
 - **Tools from other sites** are shown inside our pages and are not built by us: RetroArch, Ruffle, itch.io games, the Godot editor, and YouTube. Their accessibility depends on them. Roblox games and Roblox Studio open outside this site.
 - **3D topics and games** have a text story, captions, read aloud, buttons for every move, and a pause button. The Studio timeline works with the keyboard, but drawing on a whiteboard or placing things by hand needs a mouse, pen, or touch.
 - **The 3D World and 3D Books** are hard to use with a screen reader. Chat and rooms also work on the normal Community page.
-- **Cloud Apps** show a remote Windows or Android screen as a picture, so screen readers cannot read the app inside it. The Android screen also updates only about 7 times a second.
+- **Cloud Apps** show a remote Linux, Windows or Android screen as a picture, so screen readers cannot read the app inside it. The Android screen also updates only about 7 times a second.
 - **Live captions** are in English only.
 - **Chess and the other games** can be played with the keyboard, but the 3D table view needs a mouse or touch.
 

@@ -174,3 +174,9 @@ if (viewButtons.length) {
   }
   setTerminalView(initialView, false);
 }
+
+// The parent workspace supplies navigation and a moving background.
+if (window.parent !== window && new URLSearchParams(location.search).get('workspace') === 'cloud') {
+  document.documentElement.classList.add('cloud-panel');
+  document.getElementById('site-wallpaper-layer')?.remove();
+}

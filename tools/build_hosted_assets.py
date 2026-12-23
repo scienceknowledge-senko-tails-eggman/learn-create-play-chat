@@ -29,7 +29,7 @@ TOOLS = {
     "terminal.html": ("Code, Terminal & AI", "Write and run Python, JavaScript, or web pages, use the terminal, and ask the AI, alone or live with friends."),
     "downloads.html": ("Apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
     "commons.html": ("3D Commons", "Meet people in a walkable 3D clubhouse and jump into shared activities."),
-    "computer.html": ("Cloud Apps", "Run modern Windows and Android apps in the cloud and use them together with friends."),
+    "computer.html": ("Cloud Apps", "Run Linux, Windows and Android apps in the cloud and use them together with friends."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
 }
 FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
@@ -59,7 +59,7 @@ PILLAR_GROUPS = (
         "sessions.html", "study.html", "uploads.html",
     )),
     ("create", "Create", (
-        "media.html", "themes.html", "terminal.html",
+        "media.html", "themes.html", "terminal.html", "computer.html",
     )),
     ("play", "Play", (
         "games.html", "games.html#chess", "games.html#sudoku", "games.html#solitaire",
@@ -67,7 +67,7 @@ PILLAR_GROUPS = (
         "games.html#roblox", "games/godot/index.html",
     )),
     ("chat", "Chat", (
-        "community.html", "music.html", "youtube.html", "computer.html",
+        "community.html", "music.html", "youtube.html",
     )),
 )
 # Which picture in game-icons.svg stands for each destination.

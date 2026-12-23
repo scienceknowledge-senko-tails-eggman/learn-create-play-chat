@@ -67,18 +67,20 @@
       "name": "Create",
       "branch": "pillar/create",
       "folder": "pillars/create",
-      "summary": "One Create page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding).",
+      "summary": "One Create page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding), and Cloud Apps (Linux, Windows and Android).",
       "pages": [
         "media.html",
         "themes.html",
         "terminal.html",
+        "computer.html",
         "task.html",
         "games/godot/index.html"
       ],
       "backendModules": [
         "community/media_studio.py",
         "community/themes.py",
-        "community/helper_ai.py"
+        "community/helper_ai.py",
+        "api/launch.mjs"
       ]
     },
     "play": {
@@ -95,20 +97,18 @@
       "name": "Chat",
       "branch": "pillar/chat",
       "folder": "pillars/chat",
-      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, live presence, the Listening Room, the YouTube watch room, and Cloud Apps (modern Windows and Android apps used together).",
+      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, live presence, the Listening Room and the YouTube watch room.",
       "pages": [
         "community.html",
         "commons.html",
         "music.html",
-        "youtube.html",
-        "computer.html"
+        "youtube.html"
       ],
       "backendModules": [
         "community/server.py",
         "community/hosted_voice.py",
         "community/chat_bridge.py",
-        "community/captions.py",
-        "api/launch.mjs"
+        "community/captions.py"
       ]
     }
   }

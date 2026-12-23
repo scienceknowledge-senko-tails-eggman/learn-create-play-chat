@@ -101,3 +101,12 @@
   width: auto !important;
   max-height: 80vh;
 }
+
+.cloud-workspace { display: grid; gap: 1rem; margin-top: 1rem; }
+.cloud-workspace > section { min-width: 0; }
+.cloud-workspace [hidden] { display: none; }
+#cloud-editor { border: 1px solid var(--line); border-radius: 1rem; width: 100%; height: 76svh; }
+[data-workspace-view][aria-pressed=true] { background: var(--theme-accent); color: var(--theme-accent-ink); }
+@media (min-width: 1000px) {
+  .cloud-workspace[data-view=both] { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+}

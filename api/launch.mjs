@@ -7,9 +7,8 @@ import {
   buildNetworkPolicy,
   resolveNetworkMode,
 } from './_network-policy.mjs';
+import { APPS_SNAPSHOT } from './_apps-snapshot.mjs';
 
-// One snapshot holds Wine 10 with the Windows apps and Android 12 with the Android apps.
-const APPS_SNAPSHOT = process.env.SHARED_APPS_SNAPSHOT || 'snap_7440ed8e93eb9ae57a4688fabb3d';
 // Files copied into each new session; they run the app and share its screen.
 const SESSION_FILES = ['stream.py', 'android_session.py', 'android_input.py'];
 const SESSION_MILLISECONDS = 10 * 60 * 1000;
@@ -85,13 +84,16 @@ export default async function launch(request, response) {
       return response.status(429).json({ error: 'Both app sessions are busy. Try again in a few minutes.' });
     }
     const key = randomBytes(32).toString('hex');
+    const desktop = app === 'linux-desktop';
+    const snapshotId = desktop ? await readFile('deploy/apps/desktop-image.txt', 'utf8') : APPS_SNAPSHOT;
     instance = await Sandbox.create({
       name: 'shared-' + randomBytes(12).toString('hex'),
-      source: { type: 'snapshot', snapshotId: APPS_SNAPSHOT },
+      source: { type: 'snapshot', snapshotId },
       tags: { feature: 'shared-apps', owner: digest(key), network: networkMode },
       persistent: false, networkPolicy, ports: [8080], timeout: SESSION_MILLISECONDS,
     });
-    const sessionFiles = await Promise.all(SESSION_FILES.map(async path => ({
+    const files = desktop ? [...SESSION_FILES, 'desktop.py'] : SESSION_FILES;
+    const sessionFiles = await Promise.all(files.map(async path => ({
       path, content: await readFile('deploy/apps/' + path),
     })));
     await instance.writeFiles([

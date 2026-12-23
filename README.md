@@ -89,6 +89,8 @@ The home page opens on a **playable island map**. Walk with the arrow keys or WA
 - **Theme Library:** Find colour themes other people made, or save and share your own.
 - **Code, Terminal & AI:** The **Code Studio** lets beginners write and run Python, JavaScript, or web pages, draw with code, paint and add emojis on the code page, and earn XP with game-like effects and sounds (all optional). A friendly coach and the AI suggest clear names. Code **live with friends** with coloured cursors and a shared terminal. Use the terminal in the browser or on your own computer, and the **AI task helper** gives you one small step when you feel stuck.
 
+- **Cloud Apps:** Open an Ubuntu desktop with Windows and Android windows beside Code, Terminal & AI. You can also open individual Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for 10 minutes, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Closing the app deletes its files.
+
 ### Play
 
 Each game has its own entry in the Play menu:
@@ -105,7 +107,6 @@ Each game has its own entry in the Play menu:
 
 - **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
 - **YouTube:** Watch lesson videos, or paste a video or playlist link.
-- **Cloud Apps:** Use modern Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for 10 minutes, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Closing the app deletes its files.
 - **3D World:** Walk around with the keyboard or buttons. Pick a look: Real 3D, Retro Arcade, Pixel Voxel, or Twilight Cozy. Collect 8 stars.
 - **Rooms:** Text rooms (General, Learning together, Daily life) and voice rooms (Study room, Coffee chat). Voice rooms can use a camera and show live captions.
 - **Helper rooms:** A private room where an AI can help you.
@@ -167,9 +168,9 @@ The code is split into **5 pillars** plus a **shared** core. Each pillar has its
 | --- | --- | --- | --- | --- |
 | **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
 | **Learn** | `pillars/learn/` | `pillar/learn` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Create (games, books, boards, Studio), Themes, Code, Terminal & AI | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Create (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
 | **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube, Cloud Apps | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
+| **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
 | **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) |
 
 Other useful files:

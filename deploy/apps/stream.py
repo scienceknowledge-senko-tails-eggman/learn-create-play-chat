@@ -1,8 +1,8 @@
 """Serve one temporary Cloud App to the browser holding the launch token.
 
-What it does: starts a modern Windows app (Wine 10) or Android 12 app, shares its
+What it does: starts a Linux desktop, Windows app or Android app, shares its
 screen over VNC on port 8080, and lets the owner install their own APK.
-Branch: pillar/chat (merges to main)
+Branch: pillar/create (merges to main)
 Connects to: api/launch.mjs, android_session.py, android_input.py, deploy/vercel/computer.js
 """
 import asyncio
@@ -23,11 +23,13 @@ WINDOWS_APPS = {
     "windows-winmerge": r"C:\Program Files\WinMerge\WinMergeU.exe",
 }
 ANDROID_APPS = set(android_session.ANDROID_PACKAGES)
-WINDOWS_SCREEN = "1280x800x24"
+DESKTOP_SCREEN = "1280x800x24"
 READY_MARKER = Path(".app-ready")
 FAILED_MARKER = Path(".app-failed")
 VNC_PORT_LINE = b"PORT=5900"
 VNC_START_SECONDS = 15
+DESKTOP_START_CHECKS = 50
+DESKTOP_CHECK_SECONDS = 0.2
 MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 UPLOAD_PATH = "/install"
 token = b""
@@ -127,10 +129,17 @@ async def route(socket):
         await stream(socket)
 
 
-async def start_windows_display(app):
-    command = build_windows_command(app)
+def desktop_command(app):
+    if app == "linux-desktop":
+        # GTK image loaders need a normal user environment without inherited privileges.
+        return ["setpriv", "--ambient-caps=-all", "--inh-caps=-all", "dbus-run-session", "--", "/usr/bin/python3", "desktop.py"]
+    return build_windows_command(app)
+
+
+async def start_desktop(app):
+    command = desktop_command(app)
     xvfb = await asyncio.create_subprocess_exec(
-        "Xvfb", "-screen", "0", WINDOWS_SCREEN, "-nolisten", "tcp", "-displayfd", "1",
+        "Xvfb", "-screen", "0", DESKTOP_SCREEN, "-nolisten", "tcp", "-displayfd", "1",
         stdout=asyncio.subprocess.PIPE,
     )
     display_number = (await asyncio.wait_for(xvfb.stdout.readline(), 5)).decode().strip()
@@ -138,8 +147,18 @@ async def start_windows_display(app):
         raise RuntimeError("Virtual display failed to start")
     display = f":{display_number}"
     os.environ["DISPLAY"] = display
-    await asyncio.create_subprocess_exec("openbox")
-    await asyncio.create_subprocess_exec(*command)
+    if app in WINDOWS_APPS:
+        await asyncio.create_subprocess_exec("openbox")
+    application = await asyncio.create_subprocess_exec(*command)
+    if app == "linux-desktop":
+        for _ in range(DESKTOP_START_CHECKS):
+            if application.returncode is not None:
+                raise RuntimeError("Desktop exited during startup")
+            if Path(".desktop-ready").exists():
+                break
+            await asyncio.sleep(DESKTOP_CHECK_SECONDS)
+        else:
+            raise RuntimeError("Desktop did not open")
     return ["-display", display]
 
 
@@ -161,8 +180,8 @@ async def main():
         await asyncio.to_thread(android_session.start_session, app_name)
         screen = ["-rawfb", android_session.frame_command(),
                   "-pipeinput", "python3 " + str(Path(__file__).with_name("android_input.py"))]
-    elif app_name in WINDOWS_APPS:
-        screen = await start_windows_display(app_name)
+    elif app_name in WINDOWS_APPS or app_name == "linux-desktop":
+        screen = await start_desktop(app_name)
     else:
         raise ValueError(f"Unknown app: {app_name}")
     vnc = await asyncio.create_subprocess_exec(

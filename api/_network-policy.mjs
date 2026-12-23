@@ -41,9 +41,10 @@ const DEFAULT_ALLOWLIST_DOMAINS = Object.freeze([
 
 export const NETWORK_MODES = Object.freeze(['offline', 'allowlist', 'online']);
 
-// Every Cloud App runs from one snapshot (see deploy/apps/README.md).
+// See deploy/apps/README.md for the desktop and single-app images.
 // Offline by default; apps that need the web start on the safe allowlist.
 export const APP_CATALOG = Object.freeze({
+  'linux-desktop': Object.freeze({ defaultNetwork: 'offline' }),
   'windows-notepad-plus-plus': Object.freeze({ defaultNetwork: 'offline' }),
   'windows-7zip': Object.freeze({ defaultNetwork: 'offline' }),
   'windows-sumatra-pdf': Object.freeze({ defaultNetwork: 'offline' }),
