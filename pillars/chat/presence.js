@@ -467,18 +467,24 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 
-if (section !== 'commons' && !document.querySelector('#commons-canvas')) {
-  const pingIfVisible = (force = false) => {
-    const now = Date.now();
-    // Server presence window is 45s, so a 28s visible heartbeat keeps active visitors live without idle waste.
-    if (!navigator.onLine || document.hidden) return;
-    if (!force && now - lastPingAt < 22000) return;
-    updatePresence().catch(() => {});
-  };
+// The server forgets a visitor after 45 seconds. These two together must stay below that.
+const CHECK_IN_EVERY_MS = 28000;
+const RECENT_CHECK_IN_MS = 16000;
 
-  window.addEventListener('focus', () => pingIfVisible(true), { passive: true });
-  // Wait briefly after page load so main page data loads first without database lock contention.
-  setTimeout(() => pingIfVisible(true), 700);
-  setInterval(() => pingIfVisible(false), 28000);
-  window.addEventListener('online', () => pingIfVisible(true));
+// An open 3D Commons sends its own check-ins, with the place where the player stands (see commons.js).
+function commonsChecksIn() {
+  const world = document.querySelector('#commons-canvas');
+  return Boolean(world) && !world.closest('[hidden]');
 }
+
+function pingIfVisible(force = false) {
+  if (!navigator.onLine || document.hidden || commonsChecksIn()) return;
+  if (!force && Date.now() - lastPingAt < RECENT_CHECK_IN_MS) return;
+  updatePresence().catch(() => {});
+}
+
+window.addEventListener('focus', () => pingIfVisible(true), { passive: true });
+// Wait briefly after page load so main page data loads first without database lock contention.
+setTimeout(() => pingIfVisible(true), 700);
+setInterval(() => pingIfVisible(false), CHECK_IN_EVERY_MS);
+window.addEventListener('online', () => pingIfVisible(true));
