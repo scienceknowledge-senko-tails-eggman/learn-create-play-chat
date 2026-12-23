@@ -4170,5 +4170,20 @@
   "That card does not fit. Match the color, the number or the sign.": "यह कार्ड मेल नहीं खाता। रंग, अंक या निशान मिलाएँ।",
   "Computer {number}": "कंप्यूटर {number}",
   "Match the color, the number or the sign of the top card. The first player with no cards wins.": "सबसे ऊपर के कार्ड का रंग, अंक या निशान मिलाएँ। जिसके कार्ड सबसे पहले ख़त्म हों, वह जीतता है।",
-  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "सबसे ऊपर के कार्ड का रंग, अंक या निशान मिलाएँ। जिसके कार्ड सबसे पहले ख़त्म हों, वह जीतता है। एक कार्ड बचने पर “आख़िरी कार्ड!” दबाएँ, नहीं तो 2 कार्ड और लेने होंगे।"
+  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "सबसे ऊपर के कार्ड का रंग, अंक या निशान मिलाएँ। जिसके कार्ड सबसे पहले ख़त्म हों, वह जीतता है। एक कार्ड बचने पर “आख़िरी कार्ड!” दबाएँ, नहीं तो 2 कार्ड और लेने होंगे।",
+  "Previous vote": "पिछला वोट",
+  "Next vote": "अगला वोट",
+  "Vote {number} of {count}": "वोट {number} / {count}",
+  "Owner tools": "मालिक के टूल",
+  "Nothing needs a vote right now. These are the newest changes.": "अभी किसी चीज़ पर वोट की ज़रूरत नहीं है। ये सबसे नए बदलाव हैं।",
+  "Live · Applied": "लाइव · लागू",
+  "Approved · Live": "स्वीकृत · लाइव",
+  "Approved · Syncing": "स्वीकृत · अपडेट हो रहा है",
+  "In Progress · Deploying": "जारी · साइट पर डाला जा रहा है",
+  "In Progress · Voting": "जारी · वोटिंग चालू",
+  "Owner Backup Approval": "मालिक की बैकअप स्वीकृति",
+  "Confirming Approval": "स्वीकृति की पुष्टि हो रही है",
+  "Confirming Rejection": "अस्वीकृति की पुष्टि हो रही है",
+  "Closed · Vote Open": "बंद · वोटिंग चालू",
+  "Denied": "अस्वीकृत"
 }

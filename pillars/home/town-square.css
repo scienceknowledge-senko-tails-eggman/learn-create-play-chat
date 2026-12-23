@@ -57,7 +57,7 @@
   font-size: 1.3rem;
 }
 
-.town-square-panel h3 {
+.town-square-panel h3:not(.proposal-title) {
   margin: 14px 0 6px;
   font-size: 1.05rem;
 }
@@ -194,16 +194,6 @@
   padding: 6px 8px;
   border: 1px solid var(--line, #cfc8bb);
   border-radius: 8px;
-}
-
-.proposal-comments {
-  border-top: 1px dashed var(--line, #e2dcd1);
-  padding-top: 8px;
-}
-
-.proposal-comments summary {
-  cursor: pointer;
-  font-weight: 700;
 }
 
 .proposal-comment-list {

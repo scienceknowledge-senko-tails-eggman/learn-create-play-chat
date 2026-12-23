@@ -4170,5 +4170,20 @@
   "That card does not fit. Match the color, the number or the sign.": "Cette carte ne convient pas. Il faut la même couleur, le même nombre ou le même signe.",
   "Computer {number}": "Ordinateur {number}",
   "Match the color, the number or the sign of the top card. The first player with no cards wins.": "Jouez une carte de la même couleur, du même nombre ou du même signe que celle du dessus. Le premier qui n’a plus de cartes gagne.",
-  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "Jouez une carte de la même couleur, du même nombre ou du même signe que celle du dessus. Le premier qui n’a plus de cartes gagne. Appuyez sur « Dernière carte ! » quand il vous en reste une, sinon vous en prenez 2."
+  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "Jouez une carte de la même couleur, du même nombre ou du même signe que celle du dessus. Le premier qui n’a plus de cartes gagne. Appuyez sur « Dernière carte ! » quand il vous en reste une, sinon vous en prenez 2.",
+  "Previous vote": "Vote précédent",
+  "Next vote": "Vote suivant",
+  "Vote {number} of {count}": "Vote {number} sur {count}",
+  "Owner tools": "Outils du propriétaire",
+  "Nothing needs a vote right now. These are the newest changes.": "Rien à voter pour l’instant. Voici les derniers changements.",
+  "Live · Applied": "En ligne · Appliqué",
+  "Approved · Live": "Approuvé · En ligne",
+  "Approved · Syncing": "Approuvé · Mise à jour",
+  "In Progress · Deploying": "En cours · Déploiement",
+  "In Progress · Voting": "En cours · Vote ouvert",
+  "Owner Backup Approval": "Approbation de secours du propriétaire",
+  "Confirming Approval": "Confirmation de l’approbation",
+  "Confirming Rejection": "Confirmation du rejet",
+  "Closed · Vote Open": "Fermé · Vote ouvert",
+  "Denied": "Refusé"
 }

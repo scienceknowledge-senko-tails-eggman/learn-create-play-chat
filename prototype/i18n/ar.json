@@ -4170,5 +4170,20 @@
   "That card does not fit. Match the color, the number or the sign.": "هذه الورقة غير مناسبة. طابِق اللون أو الرقم أو الرمز.",
   "Computer {number}": "الكمبيوتر {number}",
   "Match the color, the number or the sign of the top card. The first player with no cards wins.": "طابِق لون الورقة العلوية أو رقمها أو رمزها. أول لاعب تنتهي أوراقه يفوز.",
-  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "طابِق لون الورقة العلوية أو رقمها أو رمزها. أول لاعب تنتهي أوراقه يفوز. اضغط «آخر ورقة!» عندما تبقى لديك ورقة واحدة، وإلا ستسحب ورقتين."
+  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "طابِق لون الورقة العلوية أو رقمها أو رمزها. أول لاعب تنتهي أوراقه يفوز. اضغط «آخر ورقة!» عندما تبقى لديك ورقة واحدة، وإلا ستسحب ورقتين.",
+  "Previous vote": "التصويت السابق",
+  "Next vote": "التصويت التالي",
+  "Vote {number} of {count}": "التصويت {number} من {count}",
+  "Owner tools": "أدوات المالك",
+  "Nothing needs a vote right now. These are the newest changes.": "لا شيء يحتاج إلى تصويت الآن. هذه أحدث التغييرات.",
+  "Live · Applied": "مباشر · مُطبَّق",
+  "Approved · Live": "موافق عليه · مباشر",
+  "Approved · Syncing": "موافق عليه · جارٍ التحديث",
+  "In Progress · Deploying": "قيد التنفيذ · جارٍ النشر",
+  "In Progress · Voting": "قيد التنفيذ · التصويت مفتوح",
+  "Owner Backup Approval": "موافقة احتياطية من المالك",
+  "Confirming Approval": "جارٍ تأكيد الموافقة",
+  "Confirming Rejection": "جارٍ تأكيد الرفض",
+  "Closed · Vote Open": "مغلق · التصويت مفتوح",
+  "Denied": "مرفوض"
 }
