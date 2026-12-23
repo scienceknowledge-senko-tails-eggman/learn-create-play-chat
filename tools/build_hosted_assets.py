@@ -5,7 +5,7 @@ Branch: main
 Connects to: ./pillar_paths.py, ./build_vercel.mjs
 """
 import json
-from html import escape
+from html import escape, unescape
 import re
 import shutil
 
@@ -55,6 +55,11 @@ GAME_NAV_LINKS = {
     "games.html#flash": ("Flash games", "Play classic Flash games in the Ruffle player."),
     "games.html#itch": ("itch.io games", "Browse and play free browser games from itch.io."),
     "games.html#roblox": ("Roblox", "Open and share Roblox games, and start making your own in Roblox Studio."),
+}
+# The same languages as pillars/shared/i18n.js.
+WATCH_LANGUAGES = {
+    "en": "English", "ar": "العربية", "es": "Español", "fr": "Français",
+    "zh": "简体中文", "hi": "हिन्दी", "pt": "Português",
 }
 NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS | GAME_NAV_LINKS
 PILLAR_GROUPS = (
@@ -380,6 +385,40 @@ def subject_preview():
     return '<div id="subject-preview" class="subject-grid">' + "".join(cards) + '</div>'
 
 
+def watch_page_name(language):
+    return "watch.html" if language == "en" else f"watch-{language}.html"
+
+
+def render_watch(language):
+    """The smartwatch page has no scripts, so each language gets its own ready-made page."""
+    page = find_source_file("watch.html").read_text(encoding="utf-8").replace("<!-- Watch lessons -->", subject_preview())
+    if language != "en":
+        words = json.loads((CDN_ASSETS / "i18n" / f"{language}.json").read_text(encoding="utf-8"))
+
+        def translated(match):
+            source = unescape(match["text"])
+            return match["before"] + escape(words.get(source, source)) + match["after"]
+
+        page = re.sub(r'(?P<before>>)(?P<text>[^<>]*[^<>\s][^<>]*)(?P<after><)', translated, page)
+        page = re.sub(r'(?P<before>aria-label=")(?P<text>[^"]+)(?P<after>")', translated, page)
+        # Links to the full site keep the same language.
+        page = re.sub(r'href="(\./(?:[a-z]+\.html)?)"', rf'href="\1?lang={language}"', page)
+        direction = ' dir="rtl"' if language == "ar" else ""
+        page = page.replace('<html lang="en">', f'<html lang="{language_tag(language)}"{direction}>')
+    links = "".join(
+        f'<a lang="{language_tag(code)}" href="./{watch_page_name(code)}"{current_page(code == language)}>{name}</a>'
+        for code, name in WATCH_LANGUAGES.items())
+    return page.replace("<!-- Watch languages -->", links)
+
+
+def language_tag(language):
+    return "zh-Hans" if language == "zh" else language
+
+
+def current_page(is_current):
+    return ' aria-current="page"' if is_current else ""
+
+
 def render_vercel(name):
     page = find_source_file(name).read_text(encoding="utf-8")
     if name == "sessions.html":
@@ -404,8 +443,8 @@ def build():
             (destination / name).write_text(render_vercel(name), encoding="utf-8")
     page = find_source_file("offline.html").read_text(encoding="utf-8")
     (destination / "offline.html").write_text(add_metadata(page, "offline.html"), encoding="utf-8")
-    watch = find_source_file("watch.html").read_text(encoding="utf-8")
-    (destination / "watch.html").write_text(watch.replace("<!-- Watch lessons -->", subject_preview()), encoding="utf-8")
+    for language in WATCH_LANGUAGES:
+        (destination / watch_page_name(language)).write_text(render_watch(language), encoding="utf-8")
     add_discovery_files(destination)
     (destination / "i18n").mkdir()
     for locale in (CDN_ASSETS / "i18n").glob("*.json"):
