@@ -83,3 +83,60 @@ test('walking onto an island tells the page, and stars are counted once', async 
   assert.ok(stars >= 1);
   assert.equal(islandAt(world.player).id, 'play');
 });
+
+test('automatic backgrounds leave room for input while games and manual choices keep their detail', async (context) => {
+  const { QUALITY_LEVELS, worldQuality, worldRatio } = await (await flatSite(context))('graphics-settings.js');
+  const ultra = QUALITY_LEVELS.find(level => level.id === 'ultra');
+  const automatic = worldQuality(ultra, true, true);
+  assert.equal(automatic.frames, 60);
+  assert.equal(automatic.shadows, 1024);
+  const ratio = worldRatio(automatic, 1440, 900, 2);
+  assert.ok(1440 * 900 * ratio * ratio <= 1_440_001);
+  assert.equal(worldRatio(automatic, 390, 844, 1), 1);
+  assert.equal(worldQuality(ultra, false, true), ultra);
+  assert.equal(worldQuality(ultra, true, false), ultra);
+  assert.equal(worldRatio(ultra, 1440, 900, 2), 2);
+  for (const level of QUALITY_LEVELS) {
+    const background = worldQuality(level, true, true);
+    assert.ok(background.frames <= level.frames);
+    assert.ok(background.samples <= level.samples);
+    if (!level.frames) assert.equal(background, level);
+  }
+});
+
+test('fast pointer moves measure a card once per frame and use the latest position', async (context) => {
+  const listeners = {};
+  const frames = [];
+  const styles = new Map();
+  let measurements = 0;
+  const card = {
+    style: { setProperty: styles.set.bind(styles), removeProperty: styles.delete.bind(styles) },
+    getBoundingClientRect() {
+      measurements++;
+      return { left: 0, top: 0, width: 100, height: 100 };
+    },
+  };
+  const original = globalThis.document;
+  context.after(() => {
+    globalThis.document = original;
+    delete globalThis.requestAnimationFrame;
+  });
+  globalThis.document = {
+    documentElement: { hasAttribute: name => name === 'data-quiet-effects', dataset: {} },
+    getElementById: () => null,
+    querySelector: () => null,
+    addEventListener(name, listener) { listeners[name] = listener; },
+  };
+  globalThis.requestAnimationFrame = callback => frames.push(callback);
+  await (await flatSite(context))('game-feel.js');
+  for (let x = 0; x <= 100; x++) {
+    listeners.pointermove({ pointerType: 'mouse', target: { closest: () => card }, clientX: x, clientY: 50 });
+  }
+  assert.equal(measurements, 0);
+  assert.equal(frames.length, 1);
+  frames.shift()();
+  assert.equal(measurements, 1);
+  assert.equal(styles.get('--lean-y'), '9deg');
+  listeners.pointerleave();
+  assert.equal(styles.size, 0);
+});

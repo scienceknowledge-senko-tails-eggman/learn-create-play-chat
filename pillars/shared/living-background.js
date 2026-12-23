@@ -28,9 +28,9 @@ function worldIsWanted() {
 }
 
 function worldCanBeSeen() {
+  if (innerWidth > PANEL_FILLS_WIDTH) return true;
   const top = document.querySelector('.world-map, .area-banner');
-  const topIsVisible = !top || top.getBoundingClientRect().bottom > 0;
-  return topIsVisible || innerWidth > PANEL_FILLS_WIDTH;
+  return !top || top.getBoundingClientRect().bottom > 0;
 }
 
 function stop() {
@@ -54,6 +54,7 @@ async function start() {
     map?.connectMap(view);
     root.dataset.livingWorld = 'on';
     delete root.dataset.noWorld;
+    view.setStill(motionIsReduced() && !isMap);
     follow();
   } catch {
     // Without a graphics card the page keeps its painted sky from game-look.css.
@@ -72,13 +73,23 @@ function update() {
     if (!starting) void start();
     return;
   }
-  view.look.style = graphicsSettings().style;
+  const style = graphicsSettings().style;
+  const changed = view.look.style !== style;
+  view.look.style = style;
   // The map is a game, so it keeps moving when the player moves it. Its idle parts hold still.
-  view.setStill(motionIsReduced() && !isMap);
+  const still = motionIsReduced() && !isMap;
+  view.setStill(still);
+  if (changed && (still || !currentQuality().frames)) view.paintNow();
 }
 
 let pointerShare = 0;
+let followFrame;
+function queueFollow() {
+  if (view) followFrame ||= requestAnimationFrame(follow);
+}
+
 function follow() {
+  followFrame = 0;
   if (!view) return;
   view.setOnScreen(worldCanBeSeen());
   if (motionIsReduced() || isMap) return;
@@ -90,19 +101,16 @@ function follow() {
 if (layer) {
   if (!worldIsWanted()) root.dataset.noWorld = '';
   addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
+    if (!view || isMap || event.pointerType !== 'mouse') return;
     pointerShare = event.clientX / innerWidth - 0.5;
-    follow();
+    queueFollow();
   }, { passive: true });
-  addEventListener('scroll', follow, { passive: true });
+  addEventListener('scroll', queueFollow, { passive: true });
   addEventListener('resize', () => {
     follow();
     if (view && (motionIsReduced() || !currentQuality().frames)) view.paintNow();
   });
-  addEventListener(GRAPHICS_CHANGED, () => {
-    update();
-    if (view && !currentQuality().frames) view.paintNow();
-  });
+  addEventListener(GRAPHICS_CHANGED, update);
   new MutationObserver(update).observe(root, {
     attributeFilter: ['data-site-wallpaper', 'data-high-contrast', 'data-calm-view', 'data-focus-mode', 'data-reduced-motion', 'data-site-motion'],
   });

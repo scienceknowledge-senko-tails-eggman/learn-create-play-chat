@@ -30,15 +30,21 @@ function soundFor(control) {
   return 'press';
 }
 
-function throwSparks(x, y) {
+function throwSparks(event, control) {
   if (motionIsReduced() || ['low', 'still', 'off'].includes(currentQuality().id)) return;
+  let x = event.clientX;
+  let y = event.clientY;
+  // Only keyboard activation needs a layout measurement.
+  if (event.detail === 0) {
+    const area = control.getBoundingClientRect();
+    x = area.left + area.width / 2;
+    y = area.top + area.height / 2;
+  }
   const burst = document.createElement('div');
   burst.className = 'spark-burst';
   burst.setAttribute('aria-hidden', 'true');
   burst.style.left = `${x}px`;
   burst.style.top = `${y}px`;
-  // An open dialog sits above the whole page, so its sparks must be inside it.
-  (document.querySelector('dialog[open]') || document.body).append(burst);
   for (let i = 0; i < SPARK_COUNT; i++) {
     const spark = document.createElement('i');
     spark.style.background = SPARK_COLOURS[i % SPARK_COLOURS.length];
@@ -48,6 +54,8 @@ function throwSparks(x, y) {
     const end = `translate(${Math.cos(angle) * reach}px, ${Math.sin(angle) * reach + 10}px) scale(0) rotate(160deg)`;
     spark.animate([{ transform: 'translate(0, 0) scale(1)' }, { transform: end }], { duration: 420 + (i % 3) * 90, easing: 'cubic-bezier(.15,.8,.4,1)', fill: 'forwards' });
   }
+  // An open dialog sits above the whole page, so its sparks must be inside it.
+  (document.querySelector('dialog[open]') || document.body).append(burst);
   setTimeout(() => burst.remove(), 650);
 }
 
@@ -55,10 +63,7 @@ document.addEventListener('click', (event) => {
   const control = event.target.closest?.(PRESSABLE);
   if (!control || !event.isTrusted || control.closest(HAS_OWN_SOUNDS)) return;
   playSound(soundFor(control));
-  // Keyboard clicks have no place on the screen, so sparks start from the middle of the button.
-  const area = control.getBoundingClientRect();
-  const fromKeyboard = event.detail === 0;
-  throwSparks(fromKeyboard ? area.left + area.width / 2 : event.clientX, fromKeyboard ? area.top + area.height / 2 : event.clientY);
+  throwSparks(event, control);
 }, true);
 
 let lastSlide = 0;
@@ -69,6 +74,9 @@ document.addEventListener('input', (event) => {
 });
 
 let leaning;
+let leanFrame;
+let pointerX;
+let pointerY;
 function standUp() {
   leaning?.style.removeProperty('--lean-x');
   leaning?.style.removeProperty('--lean-y');
@@ -82,11 +90,21 @@ document.addEventListener('pointermove', (event) => {
     leaning = card;
     if (card) playSound('point');
   }
+  if (!card) return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  leanFrame ||= requestAnimationFrame(leanCard);
+}, { passive: true });
+
+function leanCard() {
+  leanFrame = 0;
+  const card = leaning;
   if (!card || motionIsReduced()) return;
   const area = card.getBoundingClientRect();
-  card.style.setProperty('--lean-y', `${((event.clientX - area.left) / area.width - 0.5) * LEAN_DEGREES * 2}deg`);
-  card.style.setProperty('--lean-x', `${(0.5 - (event.clientY - area.top) / area.height) * LEAN_DEGREES * 2}deg`);
-}, { passive: true });
+  if (!area.width || !area.height) return;
+  card.style.setProperty('--lean-y', `${((pointerX - area.left) / area.width - 0.5) * LEAN_DEGREES * 2}deg`);
+  card.style.setProperty('--lean-x', `${(0.5 - (pointerY - area.top) / area.height) * LEAN_DEGREES * 2}deg`);
+}
 document.addEventListener('pointerleave', standUp);
 
 /* The speaker button in the top bar uses the same switch as the Accessibility panel. */

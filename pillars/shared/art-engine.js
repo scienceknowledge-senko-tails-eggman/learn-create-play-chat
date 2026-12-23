@@ -7,10 +7,12 @@
 import * as THREE from './vendor/three.module.js';
 import { artStyle, COLOUR_VISION, PAINT_FRAGMENT, PAINT_VERTEX, PICTURE_SETTINGS } from './art-styles.js';
 import { frontViews } from './front-views.js';
-import { currentQuality, GRAPHICS_CHANGED, stepDownQuality } from './graphics-settings.js';
+import { currentQuality, GRAPHICS_CHANGED, graphicsSettings, stepDownQuality, worldQuality, worldRatio } from './graphics-settings.js';
 import { motionIsReduced } from './motion.js';
 
-const SLOW_FRAME_MS = 30;
+// Allow a quarter of a frame for normal variation, even on high refresh displays.
+const FRAME_TOLERANCE = 1.25;
+const SLOW_FRAME_MS = 1000 / 60 * FRAME_TOLERANCE;
 const FRAMES_PER_SPEED_CHECK = 40;
 const LOWEST_SHARPNESS = 0.5;
 // Checks in a row that may be slow before the automatic setting picks a lower level.
@@ -33,6 +35,7 @@ export function createPainter({ canvas, samples = 4 } = {}) {
     type: THREE.HalfFloatType, samples, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter,
   });
   const uniforms = {
+    simplifiedGlow: { value: false },
     picture: { value: null }, size: { value: new THREE.Vector2(4, 4) }, time: { value: 0 }, strength: { value: 1 },
     style: { value: 0 }, fromLight: { value: true }, flipped: { value: false }, haze: { value: 0 }, vision: { value: 0 },
     keyColour: { value: new THREE.Color() }, keyReach: { value: 0 },
@@ -79,6 +82,14 @@ export function createPainter({ canvas, samples = 4 } = {}) {
   return {
     renderer,
     canvas: renderer.domElement,
+    setSamples(count) {
+      if (lightTarget.samples === count) return;
+      lightTarget.dispose();
+      lightTarget.samples = count;
+    },
+    setSimplifiedGlow(enabled) {
+      uniforms.simplifiedGlow.value = enabled;
+    },
     paintWorld(scene, camera, width, height, look) {
       const [wide, high] = setSize(width, height);
       if (lightTarget.width !== wide || lightTarget.height !== high) lightTarget.setSize(wide, high);
@@ -180,8 +191,9 @@ function disposeWorld(root) {
  * `backdrop` is for the world behind a page: it rests while another world is on screen.
  */
 export function createWorldView(container, { makeWorld, style = 'natural', interactive = true, onPick, onFrame, sway = true, backdrop = false }) {
-  let quality = currentQuality();
-  const painter = createPainter({ samples: quality.samples });
+  const chosenQuality = () => worldQuality(currentQuality(), graphicsSettings().quality === 'auto', backdrop);
+  const painter = createPainter({ samples: chosenQuality().samples });
+  let quality;
   const world = makeWorld(painter.renderer);
   const orbit = createOrbitCamera(world.camera);
   const { canvas } = painter;
@@ -205,7 +217,12 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   const viewName = Symbol('world view');
 
   function applyQuality() {
-    quality = currentQuality();
+    const next = chosenQuality();
+    // Volume and art changes share this event. Keep the existing shadow textures and materials.
+    if (quality?.id === next.id && quality.pixelLimit === next.pixelLimit) return;
+    quality = next;
+    painter.setSamples(quality.samples);
+    painter.setSimplifiedGlow(Boolean(quality.pixelLimit));
     // A lesson or game must always be visible, so only the world behind the page can turn off.
     if (!backdrop && !quality.frames) quality = { ...quality, ratio: Math.max(quality.ratio, 1), frames: 30 };
     painter.renderer.shadowMap.enabled = quality.shadows > 0;
@@ -217,6 +234,9 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
       }
       for (const material of [node.material].flat()) if (material) material.needsUpdate = true;
     });
+    slowTotal = 0;
+    framesCounted = 0;
+    slowChecks = 0;
     sharpness = 1;
     wake();
   }
@@ -230,7 +250,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     if (sway && !calm && !paused && time - touchedAt > 4) orbit.goal.yaw += Math.sin(time * 0.25) * 0.0011;
     orbit.update(seconds, jump || calm);
     world.animate(time, seconds, { calm });
-    const ratio = Math.min(devicePixelRatio || 1, quality.ratio) * sharpness;
+    const ratio = worldRatio(quality, width, height, devicePixelRatio || 1) * sharpness;
     painter.paintWorld(world.scene, orbit.camera, width * ratio, height * ratio, { ...look, time: calm ? 1 : time });
     onFrame?.(time, seconds);
   }
@@ -241,7 +261,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     slowTotal += milliseconds;
     framesCounted += 1;
     if (framesCounted < FRAMES_PER_SPEED_CHECK) return;
-    const isSlow = slowTotal / framesCounted > Math.max(SLOW_FRAME_MS, 1600 / quality.frames);
+    const isSlow = slowTotal / framesCounted > Math.max(SLOW_FRAME_MS, 1000 / quality.frames * FRAME_TOLERANCE);
     slowChecks = isSlow ? slowChecks + 1 : 0;
     if (isSlow && sharpness > LOWEST_SHARPNESS) sharpness *= 0.8;
     slowTotal = 0;
@@ -254,7 +274,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
 
   function frame(now) {
     frameRequest = 0;
-    if (destroyed || !onScreen || document.hidden) return;
+    if (destroyed || still || !quality.frames || !onScreen || document.hidden) return;
     const milliseconds = lastFrame ? now - lastFrame : 16;
     const resting = backdrop && frontViews.size > 0;
     const framesWanted = resting ? RESTING_FRAMES : quality.frames;
@@ -343,7 +363,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   }
 
   applyQuality();
-  paint(0, true);
+  if (quality.frames) paint(0, true);
 
   return {
     world,
@@ -366,6 +386,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     },
     // One painted picture instead of a moving one, for people who asked for less motion.
     setStill(value) {
+      if (still === value) return;
       still = value;
       wake();
     },
