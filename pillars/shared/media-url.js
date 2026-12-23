@@ -2,7 +2,7 @@
  * Shared Core — Safe sound and file addresses
  * What it does: Makes sure sounds and downloads come only from this site.
  * Branch: main
- * Connects to: ../learn/languages.js, ./file-download.js
+ * Connects to: ../learn/say-aloud.js, ../learn/phrase-practice.js, ./file-download.js
  */
 // Downloads and practice audio use packaged assets or locally created blobs.
 export function localMediaURL(value, base = location.href) {
@@ -22,6 +22,11 @@ for (const language of ['en', 'ar', 'es', 'fr', 'zh', 'hi', 'pt']) {
     files.set(phrase, new URL(`./media/practice/${language}-${phrase}.mp3`, import.meta.url).href);
   }
   practiceFiles.set(language, files);
+}
+
+/* Only the first word set has recordings. Other words use the voice of the device. */
+export function hasPracticeAudio(language, phrase) {
+  return Boolean(practiceFiles.get(language)?.has(phrase));
 }
 
 export function practiceAudioPath(language, phrase) {

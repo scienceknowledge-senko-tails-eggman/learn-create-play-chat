@@ -6,6 +6,7 @@
   <title>Learn Create Play Chat · Languages</title>
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./language-tools.css">
+  <link rel="stylesheet" href="./learning-games.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <script src="./languages.js" type="module"></script>
@@ -32,35 +33,10 @@
   </header>
   <main id="practice-main" tabindex="-1" class="shell tools-shell">
     <header class="tools-header">
-      <h1>Language practice</h1>
-      <p>Read, listen, speak, or write at your own pace. Your practice language can differ from the app language.</p>
+      <h1>Languages of the world</h1>
+      <p>Pick a language, play with words and meet the people who speak it. Go at your own pace. Nothing is timed.</p>
     </header>
-    <div class="tools-layout">
-      <section class="tool-card" aria-labelledby="phrase-heading">
-        <h2 id="phrase-heading">Everyday phrases</h2>
-        <div class="tool-form">
-          <label for="practice-language">Practice language</label>
-          <select id="practice-language" disabled></select>
-        </div>
-        <div class="tool-actions" id="practice-modes" aria-label="Practice mode" role="group">
-          <button class="tool-button" type="button" data-mode="read" aria-pressed="true">Read</button>
-          <button class="tool-button" type="button" data-mode="listen" aria-pressed="false">Listen</button>
-          <button class="tool-button" type="button" data-mode="speak" aria-pressed="false">Speak</button>
-          <button class="tool-button" type="button" data-mode="write" aria-pressed="false">Write</button>
-        </div>
-        <div id="phrase-content"></div>
-        <p id="practice-status" class="tool-status" role="status"></p>
-        <div class="tool-actions">
-          <button class="tool-button" type="button" id="previous-phrase" disabled>Previous phrase</button>
-          <button class="tool-button" type="button" id="next-phrase" disabled>Next phrase</button>
-        </div>
-      </section>
-      <section class="tool-card" aria-labelledby="your-pace">
-        <h2 id="your-pace">Practice at your pace</h2>
-        <p>Replay examples as often as you like. In Speak mode, you can record yourself and listen back. Your recording stays in this tab.</p>
-        <p>In Write mode, compare what you typed with the model phrase.</p>
-      </section>
-    </div>
+    <div id="language-world"><p class="tool-status" role="status">Loading…</p></div>
   </main>
 </body>
 </html>

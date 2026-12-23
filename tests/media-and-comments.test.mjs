@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from '../pillars/play/games/chess-engine.js';
 import { readFile } from 'node:fs/promises';
-import { localMediaURL, practiceAudioPath } from '../pillars/shared/media-url.js';
+import { localMediaURL, hasPracticeAudio, practiceAudioPath } from '../pillars/shared/media-url.js';
 
 test('PGN comments replace every brace', () => {
   const chess = new Chess();
@@ -30,13 +30,16 @@ test('practice playback ignores the page route and preserves local recordings', 
   assert.throws(() => localMediaURL('blob:https://other.example/recording', moduleURL), TypeError);
 });
 
-test('practice audio covers the entire catalog and rejects unknown keys', async () => {
-  const catalog = JSON.parse(await readFile(new URL('../pillars/learn/language-practice.json', import.meta.url)));
-  for (const [language, record] of Object.entries(catalog)) {
-    for (const [id] of record.phrases) {
+test('practice audio covers the first word set and rejects unknown keys', async () => {
+  const course = JSON.parse(await readFile(new URL('../pillars/learn/language-practice.json', import.meta.url)));
+  const recorded = ['hello', 'thanks', 'repeat', 'slow', 'help', 'understand'];
+  for (const [language, { words }] of Object.entries(course.languages)) {
+    for (const id of recorded) {
+      assert.ok(words[id], language + ' ' + id);
       assert.equal(practiceAudioPath(language, id), new URL(
         `../pillars/shared/media/practice/${language}-${id}.mp3`, import.meta.url).href);
     }
+    for (const id of Object.keys(words)) assert.equal(hasPracticeAudio(language, id), recorded.includes(id), language + ' ' + id);
   }
   assert.throws(() => practiceAudioPath('../other', 'hello'), TypeError);
   assert.throws(() => practiceAudioPath('en', 'other'), TypeError);

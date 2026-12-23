@@ -17,6 +17,8 @@ function selectTab(name) {
 
 function followHash() {
   const hash = location.hash;
+  // “Skip to content” only moves the keyboard. It must not change the tab.
+  if (hash === '#main') return;
   if (hash.startsWith('#entry=')) location.replace('./sessions.html' + hash);
   else if (hash.startsWith('#edit=')) location.replace('./media.html' + hash);
   else if (hash === '#new') location.replace('./media.html');
@@ -25,4 +27,5 @@ function followHash() {
 
 for (const button of buttons) button.addEventListener('click', () => { location.hash = button.dataset.libraryTab; });
 window.addEventListener('hashchange', followHash);
+selectTab('languages');
 followHash();

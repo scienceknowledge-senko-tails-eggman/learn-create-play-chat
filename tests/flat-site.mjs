@@ -39,7 +39,7 @@ export async function flatSite(context) {
     for (const name of await readdir('pillars/' + pillar)) if (name.endsWith('.js')) await copyFile(`pillars/${pillar}/${name}`, join(root, name));
   }
   // Translations need a page, so tests read the English text.
-  await writeFile(join(root, 'i18n.js'), "export const t = (text) => text; export const appLanguage = 'en'; export const localizeStatic = () => {};");
+  await writeFile(join(root, 'i18n.js'), "export const t = (text) => text; export const appLanguage = 'en'; export const direction = () => 'ltr'; export const localizeStatic = () => {};");
   for (const name of ['three.core.js', 'three.module.js']) await copyFile('node_modules/three/build/' + name, join(root, 'vendor', name));
   return (name, copy = '') => import(pathToFileURL(join(root, name)).href + copy);
 }

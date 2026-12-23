@@ -1,79 +1,3152 @@
 {
+ "units": [
+  {
+   "id": "greetings",
+   "picture": "👋",
+   "name": "First words",
+   "words": [
+    {
+     "id": "hello",
+     "picture": "👋"
+    },
+    {
+     "id": "thanks",
+     "picture": "🙏"
+    },
+    {
+     "id": "goodbye",
+     "picture": "🚪"
+    },
+    {
+     "id": "please",
+     "picture": "🌸"
+    },
+    {
+     "id": "repeat",
+     "picture": "🔁"
+    },
+    {
+     "id": "slow",
+     "picture": "🐢"
+    },
+    {
+     "id": "help",
+     "picture": "🆘"
+    },
+    {
+     "id": "understand",
+     "picture": "💡"
+    }
+   ]
+  },
+  {
+   "id": "meeting",
+   "picture": "🧑‍🤝‍🧑",
+   "name": "Meeting people",
+   "words": [
+    {
+     "id": "friend",
+     "picture": "🧑‍🤝‍🧑"
+    },
+    {
+     "id": "name",
+     "picture": "📛"
+    },
+    {
+     "id": "your-name",
+     "picture": "❓"
+    },
+    {
+     "id": "my-name",
+     "picture": "🙋"
+    },
+    {
+     "id": "how-are-you",
+     "picture": "💬"
+    },
+    {
+     "id": "fine",
+     "picture": "👍"
+    },
+    {
+     "id": "from-where",
+     "picture": "🗺️"
+    },
+    {
+     "id": "nice-to-meet",
+     "picture": "🤝"
+    }
+   ]
+  },
+  {
+   "id": "family",
+   "picture": "🏡",
+   "name": "Family and home",
+   "words": [
+    {
+     "id": "mother",
+     "picture": "👩"
+    },
+    {
+     "id": "father",
+     "picture": "👨"
+    },
+    {
+     "id": "grandmother",
+     "picture": "👵"
+    },
+    {
+     "id": "child",
+     "picture": "🧒"
+    },
+    {
+     "id": "house",
+     "picture": "🏠"
+    },
+    {
+     "id": "my-family",
+     "picture": "👨‍👩‍👧‍👦"
+    },
+    {
+     "id": "stories",
+     "picture": "📖"
+    },
+    {
+     "id": "come-in",
+     "picture": "🛋️"
+    }
+   ]
+  },
+  {
+   "id": "food",
+   "picture": "🍲",
+   "name": "Food and drink",
+   "words": [
+    {
+     "id": "water",
+     "picture": "💧"
+    },
+    {
+     "id": "bread",
+     "picture": "🍞"
+    },
+    {
+     "id": "rice",
+     "picture": "🍚"
+    },
+    {
+     "id": "fruit",
+     "picture": "🍎"
+    },
+    {
+     "id": "tea",
+     "picture": "🍵"
+    },
+    {
+     "id": "hungry",
+     "picture": "😋"
+    },
+    {
+     "id": "some-water",
+     "picture": "🚰"
+    },
+    {
+     "id": "delicious",
+     "picture": "🍽️"
+    }
+   ]
+  },
+  {
+   "id": "numbers",
+   "picture": "🔢",
+   "name": "Numbers",
+   "words": [
+    {
+     "id": "one",
+     "picture": "1️⃣"
+    },
+    {
+     "id": "two",
+     "picture": "2️⃣"
+    },
+    {
+     "id": "three",
+     "picture": "3️⃣"
+    },
+    {
+     "id": "four",
+     "picture": "4️⃣"
+    },
+    {
+     "id": "five",
+     "picture": "5️⃣"
+    },
+    {
+     "id": "six",
+     "picture": "6️⃣"
+    },
+    {
+     "id": "seven",
+     "picture": "7️⃣"
+    },
+    {
+     "id": "eight",
+     "picture": "8️⃣"
+    },
+    {
+     "id": "nine",
+     "picture": "9️⃣"
+    },
+    {
+     "id": "ten",
+     "picture": "🔟"
+    }
+   ]
+  },
+  {
+   "id": "feelings",
+   "picture": "😊",
+   "name": "Feelings",
+   "words": [
+    {
+     "id": "joy",
+     "picture": "😊"
+    },
+    {
+     "id": "sadness",
+     "picture": "😢"
+    },
+    {
+     "id": "love",
+     "picture": "❤️"
+    },
+    {
+     "id": "fear",
+     "picture": "😨"
+    },
+    {
+     "id": "happy-today",
+     "picture": "☀️"
+    },
+    {
+     "id": "need-break",
+     "picture": "⏸️"
+    },
+    {
+     "id": "quiet-place",
+     "picture": "🤫"
+    },
+    {
+     "id": "are-you-okay",
+     "picture": "🫶"
+    }
+   ]
+  },
+  {
+   "id": "travel",
+   "picture": "🚆",
+   "name": "Out and about",
+   "words": [
+    {
+     "id": "train",
+     "picture": "🚆"
+    },
+    {
+     "id": "street",
+     "picture": "🛣️"
+    },
+    {
+     "id": "hospital",
+     "picture": "🏥"
+    },
+    {
+     "id": "left",
+     "picture": "⬅️"
+    },
+    {
+     "id": "right",
+     "picture": "➡️"
+    },
+    {
+     "id": "station",
+     "picture": "🚉"
+    },
+    {
+     "id": "how-much",
+     "picture": "💰"
+    },
+    {
+     "id": "lost",
+     "picture": "🧭"
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "picture": "🕒",
+   "name": "Time and days",
+   "words": [
+    {
+     "id": "today",
+     "picture": "📅"
+    },
+    {
+     "id": "tomorrow",
+     "picture": "⏭️"
+    },
+    {
+     "id": "yesterday",
+     "picture": "⏮️"
+    },
+    {
+     "id": "morning",
+     "picture": "🌅"
+    },
+    {
+     "id": "night",
+     "picture": "🌙"
+    },
+    {
+     "id": "what-time",
+     "picture": "🕒"
+    },
+    {
+     "id": "see-you",
+     "picture": "📆"
+    },
+    {
+     "id": "like-learning",
+     "picture": "🌱"
+    }
+   ]
+  },
+  {
+   "id": "celebrations",
+   "picture": "🎉",
+   "name": "Celebrations",
+   "words": [
+    {
+     "id": "festival",
+     "picture": "🎉"
+    },
+    {
+     "id": "gift",
+     "picture": "🎁"
+    },
+    {
+     "id": "music",
+     "picture": "🎵"
+    },
+    {
+     "id": "dance",
+     "picture": "💃"
+    },
+    {
+     "id": "peace",
+     "picture": "🕊️"
+    },
+    {
+     "id": "welcome",
+     "picture": "🤗"
+    },
+    {
+     "id": "birthday",
+     "picture": "🎂"
+    },
+    {
+     "id": "new-year",
+     "picture": "🎆"
+    }
+   ]
+  }
+ ],
+ "languages": {
   "en": {
-    "locale": "en-US", "name": "English",
-    "phrases": [
-      ["hello", "Hello", "Hello"],
-      ["thanks", "Thank you", "Thank you"],
-      ["repeat", "Could you say that again?", "Could you say that again?"],
-      ["slow", "Please speak more slowly.", "Please speak more slowly."],
-      ["help", "Could you help me?", "Could you help me?"],
-      ["understand", "I understand.", "I understand."]
-    ]
+   "locale": "en-US",
+   "name": "English",
+   "words": {
+    "hello": {
+     "text": "Hello"
+    },
+    "thanks": {
+     "text": "Thank you"
+    },
+    "goodbye": {
+     "text": "Goodbye"
+    },
+    "please": {
+     "text": "Please"
+    },
+    "repeat": {
+     "text": "Could you say that again?"
+    },
+    "slow": {
+     "text": "Please speak more slowly."
+    },
+    "help": {
+     "text": "Could you help me?"
+    },
+    "understand": {
+     "text": "I understand."
+    },
+    "friend": {
+     "text": "friend"
+    },
+    "name": {
+     "text": "name"
+    },
+    "your-name": {
+     "text": "What is your name?"
+    },
+    "my-name": {
+     "text": "My name is Noor."
+    },
+    "how-are-you": {
+     "text": "How are you?"
+    },
+    "fine": {
+     "text": "I am fine."
+    },
+    "from-where": {
+     "text": "Where are you from?"
+    },
+    "nice-to-meet": {
+     "text": "It is nice to meet you."
+    },
+    "mother": {
+     "text": "mother"
+    },
+    "father": {
+     "text": "father"
+    },
+    "grandmother": {
+     "text": "grandmother"
+    },
+    "child": {
+     "text": "child"
+    },
+    "house": {
+     "text": "house"
+    },
+    "my-family": {
+     "text": "This is my family."
+    },
+    "stories": {
+     "text": "My grandmother tells good stories."
+    },
+    "come-in": {
+     "text": "Come in and sit down."
+    },
+    "water": {
+     "text": "water"
+    },
+    "bread": {
+     "text": "bread"
+    },
+    "rice": {
+     "text": "rice"
+    },
+    "fruit": {
+     "text": "fruit"
+    },
+    "tea": {
+     "text": "tea"
+    },
+    "hungry": {
+     "text": "I am hungry."
+    },
+    "some-water": {
+     "text": "Could I have some water, please?"
+    },
+    "delicious": {
+     "text": "The food is very good."
+    },
+    "one": {
+     "text": "one"
+    },
+    "two": {
+     "text": "two"
+    },
+    "three": {
+     "text": "three"
+    },
+    "four": {
+     "text": "four"
+    },
+    "five": {
+     "text": "five"
+    },
+    "six": {
+     "text": "six"
+    },
+    "seven": {
+     "text": "seven"
+    },
+    "eight": {
+     "text": "eight"
+    },
+    "nine": {
+     "text": "nine"
+    },
+    "ten": {
+     "text": "ten"
+    },
+    "joy": {
+     "text": "joy"
+    },
+    "sadness": {
+     "text": "sadness"
+    },
+    "love": {
+     "text": "love"
+    },
+    "fear": {
+     "text": "fear"
+    },
+    "happy-today": {
+     "text": "I am happy today."
+    },
+    "need-break": {
+     "text": "I need a break."
+    },
+    "quiet-place": {
+     "text": "I need a quiet place."
+    },
+    "are-you-okay": {
+     "text": "Are you okay?"
+    },
+    "train": {
+     "text": "train"
+    },
+    "street": {
+     "text": "street"
+    },
+    "hospital": {
+     "text": "hospital"
+    },
+    "left": {
+     "text": "left"
+    },
+    "right": {
+     "text": "right"
+    },
+    "station": {
+     "text": "Where is the train station?"
+    },
+    "how-much": {
+     "text": "How much does this cost?"
+    },
+    "lost": {
+     "text": "I cannot find the way."
+    },
+    "today": {
+     "text": "today"
+    },
+    "tomorrow": {
+     "text": "tomorrow"
+    },
+    "yesterday": {
+     "text": "yesterday"
+    },
+    "morning": {
+     "text": "morning"
+    },
+    "night": {
+     "text": "night"
+    },
+    "what-time": {
+     "text": "What time is it?"
+    },
+    "see-you": {
+     "text": "See you again tomorrow."
+    },
+    "like-learning": {
+     "text": "I like learning new things."
+    },
+    "festival": {
+     "text": "festival"
+    },
+    "gift": {
+     "text": "gift"
+    },
+    "music": {
+     "text": "music"
+    },
+    "dance": {
+     "text": "dance"
+    },
+    "peace": {
+     "text": "peace"
+    },
+    "welcome": {
+     "text": "Welcome!"
+    },
+    "birthday": {
+     "text": "Happy birthday to you!"
+    },
+    "new-year": {
+     "text": "I wish you a happy new year!"
+    }
+   },
+   "greeting": "Hello",
+   "where": "Spoken in the United Kingdom, North America, Australia, Nigeria, India and many more places.",
+   "people": "About 1.5 billion people speak it. Most of them learned it as an extra language.",
+   "facts": [
+    "English grew from the languages of Germanic peoples, then took in thousands of French and Latin words.",
+    "It borrows words from everywhere: “shampoo” comes from Hindi and “coffee” from Arabic.",
+    "Spelling and sound often do not match. Compare “though”, “through” and “tough”."
+   ],
+   "customs": [
+    "People say “please”, “thank you” and “sorry” very often, even to strangers.",
+    "“How are you?” is often just a greeting. A short “Fine, thanks” is enough."
+   ],
+   "letters": [
+    {
+     "letter": "th",
+     "sound": "th",
+     "example": "three",
+     "picture": "3️⃣"
+    },
+    {
+     "letter": "sh",
+     "sound": "sh",
+     "example": "ship",
+     "picture": "🚢"
+    },
+    {
+     "letter": "ch",
+     "sound": "ch",
+     "example": "cheese",
+     "picture": "🧀"
+    },
+    {
+     "letter": "oo",
+     "sound": "oo",
+     "example": "moon",
+     "picture": "🌙"
+    },
+    {
+     "letter": "ee",
+     "sound": "ee",
+     "example": "tree",
+     "picture": "🌳"
+    },
+    {
+     "letter": "igh",
+     "sound": "eye",
+     "example": "light",
+     "picture": "💡"
+    },
+    {
+     "letter": "ow",
+     "sound": "ow",
+     "example": "cow",
+     "picture": "🐄"
+    },
+    {
+     "letter": "ph",
+     "sound": "f",
+     "example": "phone",
+     "picture": "📱"
+    },
+    {
+     "letter": "kn",
+     "sound": "n",
+     "example": "knee",
+     "picture": "🦵"
+    },
+    {
+     "letter": "wh",
+     "sound": "w",
+     "example": "whale",
+     "picture": "🐋"
+    },
+    {
+     "letter": "ng",
+     "sound": "ng",
+     "example": "ring",
+     "picture": "💍"
+    },
+    {
+     "letter": "a_e",
+     "sound": "ay",
+     "example": "cake",
+     "picture": "🍰"
+    }
+   ]
   },
   "ar": {
-    "locale": "ar", "name": "العربية",
-    "phrases": [
-      ["hello", "مرحبًا", "Hello", "marḥaban"],
-      ["thanks", "شكرًا", "Thank you", "shukran"],
-      ["repeat", "هل يمكنك أن تقول ذلك مرة أخرى؟", "Could you say that again?", "hal yumkinuka an taqūla dhālika marratan ukhrā?"],
-      ["slow", "تكلّم ببطء أكثر من فضلك.", "Please speak more slowly.", "takallam bibuṭʾin akthara min faḍlik."],
-      ["help", "هل يمكنك مساعدتي؟", "Could you help me?", "hal yumkinuka musāʿadatī?"],
-      ["understand", "أنا أفهم.", "I understand.", "anā afham."]
-    ]
+   "locale": "ar",
+   "name": "العربية",
+   "words": {
+    "hello": {
+     "text": "مرحبًا",
+     "pronunciation": "marḥaban"
+    },
+    "thanks": {
+     "text": "شكرًا",
+     "pronunciation": "shukran"
+    },
+    "goodbye": {
+     "text": "مع السلامة",
+     "pronunciation": "maʿa s-salāma"
+    },
+    "please": {
+     "text": "من فضلك",
+     "pronunciation": "min faḍlik"
+    },
+    "repeat": {
+     "text": "هل يمكنك أن تقول ذلك مرة أخرى؟",
+     "pronunciation": "hal yumkinuka an taqūla dhālika marratan ukhrā?"
+    },
+    "slow": {
+     "text": "تكلّم ببطء أكثر من فضلك.",
+     "pronunciation": "takallam bibuṭʾin akthara min faḍlik."
+    },
+    "help": {
+     "text": "هل يمكنك مساعدتي؟",
+     "pronunciation": "hal yumkinuka musāʿadatī?"
+    },
+    "understand": {
+     "text": "أنا أفهم.",
+     "pronunciation": "anā afham."
+    },
+    "friend": {
+     "text": "صديق",
+     "pronunciation": "ṣadīq"
+    },
+    "name": {
+     "text": "اسم",
+     "pronunciation": "ism"
+    },
+    "your-name": {
+     "text": "ما اسمك؟",
+     "pronunciation": "mā ismuk?"
+    },
+    "my-name": {
+     "text": "اسمي نور.",
+     "pronunciation": "ismī Nūr."
+    },
+    "how-are-you": {
+     "text": "كيف حالك؟",
+     "pronunciation": "kayfa ḥāluk?"
+    },
+    "fine": {
+     "text": "أنا بخير.",
+     "pronunciation": "anā bikhayr."
+    },
+    "from-where": {
+     "text": "من أين أنت؟",
+     "pronunciation": "min ayna ant?"
+    },
+    "nice-to-meet": {
+     "text": "يسعدني أن ألتقي بك.",
+     "pronunciation": "yusʿidunī an altaqī bik."
+    },
+    "mother": {
+     "text": "أم",
+     "pronunciation": "umm"
+    },
+    "father": {
+     "text": "أب",
+     "pronunciation": "ab"
+    },
+    "grandmother": {
+     "text": "جدة",
+     "pronunciation": "jadda"
+    },
+    "child": {
+     "text": "طفل",
+     "pronunciation": "ṭifl"
+    },
+    "house": {
+     "text": "بيت",
+     "pronunciation": "bayt"
+    },
+    "my-family": {
+     "text": "هذه عائلتي.",
+     "pronunciation": "hādhihi ʿāʾilatī."
+    },
+    "stories": {
+     "text": "جدتي تحكي قصصًا جميلة.",
+     "pronunciation": "jaddatī taḥkī qiṣaṣan jamīla."
+    },
+    "come-in": {
+     "text": "تفضل بالدخول والجلوس.",
+     "pronunciation": "tafaḍḍal bi-d-dukhūl wa-l-julūs."
+    },
+    "water": {
+     "text": "ماء",
+     "pronunciation": "māʾ"
+    },
+    "bread": {
+     "text": "خبز",
+     "pronunciation": "khubz"
+    },
+    "rice": {
+     "text": "أرز",
+     "pronunciation": "aruzz"
+    },
+    "fruit": {
+     "text": "فاكهة",
+     "pronunciation": "fākiha"
+    },
+    "tea": {
+     "text": "شاي",
+     "pronunciation": "shāy"
+    },
+    "hungry": {
+     "text": "أشعر بالجوع.",
+     "pronunciation": "ashʿuru bi-l-jūʿ."
+    },
+    "some-water": {
+     "text": "هل يمكنني الحصول على بعض الماء من فضلك؟",
+     "pronunciation": "hal yumkinunī l-ḥuṣūl ʿalā baʿḍi l-māʾ min faḍlik?"
+    },
+    "delicious": {
+     "text": "الطعام لذيذ جدًا.",
+     "pronunciation": "aṭ-ṭaʿām ladhīdh jiddan."
+    },
+    "one": {
+     "text": "واحد",
+     "pronunciation": "wāḥid"
+    },
+    "two": {
+     "text": "اثنان",
+     "pronunciation": "ithnān"
+    },
+    "three": {
+     "text": "ثلاثة",
+     "pronunciation": "thalātha"
+    },
+    "four": {
+     "text": "أربعة",
+     "pronunciation": "arbaʿa"
+    },
+    "five": {
+     "text": "خمسة",
+     "pronunciation": "khamsa"
+    },
+    "six": {
+     "text": "ستة",
+     "pronunciation": "sitta"
+    },
+    "seven": {
+     "text": "سبعة",
+     "pronunciation": "sabʿa"
+    },
+    "eight": {
+     "text": "ثمانية",
+     "pronunciation": "thamāniya"
+    },
+    "nine": {
+     "text": "تسعة",
+     "pronunciation": "tisʿa"
+    },
+    "ten": {
+     "text": "عشرة",
+     "pronunciation": "ʿashara"
+    },
+    "joy": {
+     "text": "فرح",
+     "pronunciation": "faraḥ"
+    },
+    "sadness": {
+     "text": "حزن",
+     "pronunciation": "ḥuzn"
+    },
+    "love": {
+     "text": "حب",
+     "pronunciation": "ḥubb"
+    },
+    "fear": {
+     "text": "خوف",
+     "pronunciation": "khawf"
+    },
+    "happy-today": {
+     "text": "أشعر بالسعادة اليوم.",
+     "pronunciation": "ashʿuru bi-s-saʿāda al-yawm."
+    },
+    "need-break": {
+     "text": "أحتاج إلى استراحة.",
+     "pronunciation": "aḥtāju ilā istirāḥa."
+    },
+    "quiet-place": {
+     "text": "أحتاج إلى مكان هادئ.",
+     "pronunciation": "aḥtāju ilā makān hādiʾ."
+    },
+    "are-you-okay": {
+     "text": "هل أنت بخير؟",
+     "pronunciation": "hal anta bikhayr?"
+    },
+    "train": {
+     "text": "قطار",
+     "pronunciation": "qiṭār"
+    },
+    "street": {
+     "text": "شارع",
+     "pronunciation": "shāriʿ"
+    },
+    "hospital": {
+     "text": "مستشفى",
+     "pronunciation": "mustashfā"
+    },
+    "left": {
+     "text": "يسار",
+     "pronunciation": "yasār"
+    },
+    "right": {
+     "text": "يمين",
+     "pronunciation": "yamīn"
+    },
+    "station": {
+     "text": "أين محطة القطار؟",
+     "pronunciation": "ayna maḥaṭṭat al-qiṭār?"
+    },
+    "how-much": {
+     "text": "كم سعر هذا؟",
+     "pronunciation": "kam siʿru hādhā?"
+    },
+    "lost": {
+     "text": "لا أجد الطريق.",
+     "pronunciation": "lā ajidu ṭ-ṭarīq."
+    },
+    "today": {
+     "text": "اليوم",
+     "pronunciation": "al-yawm"
+    },
+    "tomorrow": {
+     "text": "غدًا",
+     "pronunciation": "ghadan"
+    },
+    "yesterday": {
+     "text": "أمس",
+     "pronunciation": "ams"
+    },
+    "morning": {
+     "text": "صباح",
+     "pronunciation": "ṣabāḥ"
+    },
+    "night": {
+     "text": "ليل",
+     "pronunciation": "layl"
+    },
+    "what-time": {
+     "text": "كم الساعة الآن؟",
+     "pronunciation": "kami s-sāʿatu l-ān?"
+    },
+    "see-you": {
+     "text": "سنلتقي غدًا مرة أخرى.",
+     "pronunciation": "sa-naltaqī ghadan marratan ukhrā."
+    },
+    "like-learning": {
+     "text": "أحب أن أتعلم أشياء جديدة.",
+     "pronunciation": "uḥibbu an ataʿallama ashyāʾ jadīda."
+    },
+    "festival": {
+     "text": "عيد",
+     "pronunciation": "ʿīd"
+    },
+    "gift": {
+     "text": "هدية",
+     "pronunciation": "hadiyya"
+    },
+    "music": {
+     "text": "موسيقى",
+     "pronunciation": "mūsīqā"
+    },
+    "dance": {
+     "text": "رقص",
+     "pronunciation": "raqṣ"
+    },
+    "peace": {
+     "text": "سلام",
+     "pronunciation": "salām"
+    },
+    "welcome": {
+     "text": "أهلًا وسهلًا!",
+     "pronunciation": "ahlan wa-sahlan!"
+    },
+    "birthday": {
+     "text": "عيد ميلاد سعيد لك!",
+     "pronunciation": "ʿīd mīlād saʿīd lak!"
+    },
+    "new-year": {
+     "text": "أتمنى لك سنة جديدة سعيدة!",
+     "pronunciation": "atamannā laka sana jadīda saʿīda!"
+    }
+   },
+   "greeting": "مرحبًا",
+   "where": "Spoken across the Middle East and North Africa, from Morocco to Oman.",
+   "people": "More than 370 million people speak a form of it.",
+   "facts": [
+    "Arabic is written from right to left, and most letters join their neighbours.",
+    "Many words grow from three letters. K-T-B gives “book”, “writer”, “library” and “office”.",
+    "Everyday Arabic changes from country to country. The formal Arabic here is used in news, books and schools."
+   ],
+   "customs": [
+    "“As-salāmu ʿalaykum” means “peace be upon you”. People of different faiths use it to say hello.",
+    "Guests are often offered tea or coffee. Taking a little is a friendly way to say thank you."
+   ],
+   "letters": [
+    {
+     "letter": "ا",
+     "sound": "ā",
+     "example": "أسد",
+     "picture": "🦁"
+    },
+    {
+     "letter": "ب",
+     "sound": "b",
+     "example": "باب",
+     "picture": "🚪"
+    },
+    {
+     "letter": "ت",
+     "sound": "t",
+     "example": "تفاح",
+     "picture": "🍎"
+    },
+    {
+     "letter": "ث",
+     "sound": "th",
+     "example": "ثعلب",
+     "picture": "🦊"
+    },
+    {
+     "letter": "ج",
+     "sound": "j",
+     "example": "جمل",
+     "picture": "🐪"
+    },
+    {
+     "letter": "ح",
+     "sound": "ḥ",
+     "example": "حصان",
+     "picture": "🐎"
+    },
+    {
+     "letter": "خ",
+     "sound": "kh",
+     "example": "خبز",
+     "picture": "🍞"
+    },
+    {
+     "letter": "د",
+     "sound": "d",
+     "example": "دجاجة",
+     "picture": "🐔"
+    },
+    {
+     "letter": "ذ",
+     "sound": "dh",
+     "example": "ذرة",
+     "picture": "🌽"
+    },
+    {
+     "letter": "ر",
+     "sound": "r",
+     "example": "رمان",
+     "picture": "🔴"
+    },
+    {
+     "letter": "ز",
+     "sound": "z",
+     "example": "زهرة",
+     "picture": "🌸"
+    },
+    {
+     "letter": "س",
+     "sound": "s",
+     "example": "سمك",
+     "picture": "🐟"
+    },
+    {
+     "letter": "ش",
+     "sound": "sh",
+     "example": "شمس",
+     "picture": "☀️"
+    },
+    {
+     "letter": "ص",
+     "sound": "ṣ",
+     "example": "صندوق",
+     "picture": "📦"
+    },
+    {
+     "letter": "ض",
+     "sound": "ḍ",
+     "example": "ضفدع",
+     "picture": "🐸"
+    },
+    {
+     "letter": "ط",
+     "sound": "ṭ",
+     "example": "طائر",
+     "picture": "🐦"
+    },
+    {
+     "letter": "ظ",
+     "sound": "ẓ",
+     "example": "ظرف",
+     "picture": "✉️"
+    },
+    {
+     "letter": "ع",
+     "sound": "ʿ",
+     "example": "عين",
+     "picture": "👁️"
+    },
+    {
+     "letter": "غ",
+     "sound": "gh",
+     "example": "غيمة",
+     "picture": "☁️"
+    },
+    {
+     "letter": "ف",
+     "sound": "f",
+     "example": "فيل",
+     "picture": "🐘"
+    },
+    {
+     "letter": "ق",
+     "sound": "q",
+     "example": "قمر",
+     "picture": "🌙"
+    },
+    {
+     "letter": "ك",
+     "sound": "k",
+     "example": "كتاب",
+     "picture": "📖"
+    },
+    {
+     "letter": "ل",
+     "sound": "l",
+     "example": "ليمون",
+     "picture": "🍋"
+    },
+    {
+     "letter": "م",
+     "sound": "m",
+     "example": "مفتاح",
+     "picture": "🔑"
+    },
+    {
+     "letter": "ن",
+     "sound": "n",
+     "example": "نجمة",
+     "picture": "⭐"
+    },
+    {
+     "letter": "ه",
+     "sound": "h",
+     "example": "هدية",
+     "picture": "🎁"
+    },
+    {
+     "letter": "و",
+     "sound": "w",
+     "example": "وردة",
+     "picture": "🌹"
+    },
+    {
+     "letter": "ي",
+     "sound": "y",
+     "example": "يد",
+     "picture": "✋"
+    }
+   ]
   },
   "es": {
-    "locale": "es-ES", "name": "Español",
-    "phrases": [
-      ["hello", "Hola", "Hello"],
-      ["thanks", "Gracias", "Thank you"],
-      ["repeat", "¿Puedes decirlo otra vez?", "Could you say that again?"],
-      ["slow", "Habla más despacio, por favor.", "Please speak more slowly."],
-      ["help", "¿Puedes ayudarme?", "Could you help me?"],
-      ["understand", "Entiendo.", "I understand."]
-    ]
+   "locale": "es-ES",
+   "name": "Español",
+   "words": {
+    "hello": {
+     "text": "Hola"
+    },
+    "thanks": {
+     "text": "Gracias"
+    },
+    "goodbye": {
+     "text": "Adiós"
+    },
+    "please": {
+     "text": "Por favor"
+    },
+    "repeat": {
+     "text": "¿Puedes decirlo otra vez?"
+    },
+    "slow": {
+     "text": "Habla más despacio, por favor."
+    },
+    "help": {
+     "text": "¿Puedes ayudarme?"
+    },
+    "understand": {
+     "text": "Entiendo."
+    },
+    "friend": {
+     "text": "amigo, amiga"
+    },
+    "name": {
+     "text": "nombre"
+    },
+    "your-name": {
+     "text": "¿Cómo te llamas?"
+    },
+    "my-name": {
+     "text": "Me llamo Noor."
+    },
+    "how-are-you": {
+     "text": "¿Cómo estás?"
+    },
+    "fine": {
+     "text": "Estoy bien."
+    },
+    "from-where": {
+     "text": "¿De dónde eres?"
+    },
+    "nice-to-meet": {
+     "text": "Es un gusto conocerte."
+    },
+    "mother": {
+     "text": "madre"
+    },
+    "father": {
+     "text": "padre"
+    },
+    "grandmother": {
+     "text": "abuela"
+    },
+    "child": {
+     "text": "niño, niña"
+    },
+    "house": {
+     "text": "casa"
+    },
+    "my-family": {
+     "text": "Esta es mi familia."
+    },
+    "stories": {
+     "text": "Mi abuela cuenta buenas historias."
+    },
+    "come-in": {
+     "text": "Pasa y siéntate."
+    },
+    "water": {
+     "text": "agua"
+    },
+    "bread": {
+     "text": "pan"
+    },
+    "rice": {
+     "text": "arroz"
+    },
+    "fruit": {
+     "text": "fruta"
+    },
+    "tea": {
+     "text": "té"
+    },
+    "hungry": {
+     "text": "Tengo hambre."
+    },
+    "some-water": {
+     "text": "¿Me das un poco de agua, por favor?"
+    },
+    "delicious": {
+     "text": "La comida está muy rica."
+    },
+    "one": {
+     "text": "uno"
+    },
+    "two": {
+     "text": "dos"
+    },
+    "three": {
+     "text": "tres"
+    },
+    "four": {
+     "text": "cuatro"
+    },
+    "five": {
+     "text": "cinco"
+    },
+    "six": {
+     "text": "seis"
+    },
+    "seven": {
+     "text": "siete"
+    },
+    "eight": {
+     "text": "ocho"
+    },
+    "nine": {
+     "text": "nueve"
+    },
+    "ten": {
+     "text": "diez"
+    },
+    "joy": {
+     "text": "alegría"
+    },
+    "sadness": {
+     "text": "tristeza"
+    },
+    "love": {
+     "text": "amor"
+    },
+    "fear": {
+     "text": "miedo"
+    },
+    "happy-today": {
+     "text": "Hoy estoy feliz."
+    },
+    "need-break": {
+     "text": "Necesito un descanso."
+    },
+    "quiet-place": {
+     "text": "Necesito un lugar tranquilo."
+    },
+    "are-you-okay": {
+     "text": "¿Estás bien?"
+    },
+    "train": {
+     "text": "tren"
+    },
+    "street": {
+     "text": "calle"
+    },
+    "hospital": {
+     "text": "hospital"
+    },
+    "left": {
+     "text": "izquierda"
+    },
+    "right": {
+     "text": "derecha"
+    },
+    "station": {
+     "text": "¿Dónde está la estación de tren?"
+    },
+    "how-much": {
+     "text": "¿Cuánto cuesta esto?"
+    },
+    "lost": {
+     "text": "No encuentro el camino."
+    },
+    "today": {
+     "text": "hoy"
+    },
+    "tomorrow": {
+     "text": "mañana"
+    },
+    "yesterday": {
+     "text": "ayer"
+    },
+    "morning": {
+     "text": "la mañana"
+    },
+    "night": {
+     "text": "noche"
+    },
+    "what-time": {
+     "text": "¿Qué hora es?"
+    },
+    "see-you": {
+     "text": "Nos vemos mañana otra vez."
+    },
+    "like-learning": {
+     "text": "Me gusta aprender cosas nuevas."
+    },
+    "festival": {
+     "text": "fiesta"
+    },
+    "gift": {
+     "text": "regalo"
+    },
+    "music": {
+     "text": "música"
+    },
+    "dance": {
+     "text": "baile"
+    },
+    "peace": {
+     "text": "paz"
+    },
+    "welcome": {
+     "text": "¡Te damos la bienvenida!"
+    },
+    "birthday": {
+     "text": "¡Feliz cumpleaños para ti!"
+    },
+    "new-year": {
+     "text": "¡Te deseo un feliz año nuevo!"
+    }
+   },
+   "greeting": "Hola",
+   "where": "Spoken in Spain, most of Latin America, Equatorial Guinea and by many people in the United States.",
+   "people": "More than 500 million people speak it.",
+   "facts": [
+    "Spanish puts ¿ and ¡ at the start, so you know early that a question or a surprise is coming.",
+    "Hundreds of Spanish words come from Arabic, such as “azúcar” (sugar) and “almohada” (pillow).",
+    "“Chocolate” and “tomate” come from Nahuatl, the language of the Aztecs."
+   ],
+   "customs": [
+    "“Tú” is for friends and “usted” shows respect. In some countries people also say “vos”.",
+    "People often say “buen provecho” to wish others a good meal, even to strangers."
+   ],
+   "letters": [
+    {
+     "letter": "ñ",
+     "sound": "ny",
+     "example": "araña",
+     "picture": "🕷️"
+    },
+    {
+     "letter": "ll",
+     "sound": "y",
+     "example": "llave",
+     "picture": "🔑"
+    },
+    {
+     "letter": "j",
+     "sound": "h",
+     "example": "jirafa",
+     "picture": "🦒"
+    },
+    {
+     "letter": "rr",
+     "sound": "rrr",
+     "example": "perro",
+     "picture": "🐕"
+    },
+    {
+     "letter": "ch",
+     "sound": "ch",
+     "example": "chocolate",
+     "picture": "🍫"
+    },
+    {
+     "letter": "h",
+     "sound": "–",
+     "example": "huevo",
+     "picture": "🥚"
+    },
+    {
+     "letter": "qu",
+     "sound": "k",
+     "example": "queso",
+     "picture": "🧀"
+    },
+    {
+     "letter": "z",
+     "sound": "th / s",
+     "example": "zapato",
+     "picture": "👞"
+    },
+    {
+     "letter": "v",
+     "sound": "b",
+     "example": "vaca",
+     "picture": "🐄"
+    },
+    {
+     "letter": "gu",
+     "sound": "g",
+     "example": "guitarra",
+     "picture": "🎸"
+    },
+    {
+     "letter": "c",
+     "sound": "th / s",
+     "example": "cereza",
+     "picture": "🍒"
+    },
+    {
+     "letter": "á",
+     "sound": "A",
+     "example": "árbol",
+     "picture": "🌳"
+    }
+   ]
   },
   "fr": {
-    "locale": "fr-FR", "name": "Français",
-    "phrases": [
-      ["hello", "Bonjour", "Hello"],
-      ["thanks", "Merci", "Thank you"],
-      ["repeat", "Pouvez-vous répéter ?", "Could you say that again?"],
-      ["slow", "Parlez plus lentement, s’il vous plaît.", "Please speak more slowly."],
-      ["help", "Pouvez-vous m’aider ?", "Could you help me?"],
-      ["understand", "Je comprends.", "I understand."]
-    ]
+   "locale": "fr-FR",
+   "name": "Français",
+   "words": {
+    "hello": {
+     "text": "Bonjour"
+    },
+    "thanks": {
+     "text": "Merci"
+    },
+    "goodbye": {
+     "text": "Au revoir"
+    },
+    "please": {
+     "text": "S’il vous plaît"
+    },
+    "repeat": {
+     "text": "Pouvez-vous répéter ?"
+    },
+    "slow": {
+     "text": "Parlez plus lentement, s’il vous plaît."
+    },
+    "help": {
+     "text": "Pouvez-vous m’aider ?"
+    },
+    "understand": {
+     "text": "Je comprends."
+    },
+    "friend": {
+     "text": "ami, amie"
+    },
+    "name": {
+     "text": "nom"
+    },
+    "your-name": {
+     "text": "Comment vous appelez-vous ?"
+    },
+    "my-name": {
+     "text": "Je m’appelle Noor."
+    },
+    "how-are-you": {
+     "text": "Comment allez-vous ?"
+    },
+    "fine": {
+     "text": "Je vais bien."
+    },
+    "from-where": {
+     "text": "D’où venez-vous ?"
+    },
+    "nice-to-meet": {
+     "text": "C’est un plaisir de vous rencontrer."
+    },
+    "mother": {
+     "text": "mère"
+    },
+    "father": {
+     "text": "père"
+    },
+    "grandmother": {
+     "text": "grand-mère"
+    },
+    "child": {
+     "text": "enfant"
+    },
+    "house": {
+     "text": "maison"
+    },
+    "my-family": {
+     "text": "Voici ma famille."
+    },
+    "stories": {
+     "text": "Ma grand-mère raconte de belles histoires."
+    },
+    "come-in": {
+     "text": "Entrez et asseyez-vous."
+    },
+    "water": {
+     "text": "eau"
+    },
+    "bread": {
+     "text": "pain"
+    },
+    "rice": {
+     "text": "riz"
+    },
+    "fruit": {
+     "text": "fruit"
+    },
+    "tea": {
+     "text": "thé"
+    },
+    "hungry": {
+     "text": "J’ai faim."
+    },
+    "some-water": {
+     "text": "Je peux avoir de l’eau, s’il vous plaît ?"
+    },
+    "delicious": {
+     "text": "Le repas est très bon."
+    },
+    "one": {
+     "text": "un"
+    },
+    "two": {
+     "text": "deux"
+    },
+    "three": {
+     "text": "trois"
+    },
+    "four": {
+     "text": "quatre"
+    },
+    "five": {
+     "text": "cinq"
+    },
+    "six": {
+     "text": "six"
+    },
+    "seven": {
+     "text": "sept"
+    },
+    "eight": {
+     "text": "huit"
+    },
+    "nine": {
+     "text": "neuf"
+    },
+    "ten": {
+     "text": "dix"
+    },
+    "joy": {
+     "text": "joie"
+    },
+    "sadness": {
+     "text": "tristesse"
+    },
+    "love": {
+     "text": "amour"
+    },
+    "fear": {
+     "text": "peur"
+    },
+    "happy-today": {
+     "text": "Je suis de bonne humeur aujourd’hui."
+    },
+    "need-break": {
+     "text": "J’ai besoin d’une pause."
+    },
+    "quiet-place": {
+     "text": "J’ai besoin d’un endroit calme."
+    },
+    "are-you-okay": {
+     "text": "Est-ce que ça va ?"
+    },
+    "train": {
+     "text": "train"
+    },
+    "street": {
+     "text": "rue"
+    },
+    "hospital": {
+     "text": "hôpital"
+    },
+    "left": {
+     "text": "gauche"
+    },
+    "right": {
+     "text": "droite"
+    },
+    "station": {
+     "text": "Où se trouve la gare ?"
+    },
+    "how-much": {
+     "text": "Combien ça coûte ?"
+    },
+    "lost": {
+     "text": "Je ne trouve pas mon chemin."
+    },
+    "today": {
+     "text": "aujourd’hui"
+    },
+    "tomorrow": {
+     "text": "demain"
+    },
+    "yesterday": {
+     "text": "hier"
+    },
+    "morning": {
+     "text": "matin"
+    },
+    "night": {
+     "text": "nuit"
+    },
+    "what-time": {
+     "text": "Quelle heure est-il ?"
+    },
+    "see-you": {
+     "text": "On se revoit demain."
+    },
+    "like-learning": {
+     "text": "J’aime apprendre de nouvelles choses."
+    },
+    "festival": {
+     "text": "fête"
+    },
+    "gift": {
+     "text": "cadeau"
+    },
+    "music": {
+     "text": "musique"
+    },
+    "dance": {
+     "text": "danse"
+    },
+    "peace": {
+     "text": "paix"
+    },
+    "welcome": {
+     "text": "Bienvenue !"
+    },
+    "birthday": {
+     "text": "Joyeux anniversaire à toi !"
+    },
+    "new-year": {
+     "text": "Je vous souhaite une bonne année !"
+    }
+   },
+   "greeting": "Bonjour",
+   "where": "Spoken in France, Canada, Belgium, Switzerland, Haiti and many countries in Africa.",
+   "people": "More than 300 million people speak it. Many of them live in Africa.",
+   "facts": [
+    "Many last letters are silent. “Petit” ends with the sound “tee”.",
+    "Words flow together. The silent S in “les amis” wakes up and sounds like Z.",
+    "Every thing is “le” or “la”: the sun is “le soleil” and the moon is “la lune”."
+   ],
+   "customs": [
+    "Say “bonjour” when you enter a small shop, before you ask for anything.",
+    "Use “vous” with people you do not know, and “tu” with friends and children."
+   ],
+   "letters": [
+    {
+     "letter": "é",
+     "sound": "ay",
+     "example": "étoile",
+     "picture": "⭐"
+    },
+    {
+     "letter": "è",
+     "sound": "eh",
+     "example": "chèvre",
+     "picture": "🐐"
+    },
+    {
+     "letter": "ê",
+     "sound": "eh",
+     "example": "forêt",
+     "picture": "🌲"
+    },
+    {
+     "letter": "ç",
+     "sound": "s",
+     "example": "garçon",
+     "picture": "👦"
+    },
+    {
+     "letter": "ou",
+     "sound": "oo",
+     "example": "loup",
+     "picture": "🐺"
+    },
+    {
+     "letter": "u",
+     "sound": "ü",
+     "example": "lune",
+     "picture": "🌙"
+    },
+    {
+     "letter": "oi",
+     "sound": "wa",
+     "example": "oiseau",
+     "picture": "🐦"
+    },
+    {
+     "letter": "eau",
+     "sound": "oh",
+     "example": "bateau",
+     "picture": "⛵"
+    },
+    {
+     "letter": "on",
+     "sound": "oñ",
+     "example": "lion",
+     "picture": "🦁"
+    },
+    {
+     "letter": "an",
+     "sound": "añ",
+     "example": "orange",
+     "picture": "🍊"
+    },
+    {
+     "letter": "ch",
+     "sound": "sh",
+     "example": "chat",
+     "picture": "🐈"
+    },
+    {
+     "letter": "gn",
+     "sound": "ny",
+     "example": "montagne",
+     "picture": "⛰️"
+    }
+   ]
   },
   "zh": {
-    "locale": "zh-CN", "name": "简体中文",
-    "phrases": [
-      ["hello", "你好", "Hello", "nǐ hǎo"],
-      ["thanks", "谢谢", "Thank you", "xièxie"],
-      ["repeat", "你能再说一遍吗？", "Could you say that again?", "nǐ néng zài shuō yí biàn ma?"],
-      ["slow", "请说慢一点。", "Please speak more slowly.", "qǐng shuō màn yìdiǎn."],
-      ["help", "你能帮我吗？", "Could you help me?", "nǐ néng bāng wǒ ma?"],
-      ["understand", "我明白了。", "I understand.", "wǒ míngbai le."]
-    ]
+   "locale": "zh-CN",
+   "name": "简体中文",
+   "words": {
+    "hello": {
+     "text": "你好",
+     "pronunciation": "nǐ hǎo"
+    },
+    "thanks": {
+     "text": "谢谢",
+     "pronunciation": "xièxie"
+    },
+    "goodbye": {
+     "text": "再见",
+     "pronunciation": "zàijiàn"
+    },
+    "please": {
+     "text": "请",
+     "pronunciation": "qǐng"
+    },
+    "repeat": {
+     "text": "你能再说一遍吗？",
+     "pieces": [
+      "你",
+      "能",
+      "再",
+      "说",
+      "一遍",
+      "吗？"
+     ],
+     "pronunciation": "nǐ néng zài shuō yí biàn ma?"
+    },
+    "slow": {
+     "text": "请说慢一点。",
+     "pieces": [
+      "请",
+      "说",
+      "慢",
+      "一点。"
+     ],
+     "pronunciation": "qǐng shuō màn yìdiǎn."
+    },
+    "help": {
+     "text": "你能帮我吗？",
+     "pieces": [
+      "你",
+      "能",
+      "帮",
+      "我",
+      "吗？"
+     ],
+     "pronunciation": "nǐ néng bāng wǒ ma?"
+    },
+    "understand": {
+     "text": "我明白了。",
+     "pieces": [
+      "我",
+      "明白",
+      "了。"
+     ],
+     "pronunciation": "wǒ míngbai le."
+    },
+    "friend": {
+     "text": "朋友",
+     "pronunciation": "péngyou"
+    },
+    "name": {
+     "text": "名字",
+     "pronunciation": "míngzi"
+    },
+    "your-name": {
+     "text": "你叫什么名字？",
+     "pieces": [
+      "你",
+      "叫",
+      "什么",
+      "名字？"
+     ],
+     "pronunciation": "nǐ jiào shénme míngzi?"
+    },
+    "my-name": {
+     "text": "我叫努尔。",
+     "pieces": [
+      "我",
+      "叫",
+      "努尔。"
+     ],
+     "pronunciation": "wǒ jiào Nǔ'ěr."
+    },
+    "how-are-you": {
+     "text": "你好吗？",
+     "pieces": [
+      "你",
+      "好",
+      "吗？"
+     ],
+     "pronunciation": "nǐ hǎo ma?"
+    },
+    "fine": {
+     "text": "我很好。",
+     "pieces": [
+      "我",
+      "很",
+      "好。"
+     ],
+     "pronunciation": "wǒ hěn hǎo."
+    },
+    "from-where": {
+     "text": "你是哪里人？",
+     "pieces": [
+      "你",
+      "是",
+      "哪里",
+      "人？"
+     ],
+     "pronunciation": "nǐ shì nǎlǐ rén?"
+    },
+    "nice-to-meet": {
+     "text": "很高兴认识你。",
+     "pieces": [
+      "很",
+      "高兴",
+      "认识",
+      "你。"
+     ],
+     "pronunciation": "hěn gāoxìng rènshi nǐ."
+    },
+    "mother": {
+     "text": "妈妈",
+     "pronunciation": "māma"
+    },
+    "father": {
+     "text": "爸爸",
+     "pronunciation": "bàba"
+    },
+    "grandmother": {
+     "text": "奶奶",
+     "pronunciation": "nǎinai"
+    },
+    "child": {
+     "text": "孩子",
+     "pronunciation": "háizi"
+    },
+    "house": {
+     "text": "房子",
+     "pronunciation": "fángzi"
+    },
+    "my-family": {
+     "text": "这是我的家人。",
+     "pieces": [
+      "这",
+      "是",
+      "我的",
+      "家人。"
+     ],
+     "pronunciation": "zhè shì wǒ de jiārén."
+    },
+    "stories": {
+     "text": "我奶奶讲的故事很好听。",
+     "pieces": [
+      "我",
+      "奶奶",
+      "讲",
+      "的",
+      "故事",
+      "很",
+      "好听。"
+     ],
+     "pronunciation": "wǒ nǎinai jiǎng de gùshi hěn hǎotīng."
+    },
+    "come-in": {
+     "text": "请进来坐。",
+     "pieces": [
+      "请",
+      "进来",
+      "坐。"
+     ],
+     "pronunciation": "qǐng jìnlái zuò."
+    },
+    "water": {
+     "text": "水",
+     "pronunciation": "shuǐ"
+    },
+    "bread": {
+     "text": "面包",
+     "pronunciation": "miànbāo"
+    },
+    "rice": {
+     "text": "米饭",
+     "pronunciation": "mǐfàn"
+    },
+    "fruit": {
+     "text": "水果",
+     "pronunciation": "shuǐguǒ"
+    },
+    "tea": {
+     "text": "茶",
+     "pronunciation": "chá"
+    },
+    "hungry": {
+     "text": "我饿了。",
+     "pieces": [
+      "我",
+      "饿",
+      "了。"
+     ],
+     "pronunciation": "wǒ è le."
+    },
+    "some-water": {
+     "text": "请给我一点水好吗？",
+     "pieces": [
+      "请",
+      "给",
+      "我",
+      "一点",
+      "水",
+      "好吗？"
+     ],
+     "pronunciation": "qǐng gěi wǒ yìdiǎn shuǐ hǎo ma?"
+    },
+    "delicious": {
+     "text": "饭菜很好吃。",
+     "pieces": [
+      "饭菜",
+      "很",
+      "好吃。"
+     ],
+     "pronunciation": "fàncài hěn hǎochī."
+    },
+    "one": {
+     "text": "一",
+     "pronunciation": "yī"
+    },
+    "two": {
+     "text": "二",
+     "pronunciation": "èr"
+    },
+    "three": {
+     "text": "三",
+     "pronunciation": "sān"
+    },
+    "four": {
+     "text": "四",
+     "pronunciation": "sì"
+    },
+    "five": {
+     "text": "五",
+     "pronunciation": "wǔ"
+    },
+    "six": {
+     "text": "六",
+     "pronunciation": "liù"
+    },
+    "seven": {
+     "text": "七",
+     "pronunciation": "qī"
+    },
+    "eight": {
+     "text": "八",
+     "pronunciation": "bā"
+    },
+    "nine": {
+     "text": "九",
+     "pronunciation": "jiǔ"
+    },
+    "ten": {
+     "text": "十",
+     "pronunciation": "shí"
+    },
+    "joy": {
+     "text": "快乐",
+     "pronunciation": "kuàilè"
+    },
+    "sadness": {
+     "text": "悲伤",
+     "pronunciation": "bēishāng"
+    },
+    "love": {
+     "text": "爱",
+     "pronunciation": "ài"
+    },
+    "fear": {
+     "text": "害怕",
+     "pronunciation": "hàipà"
+    },
+    "happy-today": {
+     "text": "我今天很开心。",
+     "pieces": [
+      "我",
+      "今天",
+      "很",
+      "开心。"
+     ],
+     "pronunciation": "wǒ jīntiān hěn kāixīn."
+    },
+    "need-break": {
+     "text": "我需要休息一下。",
+     "pieces": [
+      "我",
+      "需要",
+      "休息",
+      "一下。"
+     ],
+     "pronunciation": "wǒ xūyào xiūxi yíxià."
+    },
+    "quiet-place": {
+     "text": "我需要一个安静的地方。",
+     "pieces": [
+      "我",
+      "需要",
+      "一个",
+      "安静",
+      "的",
+      "地方。"
+     ],
+     "pronunciation": "wǒ xūyào yí gè ānjìng de dìfang."
+    },
+    "are-you-okay": {
+     "text": "你还好吗？",
+     "pieces": [
+      "你",
+      "还",
+      "好",
+      "吗？"
+     ],
+     "pronunciation": "nǐ hái hǎo ma?"
+    },
+    "train": {
+     "text": "火车",
+     "pronunciation": "huǒchē"
+    },
+    "street": {
+     "text": "街道",
+     "pronunciation": "jiēdào"
+    },
+    "hospital": {
+     "text": "医院",
+     "pronunciation": "yīyuàn"
+    },
+    "left": {
+     "text": "左边",
+     "pronunciation": "zuǒbian"
+    },
+    "right": {
+     "text": "右边",
+     "pronunciation": "yòubian"
+    },
+    "station": {
+     "text": "火车站在哪里？",
+     "pieces": [
+      "火车站",
+      "在",
+      "哪里？"
+     ],
+     "pronunciation": "huǒchēzhàn zài nǎlǐ?"
+    },
+    "how-much": {
+     "text": "这个多少钱？",
+     "pieces": [
+      "这个",
+      "多少",
+      "钱？"
+     ],
+     "pronunciation": "zhège duōshao qián?"
+    },
+    "lost": {
+     "text": "我找不到路。",
+     "pieces": [
+      "我",
+      "找",
+      "不到",
+      "路。"
+     ],
+     "pronunciation": "wǒ zhǎo bú dào lù."
+    },
+    "today": {
+     "text": "今天",
+     "pronunciation": "jīntiān"
+    },
+    "tomorrow": {
+     "text": "明天",
+     "pronunciation": "míngtiān"
+    },
+    "yesterday": {
+     "text": "昨天",
+     "pronunciation": "zuótiān"
+    },
+    "morning": {
+     "text": "早上",
+     "pronunciation": "zǎoshang"
+    },
+    "night": {
+     "text": "晚上",
+     "pronunciation": "wǎnshang"
+    },
+    "what-time": {
+     "text": "现在几点了？",
+     "pieces": [
+      "现在",
+      "几点",
+      "了？"
+     ],
+     "pronunciation": "xiànzài jǐ diǎn le?"
+    },
+    "see-you": {
+     "text": "我们明天再见。",
+     "pieces": [
+      "我们",
+      "明天",
+      "再",
+      "见。"
+     ],
+     "pronunciation": "wǒmen míngtiān zài jiàn."
+    },
+    "like-learning": {
+     "text": "我喜欢学习新东西。",
+     "pieces": [
+      "我",
+      "喜欢",
+      "学习",
+      "新",
+      "东西。"
+     ],
+     "pronunciation": "wǒ xǐhuan xuéxí xīn dōngxi."
+    },
+    "festival": {
+     "text": "节日",
+     "pronunciation": "jiérì"
+    },
+    "gift": {
+     "text": "礼物",
+     "pronunciation": "lǐwù"
+    },
+    "music": {
+     "text": "音乐",
+     "pronunciation": "yīnyuè"
+    },
+    "dance": {
+     "text": "舞蹈",
+     "pronunciation": "wǔdǎo"
+    },
+    "peace": {
+     "text": "和平",
+     "pronunciation": "hépíng"
+    },
+    "welcome": {
+     "text": "欢迎！",
+     "pronunciation": "huānyíng!"
+    },
+    "birthday": {
+     "text": "祝你生日快乐！",
+     "pieces": [
+      "祝",
+      "你",
+      "生日",
+      "快乐！"
+     ],
+     "pronunciation": "zhù nǐ shēngrì kuàilè!"
+    },
+    "new-year": {
+     "text": "祝你新年快乐！",
+     "pieces": [
+      "祝",
+      "你",
+      "新年",
+      "快乐！"
+     ],
+     "pronunciation": "zhù nǐ xīnnián kuàilè!"
+    }
+   },
+   "greeting": "你好",
+   "where": "Spoken in mainland China, Taiwan, Singapore and Chinese communities around the world.",
+   "people": "More than 1.1 billion people speak Mandarin.",
+   "facts": [
+    "The same sound means different things with a different tone: “mā” is mother and “mǎ” is horse.",
+    "Characters are built from parts. A person 人 next to a tree 木 makes 休, rest.",
+    "Verbs never change. “Yesterday I go” is fine, because “yesterday” already tells you when."
+   ],
+   "customs": [
+    "The family name comes first. In “Li Na”, Li is the family name.",
+    "Give and take gifts or cards with both hands to show respect."
+   ],
+   "letters": [
+    {
+     "letter": "人",
+     "sound": "rén",
+     "example": "人",
+     "picture": "🧍"
+    },
+    {
+     "letter": "口",
+     "sound": "kǒu",
+     "example": "口",
+     "picture": "👄"
+    },
+    {
+     "letter": "日",
+     "sound": "rì",
+     "example": "日",
+     "picture": "☀️"
+    },
+    {
+     "letter": "月",
+     "sound": "yuè",
+     "example": "月",
+     "picture": "🌙"
+    },
+    {
+     "letter": "山",
+     "sound": "shān",
+     "example": "山",
+     "picture": "⛰️"
+    },
+    {
+     "letter": "水",
+     "sound": "shuǐ",
+     "example": "水",
+     "picture": "💧"
+    },
+    {
+     "letter": "火",
+     "sound": "huǒ",
+     "example": "火",
+     "picture": "🔥"
+    },
+    {
+     "letter": "木",
+     "sound": "mù",
+     "example": "木",
+     "picture": "🌳"
+    },
+    {
+     "letter": "门",
+     "sound": "mén",
+     "example": "门",
+     "picture": "🚪"
+    },
+    {
+     "letter": "马",
+     "sound": "mǎ",
+     "example": "马",
+     "picture": "🐎"
+    },
+    {
+     "letter": "鱼",
+     "sound": "yú",
+     "example": "鱼",
+     "picture": "🐟"
+    },
+    {
+     "letter": "鸟",
+     "sound": "niǎo",
+     "example": "鸟",
+     "picture": "🐦"
+    },
+    {
+     "letter": "雨",
+     "sound": "yǔ",
+     "example": "雨",
+     "picture": "🌧️"
+    },
+    {
+     "letter": "手",
+     "sound": "shǒu",
+     "example": "手",
+     "picture": "✋"
+    },
+    {
+     "letter": "心",
+     "sound": "xīn",
+     "example": "心",
+     "picture": "❤️"
+    },
+    {
+     "letter": "林",
+     "sound": "lín",
+     "example": "林",
+     "picture": "🌲"
+    }
+   ]
   },
   "hi": {
-    "locale": "hi-IN", "name": "हिन्दी",
-    "phrases": [
-      ["hello", "नमस्ते", "Hello", "namaste"],
-      ["thanks", "धन्यवाद", "Thank you", "dhanyavād"],
-      ["repeat", "क्या आप फिर से कह सकते हैं?", "Could you say that again?"],
-      ["slow", "कृपया थोड़ा धीरे बोलिए।", "Please speak more slowly."],
-      ["help", "क्या आप मेरी मदद कर सकते हैं?", "Could you help me?"],
-      ["understand", "मुझे समझ आ गया।", "I understand."]
-    ]
+   "locale": "hi-IN",
+   "name": "हिन्दी",
+   "words": {
+    "hello": {
+     "text": "नमस्ते",
+     "pronunciation": "namaste"
+    },
+    "thanks": {
+     "text": "धन्यवाद",
+     "pronunciation": "dhanyavād"
+    },
+    "goodbye": {
+     "text": "अलविदा",
+     "pronunciation": "alvidā"
+    },
+    "please": {
+     "text": "कृपया",
+     "pronunciation": "kr̥payā"
+    },
+    "repeat": {
+     "text": "क्या आप फिर से कह सकते हैं?",
+     "pronunciation": "kyā āp phir se kah sakte haiṃ?"
+    },
+    "slow": {
+     "text": "कृपया थोड़ा धीरे बोलिए।",
+     "pronunciation": "kr̥payā thoṛā dhīre bolie."
+    },
+    "help": {
+     "text": "क्या आप मेरी मदद कर सकते हैं?",
+     "pronunciation": "kyā āp merī madad kar sakte haiṃ?"
+    },
+    "understand": {
+     "text": "मुझे समझ आ गया।",
+     "pronunciation": "mujhe samajh ā gayā."
+    },
+    "friend": {
+     "text": "दोस्त",
+     "pronunciation": "dost"
+    },
+    "name": {
+     "text": "नाम",
+     "pronunciation": "nām"
+    },
+    "your-name": {
+     "text": "आपका नाम क्या है?",
+     "pronunciation": "āpkā nām kyā hai?"
+    },
+    "my-name": {
+     "text": "मेरा नाम नूर है।",
+     "pronunciation": "merā nām Nūr hai."
+    },
+    "how-are-you": {
+     "text": "आप कैसे हैं?",
+     "pronunciation": "āp kaise haiṃ?"
+    },
+    "fine": {
+     "text": "मैं ठीक हूँ।",
+     "pronunciation": "maiṃ ṭhīk hūṃ."
+    },
+    "from-where": {
+     "text": "आप कहाँ से हैं?",
+     "pronunciation": "āp kahāṃ se haiṃ?"
+    },
+    "nice-to-meet": {
+     "text": "आपसे मिलकर खुशी हुई।",
+     "pronunciation": "āpse milkar khuśī huī."
+    },
+    "mother": {
+     "text": "माँ",
+     "pronunciation": "māṃ"
+    },
+    "father": {
+     "text": "पिता",
+     "pronunciation": "pitā"
+    },
+    "grandmother": {
+     "text": "दादी",
+     "pronunciation": "dādī"
+    },
+    "child": {
+     "text": "बच्चा",
+     "pronunciation": "baccā"
+    },
+    "house": {
+     "text": "घर",
+     "pronunciation": "ghar"
+    },
+    "my-family": {
+     "text": "यह मेरा परिवार है।",
+     "pronunciation": "yah merā parivār hai."
+    },
+    "stories": {
+     "text": "मेरी दादी अच्छी कहानियाँ सुनाती हैं।",
+     "pronunciation": "merī dādī acchī kahāniyāṃ sunātī haiṃ."
+    },
+    "come-in": {
+     "text": "अंदर आइए और बैठिए।",
+     "pronunciation": "andar āie aur baiṭhie."
+    },
+    "water": {
+     "text": "पानी",
+     "pronunciation": "pānī"
+    },
+    "bread": {
+     "text": "रोटी",
+     "pronunciation": "roṭī"
+    },
+    "rice": {
+     "text": "चावल",
+     "pronunciation": "cāval"
+    },
+    "fruit": {
+     "text": "फल",
+     "pronunciation": "phal"
+    },
+    "tea": {
+     "text": "चाय",
+     "pronunciation": "cāy"
+    },
+    "hungry": {
+     "text": "मुझे भूख लगी है।",
+     "pronunciation": "mujhe bhūkh lagī hai."
+    },
+    "some-water": {
+     "text": "क्या मुझे थोड़ा पानी मिल सकता है?",
+     "pronunciation": "kyā mujhe thoṛā pānī mil saktā hai?"
+    },
+    "delicious": {
+     "text": "खाना बहुत अच्छा है।",
+     "pronunciation": "khānā bahut acchā hai."
+    },
+    "one": {
+     "text": "एक",
+     "pronunciation": "ek"
+    },
+    "two": {
+     "text": "दो",
+     "pronunciation": "do"
+    },
+    "three": {
+     "text": "तीन",
+     "pronunciation": "tīn"
+    },
+    "four": {
+     "text": "चार",
+     "pronunciation": "cār"
+    },
+    "five": {
+     "text": "पाँच",
+     "pronunciation": "pāṃc"
+    },
+    "six": {
+     "text": "छह",
+     "pronunciation": "chah"
+    },
+    "seven": {
+     "text": "सात",
+     "pronunciation": "sāt"
+    },
+    "eight": {
+     "text": "आठ",
+     "pronunciation": "āṭh"
+    },
+    "nine": {
+     "text": "नौ",
+     "pronunciation": "nau"
+    },
+    "ten": {
+     "text": "दस",
+     "pronunciation": "das"
+    },
+    "joy": {
+     "text": "खुशी",
+     "pronunciation": "khuśī"
+    },
+    "sadness": {
+     "text": "उदासी",
+     "pronunciation": "udāsī"
+    },
+    "love": {
+     "text": "प्यार",
+     "pronunciation": "pyār"
+    },
+    "fear": {
+     "text": "डर",
+     "pronunciation": "ḍar"
+    },
+    "happy-today": {
+     "text": "आज मैं खुश हूँ।",
+     "pronunciation": "āj maiṃ khuś hūṃ."
+    },
+    "need-break": {
+     "text": "मुझे थोड़ा आराम चाहिए।",
+     "pronunciation": "mujhe thoṛā ārām cāhie."
+    },
+    "quiet-place": {
+     "text": "मुझे एक शांत जगह चाहिए।",
+     "pronunciation": "mujhe ek śānt jagah cāhie."
+    },
+    "are-you-okay": {
+     "text": "क्या आप ठीक हैं?",
+     "pronunciation": "kyā āp ṭhīk haiṃ?"
+    },
+    "train": {
+     "text": "ट्रेन",
+     "pronunciation": "ṭren"
+    },
+    "street": {
+     "text": "सड़क",
+     "pronunciation": "saṛak"
+    },
+    "hospital": {
+     "text": "अस्पताल",
+     "pronunciation": "aspatāl"
+    },
+    "left": {
+     "text": "बाएँ",
+     "pronunciation": "bāeṃ"
+    },
+    "right": {
+     "text": "दाएँ",
+     "pronunciation": "dāeṃ"
+    },
+    "station": {
+     "text": "रेलवे स्टेशन कहाँ है?",
+     "pronunciation": "relve sṭeśan kahāṃ hai?"
+    },
+    "how-much": {
+     "text": "यह कितने का है?",
+     "pronunciation": "yah kitne kā hai?"
+    },
+    "lost": {
+     "text": "मुझे रास्ता नहीं मिल रहा है।",
+     "pronunciation": "mujhe rāstā nahīṃ mil rahā hai."
+    },
+    "today": {
+     "text": "आज",
+     "pronunciation": "āj"
+    },
+    "tomorrow": {
+     "text": "आने वाला कल",
+     "pronunciation": "āne vālā kal"
+    },
+    "yesterday": {
+     "text": "बीता हुआ कल",
+     "pronunciation": "bītā huā kal"
+    },
+    "morning": {
+     "text": "सुबह",
+     "pronunciation": "subah"
+    },
+    "night": {
+     "text": "रात",
+     "pronunciation": "rāt"
+    },
+    "what-time": {
+     "text": "अभी कितने बजे हैं?",
+     "pronunciation": "abhī kitne baje haiṃ?"
+    },
+    "see-you": {
+     "text": "कल फिर मिलेंगे।",
+     "pronunciation": "kal phir mileṅge."
+    },
+    "like-learning": {
+     "text": "मुझे नई चीज़ें सीखना पसंद है।",
+     "pronunciation": "mujhe naī cīzeṃ sīkhnā pasand hai."
+    },
+    "festival": {
+     "text": "त्योहार",
+     "pronunciation": "tyohār"
+    },
+    "gift": {
+     "text": "उपहार",
+     "pronunciation": "upahār"
+    },
+    "music": {
+     "text": "संगीत",
+     "pronunciation": "saṅgīt"
+    },
+    "dance": {
+     "text": "नृत्य",
+     "pronunciation": "nr̥tya"
+    },
+    "peace": {
+     "text": "शांति",
+     "pronunciation": "śānti"
+    },
+    "welcome": {
+     "text": "आपका स्वागत है!",
+     "pronunciation": "āpkā svāgat hai!"
+    },
+    "birthday": {
+     "text": "आपको जन्मदिन मुबारक हो!",
+     "pronunciation": "āpko janmadin mubārak ho!"
+    },
+    "new-year": {
+     "text": "आपको नया साल मुबारक हो!",
+     "pronunciation": "āpko nayā sāl mubārak ho!"
+    }
+   },
+   "greeting": "नमस्ते",
+   "where": "Spoken mainly in northern and central India, and in Indian communities around the world.",
+   "people": "About 600 million people speak it.",
+   "facts": [
+    "A line along the top holds most words together, like clothes on a washing line.",
+    "Hindi and Urdu sound very alike in daily talk, but they use different scripts.",
+    "“Kal” means both yesterday and tomorrow. The rest of the sentence tells you which."
+   ],
+   "customs": [
+    "Put your palms together and bow your head a little when you say “namaste”.",
+    "“Āp” is the respectful word for “you”. Add “jī” after a name to be extra polite."
+   ],
+   "letters": [
+    {
+     "letter": "अ",
+     "sound": "a",
+     "example": "अनार",
+     "picture": "🔴"
+    },
+    {
+     "letter": "आ",
+     "sound": "ā",
+     "example": "आम",
+     "picture": "🥭"
+    },
+    {
+     "letter": "इ",
+     "sound": "i",
+     "example": "इमली",
+     "picture": "🟤"
+    },
+    {
+     "letter": "ई",
+     "sound": "ī",
+     "example": "ईख",
+     "picture": "🎋"
+    },
+    {
+     "letter": "उ",
+     "sound": "u",
+     "example": "उल्लू",
+     "picture": "🦉"
+    },
+    {
+     "letter": "ऊ",
+     "sound": "ū",
+     "example": "ऊँट",
+     "picture": "🐪"
+    },
+    {
+     "letter": "ए",
+     "sound": "e",
+     "example": "एक",
+     "picture": "1️⃣"
+    },
+    {
+     "letter": "ओ",
+     "sound": "o",
+     "example": "ओस",
+     "picture": "💧"
+    },
+    {
+     "letter": "क",
+     "sound": "k",
+     "example": "कमल",
+     "picture": "🪷"
+    },
+    {
+     "letter": "ख",
+     "sound": "kh",
+     "example": "खरगोश",
+     "picture": "🐇"
+    },
+    {
+     "letter": "ग",
+     "sound": "g",
+     "example": "गाय",
+     "picture": "🐄"
+    },
+    {
+     "letter": "घ",
+     "sound": "gh",
+     "example": "घर",
+     "picture": "🏠"
+    },
+    {
+     "letter": "च",
+     "sound": "c",
+     "example": "चाँद",
+     "picture": "🌙"
+    },
+    {
+     "letter": "ज",
+     "sound": "j",
+     "example": "जहाज़",
+     "picture": "🚢"
+    },
+    {
+     "letter": "ट",
+     "sound": "ṭ",
+     "example": "टमाटर",
+     "picture": "🍅"
+    },
+    {
+     "letter": "त",
+     "sound": "t",
+     "example": "तितली",
+     "picture": "🦋"
+    },
+    {
+     "letter": "द",
+     "sound": "d",
+     "example": "दरवाज़ा",
+     "picture": "🚪"
+    },
+    {
+     "letter": "न",
+     "sound": "n",
+     "example": "नाव",
+     "picture": "⛵"
+    },
+    {
+     "letter": "प",
+     "sound": "p",
+     "example": "पेड़",
+     "picture": "🌳"
+    },
+    {
+     "letter": "फ",
+     "sound": "ph",
+     "example": "फूल",
+     "picture": "🌸"
+    },
+    {
+     "letter": "ब",
+     "sound": "b",
+     "example": "बंदर",
+     "picture": "🐒"
+    },
+    {
+     "letter": "म",
+     "sound": "m",
+     "example": "मछली",
+     "picture": "🐟"
+    },
+    {
+     "letter": "र",
+     "sound": "r",
+     "example": "राजा",
+     "picture": "🤴"
+    },
+    {
+     "letter": "स",
+     "sound": "s",
+     "example": "सूरज",
+     "picture": "☀️"
+    },
+    {
+     "letter": "ह",
+     "sound": "h",
+     "example": "हाथी",
+     "picture": "🐘"
+    }
+   ]
   },
   "pt": {
-    "locale": "pt-BR", "name": "Português",
-    "phrases": [
-      ["hello", "Olá", "Hello"],
-      ["thanks", "Agradeço.", "Thank you"],
-      ["repeat", "Você pode repetir?", "Could you say that again?"],
-      ["slow", "Por favor, fale mais devagar.", "Please speak more slowly."],
-      ["help", "Você pode me ajudar?", "Could you help me?"],
-      ["understand", "Eu entendo.", "I understand."]
-    ]
+   "locale": "pt-BR",
+   "name": "Português",
+   "words": {
+    "hello": {
+     "text": "Olá"
+    },
+    "thanks": {
+     "text": "Agradeço."
+    },
+    "goodbye": {
+     "text": "Tchau"
+    },
+    "please": {
+     "text": "Por favor"
+    },
+    "repeat": {
+     "text": "Você pode repetir?"
+    },
+    "slow": {
+     "text": "Por favor, fale mais devagar."
+    },
+    "help": {
+     "text": "Você pode me ajudar?"
+    },
+    "understand": {
+     "text": "Eu entendo."
+    },
+    "friend": {
+     "text": "amigo, amiga"
+    },
+    "name": {
+     "text": "nome"
+    },
+    "your-name": {
+     "text": "Qual é o seu nome?"
+    },
+    "my-name": {
+     "text": "Meu nome é Noor."
+    },
+    "how-are-you": {
+     "text": "Como você está?"
+    },
+    "fine": {
+     "text": "Eu estou bem."
+    },
+    "from-where": {
+     "text": "De onde você é?"
+    },
+    "nice-to-meet": {
+     "text": "É um prazer conhecer você."
+    },
+    "mother": {
+     "text": "mãe"
+    },
+    "father": {
+     "text": "pai"
+    },
+    "grandmother": {
+     "text": "avó"
+    },
+    "child": {
+     "text": "criança"
+    },
+    "house": {
+     "text": "casa"
+    },
+    "my-family": {
+     "text": "Esta é a minha família."
+    },
+    "stories": {
+     "text": "Minha avó conta boas histórias."
+    },
+    "come-in": {
+     "text": "Entre e sente-se."
+    },
+    "water": {
+     "text": "água"
+    },
+    "bread": {
+     "text": "pão"
+    },
+    "rice": {
+     "text": "arroz"
+    },
+    "fruit": {
+     "text": "fruta"
+    },
+    "tea": {
+     "text": "chá"
+    },
+    "hungry": {
+     "text": "Estou com fome."
+    },
+    "some-water": {
+     "text": "Pode me dar um pouco de água, por favor?"
+    },
+    "delicious": {
+     "text": "A comida está muito boa."
+    },
+    "one": {
+     "text": "um"
+    },
+    "two": {
+     "text": "dois"
+    },
+    "three": {
+     "text": "três"
+    },
+    "four": {
+     "text": "quatro"
+    },
+    "five": {
+     "text": "cinco"
+    },
+    "six": {
+     "text": "seis"
+    },
+    "seven": {
+     "text": "sete"
+    },
+    "eight": {
+     "text": "oito"
+    },
+    "nine": {
+     "text": "nove"
+    },
+    "ten": {
+     "text": "dez"
+    },
+    "joy": {
+     "text": "alegria"
+    },
+    "sadness": {
+     "text": "tristeza"
+    },
+    "love": {
+     "text": "amor"
+    },
+    "fear": {
+     "text": "medo"
+    },
+    "happy-today": {
+     "text": "Hoje eu estou feliz."
+    },
+    "need-break": {
+     "text": "Eu preciso de uma pausa."
+    },
+    "quiet-place": {
+     "text": "Eu preciso de um lugar tranquilo."
+    },
+    "are-you-okay": {
+     "text": "Você está bem?"
+    },
+    "train": {
+     "text": "trem"
+    },
+    "street": {
+     "text": "rua"
+    },
+    "hospital": {
+     "text": "hospital"
+    },
+    "left": {
+     "text": "esquerda"
+    },
+    "right": {
+     "text": "direita"
+    },
+    "station": {
+     "text": "Onde fica a estação de trem?"
+    },
+    "how-much": {
+     "text": "Quanto custa isto?"
+    },
+    "lost": {
+     "text": "Não encontro o caminho."
+    },
+    "today": {
+     "text": "hoje"
+    },
+    "tomorrow": {
+     "text": "amanhã"
+    },
+    "yesterday": {
+     "text": "ontem"
+    },
+    "morning": {
+     "text": "manhã"
+    },
+    "night": {
+     "text": "noite"
+    },
+    "what-time": {
+     "text": "Que horas são?"
+    },
+    "see-you": {
+     "text": "A gente se vê amanhã."
+    },
+    "like-learning": {
+     "text": "Eu gosto de aprender coisas novas."
+    },
+    "festival": {
+     "text": "festa"
+    },
+    "gift": {
+     "text": "presente"
+    },
+    "music": {
+     "text": "música"
+    },
+    "dance": {
+     "text": "dança"
+    },
+    "peace": {
+     "text": "paz"
+    },
+    "welcome": {
+     "text": "Boas-vindas!"
+    },
+    "birthday": {
+     "text": "Feliz aniversário para você!"
+    },
+    "new-year": {
+     "text": "Desejo a você um feliz ano novo!"
+    }
+   },
+   "greeting": "Olá",
+   "where": "Spoken in Brazil, Portugal, Angola, Mozambique, Cape Verde and other places.",
+   "people": "About 260 million people speak it. Most of them live in Brazil.",
+   "facts": [
+    "The wavy line in “ã” sends the sound through your nose, as in “pão” (bread).",
+    "“Saudade” is a famous word for missing someone or something you love.",
+    "Brazil and Portugal use different words. A bus is “ônibus” in Brazil and “autocarro” in Portugal."
+   ],
+   "customs": [
+    "Men usually say “obrigado” for thank you, and women “obrigada”.",
+    "In Brazil, friends often greet with a hug or a kiss on the cheek. The number changes by region."
+   ],
+   "letters": [
+    {
+     "letter": "ã",
+     "sound": "ã",
+     "example": "maçã",
+     "picture": "🍎"
+    },
+    {
+     "letter": "ão",
+     "sound": "ão",
+     "example": "avião",
+     "picture": "✈️"
+    },
+    {
+     "letter": "õ",
+     "sound": "õ",
+     "example": "leões",
+     "picture": "🦁"
+    },
+    {
+     "letter": "ç",
+     "sound": "s",
+     "example": "coração",
+     "picture": "❤️"
+    },
+    {
+     "letter": "lh",
+     "sound": "ly",
+     "example": "abelha",
+     "picture": "🐝"
+    },
+    {
+     "letter": "nh",
+     "sound": "ny",
+     "example": "galinha",
+     "picture": "🐔"
+    },
+    {
+     "letter": "ch",
+     "sound": "sh",
+     "example": "chuva",
+     "picture": "🌧️"
+    },
+    {
+     "letter": "x",
+     "sound": "sh",
+     "example": "peixe",
+     "picture": "🐟"
+    },
+    {
+     "letter": "j",
+     "sound": "zh",
+     "example": "janela",
+     "picture": "🪟"
+    },
+    {
+     "letter": "rr",
+     "sound": "h",
+     "example": "cachorro",
+     "picture": "🐕"
+    },
+    {
+     "letter": "ê",
+     "sound": "e",
+     "example": "três",
+     "picture": "3️⃣"
+    },
+    {
+     "letter": "á",
+     "sound": "a",
+     "example": "água",
+     "picture": "💧"
+    }
+   ]
   }
+ }
 }
