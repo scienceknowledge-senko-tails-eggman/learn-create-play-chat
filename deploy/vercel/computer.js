@@ -406,3 +406,17 @@ export const computer = {
   },
 };
 render();
+
+// Keep both panels mounted so switching views preserves the session and unfinished code.
+const workspace = root.querySelector('.cloud-workspace');
+const editor = root.querySelector('#cloud-editor');
+const views = root.querySelectorAll('[data-workspace-view]');
+function showWorkspace(view) {
+  workspace.dataset.view = view;
+  workspace.querySelector('.computer-card').hidden = view === 'code';
+  root.querySelector('#cloud-code').hidden = view === 'apps';
+  if (view !== 'apps' && !editor.hasAttribute('src')) editor.src = './terminal.html?workspace=cloud';
+  for (const button of views) button.setAttribute('aria-pressed', String(button.dataset.workspaceView === view));
+}
+for (const button of views) button.addEventListener('click', () => showWorkspace(button.dataset.workspaceView));
+if (location.hash === '#together') showWorkspace('both');

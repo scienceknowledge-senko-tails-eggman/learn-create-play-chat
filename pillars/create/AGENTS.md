@@ -11,6 +11,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 - Theme Library (`themes.html`, `theme-library.js`, `theme-library-session.js`, `community/themes.py`).
 - Merged Code, Terminal & AI (`terminal.html`, `terminal.js`, `terminal-commands.mjs`, `app.js`, `helper-ai.js`, `cli.mjs`).
 - Code Studio (`code-studio.js/.css`, `code-languages.mjs`, `code-coach.mjs`, `code-run.js`, `python-worker.js`): runs code only in workers (Python through Pyodide at `/vendor/pyodide/`), never with `eval`. Live co-coding goes through `deploy/vercel/activity.js` (`channel: 'code'`).
+- Cloud Apps (computer.html, computer.css, api/launch.mjs, deploy/vercel/computer.js, deploy/apps/) runs Linux, Windows and Android together.
 - Godot launcher wrapper (`games/godot/index.html`, `isolation.js`, `launch.js` — linked from Games → Web tools).
 
 ## Keep In Mind
@@ -19,6 +20,8 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 2. **Names are shared with the server.** Post kinds are also in `community/uploads.py`, and scene names (styles, worlds, things) in `community/media_studio.py`. `tests/studio-and-posts.test.mjs` checks both.
 3. **Do NOT move `prototype/games/godot/editor/`**—those large binaries are served through `vercel.json` jsDelivr rewrites.
 4. **Never store or log user AI API keys on the server.** Keep personal keys local or passed only as requested.
+5. **Never allow private network/SSRF access in Cloud Apps**—keep `api/launch.mjs` network policies blocking private subnets when public internet is enabled.
+6. **Only list modern, maintained apps in Cloud Apps.** Do not add old apps just to fill the page. New apps go into the Vercel snapshot (see `deploy/apps/README.md`).
 
 ## Quick Check
 

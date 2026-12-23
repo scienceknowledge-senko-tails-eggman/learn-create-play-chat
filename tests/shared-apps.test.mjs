@@ -10,6 +10,7 @@ import {
 } from '../api/_network-policy.mjs';
 
 test('auto network mode uses per-app defaults for offline and networked apps', () => {
+  assert.equal(resolveNetworkMode('linux-desktop', 'auto', {}), 'offline');
   assert.equal(resolveNetworkMode('windows-notepad-plus-plus', 'auto', {}), 'offline');
   assert.equal(resolveNetworkMode('windows-7zip', 'auto', {}), 'offline');
   assert.equal(resolveNetworkMode('android-notes', 'auto', {}), 'offline');
@@ -63,5 +64,5 @@ test('parseExtraDomains sanitizes, deduplicates, and validates wildcard hostname
   assert.ok(DEFAULT_ALLOWLIST_DOMAINS.length > 0);
   // A Set lookup checks for the exact domain in the list, not part of a URL.
   assert.ok(new Set(DEFAULT_ALLOWLIST_DOMAINS).has('f-droid.org'));
-  assert.equal(Object.keys(APP_CATALOG).length, 12);
+  assert.equal(Object.keys(APP_CATALOG).length, 13);
 });

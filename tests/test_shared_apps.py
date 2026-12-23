@@ -32,6 +32,24 @@ class FakeClock:
 
 
 class CloudAppsStreamTests(unittest.TestCase):
+    def test_desktop_is_a_fixed_graphical_launch(self):
+        command = stream.desktop_command("linux-desktop")
+        self.assertIn("dbus-run-session", command)
+        self.assertEqual(command[-2:], ["/usr/bin/python3", "desktop.py"])
+        self.assertEqual(stream.desktop_command("windows-7zip"), stream.build_windows_command("windows-7zip"))
+        with self.assertRaises(ValueError):
+            stream.desktop_command("linux-unknown")
+
+    def test_cloud_apps_belong_to_create_with_the_existing_editor(self):
+        import json
+        manifest = json.loads((ROOT / "pillars/pillars.json").read_text())["pillars"]
+        self.assertIn("computer.html", manifest["create"]["pages"])
+        self.assertNotIn("computer.html", manifest["chat"]["pages"])
+        page = (ROOT / "pillars/create/computer.html").read_text()
+        self.assertIn('value="linux-desktop"', page)
+        self.assertIn('data-workspace-view="both"', page)
+        self.assertIn('id="cloud-editor"', page)
+
     def test_windows_apps_run_under_wine(self):
         self.assertEqual(
             stream.build_windows_command("windows-notepad-plus-plus"),

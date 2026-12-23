@@ -33,7 +33,7 @@ const OPTION_CATALOG = {
   music: { title: 'Listening Room', subtitle: 'Play and share music together live', href: './music.html', dest: 'chat', navHref: './music.html' },
   youtube: { title: 'YouTube', subtitle: 'Curated lessons and private viewing rooms', href: './youtube.html', dest: 'chat', navHref: './youtube.html' },
   books: { title: '3D Books', subtitle: 'Page-turning document and lesson reader', href: './study.html#books', dest: 'learn', navHref: './study.html' },
-  computer: { title: 'Cloud Apps', subtitle: 'Modern Windows and Android apps, used together', href: './computer.html', dest: 'chat', navHref: './computer.html' },
+  computer: { title: 'Cloud Apps', subtitle: 'Linux, Windows and Android apps, used together', href: './computer.html', dest: 'create', navHref: './computer.html' },
   terminal: { title: 'Code, Terminal & AI', subtitle: 'Code Studio, playground terminal, and AI helper together', href: './terminal.html', dest: 'create', navHref: './terminal.html' },
   religion: { title: 'Religion Library', subtitle: 'World traditions and scripture reader', href: './uploads.html#religion', dest: 'learn', navHref: './uploads.html' },
   uploads: { title: 'Languages & Religion', subtitle: 'Everyday phrases and world traditions', href: './uploads.html', dest: 'learn', navHref: './uploads.html' },

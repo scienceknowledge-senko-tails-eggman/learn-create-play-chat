@@ -17,7 +17,7 @@
     <div class="shell header-inner">
       <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Learn Create Play Chat</a>
       <nav aria-label="Main">
-        <a class="nav-link" href="./community.html">Community</a>
+        <a class="nav-link" href="./media.html">Create</a>
         <a class="nav-link" href="./terminal.html#ai">Code, Terminal &amp; AI</a>
         <a class="nav-link" href="./computer.html" aria-current="page">Cloud Apps</a>
       </nav>
@@ -34,8 +34,14 @@
   <main class="shell tools-shell" id="computer-main" data-computer tabindex="-1">
     <header class="tools-header">
       <h1>Cloud Apps</h1>
-      <p>Run modern Windows and Android apps in the cloud. Open one, then choose Work together to invite friends and turn guest control on or off.</p>
+      <p>Open a Linux desktop with Windows and Android apps, or start one app below. Choose Work together to share the cloud screen.</p>
     </header>
+    <div class="tool-actions" role="group" aria-label="Workspace view">
+      <button class="tool-button" type="button" data-workspace-view="apps" aria-pressed="true">Cloud Apps</button>
+      <button class="tool-button" type="button" data-workspace-view="both" aria-pressed="false">Both panels</button>
+      <button class="tool-button" type="button" data-workspace-view="code" aria-pressed="false">Code, Terminal &amp; AI</button>
+    </div>
+    <div class="cloud-workspace">
     <section class="tool-card computer-card">
       <form id="computer-boot" novalidate>
         <fieldset class="network-policy">
@@ -48,6 +54,11 @@
           </div>
         </fieldset>
 
+        <section class="app-section" aria-labelledby="linux-title">
+          <h2 id="linux-title">Linux desktop <small>Ubuntu 26.04 LTS · Xfce</small></h2>
+          <button type="submit" class="primary" value="linux-desktop" data-platform="linux"><strong>Open desktop</strong></button>
+          <p>Open Files, Text editor, Terminal, Windows apps and an Android phone together. Choose Both panels to use Code, Terminal &amp; AI too. Files disappear after 10 minutes or when you close the desktop.</p>
+        </section>
         <section class="app-section" aria-labelledby="windows-apps-title">
           <h2 id="windows-apps-title">Windows apps <small>Wine 10</small></h2>
           <div class="app-grid">
@@ -104,6 +115,11 @@
       </div>
       <p id="computer-keys" hidden>Click the display to use the mouse and keyboard. Press Ctrl+Escape to return to the page. On Android, Escape is Back, F1 is Home and F2 is Recent apps.</p>
     </section>
+    <section id="cloud-code" hidden>
+      <p>Code, Terminal &amp; AI runs separately in this browser. Cloud screen sharing does not include this panel. Use Code Studio’s own sharing controls to code together.</p>
+      <iframe title="Code, Terminal and AI" id="cloud-editor"></iframe>
+    </section>
+    </div>
   </main>
 </body>
 </html>
