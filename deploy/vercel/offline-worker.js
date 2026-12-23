@@ -19,8 +19,12 @@ async function previousPack() {
   return manifest ? { cache, revisions: await manifest.json() } : null;
 }
 
+// Files in /chunks/ get a new name whenever they change, so a copy of one is never out of date.
+const neverChanges = path => path.startsWith('/chunks/');
+
 async function installFile(cache, previous, path) {
-  const request = new Request(new URL(path, self.location.origin), { cache: 'reload', credentials: 'omit' });
+  const request = new Request(new URL(path, self.location.origin),
+    { cache: neverChanges(path) ? 'default' : 'reload', credentials: 'omit' });
   const unchanged = previous?.revisions[path] === revisions[path];
   const saved = unchanged && await previous.cache.match(request);
   const response = saved || await fetch(request);
@@ -83,6 +87,11 @@ async function mediaRange(response, range) {
   });
 }
 
+/* True when the page asks for exactly the version that is saved on this device. */
+function savedCopyIsCurrent(url, path) {
+  return neverChanges(path) || (Boolean(revisions[path]) && url.searchParams.get('v') === revisions[path]);
+}
+
 self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
@@ -95,6 +104,10 @@ self.addEventListener('fetch', event => {
   if (!inPack && request.mode !== 'navigate') return;
 
   event.respondWith((async () => {
+    if (inPack && savedCopyIsCurrent(url, path) && !request.headers.has('Range')) {
+      const saved = await (await caches.open(cacheName)).match(path);
+      if (saved) return saved;
+    }
     try {
       return await fetch(request);
     } catch {

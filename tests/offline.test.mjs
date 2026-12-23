@@ -171,6 +171,25 @@ test('offline navigation finds versioned Home scripts by their original paths', 
   }
 });
 
+test('the saved copy opens without the network only when it is exactly the version the page wants', async () => {
+  const origin = 'https://club.example';
+  const handlers = {};
+  globalThis.self = { location: { origin }, addEventListener(name, handler) { handlers[name] = handler; } };
+  globalThis.packVersion = 'saved';
+  globalThis.packFiles = ['/site.css', '/chunks/home-ABC.js', '/lessons.json'];
+  globalThis.revisions = { '/site.css': 'new', '/chunks/home-ABC.js': 'any', '/lessons.json': 'any' };
+  globalThis.fetch = async () => new Response('network');
+  globalThis.caches = { open: async () => ({ match: async () => new Response('saved') }) };
+  await import('../deploy/vercel/offline-worker.js?saved');
+  const answers = { '/site.css?v=new': 'saved', '/site.css?v=old': 'network', '/site.css': 'network',
+    '/chunks/home-ABC.js': 'saved', '/lessons.json': 'network' };
+  for (const [address, expected] of Object.entries(answers)) {
+    let response;
+    handlers.fetch({ request: new Request(origin + address), respondWith(value) { response = value; } });
+    assert.equal(await (await response).text(), expected, address);
+  }
+});
+
 test('Room Hub checks cached destinations before opening external rooms', async () => {
   const { destinationFor } = await import('../pillars/chat/public-rooms.js');
   const room = { kind: 'voice', provider: 'discord', link: 'https://discord.gg/example' };

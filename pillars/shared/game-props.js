@@ -4,7 +4,7 @@
  * Branch: main
  * Connects to: ./world-kit.js, ./game-worlds.js, ../home/map-world.js
  */
-import { ball, cone, gem, group, hoop, paint, pill, placeAt, rod, shape, softBox, THREE, tube } from './world-kit.js';
+import { ball, cone, group, hoop, paint, pill, placeAt, rod, shape, softBox, THREE, tube } from './world-kit.js';
 
 const QUARTER_TURN = Math.PI / 2;
 

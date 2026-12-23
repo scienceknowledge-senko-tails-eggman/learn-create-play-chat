@@ -6,7 +6,7 @@
   --code-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --code-background: #140f2b;
   --code-ink: #f4f0ff;
-  --code-gutter: #7d6fb3;
+  --code-gutter: #8a7cc0;
   --code-comment: #8c86b0;
   --code-text: #ffd84d;
   --code-number: #ff9f5e;
@@ -19,12 +19,12 @@
   margin-block: 18px;
 }
 .code-studio[data-code-theme="pastel"] {
-  --code-background: #fbf7ff; --code-ink: #3c3552; --code-gutter: #b3a8cc; --code-comment: #9a93ad;
-  --code-text: #b26b00; --code-number: #c2410c; --code-keyword: #9b4dca; --code-function: #2b7bb9;
-  --code-name: #33505f; --code-tag: #2f855a; --code-glow: none;
+  --code-background: #fbf7ff; --code-ink: #3c3552; --code-gutter: #766a94; --code-comment: #6f6787;
+  --code-text: #9c5d00; --code-number: #c2410c; --code-keyword: #9b4dca; --code-function: #2472ad;
+  --code-name: #33505f; --code-tag: #2a7a52; --code-glow: none;
 }
 .code-studio[data-code-theme="ocean"] {
-  --code-background: #06202f; --code-ink: #e0f7ff; --code-gutter: #4f86a0; --code-comment: #6f9bb0;
+  --code-background: #06202f; --code-ink: #e0f7ff; --code-gutter: #5a93ae; --code-comment: #6f9bb0;
   --code-text: #9ef0c8; --code-number: #ffcf70; --code-keyword: #6ad8ff; --code-function: #ffa8d8;
   --code-name: #cdeeff; --code-tag: #9ef0c8; --code-glow: none;
 }
@@ -34,7 +34,7 @@
   --code-name: #e6f2e0; --code-tag: #9fdc7c; --code-glow: none;
 }
 .code-studio[data-code-theme="paper"] {
-  --code-background: #fffdf6; --code-ink: #222; --code-gutter: #a8a29e; --code-comment: #6b7280;
+  --code-background: #fffdf6; --code-ink: #222; --code-gutter: #736d69; --code-comment: #6b7280;
   --code-text: #a16207; --code-number: #b45309; --code-keyword: #7c3aed; --code-function: #1d4ed8;
   --code-name: #1f2937; --code-tag: #15803d; --code-glow: none;
 }
@@ -176,7 +176,7 @@
 .code-output-line.is-error { color: #ffb4b4; }
 .code-output-line.is-info { color: #a9efcc; }
 .code-canvas, .code-preview { width: 100%; aspect-ratio: 4 / 3; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
-.code-stars { color: #f5b300; letter-spacing: 2px; }
+.code-stars { color: var(--theme-surface-ink, #182032); letter-spacing: 2px; }
 .code-coach ul { padding-inline-start: 1.2rem; margin-block: 0 10px; }
 .code-coach li { margin-block-end: 6px; }
 .code-ai-answer { white-space: pre-wrap; }

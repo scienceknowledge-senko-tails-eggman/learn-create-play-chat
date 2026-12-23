@@ -108,6 +108,8 @@ const remote = new Map();
 const position = { x: 0, y: 5.5 };
 const keysHeld = new Set();
 const collectedStars = new Set();
+// 60 pictures a second is smooth. Faster screens would only use more battery. 3 ms allows for uneven screens.
+const SHORTEST_FRAME_MS = 1000 / 60 - 3;
 let walkTarget = null;
 let jumpVelocity = 0;
 let avatarY = 0;
@@ -474,19 +476,35 @@ if (toggleWorldButton && worldSection) {
   });
 }
 
+// Space presses the button that has the keyboard focus, so it must not make the player jump then.
+function spacePressesControl() {
+  return Boolean(document.activeElement?.closest('button, a, summary, video, audio, [role="button"], [role="tab"]'));
+}
+
 function isTypingInField() {
   const tag = document.activeElement?.tagName;
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || Boolean(document.activeElement?.isContentEditable);
 }
 
+function letGoOfKeys() {
+  if (!keysHeld.size) return;
+  keysHeld.clear();
+  scheduleWalkSync();
+}
+
 window.addEventListener('keydown', (event) => {
-  if (worldSection?.hidden || isTypingInField()) return;
+  // Shortcuts like Ctrl+S or Cmd+A belong to the browser, not to walking.
+  if (event.metaKey || event.ctrlKey || event.altKey) {
+    letGoOfKeys();
+    return;
+  }
+  if (!worldIsOnScreen || isTypingInField()) return;
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd', 'Shift'].includes(key)) {
     keysHeld.add(key);
     walkTarget = null;
     if (key.startsWith('Arrow')) event.preventDefault();
-  } else if (key === ' ' && avatarY <= 0.01) {
+  } else if (key === ' ' && avatarY <= 0.01 && !spacePressesControl()) {
     event.preventDefault();
     jumpVelocity = 6.2;
   }
@@ -495,11 +513,14 @@ window.addEventListener('keyup', (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (keysHeld.delete(key)) scheduleWalkSync();
 });
+// Nobody tells this page about a key let go in another window, so stop walking when it loses focus.
+window.addEventListener('blur', letGoOfKeys);
 
 let worldIsOnScreen = false;
 let nextFrame = 0;
 function animateWorld(now) {
   nextFrame = worldIsOnScreen ? requestAnimationFrame(animateWorld) : 0;
+  if (now - lastFrameTime < SHORTEST_FRAME_MS) return;
   const seconds = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
   lastFrameTime = now;
   if (!view || !worldRefs || !worldIsOnScreen) return;

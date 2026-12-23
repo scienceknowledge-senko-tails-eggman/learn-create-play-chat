@@ -5,7 +5,7 @@
  * Connects to: ./topic-worlds.js, ./world-game.js, ../shared/world-kit.js
  */
 import {
-  ball, cone, gem, glass, group, hoop, paint, pickable, placeAt, rock, rod, shape, sign, softBox, startWorld, steadyRandom, THREE, tree, tube,
+  ball, cone, gem, glass, group, hoop, paint, pickable, placeAt, rock, rod, sign, softBox, startWorld, steadyRandom, THREE, tree, tube,
 } from './world-kit.js';
 import { button, levelNumber, makeChoiceGame, makeGame } from './world-game.js';
 

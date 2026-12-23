@@ -86,3 +86,56 @@ test('stopping a camera drops an unfinished frame and prevents overlapping encod
   await pending;
   assert.deepEqual(requests, ['/api/voice/camera']);
 });
+
+test('check-ins send the device and privacy choice only when they are new', async () => {
+  const source = read('chat/presence.js');
+  const sent = [];
+  let privacy = 'auto';
+  let failNext = false;
+  const context = {
+    section: 'home', getPresencePrivacyMode: () => privacy,
+    buildOutgoingDevicePayload: async () => ({ visible: true }),
+    async request(path, data) {
+      sent.push(path === '/api/session' ? 'session' : Object.keys(data).join(' '));
+      if (path === '/api/presence' && failNext) { failNext = false; throw new Error('Session ended'); }
+      return { total: 1 };
+    },
+  };
+  runInNewContext(source.slice(source.indexOf("let savedDetails = ''"), source.indexOf('export async function updatePresence')), context);
+  await context.sendPresence({});
+  await context.sendPresence({ x: 1 });
+  assert.deepEqual(sent.splice(0), ['session', 'section device privacyMode', 'section x']);
+  privacy = 'anonymous';
+  await context.sendPresence({});
+  assert.deepEqual(sent.splice(0), ['session', 'section device privacyMode']);
+  failNext = true;
+  await assert.rejects(context.sendPresence({}));
+  await context.sendPresence({});
+  assert.deepEqual(sent, ['section', 'session', 'section device privacyMode']);
+});
+
+test('the player stops walking when a key is let go outside the page', () => {
+  const source = read('chat/commons.js');
+  const listeners = {};
+  let focused = null;
+  const context = {
+    window: { addEventListener(name, listener) { listeners[name] = listener; } },
+    document: { get activeElement() { return focused; } },
+    keysHeld: new Set(), avatarY: 0, jumpVelocity: 0, walkTarget: null, worldIsOnScreen: true, scheduleWalkSync: ignore,
+  };
+  runInNewContext(source.slice(source.indexOf('// Space presses the button'), source.indexOf('let worldIsOnScreen')), context);
+  const press = (key, extra = {}) => listeners.keydown({ key, preventDefault: ignore, ...extra });
+  press('w');
+  assert.equal(context.keysHeld.size, 1);
+  listeners.blur();
+  assert.equal(context.keysHeld.size, 0);
+  press('w');
+  press('s', { metaKey: true });
+  assert.equal(context.keysHeld.size, 0, 'a browser shortcut must not start or keep a walk');
+  focused = { tagName: 'BUTTON', closest: () => true };
+  press(' ');
+  assert.equal(context.jumpVelocity, 0, 'Space presses the focused button instead');
+  focused = null;
+  press(' ');
+  assert.ok(context.jumpVelocity > 0);
+});

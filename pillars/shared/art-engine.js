@@ -19,6 +19,10 @@ const LOWEST_SHARPNESS = 0.5;
 const SLOW_CHECKS_ALLOWED = 2;
 // While a game or lesson world is on screen, the world behind the page moves this many times a second.
 const RESTING_FRAMES = 10;
+// When nobody has moved or typed for this long, the world behind the page draws fewer pictures.
+const QUIET_AFTER_MS = 4000;
+const QUIET_FRAMES = 30;
+const SIGNS_OF_USE = ['pointermove', 'pointerdown', 'keydown', 'scroll'];
 const HIGHEST_PITCH = 1.35;
 const LOWEST_PITCH = 0.04;
 
@@ -214,6 +218,8 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   let framesCounted = 0;
   let slowChecks = 0;
   let touchedAt = -10;
+  let usedAt = 0;
+  let paintsSinceShadows = 0;
   const viewName = Symbol('world view');
 
   function applyQuality() {
@@ -226,6 +232,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     // A lesson or game must always be visible, so only the world behind the page can turn off.
     if (!backdrop && !quality.frames) quality = { ...quality, ratio: Math.max(quality.ratio, 1), frames: 30 };
     painter.renderer.shadowMap.enabled = quality.shadows > 0;
+    paintsSinceShadows = 0;
     world.scene.traverse((node) => {
       if (node.isDirectionalLight && quality.shadows) {
         node.shadow.mapSize.set(quality.shadows, quality.shadows);
@@ -241,6 +248,16 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     wake();
   }
 
+  // Shadows behind the page move slowly, so every second picture can use the last ones again.
+  function refreshShadows(jump) {
+    const { shadowMap } = painter.renderer;
+    shadowMap.autoUpdate = false;
+    shadowMap.needsUpdate = jump || paintsSinceShadows % 2 === 0;
+    paintsSinceShadows += 1;
+  }
+
+  function noteUse() { usedAt = performance.now(); }
+
   function paint(seconds, jump) {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -250,6 +267,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     if (sway && !calm && !paused && time - touchedAt > 4) orbit.goal.yaw += Math.sin(time * 0.25) * 0.0011;
     orbit.update(seconds, jump || calm);
     world.animate(time, seconds, { calm });
+    if (backdrop) refreshShadows(jump);
     const ratio = worldRatio(quality, width, height, devicePixelRatio || 1) * sharpness;
     painter.paintWorld(world.scene, orbit.camera, width * ratio, height * ratio, { ...look, time: calm ? 1 : time });
     onFrame?.(time, seconds);
@@ -277,14 +295,17 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     if (destroyed || still || !quality.frames || !onScreen || document.hidden) return;
     const milliseconds = lastFrame ? now - lastFrame : 16;
     const resting = backdrop && frontViews.size > 0;
-    const framesWanted = resting ? RESTING_FRAMES : quality.frames;
+    const quiet = backdrop && now - usedAt > QUIET_AFTER_MS && !world.isBusy?.();
+    let framesWanted = quality.frames;
+    if (quiet) framesWanted = Math.min(QUIET_FRAMES, framesWanted);
+    if (resting) framesWanted = RESTING_FRAMES;
     // Wait for the next turn when this level asks for fewer pictures. 3 ms allows for uneven screens.
     if (lastFrame && milliseconds < 1000 / framesWanted - 3) {
       schedule();
       return;
     }
     lastFrame = now;
-    if (!resting) keepSmooth(milliseconds);
+    if (!resting && !quiet) keepSmooth(milliseconds);
     const seconds = Math.min(resting ? 0.12 : 0.05, milliseconds / 1000);
     if (!paused) time += seconds;
     paint(paused ? 0 : seconds, false);
@@ -309,6 +330,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   if (!backdrop) screenWatcher.observe(container);
   document.addEventListener('visibilitychange', wake);
   window.addEventListener(GRAPHICS_CHANGED, applyQuality);
+  if (backdrop) for (const name of SIGNS_OF_USE) window.addEventListener(name, noteUse, { passive: true });
 
   const ray = new THREE.Raycaster();
   function rayAt(clientX, clientY) {
@@ -323,6 +345,14 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
       for (let node = hit.object; node; node = node.parent) if (node.userData.pick) return node.userData.pick;
     }
     return null;
+  }
+
+  // Finding what is under the mouse is slow work, so it happens at most once per picture.
+  let hoverFrame = 0;
+  let hoverSpot;
+  function showHover() {
+    hoverFrame = 0;
+    if (!destroyed) canvas.style.cursor = pickAt(hoverSpot.x, hoverSpot.y) ? 'pointer' : 'grab';
   }
 
   const pointers = new Map();
@@ -341,7 +371,9 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     canvas.addEventListener('pointermove', (event) => {
       const last = pointers.get(event.pointerId);
       if (!last) {
-        if (onPick) canvas.style.cursor = pickAt(event.clientX, event.clientY) ? 'pointer' : 'grab';
+        if (!onPick) return;
+        hoverSpot = { x: event.clientX, y: event.clientY };
+        hoverFrame ||= requestAnimationFrame(showHover);
         return;
       }
       touchedAt = time;
@@ -394,6 +426,8 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
     destroy() {
       destroyed = true;
       cancelAnimationFrame(frameRequest);
+      cancelAnimationFrame(hoverFrame);
+      for (const name of SIGNS_OF_USE) window.removeEventListener(name, noteUse);
       screenWatcher.disconnect();
       document.removeEventListener('visibilitychange', wake);
       window.removeEventListener(GRAPHICS_CHANGED, applyQuality);

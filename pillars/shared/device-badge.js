@@ -260,9 +260,10 @@ function detectDistroFromUserAgent(userAgent) {
 }
 
 function detectMacChipViaWebGL() {
+  let webgl;
   try {
     const canvas = document.createElement('canvas');
-    const webgl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+    webgl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if (!webgl) return '';
     const ext = webgl.getExtension('WEBGL_debug_renderer_info');
     const renderer = String(ext ? webgl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : webgl.getParameter(webgl.RENDERER) || '');
@@ -270,6 +271,9 @@ function detectMacChipViaWebGL() {
     if (/intel|amd|radeon|nvidia/i.test(renderer)) return 'intel';
   } catch {
     // Ignore when WebGL is disabled.
+  } finally {
+    // Hand the graphics memory back. It was only needed to read the name.
+    webgl?.getExtension('WEBGL_lose_context')?.loseContext();
   }
   return '';
 }

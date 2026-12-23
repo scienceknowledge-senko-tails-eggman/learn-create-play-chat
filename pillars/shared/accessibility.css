@@ -28,6 +28,11 @@ html[data-high-contrast] {
 [data-high-contrast] .room-item:is([aria-current="true"], :hover) :is(.room-icon, .room-hidden-label) {
   color: #fff;
 }
+/* The # sits on its own light square, so it stays dark there. */
+[data-high-contrast] #community-main .room-item:is([aria-current="true"], :hover) .room-icon {
+  color: #111;
+  background: #fff;
+}
 [data-high-contrast] :is(.voice-intro, .voice-captions, .room-empty, .message.helper) {
   background: #f4f1fa;
   color: #111;
