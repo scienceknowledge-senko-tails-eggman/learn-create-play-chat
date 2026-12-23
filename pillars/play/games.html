@@ -40,6 +40,7 @@
       <p>Play on your own, get help from the computer, or take turns with a friend.</p>
       <nav aria-label="Choose a game">
         <a href="#chess" class="game-link">Chess</a>
+        <a href="#tetris" class="game-link">Tetris</a>
         <a href="#sudoku" class="game-link">Sudoku</a>
         <a href="#solitaire" class="game-link">Solitaire</a>
         <a href="#retroarch" class="game-link">Retro consoles</a>
@@ -74,6 +75,21 @@
           <div id="tabletop-world"></div>
         </details>
         <div id="game-board" class="board-depth"></div>
+        <div id="tetris" class="tetris-stage" tabindex="-1" hidden>
+          <div id="tetris-online" class="tetris-online" hidden>
+            <div class="game-actions">
+              <button type="button" class="game-button" id="tetris-open-room" data-open-activity>Open a room</button>
+              <button type="button" class="game-button" id="tetris-copy-invite" hidden>Copy invite link</button>
+              <button type="button" class="game-button" id="tetris-start-match" hidden>Start match</button>
+            </div>
+            <p id="tetris-people"></p>
+          </div>
+          <div class="tetris-play">
+            <div id="tetris-seats" class="tetris-seats"></div>
+            <div id="tetris-rivals" class="tetris-rivals" hidden></div>
+          </div>
+          <button type="button" class="game-button" id="tetris-pause" aria-pressed="false" hidden>Pause</button>
+        </div>
       </div>
     </section>
     <section id="web-tools" class="game-panel" aria-labelledby="web-tools-title">

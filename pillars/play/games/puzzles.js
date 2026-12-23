@@ -12,7 +12,7 @@ export function validSeed(seed) {
   return typeof seed === 'string' && /^[0-9a-f]{12}$/.test(seed);
 }
 
-function shuffle(array, random) {
+export function shuffle(array, random) {
   for (let index = array.length - 1; index > 0; index -= 1) {
     const other = Math.floor(random() * (index + 1));
     [array[index], array[other]] = [array[other], array[index]];
@@ -20,7 +20,7 @@ function shuffle(array, random) {
   return array;
 }
 
-function randomFor(seed) {
+export function randomFor(seed) {
   let state = (Number.parseInt(seed.slice(0, 8), 16) ^ Number.parseInt(seed.slice(8), 16)) >>> 0;
   return () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;

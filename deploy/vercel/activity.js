@@ -1,3 +1,9 @@
+/*
+ * Shared Core — Work together room
+ * What it does: Runs the private room on every page: invites, microphone, screen sharing, pointers, and shared editing or play.
+ * Branch: main
+ * Connects to: ./activity-controls.js, pillars/shared/activity-loader.js, community/hosted_voice.py
+ */
 import { AudioPresets, Room, RoomEvent, Track } from 'livekit-client';
 import * as Y from 'yjs';
 import { request } from '../../pillars/shared/api.js';
@@ -15,6 +21,8 @@ const computer = page === '/computer.html' ? (await import('./computer.js')).com
 const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
 const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
 const post = page === '/media.html' ? (await import('../../pillars/create/composer-room.js')).postRoom : null;
+const tetris = page === '/games.html' ? (await import('../../pillars/play/tetris-room.js')).tetrisRoom : null;
+const TETRIS_CAPACITY = 8;
 const topic = 'lcpc-activity-v1';
 // One shared update may use this many packets, enough for a long post with small photo copies.
 const MAX_SEGMENTS = 200;
@@ -252,6 +260,7 @@ function synchronize(to) {
     transmitDraft(Y.encodeStateAsUpdate(connection.postDoc), true, to, 'post');
     return;
   }
+  tetris?.synchronize(to);
   sendControls(to);
 }
 
@@ -306,7 +315,7 @@ function showCursor(identity, name, x, y, surface) {
 
 let lastPointer = 0;
 document.addEventListener('pointermove', event => {
-  if (!connection || computer || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+  if (!connection || computer || tetris?.isPlaying() || event.target.closest('input,textarea,[contenteditable],dialog')) return;
   if (!root?.contains(event.target) && !controls.contains(event.target)) return;
   const now = performance.now();
   if (now - lastPointer < 90) return;
@@ -367,6 +376,8 @@ function onData(bytes, peer, _, dataTopic) {
     computer.receive(peer.identity, packet.input);
   } else if (code && typeof packet.kind === 'string' && packet.kind.startsWith('code-')) {
     code.receive(packet, peer.identity, limit(peer.name, 36) || t('Guest'));
+  } else if (tetris && typeof packet.kind === 'string' && packet.kind.startsWith('tetris-')) {
+    tetris.receive(packet, { id: peer.identity, host });
   } else if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
@@ -426,6 +437,7 @@ function people() {
     list.append(chip);
   }
   container.append(countText, list);
+  tetris?.peopleChanged(members.map(peer => ({ id: peer.identity, name: limit(peer.name, 36) || t('Guest'), host: fromHost(peer) })));
 }
 
 function attach(track, _, peer) {
@@ -472,6 +484,7 @@ async function leave(show = true) {
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
+  tetris?.disconnect();
   code?.disconnect();
   stopController();
   post?.disconnect();
@@ -496,7 +509,7 @@ async function leave(show = true) {
   await active.room.disconnect().catch(() => {});
 }
 
-async function start(invitation) {
+async function start(invitation, capacity = Number(get('capacity').value)) {
   if (joining || connection) return;
   joining = true;
   get('join').disabled = get('create').disabled = true;
@@ -504,7 +517,7 @@ async function start(invitation) {
   try {
     await request('/api/session', {});
     const grant = invitation ? await request('/api/activity/join', { invite: invitation })
-      : await request('/api/activity/create', { page, capacity: Number(get('capacity').value) });
+      : await request('/api/activity/create', { page, capacity });
     if (grant.page !== page) throw new Error('Open the original invitation on the activity page.');
     const room = new Room({ adaptiveStream: true, dynacast: true });
     connection = { room, host: grant.host, capacity: grant.capacity, invite: grant.invite || invitation,
@@ -604,6 +617,7 @@ async function start(invitation) {
     if (supportsHomepageSync) {
       updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
     }
+    tetris?.connect({ host: grant.host, me: room.localParticipant.identity, send });
     people();
     announceLocalDevice();
     updateMode();
@@ -611,7 +625,9 @@ async function start(invitation) {
     status('You joined with your microphone off.');
   } catch (error) {
     await leave(false);
-    status(error.message || 'Could not join the activity room.');
+    const problem = error.message || 'Could not join the activity room.';
+    status(problem);
+    tetris?.failed(problem);
   } finally {
     joining = false;
     get('join').disabled = get('create').disabled = false;
@@ -698,14 +714,16 @@ get('mic').addEventListener('click', async () => {
   finally { get('mic').disabled = false; }
 });
 get('audio').addEventListener('click', () => connection?.room.startAudio().catch(() => status('Browser audio is blocked.')));
-get('copy').addEventListener('click', async () => {
+async function copyInvite() {
   if (!connection) return;
   const url = new URL(location.href);
   url.searchParams.set('together', connection.invite);
-  url.hash = '';
+  // Friends invited to Tetris should land on Tetris.
+  if (url.hash !== '#tetris') url.hash = '';
   try { await navigator.clipboard.writeText(url.href); status('Private invite copied. Share it with people you want to join.'); }
   catch { window.prompt(t('Copy this private invite link'), url.href); }
-});
+}
+get('copy').addEventListener('click', copyInvite);
 get('leave').addEventListener('click', () => leave());
 get('themes').addEventListener('click', () => openThemes('activity'));
 get('homepage').addEventListener('click', () => openHomepageCustomizer('community'));
@@ -717,4 +735,5 @@ if (invite) {
   get('create').hidden = true;
   get('capacity').parentElement.hidden = true;
 }
+tetris?.ready({ open: () => (invite ? start(invite) : start(undefined, TETRIS_CAPACITY)), copyInvite });
 window.addEventListener('pagehide', () => leave(false));

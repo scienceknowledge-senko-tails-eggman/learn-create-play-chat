@@ -137,3 +137,56 @@
 .tabletop-panel p { font-size:.9rem; }
 #tabletop-world { height:clamp(220px,42vw,455px); overflow:hidden; border-radius:12px; touch-action:none; }
 #tabletop-world canvas { display:block; cursor:grab; }
+
+/* Tetris: each player has a board, a side column, and big buttons under it. */
+.tetris-stage { outline: none; }
+.tetris-stage:not([hidden]) { display: grid; gap: 12px; justify-items: center; }
+.tetris-online { width: 100%; text-align: center; }
+.tetris-online .game-actions { justify-content: center; margin: 0; }
+.tetris-online p { margin: 8px 0 0; overflow-wrap: anywhere; }
+.tetris-play { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px; width: 100%; }
+.tetris-seats { display: flex; justify-content: center; gap: clamp(10px, 3vw, 30px); min-width: 0; }
+.tetris-player {
+  /* The board is twice as tall as it is wide, and must fit on the screen with its buttons. */
+  --board-width: clamp(130px, min(30svh, 58vw), 300px);
+  display: grid; grid-template-columns: var(--board-width) 74px; grid-template-areas: "name name" "board side" "pad pad";
+  gap: 8px 10px; align-items: start; min-width: 0;
+}
+.tetris-player-name { grid-area: name; margin: 0; font-size: 1.1rem; }
+.tetris-stage[data-players="1"] .tetris-player-name { display: none; }
+.tetris-frame { grid-area: board; position: relative; overflow: hidden; border: 3px solid #1d1540; border-radius: 10px; background: #0c0820; }
+.tetris-canvas { display: block; width: 100%; aspect-ratio: 1 / 2; }
+/* The red bar shows how many rows are on their way from a rival. */
+.tetris-waiting { position: absolute; inset-block-end: 0; left: 0; width: 6px; background: #ff4d5e; }
+.tetris-cover {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 8px;
+  background: rgba(12, 8, 32, .74); color: #fff; font-size: 1.5rem; text-align: center; overflow-wrap: anywhere;
+}
+.tetris-cover[hidden] { display: none; }
+.tetris-side { grid-area: side; display: grid; gap: 10px; font-size: .85rem; }
+.tetris-box { display: grid; gap: 3px; padding: 6px; border-radius: 10px; background: #191335; color: #fff; text-align: center; font-weight: 700; }
+.tetris-pieces { width: 100%; aspect-ratio: 4 / 3; }
+.tetris-pieces[data-pieces="3"] { aspect-ratio: 4 / 9; }
+.tetris-numbers { display: grid; gap: 6px; margin: 0; }
+.tetris-numbers dt { color: var(--muted); }
+.tetris-numbers dd { margin: 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tetris-pad { grid-area: pad; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.tetris-key {
+  min-height: 52px; padding: 0; border: 2px solid var(--line, #d8e1f0); border-radius: 12px; cursor: pointer;
+  background: var(--theme-surface, #ffffff); color: var(--text); font: 700 1.5rem/1 system-ui, sans-serif;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.tetris-key:active { background: var(--theme-tint, #ebf0f8); }
+.tetris-key:focus-visible { outline: 3px solid var(--theme-accent, #2855c7); outline-offset: 2px; }
+.tetris-rivals { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 330px; }
+.tetris-rivals[hidden], .tetris-rivals:empty { display: none; }
+.tetris-rival { width: 96px; margin: 0; }
+.tetris-rival .tetris-canvas { border: 2px solid #1d1540; border-radius: 6px; }
+.tetris-rival figcaption { display: grid; font-size: .82rem; text-align: center; overflow-wrap: anywhere; }
+.tetris-rival[data-out="true"] .tetris-canvas { opacity: .4; }
+@media (max-width: 760px) {
+  /* Two boards share a phone screen, so the side column moves under each board. */
+  .tetris-stage[data-players="2"] .tetris-player { --board-width: 100%; flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "board" "pad" "side"; }
+  .tetris-stage[data-players="2"] .tetris-side { grid-template-columns: 1fr 1fr; align-items: start; }
+  .tetris-rival { width: 72px; }
+}
