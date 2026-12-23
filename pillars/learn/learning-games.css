@@ -1,0 +1,152 @@
+/* Learn Pillar — Languages and religion: choices, word cards, games and visits. */
+
+/* A short header keeps the activity on the first screen. */
+.tools-header { margin: 12px 0; padding: 16px 24px; }
+.tools-header h1 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); }
+main .tools-header p { max-width: 78ch; margin-top: 4px; }
+.choice-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.choice-row[hidden] { display: none; }
+.choice-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 680;
+  color: var(--text);
+  background: var(--theme-surface, #fff);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  cursor: pointer;
+}
+.choice-button:hover { border-color: var(--purple); }
+.choice-button[aria-pressed="true"] { border-color: var(--purple); box-shadow: inset 0 0 0 2px var(--purple); }
+.choice-button.is-done > span:last-child::after { content: " ✓"; }
+.language-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.language-row .choice-button { flex-direction: column; justify-content: center; gap: 2px; min-height: 76px; padding-inline: 6px; }
+.language-row strong { font-size: 1.35rem; line-height: 1.3; }
+.language-row span { font-size: .9rem; }
+.word-set-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); }
+.word-set-row .choice-button { position: relative; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 4px; font-size: .9rem; line-height: 1.2; }
+.word-set-row .learn-picture { font-size: 1.4rem; }
+.word-set-row .plant { position: absolute; inset-block-start: 3px; inset-inline-end: 6px; font-size: 1.1rem; }
+.learn-progress { margin: 10px 0 0; font-weight: 680; }
+.learn-stage-card { margin-block: 14px 28px; }
+.learn-stage-card > h2 { margin-bottom: 4px; }
+#language-world .learn-area { min-height: 260px; }
+.learn-area.tool-card { margin-block: 14px 28px; }
+.learn-area h3 { margin: 16px 0 6px; }
+.learn-stage-card :is(.learn-instruction, .story p, .plain-points, .idea-card p, dd),
+.learn-area.tool-card :is(.learn-instruction, .idea-card p) { color: var(--text); }
+.learn-instruction { font-size: 1.12rem; font-weight: 650; margin: 6px 0 12px; }
+.learn-count, .learn-note { margin: 0 0 6px; color: var(--muted); font-size: .94rem; }
+.learn-note { margin-block: 14px 0; line-height: 1.5; }
+
+/* Word cards */
+.word-card { display: grid; justify-items: center; gap: 8px; text-align: center; padding: 10px 0; }
+.word-card .practice-phrase { width: 100%; }
+.word-picture { font-size: clamp(3.4rem, 10vw, 5.4rem); line-height: 1.15; }
+.word-sound { margin: 6px 0 0; font-style: italic; }
+.tool-card .word-meaning { margin: 4px 0 0; color: var(--text); font-size: 1.25rem; font-weight: 680; }
+.hear-button { display: inline-flex; align-items: center; gap: 7px; }
+
+/* Games */
+.match-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.match-column { display: grid; grid-auto-rows: 1fr; gap: 8px; }
+.quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+:is(.match-button, .quiz-choice, .build-piece, .word-tile, .letter-button) {
+  font: inherit;
+  font-weight: 650;
+  color: var(--text);
+  background: var(--theme-surface, #fff);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  min-height: 52px;
+  overflow-wrap: break-word;
+  cursor: pointer;
+}
+:is(.match-button, .quiz-choice) { display: flex; align-items: center; justify-content: center; gap: 9px; text-align: center; line-height: 1.35; }
+:is(.match-button, .quiz-choice) .learn-picture { font-size: 1.6rem; }
+:is(.match-button, .quiz-choice, .build-piece, .word-tile, .letter-button):hover { border-color: var(--purple); }
+.match-button[aria-pressed="true"] { border-color: var(--purple); box-shadow: inset 0 0 0 2px var(--purple); }
+.learn-area .is-found { border-color: #1f8a5b; border-style: solid; background: color-mix(in srgb, #1f8a5b 18%, var(--theme-surface, #fff)); }
+.learn-area button.is-found::after { content: "✓"; font-weight: 800; }
+.learn-area .is-wrong { border-style: dashed; opacity: .6; }
+.learn-area button[aria-disabled="true"] { cursor: default; }
+.tool-card .learn-feedback { min-height: 1.6em; margin: 12px 0; font-weight: 680; color: var(--text); }
+.learn-feedback[data-tone="good"]::before { content: "🌟 "; }
+.learn-feedback[data-tone="try"]::before { content: "💭 "; }
+.quiz-prompt:focus-visible { outline-offset: 6px; }
+.tool-card .quiz-subject { font-size: clamp(1.25rem, 3vw, 1.8rem); }
+.build-answer, .build-pieces { display: flex; flex-wrap: wrap; gap: 8px; min-height: 74px; padding: 9px; border-radius: 16px; }
+.build-answer { border: 2px dashed var(--line); background: var(--theme-tint, #ebf0f8); }
+.build-pieces { margin-top: 10px; }
+.build-piece { font-size: 1.15rem; }
+.learn-finish { display: grid; justify-items: center; gap: 4px; padding: 22px 0; text-align: center; }
+.learn-finish h3 { font-size: 1.7rem; margin: 0; }
+.learn-finish .tool-actions { justify-content: center; }
+.finish-picture { font-size: 4.4rem; line-height: 1.2; animation: finish-pop .5s ease-out; }
+@keyframes finish-pop { from { transform: scale(.3) rotate(-18deg); } 70% { transform: scale(1.15) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .finish-picture { animation: none; } }
+:is([data-reduced-motion], [data-site-motion="off"]) .finish-picture { animation: none; }
+
+/* Letters and culture */
+.letter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 8px; margin: 14px 0; }
+.letter-button { font-size: 1.5rem; min-height: 60px; padding: 6px; }
+.letter-choice { font-size: 1.7rem; }
+.letter-detail { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 24px; padding: 12px 18px; border-radius: 16px; background: var(--theme-tint, #ebf0f8); }
+.tool-card .letter-detail p { display: flex; align-items: center; gap: 9px; margin: 0; color: var(--text); font-size: 1.15rem; }
+.letter-big { font-size: 3.4rem; line-height: 1.35; }
+.culture-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.culture-tile, .idea-card, .word-tile, .glance > div { background: var(--theme-tint, #f3f7f5); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+.culture-tile h3 { display: flex; gap: 8px; margin: 0 0 6px; }
+.culture-tile ul, .plain-points { display: grid; gap: 9px; margin: 6px 0; padding-inline-start: 20px; line-height: 1.55; }
+
+/* Religion */
+main .religion-header { text-align: start; padding-block: 16px; }
+main .religion-header p { margin-inline: 0; }
+.religion-header h1 { display: flex; justify-content: start; align-items: center; gap: 14px; }
+.tradition-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px; }
+.tradition-top .primary, .hear-button { white-space: nowrap; }
+.tradition-symbol { font-size: 2.1rem; line-height: 1.2; }
+.tradition-words { display: grid; gap: 3px; flex: 1; }
+.stamp { align-self: center; padding: 3px 10px; border: 2px dashed #1f8a5b; border-radius: 999px; font-size: .84rem; font-weight: 750; transform: rotate(-6deg); }
+.idea-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px; }
+.idea-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.idea-card :is(h3, h4, p, blockquote) { margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.idea-card h4 { font-size: 1.08rem; }
+.idea-card blockquote { font-size: 1.1rem; font-weight: 620; }
+.idea-card > .tradition-link:last-child { margin-top: auto; padding-top: 6px; }
+.tradition-link { display: inline-flex; align-items: center; gap: 7px; min-height: 28px; color: var(--purple); font-weight: 720; }
+.learn-area .idea-question { font-size: 1.3rem; margin: 14px 0 12px; }
+.month-row .choice-button { justify-content: center; min-width: 62px; }
+.glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 12px 0; }
+.glance dt { display: flex; gap: 8px; color: var(--muted); font-size: .94rem; }
+.glance dd { margin: 5px 0 0; font-size: 1.12rem; font-weight: 680; line-height: 1.45; }
+.story { max-width: 62ch; }
+.story p { font-size: 1.17rem; line-height: 1.7; }
+.story .story-question { display: flex; gap: 10px; padding: 14px 16px; border-radius: 16px; background: var(--theme-tint, #ebf0f8); font-weight: 680; }
+.word-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.word-tile { display: grid; align-content: center; justify-items: center; gap: 5px; min-height: 104px; }
+.word-tile strong { font-size: 1.35rem; }
+.word-tile small { color: var(--muted); }
+.word-tile [hidden] { display: none; }
+.next-step { margin-top: 18px; }
+
+@media (max-width: 760px) {
+  /* Long rows slide sideways, so the activity stays near the top of a phone screen. */
+  .language-row, .choice-row:not(.month-row) { display: flex; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+  .choice-row[hidden] { display: none; }
+  .choice-button { flex: none; scroll-snap-align: start; }
+  .language-row .choice-button { min-width: 104px; min-height: 66px; }
+  .word-set-row .choice-button { width: 104px; }
+  .month-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .month-row .choice-button { min-width: 0; padding-inline: 6px; }
+  .month-row .choice-button:last-child { grid-column: 1 / -1; }
+  .culture-tiles { grid-template-columns: minmax(0, 1fr); }
+  .quiz-choices { gap: 8px; }
+  :is(.match-button, .quiz-choice) { flex-direction: column; gap: 3px; padding-inline: 6px; }
+  :is(.match-button, .quiz-choice) span { max-width: 100%; }
+}

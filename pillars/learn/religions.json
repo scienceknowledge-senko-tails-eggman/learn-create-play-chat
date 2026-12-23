@@ -1,281 +1,1834 @@
-[
-  {
-    "id": "bahai",
-    "name": "Baháʼí Faith",
-    "title": "The Hidden Words · Arabic no. 1",
-    "overview": "The Baháʼí Faith began in nineteenth-century Persia. Baháʼís look to the writings of the Báb and Bahá’u’lláh, and teachings about the unity of humanity are central to the faith.",
-    "passage": "Possess a pure, kindly and radiant heart",
-    "language": "en",
-    "edition": "Excerpt from Bahá’u’lláh, The Hidden Words, Part One. English translation by Shoghi Effendi.",
-    "note": "This line comes from a short address about character and inner life.",
-    "keywords": [
-      "Bahai",
-      "Bahaullah",
-      "Hidden Words"
-    ],
-    "sources": [
-      {
-        "label": "The Hidden Words · Baháʼí Reference Library",
-        "url": "https://www.bahai.org/library/authoritative-texts/bahaullah/hidden-words/2"
-      }
-    ]
-  },
-  {
-    "id": "buddhism",
-    "name": "Buddhism",
-    "title": "Dhammapada · Verse 5",
-    "overview": "Buddhist traditions trace their teachings to Siddhartha Gautama, the Buddha. Buddhist communities preserve different collections of texts, and practices can include ethical conduct, meditation, and cultivating wisdom.",
-    "passage": "For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.",
-    "language": "en",
-    "edition": "English translation by F. Max Müller, The Dhammapada, from Sacred Books of the East, volume 10.",
-    "note": "The Dhammapada is a collection of verses in the Pāli Canon, which is especially important in Theravāda Buddhism.",
-    "keywords": [
-      "Buddha",
-      "Pali",
-      "Theravada",
-      "Dhammapada"
-    ],
-    "sources": [
-      {
-        "label": "The Dhammapada · Project Gutenberg",
-        "url": "https://www.gutenberg.org/files/2017/2017-h/2017-h.htm"
-      }
-    ]
-  },
-  {
-    "id": "christianity",
-    "name": "Christianity",
-    "title": "New Testament · Matthew 5:9",
-    "overview": "Christian traditions center on the life and teachings of Jesus Christ. Christians read the Bible, and the collection of Old Testament books and practices of reading vary by tradition.",
-    "passage": "Blessed are the peacemakers, for they shall be called children of God.",
-    "language": "en",
-    "edition": "World English Bible, Matthew 5:9.",
-    "note": "This is one of the Beatitudes in the Gospel of Matthew’s Sermon on the Mount.",
-    "keywords": [
-      "Bible",
-      "Jesus",
-      "Gospel",
-      "Beatitudes",
-      "WEB"
-    ],
-    "sources": [
-      {
-        "label": "Matthew 5 · World English Bible",
-        "url": "https://ebible.org/engwebp/MAT05.htm"
+{
+  "traditions": [
+    {
+      "id": "bahai",
+      "symbol": "✴️",
+      "name": "Baháʼí Faith",
+      "overview": "The Baháʼí Faith began in nineteenth-century Persia. Baháʼís look to the writings of the Báb and Bahá’u’lláh, and teachings about the unity of humanity are central to the faith.",
+      "glance": {
+        "began": "1800s",
+        "place": "Persia, now Iran",
+        "text": "The writings of Bahá’u’lláh",
+        "worship": "House of Worship, with nine sides and open to everyone",
+        "people": "About 5 to 8 million people"
       },
-      {
-        "label": "Full World English Bible",
-        "url": "https://ebible.org/engwebp/"
-      }
-    ]
-  },
-  {
-    "id": "daoism",
-    "name": "Daoism",
-    "title": "Dao De Jing · Chapter 8",
-    "overview": "Daoism includes philosophical, religious, and ritual traditions rooted in China. The Dao, often rendered as the Way, is a recurring theme in the Dao De Jing and other Daoist texts.",
-    "passage": "The highest excellence is like (that of) water.",
-    "language": "en",
-    "edition": "English translation by James Legge, The Tao Teh King, chapter 8.",
-    "note": "The chapter develops the image of water to describe benefiting others and acting without contention.",
-    "keywords": [
-      "Taoism",
-      "Tao Te Ching",
-      "Laozi",
-      "Dao De Jing"
-    ],
-    "sources": [
-      {
-        "label": "The Tao Teh King · Project Gutenberg",
-        "url": "https://www.gutenberg.org/files/216/216-h/216-h.htm"
-      }
-    ]
-  },
-  {
-    "id": "hinduism",
-    "name": "Hinduism",
-    "title": "Bhagavad Gita · Chapter 2, verse 47",
-    "overview": "Hinduism includes many traditions, practices, and schools of thought. The Vedas, Upanishads, epics, and other texts have different roles across communities.",
-    "passage": "Let right deeds be Thy motive, not the fruit which comes from them.",
-    "language": "en",
-    "edition": "English verse rendering by Edwin Arnold, The Song Celestial, chapter 2.",
-    "note": "The Bhagavad Gita is part of the Mahabharata. This passage comes from a dialogue between Krishna and Arjuna about action and its results.",
-    "keywords": [
-      "Gita",
-      "Vedas",
-      "Krishna",
-      "Mahabharata",
-      "Upanishads"
-    ],
-    "sources": [
-      {
-        "label": "The Song Celestial · Project Gutenberg",
-        "url": "https://www.gutenberg.org/files/2388/2388-h/2388-h.htm"
-      }
-    ]
-  },
-  {
-    "id": "islam",
-    "name": "Islam",
-    "title": "Qur’an · Al-Ikhlāṣ 112:1",
-    "overview": "Muslims understand the Qur’an as revelation given to the Prophet Muhammad. The Arabic text is central to recitation, and translations and commentaries help readers explore its meanings.",
-    "passage": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
-    "language": "ar",
-    "edition": "Arabic Qur’an, verse 112:1.",
-    "note": "Al-Ikhlāṣ is a short surah that affirms God’s oneness.",
-    "keywords": [
-      "Quran",
-      "Koran",
-      "Al-Ikhlas",
-      "القرآن",
-      "الإخلاص"
-    ],
-    "sources": [
-      {
-        "label": "Al-Ikhlāṣ · Quran.com",
-        "url": "https://quran.com/en/al-ikhlas"
+      "ideas": [
+        "There is one God, and the great religions come from the same source.",
+        "All people are one human family.",
+        "Women and men are equal, and every child should go to school."
+      ],
+      "life": [
+        "Many Bahá’ís pray every day and work to help their neighbourhood.",
+        "Every 19 days, communities meet to pray, talk and share food."
+      ],
+      "branches": "Bahá’ís have no priests. Communities choose local and national groups to guide them.",
+      "festivals": [
+        {
+          "name": "Naw-Rúz",
+          "months": [
+            3
+          ],
+          "about": "New Year on the first day of spring, after 19 days of fasting."
+        },
+        {
+          "name": "Riḍván",
+          "months": [
+            4,
+            5
+          ],
+          "about": "Twelve days that remember when Bahá’u’lláh shared his mission in a garden."
+        },
+        {
+          "name": "Twin Holy Birthdays",
+          "months": [
+            10,
+            11
+          ],
+          "about": "Two days in a row for the births of the Báb and Bahá’u’lláh."
+        }
+      ],
+      "story": {
+        "title": "The garden of roses",
+        "parts": [
+          "In 1863, Bahá’u’lláh was ordered to leave his home in Baghdad.",
+          "Before the journey he stayed twelve days in a garden by the river. Friends came to say goodbye, and roses were piled high in his tent.",
+          "There he told his companions that he was a messenger of God. A sad goodbye became the happiest festival of the Bahá’í year."
+        ],
+        "question": "When did a hard goodbye turn into a new beginning for you?"
       },
-      {
-        "label": "Read the full Qur’an · Quran.com",
-        "url": "https://quran.com/"
-      }
-    ]
-  },
-  {
-    "id": "jainism",
-    "name": "Jainism",
-    "title": "Ācārāṅga Sūtra · Book 1, lecture 4",
-    "overview": "Jain traditions emphasize nonviolence, self-discipline, and liberation. Śvetāmbara and Digambara communities differ in which texts they recognize and use.",
-    "passage": "all breathing, existing, living, sentient creatures should not be slain, nor treated with violence, nor abused, nor tormented, nor driven away.",
-    "language": "en",
-    "edition": "Excerpt from Hermann Jacobi’s English translation, Jaina Sutras, Part I, Sacred Books of the East, volume 22.",
-    "note": "The Ācārāṅga Sūtra is part of the Śvetāmbara canon. This passage is about care toward living beings.",
-    "keywords": [
-      "Jain",
-      "Acaranga",
-      "Akaranga",
-      "Ahimsa",
-      "Mahavira"
-    ],
-    "sources": [
-      {
-        "label": "Ācārāṅga Sūtra, lecture 4 · Sacred Texts Archive",
-        "url": "https://sacred-texts.com/book/jaina-sutras-part-i/book-i-lecture-4-lesson-1"
+      "words": [
+        {
+          "word": "Bahá",
+          "meaning": "Glory or light"
+        },
+        {
+          "word": "Báb",
+          "meaning": "Gate"
+        },
+        {
+          "word": "Riḍván",
+          "meaning": "Paradise"
+        },
+        {
+          "word": "Naw-Rúz",
+          "meaning": "New day"
+        }
+      ],
+      "passages": [
+        {
+          "title": "The Hidden Words · Arabic no. 1",
+          "passage": "Possess a pure, kindly and radiant heart",
+          "language": "en",
+          "edition": "Excerpt from Bahá’u’lláh, The Hidden Words, Part One. English translation by Shoghi Effendi.",
+          "note": "This line comes from a short address about character and inner life.",
+          "url": "https://www.bahai.org/library/authoritative-texts/bahaullah/hidden-words/2"
+        },
+        {
+          "title": "The Hidden Words · Arabic no. 68",
+          "passage": "Know ye not why We created you all from the same dust? That no one should exalt himself over the other.",
+          "language": "en",
+          "edition": "Excerpt from Bahá’u’lláh, The Hidden Words, Part One. English translation by Shoghi Effendi.",
+          "note": "It says that no person is above another.",
+          "url": "https://www.bahai.org/library/authoritative-texts/bahaullah/hidden-words/2"
+        }
+      ],
+      "keywords": [
+        "Bahai",
+        "Bahaullah",
+        "Hidden Words"
+      ],
+      "sources": [
+        {
+          "label": "The Hidden Words · Baháʼí Reference Library",
+          "url": "https://www.bahai.org/library/authoritative-texts/bahaullah/hidden-words/2"
+        }
+      ]
+    },
+    {
+      "id": "buddhism",
+      "symbol": "☸️",
+      "name": "Buddhism",
+      "overview": "Buddhist traditions trace their teachings to Siddhartha Gautama, the Buddha. Buddhist communities preserve different collections of texts, and practices can include ethical conduct, meditation, and cultivating wisdom.",
+      "glance": {
+        "began": "About 2,500 years ago",
+        "place": "Northern India and Nepal",
+        "text": "The Buddha’s teachings, such as the Tripitaka",
+        "worship": "Temple, monastery or stupa",
+        "people": "About 300 to 500 million people"
       },
-      {
-        "label": "Jaina Sutras, Part I · Sacred Texts Archive",
-        "url": "https://sacred-texts.com/book/jaina-sutras-part-i"
-      }
-    ]
-  },
-  {
-    "id": "judaism",
-    "name": "Judaism",
-    "title": "Torah · Genesis 1:1",
-    "overview": "Judaism includes religious traditions, community life, and practices of studying and interpreting texts. The Torah is central to Jewish tradition and forms the first part of the Tanakh, the Hebrew Bible.",
-    "passage": "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃",
-    "language": "he",
-    "edition": "Hebrew Torah, Genesis 1:1, displayed without cantillation marks.",
-    "note": "The first verse of Genesis opens a creation account. The source provides parallel Hebrew and English text.",
-    "keywords": [
-      "Torah",
-      "Tanakh",
-      "Hebrew Bible",
-      "Genesis",
-      "בראשית"
-    ],
-    "sources": [
-      {
-        "label": "Genesis 1:1 · Sefaria",
-        "url": "https://www.sefaria.org/Genesis.1.1?lang=bi"
+      "ideas": [
+        "Life includes suffering, and suffering has causes we can understand.",
+        "Letting go of greed, anger and confusion brings peace.",
+        "Everything changes, and everything is connected."
+      ],
+      "life": [
+        "Many Buddhists meditate, chant or bring flowers and light to a temple.",
+        "In many places, people give food to monks and nuns."
+      ],
+      "branches": "Theravāda is strong in South and Southeast Asia, Mahāyāna in East Asia, and Vajrayāna in Tibet and Mongolia.",
+      "festivals": [
+        {
+          "name": "Vesak",
+          "months": [
+            5
+          ],
+          "about": "Remembers the birth of the Buddha. In many countries it also marks his awakening and his death."
+        },
+        {
+          "name": "Losar",
+          "months": [
+            2,
+            3
+          ],
+          "about": "New Year in Tibetan Buddhism, with prayers, visits and good food."
+        },
+        {
+          "name": "Obon",
+          "months": [
+            7,
+            8
+          ],
+          "about": "Families in Japan welcome the spirits of their ancestors with lanterns and dance."
+        }
+      ],
+      "story": {
+        "title": "The mustard seed",
+        "parts": [
+          "Kisa Gotami’s little child died. She carried him from door to door, asking for medicine.",
+          "The Buddha asked her to bring a mustard seed from a home where nobody had ever died. Every home had seeds, but every home had also lost someone.",
+          "She understood that she was not alone. She said goodbye to her child, and later became a teacher herself."
+        ],
+        "question": "What helps you when you feel sad: a person, a place or a quiet moment?"
       },
-      {
-        "label": "Tanakh library · Sefaria",
-        "url": "https://www.sefaria.org/texts/Tanakh"
-      }
-    ]
-  },
-  {
-    "id": "shinto",
-    "name": "Shinto",
-    "title": "Kojiki · The Beginning of Heaven and Earth",
-    "overview": "Shinto traditions in Japan include relationships with kami, shrine practices, and local festivals. The Kojiki is an early source of myths and genealogies studied in relation to Shinto. Shrine and community practices also carry teachings.",
-    "passage": "The names of the Deities that were born in the Plain of High Heaven when the Heaven and Earth began were the Deity Master-of-the-August-Centre-of-Heaven",
-    "language": "en",
-    "edition": "Excerpt from Basil Hall Chamberlain’s English translation of the Kojiki, section I.",
-    "note": "This passage opens a narrative about the beginning of heaven and earth. The links include the full historical translation and an academic reference on Shinto.",
-    "keywords": [
-      "kami",
-      "Kojiki",
-      "Nihon Shoki",
-      "Japan",
-      "神道",
-      "古事記"
-    ],
-    "sources": [
-      {
-        "label": "The Beginning of Heaven and Earth · Sacred Texts Archive",
-        "url": "https://sacred-texts.com/book/the-kojiki-2/section-i-the-beginning-of-heaven-and-earth"
+      "words": [
+        {
+          "word": "Buddha",
+          "meaning": "Awakened one"
+        },
+        {
+          "word": "Dharma",
+          "meaning": "The teaching, or the way things are"
+        },
+        {
+          "word": "Sangha",
+          "meaning": "The community"
+        },
+        {
+          "word": "Metta",
+          "meaning": "Loving-kindness"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Dhammapada · Verse 5",
+          "passage": "For hatred does not cease by hatred at any time: hatred ceases by love, this is an old rule.",
+          "language": "en",
+          "edition": "English translation by F. Max Müller, The Dhammapada, from Sacred Books of the East, volume 10.",
+          "note": "The Dhammapada is a collection of verses in the Pāli Canon, which is especially important in Theravāda Buddhism.",
+          "url": "https://www.gutenberg.org/files/2017/2017-h/2017-h.htm"
+        },
+        {
+          "title": "Dhammapada · Verse 130",
+          "passage": "All men tremble at punishment, all men love life; remember that thou art like unto them, and do not kill, nor cause slaughter.",
+          "language": "en",
+          "edition": "English translation by F. Max Müller, The Dhammapada, from Sacred Books of the East, volume 10.",
+          "note": "It asks us to see ourselves in other living beings before we act.",
+          "url": "https://www.gutenberg.org/files/2017/2017-h/2017-h.htm"
+        }
+      ],
+      "keywords": [
+        "Buddha",
+        "Pali",
+        "Theravada",
+        "Dhammapada"
+      ],
+      "sources": [
+        {
+          "label": "The Dhammapada · Project Gutenberg",
+          "url": "https://www.gutenberg.org/files/2017/2017-h/2017-h.htm"
+        }
+      ]
+    },
+    {
+      "id": "christianity",
+      "symbol": "✝️",
+      "name": "Christianity",
+      "overview": "Christian traditions center on the life and teachings of Jesus Christ. Christians read the Bible, and the collection of Old Testament books and practices of reading vary by tradition.",
+      "glance": {
+        "began": "About 2,000 years ago",
+        "place": "Judea and Galilee, in the eastern Mediterranean",
+        "text": "The Bible",
+        "worship": "Church, chapel or cathedral",
+        "people": "About 2.3 billion people"
       },
-      {
-        "label": "The Kojiki · Basil Hall Chamberlain translation",
-        "url": "https://sacred-texts.com/book/the-kojiki-2"
+      "ideas": [
+        "Most Christians believe in one God as Father, Son and Holy Spirit.",
+        "Jesus shows what God’s love is like.",
+        "Christians believe that Jesus died and rose again, and that this brings hope and forgiveness."
+      ],
+      "life": [
+        "Many Christians gather on Sunday to pray, sing and hear the Bible.",
+        "Sharing bread and wine remembers the last meal Jesus had with his friends."
+      ],
+      "branches": "Catholic, Orthodox and Protestant churches are the largest families. There are thousands of local churches too.",
+      "festivals": [
+        {
+          "name": "Christmas",
+          "months": [
+            12,
+            1
+          ],
+          "about": "Celebrates the birth of Jesus. Most churches keep it on 25 December, and some in January."
+        },
+        {
+          "name": "Easter",
+          "months": [
+            3,
+            4,
+            5
+          ],
+          "about": "Celebrates the resurrection of Jesus. It is the most important festival for many Christians."
+        },
+        {
+          "name": "Pentecost",
+          "months": [
+            5,
+            6
+          ],
+          "about": "Remembers the Holy Spirit coming to the first followers of Jesus."
+        }
+      ],
+      "story": {
+        "title": "The good Samaritan",
+        "parts": [
+          "A man was robbed and left hurt beside the road. Two important people saw him and walked past.",
+          "Then a Samaritan came. His people and the hurt man’s people did not get along. But he stopped, cared for the wounds and paid for a safe place to rest.",
+          "Jesus told this story to answer one question: “Who is my neighbour?” Then he said: “Go and do the same.”"
+        ],
+        "question": "Who could you help, even if you do not know them well?"
       },
-      {
-        "label": "Encyclopedia of Shinto · Kokugakuin University",
-        "url": "https://d-museum.kokugakuin.ac.jp/eos/"
-      }
-    ]
-  },
-  {
-    "id": "sikhism",
-    "name": "Sikhism",
-    "title": "Guru Granth Sahib · Ang 1",
-    "overview": "Sikhism began in the Punjab with Guru Nanak. Sikhs regard the Guru Granth Sahib as their eternal Guru. Singing and listening to its hymns are important parts of Sikh worship.",
-    "passage": "ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ",
-    "language": "pa-Guru",
-    "edition": "Opening words of the Guru Granth Sahib in Gurmukhi, Ang 1.",
-    "note": "These words begin the Mūl Mantar. The full page offers the rest of the opening and translations.",
-    "keywords": [
-      "Sikh",
-      "Guru Nanak",
-      "Mool Mantar",
-      "Gurmukhi",
-      "Guru Granth Sahib"
-    ],
-    "sources": [
-      {
-        "label": "Guru Granth Sahib, Ang 1 · SikhiToTheMAX",
-        "url": "https://www.sikhitothemax.org/ang?ang=1"
-      }
-    ]
-  },
-  {
-    "id": "zoroastrianism",
-    "name": "Zoroastrianism",
-    "title": "Avesta · Ahuna Vairya prayer",
-    "overview": "Zoroastrianism is an ancient Iranian religious tradition associated with Zarathushtra. The Avesta preserves prayers and liturgical texts, including the Gathas, and is used in worship and study.",
-    "passage": "ýathâ ahû vairyô",
-    "language": "ae-Latn",
-    "edition": "Opening words of the Avestan Ahuna Vairya prayer, in Latin transliteration.",
-    "note": "This short formula is also called the Ahunwar. The resource presents the full prayer and an English rendering.",
-    "keywords": [
-      "Zoroaster",
-      "Zarathushtra",
-      "Yasna",
-      "Avesta",
-      "Gathas",
-      "Ahunwar"
-    ],
-    "sources": [
-      {
-        "label": "Ahuna Vairya · Avesta.org",
-        "url": "https://www.avesta.org/ka/ka_part1.htm#ahunwar"
+      "words": [
+        {
+          "word": "Gospel",
+          "meaning": "Good news"
+        },
+        {
+          "word": "Christ",
+          "meaning": "The anointed one"
+        },
+        {
+          "word": "Amen",
+          "meaning": "So be it"
+        },
+        {
+          "word": "Grace",
+          "meaning": "Love that is given freely"
+        }
+      ],
+      "passages": [
+        {
+          "title": "New Testament · Matthew 5:9",
+          "passage": "Blessed are the peacemakers, for they shall be called children of God.",
+          "language": "en",
+          "edition": "World English Bible, Matthew 5:9.",
+          "note": "This is one of the Beatitudes in the Gospel of Matthew’s Sermon on the Mount.",
+          "url": "https://ebible.org/engwebp/MAT05.htm"
+        },
+        {
+          "title": "New Testament · Matthew 7:12",
+          "passage": "Therefore, whatever you desire for men to do to you, you shall also do to them; for this is the law and the prophets.",
+          "language": "en",
+          "edition": "World English Bible, Matthew 7:12.",
+          "note": "This is often called the Golden Rule. Jesus says it in the Sermon on the Mount.",
+          "url": "https://ebible.org/engwebp/MAT07.htm"
+        }
+      ],
+      "keywords": [
+        "Bible",
+        "Jesus",
+        "Gospel",
+        "Beatitudes",
+        "WEB"
+      ],
+      "sources": [
+        {
+          "label": "Matthew 5 · World English Bible",
+          "url": "https://ebible.org/engwebp/MAT05.htm"
+        },
+        {
+          "label": "Full World English Bible",
+          "url": "https://ebible.org/engwebp/"
+        },
+        {
+          "label": "Matthew 7 · World English Bible",
+          "url": "https://ebible.org/engwebp/MAT07.htm"
+        }
+      ]
+    },
+    {
+      "id": "confucianism",
+      "symbol": "📜",
+      "name": "Confucianism",
+      "overview": "Confucianism grew from the teachings of Confucius, or Kongzi, a teacher in ancient China. It is about good character, family, learning and a fair society.",
+      "glance": {
+        "began": "About 2,500 years ago",
+        "place": "China",
+        "text": "The Analects and other classics",
+        "worship": "Confucian temple, and the family home",
+        "people": "Hard to count, because it is often a way of life next to other faiths"
       },
-      {
-        "label": "Yasna · Avesta.org",
-        "url": "https://www.avesta.org/yasna/yasna.htm"
-      }
-    ]
-  }
-]
+      "ideas": [
+        "Kindness and respect make a good person.",
+        "Families, friends and leaders all have duties to each other.",
+        "Anyone can become better by learning."
+      ],
+      "life": [
+        "Families honour parents, older people and ancestors.",
+        "Students visit Confucian temples to show respect for teachers and learning."
+      ],
+      "branches": "People disagree about whether it is a religion, a philosophy or both. It has shaped China, Korea, Japan and Vietnam.",
+      "festivals": [
+        {
+          "name": "Confucius’s birthday",
+          "months": [
+            9
+          ],
+          "about": "Ceremonies with old music and dance honour the teacher. Some places also thank teachers on this day."
+        },
+        {
+          "name": "Qingming",
+          "months": [
+            4
+          ],
+          "about": "Families clean the graves of their ancestors and remember them."
+        },
+        {
+          "name": "Lunar New Year",
+          "months": [
+            1,
+            2
+          ],
+          "about": "Families gather, wish older people well and start again."
+        }
+      ],
+      "story": {
+        "title": "Was anyone hurt?",
+        "parts": [
+          "Confucius came home from work one day and heard bad news. His stable had burned down.",
+          "Horses were worth a lot of money. People waited to hear what he would say.",
+          "He asked only one thing: “Was anyone hurt?” He did not ask about the horses."
+        ],
+        "question": "What do you ask about first when something goes wrong?"
+      },
+      "words": [
+        {
+          "word": "Ren",
+          "meaning": "Kindness between people"
+        },
+        {
+          "word": "Li",
+          "meaning": "Good manners and ceremony"
+        },
+        {
+          "word": "Xiao",
+          "meaning": "Respect for parents"
+        },
+        {
+          "word": "Junzi",
+          "meaning": "A person of good character"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Analects · Book 1, chapter 1",
+          "passage": "Is it not delightful to have friends coming from distant quarters?",
+          "language": "en",
+          "edition": "English translation by James Legge, Confucian Analects, book 1, chapter 1.",
+          "note": "The first lines of the Analects are about the joy of learning and friendship.",
+          "url": "https://www.gutenberg.org/ebooks/3330"
+        },
+        {
+          "title": "Analects · Book 15",
+          "passage": "What you do not want done to yourself, do not do to others.",
+          "language": "en",
+          "edition": "English translation by James Legge, Confucian Analects, book 15, chapter 23.",
+          "note": "A student asked for one word to live by. Confucius chose a word that means treating others as you would like to be treated.",
+          "url": "https://www.gutenberg.org/ebooks/3330"
+        }
+      ],
+      "keywords": [
+        "Confucius",
+        "Kongzi",
+        "Analects",
+        "孔子",
+        "論語"
+      ],
+      "sources": [
+        {
+          "label": "Confucian Analects · Project Gutenberg",
+          "url": "https://www.gutenberg.org/ebooks/3330"
+        }
+      ]
+    },
+    {
+      "id": "daoism",
+      "symbol": "☯️",
+      "name": "Daoism",
+      "overview": "Daoism includes philosophical, religious, and ritual traditions rooted in China. The Dao, often rendered as the Way, is a recurring theme in the Dao De Jing and other Daoist texts.",
+      "glance": {
+        "began": "More than 2,000 years ago",
+        "place": "China",
+        "text": "The Dao De Jing and the Zhuangzi",
+        "worship": "Daoist temple, often on a mountain",
+        "people": "Hard to count, because many people mix traditions"
+      },
+      "ideas": [
+        "The Dao, or Way, runs through everything and cannot be fully put into words.",
+        "Acting gently and naturally often works better than force.",
+        "Yin and yang are opposites that need each other, like night and day."
+      ],
+      "life": [
+        "Some people practise slow movement, breathing and quiet sitting.",
+        "Priests lead ceremonies for harmony, healing and the ancestors."
+      ],
+      "branches": "Some Daoists follow priests and temple ceremonies. Others mainly read the old books and live simply.",
+      "festivals": [
+        {
+          "name": "Laozi’s birthday",
+          "months": [
+            3
+          ],
+          "about": "Temples honour Laozi, the teacher linked with the Dao De Jing."
+        },
+        {
+          "name": "Zhongyuan Festival",
+          "months": [
+            8,
+            9
+          ],
+          "about": "People offer food and light to ancestors and wandering spirits."
+        },
+        {
+          "name": "Double Ninth Festival",
+          "months": [
+            10
+          ],
+          "about": "People climb hills, enjoy chrysanthemum flowers and honour older people."
+        }
+      ],
+      "story": {
+        "title": "The butterfly dream",
+        "parts": [
+          "One night Zhuangzi dreamed he was a butterfly. He fluttered about, happy and free, and did not know he was Zhuangzi.",
+          "Then he woke up, and he was a man again.",
+          "He wondered: “Was I a man dreaming of being a butterfly? Or am I a butterfly now, dreaming of being a man?”"
+        ],
+        "question": "How would the world look if you were a small animal for one day?"
+      },
+      "words": [
+        {
+          "word": "Dao",
+          "meaning": "The Way"
+        },
+        {
+          "word": "Wu wei",
+          "meaning": "Acting without force"
+        },
+        {
+          "word": "Qi",
+          "meaning": "Breath or life energy"
+        },
+        {
+          "word": "De",
+          "meaning": "Inner power or goodness"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Dao De Jing · Chapter 8",
+          "passage": "The highest excellence is like (that of) water.",
+          "language": "en",
+          "edition": "English translation by James Legge, The Tao Teh King, chapter 8.",
+          "note": "The chapter develops the image of water to describe benefiting others and acting without contention.",
+          "url": "https://www.gutenberg.org/files/216/216-h/216-h.htm"
+        },
+        {
+          "title": "Dao De Jing · Chapter 49",
+          "passage": "To those who are good (to me), I am good; and to those who are not good (to me), I am also good;—and thus (all) get to be good.",
+          "language": "en",
+          "edition": "English translation by James Legge, The Tao Teh King, chapter 49.",
+          "note": "The wise person is kind first, without waiting for others.",
+          "url": "https://www.gutenberg.org/files/216/216-h/216-h.htm"
+        }
+      ],
+      "keywords": [
+        "Taoism",
+        "Tao Te Ching",
+        "Laozi",
+        "Dao De Jing"
+      ],
+      "sources": [
+        {
+          "label": "The Tao Teh King · Project Gutenberg",
+          "url": "https://www.gutenberg.org/files/216/216-h/216-h.htm"
+        }
+      ]
+    },
+    {
+      "id": "hinduism",
+      "symbol": "🕉️",
+      "name": "Hinduism",
+      "overview": "Hinduism includes many traditions, practices, and schools of thought. The Vedas, Upanishads, epics, and other texts have different roles across communities.",
+      "glance": {
+        "began": "More than 3,000 years ago, with no single founder",
+        "place": "South Asia",
+        "text": "The Vedas, the Upanishads and the great epics",
+        "worship": "Mandir, and a small shrine at home",
+        "people": "About 1.2 billion people"
+      },
+      "ideas": [
+        "Many Hindus believe the divine is one and can be known in many forms.",
+        "Dharma means living in the right way for your place in life.",
+        "Many Hindus believe the soul is born again, and that actions shape what follows. This is called karma."
+      ],
+      "life": [
+        "Puja is worship with light, flowers, food and song.",
+        "Yoga, pilgrimage and caring for family can all be spiritual paths."
+      ],
+      "branches": "Some Hindus mainly worship Vishnu, some Shiva, and some the Goddess. Families and regions have their own customs.",
+      "festivals": [
+        {
+          "name": "Diwali",
+          "months": [
+            10,
+            11
+          ],
+          "about": "Rows of lamps celebrate light over darkness."
+        },
+        {
+          "name": "Holi",
+          "months": [
+            3
+          ],
+          "about": "People throw bright colours to welcome spring."
+        },
+        {
+          "name": "Navaratri",
+          "months": [
+            9,
+            10
+          ],
+          "about": "Nine nights of dance and prayer in honour of the Goddess."
+        }
+      ],
+      "story": {
+        "title": "The race around the world",
+        "parts": [
+          "Ganesha and his brother Kartikeya were offered a prize. The first one to go around the world would win it.",
+          "Kartikeya flew off on his fast peacock. Ganesha, with his round belly and his little mouse, stood still and thought.",
+          "Then he walked slowly around his parents. “You are my whole world,” he said. And he won the prize."
+        ],
+        "question": "Who or what is your whole world?"
+      },
+      "words": [
+        {
+          "word": "Namaste",
+          "meaning": "I bow to you"
+        },
+        {
+          "word": "Dharma",
+          "meaning": "Right way of living"
+        },
+        {
+          "word": "Karma",
+          "meaning": "Action and its results"
+        },
+        {
+          "word": "Om",
+          "meaning": "A sacred sound"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Bhagavad Gita · Chapter 2, verse 47",
+          "passage": "Let right deeds be Thy motive, not the fruit which comes from them.",
+          "language": "en",
+          "edition": "English verse rendering by Edwin Arnold, The Song Celestial, chapter 2.",
+          "note": "The Bhagavad Gita is part of the Mahabharata. This passage comes from a dialogue between Krishna and Arjuna about action and its results.",
+          "url": "https://www.gutenberg.org/files/2388/2388-h/2388-h.htm"
+        },
+        {
+          "title": "Mahabharata · Anushasana Parva",
+          "passage": "One should never do that to another which one regards as injurious to one’s own self.",
+          "language": "en",
+          "edition": "English translation by Kisari Mohan Ganguli.",
+          "note": "The text calls this, in brief, the rule of right living.",
+          "url": "https://www.gutenberg.org/ebooks/15477"
+        }
+      ],
+      "keywords": [
+        "Gita",
+        "Vedas",
+        "Krishna",
+        "Mahabharata",
+        "Upanishads"
+      ],
+      "sources": [
+        {
+          "label": "The Song Celestial · Project Gutenberg",
+          "url": "https://www.gutenberg.org/files/2388/2388-h/2388-h.htm"
+        },
+        {
+          "label": "The Mahabharata, volume 4 · Project Gutenberg",
+          "url": "https://www.gutenberg.org/ebooks/15477"
+        }
+      ]
+    },
+    {
+      "id": "humanism",
+      "symbol": "🤝",
+      "name": "Humanism and non-religious views",
+      "overview": "Many people do not follow a religion. Humanism is one non-religious way of looking at life. It uses reason, care for people and respect for human rights.",
+      "glance": {
+        "began": "Old roots, with modern groups since the 1900s",
+        "place": "Many parts of the world",
+        "text": "No holy book. People use science, art and discussion",
+        "worship": "No special building. People meet in halls, homes and outdoors",
+        "people": "More than a billion people say they have no religion. Some of them are humanists"
+      },
+      "ideas": [
+        "We can be good without believing in a god.",
+        "Reason, evidence and kindness help us decide what is right.",
+        "This is the one life we know we have, so make it good for everyone."
+      ],
+      "life": [
+        "Some families choose humanist weddings, baby namings and funerals.",
+        "Many humanists volunteer and speak up for human rights."
+      ],
+      "branches": "Not everyone without a religion is a humanist. Some people are also part of a religion’s culture without believing in a god.",
+      "festivals": [
+        {
+          "name": "World Humanist Day",
+          "months": [
+            6
+          ],
+          "about": "People share humanist ideas on 21 June, the longest or shortest day of the year."
+        },
+        {
+          "name": "Darwin Day",
+          "months": [
+            2
+          ],
+          "about": "Celebrates science and curiosity on the birthday of Charles Darwin."
+        },
+        {
+          "name": "Human Rights Day",
+          "months": [
+            12
+          ],
+          "about": "Remembers the promise made by many countries in 1948. People of many beliefs mark this day."
+        }
+      ],
+      "story": {
+        "title": "A promise for everyone",
+        "parts": [
+          "After a terrible war, people from many countries met to write down what every human being should have.",
+          "They had different religions, or none. They argued about many words for almost two years.",
+          "In 1948 they agreed on the Universal Declaration of Human Rights. It begins with the idea that all people are born free and equal."
+        ],
+        "question": "Which rule would you add to make life fair for everyone?"
+      },
+      "words": [
+        {
+          "word": "Humanist",
+          "meaning": "A person who cares for people without needing a god"
+        },
+        {
+          "word": "Atheist",
+          "meaning": "A person who does not believe in a god"
+        },
+        {
+          "word": "Agnostic",
+          "meaning": "A person who says we cannot know"
+        },
+        {
+          "word": "Empathy",
+          "meaning": "Feeling with another person"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Terence · A line from an old play",
+          "passage": "Homo sum: humani nihil a me alienum puto.",
+          "language": "la",
+          "edition": "Latin line from the play Heauton Timorumenos by Terence.",
+          "note": "It means “I am human, and nothing human is strange to me”. The play is more than 2,000 years old.",
+          "url": "https://humanists.international/what-is-humanism/"
+        },
+        {
+          "title": "Robert G. Ingersoll · The way to be happy",
+          "passage": "the time to be happy is now, and the way to be happy is to make others so",
+          "language": "en",
+          "edition": "Excerpt from The Works of Robert G. Ingersoll, volume 1.",
+          "note": "Ingersoll was an American speaker who became famous for questioning religion.",
+          "url": "https://www.gutenberg.org/ebooks/38801"
+        }
+      ],
+      "keywords": [
+        "Atheism",
+        "Agnostic",
+        "Secular",
+        "Non-religious",
+        "Humanist"
+      ],
+      "sources": [
+        {
+          "label": "Humanists International",
+          "url": "https://humanists.international/what-is-humanism/"
+        },
+        {
+          "label": "The Works of Robert G. Ingersoll · Project Gutenberg",
+          "url": "https://www.gutenberg.org/ebooks/38801"
+        }
+      ]
+    },
+    {
+      "id": "islam",
+      "symbol": "☪️",
+      "name": "Islam",
+      "overview": "Muslims understand the Qur’an as revelation given to the Prophet Muhammad. The Arabic text is central to recitation, and translations and commentaries help readers explore its meanings.",
+      "glance": {
+        "began": "About 1,400 years ago",
+        "place": "Mecca and Medina, in Arabia",
+        "text": "The Qur’an",
+        "worship": "Mosque",
+        "people": "About 2 billion people"
+      },
+      "ideas": [
+        "There is one God, called Allah in Arabic.",
+        "Muhammad is the last prophet, after others such as Abraham, Moses and Jesus.",
+        "People should be fair, generous and thankful, because God sees what they do."
+      ],
+      "life": [
+        "Many Muslims pray five times a day, facing Mecca.",
+        "Giving part of your money to people in need is a duty, called zakat."
+      ],
+      "branches": "Most Muslims are Sunni, and others are Shia. Sufi paths focus on closeness to God through love and remembrance.",
+      "festivals": [
+        {
+          "name": "Ramadan",
+          "months": [],
+          "about": "A month of fasting from dawn to sunset, prayer and sharing."
+        },
+        {
+          "name": "Eid al-Fitr",
+          "months": [],
+          "about": "A joyful day of prayer, gifts and sweets when Ramadan ends."
+        },
+        {
+          "name": "Eid al-Adha",
+          "months": [],
+          "about": "Remembers Abraham’s trust in God. Families share meat with neighbours and people in need."
+        }
+      ],
+      "story": {
+        "title": "The first word",
+        "parts": [
+          "Muhammad often went to a quiet cave near Mecca to think and pray.",
+          "One night, Muslims believe, the angel Gabriel came to him and said: “Read!” He was shaken, and hurried home to his wife Khadija.",
+          "She put a cloak around him and told him that God would not let him down, because he was honest and helped the poor. She was the first to believe him."
+        ],
+        "question": "Who believes in you when you are scared?"
+      },
+      "words": [
+        {
+          "word": "Islam",
+          "meaning": "Giving yourself to God"
+        },
+        {
+          "word": "Salam",
+          "meaning": "Peace"
+        },
+        {
+          "word": "Bismillah",
+          "meaning": "In the name of God"
+        },
+        {
+          "word": "Qur’an",
+          "meaning": "Recitation"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Qur’an · Al-Ikhlāṣ 112:1",
+          "passage": "قُلۡ هُوَ ٱللَّهُ أَحَدٌ",
+          "language": "ar",
+          "edition": "Arabic Qur’an, verse 112:1.",
+          "note": "Al-Ikhlāṣ is a short surah that affirms God’s oneness.",
+          "url": "https://quran.com/en/al-ikhlas"
+        },
+        {
+          "title": "Hadith · Forty Hadith of an-Nawawi, no. 13",
+          "passage": "None of you [truly] believes until he loves for his brother that which he loves for himself.",
+          "language": "en",
+          "edition": "English translation of a saying of the Prophet Muhammad, reported by al-Bukhari and Muslim.",
+          "note": "A hadith is a report of what the Prophet said or did. This one joins faith with care for others.",
+          "url": "https://sunnah.com/nawawi40:13"
+        }
+      ],
+      "keywords": [
+        "Quran",
+        "Koran",
+        "Al-Ikhlas",
+        "القرآن",
+        "الإخلاص"
+      ],
+      "sources": [
+        {
+          "label": "Al-Ikhlāṣ · Quran.com",
+          "url": "https://quran.com/en/al-ikhlas"
+        },
+        {
+          "label": "Read the full Qur’an · Quran.com",
+          "url": "https://quran.com/"
+        },
+        {
+          "label": "Hadith 13 · Sunnah.com",
+          "url": "https://sunnah.com/nawawi40:13"
+        }
+      ]
+    },
+    {
+      "id": "jainism",
+      "symbol": "🖐️",
+      "name": "Jainism",
+      "overview": "Jain traditions emphasize nonviolence, self-discipline, and liberation. Śvetāmbara and Digambara communities differ in which texts they recognize and use.",
+      "glance": {
+        "began": "At least 2,500 years ago",
+        "place": "India",
+        "text": "The Agamas",
+        "worship": "Derasar, a Jain temple",
+        "people": "About 4 to 6 million people"
+      },
+      "ideas": [
+        "Every living being has a soul, even the smallest.",
+        "Ahimsa, or not harming, comes first.",
+        "Truth has many sides, so listen before you judge."
+      ],
+      "life": [
+        "Jains are vegetarian, and many avoid root vegetables to protect small lives.",
+        "Some monks and nuns sweep the ground gently so they do not step on insects."
+      ],
+      "branches": "The two main groups are Digambara and Śvetāmbara. They differ about some texts and about what monks wear.",
+      "festivals": [
+        {
+          "name": "Mahavir Janma Kalyanak",
+          "months": [
+            3,
+            4
+          ],
+          "about": "Celebrates the birth of Mahavira with processions and gifts to people in need."
+        },
+        {
+          "name": "Paryushana",
+          "months": [
+            8,
+            9
+          ],
+          "about": "Days of fasting and thinking. At the end, people ask everyone for forgiveness."
+        },
+        {
+          "name": "Diwali for Jains",
+          "months": [
+            10,
+            11
+          ],
+          "about": "Lamps remember the night when Mahavira became free from rebirth."
+        }
+      ],
+      "story": {
+        "title": "The blind men and the elephant",
+        "parts": [
+          "Some men who could not see met an elephant for the first time. Each one touched a different part.",
+          "“It is a pillar,” said the one at the leg. “It is a rope,” said the one at the tail. “It is a fan,” said the one at the ear. They began to argue.",
+          "A wise person told them: “You are all partly right. Put your answers together, and you will know the elephant.”"
+        ],
+        "question": "When did you learn something new by listening to another side?"
+      },
+      "words": [
+        {
+          "word": "Ahimsa",
+          "meaning": "Not harming"
+        },
+        {
+          "word": "Jina",
+          "meaning": "One who has won over the self"
+        },
+        {
+          "word": "Anekantavada",
+          "meaning": "Truth has many sides"
+        },
+        {
+          "word": "Micchami Dukkadam",
+          "meaning": "Please forgive me"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Ācārāṅga Sūtra · Book 1, lecture 4",
+          "passage": "all breathing, existing, living, sentient creatures should not be slain, nor treated with violence, nor abused, nor tormented, nor driven away.",
+          "language": "en",
+          "edition": "Excerpt from Hermann Jacobi’s English translation, Jaina Sutras, Part I, Sacred Books of the East, volume 22.",
+          "note": "The Ācārāṅga Sūtra is part of the Śvetāmbara canon. This passage is about care toward living beings.",
+          "url": "https://sacred-texts.com/book/jaina-sutras-part-i/book-i-lecture-4-lesson-1"
+        },
+        {
+          "title": "Tattvartha Sutra · 5.21",
+          "passage": "parasparopagraho jīvānām",
+          "language": "sa-Latn",
+          "edition": "Sanskrit in Latin letters.",
+          "note": "It is often translated as “Souls help one another”. It is a motto for many Jains today.",
+          "url": "https://en.wikipedia.org/wiki/Parasparopagraho_J%C4%ABv%C4%81n%C4%81m"
+        }
+      ],
+      "keywords": [
+        "Jain",
+        "Acaranga",
+        "Akaranga",
+        "Ahimsa",
+        "Mahavira"
+      ],
+      "sources": [
+        {
+          "label": "Ācārāṅga Sūtra, lecture 4 · Sacred Texts Archive",
+          "url": "https://sacred-texts.com/book/jaina-sutras-part-i/book-i-lecture-4-lesson-1"
+        },
+        {
+          "label": "Jaina Sutras, Part I · Sacred Texts Archive",
+          "url": "https://sacred-texts.com/book/jaina-sutras-part-i"
+        },
+        {
+          "label": "Souls help one another · Wikipedia",
+          "url": "https://en.wikipedia.org/wiki/Parasparopagraho_J%C4%ABv%C4%81n%C4%81m"
+        }
+      ]
+    },
+    {
+      "id": "judaism",
+      "symbol": "✡️",
+      "name": "Judaism",
+      "overview": "Judaism includes religious traditions, community life, and practices of studying and interpreting texts. The Torah is central to Jewish tradition and forms the first part of the Tanakh, the Hebrew Bible.",
+      "glance": {
+        "began": "More than 3,000 years ago",
+        "place": "The land of Israel and the ancient Middle East",
+        "text": "The Torah and the rest of the Tanakh",
+        "worship": "Synagogue",
+        "people": "About 15 million people"
+      },
+      "ideas": [
+        "There is one God, who made a covenant, a lasting promise, with the Jewish people.",
+        "The Torah teaches how to live, with commandments called mitzvot.",
+        "People should help to repair the world and act with justice."
+      ],
+      "life": [
+        "Shabbat is a day of rest from Friday evening to Saturday night.",
+        "Asking questions and discussing texts together is an important way to learn."
+      ],
+      "branches": "Orthodox, Conservative and Reform are some of the movements. Ashkenazi, Sephardi, Mizrahi, Ethiopian and other communities have their own customs.",
+      "festivals": [
+        {
+          "name": "Rosh Hashanah",
+          "months": [
+            9,
+            10
+          ],
+          "about": "New Year. People hear the shofar, a horn, and eat apples with honey."
+        },
+        {
+          "name": "Passover",
+          "months": [
+            3,
+            4
+          ],
+          "about": "Families tell the story of leaving slavery in Egypt at a special meal."
+        },
+        {
+          "name": "Hanukkah",
+          "months": [
+            12
+          ],
+          "about": "Eight nights of candles remember the Temple in Jerusalem being made holy again."
+        }
+      ],
+      "story": {
+        "title": "Standing on one foot",
+        "parts": [
+          "A man came to the teacher Hillel with a challenge. “Teach me the whole Torah while I stand on one foot!”",
+          "Hillel did not get angry. He said: “What is hateful to you, do not do to others. That is the whole Torah.”",
+          "“The rest is explanation,” he added. “Now go and learn it.”"
+        ],
+        "question": "What is the most important rule you live by?"
+      },
+      "words": [
+        {
+          "word": "Shalom",
+          "meaning": "Peace"
+        },
+        {
+          "word": "Torah",
+          "meaning": "Teaching"
+        },
+        {
+          "word": "Shabbat",
+          "meaning": "Rest"
+        },
+        {
+          "word": "Mitzvah",
+          "meaning": "Commandment, or a good deed"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Torah · Genesis 1:1",
+          "passage": "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃",
+          "language": "he",
+          "edition": "Hebrew Torah, Genesis 1:1, displayed without cantillation marks.",
+          "note": "The first verse of Genesis opens a creation account. The source provides parallel Hebrew and English text.",
+          "url": "https://www.sefaria.org/Genesis.1.1?lang=bi"
+        },
+        {
+          "title": "Torah · Leviticus 19:18",
+          "passage": "וְאָהַבְתָּ לְרֵעֲךָ כָּמוֹךָ",
+          "language": "he",
+          "edition": "Hebrew Torah, part of Leviticus 19:18.",
+          "note": "It means “Love your neighbour as yourself”. The teacher Rabbi Akiva called it a great principle of the Torah.",
+          "url": "https://www.sefaria.org/Leviticus.19.18?lang=bi"
+        }
+      ],
+      "keywords": [
+        "Torah",
+        "Tanakh",
+        "Hebrew Bible",
+        "Genesis",
+        "בראשית"
+      ],
+      "sources": [
+        {
+          "label": "Genesis 1:1 · Sefaria",
+          "url": "https://www.sefaria.org/Genesis.1.1?lang=bi"
+        },
+        {
+          "label": "Tanakh library · Sefaria",
+          "url": "https://www.sefaria.org/texts/Tanakh"
+        },
+        {
+          "label": "Leviticus 19:18 · Sefaria",
+          "url": "https://www.sefaria.org/Leviticus.19.18?lang=bi"
+        }
+      ]
+    },
+    {
+      "id": "maori",
+      "symbol": "🌿",
+      "name": "Māori traditions",
+      "overview": "Māori spiritual traditions link people, ancestors and nature in Aotearoa New Zealand. Stories, carvings, songs and ceremonies carry this knowledge.",
+      "glance": {
+        "began": "Brought by Polynesian voyagers about 700 years ago",
+        "place": "Aotearoa New Zealand",
+        "text": "Spoken stories, songs, carvings and family histories",
+        "worship": "Marae, the community’s meeting place",
+        "people": "Followed in many ways by Māori people today, often next to other faiths"
+      },
+      "ideas": [
+        "The sky, the earth, the sea and the forests are family.",
+        "Everything has mauri, a life force.",
+        "People are guardians of the land for those who come after."
+      ],
+      "life": [
+        "Karakia are words of prayer or blessing that open meals and meetings.",
+        "Visitors are welcomed to a marae with calls, songs and a hongi, a gentle press of noses."
+      ],
+      "branches": "Each iwi, or tribe, has its own stories and customs. Some people also belong to Māori churches such as Rātana and Ringatū.",
+      "festivals": [
+        {
+          "name": "Matariki",
+          "months": [
+            6,
+            7
+          ],
+          "about": "A star cluster rises and starts the new year. People remember those who died, give thanks and make plans."
+        },
+        {
+          "name": "Te Matatini",
+          "months": [
+            2,
+            3
+          ],
+          "about": "A large festival of Māori song and dance, held every two years."
+        }
+      ],
+      "story": {
+        "title": "Sky and Earth",
+        "parts": [
+          "In the beginning Ranginui, the sky, and Papatūānuku, the earth, held each other tightly. Their children lived in the dark between them.",
+          "The children wanted light. Tāne, of the forests, lay on his back and pushed with his legs until the sky rose up.",
+          "Light filled the world. But the parents still miss each other. The rain is said to be the sky’s tears, and the mist is the earth’s sighing."
+        ],
+        "question": "What do you notice about the sky today?"
+      },
+      "words": [
+        {
+          "word": "Atua",
+          "meaning": "God or ancestor with great power"
+        },
+        {
+          "word": "Tapu",
+          "meaning": "Sacred, set apart"
+        },
+        {
+          "word": "Mana",
+          "meaning": "Honour and spiritual power"
+        },
+        {
+          "word": "Whānau",
+          "meaning": "Family"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Māori proverb",
+          "passage": "He aha te mea nui o te ao? He tangata, he tangata, he tangata.",
+          "language": "mi",
+          "edition": "A well-known Māori proverb.",
+          "note": "It means “What is the most important thing in the world? It is people, it is people, it is people.”",
+          "url": "https://teara.govt.nz/en/maori-religion"
+        },
+        {
+          "title": "Saying of the Whanganui River people",
+          "passage": "Ko au te awa, ko te awa ko au",
+          "language": "mi",
+          "edition": "A saying of the Māori people of the Whanganui River.",
+          "note": "It means “I am the river, and the river is me”. In 2017 a New Zealand law recognised the river as a legal person.",
+          "url": "https://teara.govt.nz/en/whanganui-region"
+        }
+      ],
+      "keywords": [
+        "Maori",
+        "Aotearoa",
+        "New Zealand",
+        "Polynesia",
+        "Matariki"
+      ],
+      "sources": [
+        {
+          "label": "Māori religion · Te Ara, the Encyclopedia of New Zealand",
+          "url": "https://teara.govt.nz/en/maori-religion"
+        },
+        {
+          "label": "Whanganui River · Te Ara",
+          "url": "https://teara.govt.nz/en/whanganui-region"
+        }
+      ]
+    },
+    {
+      "id": "shinto",
+      "symbol": "⛩️",
+      "name": "Shinto",
+      "overview": "Shinto traditions in Japan include relationships with kami, shrine practices, and local festivals. The Kojiki is an early source of myths and genealogies studied in relation to Shinto. Shrine and community practices also carry teachings.",
+      "glance": {
+        "began": "Ancient times, with no founder",
+        "place": "Japan",
+        "text": "The Kojiki and the Nihon Shoki",
+        "worship": "Shrine, entered through a torii gate",
+        "people": "Hard to count, because many people in Japan also follow Buddhism"
+      },
+      "ideas": [
+        "Kami are sacred spirits found in nature, places and ancestors.",
+        "Being clean in body and heart matters.",
+        "People, nature and kami belong together."
+      ],
+      "life": [
+        "Visitors wash their hands and mouth with water before they pray.",
+        "Many people visit a shrine for a new baby, a wedding or good luck."
+      ],
+      "branches": "Some Shinto belongs to big shrines, and some is folk custom in villages and homes. Many families follow both Shinto and Buddhism.",
+      "festivals": [
+        {
+          "name": "Hatsumōde",
+          "months": [
+            1
+          ],
+          "about": "The first shrine visit of the new year."
+        },
+        {
+          "name": "Gion Matsuri",
+          "months": [
+            7
+          ],
+          "about": "Huge decorated floats roll through Kyoto. It began as a prayer to end an illness."
+        },
+        {
+          "name": "Shichi-Go-San",
+          "months": [
+            11
+          ],
+          "about": "Children aged three, five and seven dress up and visit a shrine."
+        }
+      ],
+      "story": {
+        "title": "The sun comes out",
+        "parts": [
+          "Amaterasu, the kami of the sun, was hurt by her brother’s wild behaviour. She hid in a cave, and the world went dark.",
+          "The other kami made a plan. They hung up a mirror, and one of them danced until everyone roared with laughter.",
+          "Amaterasu peeked out to see why they were so happy. They helped her out, and light came back to the world."
+        ],
+        "question": "What brings you back when you want to hide away?"
+      },
+      "words": [
+        {
+          "word": "Kami",
+          "meaning": "Sacred spirit"
+        },
+        {
+          "word": "Torii",
+          "meaning": "Shrine gate"
+        },
+        {
+          "word": "Matsuri",
+          "meaning": "Festival"
+        },
+        {
+          "word": "Omamori",
+          "meaning": "Small charm for protection"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Kojiki · The Beginning of Heaven and Earth",
+          "passage": "The names of the Deities that were born in the Plain of High Heaven when the Heaven and Earth began were the Deity Master-of-the-August-Centre-of-Heaven",
+          "language": "en",
+          "edition": "Excerpt from Basil Hall Chamberlain’s English translation of the Kojiki, section I.",
+          "note": "This passage opens a narrative about the beginning of heaven and earth. The links include the full historical translation and an academic reference on Shinto.",
+          "url": "https://sacred-texts.com/book/the-kojiki-2/section-i-the-beginning-of-heaven-and-earth"
+        },
+        {
+          "title": "Kojiki · The poem of eight clouds",
+          "passage": "八雲立つ 出雲八重垣 妻籠みに 八重垣作る その八重垣を",
+          "language": "ja",
+          "edition": "Japanese poem from the Kojiki, in modern spelling.",
+          "note": "Rising clouds make a fence around a new home. It is traditionally called the first poem of Japan.",
+          "url": "https://d-museum.kokugakuin.ac.jp/eos/"
+        }
+      ],
+      "keywords": [
+        "kami",
+        "Kojiki",
+        "Nihon Shoki",
+        "Japan",
+        "神道",
+        "古事記"
+      ],
+      "sources": [
+        {
+          "label": "The Beginning of Heaven and Earth · Sacred Texts Archive",
+          "url": "https://sacred-texts.com/book/the-kojiki-2/section-i-the-beginning-of-heaven-and-earth"
+        },
+        {
+          "label": "The Kojiki · Basil Hall Chamberlain translation",
+          "url": "https://sacred-texts.com/book/the-kojiki-2"
+        },
+        {
+          "label": "Encyclopedia of Shinto · Kokugakuin University",
+          "url": "https://d-museum.kokugakuin.ac.jp/eos/"
+        }
+      ]
+    },
+    {
+      "id": "sikhism",
+      "symbol": "🪯",
+      "name": "Sikhism",
+      "overview": "Sikhism began in the Punjab with Guru Nanak. Sikhs regard the Guru Granth Sahib as their eternal Guru. Singing and listening to its hymns are important parts of Sikh worship.",
+      "glance": {
+        "began": "About 500 years ago",
+        "place": "Punjab, now in India and Pakistan",
+        "text": "The Guru Granth Sahib",
+        "worship": "Gurdwara",
+        "people": "About 25 to 30 million people"
+      },
+      "ideas": [
+        "There is one God, and God is in everyone.",
+        "All people are equal, whatever their gender, wealth or background.",
+        "Remember God, work honestly and share what you have."
+      ],
+      "life": [
+        "Every gurdwara has a langar, a kitchen that gives a free meal to anyone.",
+        "Many Sikhs keep their hair uncut, and many wear a turban."
+      ],
+      "branches": "There were ten human Gurus. Then the holy book became the Guru. Some Sikhs join the Khalsa in a special ceremony.",
+      "festivals": [
+        {
+          "name": "Vaisakhi",
+          "months": [
+            4
+          ],
+          "about": "Remembers the start of the Khalsa in 1699, with processions and song."
+        },
+        {
+          "name": "Guru Nanak’s birthday",
+          "months": [
+            11
+          ],
+          "about": "Hymns, lights and free meals honour the first Guru."
+        },
+        {
+          "name": "Bandi Chhor Divas",
+          "months": [
+            10,
+            11
+          ],
+          "about": "Lamps remember Guru Hargobind, who helped 52 princes leave prison with him."
+        }
+      ],
+      "story": {
+        "title": "The best bargain",
+        "parts": [
+          "When Nanak was young, his father gave him money. “Go to the town and make a good bargain,” he said.",
+          "On the way Nanak met holy men who had not eaten for days. He spent all the money on food for them.",
+          "“What bargain could be better than feeding hungry people?” he asked. Today, langar kitchens feed people every day."
+        ],
+        "question": "What is the best thing you ever shared?"
+      },
+      "words": [
+        {
+          "word": "Sikh",
+          "meaning": "Learner"
+        },
+        {
+          "word": "Guru",
+          "meaning": "Teacher"
+        },
+        {
+          "word": "Langar",
+          "meaning": "Free shared kitchen"
+        },
+        {
+          "word": "Seva",
+          "meaning": "Helping without reward"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Guru Granth Sahib · Ang 1",
+          "passage": "ੴ ਸਤਿ ਨਾਮੁ ਕਰਤਾ ਪੁਰਖੁ",
+          "language": "pa-Guru",
+          "edition": "Opening words of the Guru Granth Sahib in Gurmukhi, Ang 1.",
+          "note": "These words begin the Mūl Mantar. The full page offers the rest of the opening and translations.",
+          "url": "https://www.sikhitothemax.org/ang?ang=1"
+        },
+        {
+          "title": "Guru Granth Sahib · Ang 1299",
+          "passage": "ਨਾ ਕੋ ਬੈਰੀ ਨਹੀ ਬਿਗਾਨਾ ਸਗਲ ਸੰਗਿ ਹਮ ਕਉ ਬਨਿ ਆਈ",
+          "language": "pa-Guru",
+          "edition": "Line from the Guru Granth Sahib in Gurmukhi, Ang 1299.",
+          "note": "It says that nobody is an enemy or a stranger, and that the writer gets along with everyone.",
+          "url": "https://www.sikhitothemax.org/ang?ang=1299"
+        }
+      ],
+      "keywords": [
+        "Sikh",
+        "Guru Nanak",
+        "Mool Mantar",
+        "Gurmukhi",
+        "Guru Granth Sahib"
+      ],
+      "sources": [
+        {
+          "label": "Guru Granth Sahib, Ang 1 · SikhiToTheMAX",
+          "url": "https://www.sikhitothemax.org/ang?ang=1"
+        },
+        {
+          "label": "Guru Granth Sahib, Ang 1299 · SikhiToTheMAX",
+          "url": "https://www.sikhitothemax.org/ang?ang=1299"
+        }
+      ]
+    },
+    {
+      "id": "yoruba",
+      "symbol": "🥁",
+      "name": "Yoruba religion",
+      "overview": "Yoruba religion comes from West Africa. People honour one creator and many holy powers called orishas. Its wisdom is passed on through spoken verses, music and ceremony.",
+      "glance": {
+        "began": "Ancient times",
+        "place": "Yorubaland, now in Nigeria and Benin",
+        "text": "The Ifá verses, learned by heart and spoken",
+        "worship": "Sacred groves, shrines and rivers",
+        "people": "Millions of people in West Africa and the Americas"
+      },
+      "ideas": [
+        "Olodumare is the highest creator.",
+        "The orishas are holy powers linked to rivers, storms, iron and more.",
+        "Good character, called iwa, is the most beautiful thing a person can have."
+      ],
+      "life": [
+        "Drums, dance and song bring people and orishas together.",
+        "A trained priest, called a babalawo, reads the Ifá verses to give advice."
+      ],
+      "branches": "Enslaved people carried these traditions to the Americas. There they grew into Candomblé in Brazil, Santería in Cuba and more.",
+      "festivals": [
+        {
+          "name": "Osun-Osogbo Festival",
+          "months": [
+            8
+          ],
+          "about": "Thousands walk to the sacred grove of the river orisha Osun."
+        },
+        {
+          "name": "World Ifá Festival",
+          "months": [
+            6
+          ],
+          "about": "Ifá communities meet for prayer, song and wisdom."
+        },
+        {
+          "name": "Olojo Festival",
+          "months": [
+            9,
+            10
+          ],
+          "about": "The city of Ile-Ife honours Ogun, the orisha of iron, and the first day of creation."
+        }
+      ],
+      "story": {
+        "title": "The one they left out",
+        "parts": [
+          "Many orishas were sent to make the earth a good place. They met and made plans, but they did not invite Osun, the only woman among them.",
+          "Nothing worked. The rain stopped, the plants dried up and nobody knew why.",
+          "The creator asked: “Where is Osun?” They went to her, said sorry and asked her to join. Then the sweet water flowed, and life came back."
+        ],
+        "question": "Who is missing from your group, and how could you invite them?"
+      },
+      "words": [
+        {
+          "word": "Orisha",
+          "meaning": "Holy power"
+        },
+        {
+          "word": "Àṣẹ",
+          "meaning": "The power to make things happen"
+        },
+        {
+          "word": "Ìwà",
+          "meaning": "Character"
+        },
+        {
+          "word": "Babalawo",
+          "meaning": "Father of secrets, an Ifá priest"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Yoruba proverb",
+          "passage": "Ìwà l’ẹwà",
+          "language": "yo",
+          "edition": "A well-known Yoruba saying.",
+          "note": "It means “Character is beauty”. Who you are matters more than how you look.",
+          "url": "https://ich.unesco.org/en/RL/ifa-divination-system-00146"
+        }
+      ],
+      "keywords": [
+        "Orisha",
+        "Ifa",
+        "Osun",
+        "Candomble",
+        "Santeria",
+        "Nigeria",
+        "Africa"
+      ],
+      "sources": [
+        {
+          "label": "Ifá divination system · UNESCO",
+          "url": "https://ich.unesco.org/en/RL/ifa-divination-system-00146"
+        },
+        {
+          "label": "Osun-Osogbo Sacred Grove · UNESCO",
+          "url": "https://whc.unesco.org/en/list/1118/"
+        }
+      ]
+    },
+    {
+      "id": "zoroastrianism",
+      "symbol": "🔥",
+      "name": "Zoroastrianism",
+      "overview": "Zoroastrianism is an ancient Iranian religious tradition associated with Zarathushtra. The Avesta preserves prayers and liturgical texts, including the Gathas, and is used in worship and study.",
+      "glance": {
+        "began": "About 3,000 years ago or more",
+        "place": "Ancient Iran and Central Asia",
+        "text": "The Avesta",
+        "worship": "Fire temple",
+        "people": "About 110,000 to 120,000 people"
+      },
+      "ideas": [
+        "Ahura Mazda is the wise creator.",
+        "People choose between truth and lies, and every choice matters.",
+        "Good thoughts, good words and good deeds lead to a good life."
+      ],
+      "life": [
+        "Fire is a sign of light and truth, and it is kept burning with great care.",
+        "Many children receive a special shirt and cord when they join the faith."
+      ],
+      "branches": "The largest communities are the Parsis of India and the Zoroastrians of Iran. Others live around the world.",
+      "festivals": [
+        {
+          "name": "Nowruz",
+          "months": [
+            3
+          ],
+          "about": "New Year at the start of spring. Many peoples in Iran and Central Asia celebrate it too."
+        },
+        {
+          "name": "Mehregan",
+          "months": [
+            10
+          ],
+          "about": "An autumn festival of friendship and thanks."
+        },
+        {
+          "name": "Sadeh",
+          "months": [
+            1
+          ],
+          "about": "A winter festival with a big fire against cold and darkness."
+        }
+      ],
+      "story": {
+        "title": "Sugar in the milk",
+        "parts": [
+          "Long ago, a group of Zoroastrians sailed from Iran to India to keep their faith. They asked a local ruler for a home.",
+          "The story says he sent a bowl full to the top with milk. It meant: “Our land is full.”",
+          "A priest stirred in some sugar, and not a drop spilled. He meant: “We will fit in and make life sweeter.” They became known as the Parsis."
+        ],
+        "question": "How could you make a new place a little sweeter?"
+      },
+      "words": [
+        {
+          "word": "Ahura Mazda",
+          "meaning": "Wise Lord"
+        },
+        {
+          "word": "Asha",
+          "meaning": "Truth and right order"
+        },
+        {
+          "word": "Humata",
+          "meaning": "Good thoughts"
+        },
+        {
+          "word": "Parsi",
+          "meaning": "Person from Persia"
+        }
+      ],
+      "passages": [
+        {
+          "title": "Avesta · Ahuna Vairya prayer",
+          "passage": "ýathâ ahû vairyô",
+          "language": "ae-Latn",
+          "edition": "Opening words of the Avestan Ahuna Vairya prayer, in Latin transliteration.",
+          "note": "This short formula is also called the Ahunwar. The resource presents the full prayer and an English rendering.",
+          "url": "https://www.avesta.org/ka/ka_part1.htm#ahunwar"
+        },
+        {
+          "title": "Avesta · Opening of the Yasna",
+          "passage": "I praise good thoughts, good words, and good deeds",
+          "language": "en",
+          "edition": "Excerpt from an English translation of the Yasna.",
+          "note": "These three goods are a well-known summary of the faith.",
+          "url": "https://www.avesta.org/yasna/yasna.htm"
+        }
+      ],
+      "keywords": [
+        "Zoroaster",
+        "Zarathushtra",
+        "Yasna",
+        "Avesta",
+        "Gathas",
+        "Ahunwar"
+      ],
+      "sources": [
+        {
+          "label": "Ahuna Vairya · Avesta.org",
+          "url": "https://www.avesta.org/ka/ka_part1.htm#ahunwar"
+        },
+        {
+          "label": "Yasna · Avesta.org",
+          "url": "https://www.avesta.org/yasna/yasna.htm"
+        }
+      ]
+    }
+  ],
+  "threads": [
+    {
+      "id": "kindness",
+      "picture": "💛",
+      "name": "Kindness",
+      "question": "How do different traditions say “be kind”?",
+      "entries": [
+        {
+          "tradition": "bahai",
+          "passage": 1
+        },
+        {
+          "tradition": "buddhism",
+          "passage": 1
+        },
+        {
+          "tradition": "christianity",
+          "passage": 1
+        },
+        {
+          "tradition": "confucianism",
+          "passage": 1
+        },
+        {
+          "tradition": "daoism",
+          "passage": 1
+        },
+        {
+          "tradition": "hinduism",
+          "passage": 1
+        },
+        {
+          "tradition": "humanism",
+          "passage": 1
+        },
+        {
+          "tradition": "islam",
+          "passage": 1
+        },
+        {
+          "tradition": "jainism",
+          "passage": 1
+        },
+        {
+          "tradition": "judaism",
+          "passage": 1
+        },
+        {
+          "tradition": "sikhism",
+          "passage": 1
+        },
+        {
+          "tradition": "yoruba",
+          "passage": 0
+        },
+        {
+          "tradition": "zoroastrianism",
+          "passage": 1
+        },
+        {
+          "tradition": "maori",
+          "passage": 0
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "picture": "🪔",
+      "name": "Light",
+      "question": "Why do so many people light candles and lamps?",
+      "entries": [
+        {
+          "tradition": "hinduism",
+          "text": "At Diwali, rows of small lamps welcome goodness and hope into the home."
+        },
+        {
+          "tradition": "judaism",
+          "text": "Shabbat candles bring a feeling of peace into the home on Friday evening."
+        },
+        {
+          "tradition": "christianity",
+          "text": "Many churches light candles as a sign that Jesus is the light of the world."
+        },
+        {
+          "tradition": "zoroastrianism",
+          "text": "A sacred fire has been kept burning in some temples for hundreds of years."
+        },
+        {
+          "tradition": "buddhism",
+          "text": "Lamps at a temple stand for wisdom that clears away confusion."
+        }
+      ]
+    },
+    {
+      "id": "water",
+      "picture": "💧",
+      "name": "Water",
+      "question": "What can water mean?",
+      "entries": [
+        {
+          "tradition": "islam",
+          "text": "Muslims wash their hands, face and feet before prayer. This is called wudu."
+        },
+        {
+          "tradition": "christianity",
+          "text": "In baptism, water marks the start of a new life with God."
+        },
+        {
+          "tradition": "shinto",
+          "text": "Visitors rinse their hands and mouth at a stone basin before they meet the kami."
+        },
+        {
+          "tradition": "hinduism",
+          "text": "Many Hindus see the river Ganges as a goddess and bathe there."
+        },
+        {
+          "tradition": "yoruba",
+          "text": "The river Osun is home to the orisha of sweet water and love."
+        }
+      ]
+    },
+    {
+      "id": "giving",
+      "picture": "🎁",
+      "name": "Giving",
+      "question": "How do people share what they have?",
+      "entries": [
+        {
+          "tradition": "sikhism",
+          "text": "The langar kitchen serves the same free meal to everyone, side by side on the floor."
+        },
+        {
+          "tradition": "islam",
+          "text": "Zakat asks people with enough money to give a part of it each year."
+        },
+        {
+          "tradition": "judaism",
+          "text": "Tzedakah means fairness as well as giving. Helping is a duty, not only a nice extra."
+        },
+        {
+          "tradition": "buddhism",
+          "text": "Dana, or generosity, is one of the first things to practise."
+        },
+        {
+          "tradition": "jainism",
+          "text": "Some Jain communities run hospitals for birds and other animals."
+        }
+      ]
+    },
+    {
+      "id": "journeys",
+      "picture": "👣",
+      "name": "Journeys",
+      "question": "Where do people travel for their faith?",
+      "entries": [
+        {
+          "tradition": "islam",
+          "text": "Muslims who can make the journey go to Mecca once in their life. This is the Hajj."
+        },
+        {
+          "tradition": "hinduism",
+          "text": "Millions of people meet at the Kumbh Mela, one of the largest gatherings in the world."
+        },
+        {
+          "tradition": "christianity",
+          "text": "Pilgrims have walked to Santiago de Compostela in Spain for over a thousand years."
+        },
+        {
+          "tradition": "buddhism",
+          "text": "Pilgrims visit Bodh Gaya in India, where the Buddha is said to have awakened under a tree."
+        },
+        {
+          "tradition": "bahai",
+          "text": "Bahá’ís visit the shrines and terraced gardens in Haifa and Acre."
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "picture": "🍞",
+      "name": "Food",
+      "question": "What can a meal say without words?",
+      "entries": [
+        {
+          "tradition": "judaism",
+          "text": "At Passover, flat bread recalls people who left in such a hurry that the dough could not rise."
+        },
+        {
+          "tradition": "islam",
+          "text": "Many Muslims end each day of the Ramadan fast with dates and water."
+        },
+        {
+          "tradition": "christianity",
+          "text": "Bread and wine are shared in church to remember Jesus."
+        },
+        {
+          "tradition": "sikhism",
+          "text": "Eating together in the langar shows that nobody is above anyone else."
+        },
+        {
+          "tradition": "maori",
+          "text": "Sharing food after a welcome brings visitors and hosts together."
+        }
+      ]
+    }
+  ]
+}

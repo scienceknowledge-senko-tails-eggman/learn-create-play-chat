@@ -9,24 +9,14 @@ import { createWorldView } from './art-engine.js';
 import { playSound } from './game-sounds.js';
 import { fullscreenControl } from './fullscreen.js';
 import { t } from './i18n.js';
+import { makeButton, makeElement } from './page-parts.js';
 import { LEVELS } from './world-game.js';
 import { TOPIC_WORLDS, worldMaker } from './topic-worlds.js';
 
 const LEVEL_NAMES = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
 const BELL_SECONDS = 2.4;
 
-export function makeElement(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text !== undefined) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-export function makeButton(text, action, className = 'chip') {
-  const node = makeElement('button', text, className);
-  node.type = 'button';
-  node.addEventListener('click', action);
-  return node;
-}
+export { makeButton, makeElement };
 
 /* The row of art style buttons, also used by the Studio and the front page. */
 export function stylePicker(current, onChoose) {
