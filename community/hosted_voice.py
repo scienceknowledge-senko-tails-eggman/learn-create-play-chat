@@ -1,4 +1,9 @@
-"""Issue a room-scoped LiveKit token after the app authorizes the guest."""
+"""
+Chat Pillar — Keys for live rooms
+What it does: Checks that a guest may join, then gives a short-lived LiveKit key for that one room only.
+Branch: pillar/chat (merges to main)
+Connects to: server.py, deploy/vercel/activity.js, deploy/vercel/voice.js
+"""
 import base64
 import hashlib
 import hmac

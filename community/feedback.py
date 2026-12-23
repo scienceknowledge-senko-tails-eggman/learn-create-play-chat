@@ -1,4 +1,9 @@
-"""Use GitHub Issues as the public source of truth for Learn Create Play Chat feedback."""
+"""
+Home Pillar — Feedback
+What it does: Uses GitHub Issues as the one public list of feedback for the site.
+Branch: main
+Connects to: server.py, pillars/home/feedback.js
+"""
 from contextlib import closing
 from datetime import datetime, timezone
 import json

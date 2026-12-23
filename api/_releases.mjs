@@ -1,3 +1,9 @@
+/*
+ * Home Pillar — Native app download list
+ * What it does: Sorts the files of a GitHub release by device, and checks that download links are safe.
+ * Branch: main
+ * Connects to: ./releases.mjs, pillars/home/downloads.js
+ */
 export const GITHUB_OWNER = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
 export const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
 export const SITE_URL = 'https://learn-create-play-chat.vercel.app';

@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Mouse and keyboard for Cloud Apps
+ * What it does: Sends clicks, touches and key presses to the cloud computer, and lets go of keys safely.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./computer.js, ./remote-desktop.js
+ */
 import { hasKey } from './remote-desktop.js';
 export { hasKey };
 const normalized = value => Number.isFinite(value) && value >= 0 && value <= 1;

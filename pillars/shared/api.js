@@ -1,7 +1,8 @@
-/**
- * Shared API Request Helper.
- * Pillar: Shared (used by Home, Learn, Create, Play, and Chat).
- * Sends same-origin requests to /api/* and shares in-flight /api/session calls.
+/*
+ * Shared Core — Talking to the server
+ * What it does: Sends requests to /api/ on this site, and asks for the visitor's session only once at a time.
+ * Branch: main
+ * Connects to: ./api-response.js, ./offline-sync.js, community/server.py
  */
 import { fetchApi, readApiResponse } from './api-response.js';
 import { forgetSession, offlineRequest, supportsSync } from './offline-sync.js';

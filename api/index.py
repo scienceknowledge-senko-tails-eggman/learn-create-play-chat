@@ -1,4 +1,9 @@
-"""Same-origin Vercel entry point for the community API."""
+"""
+Shared Core — Server address on Vercel
+What it does: Answers every /api/ request on the live site with the community server.
+Branch: main
+Connects to: community/server.py, community/vercel_db.py
+"""
 from contextlib import closing, contextmanager
 from email.message import Message
 from functools import lru_cache

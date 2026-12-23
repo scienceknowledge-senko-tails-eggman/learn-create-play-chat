@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Cloud Apps page
+ * What it does: Starts a cloud computer, shows its screen, and shares it with friends.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./remote-desktop.js, ./computer-input.js, ./activity.js, api/launch.mjs
+ */
 import { request } from '../../pillars/shared/api.js';
 import { t } from '../../pillars/shared/i18n.js';
 import { connectDesktop } from './remote-desktop.js';

@@ -1,4 +1,9 @@
-// Display preferences follow the browser across pages, even if a page has no checkbox for a setting.
+/*
+ * Shared Core — Display settings
+ * What it does: Keeps larger text, high contrast and reduced motion the same on every page, even on pages without those switches.
+ * Branch: main
+ * Connects to: ./accessibility.css, ./motion.js
+ */
 const CORE_SETTINGS = ['large-text', 'high-contrast', 'reduced-motion'];
 const controlsBySetting = new Map();
 

@@ -2,7 +2,7 @@
  * Shared Workspace Shell & Look Studio
  * What it does: Runs the top bar, sidebar navigation, quick jump search,
  * Focus Mode, and the Look Studio dialog (Colors, Wallpaper, Skin & Layout).
- * Pillar & branch: Shared Core (used by all 5 pillars on main)
+ * Branch: main (used by all 5 pillars)
  * Connects to: ./custom-look.js, ./theme.js, and every pillar HTML page.
  */
 import { buildGraphicsPanel } from './graphics-panel.js';

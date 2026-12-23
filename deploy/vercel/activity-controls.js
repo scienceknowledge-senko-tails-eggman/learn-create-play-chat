@@ -1,3 +1,9 @@
+/*
+ * Shared Core — Buttons that guests can use
+ * What it does: Copies the host's game or quiz buttons to guests in a Work together room, and presses the real ones when a guest does.
+ * Branch: main
+ * Connects to: ./activity.js
+ */
 import { t } from '../../pillars/shared/i18n.js';
 
 const CLICK_SELECTORS = {

@@ -1,4 +1,9 @@
-/* Synchronous pre-paint appearance boot script: prevents theme/layout flash between pages. */
+/*
+ * Shared Core — First colours
+ * What it does: Sets the saved theme before the page is drawn, so colours do not flash between pages.
+ * Branch: main
+ * Connects to: ./theme.js, ./custom-look.js
+ */
 (() => {
   const html = document.documentElement;
   // Colors only. Keep in step with the presets in theme.js (tests/test_site_guardrails.py checks this).

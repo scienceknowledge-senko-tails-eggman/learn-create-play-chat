@@ -1,4 +1,9 @@
-"""Run the platform and its local AI in one hosted container."""
+"""
+Tools — Start in one container
+What it does: Runs the site and its local AI together on one computer.
+Branch: main
+Connects to: ./database_snapshots.py, community/server.py, Dockerfile
+"""
 import os
 from pathlib import Path
 import signal

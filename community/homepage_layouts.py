@@ -1,4 +1,9 @@
-"""Personal homepage layout customization, invite links, and community layout sync."""
+"""
+Home Pillar — Personal home pages
+What it does: Saves home page layouts, invite links, and the layouts people share.
+Branch: main
+Connects to: server.py, pillars/home/homepage-customizer.js
+"""
 import json
 import re
 import secrets

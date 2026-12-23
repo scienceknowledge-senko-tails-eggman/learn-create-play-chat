@@ -1,4 +1,9 @@
-"""GitHub sign-in and proof of ownership for moving an existing account."""
+"""
+Home Pillar — GitHub sign-in
+What it does: Signs people in with GitHub, and proves who owns an account before it moves to another device.
+Branch: main
+Connects to: people.py, server.py, pillars/home/account.js
+"""
 import base64
 import hashlib
 import json

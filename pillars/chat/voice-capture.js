@@ -1,4 +1,9 @@
-// Package microphone audio into short, fixed-length PCM frames.
+/*
+ * Chat Pillar — Microphone sound
+ * What it does: Cuts microphone sound into short pieces of the same length, ready to send for captions.
+ * Branch: pillar/chat (merges to main)
+ * Connects to: ./voice.js, community/captions.py
+ */
 class VoiceCapture extends AudioWorkletProcessor {
   constructor() {
     super();

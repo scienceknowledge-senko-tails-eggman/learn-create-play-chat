@@ -1,6 +1,8 @@
-"""Open Linux, Windows and Android windows on one shared Xfce desktop.
-Branch: pillar/create
-Connects to: stream.py, android_session.py and android_input.py
+"""
+Create Pillar — Shared cloud desktop
+What it does: Opens Linux, Windows and Android windows on one shared Xfce desktop.
+Branch: pillar/create (merges to main)
+Connects to: stream.py, android_session.py, android_input.py
 """
 import os
 from pathlib import Path

@@ -1,4 +1,9 @@
-"""Account identity, profile lookup, and short-lived community presence."""
+"""
+Home Pillar — Accounts and who is online
+What it does: Keeps profiles, finds people by name, and shows who is here now.
+Branch: main
+Connects to: identity.py, server.py, pillars/chat/presence.js
+"""
 import hashlib
 import hmac
 import json

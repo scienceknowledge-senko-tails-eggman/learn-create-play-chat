@@ -1,3 +1,9 @@
+/*
+ * Tools — Final build step
+ * What it does: Packs the scripts in dist/, makes every file small, and writes the offline file list.
+ * Branch: main
+ * Connects to: ./bundle_site.mjs, ./build_hosted_assets.py, vercel.json
+ */
 import { glob, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { build, transform } from 'esbuild';

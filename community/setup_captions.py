@@ -1,4 +1,9 @@
-"""Install the English caption runtime and verified model outside the web root."""
+"""
+Chat Pillar — Caption setup
+What it does: Downloads the English caption model, and checks it before use.
+Branch: pillar/chat (merges to main)
+Connects to: captions.py
+"""
 import hashlib
 import os
 from pathlib import Path

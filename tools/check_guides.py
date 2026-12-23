@@ -1,0 +1,109 @@
+"""
+Tools — Guide check
+What it does: Finds scripts without the short header from AGENTS.md section 7, and guides that point to files that are gone,
+              so people and AI tools never follow an old map.
+Branch: main
+Connects to: tests/test_guides.py, AGENTS.md, docs/STYLE_GUIDE.md
+"""
+import json
+import pathlib
+import re
+import subprocess
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+# Tests explain themselves with the test names, so they may leave the header out.
+SCRIPT_FOLDERS = ("api", "community", "deploy", "native", "pillars", "tools", "tests")
+SCRIPT_ENDINGS = (".js", ".mjs", ".py")
+HEADER_LINES = ("What it does:", "Branch:", "Connects to:")
+# A header sits at the top of the file, before the code starts.
+HEADER_LENGTH = 1200
+
+# Files we did not write by hand.
+OTHER_PEOPLES_FILES = {"pillars/play/games/chess-engine.js"}
+
+FILE_ENDING = r"\.(?:mjs|js|py|html|css|json|ya?ml|md|svg|sh)\b"
+# A file name with an ending we know, like ./games/puzzles.js. Names with * in them are skipped.
+FILE_NAME = re.compile(rf"(?<![\w*/.-])[\w./-]*\w{FILE_ENDING}(?!\*)")
+# The "Connects to" part of a header, up to the end of the comment.
+CONNECTS_TO = re.compile(r'Connects to:(.*?)(?:\*/|"""|\n\s*\n)', re.S)
+# A Markdown link to a file in this project: [words](path).
+MARKDOWN_LINK = re.compile(r"\]\((?!https?:|mailto:|#)([^)#\s]+)")
+# A file path with a folder, written in backticks: `tools/check_names.py`.
+MARKDOWN_PATH = re.compile(rf"`((?:[\w.-]+/)+[\w.-]+{FILE_ENDING})`")
+
+
+def tracked_files(*patterns):
+    listed = subprocess.run(
+        ["git", "ls-files", "--", *patterns], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    return [name for name in listed if (ROOT / name).is_file()]
+
+
+def script_files():
+    return [name for name in tracked_files(*SCRIPT_FOLDERS)
+            if name.endswith(SCRIPT_ENDINGS) and name not in OTHER_PEOPLES_FILES]
+
+
+def built_site_names():
+    """The build puts every pillar at the top of the site, so ./api.js means pillars/shared/api.js."""
+    names = {"activity-live.js", "computer-live.js", "voice-live.js", "terminal-install.json",
+             "vendor/three.module.js", "vendor/fflate.mjs"}
+    for name in tracked_files("pillars", "deploy/vercel"):
+        inside_folder = name.split("/", 2)[2:]
+        names.update(inside_folder)
+    return names
+
+
+def points_to_a_file(reference, written_in, site_names):
+    place = ROOT / pathlib.PurePosixPath(written_in).parent
+    if (place / reference).exists() or (ROOT / reference.lstrip("/")).exists():
+        return True
+    # Leave out ./ and ../ at the start.
+    return re.sub(r"^(?:\.{0,2}/)+", "", reference) in site_names
+
+
+def script_problems():
+    site_names = built_site_names()
+    for name in script_files():
+        header = (ROOT / name).read_text(encoding="utf-8")[:HEADER_LENGTH]
+        missing = [line for line in HEADER_LINES if line not in header]
+        if missing and name.startswith("tests/"):
+            continue
+        if missing:
+            yield f"{name}: the header needs {', '.join(missing)}"
+            continue
+        connections = CONNECTS_TO.search(header)
+        for reference in FILE_NAME.findall(connections.group(1) if connections else ""):
+            if not points_to_a_file(reference, name, site_names):
+                yield f"{name}: the header points to {reference}, which does not exist"
+
+
+def guide_problems():
+    site_names = built_site_names()
+    for name in tracked_files("*.md", "llms.txt", ".cursor", ".clinerules", ".windsurfrules"):
+        guide = (ROOT / name).read_text(encoding="utf-8")
+        for reference in MARKDOWN_LINK.findall(guide) + MARKDOWN_PATH.findall(guide):
+            if not points_to_a_file(reference, name, site_names):
+                yield f"{name}: points to {reference}, which does not exist"
+
+
+def pillar_problems():
+    """Every page has one owner, so an AI tool always knows which guide to read."""
+    pillars = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))["pillars"]
+    for pillar in pillars.values():
+        folder = pillar["folder"]
+        for page in tracked_files(f"{folder}/*.html"):
+            if page.removeprefix(folder + "/") not in pillar["pages"]:
+                yield f"pillars/pillars.json: add {page} to its pillar"
+
+
+def find_problems():
+    return [*script_problems(), *guide_problems(), *pillar_problems()]
+
+
+if __name__ == "__main__":
+    problems = find_problems()
+    print("\n".join(problems))
+    print(f"{len(problems)} guide problems", file=sys.stderr)
+    sys.exit(1 if problems else 0)

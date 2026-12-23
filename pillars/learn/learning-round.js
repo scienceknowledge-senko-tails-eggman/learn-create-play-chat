@@ -1,7 +1,8 @@
-/**
- * Shared Quiz Round Retry Helper.
- * Pillar: Learn (branch: pillar/learn).
- * Safely retries temporary 503 busy errors when two learners answer at the same time.
+/*
+ * Learn Pillar — Quiz answers that try again
+ * What it does: Sends a quiz answer again when the server is busy because two learners answered at the same time.
+ * Branch: pillar/learn (merges to main)
+ * Connects to: ./sessions.js
  */
 export async function submitSessionAction(action, sendAction, isStillOnRound) {
   if (action !== 'question' && action !== 'answer') return sendAction();

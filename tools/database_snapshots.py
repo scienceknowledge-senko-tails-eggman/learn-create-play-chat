@@ -1,4 +1,9 @@
-"""Back up local SQLite data to a private mounted bucket on an ephemeral host."""
+"""
+Tools — Database backups
+What it does: Copies the local database to private storage, for hosts that lose their files on restart.
+Branch: main
+Connects to: ./start_hosted.py
+"""
 from contextlib import closing
 import hashlib
 import logging

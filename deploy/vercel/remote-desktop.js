@@ -1,3 +1,9 @@
+/*
+ * Create Pillar — Screen of the cloud computer
+ * What it does: Connects to the cloud computer with noVNC (a remote screen library) and passes on keys and the mouse.
+ * Branch: pillar/create (merges to main)
+ * Connects to: ./computer.js, ./computer-input.js
+ */
 import RFB from '@novnc/novnc';
 
 const symbols = {

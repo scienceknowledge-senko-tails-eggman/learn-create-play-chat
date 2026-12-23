@@ -21,7 +21,7 @@ Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-pla
 | **Home** | `pillars/home/` | `main` | Separate Home section (`Town Square` with `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
 | **Learn** | `pillars/learn/` | `pillar/learn` | `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
 | **Create** | `pillars/create/` | `pillar/create` | `Create` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI`, `Cloud Apps` |
-| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each with its own menu entry |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Tetris, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each with its own menu entry |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube` |
 | **Shared** | `pillars/shared/` | `main` | Shared top/bottom bars, Look Studio/themes, API client, i18n, offline sync, accessibility |
 
@@ -36,7 +36,7 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 - **No riddles:** split clever one-liners into named steps. Give unclear numbers a named constant (`MAX_UPLOAD_BYTES`, not `3145728`). Put a short comment above every regular expression saying what it matches.
 - **Comments say why, in plain words:** explain the reason, not the line. Avoid jargon. If a technical word is needed, add a few plain words after it (for example "CORS (which sites may call this API)").
 - **Commits, PRs, and replies:** short sentences, everyday words, no unexplained short forms. Say what changed for the user first.
-- **File headers:** Keep a short 4-line header (`What it does`, `Branch`, `Connects to`) on main scripts.
+- **File headers:** Keep a short 4-line header (`What it does`, `Branch`, `Connects to`) on every script outside `tests/`. `python3 tools/check_guides.py` checks that it is there and that headers and guides only point to real files (`tests/test_guides.py`).
 - **Checked automatically:** `python3 tools/check_names.py` lists cryptic names in JavaScript and Python. The `Regression tests` check runs it (`tests/test_plain_names.py`), so a PR with cryptic names cannot merge. Fix the name; do not add it to the allowed list to get around the check.
 - See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for examples.
 
@@ -69,7 +69,7 @@ Rules for AI agents:
 1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
 2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. Pushing new commits after approval needs a new approval, unless they only bring in `main` and the PR's own file changes stay exactly the same.
    - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the community approves, even when nobody is around. Votes start the check right away.
-3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the voting rules and owner settings in `community/governance.py`, `tools/check_names.py`, or `tools/check_pr_description.py` to get around it.
+3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the voting rules and owner settings in `community/governance.py`, `tools/check_names.py`, `tools/check_guides.py`, or `tools/check_pr_description.py` to get around it.
 4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
 5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and pillars/learn/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the pillar and the guidelines you followed. `Regression tests` fails until the pillar and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
 6. **One open PR at a time.** Finish (merge or close) your PR before opening the next one, unless the person you work for asks for more. If several are open, merge them in the order they were opened, and say which one the community should vote on first.

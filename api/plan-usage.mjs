@@ -1,5 +1,9 @@
-// Public, read-only summary of how much of the GitHub Free and Vercel Hobby limits the site uses.
-// Tokens stay on the server. Only rounded totals are sent to visitors.
+/*
+ * Home Pillar — Free plan meter address
+ * What it does: Tells visitors how much of the free GitHub and Vercel plans the site uses. Secret keys stay on the server; only rounded totals are sent.
+ * Branch: main
+ * Connects to: ./_plan-usage.mjs, pillars/home/usage-meter.js
+ */
 import {
   activeLimitMultiplier,
   buildDeploymentRows,
