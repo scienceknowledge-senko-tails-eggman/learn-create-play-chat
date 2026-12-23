@@ -10,6 +10,7 @@ import hmac
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import zipfile
 
@@ -172,9 +173,40 @@ async def wait_for_vnc_port(vnc):
     await asyncio.wait_for(read_until_port(), VNC_START_SECONDS)
 
 
+def connect_files():
+    """Use one Documents folder in Linux and Wine. Android manages its own media permissions."""
+    drive = Path("/vercel/Cloud")
+    if not drive.is_mount():
+        raise RuntimeError("Private drive did not mount")
+    documents = drive / "Documents"
+    media = drive / "media"
+    # The drive root belongs to the system. Only prepare new directories on the first launch.
+    # Android's media service uses user and group 1023.
+    for folder, owner in [(documents, "ubuntu"), (media, "1023")]:
+        if folder.is_symlink():
+            raise RuntimeError("Invalid drive folder")
+        if not folder.exists():
+            subprocess.run(["sudo", "install", "-d", "-m", "0770", "-o", owner,
+                            "-g", owner, str(folder)], check=True)
+    link_documents(Path.home(), documents)
+
+
+def link_documents(home, documents):
+    # Wine and Linux open the same files without copying or syncing them.
+    (home / "Documents").symlink_to(documents)
+    wine = home / ".wine"
+    (wine / "dosdevices/s:").symlink_to(documents)
+    windows_documents = wine / "drive_c/users/ubuntu/Documents"
+    if windows_documents.is_dir() and not windows_documents.is_symlink() and not any(windows_documents.iterdir()):
+        windows_documents.rmdir()
+        windows_documents.symlink_to(documents)
+
+
 async def main():
     from websockets.asyncio.server import serve
 
+    if os.environ.get("CLOUD_FILES") == "1":
+        connect_files()
     app_name = sys.argv[1]
     if app_name in ANDROID_APPS:
         await asyncio.to_thread(android_session.start_session, app_name)

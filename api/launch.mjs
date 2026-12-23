@@ -7,11 +7,13 @@ import {
   buildNetworkPolicy,
   resolveNetworkMode,
 } from './_network-policy.mjs';
+import { fileStorage } from './_cloud-files.mjs';
 import { APPS_SNAPSHOT } from './_apps-snapshot.mjs';
 
 // Files copied into each new session; they run the app and share its screen.
 const SESSION_FILES = ['stream.py', 'android_session.py', 'android_input.py'];
-const SESSION_MILLISECONDS = 10 * 60 * 1000;
+// The hosting plan allows 45 minutes per run. Files live on a separate drive.
+export const SESSION_MILLISECONDS = 45 * 60 * 1000;
 // Android boots in about 10 seconds; allow 45 before giving up.
 const READY_WAIT_STEPS = 450;
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -83,10 +85,16 @@ export default async function launch(request, response) {
     if (sandboxes.filter(sandbox => ['pending', 'running'].includes(sandbox.status)).length >= 2) {
       return response.status(429).json({ error: 'Both app sessions are busy. Try again in a few minutes.' });
     }
+    const saved = request.body.storage === 'saved';
+    const storage = await fileStorage(request.headers.cookie, saved).catch(() => ({
+      status: 503, error: 'Could not open your private drive. Try again later or choose Temporary.',
+    }));
+    if (storage.error) return response.status(storage.status).json({ error: storage.error });
     const key = randomBytes(32).toString('hex');
     const desktop = app === 'linux-desktop';
     const snapshotId = desktop ? await readFile('deploy/apps/desktop-image.txt', 'utf8') : APPS_SNAPSHOT;
     instance = await Sandbox.create({
+      ...storage,
       name: 'shared-' + randomBytes(12).toString('hex'),
       source: { type: 'snapshot', snapshotId },
       tags: { feature: 'shared-apps', owner: digest(key), network: networkMode },
@@ -103,7 +111,7 @@ export default async function launch(request, response) {
     await instance.runCommand({
       cmd: '/usr/bin/python3',
       args: ['stream.py', app],
-      env: { APP_TOKEN: key, APP_NETWORK: networkMode },
+      env: { APP_TOKEN: key, APP_NETWORK: networkMode, CLOUD_FILES: saved ? '1' : '0' },
       detached: true,
     });
     const ready = await instance.runCommand('bash', ['-c',
@@ -111,6 +119,8 @@ export default async function launch(request, response) {
     if (ready.exitCode) throw new Error('App display failed to start');
     return response.json({
       name: instance.name,
+      saved,
+      remainingMs: instance.expiresAt ? instance.expiresAt.getTime() - Date.now() : SESSION_MILLISECONDS,
       token: key,
       network: networkMode,
       url: instance.domain(8080).replace('https:', 'wss:'),

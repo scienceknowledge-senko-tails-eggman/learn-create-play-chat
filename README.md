@@ -89,7 +89,7 @@ The home page opens on a **playable island map**. Walk with the arrow keys or WA
 - **Theme Library:** Find colour themes other people made, or save and share your own.
 - **Code, Terminal & AI:** The **Code Studio** lets beginners write and run Python, JavaScript, or web pages, draw with code, paint and add emojis on the code page, and earn XP with game-like effects and sounds (all optional). A friendly coach and the AI suggest clear names. Code **live with friends** with coloured cursors and a shared terminal. Use the terminal in the browser or on your own computer, and the **AI task helper** gives you one small step when you feel stuck.
 
-- **Cloud Apps:** Open an Ubuntu desktop with Windows and Android windows beside Code, Terminal & AI. You can also open individual Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for 10 minutes, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Closing the app deletes its files.
+- **Cloud Apps:** Open an Ubuntu desktop with Windows and Android windows beside Code, Terminal & AI. You can also open individual Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for up to 45 minutes at a time, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Sign in and choose My files to keep Documents on Linux and Windows and files in Android internal storage. Temporary sessions discard files on close.
 
 ### Play
 

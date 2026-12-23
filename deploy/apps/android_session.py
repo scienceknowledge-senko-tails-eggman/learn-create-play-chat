@@ -2,7 +2,7 @@
 
 What it does: starts Docker, boots the saved Android image, opens the chosen app,
 and copies Android screenshots into a file that x11vnc serves as the shared screen.
-Branch: pillar/chat (merges to main)
+Branch: pillar/create (merges to main)
 Connects to: stream.py, android_input.py, provision-snapshot.sh (android stage)
 """
 import os
@@ -69,9 +69,11 @@ def boot_android():
     run(["sudo", "mkdir", "-p", "/dev/binderfs"])
     if run(["sudo", "mountpoint", "-q", "/dev/binderfs"], check=False).returncode != 0:
         run(["sudo", "mount", "-t", "binder", "binder", "/dev/binderfs"])
+    # Android exposes /data/media as internal storage. Mounting only Documents is ignored.
+    storage = ["-v", "/vercel/Cloud/media:/data/media"] if os.environ.get("CLOUD_FILES") == "1" else []
     run(["sudo", "docker", "run", "-d", "--privileged", "--name", "android",
          "-v", "/dev/binderfs:/dev/binderfs", "-v", f"{FRAME_FOLDER}:/fb",
-         "-p", "127.0.0.1:5555:5555", ANDROID_IMAGE,
+         *storage, "-p", "127.0.0.1:5555:5555", ANDROID_IMAGE,
          "androidboot.redroid_gpu_mode=guest", "androidboot.use_memfd=true",
          f"androidboot.redroid_width={SCREEN_WIDTH}", f"androidboot.redroid_height={SCREEN_HEIGHT}",
          "androidboot.redroid_dpi=320"], timeout=60)

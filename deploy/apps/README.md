@@ -1,6 +1,12 @@
 # Cloud Apps sessions (Vercel Sandbox)
 
-`api/launch.mjs` starts one temporary Vercel Sandbox per session from a clean image (`SHARED_APPS_SNAPSHOT`, with a default in the code). It copies `stream.py`, `android_session.py`, and `android_input.py` in, then runs `python3 stream.py <app>`. Each session gets a random single-use token. The browser sends it over TLS to the sandbox and uses it to close the session or change its network access. Guests see the host's LiveKit stream. Sessions end after ten minutes.
+`api/launch.mjs` starts one temporary Vercel Sandbox per session from a clean image (`SHARED_APPS_SNAPSHOT`, with a default in the code). It copies `stream.py`, `android_session.py`, and `android_input.py` in, then runs `python3 stream.py <app>`. Each session gets a random single-use token. The browser sends it over TLS to the sandbox and uses it to close the session or change its network access. Guests see the host's LiveKit stream. Sessions end after 45 minutes. A warning appears five minutes before the end.
+
+## Saved files
+
+My files uses a 1 GiB Vercel Drive per signed-in account. The launcher verifies the session on the server. Only one running sandbox can mount the drive at a time. Linux and Wine share Documents (S: in Wine). Android keeps its own /data/media folder. Apps, running processes and unsaved changes are temporary. A guest controlling a shared screen can access the same files as the host, so use Temporary to share a clean session.
+
+The Hobby plan has 15 GiB of provisioned drive space. If a drive cannot open, the launcher reports the problem and leaves the choice to use Temporary to the person.
 
 ## Linux desktop
 
