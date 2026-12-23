@@ -4170,5 +4170,20 @@
   "That card does not fit. Match the color, the number or the sign.": "这张牌不能出。颜色、数字或符号要相同。",
   "Computer {number}": "电脑 {number}",
   "Match the color, the number or the sign of the top card. The first player with no cards wins.": "出一张与最上面的牌颜色、数字或符号相同的牌。最先出完牌的玩家获胜。",
-  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "出一张与最上面的牌颜色、数字或符号相同的牌。最先出完牌的玩家获胜。只剩一张牌时请按“最后一张！”，否则要再摸 2 张。"
+  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "出一张与最上面的牌颜色、数字或符号相同的牌。最先出完牌的玩家获胜。只剩一张牌时请按“最后一张！”，否则要再摸 2 张。",
+  "Previous vote": "上一个投票",
+  "Next vote": "下一个投票",
+  "Vote {number} of {count}": "第 {number} 个投票，共 {count} 个",
+  "Owner tools": "所有者工具",
+  "Nothing needs a vote right now. These are the newest changes.": "现在没有需要投票的内容。这些是最新的更改。",
+  "Live · Applied": "已上线 · 已应用",
+  "Approved · Live": "已通过 · 已上线",
+  "Approved · Syncing": "已通过 · 正在更新",
+  "In Progress · Deploying": "进行中 · 正在部署",
+  "In Progress · Voting": "进行中 · 投票中",
+  "Owner Backup Approval": "所有者备用批准",
+  "Confirming Approval": "正在确认通过",
+  "Confirming Rejection": "正在确认否决",
+  "Closed · Vote Open": "已关闭 · 投票仍开放",
+  "Denied": "未通过"
 }

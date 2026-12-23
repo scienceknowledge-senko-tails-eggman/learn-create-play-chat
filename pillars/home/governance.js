@@ -1,6 +1,6 @@
 /*
  * Home Pillar — Votes, the heart of the Town Square
- * What it does: Shows proposed site changes, lets people signed in with GitHub vote and
+ * What it does: Shows one proposed site change in the middle and the others around it, lets people signed in with GitHub vote and
  * confirm after the timer, holds a discussion under each change, and shows the public history.
  * The community decides: 10 approvals, or most of 3+ voters after 7 days. The owner can only
  * pause a change for safety, with a public reason.
@@ -10,8 +10,13 @@
 
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { motionIsReduced } from './motion.js';
 
 const REFRESH_INTERVAL_MS = 120000;
+// This many votes fit in the row under the main one. Open votes are always shown, even when there are more.
+const VOTES_IN_ROW = 6;
+// Votes that still need people come first. Everything else keeps its order, newest first.
+const STATUS_ORDER = { in_progress: 1, paused: 2 };
 
 function makeElement(tag, text, className) {
   const node = document.createElement(tag);
@@ -60,6 +65,13 @@ function kindLabel(proposal) {
   return t('Site change');
 }
 
+function placeInLine(proposal) {
+  if (proposal.githubState === 'merged') return 3;
+  return proposal.confirming ? 0 : STATUS_ORDER[proposal.status] || 3;
+}
+
+const isOpen = (proposal) => placeInLine(proposal) < 2;
+
 function renderVoterGroup(label, voters, chipClass) {
   const row = makeElement('div', undefined, 'voter-group');
   row.append(makeElement('span', `${label} (${voters.length}):`, 'voter-group-label'));
@@ -102,6 +114,7 @@ function mountGovernance(root) {
   let sessionReady = false;
   let busyId = null;
   let finalizePending = false;
+  let ownerToolsAreOpen = false;
   const openDetailsIds = new Set();
   const openCommentIds = new Set();
   // Comments and unsent drafts survive the regular refresh, which redraws every card.
@@ -109,6 +122,8 @@ function mountGovernance(root) {
   const commentDrafts = new Map();
   const pauseDrafts = new Map();
   const countdownNodes = new Map();
+  // The vote in the middle. It starts with one that still needs this person's vote.
+  let mainId = null;
 
   const rules = makeElement('details', undefined, 'vote-rules');
   const summary = makeElement('summary', t('How voting works'));
@@ -129,7 +144,14 @@ function mountGovernance(root) {
   filter.setAttribute('aria-label', t('Filter votes'));
   const statusLine = makeElement('p', t('Loading votes…'), 'governance-status');
   statusLine.setAttribute('role', 'status');
-  const listWrap = makeElement('div', undefined, 'governance-list');
+  const listWrap = makeElement('div', undefined, 'vote-stage');
+  const picker = makeElement('div', undefined, 'vote-picker');
+  picker.setAttribute('role', 'group');
+  picker.setAttribute('aria-label', t('All votes'));
+  const position = makeElement('span', undefined, 'vote-position');
+  position.setAttribute('role', 'status');
+  const stepper = makeElement('div', undefined, 'vote-stepper');
+  stepper.append(makeStepButton(-1), position, makeStepButton(1));
   const historyWrap = makeElement('div', undefined, 'governance-history');
   historyWrap.hidden = true;
 
@@ -155,9 +177,11 @@ function mountGovernance(root) {
   refreshButton.addEventListener('click', () => {
     loadGovernance({ fresh: true }).catch(() => {});
   });
-  toolbar.append(filter, refreshButton, signInLink, proposeLink);
-  body.append(toolbar, statusLine, listWrap, historyWrap);
-  root.replaceChildren(heading, body, rules);
+  toolbar.append(filter, refreshButton, signInLink);
+  const bottom = makeElement('div', undefined, 'vote-bottom');
+  bottom.append(rules, proposeLink);
+  body.append(toolbar, statusLine, listWrap, stepper, picker, historyWrap);
+  root.replaceChildren(heading, body, bottom);
 
   async function ensureSession() {
     if (sessionReady) return;
@@ -259,13 +283,15 @@ function mountGovernance(root) {
       }
     });
     if (!details.open) return details;
+    const inside = makeElement('div', undefined, 'proposal-inside');
+    details.append(inside);
 
     if (!cached) {
-      details.append(makeElement('p', t('Loading comments…'), 'governance-log-detail'));
+      inside.append(makeElement('p', t('Loading comments…'), 'governance-log-detail'));
       return details;
     }
     if (cached.error) {
-      details.append(makeElement('p', cached.error, 'governance-log-detail'));
+      inside.append(makeElement('p', cached.error, 'governance-log-detail'));
       return details;
     }
     const list = makeElement('ul', undefined, 'proposal-comment-list');
@@ -286,12 +312,12 @@ function mountGovernance(root) {
       list.append(item);
     }
     if (!cached.length) list.append(makeElement('li', t('No comments yet. Start the conversation.'), 'governance-log-detail'));
-    details.append(list);
+    inside.append(list);
 
     if (!latestData?.canVote) {
       const signIn = makeElement('a', t('Sign in with GitHub to join the discussion'));
       signIn.href = './account.html';
-      details.append(signIn);
+      inside.append(signIn);
       return details;
     }
     const form = makeElement('form', undefined, 'proposal-comment-form');
@@ -310,7 +336,7 @@ function mountGovernance(root) {
       if (!box.value.trim()) return;
       sendComment(proposal.id, '/api/square/comments', { proposal: proposal.id, body: box.value }).catch(() => {});
     });
-    details.append(form);
+    inside.append(form);
     return details;
   }
 
@@ -403,171 +429,254 @@ function mountGovernance(root) {
     return box;
   }
 
-  function renderProposalCard(proposal, isOwner) {
-    const card = makeElement('article', undefined, 'proposal-card');
+  function renderVoteButton(proposal, vote) {
+    const approves = vote === 'approve';
+    const chosen = proposal.myVote === vote;
+    const count = approves ? proposal.approvals : proposal.rejections;
+    const percent = approves ? proposal.approvalPct : proposal.rejectionPct;
+    const button = makeElement('button', undefined, `vote-btn is-${vote}${chosen ? ' is-active' : ''}`);
+    button.type = 'button';
+    button.dataset.keepFocus = vote;
+    button.setAttribute('aria-pressed', String(chosen));
+    button.disabled = !proposal.canVote || !latestData?.canVote || busyId === proposal.id;
+    const fill = makeElement('span', undefined, 'vote-btn-fill');
+    fill.style.width = `${percent}%`;
+    const mark = approves ? '✓' : '✕';
+    button.append(
+      fill,
+      makeElement('span', `${chosen ? `${mark} ` : ''}${t(approves ? 'Approve' : 'Reject')}`, 'vote-btn-top'),
+      makeElement('span', `${count}/${proposal.threshold} · ${percent}%`, 'vote-btn-sub'),
+    );
+    button.addEventListener('click', () => {
+      handleVote(proposal, vote).catch(() => {});
+    });
+    return button;
+  }
 
+  function renderHead(proposal) {
     const head = makeElement('div', undefined, 'proposal-head');
     const badges = makeElement('div', undefined, 'proposal-badges');
     badges.append(
       makeElement('span', kindLabel(proposal), 'proposal-badge is-kind'),
-      makeElement('span', proposal.statusLabel || proposal.status, `proposal-badge is-${proposal.status}`),
+      makeElement('span', t(proposal.statusLabel || proposal.status), `proposal-badge is-${proposal.status}`),
     );
     if (proposal.overrodeOwner) {
       badges.append(makeElement('span', t('Community Override'), 'proposal-badge is-override'));
     }
     head.append(badges);
-
-    const title = makeElement('h3', proposal.title, 'proposal-title');
-    title.dir = 'auto';
-
-    const attribution = makeElement('p', proposal.attribution?.label || t('Community member'), 'proposal-attribution');
-
-    card.append(head, title, attribution);
-    if (proposal.summary) {
-      const summary = makeElement('p', proposal.summary.length > 180 ? `${proposal.summary.slice(0, 177)}…` : proposal.summary, 'proposal-summary');
-      summary.dir = 'auto';
-      card.append(summary);
+    const githubUrl = safeGitHubUrl(proposal.githubUrl);
+    if (githubUrl) {
+      const link = makeElement('a', `${t('Follow on GitHub')} ↗`, 'proposal-link');
+      link.href = githubUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      head.append(link);
     }
+    return head;
+  }
 
-    if (proposal.pauseReason) {
-      const pauseNote = makeElement('p', `${t('Paused for safety')}: ${proposal.pauseReason}`, 'proposal-pause-note');
-      pauseNote.dir = 'auto';
-      card.append(pauseNote);
-    }
-
-    if (proposal.confirming && proposal.confirmUntil) {
-      card.append(renderCountdownBox(proposal));
-    }
-
+  function renderProgress(proposal) {
     const rollout = makeElement('div', undefined, 'proposal-rollout');
-    const rolloutRow = makeElement('div', undefined, 'proposal-rollout-row');
-    rolloutRow.append(
+    const words = makeElement('div', undefined, 'proposal-rollout-row');
+    words.append(
       makeElement('span', proposal.syncNote || proposal.stage, 'proposal-stage'),
       makeElement('span', `${proposal.progressPct}%`, 'proposal-pct'),
     );
     const meter = makeElement('div', undefined, 'proposal-meter');
     meter.setAttribute('role', 'progressbar');
-    meter.setAttribute('aria-label', `${proposal.title} progress`);
+    meter.setAttribute('aria-label', proposal.title);
     meter.setAttribute('aria-valuemin', '0');
     meter.setAttribute('aria-valuemax', '100');
     meter.setAttribute('aria-valuenow', String(proposal.progressPct));
     const fill = makeElement('div', undefined, `proposal-meter-fill is-${proposal.status}`);
     fill.style.width = `${proposal.progressPct}%`;
     meter.append(fill);
-    rollout.append(rolloutRow, meter);
-    card.append(rollout);
+    rollout.append(words, meter);
+    return rollout;
+  }
 
-    const votes = makeElement('div', undefined, 'proposal-votes');
-    const approveButton = makeElement('button', undefined, `vote-btn is-approve${proposal.myVote === 'approve' ? ' is-active' : ''}`);
-    approveButton.type = 'button';
-    const mayVote = proposal.canVote && Boolean(latestData?.canVote);
-    approveButton.disabled = !mayVote || busyId === proposal.id;
-    const approveFill = makeElement('span', undefined, 'vote-btn-fill');
-    approveFill.style.width = `${proposal.approvalPct}%`;
-    approveButton.append(
-      approveFill,
-      makeElement('span', `${proposal.myVote === 'approve' ? '✓ ' : ''}${t('Approve')}`, 'vote-btn-top'),
-      makeElement('span', `${proposal.approvals}/${proposal.threshold} · ${proposal.approvalPct}%`, 'vote-btn-sub'),
-    );
-    approveButton.addEventListener('click', () => {
-      handleVote(proposal, 'approve').catch(() => {});
-    });
-
-    const rejectButton = makeElement('button', undefined, `vote-btn is-reject${proposal.myVote === 'reject' ? ' is-active' : ''}`);
-    rejectButton.type = 'button';
-    rejectButton.disabled = !mayVote || busyId === proposal.id;
-    const rejectFill = makeElement('span', undefined, 'vote-btn-fill');
-    rejectFill.style.width = `${proposal.rejectionPct}%`;
-    rejectButton.append(
-      rejectFill,
-      makeElement('span', `${proposal.myVote === 'reject' ? '✕ ' : ''}${t('Reject')}`, 'vote-btn-top'),
-      makeElement('span', `${proposal.rejections}/${proposal.threshold} · ${proposal.rejectionPct}%`, 'vote-btn-sub'),
-    );
-    rejectButton.addEventListener('click', () => {
-      handleVote(proposal, 'reject').catch(() => {});
-    });
-
-    votes.append(approveButton, rejectButton);
-    card.append(votes);
-
+  function renderVoteLog(proposal) {
     const logs = Array.isArray(proposal.logs) ? proposal.logs : [];
     const details = makeElement('details', undefined, 'proposal-details');
-    if (openDetailsIds.has(proposal.id)) details.open = true;
+    details.open = openDetailsIds.has(proposal.id);
     details.addEventListener('toggle', () => {
       if (details.open) openDetailsIds.add(proposal.id);
       else openDetailsIds.delete(proposal.id);
     });
-    details.append(
-      makeElement(
-        'summary',
-        `${t('Vote log & history')} (${proposal.approvals} ${t('approved')} · ${proposal.rejections} ${t('rejected')} · ${logs.length} ${t('events')})`,
-      ),
-    );
-    const votersWrap = makeElement('div', undefined, 'proposal-voters');
-    votersWrap.append(
+    const voters = makeElement('div', undefined, 'proposal-voters');
+    voters.append(
       renderVoterGroup(t('Approved by'), proposal.approvers || [], 'is-approve'),
       renderVoterGroup(t('Rejected by'), proposal.rejectors || [], 'is-reject'),
     );
-    details.append(votersWrap);
-    if (logs.length) {
-      details.append(renderLogList(logs, false));
-    }
-    if (isOwner && proposal.githubState !== 'merged' && !proposal.finalOutcome) {
-      card.append(renderOwnerBackup(proposal));
-    }
+    const note = proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized');
+    const inside = makeElement('div', undefined, 'proposal-inside');
+    inside.append(voters, renderLogList(logs, false), makeElement('p', note, 'governance-log-detail'));
+    details.append(makeElement('summary', `${t('Vote log & history')} (${logs.length})`), inside);
+    return details;
+  }
 
-    card.append(details, renderComments(proposal));
+  function renderOwnerTools(proposal) {
+    const details = makeElement('details', undefined, 'proposal-owner');
+    details.open = ownerToolsAreOpen;
+    details.addEventListener('toggle', () => { ownerToolsAreOpen = details.open; });
+    details.append(makeElement('summary', t('Owner tools')), renderOwnerBackup(proposal));
+    return details;
+  }
 
-    const footer = makeElement('div', undefined, 'proposal-footer');
-    footer.append(makeElement('span', proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized')));
-    const ghUrl = safeGitHubUrl(proposal.githubUrl);
-    if (ghUrl) {
-      const link = makeElement('a', `${t('Follow on GitHub')} →`);
-      link.href = ghUrl;
-      link.target = '_blank';
-      link.rel = 'noopener noreferrer';
-      footer.append(link);
+  /* The vote in the middle, with everything a person needs to decide. */
+  function renderMainVote(proposal) {
+    const card = makeElement('article', undefined, 'proposal-card is-main');
+    const title = makeElement('h3', proposal.title, 'proposal-title');
+    title.dir = 'auto';
+    card.append(renderHead(proposal), title,
+      makeElement('p', proposal.attribution?.label || t('Community member'), 'proposal-attribution'));
+    if (proposal.summary) {
+      const summaryText = makeElement('p', proposal.summary.replaceAll(/\*\*|`/g, ''), 'proposal-summary');
+      summaryText.dir = 'auto';
+      card.append(summaryText);
     }
-    card.append(footer);
+    if (proposal.pauseReason) {
+      const pauseNote = makeElement('p', `${t('Paused for safety')}: ${proposal.pauseReason}`, 'proposal-pause-note');
+      pauseNote.dir = 'auto';
+      card.append(pauseNote);
+    }
+    if (proposal.confirming && proposal.confirmUntil) card.append(renderCountdownBox(proposal));
+
+    const votes = makeElement('div', undefined, 'proposal-votes');
+    votes.append(renderVoteButton(proposal, 'approve'), renderVoteButton(proposal, 'reject'));
+    card.append(votes, renderProgress(proposal));
+
+    // These stay closed until someone wants them, so the vote fits on one screen.
+    const more = makeElement('div', undefined, 'proposal-more');
+    more.append(renderComments(proposal), renderVoteLog(proposal));
+    if (latestData?.isOwner && proposal.githubState !== 'merged' && !proposal.finalOutcome) {
+      more.append(renderOwnerTools(proposal));
+    }
+    card.append(more);
     return card;
   }
 
-  function renderProposals() {
-    countdownNodes.clear();
-    const proposals = latestData?.proposals || [];
-    signInLink.hidden = !latestData || Boolean(latestData.canVote);
+  // --- Moving between votes ---
 
-    if (activeFilter === 'history') {
-      listWrap.hidden = true;
-      historyWrap.hidden = false;
-      const historyLogs = latestData?.historyLogs || [];
-      historyWrap.replaceChildren();
-      if (!historyLogs.length) {
-        statusLine.textContent = t('No site change history logs recorded yet.');
-        return;
-      }
-      statusLine.textContent = t('Full reference log of site changes, approvals, rejections, and mid-vote switches.');
-      historyWrap.append(renderLogList(historyLogs, true));
+  function shownProposals() {
+    const proposals = latestData?.proposals || [];
+    const matching = proposals
+      .filter((item) => activeFilter === 'all' || item.status === activeFilter)
+      .sort((first, second) => placeInLine(first) - placeInLine(second));
+    return matching.slice(0, Math.max(VOTES_IN_ROW, matching.filter(isOpen).length));
+  }
+
+  /* After the last vote comes the first one again, so there is a vote on both sides. */
+  function neighborOf(shown, index, step) {
+    return shown[(index + step + shown.length) % shown.length];
+  }
+
+  function makeStepButton(step) {
+    const button = makeElement('button', step < 0 ? '←' : '→', 'vote-step');
+    button.type = 'button';
+    button.setAttribute('aria-label', t(step < 0 ? 'Previous vote' : 'Next vote'));
+    button.addEventListener('click', () => {
+      const shown = shownProposals();
+      const next = neighborOf(shown, shown.findIndex((item) => item.id === mainId), step);
+      if (next) showVote(next.id, step);
+    });
+    return button;
+  }
+
+  /* step is -1 or 1, so the card can slide in from the side it came from. */
+  function showVote(id, step) {
+    mainId = id;
+    renderProposals();
+    if (motionIsReduced()) return;
+    const fromSide = step * (document.documentElement.dir === 'rtl' ? -1 : 1);
+    listWrap.querySelector('.is-main')?.animate(
+      [{ transform: `translateX(${fromSide * 60}px) scale(.96)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }],
+      { duration: 240, easing: 'ease-out' },
+    );
+  }
+
+  /* A neighbor of the main vote, faded behind it. */
+  function renderNeighbor(proposal, step) {
+    const side = step < 0 ? 'previous' : 'next';
+    if (!proposal) return makeElement('span', undefined, `vote-neighbor is-${side} is-empty`);
+    const button = makeElement('button', undefined, `vote-neighbor is-${side}`);
+    button.type = 'button';
+    button.dataset.keepFocus = side;
+    button.setAttribute('aria-label', `${t(step < 0 ? 'Previous vote' : 'Next vote')}: ${proposal.title}`);
+    const title = makeElement('strong', proposal.title);
+    title.dir = 'auto';
+    button.append(makeElement('span', kindLabel(proposal), 'proposal-badge is-kind'), title);
+    button.addEventListener('click', () => showVote(proposal.id, step));
+    return button;
+  }
+
+  function renderPick(proposal, step) {
+    const button = makeElement('button', undefined, 'vote-pick');
+    button.type = 'button';
+    button.dataset.keepFocus = proposal.id;
+    if (!step) button.setAttribute('aria-current', 'true');
+    const title = makeElement('strong', proposal.title);
+    title.dir = 'auto';
+    const state = makeElement('span', undefined, 'vote-pick-state');
+    state.append(makeElement('span', kindLabel(proposal)), makeElement('span', `✓ ${proposal.approvals} · ✕ ${proposal.rejections}`));
+    const needsVote = isOpen(proposal) && !proposal.myVote;
+    const badge = needsVote ? t('Open') : t(proposal.statusLabel || proposal.status);
+    button.append(state, title, makeElement('span', badge, `proposal-badge is-${proposal.status}`));
+    button.addEventListener('click', () => { if (step) showVote(proposal.id, Math.sign(step)); });
+    return button;
+  }
+
+  function showVotes(shown) {
+    const main = shown.find((item) => item.id === mainId)
+      || shown.find((item) => isOpen(item) && !item.myVote) || shown[0];
+    mainId = main.id;
+    const index = shown.indexOf(main);
+    const previous = shown.length > 2 ? neighborOf(shown, index, -1) : null;
+    const next = shown.length > 1 ? neighborOf(shown, index, 1) : null;
+    listWrap.replaceChildren(renderNeighbor(previous, -1), renderMainVote(main), renderNeighbor(next, 1));
+    picker.replaceChildren(...shown.map((item, place) => renderPick(item, place - index)));
+    picker.hidden = stepper.hidden = shown.length < 2;
+    const place = t('Vote {number} of {count}', { number: index + 1, count: shown.length });
+    if (position.textContent !== place) position.textContent = place;
+    // Bring the small card into view inside its own row, without moving the page.
+    const current = picker.children[index];
+    picker.scrollLeft += current.getBoundingClientRect().left - picker.getBoundingClientRect().left
+      - (picker.clientWidth - current.offsetWidth) / 2;
+  }
+
+  function showHistory() {
+    const historyLogs = latestData?.historyLogs || [];
+    historyWrap.replaceChildren();
+    if (!historyLogs.length) {
+      statusLine.textContent = t('No site change history logs recorded yet.');
       return;
     }
+    statusLine.textContent = t('Full reference log of site changes, approvals, rejections, and mid-vote switches.');
+    historyWrap.append(renderLogList(historyLogs, true));
+  }
 
-    listWrap.hidden = false;
-    historyWrap.hidden = true;
-    const visible = activeFilter === 'all'
-      ? proposals
-      : proposals.filter((item) => item.status === activeFilter);
-
-    listWrap.replaceChildren();
-    if (!visible.length) {
-      statusLine.textContent = proposals.length
+  function renderProposals() {
+    // Everything is drawn again, so the keyboard goes back to the same button after that.
+    const focused = root.contains(document.activeElement) ? document.activeElement.dataset.keepFocus : undefined;
+    countdownNodes.clear();
+    signInLink.hidden = !latestData || Boolean(latestData.canVote);
+    const isHistory = activeFilter === 'history';
+    historyWrap.hidden = !isHistory;
+    const shown = isHistory ? [] : shownProposals();
+    listWrap.hidden = picker.hidden = stepper.hidden = !shown.length;
+    if (isHistory) {
+      showHistory();
+      return;
+    }
+    if (!shown.length) {
+      statusLine.textContent = latestData?.proposals?.length
         ? t('No changes match this filter right now.')
         : t('No active site changes yet. Submit a feature request or bug report in Feedback or open a GitHub PR to start a community vote.');
       return;
     }
-    statusLine.textContent = '';
-    for (const proposal of visible.slice(0, 8)) {
-      listWrap.append(renderProposalCard(proposal, Boolean(latestData?.isOwner)));
-    }
+    statusLine.textContent = activeFilter === 'all' && !shown.some(isOpen) ? t('Nothing needs a vote right now. These are the newest changes.') : '';
+    showVotes(shown);
+    if (focused) root.querySelector(`[data-keep-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
 
   function tickCountdowns() {

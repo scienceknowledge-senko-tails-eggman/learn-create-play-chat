@@ -4170,5 +4170,20 @@
   "That card does not fit. Match the color, the number or the sign.": "Essa carta não serve. Combine a cor, o número ou o símbolo.",
   "Computer {number}": "Computador {number}",
   "Match the color, the number or the sign of the top card. The first player with no cards wins.": "Combine a cor, o número ou o símbolo da carta de cima. Quem ficar sem cartas primeiro ganha.",
-  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "Combine a cor, o número ou o símbolo da carta de cima. Quem ficar sem cartas primeiro ganha. Aperte “Última carta!” quando restar só uma, ou você pega mais 2."
+  "Match the color, the number or the sign of the top card. The first player with no cards wins. Press “Last card!” when you have one card left, or you take 2 more.": "Combine a cor, o número ou o símbolo da carta de cima. Quem ficar sem cartas primeiro ganha. Aperte “Última carta!” quando restar só uma, ou você pega mais 2.",
+  "Previous vote": "Votação anterior",
+  "Next vote": "Próxima votação",
+  "Vote {number} of {count}": "Votação {number} de {count}",
+  "Owner tools": "Ferramentas do proprietário",
+  "Nothing needs a vote right now. These are the newest changes.": "Nada precisa de votos agora. Estas são as mudanças mais recentes.",
+  "Live · Applied": "No ar · Aplicada",
+  "Approved · Live": "Aprovada · No ar",
+  "Approved · Syncing": "Aprovada · Atualizando",
+  "In Progress · Deploying": "Em andamento · Publicando",
+  "In Progress · Voting": "Em andamento · Votação aberta",
+  "Owner Backup Approval": "Aprovação reserva do proprietário",
+  "Confirming Approval": "Confirmando a aprovação",
+  "Confirming Rejection": "Confirmando a rejeição",
+  "Closed · Vote Open": "Fechada · Votação aberta",
+  "Denied": "Recusada"
 }
