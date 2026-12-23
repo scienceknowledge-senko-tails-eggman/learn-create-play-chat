@@ -432,6 +432,8 @@ html[data-no-world] .world-map { min-height: 0; gap: 26px; padding-block: 34px; 
 }
 @media (max-width: 520px) {
   .place-tile.is-big { display: flex; min-width: 0; padding: 9px 4px 8px; gap: 5px; border-width: 3px; border-radius: 20px; font-size: 1.16rem; }
+  /* Spanish, French and Portuguese names are long, so they need smaller letters to fit. */
+  .place-tile.is-big:is(:lang(es), :lang(fr), :lang(pt)) { font-size: min(.95rem, 3.8vw); }
   .place-tile.is-big .place-icon { width: 42px; height: 42px; }
   .place-tile.is-big small { display: none; }
 }

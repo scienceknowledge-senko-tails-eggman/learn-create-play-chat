@@ -158,7 +158,7 @@ export function createScenePlayer(root, saved, files) {
       transport.play().catch(() => transport.stop());
     }
   }, 'scene-play');
-  play.setAttribute('aria-label', t('Play'));
+  play.setAttribute('aria-label', t('Play project'));
   const line = makeElement('input');
   Object.assign(line, { type: 'range', min: 0, max: project.seconds, step: 0.05, value: 0 });
   line.setAttribute('aria-label', t('Time'));
@@ -179,7 +179,7 @@ export function createScenePlayer(root, saved, files) {
   transport = createTransport({
     getProject: () => project, compositor, sound,
     onTime(time) { line.value = time; now.textContent = `${clock(time)} / ${clock(project.seconds)}`; },
-    onStop() { play.textContent = '▶'; play.setAttribute('aria-label', t('Play')); },
+    onStop() { play.textContent = '▶'; play.setAttribute('aria-label', t('Play project')); },
   });
   // A still from the middle says more than an empty first frame.
   if (still) transport.paint();

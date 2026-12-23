@@ -6,7 +6,7 @@
  * Connects to: ./custom-look.js, ./theme.js, and every pillar HTML page.
  */
 import { buildGraphicsPanel } from './graphics-panel.js';
-import { t } from './i18n.js';
+import { localizeStatic, t } from './i18n.js';
 import { revealPanel } from './scroll-panel.js';
 import {
   applyCustomLook,
@@ -311,8 +311,8 @@ function mountHomeStages() {
   stageBar.className = 'home-stage-bar';
 
   const picker = document.createElement('select');
-  picker.setAttribute('aria-label', 'Home view');
-  for (const stage of HOME_STAGES) picker.append(new Option(stage.label, stage.id));
+  picker.setAttribute('aria-label', t('Home view'));
+  for (const stage of HOME_STAGES) picker.append(new Option(t(stage.label), stage.id));
   picker.addEventListener('change', () => applyStage(picker.value, true));
   let activeStage = readInitialStage();
 
@@ -631,6 +631,7 @@ function createLookStudioDialog() {
   }
 
   dialog.append(head, tabBar, body);
+  localizeStatic(dialog);
   document.body.append(dialog);
 
   dialog.addEventListener('click', event => {
@@ -699,7 +700,7 @@ function createQuickJumpItem(item, selected, onHover) {
 
   const tag = document.createElement('span');
   tag.className = 'quick-jump-tag';
-  tag.textContent = PILLAR_LABELS[item.pillar] || item.pillar;
+  tag.textContent = t(PILLAR_LABELS[item.pillar] || 'Home');
 
   if (item.icon) link.append(item.icon.cloneNode(true));
   link.append(title, tag);
@@ -760,7 +761,7 @@ function createQuickJumpDialog() {
     if (!state.filtered.length) {
       const empty = document.createElement('p');
       empty.className = 'quick-jump-empty';
-      empty.textContent = 'No features matched your search.';
+      empty.textContent = t('No features matched your search.');
       list.append(empty);
       return;
     }
@@ -811,6 +812,7 @@ function createQuickJumpDialog() {
   }
 
   dialog.append(head, pills, list, foot);
+  localizeStatic(dialog);
   document.body.append(dialog);
 
   input.addEventListener('input', renderResults);

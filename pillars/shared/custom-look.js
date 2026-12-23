@@ -3,8 +3,9 @@
  * What it does: Saves and applies custom wallpapers, surface skins, card
  * animations, and the 3/4/5-color custom theme builder.
  * Branch: main (Shared core used by all 5 pillars)
- * Connects to: ./workspace.js, ./theme.js
+ * Connects to: ./workspace.js, ./theme.js, ./i18n.js
  */
+import { t } from './i18n.js';
 
 const LOOK_KEY = 'lcpc:custom-look';
 const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
@@ -258,7 +259,7 @@ export function buildWallpaperPanel(lookState, onChange) {
   removePhotoButton.addEventListener('click', () => {
     safeWrite(WALLPAPER_IMAGE_KEY, null);
     if (lookState.wallpaper === 'photo') lookState.wallpaper = 'none';
-    status.textContent = 'Photo removed.';
+    status.textContent = t('Photo removed.');
     onChange();
   });
 
@@ -270,18 +271,18 @@ export function buildWallpaperPanel(lookState, onChange) {
     const file = fileInput.files?.[0];
     fileInput.value = '';
     if (!file) return;
-    status.textContent = 'Saving photo…';
+    status.textContent = t('Saving photo…');
     try {
       const dataUrl = await compressImageFile(file);
       if (!safeWrite(WALLPAPER_IMAGE_KEY, dataUrl)) {
-        status.textContent = 'Photo is too big for browser storage. Try a smaller picture.';
+        status.textContent = t('Photo is too big for browser storage. Try a smaller picture.');
         return;
       }
       lookState.wallpaper = 'photo';
-      status.textContent = 'Photo wallpaper applied! Saved on this device.';
+      status.textContent = t('Photo wallpaper applied! Saved on this device.');
       onChange();
     } catch (error) {
-      status.textContent = error?.message || 'Could not use that photo.';
+      status.textContent = t(error?.message || 'Could not use that photo.');
     }
   });
 
@@ -333,8 +334,8 @@ export function buildWallpaperPanel(lookState, onChange) {
     removePhotoButton.hidden = !hasPhoto;
     blurRange.value = String(lookState.blur);
     dimRange.value = String(lookState.dim);
-    blurText.textContent = `Photo blur: ${lookState.blur}px`;
-    dimText.textContent = `Photo fade (helps reading): ${lookState.dim}%`;
+    blurText.textContent = t('Photo blur: {amount}px', { amount: lookState.blur });
+    dimText.textContent = t('Photo fade (helps reading): {amount}%', { amount: lookState.dim });
   };
 
   return { panel, sync };
@@ -494,7 +495,7 @@ export function buildCustomColorBuilder() {
   applyButton.textContent = 'Apply my colors';
   applyButton.addEventListener('click', () => {
     const detail = {
-      name: nameInput.value.trim() || 'My Theme',
+      name: nameInput.value.trim() || t('My Theme'),
       canvas: canvasP.input.value,
       surface: surfaceP.input.value,
       accent: accentP.input.value,
@@ -502,7 +503,7 @@ export function buildCustomColorBuilder() {
     if (colorCount >= 4) detail.secondary = secondaryP.input.value;
     if (colorCount >= 5) detail.extra = extraP.input.value;
     window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', { detail }));
-    status.textContent = 'Your custom colors are now active!';
+    status.textContent = t('Your custom colors are now active!');
   });
 
   const moreButton = document.createElement('button');

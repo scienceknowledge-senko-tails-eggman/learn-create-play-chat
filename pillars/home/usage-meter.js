@@ -2,8 +2,9 @@
  * Home Pillar — Free plan meter
  * What it does: Shows everyone how much of the free GitHub and Vercel plans the site uses. Each card flips over to show simple options for when they are not enough.
  * Branch: main
- * Connects to: ./index.html, api/plan-usage.mjs
+ * Connects to: ./index.html, ./i18n.js, api/plan-usage.mjs
  */
+import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
 
 const USAGE_URL = './usage/live';
@@ -30,10 +31,11 @@ const CARDS = [
   { key: 'vercel', title: 'Vercel Hobby plan', hint: 'The website and its server code', footnote: 'Other bars count the last 30 days. The site pauses if any of them reaches 100%.' },
 ];
 
+// Text is translated here, so callers can pass plain English.
 function makeElement(tag, className, text) {
   const element = document.createElement(tag);
   if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
+  if (text !== undefined) element.textContent = t(text);
   return element;
 }
 
@@ -56,13 +58,17 @@ function formatUsedOfLimit(row) {
   const used = formatAmount(row.used, row.unit);
   const limit = formatAmount(row.limit, row.unit);
   const sameUnit = row.unit && used.endsWith(` ${row.unit}`);
-  return `${sameUnit ? used.slice(0, -row.unit.length - 1) : used} of ${limit}`;
+  return t('{used} of {limit}', { used: sameUnit ? used.slice(0, -row.unit.length - 1) : used, limit });
 }
 
 function formatPercent(percent) {
-  if (percent >= 100) return 'Full';
+  if (percent >= 100) return t('Full');
   if (percent > 0 && percent < 1) return '<1%';
   return `${Math.round(percent)}%`;
+}
+
+function formatTime(moment) {
+  return new Date(moment).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
 function countUp(label, target) {
@@ -95,16 +101,16 @@ function renderRow(row) {
 
   const track = makeElement('div', 'usage-track');
   track.setAttribute('role', 'meter');
-  track.setAttribute('aria-label', row.name);
+  track.setAttribute('aria-label', t(row.name));
   track.setAttribute('aria-valuemin', '0');
   track.setAttribute('aria-valuemax', '100');
   track.setAttribute('aria-valuenow', String(Math.min(100, Math.round(row.percent))));
-  track.setAttribute('aria-valuetext', `${formatPercent(row.percent)} used: ${formatUsedOfLimit(row)}`);
+  track.setAttribute('aria-valuetext', t('{percent} used: {amount}', { percent: formatPercent(row.percent), amount: formatUsedOfLimit(row) }));
   const fill = makeElement('div', `usage-fill is-${levelFor(row.percent)}`);
   track.append(fill);
 
-  let noteText = row.note ? `${formatUsedOfLimit(row)}. ${row.note}` : formatUsedOfLimit(row);
-  if (row.freesAt) noteText += ` By this count, a slot opens at ${new Date(row.freesAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })} (Vercel’s own count can differ).`;
+  let noteText = row.note ? `${formatUsedOfLimit(row)}. ${t(row.note)}` : formatUsedOfLimit(row);
+  if (row.freesAt) noteText += ` ${t('By this count, a slot opens at {time} (Vercel’s own count can differ).', { time: formatTime(row.freesAt) })}`;
   const amounts = makeElement('p', 'usage-row-note', noteText);
   item.append(top, track, amounts);
 
@@ -146,9 +152,9 @@ function renderCard(card, service) {
   const front = makeElement('div', 'usage-face');
   if (service?.available) {
     const top = busiest(service.rows);
-    front.append(makeElement('p', `usage-card-summary is-${levelFor(top)}`, `Busiest limit: ${formatPercent(top)}`));
+    front.append(makeElement('p', `usage-card-summary is-${levelFor(top)}`, t('Busiest limit: {percent}', { percent: formatPercent(top) })));
     if (service.paused) {
-      front.append(makeElement('p', 'usage-card-summary is-high', `New deploys are paused by Vercel: "${service.paused}" The live site keeps working.`));
+      front.append(makeElement('p', 'usage-card-summary is-high', t('New deploys are paused by Vercel: "{reason}" The live site keeps working.', { reason: service.paused })));
     }
     const list = makeElement('ul', 'usage-rows');
     list.append(...service.rows.map(renderRow));
@@ -169,7 +175,7 @@ function renderCard(card, service) {
     const showBack = back.hidden;
     back.hidden = !showBack;
     front.hidden = showBack;
-    flipButton.textContent = showBack ? 'Back to usage' : 'If we need more';
+    flipButton.textContent = t(showBack ? 'Back to usage' : 'If we need more');
     flipButton.setAttribute('aria-expanded', String(showBack));
     section.classList.remove('is-flipping');
     void section.offsetWidth;
@@ -194,7 +200,7 @@ function renderMeter(root, summary) {
   const liveDot = makeElement('span', 'usage-live-dot');
   liveDot.setAttribute('aria-hidden', 'true');
   updated.append(liveDot, document.createTextNode(
-    `Live · updated ${new Date(summary.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+    t('Live · updated {time}', { time: formatTime(summary.updatedAt) }),
   ));
   header.append(titles, updated);
   const cards = makeElement('div', 'usage-cards');
@@ -225,7 +231,7 @@ function startMeter() {
     } catch {
       // Keep the last good numbers. With none yet (offline, or a host without the usage API), stay hidden.
       const updated = root.querySelector('.usage-updated');
-      if (updated) updated.lastChild.textContent = 'Could not refresh · showing the last numbers';
+      if (updated) updated.lastChild.textContent = t('Could not refresh · showing the last numbers');
     }
   };
   const schedule = () => {
