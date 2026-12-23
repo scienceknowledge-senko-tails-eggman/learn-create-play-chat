@@ -109,7 +109,7 @@ export function createStudio(root, { project: first, kind = 'video', files, onCh
   const now = makeElement('span', '0:00', 'studio-clock');
   function showPlay() {
     play.textContent = transport?.playing ? '⏸' : '▶';
-    play.setAttribute('aria-label', t(transport?.playing ? 'Pause' : 'Play'));
+    play.setAttribute('aria-label', t(transport?.playing ? 'Pause' : 'Play project'));
   }
   async function togglePlay() {
     if (transport.playing) transport.stop();

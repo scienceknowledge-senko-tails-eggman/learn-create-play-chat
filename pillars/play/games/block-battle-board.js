@@ -113,7 +113,7 @@ export function createPlayerArea({ name, press, release }) {
     list.append(pair);
   }
   const nextBox = makeElement('div', 'block-battle-box');
-  nextBox.append(makeElement('span', '', t('Next')), next);
+  nextBox.append(makeElement('span', '', t('Next up')), next);
   const keptBox = makeElement('div', 'block-battle-box');
   keptBox.append(makeElement('span', '', t('Kept')), kept);
   side.append(nextBox, keptBox, list);

@@ -83,7 +83,7 @@ function render() {
     const select = document.createElement('button');
     select.type = 'button';
     select.className = 'tool-button';
-    select.textContent = t('Play');
+    select.textContent = t('Play music');
     select.addEventListener('click', () => play(track));
     const remove = document.createElement('button');
     remove.type = 'button';

@@ -106,7 +106,7 @@ function render() {
     control.display.toggleAttribute('data-music-playing', !!playing && !blocked());
     control.play.hidden = isGuest || !!provider;
     control.play.disabled = !canPlay() || blocked();
-    control.play.textContent = t(nativePlaying() ? 'Pause' : 'Play');
+    control.play.textContent = t(nativePlaying() ? 'Pause' : 'Play music');
     control.listen.hidden = !isGuest;
     control.listen.disabled = !remoteTrack || blocked();
     control.listen.textContent = t(listening ? 'Mute room music' : 'Listen to room music');

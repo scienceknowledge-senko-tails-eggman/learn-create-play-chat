@@ -254,7 +254,7 @@ export function blockBattleController({ stage, announce, configureActions }) {
     const [first, ...others] = seats;
     for (const seat of others) seat.area.showCover(t('Ready'));
     if (online()) first.area.showCover(t('Waiting to start'));
-    else first.area.showCover('', bigButton('Start', start));
+    else first.area.showCover('', bigButton('Start game', start));
   }
 
   // --- Online match ---
@@ -373,8 +373,9 @@ export function blockBattleController({ stage, announce, configureActions }) {
     mode: () => playMode,
     instructions: () => playMode === 'local'
       ? 'Player 1: A and D move, W turns, S goes down, Space drops, E keeps. Player 2: arrow keys, Enter drops, / keeps. Clear 2 or more rows together to send rows to your friend.'
-      : 'Arrow keys move and turn. Space drops the piece. C keeps it for later. Or use the buttons under the board.'
-        + (online() ? ' Clear 2 or more rows together to send rows to a rival.' : ' P pauses.'),
+      : online()
+        ? 'Arrow keys move and turn. Space drops the piece. C keeps it for later. Or use the buttons under the board. Clear 2 or more rows together to send rows to a rival.'
+        : 'Arrow keys move and turn. Space drops the piece. C keeps it for later. Or use the buttons under the board. P pauses.',
     changed(value) {
       if (online()) blockBattleRoom.giveUp();
       playMode = value;
@@ -387,7 +388,7 @@ export function blockBattleController({ stage, announce, configureActions }) {
       showReady();
       showOnline();
       configureActions({ canShare: false, canRestart: !online() });
-      if (!online()) announce('Press Start when you are ready.');
+      if (!online()) announce('Press Start game when you are ready.');
     },
     /* Runs when the person opens another game. */
     leave() {
