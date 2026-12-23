@@ -45,6 +45,15 @@
     <section class="tool-card computer-card">
       <form id="computer-boot" novalidate>
         <fieldset class="network-policy">
+          <legend>Files</legend>
+          <div class="network-options">
+            <label><input type="radio" name="storage" value="saved" disabled> <span><strong>My files · 1 GiB</strong><small>Resume on another device with the same account. One session at a time.</small></span></label>
+            <label><input type="radio" name="storage" value="temporary" checked> <span><strong>Temporary</strong><small>Start fresh without access to saved files. Closing discards this session’s work.</small></span></label>
+          </div>
+          <p id="storage-login"><a href="./account.html">Sign in</a> to keep files.</p>
+          <p id="storage-help" hidden>Save to Documents in Linux or Windows (also drive S:). Android keeps its own internal storage files. Apps and anyone you give control to can access your files. Choose Temporary for an untrusted app or guest.</p>
+        </fieldset>
+        <fieldset class="network-policy">
           <legend>Network access</legend>
           <div class="network-options">
             <label><input type="radio" name="network" value="auto" checked> <span><strong>App default</strong><small>Offline, except Firefox and F-Droid use the safe allowlist</small></span></label>
@@ -57,7 +66,7 @@
         <section class="app-section" aria-labelledby="linux-title">
           <h2 id="linux-title">Linux desktop <small>Ubuntu 26.04 LTS · Xfce</small></h2>
           <button type="submit" class="primary" value="linux-desktop" data-platform="linux"><strong>Open desktop</strong></button>
-          <p>Open Files, Text editor, Terminal, Windows apps and an Android phone together. Choose Both panels to use Code, Terminal &amp; AI too. Files disappear after 10 minutes or when you close the desktop.</p>
+          <p>Open Files, Text editor, Terminal, Windows apps and an Android phone together. Choose Both panels to use Code, Terminal &amp; AI too.</p>
         </section>
         <section class="app-section" aria-labelledby="windows-apps-title">
           <h2 id="windows-apps-title">Windows apps <small>Wine 10</small></h2>
@@ -89,7 +98,7 @@
           <label>APK file <input id="apk-file" type="file" accept=".apk,application/vnd.android.package-archive"></label>
           <button type="submit" class="primary" value="apk" data-platform="android"><strong>Install and open</strong></button>
         </details>
-        <p>Apps run in temporary Vercel sessions for up to 10 minutes. Closing the app discards its files. The Android screen updates about 7 times a second.</p>
+        <p>Each run lasts up to 45 minutes. Save in the app before closing. Open the app again with My files to continue. Unsaved edits, installed apps and open windows do not carry over. The Android screen updates about 7 times a second.</p>
       </form>
       <div class="tool-actions">
         <button id="computer-stop" type="button" class="tool-button" hidden>Close app</button>
@@ -107,6 +116,7 @@
           </select>
         </label>
       </div>
+      <p id="file-status" role="status" hidden></p>
       <p id="computer-status" role="status"></p>
       <div id="computer-surface" aria-label="Cloud app display" aria-describedby="computer-keys" hidden>
         <div id="remote-display" hidden></div>

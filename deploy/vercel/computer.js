@@ -1,3 +1,4 @@
+import { request } from '../../pillars/shared/api.js';
 import { t } from '../../pillars/shared/i18n.js';
 import { connectDesktop } from './remote-desktop.js';
 import { createComputerInput, hasKey } from './computer-input.js';
@@ -33,13 +34,55 @@ function appRequest(data) {
   });
 }
 
-function releaseLaunch() {
-  if (!activeLaunch) return;
+const savedFiles = form.querySelector('[value="saved"]');
+const fileStatus = root.querySelector('#file-status');
+const WARNING_MS = 5 * 60 * 1000;
+let warningTimer;
+let storageChosen = false;
+form.addEventListener('change', event => {
+  if (event.target.name === 'storage') storageChosen = true;
+});
+
+async function checkStorage() {
+  const session = await request('/api/session', {}).catch(() => null);
+  if (!session) {
+    // A failed account check must never silently turn a saved session into a temporary one.
+    if (!storageChosen) form.querySelector('[value="temporary"]').checked = false;
+    root.querySelector('#storage-login').textContent = t('Could not check your account. Reload or choose Temporary.');
+    return;
+  }
+  const signedIn = session.account === true;
+  savedFiles.disabled = !signedIn;
+  if (signedIn && !storageChosen) savedFiles.checked = true;
+  root.querySelector('#storage-login').hidden = signedIn;
+  root.querySelector('#storage-help').hidden = !signedIn;
+}
+const storageReady = checkStorage();
+
+function showStorage(launch) {
+  fileStatus.hidden = false;
+  const hint = launch.saved
+    ? t('My files · Save in Documents on Linux or Windows, or internal storage on Android.')
+    : t('Temporary · Files disappear when this session ends.');
+  fileStatus.textContent = hint;
+  warningTimer = setTimeout(() => {
+    fileStatus.textContent = t('Less than five minutes left. Save your work now.') + ' ' + hint;
+  }, Math.max(0, launch.remainingMs - WARNING_MS));
+}
+
+async function releaseLaunch() {
+  clearTimeout(warningTimer);
+  fileStatus.hidden = true;
+  if (!activeLaunch) return true;
   const { name, token } = activeLaunch;
   activeLaunch = undefined;
-  void appRequest({ app: 'close', name, token }).catch(() => {});
+  const response = await appRequest({ app: 'close', name, token }).catch(() => null);
+  return response?.ok || response?.status === 404;
 }
 window.addEventListener('pagehide', releaseLaunch);
+window.addEventListener('storage', event => {
+  if (event.key === 'lcpc:account-change') location.reload();
+});
 
 const watch = root.querySelector('#computer-watch');
 const hints = root.querySelector('#computer-keys');
@@ -81,8 +124,8 @@ function render() {
 }
 
 async function stopComputer() {
-  releaseLaunch();
-  if (!machine) return;
+  const closing = releaseLaunch();
+  if (!machine) return closing;
   const session = machine;
   input?.release(localIdentity);
   for (const identity of guestsWithInput.keys()) input?.release(identity);
@@ -95,6 +138,7 @@ async function stopComputer() {
   root.dispatchEvent(new Event('computer-stopped'));
   render();
   await session.destroy().catch(() => {});
+  return closing;
 }
 
 const waitFor = milliseconds => new Promise(resolve => { setTimeout(resolve, milliseconds); });
@@ -167,17 +211,24 @@ form.addEventListener('submit', async event => {
   setStatus('Opening ' + title + '…');
   render();
   try {
-    const response = await appRequest({ app, network });
+    await storageReady;
+    const storage = form.querySelector('input[name="storage"]:checked')?.value;
+    if (!storage) {
+      setStatus('Reload to check your account or choose Temporary.');
+      return;
+    }
+    const response = await appRequest({ app, network, storage });
     const result = await response.json();
     if (!response.ok) {
       setStatus(result.error || 'Could not start the app.');
       return;
     }
     activeLaunch = result;
+    showStorage(result);
     const session = connectDesktop(desktop, result.url, result.token, () => {
       if (machine === session && ready) {
         void stopComputer();
-        setStatus('App session ended.');
+        setStatus(result.saved ? 'Session ended. Reopen with My files to continue.' : 'Temporary session ended.');
       }
     });
     machine = session;
@@ -232,8 +283,15 @@ networkSelect?.addEventListener('change', async () => {
   }
 });
 stop.addEventListener('click', async () => {
-  await stopComputer();
-  setStatus('App closed.');
+  const saved = activeLaunch?.saved;
+  booting = true;
+  setStatus('Closing app…');
+  const closed = await stopComputer();
+  booting = false;
+  render();
+  if (!closed) setStatus('Could not confirm closing. The session may still be running.');
+  else if (saved) setStatus('App closed. Reopen with My files to continue.');
+  else setStatus('Temporary session closed.');
 });
 
 function canInput() {

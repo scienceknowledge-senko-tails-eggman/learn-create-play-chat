@@ -50,6 +50,23 @@ class CloudAppsStreamTests(unittest.TestCase):
         self.assertIn('data-workspace-view="both"', page)
         self.assertIn('id="cloud-editor"', page)
 
+    def test_documents_return_in_linux_and_wine_on_a_fresh_desktop(self):
+        with tempfile.TemporaryDirectory() as folder:
+            documents = Path(folder) / "saved"
+            documents.mkdir()
+            for session in ["first", "second"]:
+                home = Path(folder) / session
+                wine = home / ".wine"
+                (wine / "dosdevices").mkdir(parents=True)
+                windows = wine / "drive_c/users/ubuntu/Documents"
+                windows.mkdir(parents=True)
+                stream.link_documents(home, documents)
+                if session == "first":
+                    (home / "Documents/example.txt").write_text("Saved")
+                else:
+                    self.assertEqual((windows / "example.txt").read_text(), "Saved")
+                    self.assertEqual((wine / "dosdevices/s:/example.txt").read_text(), "Saved")
+
     def test_windows_apps_run_under_wine(self):
         self.assertEqual(
             stream.build_windows_command("windows-notepad-plus-plus"),

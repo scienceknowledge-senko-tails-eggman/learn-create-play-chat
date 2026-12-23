@@ -66,3 +66,41 @@ test('parseExtraDomains sanitizes, deduplicates, and validates wildcard hostname
   assert.ok(new Set(DEFAULT_ALLOWLIST_DOMAINS).has('f-droid.org'));
   assert.equal(Object.keys(APP_CATALOG).length, 13);
 });
+
+test('private files use only the verified account and follow it across devices', async () => {
+  const { verifiedDriveName } = await import('../api/_cloud-files.mjs');
+  const account = (scope, signedIn = true) => async (url, options) => {
+    assert.equal(new URL(url).pathname, '/api/session');
+    assert.equal(options.redirect, 'error');
+    assert.ok(!options.headers.Cookie.includes('unrelated'));
+    return Response.json({ scope, account: signedIn });
+  };
+  const first = 'one_step_session=a_first; unrelated=skip';
+  const second = 'one_step_session=a_second';
+  const same = account('a'.repeat(64));
+  const name = await verifiedDriveName(first, same);
+  assert.ok(name.startsWith('files-'));
+  assert.equal(await verifiedDriveName(second, same), name);
+  assert.notEqual(await verifiedDriveName(first, account('b'.repeat(64))), name);
+  assert.equal(await verifiedDriveName(first, account('a'.repeat(64), false)), null);
+  assert.equal(await verifiedDriveName(first, account('invalid')), null);
+  assert.equal(await verifiedDriveName(undefined, same), null);
+});
+
+test('temporary sessions never mount drives and private sessions fail closed', async () => {
+  const { fileStorage } = await import('../api/_cloud-files.mjs');
+  const { SESSION_MILLISECONDS } = await import('../api/launch.mjs');
+  assert.equal(SESSION_MILLISECONDS, 45 * 60 * 1000);
+  assert.deepEqual(await fileStorage('', false, assert.fail), {});
+  assert.equal((await fileStorage('', true, () => null)).status, 401);
+  const drive = { region: 'iad1' };
+  const drives = { getOrCreate({ name, maxSize }) {
+    assert.equal(name, 'verified');
+    assert.equal(maxSize, 1024 ** 3);
+    return drive;
+  } };
+  const open = () => fileStorage('cookie', true, () => 'verified', drives);
+  assert.equal((await open()).mounts['/vercel/Cloud'], drive);
+  drive.currentSessionId = 'in-use';
+  assert.equal((await open()).status, 409);
+});
