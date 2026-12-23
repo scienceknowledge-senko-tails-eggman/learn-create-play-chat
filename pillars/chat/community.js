@@ -6,6 +6,7 @@
  * Connects to: /api/rooms, ./voice.js, ./helper-ai.js, ./api.js
  */
 
+import { roomDrafts, insertAtCursor } from './room-drafts.js';
 import { appLanguage, t } from './i18n.js';
 import { request } from './api.js';
 import { destinationFor, isElsewhere, readPublicRooms, savePublicRooms } from './public-rooms.js';
@@ -231,13 +232,102 @@ byId('copy-destination').addEventListener('click', async () => {
   }
 });
 
+const directoryButton = byId('choose-room');
+const latest = byId('latest');
+const idea = byId('idea');
+const campfire = byId('campfire');
+const prompts = [
+  'What game would you love to play together?',
+  'What made you smile today?',
+  'If we built a world together, what would you add first?',
+  'What song would you play around the fire?',
+  'What’s something you’d like to learn this week?',
+];
+let nextPrompt = 0;
+// Keep unfinished text in this tab only, separate for each conversation.
+const drafts = roomDrafts(messageInput);
+const gestures = new Set();
+
+function showDirectory(open) {
+  directoryButton.setAttribute('aria-expanded', String(open));
+  byId('room-directory').classList.toggle('is-open', open);
+}
+directoryButton.addEventListener('click', () => showDirectory(directoryButton.getAttribute('aria-expanded') !== 'true'));
+
+function insertText(text) {
+  messageInput.focus();
+  if (!insertAtCursor(messageInput, text)) {
+    helperStatus.textContent = t('Make space in your message first.');
+  }
+}
+
+function suggestIdea() {
+  byId('use-idea').textContent = t(prompts[nextPrompt]);
+  nextPrompt = (nextPrompt + 1) % prompts.length;
+  idea.hidden = false;
+  byId('use-idea').focus();
+}
+
+for (const button of [campfire, byId('suggest'), byId('next-idea')]) button.addEventListener('click', suggestIdea);
+byId('close-idea').addEventListener('click', () => {
+  idea.hidden = true;
+  byId('suggest').focus();
+});
+byId('use-idea').addEventListener('click', () => {
+  insertText(byId('use-idea').textContent);
+  idea.hidden = true;
+});
+for (const button of composer.querySelectorAll('[data-gesture]')) {
+  gestures.add(button.dataset.gesture);
+  button.addEventListener('click', () => insertText(button.dataset.gesture));
+}
+messageInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
+    event.preventDefault();
+    composer.requestSubmit();
+  }
+});
+
+// Longer posts need the full height of the scene on a phone.
+const SHORT_POST_LENGTH = 90;
+const FOLLOW_DISTANCE = 85;
+function nearLatest() {
+  return messageList.scrollHeight - messageList.scrollTop - messageList.clientHeight < FOLLOW_DISTANCE;
+}
+function catchUp() {
+  messageList.scrollTop = messageList.scrollHeight;
+  latest.hidden = true;
+}
+latest.addEventListener('click', () => {
+  catchUp();
+  messageList.focus({ preventScroll: true });
+});
+messageList.addEventListener('scroll', () => {
+  if (!latest.hidden && nearLatest()) latest.hidden = true;
+}, { passive: true });
+
+function focusRoom() {
+  showDirectory(false);
+  const title = byId('room-title');
+  title.focus({ preventScroll: true });
+  if (isElsewhere(current) || matchMedia('(max-width: 760px)').matches) {
+    title.closest('.room-panel').scrollIntoView({ block: 'start' });
+  }
+}
+
 function openRoom(id, moveFocus = false) {
   const room = rooms.find((item) => item.id === id);
   if (moveFocus && (room?.provider || location.hash.startsWith('#room='))) {
     const fragment = room?.provider ? '#room=' + encodeURIComponent(room.id) : '';
     history.replaceState(history.state, '', location.pathname + location.search + fragment);
   }
-  if (current?.id === room?.id) return;
+  if (current?.id === room?.id) {
+    if (!room) showDirectory(true);
+    else if (moveFocus) focusRoom();
+    return;
+  }
+  latest.hidden = true;
+  idea.hidden = true;
   resetVoice();
   clearTimeout(refreshTimer);
   idleMessagePolls = 0;
@@ -263,20 +353,23 @@ function openRoom(id, moveFocus = false) {
   byId('room-chat-heading').hidden = !hasVoice;
   byId('helper-modes').hidden = !individual;
   helperMode.value = individual ? 'step' : '';
-  messageInput.value = '';
+  drafts.open(current?.id);
+  campfire.hidden = needsSignIn || individual;
+  byId('suggest').hidden = individual;
   messageInput.placeholder = individual ? t('What are you trying to do?') : t('Write a message…');
   emptyChat.textContent = individual ? t('Ask for a small first step or a question to help you get started.') : t('Start the conversation.');
   updateComposerNote();
   helperStatus.textContent = '';
   if (current && !isElsewhere(current)) refreshMessages(version).catch(report);
-  if (moveFocus) {
-    byId('room-title').focus({ preventScroll: true });
-    if (isElsewhere(room)) byId('external-room').closest('.room-panel').scrollIntoView({ block: 'nearest' });
-  }
+  if (!room) showDirectory(true);
+  else if (moveFocus) focusRoom();
 }
 
 function showMessages(messages) {
-  const nearBottom = messageList.scrollHeight - messageList.scrollTop - messageList.clientHeight < 85;
+  if (!messages.length) return;
+  const nearBottom = nearLatest();
+  const incoming = document.createDocumentFragment();
+  const initial = !messageCursor;
   for (const message of messages) {
     if (message.id <= messageCursor) continue;
     messageCursor = message.id;
@@ -287,7 +380,10 @@ function showMessages(messages) {
     stamp.dateTime = new Date(message.created).toISOString();
     const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
       : message.kind === 'helper' ? t(message.author) : message.author;
-    meta.append(node('strong', author));
+    const avatar = node('span', undefined, 'buddy');
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.dataset.colour = String((author.codePointAt(0) + author.length) % 4);
+    meta.append(avatar, node('strong', author));
     if (['discord', 'telegram'].includes(message.kind)) {
       const badge = node('span', hostNames[message.kind], 'host-badge');
       badge.dataset.provider = message.kind;
@@ -300,11 +396,23 @@ function showMessages(messages) {
     meta.append(stamp);
     if (message.presence) meta.append(node('span', t(message.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
     const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
+    if (!composer.hidden && current.kind !== 'individual') {
+      const respond = node('button', t('Reply'), 'respond');
+      respond.type = 'button';
+      respond.addEventListener('click', () => insertText('@' + (message.handle || message.author) + ' '));
+      meta.append(respond);
+    }
     entry.append(meta, node('p', body, 'message-body'));
-    messageList.append(entry);
+    if (body.length > SHORT_POST_LENGTH || body.includes('\n')) entry.classList.add('long-message');
+    if (gestures.has(body)) entry.classList.add('gesture');
+    if (!initial) entry.classList.add('arriving');
+    incoming.append(entry);
   }
+  if (!incoming.childElementCount) return;
+  messageList.append(incoming);
   updateMessageFocus();
-  if (nearBottom) messageList.scrollTop = messageList.scrollHeight;
+  if (nearBottom) catchUp();
+  else latest.hidden = false;
 }
 
 let pollFailures = 0;
@@ -386,9 +494,10 @@ composer.addEventListener('submit', launch(async (event) => {
   try {
     const { messages } = await (mode ? reply(message, mode, roomDetails)
       : request(messagePath(current), { ...roomDetails, message }));
+    drafts.sent(roomDetails.room, submittedValue);
     if (version === activeVersion) {
       showMessages(messages);
-      if (messageInput.value === submittedValue) messageInput.value = '';
+      catchUp();
       messageInput.focus();
     }
   } catch (error) {

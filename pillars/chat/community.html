@@ -46,8 +46,9 @@
       <div class="community-heading-row">
         <div>
           <h1>Room Hub</h1>
-          <p>Find a conversation here, on Discord or on Telegram.</p>
+
         </div>
+        <button id="choose-room" type="button" class="secondary" aria-controls="room-directory" aria-expanded="false">Rooms</button>
         <button type="button" class="secondary" id="toggle-commons-world" aria-controls="community-world-section" aria-expanded="false">Show 3D World</button>
       </div>
     </div>
@@ -77,23 +78,23 @@
       </div>
     </section>
 
-    <div class="hub-toolbar">
-      <div class="hub-hosts" role="group" aria-label="Filter rooms by host">
-        <button type="button" data-host="all" aria-pressed="true">All rooms</button>
-        <button type="button" data-host="site" aria-pressed="false">Here</button>
-        <button type="button" data-host="discord" aria-pressed="false">Discord</button>
-        <button type="button" data-host="telegram" aria-pressed="false">Telegram</button>
-      </div>
-      <button class="secondary" id="refresh-directory" type="button">Refresh rooms</button>
-    </div>
-    <p id="directory-note" role="status" hidden></p>
     <p class="community-status" id="community-status" role="status"></p>
     <div class="community-layout">
-      <aside class="room-sidebar" aria-label="Community rooms">
+      <aside id="room-directory" class="room-sidebar" aria-label="Community rooms">
         <div class="sidebar-top">
           <h2>Rooms</h2>
           <label class="hidden-toggle"><input id="show-hidden" type="checkbox"> Show hidden rooms</label>
         </div>
+        <div class="hub-toolbar">
+          <div class="hub-hosts" role="group" aria-label="Filter rooms by host">
+            <button type="button" data-host="all" aria-pressed="true">All rooms</button>
+            <button type="button" data-host="site" aria-pressed="false">Here</button>
+            <button type="button" data-host="discord" aria-pressed="false">Discord</button>
+            <button type="button" data-host="telegram" aria-pressed="false">Telegram</button>
+          </div>
+          <button class="secondary" id="refresh-directory" type="button">Refresh rooms</button>
+        </div>
+        <p id="directory-note" role="status" hidden></p>
         <section class="room-section" aria-labelledby="shared-heading">
           <h3 id="shared-heading">Shared chat</h3>
           <div id="shared-rooms" class="room-list"></div>
@@ -181,8 +182,43 @@
         </div>
         <div class="text-room" id="text-room" hidden>
           <h3 class="room-chat-heading" id="room-chat-heading" hidden>Room chat</h3>
-          <div class="message-list" id="messages" role="log" aria-label="Messages">
-            <p class="room-empty" id="empty-chat"></p>
+          <div class="camp">
+            <svg class="camp-landscape" viewBox="0 0 800 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <defs>
+                <path id="camp-pine" d="M0 0 -20 44H-11L-32 80H-17L-40 120H40L17 80H32L11 44H20Z"/>
+                <path id="camp-star" d="M0 -7 2 -2 7 0 2 2 0 7 -2 2 -7 0 -2 -2Z"/>
+              </defs>
+              <g fill="#fff1ae">
+                <path d="M616 23a29 29 0 1 0 36 39 32 32 0 0 1-36-39"/>
+                <use href="#camp-star" x="102" y="66"/><use href="#camp-star" x="516" y="44"/>
+                <use href="#camp-star" x="716" y="26"/><use href="#camp-star" x="291" y="84"/>
+              </g>
+              <path fill="#6350a8" d="M0 159 106 81 189 157 233 123 353 195 537 114 576 137 701 73 800 148V260H0Z"/>
+              <path fill="#392f79" d="M0 84 193 171 253 150 371 206 612 144 694 156 800 85V260H0Z"/>
+              <g fill="#231f56">
+                <use href="#camp-pine" x="51" y="68"/><use href="#camp-pine" x="119" y="126"/>
+                <use href="#camp-pine" x="668" y="112"/><use href="#camp-pine" x="738" y="62"/>
+                <path d="M0 151Q400 267 800 152V260H0Z"/>
+              </g>
+              <g fill="#141637">
+                <use href="#camp-pine" x="161" y="140"/><use href="#camp-pine" x="617" y="140"/>
+                <path d="M0 244Q400 184 800 244V260H0Z"/>
+              </g>
+            </svg>
+            <div class="message-list" id="messages" role="log" aria-label="Messages">
+              <p class="room-empty" id="empty-chat"></p>
+            </div>
+            <button class="latest" id="latest" type="button" hidden>↓ New messages</button>
+            <div class="camp-circle" aria-hidden="true">
+              <span class="buddy"></span><span class="buddy"></span>
+            </div>
+            <button id="campfire" type="button" aria-label="Suggest a conversation starter" title="Suggest a conversation starter" hidden>
+              <svg viewBox="0 0 80 80" aria-hidden="true">
+                <path stroke="#bd6546" stroke-width="11" stroke-linecap="round" d="M16 70 64 60M16 60 64 70"/>
+                <path fill="#ff7045" d="M40 63Q9 61 22 25L29 34Q43 21 36 4Q55 13 54 34L61 25Q71 61 40 63"/>
+                <path fill="#ffdb58" d="M40 63Q20 56 40 28Q65 58 40 63"/>
+              </svg>
+            </button>
           </div>
           <p class="composer-note" id="bridge-sign-in" hidden>You can read this room. <a href="./account.html">Sign in to send messages</a>.</p>
           <form class="composer" id="composer">
@@ -196,7 +232,19 @@
               <button class="ai-provider-button" id="ai-provider" type="button">AI provider</button>
               <a href="./computer.html">Cloud Apps</a>
             </div>
-            <label for="message-input">Your message</label>
+            <div class="camp-tools">
+              <label for="message-input">Your message</label>
+              <button type="button" data-gesture="👋" aria-label="Wave">👋</button>
+              <button type="button" data-gesture="👏" aria-label="Applaud">👏</button>
+              <button type="button" data-gesture="💜" aria-label="Heart">💜</button>
+              <button type="button" data-gesture="😂" aria-label="Laugh">😂</button>
+              <button type="button" id="suggest">✦ Idea</button>
+            </div>
+            <div id="idea" hidden>
+              <button type="button" id="use-idea"></button>
+              <button type="button" id="next-idea" aria-label="Another idea">↻</button>
+              <button type="button" id="close-idea" aria-label="Close">×</button>
+            </div>
             <div class="compose-row">
               <textarea id="message-input" rows="2" maxlength="1500" required></textarea>
               <button class="primary" type="submit">Send <span aria-hidden="true">→</span></button>
