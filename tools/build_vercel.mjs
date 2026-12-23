@@ -97,19 +97,24 @@ const assetPaths = pack.filter(path => !path.endsWith('.html'));
 await runInBatches(assetPaths, BUILD_BATCH_SIZE, async path => {
   revisions[path] = await fileRevision(path);
 });
+// Adds a version to stylesheet and picture links, so browsers fetch a file again when it changes.
+// Menu icons are links like "./game-icons.svg#chess": the version goes before the "#".
+function addVersions(page) {
+  return page.replace(/(href|src)="((?:[.][/]|[.][.][/][.][.][/])([^"?#]+[.](?:css|png|webp|svg|ico)))(#[^"]*)?"/g,
+    (original, attribute, link, file, part = '') => {
+      const revision = revisions['/' + file];
+      return revision ? `${attribute}="${link}?v=${revision}${part}"` : original;
+    });
+}
 const htmlPaths = pack.filter(path => path.endsWith('.html'));
 await runInBatches(htmlPaths, BUILD_BATCH_SIZE, async path => {
   const file = packDiskMap.get(path);
-  const page = await readFile(file, 'utf8');
-  // Match relative stylesheets and images in the page.
-  const versioned = page.replace(/(href|src)="([.][/][^"?#]+[.](?:css|png|webp|svg|ico))"/g,
-    (original, attribute, asset) => {
-      const revision = revisions[asset.slice(1)];
-      return revision ? `${attribute}="${asset}?v=${revision}"` : original;
-    });
-  await writeFile(file, versioned);
+  await writeFile(file, addVersions(await readFile(file, 'utf8')));
   revisions[path] = await fileRevision(path);
 });
+// The Godot page is not saved for offline use, but it has the same menus.
+const godotPage = 'dist/games/godot/index.html';
+await writeFile(godotPage, addVersions(await readFile(godotPage, 'utf8')));
 const hash = createHash('sha256').update(worker).update(vercelConfig);
 for (const file of pack) {
   hash.update(file).update(revisions[file]);
