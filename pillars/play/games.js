@@ -1,9 +1,9 @@
 /*
- * Play Pillar — Games Room (Chess, Block Battle, Sudoku, Solitaire)
+ * Play Pillar — Games Room (Chess, Block Battle, Color Clash, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls,
  * built-in hints, and optional AI opponent moves.
  * Branch: pillar/play (merges to main)
- * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js, ./games/block-battle.js
+ * Connects to: ./games/chess-engine.js, ./games/chess-ai.js, ./games/puzzles.js, ./games/block-battle.js, ./games/color-clash.js
  */
 
 import { t } from './i18n.js';
@@ -12,6 +12,7 @@ import { computerMove } from './games/chess-ai.js';
 import { newSeed, validSeed, sudoku, sudokuPeers, deal, suits, pile, matching,
   moveCards, drawCard, cardHint } from './games/puzzles.js';
 import { blockBattleController } from './games/block-battle.js';
+import { colorClashController } from './games/color-clash.js';
 
 const get = (id) => document.getElementById(id);
 const board = get('game-board');
@@ -31,7 +32,8 @@ const undo = get('undo');
 const hint = get('hint');
 const share = get('share-game');
 const restart = get('new-game');
-const blockBattleStage = get('block-battle');
+// These games have their own play area instead of the shared board.
+const ownStages = { 'block-battle': get('block-battle'), 'color-clash': get('color-clash') };
 const shareField = get('share-field');
 const shareUrl = get('game-url');
 const shareStatus = get('share-status');
@@ -467,10 +469,11 @@ function solitaireController(challenge) {
   return instance;
 }
 
-const labels = { chess: 'Chess', 'block-battle': 'Block Battle', sudoku: 'Sudoku', solitaire: 'Solitaire' };
+const labels = { chess: 'Chess', 'block-battle': 'Block Battle', 'color-clash': 'Color Clash', sudoku: 'Sudoku', solitaire: 'Solitaire' };
 const builders = {
   chess: chessController,
-  'block-battle': () => blockBattleController({ stage: blockBattleStage, announce, configureActions }),
+  'block-battle': () => blockBattleController({ stage: ownStages['block-battle'], announce, configureActions }),
+  'color-clash': () => colorClashController({ stage: ownStages['color-clash'], announce, configureActions }),
   sudoku: sudokuController, 
   solitaire: solitaireController,
 };
@@ -487,14 +490,14 @@ function showWebToolCards(name) {
   }
 }
 
-// Block Battle has its own boards, so the shared board and its 3D view make room for it.
+// The shared board and its 3D view make room for a game with its own play area.
 function showStage(name) {
-  const isBlockBattle = name === 'block-battle';
-  blockBattleStage.hidden = !isBlockBattle;
-  board.hidden = isBlockBattle;
-  depth.parentElement.hidden = isBlockBattle;
-  if (isBlockBattle) table.open = false;
-  table.hidden = isBlockBattle || !document.documentElement.hasAttribute('data-vercel');
+  const hasOwnStage = Object.hasOwn(ownStages, name);
+  for (const [game, stage] of Object.entries(ownStages)) stage.hidden = game !== name;
+  board.hidden = hasOwnStage;
+  depth.parentElement.hidden = hasOwnStage;
+  if (hasOwnStage) table.open = false;
+  table.hidden = hasOwnStage || !document.documentElement.hasAttribute('data-vercel');
 }
 
 function showRoute() {

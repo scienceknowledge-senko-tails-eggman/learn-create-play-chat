@@ -138,12 +138,14 @@
 #tabletop-world { height:clamp(220px,42vw,455px); overflow:hidden; border-radius:12px; touch-action:none; }
 #tabletop-world canvas { display:block; cursor:grab; }
 
+/* Every online game uses this panel to open a room and invite friends. */
+.online-panel { width: 100%; margin-bottom: 12px; text-align: center; }
+.online-panel .game-actions { justify-content: center; margin: 0; }
+.online-panel p { margin: 8px 0 0; overflow-wrap: anywhere; }
+
 /* Block Battle: each player has a board, a side column, and big buttons under it. */
 .block-battle-stage { outline: none; }
 .block-battle-stage:not([hidden]) { display: grid; gap: 12px; justify-items: center; }
-.block-battle-online { width: 100%; text-align: center; }
-.block-battle-online .game-actions { justify-content: center; margin: 0; }
-.block-battle-online p { margin: 8px 0 0; overflow-wrap: anywhere; }
 .block-battle-play { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 18px; width: 100%; }
 .block-battle-seats { display: flex; justify-content: center; gap: clamp(10px, 3vw, 30px); min-width: 0; }
 .block-battle-player {
@@ -190,3 +192,45 @@
   .block-battle-stage[data-players="2"] .block-battle-side { grid-template-columns: 1fr 1fr; align-items: start; }
   .block-battle-rival { width: 72px; }
 }
+
+/* Color Clash: the 3D table is on top, and the same cards are big buttons under it. */
+.color-clash-stage:not([hidden]) { display: grid; gap: 12px; }
+.color-clash-stage > [hidden] { display: none; }
+.color-clash-stage .game-actions { justify-content: center; margin: 0; min-height: 48px; }
+.color-clash-table { position: relative; overflow: hidden; border: 3px solid #1d1540; border-radius: 18px; background: #8e7be0; }
+/* On a phone the table is about as tall as it is wide, so both sides stay in view. */
+.color-clash-world { height: min(clamp(300px, 52svh, 520px), 78vw); }
+/* Up and down still scroll the page on a phone. Left and right turn the table. */
+.color-clash-world canvas { display: block; cursor: grab; touch-action: pan-y; }
+.color-clash-table.has-no-world .color-clash-world { height: 110px; }
+.color-clash-cover {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 12px;
+  background: rgba(12, 8, 32, .62); color: #fff; font-size: 1.6rem; font-weight: 800; text-align: center; overflow-wrap: anywhere;
+}
+.color-clash-cover[hidden] { display: none; }
+.color-clash-cover p { margin: 0; }
+/* The same words as the status line, close to the cards. */
+.color-clash-turn { min-height: 1.5em; margin: 0; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.color-clash-color { justify-self: center; margin: 0; padding: 6px 16px; border-radius: 999px; font-weight: 800; }
+.color-clash-stage [data-color="red"] { background: #d9304c; color: #fff; }
+.color-clash-stage [data-color="yellow"] { background: #f2b61c; color: #1d1540; }
+.color-clash-stage [data-color="green"] { background: #1c7a42; color: #fff; }
+.color-clash-stage [data-color="blue"] { background: #2b62d9; color: #fff; }
+.color-clash-stage [data-color="wild"] { background: #2a2148; color: #fff; }
+.color-clash-last { background: #ffd34d; color: #1d1540; }
+.color-clash-choice { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 10px; border: 2px solid var(--line); border-radius: 14px; }
+.color-clash-choice legend { padding-inline: 8px; font-weight: 800; }
+.color-clash-pick { min-height: 48px; padding: 8px 16px; border: 2px solid #1d1540; border-radius: 12px; font: inherit; font-weight: 800; cursor: pointer; }
+.color-clash-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.color-clash-card {
+  position: relative; display: grid; place-content: center; width: 58px; height: 84px; padding: 0; cursor: pointer;
+  border: 3px solid #fff; border-radius: 11px; box-shadow: 0 0 0 2px #1d1540, 0 5px 0 1px #1d1540; font: 800 1.6rem/1 system-ui, sans-serif;
+}
+.color-clash-shape { position: absolute; inset-block-start: 5px; inset-inline-start: 6px; font-size: .85rem; }
+.color-clash-card[data-fits="false"] { filter: saturate(.35) brightness(.72); box-shadow: 0 0 0 2px #1d1540; }
+.color-clash-card:is(:focus-visible, :hover):not([data-fits="false"]) { translate: 0 -4px; }
+:is(.color-clash-card, .color-clash-pick):focus-visible { outline: 4px solid var(--theme-accent, #2855c7); outline-offset: 4px; }
+.color-clash-players { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.color-clash-players li { padding: 6px 12px; border: 2px solid var(--line); border-radius: 999px; overflow-wrap: anywhere; }
+.color-clash-players [aria-current] { border-color: #1d1540; background: #ffd34d; color: #1d1540; font-weight: 750; }
+[data-high-contrast] .color-clash-card[data-fits="false"] { filter: none; border-style: dashed; }

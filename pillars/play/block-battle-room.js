@@ -2,8 +2,9 @@
  * Play Pillar — Block Battle match with friends online
  * What it does: Keeps one Block Battle match in step for everyone in a Work together room: who plays, who is out, and who won.
  * Branch: pillar/play (merges to main)
- * Connects to: ./games/block-battle.js, deploy/vercel/activity.js
+ * Connects to: ./game-room.js, ./games/block-battle.js, deploy/vercel/activity.js
  */
+import { createGameRoom } from './game-room.js';
 import { newSeed, validSeed } from './games/puzzles.js';
 
 export const MOST_PLAYERS = 8;
@@ -18,25 +19,8 @@ const wholeNumber = (value) => (Number.isInteger(value) && value >= 0 ? value : 
  * on their own device and sends small pictures of it to the others.
  */
 export function createBlockBattleRoom() {
-  let link = null;
-  let actions = null;
-  let wantsRoom = false;
-  let listener = () => {};
-  const room = {
-    phase: 'closed', // closed, opening, waiting, playing or finished
-    host: false,
-    me: '',
-    people: [],
-    match: '',
-    players: [],
-    alive: new Set(),
-    boards: new Map(),
-    winner: null,
-    problem: '',
-  };
-
-  const changed = (what, details) => listener(what, details);
-  const nameOf = (id) => room.people.find((person) => person.id === id)?.name || '';
+  const room = createGameRoom('block-battle', () => ({ players: [], alive: new Set(), boards: new Map(), winner: null }));
+  const { changed, nameOf } = room;
   const isPlaying = () => room.phase === 'playing' && room.alive.has(room.me);
 
   function begin(match, players) {
@@ -60,77 +44,44 @@ export function createBlockBattleRoom() {
     if (!room.host || room.alive.size > 1) return;
     // If the last two leave together, the one who lasted longer wins.
     finish([...room.alive][0] || id);
-    link.send(resultPacket(), true);
+    sendResult();
   }
 
-  const resultPacket = () => ({ kind: 'block-battle-end', match: room.match, winner: room.winner });
-
-  function openRoom() {
-    wantsRoom = false;
-    Object.assign(room, { phase: 'opening', problem: '' });
-    changed('people');
-    actions.open();
-  }
+  const sendResult = (to) => room.send('end', { winner: room.winner }, { to });
 
   return Object.assign(room, {
-    nameOf,
     isPlaying,
-    watch(callback) { listener = callback; },
 
     // --- Used by the Block Battle page ---
 
-    /* Opens a new room, or joins the one from an invite link. It waits if the room script is still loading. */
-    open() {
-      if (link || room.phase === 'opening') return;
-      if (actions) openRoom();
-      else wantsRoom = true;
-    },
-    copyInvite: () => actions?.copyInvite(),
     start() {
-      if (!link || !room.host || room.phase === 'playing' || room.people.length < 2) return false;
+      if (!room.isConnected() || !room.host || room.phase === 'playing' || room.people.length < 2) return false;
       const players = room.people.slice(0, MOST_PLAYERS).map((person) => person.id);
-      const match = newSeed();
-      link.send({ kind: 'block-battle-start', match, players }, true);
-      begin(match, players);
+      // Friends must hear about the match before anything else about it.
+      room.match = newSeed();
+      room.send('start', { players });
+      begin(room.match, players);
       return true;
     },
     report(picture, score) {
-      if (isPlaying()) link?.send({ kind: 'block-battle-board', match: room.match, picture, score }, false);
+      if (isPlaying()) room.send('board', { picture, score }, { reliable: false });
     },
     /* Sends rows to the next player who is still in. */
     sendRows(rows, turn) {
       const rivals = room.players.filter((id) => id !== room.me && room.alive.has(id));
       if (!isPlaying() || !rivals.length) return;
-      link.send({ kind: 'block-battle-rows', match: room.match, rows }, true, rivals[turn % rivals.length]);
+      room.send('rows', { rows }, { to: rivals[turn % rivals.length] });
     },
     giveUp() {
       if (!isPlaying()) return;
-      link?.send({ kind: 'block-battle-out', match: room.match }, true);
+      room.send('out');
       markOut(room.me);
     },
 
     // --- Used by the Work together room (deploy/vercel/activity.js) ---
 
-    ready(roomActions) {
-      actions = roomActions;
-      if (wantsRoom) openRoom();
-    },
-    failed(problem) {
-      Object.assign(room, { phase: 'closed', problem });
-      changed('people');
-    },
-    connect({ host, me, send }) {
-      link = { send };
-      Object.assign(room, { phase: 'waiting', host, me, problem: '' });
-    },
-    disconnect() {
-      if (!link) return;
-      link = null;
-      Object.assign(room, { phase: 'closed', host: false, people: [], players: [], winner: null });
-      changed('closed');
-    },
     peopleChanged(people) {
-      if (!link) return;
+      if (!room.isConnected()) return;
       room.people = people;
       const present = new Set(people.map((person) => person.id));
       if (!people.some((person) => person.host)) finish(null);
@@ -139,11 +90,11 @@ export function createBlockBattleRoom() {
     },
     /* Tells a person who just joined, or came back, what is happening. */
     synchronize(to) {
-      if (room.phase === 'playing') link.send({ kind: 'block-battle-start', match: room.match, players: room.players }, true, to);
-      else if (room.phase === 'finished') link.send(resultPacket(), true, to);
+      if (room.phase === 'playing') room.send('start', { players: room.players }, { to });
+      else if (room.phase === 'finished') sendResult(to);
     },
     receive(packet, sender) {
-      if (!link) return;
+      if (!room.isConnected()) return;
       if (packet.kind === 'block-battle-start') {
         const { match, players } = packet;
         if (!sender.host || room.host || !validSeed(match) || (match === room.match && room.phase !== 'waiting')) return;

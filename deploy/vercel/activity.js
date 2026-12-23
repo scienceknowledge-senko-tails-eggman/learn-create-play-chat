@@ -21,8 +21,12 @@ const computer = page === '/computer.html' ? (await import('./computer.js')).com
 const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
 const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
 const post = page === '/media.html' ? (await import('../../pillars/create/composer-room.js')).postRoom : null;
-const blockBattle = page === '/games.html' ? (await import('../../pillars/play/block-battle-room.js')).blockBattleRoom : null;
-const BLOCK_BATTLE_CAPACITY = 8;
+// Online games. They share this room, and each one only reads packets that start with its own prefix.
+const gameRooms = page === '/games.html' ? [
+  (await import('../../pillars/play/block-battle-room.js')).blockBattleRoom,
+  (await import('../../pillars/play/color-clash-room.js')).colorClashRoom,
+] : [];
+const GAME_CAPACITY = 8;
 const topic = 'lcpc-activity-v1';
 // One shared update may use this many packets, enough for a long post with small photo copies.
 const MAX_SEGMENTS = 200;
@@ -260,7 +264,7 @@ function synchronize(to) {
     transmitDraft(Y.encodeStateAsUpdate(connection.postDoc), true, to, 'post');
     return;
   }
-  blockBattle?.synchronize(to);
+  for (const game of gameRooms) game.synchronize(to);
   sendControls(to);
 }
 
@@ -315,7 +319,7 @@ function showCursor(identity, name, x, y, surface) {
 
 let lastPointer = 0;
 document.addEventListener('pointermove', event => {
-  if (!connection || computer || blockBattle?.isPlaying() || event.target.closest('input,textarea,[contenteditable],dialog')) return;
+  if (!connection || computer || gameRooms.some(game => game.isPlaying()) || event.target.closest('input,textarea,[contenteditable],dialog')) return;
   if (!root?.contains(event.target) && !controls.contains(event.target)) return;
   const now = performance.now();
   if (now - lastPointer < 90) return;
@@ -376,8 +380,8 @@ function onData(bytes, peer, _, dataTopic) {
     computer.receive(peer.identity, packet.input);
   } else if (code && typeof packet.kind === 'string' && packet.kind.startsWith('code-')) {
     code.receive(packet, peer.identity, limit(peer.name, 36) || t('Guest'));
-  } else if (blockBattle && typeof packet.kind === 'string' && packet.kind.startsWith('block-battle-')) {
-    blockBattle.receive(packet, { id: peer.identity, host });
+  } else if (gameFor(packet)) {
+    gameFor(packet).receive(packet, { id: peer.identity, host });
   } else if (computer) {
     return;
   } else if (packet.kind === 'controls' && !connection.host && host &&
@@ -399,6 +403,10 @@ function onData(bytes, peer, _, dataTopic) {
   } else if (packet.kind === 'stale-control' && !connection.host && host) {
     status('The shared controls changed. Try that move or edit again.');
   } else if (packet.kind === 'draft') receiveDraft(packet, peer);
+}
+
+function gameFor(packet) {
+  return gameRooms.find(game => typeof packet.kind === 'string' && packet.kind.startsWith(`${game.prefix}-`));
 }
 
 function announceLocalDevice(to) {
@@ -437,7 +445,8 @@ function people() {
     list.append(chip);
   }
   container.append(countText, list);
-  blockBattle?.peopleChanged(members.map(peer => ({ id: peer.identity, name: limit(peer.name, 36) || t('Guest'), host: fromHost(peer) })));
+  const players = members.map(peer => ({ id: peer.identity, name: limit(peer.name, 36) || t('Guest'), host: fromHost(peer) }));
+  for (const game of gameRooms) game.peopleChanged(players);
 }
 
 function attach(track, _, peer) {
@@ -484,7 +493,7 @@ async function leave(show = true) {
   active.computerTrack?.stop();
   computer?.disconnect();
   music?.disconnect();
-  blockBattle?.disconnect();
+  for (const game of gameRooms) game.disconnect();
   code?.disconnect();
   stopController();
   post?.disconnect();
@@ -617,7 +626,7 @@ async function start(invitation, capacity = Number(get('capacity').value)) {
     if (supportsHomepageSync) {
       updateRoomHomepage(active.invite, active.homepage, active.host || active.editable ? publishHomepage : null);
     }
-    blockBattle?.connect({ host: grant.host, me: room.localParticipant.identity, send });
+    for (const game of gameRooms) game.connect({ host: grant.host, me: room.localParticipant.identity, send });
     people();
     announceLocalDevice();
     updateMode();
@@ -627,7 +636,7 @@ async function start(invitation, capacity = Number(get('capacity').value)) {
     await leave(false);
     const problem = error.message || 'Could not join the activity room.';
     status(problem);
-    blockBattle?.failed(problem);
+    for (const game of gameRooms) game.failed(problem);
   } finally {
     joining = false;
     get('join').disabled = get('create').disabled = false;
@@ -718,8 +727,8 @@ async function copyInvite() {
   if (!connection) return;
   const url = new URL(location.href);
   url.searchParams.set('together', connection.invite);
-  // Friends invited to Block Battle should land on Block Battle.
-  if (url.hash !== '#block-battle') url.hash = '';
+  // Friends invited to an online game should land on that game.
+  if (!gameRooms.some(game => url.hash === `#${game.prefix}`)) url.hash = '';
   try { await navigator.clipboard.writeText(url.href); status('Private invite copied. Share it with people you want to join.'); }
   catch { window.prompt(t('Copy this private invite link'), url.href); }
 }
@@ -735,5 +744,5 @@ if (invite) {
   get('create').hidden = true;
   get('capacity').parentElement.hidden = true;
 }
-blockBattle?.ready({ open: () => (invite ? start(invite) : start(undefined, BLOCK_BATTLE_CAPACITY)), copyInvite });
+for (const game of gameRooms) game.ready({ open: () => (invite ? start(invite) : start(undefined, GAME_CAPACITY)), copyInvite });
 window.addEventListener('pagehide', () => leave(false));

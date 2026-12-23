@@ -2,13 +2,14 @@
  * Play Pillar — Block Battle
  * What it does: Runs Block Battle for one player, two players on one device, or up to eight friends online.
  * Branch: pillar/play (merges to main)
- * Connects to: ../games.js, ./block-battle-rules.js, ./block-battle-board.js, ../block-battle-room.js
+ * Connects to: ../games.js, ./block-battle-rules.js, ./block-battle-board.js, ../block-battle-room.js, ./online-panel.js
  */
 import { t } from '../i18n.js';
 import { motionIsReduced } from '../motion.js';
 import { playSound } from '../game-sounds.js';
 import { blockBattleRoom } from '../block-battle-room.js';
 import { createPlayerArea, createRivalArea, makeElement } from './block-battle-board.js';
+import { hideOnlinePanel, showOnlinePanel, wasInvited } from './online-panel.js';
 import { newSeed } from './puzzles.js';
 import { createBlockBattle } from './block-battle-rules.js';
 
@@ -36,15 +37,9 @@ const PACE = { solo: 'normal', calm: 'calm', local: 'race', online: 'race' };
 export function blockBattleController({ stage, announce, configureActions }) {
   const seatsBox = stage.querySelector('#block-battle-seats');
   const rivalsBox = stage.querySelector('#block-battle-rivals');
-  const onlineBox = stage.querySelector('#block-battle-online');
-  const roomButton = stage.querySelector('#block-battle-open-room');
-  const inviteButton = stage.querySelector('#block-battle-copy-invite');
-  const startButton = stage.querySelector('#block-battle-start-match');
   const pauseButton = stage.querySelector('#block-battle-pause');
-  const peopleLine = stage.querySelector('#block-battle-people');
-  const invited = new URL(location.href).searchParams.has('together');
 
-  let playMode = invited ? 'online' : 'solo';
+  let playMode = wasInvited ? 'online' : 'solo';
   let shown = false;
   // ready, counting, playing, paused or over
   let phase = 'ready';
@@ -271,24 +266,13 @@ export function blockBattleController({ stage, announce, configureActions }) {
   }
 
   function showOnline() {
-    onlineBox.hidden = rivalsBox.hidden = !online();
-    if (!online()) return;
-    const { phase: roomPhase, host, people, problem } = blockBattleRoom;
-    const connected = !['closed', 'opening'].includes(roomPhase);
-    roomButton.hidden = connected;
-    roomButton.disabled = roomPhase === 'opening';
-    roomButton.textContent = t(invited ? 'Join the match' : 'Open a room');
-    inviteButton.hidden = !connected;
-    startButton.hidden = !connected || !host || roomPhase === 'playing';
-    startButton.disabled = people.length < 2;
-    startButton.textContent = t(roomPhase === 'finished' ? 'Play again' : 'Start match');
-    peopleLine.textContent = connected ? t('In the room: {names}', { names: people.map((person) => person.name).join(', ') }) : '';
-    if (isRunning() || roomPhase === 'playing' || roomPhase === 'finished') return;
-    if (problem) announce(problem);
-    else if (roomPhase === 'opening') announce('Opening the room…');
-    else if (!connected) announce(invited ? 'A friend invited you. Join the match to play.' : 'Open a room, then send the invite link to your friends. Up to 8 people can play.');
-    else if (people.length < 2) announce('Send the invite link to a friend. You can start when they are here.');
-    else announce(host ? 'Everyone here? Start the match.' : 'The host starts the match.');
+    rivalsBox.hidden = !online();
+    if (!online()) {
+      hideOnlinePanel();
+      return;
+    }
+    const words = showOnlinePanel(blockBattleRoom);
+    if (words && !isRunning()) announce(words);
   }
 
   function matchStarted() {
@@ -329,9 +313,6 @@ export function blockBattleController({ stage, announce, configureActions }) {
     if (what !== 'board' && what !== 'rows') showOnline();
   });
 
-  roomButton.addEventListener('click', () => blockBattleRoom.open());
-  inviteButton.addEventListener('click', () => blockBattleRoom.copyInvite());
-  startButton.addEventListener('click', start);
   pauseButton.addEventListener('click', togglePause);
 
   // --- Keyboard ---
@@ -396,6 +377,7 @@ export function blockBattleController({ stage, announce, configureActions }) {
       shown = false;
       releaseAll();
       setPhase('ready');
+      hideOnlinePanel();
     },
   };
 }
