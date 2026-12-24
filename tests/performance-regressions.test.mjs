@@ -193,3 +193,26 @@ test('a suspended phone leaves immediately and reopens with a newer visit', asyn
   assert.equal(resumed.length, 1);
   assert.ok(runInNewContext('visit', context) > leave.visit);
 });
+
+test('an app that is closing sends its own leave message and waits for the answer', async () => {
+  const source = read('chat/presence.js');
+  let answer;
+  const sent = [];
+  const context = {
+    document: { hidden: false }, window: {}, URL, location: { origin: 'https://example.test' },
+    navigator: { onLine: true, sendBeacon: () => true },
+    section: 'home', Blob, performance: { timeOrigin: 1000, now: () => 500 }, syncRosterLiveRefresh: ignore,
+    fetch(url, options) { sent.push(JSON.parse(options.body)); return new Promise(resolve => { answer = resolve; }); },
+  };
+  const state = source.slice(source.indexOf('let hasLeft'), source.indexOf('function isAnyRosterOpen'));
+  runInNewContext(state + '\nhasLeft = false; sendLeaveSignal();', context);
+  let finished = false;
+  const leaving = context.window.lcpcLeavePage().then(() => { finished = true; });
+  assert.equal(sent.length, 1, 'the page already said goodbye, but that message may be lost');
+  assert.equal(sent[0].leave, true);
+  await Promise.resolve();
+  assert.equal(finished, false);
+  answer();
+  await leaving;
+  assert.equal(runInNewContext('pagePaused', context), true);
+});

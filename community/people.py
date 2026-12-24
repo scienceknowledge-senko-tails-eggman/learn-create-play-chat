@@ -92,7 +92,8 @@ SECTIONS = frozenset({
     "terminal", "youtube", "music", "cli", "downloads",
 })
 LIFETIME = 90 * 86400
-PRESENT = 45
+# Seconds without a check-in before someone counts as gone. Pages check in every 10 seconds (presence.js).
+PRESENT = 25
 PRESENCE_CLEANUP_INTERVAL = 180
 _last_presence_cleanup = 0
 

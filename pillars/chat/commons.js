@@ -715,4 +715,4 @@ document.addEventListener('visibilitychange', () => {
 });
 setInterval(() => {
   if (!document.hidden) void refresh();
-}, 15000);
+}, 10000);

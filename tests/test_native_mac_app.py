@@ -60,6 +60,16 @@ class NativeMacAppTests(unittest.TestCase):
         self.assertIn("NSCameraUsageDescription", info)
         self.assertIn("NSMicrophoneUsageDescription", info)
 
+    def test_apple_apps_wait_for_the_leave_message_before_closing(self):
+        self.assertIn("window.lcpcLeavePage = async", read("pillars/chat/presence.js"))
+        self.assertIn("window.lcpcLeavePage?.()", read("native/ios/Shared/AppLinks.swift"))
+        mac_app = read("native/ios/Mac/MacApp.swift")
+        self.assertIn("AppLinks.leavePageScript", mac_app)
+        self.assertIn(".terminateLater", mac_app)
+        iphone_app = read("native/ios/App/PlaygroundWebView.swift")
+        self.assertIn("AppLinks.leavePageScript", iphone_app)
+        self.assertIn("beginBackgroundTask", iphone_app)
+
     def test_mac_app_uses_only_public_apple_features(self):
         for swift_file in (NATIVE / "ios" / "Mac").glob("*.swift"):
             text = swift_file.read_text(encoding="utf-8")
