@@ -1,0 +1,9 @@
+/*
+ * What it does: Keeps the floating desktop window transparent and Pip's pixels sharp.
+ * Branch: main
+ * Connects to: ./pip.html, ./pip-window.cjs
+ */
+body { margin: 0; }
+button { border: 0; padding: 0; background: transparent; cursor: pointer; }
+canvas { display: block; width: 80px; height: 80px; image-rendering: pixelated; }
+.backwards { transform: scaleX(-1); }

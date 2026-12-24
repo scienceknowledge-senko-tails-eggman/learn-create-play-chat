@@ -54,7 +54,10 @@ async function togglePip(owner, origin) {
       width: size, height: size, x: area.x + area.width - size, y: area.y + area.height - size,
       transparent: true, frame: false, resizable: false, alwaysOnTop: true,
       skipTaskbar: true, show: false, hasShadow: false,
-      webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false },
+      webPreferences: {
+        sandbox: true, contextIsolation: true, nodeIntegration: false,
+        preload: path.join(__dirname, 'pip-window.cjs'),
+      },
     });
     companion = window;
     const recall = () => window.close();
@@ -69,8 +72,10 @@ async function togglePip(owner, origin) {
         owner.show();
       }
     });
-    await window.loadFile(path.join(__dirname, 'pip.html'), { hash: encodeURIComponent(JSON.stringify(frames)) });
+    await window.loadFile(path.join(__dirname, 'pip.html'));
     if (window.isDestroyed()) return;
+    const pictures = frames.map((frame) => Buffer.from(frame.slice('data:image/png;base64,'.length), 'base64'));
+    window.webContents.send('pip:pictures', pictures);
     await owner.webContents.executeJavaScript('window.pipAway?.(true)');
     if (window.isDestroyed()) return;
     window.showInactive();
