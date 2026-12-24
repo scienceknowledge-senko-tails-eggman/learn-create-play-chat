@@ -125,7 +125,7 @@ function leaveMessage() {
   return JSON.stringify({ section, leave: true, visit, revision: ++revision });
 }
 
-function postLeaveMessage(body) {
+async function postLeaveMessage(body) {
   return fetch(new URL('/api/presence', location.origin), {
     method: 'POST',
     headers: {
@@ -150,11 +150,8 @@ function sendLeaveSignal() {
   } catch {
     // Some web views only support keepalive fetch.
   }
-  try {
-    postLeaveMessage(body).catch(() => {});
-  } catch {
-    // Ignore errors during page unload.
-  }
+  // Nothing can be done about an error while the page is closing.
+  postLeaveMessage(body).catch(() => {});
 }
 
 // The Mac and iPhone apps call this and wait for it before they close (see AppLinks.swift).
