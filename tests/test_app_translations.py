@@ -18,7 +18,7 @@ APP_SOURCES = [
     *(ROOT / "native/desktop/src").glob("*.cjs"),
 ]
 # Finds t("words") and t('words') with nothing worked out inside the quotes.
-TRANSLATED = re.compile(r"""\bt\(\s*(["'`])((?:\\.|(?!\1).)+)\1""")
+TRANSLATED = re.compile(r"""\bt\(\s*(["'`])((?:\\.|(?!\1)[^\\])+)\1""")
 
 
 def words_in(paths):
