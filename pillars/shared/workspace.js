@@ -290,7 +290,7 @@ sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value
    ========================================================================== */
 // The Town Square (votes, ideas, roadmap) comes first: the community runs this site.
 const HOME_STAGES = [
-  { id: 'square', label: 'Community', sections: new Set(['governance']) },
+  { id: 'square', label: 'Town Square', sections: new Set(['governance']) },
   { id: 'explore', label: 'Explore', sections: new Set(['hero', 'shortcuts', 'destinations']) },
   { id: 'all', label: 'All sections', sections: null },
 ];
@@ -351,10 +351,10 @@ function mountHomeStages() {
   }
 
   // Smoothly switch stage when clicking in-page links to the Town Square or to Explore.
-  library.addEventListener('click', event => {
-    const anchor = event.target.closest('a[href^="#"]');
-    if (!anchor) return;
-    const hash = anchor.getAttribute('href');
+  document.addEventListener('click', event => {
+    const anchor = event.target.closest('a[href]');
+    if (!anchor || anchor.origin !== location.origin || anchor.pathname !== location.pathname) return;
+    const hash = anchor.hash;
     if (SQUARE_HASHES.has(hash) && activeStage === 'explore') applyStage('square', true);
     if (hash === '#explore' && activeStage === 'square') {
       event.preventDefault();
@@ -661,6 +661,7 @@ graphicsButton?.addEventListener('click', () => openLookStudio('graphics'));
    ========================================================================== */
 const PILLAR_LABELS = {
   all: 'All',
+  home: 'Main',
   learn: 'Learn',
   create: 'Create',
   play: 'Play',
@@ -700,7 +701,7 @@ function createQuickJumpItem(item, selected, onHover) {
 
   const tag = document.createElement('span');
   tag.className = 'quick-jump-tag';
-  tag.textContent = t(PILLAR_LABELS[item.pillar] || 'Home');
+  tag.textContent = t(PILLAR_LABELS[item.pillar] || 'Main');
 
   if (item.icon) link.append(item.icon.cloneNode(true));
   link.append(title, tag);

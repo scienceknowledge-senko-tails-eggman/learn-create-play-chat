@@ -135,7 +135,8 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertNotIn('id="native-apps"', home_html)
 
         build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
-        self.assertLess(build_src.index('("home", "Home"'), build_src.index('("learn", "Learn"'))
+        main_areas = build_src.split("MAIN_AREAS = (", 1)[1]
+        self.assertLess(main_areas.index('("home", "Town Square"'), main_areas.index('("learn", "Learn"'))
         self.assertIn('workspace-apps-btn', build_src)
         self.assertNotIn('dock-apps-btn', build_src)
 

@@ -157,3 +157,39 @@ test('Room Hub visitors are counted while its 3D world is closed', () => {
   context.pingIfVisible(true);
   assert.equal(checkIns, 1, 'the open world sends its own check-ins');
 });
+
+test('a suspended phone leaves immediately and reopens with a newer visit', async () => {
+  const source = read('chat/presence.js');
+  const events = {};
+  const sent = [];
+  const resumed = [];
+  const listen = (name, callback) => { events[name] = callback; };
+  const context = {
+    document: { hidden: false, addEventListener: listen },
+    window: { addEventListener: listen },
+    navigator: { onLine: true, sendBeacon(path, body) { sent.push({ path, body }); return true; } },
+    section: 'home', Blob, performance: { timeOrigin: 1000, now: () => 500 },
+    syncRosterLiveRefresh: ignore, savedDetails: 'saved',
+    updatePresence: () => { resumed.push(true); return Promise.resolve(); },
+  };
+  const state = source.slice(source.indexOf('let hasLeft'), source.indexOf('function isAnyRosterOpen'));
+  const eventsCode = source.slice(source.indexOf('function pausePage'), source.indexOf('// The server forgets'));
+  runInNewContext(state + eventsCode + '\nhasLeft = false;', context);
+  context.document.hidden = true;
+  events.visibilitychange();
+  assert.equal(sent.length, 1);
+  events.pagehide();
+  events.freeze();
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].path, '/api/presence');
+  assert.equal(sent[0].body.type, 'application/json');
+  const leave = JSON.parse(await sent[0].body.text());
+  assert.equal(leave.leave, true);
+  events.pageshow();
+  assert.equal(resumed.length, 0);
+  context.document.hidden = false;
+  events.visibilitychange();
+  events.pageshow();
+  assert.equal(resumed.length, 1);
+  assert.ok(runInNewContext('visit', context) > leave.visit);
+});
