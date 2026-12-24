@@ -12,6 +12,15 @@ LEARN = ROOT / 'pillars/learn'
 
 
 class PipDeviceTests(unittest.TestCase):
+    def test_wear_quiz_keeps_preferences_local_and_runs_offline(self):
+        manifest = ElementTree.parse(ANDROID.parent / 'watch/AndroidManifest.xml')
+        application = manifest.find('application')
+        android = '{http://schemas.android.com/apk/res/android}'
+        self.assertEqual(application.get(android + 'allowBackup'), 'false')
+        self.assertEqual(application.get(android + 'usesCleartextTraffic'), 'false')
+        permissions = [item.get(android + 'name') for item in manifest.findall('uses-permission')]
+        self.assertNotIn('android.permission.INTERNET', permissions)
+
     def test_watch_poses_match_the_companion_apps(self):
         styles = (LEARN / 'watch.css').read_text()
         for costume in range(3):
