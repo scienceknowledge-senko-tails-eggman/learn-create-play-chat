@@ -46,3 +46,19 @@ class PipDeviceTests(unittest.TestCase):
             self.assertIn('window.pipFrames?.()', source)
             self.assertIn('window.pipAway?.(true)', source)
             self.assertIn('window.pipAway?.(false)', source)
+
+    def test_desktop_pictures_stay_out_of_the_window_address(self):
+        desktop = ROOT / 'native/desktop/src'
+        launcher = (desktop / 'pip.cjs').read_text()
+        renderer = (desktop / 'pip-window.cjs').read_text()
+        page = (desktop / 'pip.html').read_text()
+        self.assertNotIn('hash:', launcher)
+        self.assertNotIn('location.', renderer)
+        self.assertNotIn('.src =', renderer)
+        self.assertIn("send('pip:pictures', pictures)", launcher)
+        self.assertIn("once('pip:pictures'", renderer)
+        self.assertIn('context.drawImage', renderer)
+        self.assertIn("default-src 'none'; style-src 'self'", page)
+        self.assertNotIn('unsafe-inline', page)
+        self.assertNotIn('<script', page)
+        self.assertNotIn('<img', page)
