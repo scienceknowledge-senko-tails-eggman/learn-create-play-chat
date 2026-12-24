@@ -147,6 +147,7 @@ test('Room Hub visitors are counted while its 3D world is closed', () => {
   const world = { closest: () => (worldIsClosed ? {} : null) };
   const context = {
     document: { hidden: false, querySelector: () => world }, navigator: { onLine: true }, lastPingAt: 0,
+    activatePage: ignore, refreshDetails: ignore,
     async updatePresence() { checkIns++; }, window: { addEventListener: ignore }, setTimeout: ignore, setInterval: ignore,
   };
   runInNewContext(source.slice(source.indexOf('// The server forgets a visitor')), context);

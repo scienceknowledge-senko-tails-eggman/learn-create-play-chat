@@ -78,6 +78,104 @@ class PresencePrivacyTests(unittest.TestCase):
         me = [visitor for visitor in fallback_result["visitors"] if visitor["isYou"]][0]
         self.assertEqual(me["kind"], "guest")
 
+    def test_same_account_has_one_row_and_each_device_keeps_its_own_page(self):
+        self.db.execute("INSERT INTO connected_accounts VALUES ('github', 'another', 'gh_user')")
+        phone = {"_presence_session": "phone", "visit": 100, "section": "games", "privacyMode": "auto",
+                 "device": {"os": "android", "browser": "native-app"}}
+        laptop = {"_presence_session": "laptop", "visit": 200, "section": "home", "privacyMode": "account",
+                  "device": {"os": "linux", "browser": "firefox"}}
+        people.ping(self.db, "gh_user", phone)
+        people.ping(self.db, "gh_user", laptop)
+        result = people.ping(self.db, "gh_user", {"_presence_session": "phone", "visit": 100, "section": "games"})
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["sections"], {"games": 1, "home": 1})
+        self.assertEqual(len(result["visitors"]), 1)
+        locations = result["visitors"][0]["locations"]
+        self.assertEqual([(item["section"], item["device"]["os"], item["isYou"]) for item in locations],
+                         [("games", "android", True), ("home", "linux", False)])
+        same = people.ping(self.db, "gh_user", {**laptop, "section": "games"})
+        self.assertEqual(same["sections"], {"games": 1})
+        people.end_presence_session(self.db, "gh_user", "laptop")
+        remaining = people.ping(self.db, "guest_user", {"section": "home"})
+        self.assertEqual(remaining["total"], 2)
+        self.assertEqual(remaining["visitors"][1]["locations"], [dict(locations[0], isYou=False)])
+
+    def test_old_page_cannot_replace_new_page_or_bring_back_a_closed_tab(self):
+        first = {"section": "home", "visit": 10, "revision": 1, "privacyMode": "guest"}
+        second = {"section": "games", "visit": 20, "revision": 2, "privacyMode": "anonymous"}
+        people.ping(self.db, "guest_user", first)
+        people.ping(self.db, "guest_user", second)
+        for stale in (first, {**second, "revision": 1, "section": "home", "privacyMode": "guest"}):
+            result = people.ping(self.db, "guest_user", stale)
+            self.assertEqual(result["sections"], {"games": 1})
+            self.assertEqual(result["viewer"]["kind"], "anonymous")
+        self.assertFalse(people.ping(self.db, "guest_user", {**first, "leave": True})["left"])
+        self.assertTrue(people.ping(self.db, "guest_user", {**second, "leave": True})["left"])
+        self.assertEqual(people.ping(self.db, "guest_user", second)["total"], 0)
+        self.assertEqual(people.ping(self.db, "guest_user", {**first, "visit": 30})["total"], 1)
+
+    def test_private_devices_are_never_linked_to_public_locations(self):
+        public = {"section": "home", "_presence_session": "public", "device": {"os": "windows"}}
+        people.ping(self.db, "gh_user", public)
+        people.ping(self.db, "gh_user", {"section": "commons", "x": 1, "y": 2, "_presence_session": "private",
+                                       "privacyMode": "anonymous", "device": {"os": "ios"}})
+        result = people.ping(self.db, "guest_user", {"section": "commons", "x": 2, "y": 1})
+        self.assertEqual(result["people"], [])
+        entries = {entry["kind"]: entry for entry in result["visitors"]}
+        self.assertEqual(entries["anonymous"]["locations"], [{"section": "commons", "isYou": False}])
+        self.assertEqual(len(entries["github"]["locations"]), 1)
+        self.assertEqual(entries["github"]["device"]["os"], "windows")
+        self.assertNotIn("session_key", str(result))
+        self.assertEqual(people.ping(self.db, "hidden_user", {"section": "home"})["viewer"]["kind"], "anonymous")
+
+    def test_late_guest_ping_cannot_reappear_after_sign_in(self):
+        guest = {"section": "account", "visit": 10, "revision": 1, "privacyMode": "guest"}
+        people.ping(self.db, "guest_user", guest)
+        people.end_presence_session(self.db, "guest_user", "guest_user")
+        people.ping(self.db, "gh_user", {"section": "home", "privacyMode": "account"})
+        result = people.ping(self.db, "guest_user", {**guest, "revision": 2})
+        self.assertEqual(result["total"], 1)
+        self.assertEqual(result["visitors"][0]["kind"], "github")
+
+    def test_new_session_needs_fresh_privacy_before_becoming_visible(self):
+        result = people.ping(self.db, "gh_user", {"visit": 123, "section": "home"})
+        self.assertTrue(result["needsDetails"])
+        self.assertEqual(result["total"], 0)
+
+    def test_request_uses_cookie_and_logout_only_removes_that_device(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from types import SimpleNamespace
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "presence.db"
+            first = people.session_token(self.db, "gh_user")
+            second = people.session_token(self.db, "gh_user")
+            self.db.commit()
+            backup = sqlite3.connect(path)
+            self.db.backup(backup)
+            backup.close()
+
+            def post(cookie, route, payload):
+                handler = server.Handler.__new__(server.Handler)
+                handler.server = SimpleNamespace(database=path)
+                handler.command = "POST"
+                handler.headers = {"Cookie": f"{server.COOKIE}={cookie}"}
+                responses = []
+                handler.json_response = lambda status, body, token=None: responses.append((status, body))
+                handler.api(SimpleNamespace(path=route), server.POST_ROUTES, payload)
+                status, response = responses[0]
+                self.assertEqual(status, 200)
+                return response
+
+            post(first, "/api/presence", {"section": "home", "_presence_session": "fake"})
+            roster = post(second, "/api/presence", {"section": "games", "_presence_session": "fake"})
+            self.assertEqual(roster["sections"], {"home": 1, "games": 1})
+            self.assertNotIn(people.digest(first), str(roster))
+            post(first, "/api/account/logout", {})
+            remaining = post(second, "/api/presence", {"section": "games"})
+            self.assertEqual(remaining["sections"], {"games": 1})
+
     def test_leave_immediately_removes_visitor_from_online_roster(self):
         self.assertLessEqual(people.PRESENT, 60)
         people.ping(self.db, "guest_user", {"section": "home"})
