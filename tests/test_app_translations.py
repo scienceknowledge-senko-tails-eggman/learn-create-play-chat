@@ -1,0 +1,53 @@
+"""Keeps the words in every app, and the words the website asks for, complete in every language."""
+import json
+import pathlib
+import re
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import check_translations  # noqa: E402
+
+WORDS = json.loads((ROOT / "native/translations.json").read_text(encoding="utf-8"))
+SITE = {language: check_translations.load(language) for language in check_translations.LANGUAGES}
+APP_SOURCES = [
+    *(path for folder in ("App", "Mac", "Shared", "PipCompanion") for path in (ROOT / "native/ios" / folder).rglob("*.swift")),
+    *(ROOT / "native/android/app/src").rglob("*.kt"),
+    *(ROOT / "native/desktop/src").glob("*.cjs"),
+]
+# Finds t("words") and t('words') with nothing worked out inside the quotes.
+TRANSLATED = re.compile(r"""\bt\(\s*(["'`])((?:\\.|(?!\1).)+)\1""")
+
+
+def words_in(paths):
+    found = {match[2].replace("\\'", "'") for path in paths for match in TRANSLATED.finditer(path.read_text(encoding="utf-8"))}
+    return {text for text in found if "${" not in text}
+
+
+class AppTranslationTests(unittest.TestCase):
+    def test_every_app_word_is_translated_into_every_language(self):
+        catalogs = {language: {source: found.get(language, "") for source, found in WORDS.items()} for language in SITE}
+        self.assertEqual(check_translations.find_problems(catalogs), [])
+
+    def test_the_list_holds_every_word_the_apps_show(self):
+        self.assertEqual(words_in(APP_SOURCES) - WORDS.keys(), set(), "Add these to native/translations.json")
+
+    def test_apps_and_website_use_the_same_translation(self):
+        for source, found in WORDS.items():
+            for language, catalog in SITE.items():
+                self.assertEqual(catalog.get(source, found[language]), found[language], f"{language}: {source}")
+
+    def test_website_only_asks_for_words_it_can_translate(self):
+        missing = words_in((ROOT / "pillars").rglob("*.js")) - SITE["es"].keys()
+        # The name GitHub is the same in every language.
+        self.assertEqual(missing - {"GitHub"}, set())
+
+    def test_apple_knows_every_language(self):
+        folders = {folder.stem.removesuffix("-Hans") for folder in (ROOT / "native/ios/Languages").glob("*.lproj")}
+        self.assertEqual(folders, {"en", *SITE})
+
+
+if __name__ == "__main__":
+    unittest.main()

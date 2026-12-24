@@ -1,0 +1,954 @@
+{
+  "Try again": {
+    "ar": "حاول مرة أخرى",
+    "es": "Intentar de nuevo",
+    "fr": "Réessayer",
+    "hi": "फिर से कोशिश करें",
+    "pt": "Tentar novamente",
+    "zh": "重试"
+  },
+  "Cancel": {
+    "ar": "إلغاء",
+    "es": "Cancelar",
+    "fr": "Annuler",
+    "hi": "रद्द करें",
+    "pt": "Cancelar",
+    "zh": "取消"
+  },
+  "Back": {
+    "ar": "رجوع",
+    "es": "Atrás",
+    "fr": "Retour",
+    "hi": "वापस",
+    "pt": "Voltar",
+    "zh": "返回"
+  },
+  "Later": {
+    "ar": "لاحقًا",
+    "es": "Más adelante",
+    "fr": "Plus tard",
+    "hi": "बाद में",
+    "pt": "Mais tarde",
+    "zh": "以后"
+  },
+  "Home": {
+    "ar": "الرئيسية",
+    "es": "Inicio",
+    "fr": "Accueil",
+    "hi": "होम",
+    "pt": "Início",
+    "zh": "首页"
+  },
+  "Edit": {
+    "ar": "تحرير",
+    "es": "Editar",
+    "fr": "Modifier",
+    "hi": "संपादित करें",
+    "pt": "Editar",
+    "zh": "编辑"
+  },
+  "View": {
+    "ar": "العرض",
+    "es": "Vista",
+    "fr": "Affichage",
+    "hi": "दृश्य",
+    "pt": "Exibição",
+    "zh": "视图"
+  },
+  "Help": {
+    "ar": "مساعدة",
+    "es": "Ayuda",
+    "fr": "Aide",
+    "hi": "सहायता",
+    "pt": "Ajuda",
+    "zh": "帮助"
+  },
+  "Votes": {
+    "ar": "التصويتات",
+    "es": "Votaciones",
+    "fr": "Votes",
+    "hi": "वोट",
+    "pt": "Votos",
+    "zh": "投票"
+  },
+  "Chat": {
+    "ar": "الدردشة",
+    "es": "Chat",
+    "fr": "Discussion",
+    "hi": "चैट",
+    "pt": "Bate-papo",
+    "zh": "聊天"
+  },
+  "Account": {
+    "ar": "الحساب",
+    "es": "Cuenta",
+    "fr": "Compte",
+    "hi": "खाता",
+    "pt": "Conta",
+    "zh": "账号"
+  },
+  "Paused for safety": {
+    "ar": "موقوف مؤقتًا للسلامة",
+    "es": "En pausa por seguridad",
+    "fr": "En pause par sécurité",
+    "hi": "सुरक्षा के लिए रोका गया",
+    "pt": "Pausado por segurança",
+    "zh": "出于安全已暂停"
+  },
+  "Approve": {
+    "ar": "موافقة",
+    "es": "Aprobar",
+    "fr": "Approuver",
+    "hi": "मंज़ूर करें",
+    "pt": "Aprovar",
+    "zh": "赞成"
+  },
+  "Reject": {
+    "ar": "رفض",
+    "es": "Rechazar",
+    "fr": "Rejeter",
+    "hi": "अस्वीकार करें",
+    "pt": "Rejeitar",
+    "zh": "反对"
+  },
+  "Confirm my vote": {
+    "ar": "تأكيد صوتي",
+    "es": "Confirmar mi voto",
+    "fr": "Confirmer mon vote",
+    "hi": "मेरा वोट पक्का करें",
+    "pt": "Confirmar meu voto",
+    "zh": "确认我的投票"
+  },
+  "Send": {
+    "ar": "أرسل",
+    "es": "Enviar",
+    "fr": "Envoyer",
+    "hi": "भेजें",
+    "pt": "Enviar",
+    "zh": "发送"
+  },
+  "{count} here now": {
+    "ar": "‏{count} موجودون الآن",
+    "es": "{count} aquí ahora",
+    "fr": "{count} ici en ce moment",
+    "hi": "अभी यहाँ {count} लोग हैं",
+    "pt": "{count} aqui agora",
+    "zh": "当前有 {count} 人"
+  },
+  "(you)": {
+    "ar": "(أنت)",
+    "es": "(tú)",
+    "fr": "(vous)",
+    "hi": "(आप)",
+    "pt": "(você)",
+    "zh": "（你）"
+  },
+  "Anonymous": {
+    "ar": "مجهول",
+    "es": "Anónimo",
+    "fr": "Anonyme",
+    "hi": "गुमनाम",
+    "pt": "Anônimo",
+    "zh": "匿名"
+  },
+  "Guest": {
+    "ar": "ضيف",
+    "es": "Invitado",
+    "fr": "Invité",
+    "hi": "अतिथि",
+    "pt": "Convidado",
+    "zh": "访客"
+  },
+  "Sign out": {
+    "ar": "تسجيل الخروج",
+    "es": "Cerrar sesión",
+    "fr": "Se déconnecter",
+    "hi": "साइन आउट करें",
+    "pt": "Sair",
+    "zh": "退出登录"
+  },
+  "Sign in with GitHub": {
+    "ar": "سجّل الدخول عبر GitHub",
+    "es": "Iniciar sesión con GitHub",
+    "fr": "Se connecter avec GitHub",
+    "hi": "GitHub से साइन इन करें",
+    "pt": "Entrar com GitHub",
+    "zh": "使用 GitHub 登录"
+  },
+  "Connecting…": {
+    "ar": "جارٍ الاتصال…",
+    "es": "Conectando…",
+    "fr": "Connexion…",
+    "hi": "जुड़ रहा है…",
+    "pt": "Conectando…",
+    "zh": "正在连接…"
+  },
+  "Loading…": {
+    "ar": "جارٍ التحميل…",
+    "es": "Cargando…",
+    "fr": "Chargement…",
+    "hi": "लोड हो रहा है…",
+    "pt": "Carregando…",
+    "zh": "正在加载……"
+  },
+  "Town Square": {
+    "ar": "ساحة المجتمع",
+    "es": "Plaza",
+    "fr": "Grand-place",
+    "hi": "चौपाल",
+    "pt": "Praça",
+    "zh": "广场"
+  },
+  "Explore": {
+    "ar": "استكشف",
+    "es": "Explorar",
+    "fr": "Explorer",
+    "hi": "एक्सप्लोर",
+    "pt": "Explorar",
+    "zh": "探索"
+  },
+  "Room Hub": {
+    "ar": "مركز الغرف",
+    "es": "Centro de salas",
+    "fr": "Espace des salons",
+    "hi": "रूम हब",
+    "pt": "Central de salas",
+    "zh": "房间大厅"
+  },
+  "3D Commons": {
+    "ar": "الساحة المشتركة ثلاثية الأبعاد",
+    "es": "Plaza 3D",
+    "fr": "Place 3D",
+    "hi": "3D साझा जगह",
+    "pt": "Praça 3D",
+    "zh": "3D 公共空间"
+  },
+  "Listening Room": {
+    "ar": "غرفة الاستماع",
+    "es": "Sala de escucha",
+    "fr": "Salon d’écoute",
+    "hi": "संगीत कक्ष",
+    "pt": "Sala de música",
+    "zh": "听音室"
+  },
+  "Device": {
+    "ar": "الجهاز",
+    "es": "Dispositivo",
+    "fr": "Appareil",
+    "hi": "डिवाइस",
+    "pt": "Dispositivo",
+    "zh": "设备"
+  },
+  "Correct!": {
+    "ar": "صحيح!",
+    "es": "¡Correcto!",
+    "fr": "Bravo, c’est juste !",
+    "hi": "सही!",
+    "pt": "Correto!",
+    "zh": "正确！"
+  },
+  "Next question": {
+    "ar": "السؤال التالي",
+    "es": "Siguiente pregunta",
+    "fr": "Question suivante",
+    "hi": "अगला सवाल",
+    "pt": "Próxima pergunta",
+    "zh": "下一个问题"
+  },
+  "Next": {
+    "ar": "التالي",
+    "es": "Siguiente",
+    "fr": "Suivant",
+    "hi": "आगे",
+    "pt": "Próximo",
+    "zh": "下一步"
+  },
+  "★ High five!": {
+    "ar": "★ كفّك!",
+    "es": "★ ¡Choca esos cinco!",
+    "fr": "★ Tape là !",
+    "hi": "★ हाई फ़ाइव!",
+    "pt": "★ Toca aqui!",
+    "zh": "★ 击掌！"
+  },
+  "Outfit": {
+    "ar": "الزي",
+    "es": "Traje",
+    "fr": "Tenue",
+    "hi": "पोशाक",
+    "pt": "Roupa",
+    "zh": "服装"
+  },
+  "Scarf": {
+    "ar": "وشاح",
+    "es": "Bufanda",
+    "fr": "Écharpe",
+    "hi": "मफ़लर",
+    "pt": "Cachecol",
+    "zh": "围巾"
+  },
+  "Crown": {
+    "ar": "تاج",
+    "es": "Corona",
+    "fr": "Couronne",
+    "hi": "मुकुट",
+    "pt": "Coroa",
+    "zh": "王冠"
+  },
+  "Sprout": {
+    "ar": "برعم",
+    "es": "Brote",
+    "fr": "Pousse",
+    "hi": "अंकुर",
+    "pt": "Broto",
+    "zh": "嫩芽"
+  },
+  "Check for updates": {
+    "ar": "التحقق من التحديثات",
+    "es": "Buscar actualizaciones",
+    "fr": "Vérifier les mises à jour",
+    "hi": "अपडेट जाँचें",
+    "pt": "Verificar atualizações",
+    "zh": "检查更新"
+  },
+  "Zoom in": {
+    "ar": "تكبير",
+    "es": "Acercar",
+    "fr": "Zoom avant",
+    "hi": "ज़ूम इन",
+    "pt": "Ampliar",
+    "zh": "放大"
+  },
+  "Zoom out": {
+    "ar": "تصغير",
+    "es": "Alejar",
+    "fr": "Zoom arrière",
+    "hi": "ज़ूम आउट",
+    "pt": "Reduzir",
+    "zh": "缩小"
+  },
+  "Undo": {
+    "ar": "تراجع",
+    "es": "Deshacer",
+    "fr": "Annuler",
+    "hi": "पूर्ववत करें",
+    "pt": "Desfazer",
+    "zh": "撤消"
+  },
+  "Redo": {
+    "ar": "إعادة",
+    "es": "Rehacer",
+    "fr": "Rétablir",
+    "hi": "फिर से करें",
+    "pt": "Refazer",
+    "zh": "重做"
+  },
+  "Copy": {
+    "ar": "نسخ",
+    "es": "Copiar",
+    "fr": "Copier",
+    "hi": "कॉपी करें",
+    "pt": "Copiar",
+    "zh": "复制"
+  },
+  "Close": {
+    "ar": "إغلاق",
+    "es": "Cerrar",
+    "fr": "Fermer",
+    "hi": "बंद करें",
+    "pt": "Fechar",
+    "zh": "关闭"
+  },
+  "Who is here now": {
+    "ar": "الموجودون هنا الآن",
+    "es": "Quién está aquí ahora",
+    "fr": "Qui est là maintenant",
+    "hi": "अभी यहाँ कौन है",
+    "pt": "Quem está aqui agora",
+    "zh": "现在谁在这里"
+  },
+  "OK": {
+    "ar": "حسنًا",
+    "es": "Aceptar",
+    "fr": "OK",
+    "hi": "ठीक है",
+    "pt": "OK",
+    "zh": "好"
+  },
+  "Forward": {
+    "ar": "التالي",
+    "es": "Adelante",
+    "fr": "Suivant",
+    "hi": "आगे",
+    "pt": "Avançar",
+    "zh": "前进"
+  },
+  "Reload": {
+    "ar": "إعادة التحميل",
+    "es": "Recargar",
+    "fr": "Recharger",
+    "hi": "फिर से लोड करें",
+    "pt": "Recarregar",
+    "zh": "重新加载"
+  },
+  "Reload everything": {
+    "ar": "إعادة تحميل كل شيء",
+    "es": "Recargar todo",
+    "fr": "Tout recharger",
+    "hi": "सब कुछ फिर से लोड करें",
+    "pt": "Recarregar tudo",
+    "zh": "全部重新加载"
+  },
+  "File": {
+    "ar": "ملف",
+    "es": "Archivo",
+    "fr": "Fichier",
+    "hi": "फ़ाइल",
+    "pt": "Arquivo",
+    "zh": "文件"
+  },
+  "Cut": {
+    "ar": "قص",
+    "es": "Cortar",
+    "fr": "Couper",
+    "hi": "काटें",
+    "pt": "Recortar",
+    "zh": "剪切"
+  },
+  "Paste": {
+    "ar": "لصق",
+    "es": "Pegar",
+    "fr": "Coller",
+    "hi": "चिपकाएँ",
+    "pt": "Colar",
+    "zh": "粘贴"
+  },
+  "Select all": {
+    "ar": "تحديد الكل",
+    "es": "Seleccionar todo",
+    "fr": "Tout sélectionner",
+    "hi": "सभी चुनें",
+    "pt": "Selecionar tudo",
+    "zh": "全选"
+  },
+  "Quit": {
+    "ar": "إنهاء",
+    "es": "Salir",
+    "fr": "Quitter",
+    "hi": "बंद करें",
+    "pt": "Sair",
+    "zh": "退出"
+  },
+  "Full screen": {
+    "ar": "ملء الشاشة",
+    "es": "Pantalla completa",
+    "fr": "Plein écran",
+    "hi": "पूरी स्क्रीन",
+    "pt": "Tela cheia",
+    "zh": "全屏"
+  },
+  "Actual size": {
+    "ar": "الحجم الفعلي",
+    "es": "Tamaño real",
+    "fr": "Taille réelle",
+    "hi": "असली आकार",
+    "pt": "Tamanho real",
+    "zh": "实际大小"
+  },
+  "Pip on Desktop": {
+    "ar": "Pip على سطح المكتب",
+    "es": "Pip en el escritorio",
+    "fr": "Pip sur le bureau",
+    "hi": "डेस्कटॉप पर Pip",
+    "pt": "Pip na área de trabalho",
+    "zh": "桌面上的 Pip"
+  },
+  "Return Pip to the app": {
+    "ar": "إعادة Pip إلى التطبيق",
+    "es": "Devolver a Pip a la aplicación",
+    "fr": "Ramener Pip dans l’application",
+    "hi": "Pip को ऐप में वापस लाएँ",
+    "pt": "Levar Pip de volta ao aplicativo",
+    "zh": "让 Pip 回到应用"
+  },
+  "Downloads and apps": {
+    "ar": "التنزيلات والتطبيقات",
+    "es": "Descargas y aplicaciones",
+    "fr": "Téléchargements et applications",
+    "hi": "डाउनलोड और ऐप",
+    "pt": "Downloads e aplicativos",
+    "zh": "下载和应用"
+  },
+  "Open the site in your browser": {
+    "ar": "فتح الموقع في المتصفح",
+    "es": "Abrir el sitio en el navegador",
+    "fr": "Ouvrir le site dans le navigateur",
+    "hi": "साइट को ब्राउज़र में खोलें",
+    "pt": "Abrir o site no navegador",
+    "zh": "在浏览器中打开网站"
+  },
+  "Unable to reach the site": {
+    "ar": "تعذر الوصول إلى الموقع",
+    "es": "No se puede abrir el sitio",
+    "fr": "Impossible d’ouvrir le site",
+    "hi": "साइट नहीं खुल रही",
+    "pt": "Não foi possível abrir o site",
+    "zh": "无法打开网站"
+  },
+  "Check your internet connection and try again.": {
+    "ar": "تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.",
+    "es": "Revisa tu conexión a internet e inténtalo de nuevo.",
+    "fr": "Vérifiez votre connexion internet, puis réessayez.",
+    "hi": "अपना इंटरनेट कनेक्शन जाँचें और फिर से कोशिश करें।",
+    "pt": "Verifique sua conexão com a internet e tente novamente.",
+    "zh": "请检查网络连接，然后重试。"
+  },
+  "Reconnecting…": {
+    "ar": "جارٍ إعادة الاتصال…",
+    "es": "Volviendo a conectar…",
+    "fr": "Reconnexion…",
+    "hi": "फिर से जुड़ रहा है…",
+    "pt": "Reconectando…",
+    "zh": "正在重新连接…"
+  },
+  "Updates": {
+    "ar": "التحديثات",
+    "es": "Actualizaciones",
+    "fr": "Mises à jour",
+    "hi": "अपडेट",
+    "pt": "Atualizações",
+    "zh": "更新"
+  },
+  "Update available (v{version})": {
+    "ar": "يتوفر تحديث (v{version})",
+    "es": "Actualización disponible (v{version})",
+    "fr": "Mise à jour disponible (v{version})",
+    "hi": "अपडेट उपलब्ध है (v{version})",
+    "pt": "Atualização disponível (v{version})",
+    "zh": "有可用更新（v{version}）"
+  },
+  "Learn Create Play Chat v{version} is ready to install.": {
+    "ar": "الإصدار v{version} من Learn Create Play Chat جاهز للتثبيت.",
+    "es": "Learn Create Play Chat v{version} está lista para instalar.",
+    "fr": "Learn Create Play Chat v{version} est prête à être installée.",
+    "hi": "Learn Create Play Chat v{version} इंस्टॉल के लिए तैयार है।",
+    "pt": "Learn Create Play Chat v{version} está pronto para instalar.",
+    "zh": "Learn Create Play Chat v{version} 可以安装了。"
+  },
+  "You are running v{version}.": {
+    "ar": "أنت تستخدم الإصدار v{version}.",
+    "es": "Estás usando la versión v{version}.",
+    "fr": "Vous utilisez la version v{version}.",
+    "hi": "आप v{version} चला रहे हैं।",
+    "pt": "Você está usando a versão v{version}.",
+    "zh": "你正在使用 v{version}。"
+  },
+  "You are up to date (v{version}).": {
+    "ar": "لديك أحدث إصدار (v{version}).",
+    "es": "Tienes la última versión (v{version}).",
+    "fr": "Vous avez la dernière version (v{version}).",
+    "hi": "आपके पास सबसे नया वर्शन है (v{version})।",
+    "pt": "Você tem a versão mais recente (v{version}).",
+    "zh": "已是最新版本（v{version}）。"
+  },
+  "The app stays synced with the main site automatically.": {
+    "ar": "يبقى التطبيق متزامنًا مع الموقع الرئيسي تلقائيًا.",
+    "es": "La aplicación se sincroniza sola con el sitio principal.",
+    "fr": "L’application se synchronise toute seule avec le site principal.",
+    "hi": "ऐप मुख्य साइट के साथ अपने आप सिंक रहता है।",
+    "pt": "O aplicativo se sincroniza sozinho com o site principal.",
+    "zh": "应用会自动与主网站保持同步。"
+  },
+  "The app will download the update, check it, install it, and reopen.": {
+    "ar": "سينزّل التطبيق التحديث ويفحصه ويثبّته ثم يفتح من جديد.",
+    "es": "La aplicación descargará la actualización, la comprobará, la instalará y se abrirá de nuevo.",
+    "fr": "L’application va télécharger la mise à jour, la vérifier, l’installer, puis se rouvrir.",
+    "hi": "ऐप अपडेट डाउनलोड करेगा, जाँचेगा, इंस्टॉल करेगा और फिर से खुलेगा।",
+    "pt": "O aplicativo vai baixar a atualização, verificar, instalar e abrir de novo.",
+    "zh": "应用会下载更新、检查、安装，然后重新打开。"
+  },
+  "Open the downloads page to get the new version.": {
+    "ar": "افتح صفحة التنزيلات للحصول على الإصدار الجديد.",
+    "es": "Abre la página de descargas para obtener la nueva versión.",
+    "fr": "Ouvrez la page des téléchargements pour obtenir la nouvelle version.",
+    "hi": "नया वर्शन पाने के लिए डाउनलोड पेज खोलें।",
+    "pt": "Abra a página de downloads para obter a nova versão.",
+    "zh": "打开下载页面获取新版本。"
+  },
+  "Move Learn Create Play Chat into your Applications folder first, then check again.": {
+    "ar": "انقل Learn Create Play Chat إلى مجلد التطبيقات أولًا، ثم تحقق مرة أخرى.",
+    "es": "Primero mueve Learn Create Play Chat a la carpeta Aplicaciones y vuelve a buscar.",
+    "fr": "Placez d’abord Learn Create Play Chat dans le dossier Applications, puis vérifiez à nouveau.",
+    "hi": "पहले Learn Create Play Chat को Applications फ़ोल्डर में ले जाएँ, फिर दोबारा जाँचें।",
+    "pt": "Primeiro mova o Learn Create Play Chat para a pasta Aplicativos e verifique de novo.",
+    "zh": "请先把 Learn Create Play Chat 移到“应用程序”文件夹，然后再检查。"
+  },
+  "Install and restart": {
+    "ar": "تثبيت وإعادة تشغيل",
+    "es": "Instalar y reiniciar",
+    "fr": "Installer et redémarrer",
+    "hi": "इंस्टॉल करें और फिर से शुरू करें",
+    "pt": "Instalar e reiniciar",
+    "zh": "安装并重新启动"
+  },
+  "Install": {
+    "ar": "تثبيت",
+    "es": "Instalar",
+    "fr": "Installer",
+    "hi": "इंस्टॉल करें",
+    "pt": "Instalar",
+    "zh": "安装"
+  },
+  "Install with {installer}": {
+    "ar": "التثبيت باستخدام {installer}",
+    "es": "Instalar con {installer}",
+    "fr": "Installer avec {installer}",
+    "hi": "{installer} से इंस्टॉल करें",
+    "pt": "Instalar com {installer}",
+    "zh": "用 {installer} 安装"
+  },
+  "Download and open in an installer": {
+    "ar": "تنزيل وفتح في برنامج تثبيت",
+    "es": "Descargar y abrir en un instalador",
+    "fr": "Télécharger et ouvrir dans un installateur",
+    "hi": "डाउनलोड करें और इंस्टॉलर में खोलें",
+    "pt": "Baixar e abrir em um instalador",
+    "zh": "下载并在安装器中打开"
+  },
+  "Turn on automatic updates in {installer}": {
+    "ar": "تشغيل التحديثات التلقائية في {installer}",
+    "es": "Activar las actualizaciones automáticas en {installer}",
+    "fr": "Activer les mises à jour automatiques dans {installer}",
+    "hi": "{installer} में अपने आप होने वाले अपडेट चालू करें",
+    "pt": "Ativar atualizações automáticas no {installer}",
+    "zh": "在 {installer} 中开启自动更新"
+  },
+  "{installer} will install the update over this app.": {
+    "ar": "سيثبّت {installer} التحديث فوق هذا التطبيق.",
+    "es": "{installer} instalará la actualización sobre esta aplicación.",
+    "fr": "{installer} installera la mise à jour par-dessus cette application.",
+    "hi": "{installer} इस ऐप पर अपडेट इंस्टॉल कर देगा।",
+    "pt": "{installer} vai instalar a atualização sobre este aplicativo.",
+    "zh": "{installer} 会直接更新此应用。"
+  },
+  "The app downloads and checks the update. Then you open it in TrollStore, SideStore or AltStore.": {
+    "ar": "ينزّل التطبيق التحديث ويفحصه. ثم تفتحه في TrollStore أو SideStore أو AltStore.",
+    "es": "La aplicación descarga y comprueba la actualización. Después la abres en TrollStore, SideStore o AltStore.",
+    "fr": "L’application télécharge et vérifie la mise à jour. Vous l’ouvrez ensuite dans TrollStore, SideStore ou AltStore.",
+    "hi": "ऐप अपडेट डाउनलोड करके जाँचता है। फिर आप उसे TrollStore, SideStore या AltStore में खोलते हैं।",
+    "pt": "O aplicativo baixa e verifica a atualização. Depois você abre no TrollStore, SideStore ou AltStore.",
+    "zh": "应用会下载并检查更新，然后由你在 TrollStore、SideStore 或 AltStore 中打开。"
+  },
+  "Open download": {
+    "ar": "فتح التنزيل",
+    "es": "Abrir la descarga",
+    "fr": "Ouvrir le téléchargement",
+    "hi": "डाउनलोड खोलें",
+    "pt": "Abrir o download",
+    "zh": "打开下载"
+  },
+  "Download it yourself": {
+    "ar": "التنزيل بنفسك",
+    "es": "Descargar por tu cuenta",
+    "fr": "Télécharger vous-même",
+    "hi": "खुद डाउनलोड करें",
+    "pt": "Baixar você mesmo",
+    "zh": "自行下载"
+  },
+  "Downloading and checking the update…": {
+    "ar": "جارٍ تنزيل التحديث وفحصه…",
+    "es": "Descargando y comprobando la actualización…",
+    "fr": "Téléchargement et vérification de la mise à jour…",
+    "hi": "अपडेट डाउनलोड और जाँचा जा रहा है…",
+    "pt": "Baixando e verificando a atualização…",
+    "zh": "正在下载并检查更新…"
+  },
+  "Downloading v{version}…": {
+    "ar": "جارٍ تنزيل v{version}…",
+    "es": "Descargando v{version}…",
+    "fr": "Téléchargement de v{version}…",
+    "hi": "v{version} डाउनलोड हो रहा है…",
+    "pt": "Baixando v{version}…",
+    "zh": "正在下载 v{version}…"
+  },
+  "Could not check for updates right now.": {
+    "ar": "تعذر التحقق من التحديثات الآن.",
+    "es": "No se pueden buscar actualizaciones ahora.",
+    "fr": "Impossible de vérifier les mises à jour pour le moment.",
+    "hi": "अभी अपडेट नहीं जाँचे जा सके।",
+    "pt": "Não foi possível verificar atualizações agora.",
+    "zh": "现在无法检查更新。"
+  },
+  "Could not download the update right now. Try again later.": {
+    "ar": "تعذر تنزيل التحديث الآن. حاول مرة أخرى لاحقًا.",
+    "es": "No se pudo descargar la actualización. Inténtalo más tarde.",
+    "fr": "Impossible de télécharger la mise à jour pour le moment. Réessayez plus tard.",
+    "hi": "अभी अपडेट डाउनलोड नहीं हो सका। बाद में फिर कोशिश करें।",
+    "pt": "Não foi possível baixar a atualização agora. Tente mais tarde.",
+    "zh": "现在无法下载更新。请稍后再试。"
+  },
+  "Could not finish installing v{version} automatically.": {
+    "ar": "تعذر إكمال تثبيت v{version} تلقائيًا.",
+    "es": "No se pudo terminar de instalar v{version} automáticamente.",
+    "fr": "L’installation automatique de v{version} n’a pas pu se terminer.",
+    "hi": "v{version} अपने आप पूरी तरह इंस्टॉल नहीं हो सका।",
+    "pt": "Não foi possível concluir a instalação automática de v{version}.",
+    "zh": "无法自动完成 v{version} 的安装。"
+  },
+  "You can still download it yourself.": {
+    "ar": "ما زال بإمكانك تنزيله بنفسك.",
+    "es": "Aún puedes descargarla por tu cuenta.",
+    "fr": "Vous pouvez toujours la télécharger vous-même.",
+    "hi": "आप इसे खुद भी डाउनलोड कर सकते हैं।",
+    "pt": "Você ainda pode baixar por conta própria.",
+    "zh": "你仍然可以自行下载。"
+  },
+  "The update server did not answer.": {
+    "ar": "لم يستجب خادم التحديثات.",
+    "es": "El servidor de actualizaciones no respondió.",
+    "fr": "Le serveur de mises à jour n’a pas répondu.",
+    "hi": "अपडेट सर्वर ने जवाब नहीं दिया।",
+    "pt": "O servidor de atualizações não respondeu.",
+    "zh": "更新服务器没有响应。"
+  },
+  "The update link is not trusted.": {
+    "ar": "رابط التحديث غير موثوق.",
+    "es": "El enlace de la actualización no es de confianza.",
+    "fr": "Le lien de la mise à jour n’est pas fiable.",
+    "hi": "अपडेट लिंक भरोसेमंद नहीं है।",
+    "pt": "O link da atualização não é confiável.",
+    "zh": "更新链接不可信。"
+  },
+  "The download was damaged.": {
+    "ar": "التنزيل تالف.",
+    "es": "La descarga está dañada.",
+    "fr": "Le téléchargement est endommagé.",
+    "hi": "डाउनलोड खराब हो गया।",
+    "pt": "O download está danificado.",
+    "zh": "下载的文件已损坏。"
+  },
+  "The update is downloaded and checked. Restart now, or it installs when you quit.": {
+    "ar": "تم تنزيل التحديث وفحصه. أعد التشغيل الآن، أو سيُثبَّت عند إنهاء التطبيق.",
+    "es": "La actualización está descargada y comprobada. Reinicia ahora, o se instalará cuando salgas.",
+    "fr": "La mise à jour est téléchargée et vérifiée. Redémarrez maintenant, ou elle s’installera quand vous quitterez.",
+    "hi": "अपडेट डाउनलोड और जाँचा जा चुका है। अभी फिर से शुरू करें, या यह ऐप बंद करने पर इंस्टॉल होगा।",
+    "pt": "A atualização foi baixada e verificada. Reinicie agora, ou ela será instalada quando você sair.",
+    "zh": "更新已下载并检查。现在重新启动，或在退出时安装。"
+  },
+  "Allow automatic updates": {
+    "ar": "السماح بالتحديثات التلقائية",
+    "es": "Permitir actualizaciones automáticas",
+    "fr": "Autoriser les mises à jour automatiques",
+    "hi": "अपने आप होने वाले अपडेट की अनुमति दें",
+    "pt": "Permitir atualizações automáticas",
+    "zh": "允许自动更新"
+  },
+  "Allow this app to install updates once. The update continues when you come back.": {
+    "ar": "اسمح لهذا التطبيق بتثبيت التحديثات مرة واحدة. يستمر التحديث عند عودتك.",
+    "es": "Permite una vez que esta aplicación instale actualizaciones. La actualización sigue cuando vuelvas.",
+    "fr": "Autorisez une fois cette application à installer des mises à jour. La mise à jour continue à votre retour.",
+    "hi": "इस ऐप को एक बार अपडेट इंस्टॉल करने की अनुमति दें। आपके लौटने पर अपडेट जारी रहेगा।",
+    "pt": "Permita uma vez que este aplicativo instale atualizações. A atualização continua quando você voltar.",
+    "zh": "请允许此应用安装更新（只需一次）。你返回后更新会继续。"
+  },
+  "Open settings": {
+    "ar": "فتح الإعدادات",
+    "es": "Abrir ajustes",
+    "fr": "Ouvrir les réglages",
+    "hi": "सेटिंग खोलें",
+    "pt": "Abrir configurações",
+    "zh": "打开设置"
+  },
+  "The update was not installed.": {
+    "ar": "لم يُثبَّت التحديث.",
+    "es": "La actualización no se instaló.",
+    "fr": "La mise à jour n’a pas été installée.",
+    "hi": "अपडेट इंस्टॉल नहीं हुआ।",
+    "pt": "A atualização não foi instalada.",
+    "zh": "更新未安装。"
+  },
+  "Saved to Downloads: {file}": {
+    "ar": "حُفظ في التنزيلات: {file}",
+    "es": "Guardado en Descargas: {file}",
+    "fr": "Enregistré dans Téléchargements : {file}",
+    "hi": "डाउनलोड में सहेजा गया: {file}",
+    "pt": "Salvo em Downloads: {file}",
+    "zh": "已保存到“下载”：{file}"
+  },
+  "Could not save this file": {
+    "ar": "تعذر حفظ هذا الملف",
+    "es": "No se pudo guardar este archivo",
+    "fr": "Impossible d’enregistrer ce fichier",
+    "hi": "यह फ़ाइल सहेजी नहीं जा सकी",
+    "pt": "Não foi possível salvar este arquivo",
+    "zh": "无法保存此文件"
+  },
+  "Lessons": {
+    "ar": "الدروس",
+    "es": "Lecciones",
+    "fr": "Leçons",
+    "hi": "पाठ",
+    "pt": "Lições",
+    "zh": "课程"
+  },
+  "Pip and quizzes": {
+    "ar": "Pip والاختبارات",
+    "es": "Pip y cuestionarios",
+    "fr": "Pip et quiz",
+    "hi": "Pip और क्विज़",
+    "pt": "Pip e quizzes",
+    "zh": "Pip 和测验"
+  },
+  "Nothing to vote on right now.": {
+    "ar": "لا يوجد ما يمكن التصويت عليه الآن.",
+    "es": "No hay nada que votar ahora.",
+    "fr": "Rien à voter pour le moment.",
+    "hi": "अभी वोट देने के लिए कुछ नहीं है।",
+    "pt": "Não há nada para votar agora.",
+    "zh": "现在没有可投票的内容。"
+  },
+  "{count} needed": {
+    "ar": "المطلوب {count}",
+    "es": "se necesitan {count}",
+    "fr": "{count} nécessaires",
+    "hi": "{count} चाहिए",
+    "pt": "{count} necessários",
+    "zh": "需要 {count} 票"
+  },
+  "{choice} (tap to undo)": {
+    "ar": "{choice} (اضغط للتراجع)",
+    "es": "{choice} (toca para deshacer)",
+    "fr": "{choice} (touchez pour annuler)",
+    "hi": "{choice} (वापस लेने के लिए टैप करें)",
+    "pt": "{choice} (toque para desfazer)",
+    "zh": "{choice}（点按可撤消）"
+  },
+  "Sign in with GitHub in Account to vote. One account, one vote.": {
+    "ar": "سجّل الدخول عبر GitHub من «الحساب» للتصويت. حساب واحد، صوت واحد.",
+    "es": "Inicia sesión con GitHub en Cuenta para votar. Una cuenta, un voto.",
+    "fr": "Connectez-vous avec GitHub dans Compte pour voter. Un compte, un vote.",
+    "hi": "वोट देने के लिए “खाता” में GitHub से साइन इन करें। एक खाता, एक वोट।",
+    "pt": "Entre com o GitHub em Conta para votar. Uma conta, um voto.",
+    "zh": "请在“账号”中使用 GitHub 登录后投票。一个账号，一票。"
+  },
+  "Write a message": {
+    "ar": "اكتب رسالة",
+    "es": "Escribe un mensaje",
+    "fr": "Écrire un message",
+    "hi": "संदेश लिखें",
+    "pt": "Escreva uma mensagem",
+    "zh": "写消息"
+  },
+  "Show me as": {
+    "ar": "أظهرني كـ",
+    "es": "Mostrarme como",
+    "fr": "M’afficher comme",
+    "hi": "मुझे ऐसे दिखाएँ",
+    "pt": "Mostrar-me como",
+    "zh": "将我显示为"
+  },
+  "My setting": {
+    "ar": "إعدادي",
+    "es": "Mi ajuste",
+    "fr": "Mon réglage",
+    "hi": "मेरी सेटिंग",
+    "pt": "Minha configuração",
+    "zh": "我的设置"
+  },
+  "On your phone, open github.com/login/device and type:": {
+    "ar": "على هاتفك، افتح github.com/login/device واكتب:",
+    "es": "En tu teléfono, abre github.com/login/device y escribe:",
+    "fr": "Sur votre téléphone, ouvrez github.com/login/device et tapez :",
+    "hi": "अपने फ़ोन पर github.com/login/device खोलें और लिखें:",
+    "pt": "No celular, abra github.com/login/device e digite:",
+    "zh": "在手机上打开 github.com/login/device 并输入："
+  },
+  "That code expired. Try again.": {
+    "ar": "انتهت صلاحية هذا الرمز. حاول مرة أخرى.",
+    "es": "Ese código caducó. Inténtalo de nuevo.",
+    "fr": "Ce code a expiré. Réessayez.",
+    "hi": "वह कोड अब मान्य नहीं है। फिर से कोशिश करें।",
+    "pt": "Esse código expirou. Tente novamente.",
+    "zh": "该代码已过期。请重试。"
+  },
+  "The site is unavailable. Try again.": {
+    "ar": "الموقع غير متاح. حاول مرة أخرى.",
+    "es": "El sitio no está disponible. Inténtalo de nuevo.",
+    "fr": "Le site n’est pas disponible. Réessayez.",
+    "hi": "साइट उपलब्ध नहीं है। फिर से कोशिश करें।",
+    "pt": "O site não está disponível. Tente novamente.",
+    "zh": "网站暂时无法使用。请重试。"
+  },
+  "Try another answer": {
+    "ar": "جرّب إجابة أخرى",
+    "es": "Prueba otra respuesta",
+    "fr": "Essayez une autre réponse",
+    "hi": "दूसरा जवाब आज़माएँ",
+    "pt": "Tente outra resposta",
+    "zh": "试试另一个答案"
+  },
+  "Jump with Pip": {
+    "ar": "اقفز مع Pip",
+    "es": "Salta con Pip",
+    "fr": "Sauter avec Pip",
+    "hi": "Pip के साथ कूदें",
+    "pt": "Pule com Pip",
+    "zh": "和 Pip 一起跳"
+  },
+  "Change Pip’s outfit": {
+    "ar": "تغيير زي Pip",
+    "es": "Cambiar el traje de Pip",
+    "fr": "Changer la tenue de Pip",
+    "hi": "Pip की पोशाक बदलें",
+    "pt": "Mudar a roupa de Pip",
+    "zh": "更换 Pip 的服装"
+  },
+  "Hello!": {
+    "ar": "مرحبًا!",
+    "es": "¡Hola!",
+    "fr": "Bonjour !",
+    "hi": "नमस्ते!",
+    "pt": "Olá!",
+    "zh": "你好！"
+  },
+  "Hi, I’m Pip!": {
+    "ar": "مرحبًا، أنا Pip!",
+    "es": "¡Hola, soy Pip!",
+    "fr": "Bonjour, je suis Pip !",
+    "hi": "नमस्ते, मैं Pip हूँ!",
+    "pt": "Oi, eu sou Pip!",
+    "zh": "你好，我是 Pip！"
+  },
+  "Want to play?": {
+    "ar": "هل تريد اللعب؟",
+    "es": "¿Quieres jugar?",
+    "fr": "On joue ?",
+    "hi": "खेलना है?",
+    "pt": "Quer jogar?",
+    "zh": "想玩吗？"
+  },
+  "How do I look?": {
+    "ar": "كيف أبدو؟",
+    "es": "¿Qué tal me veo?",
+    "fr": "De quoi ai-je l’air ?",
+    "hi": "मैं कैसा लग रहा हूँ?",
+    "pt": "Como estou?",
+    "zh": "我看起来怎么样？"
+  },
+  "Play a quiz": {
+    "ar": "العب اختبارًا",
+    "es": "Jugar un cuestionario",
+    "fr": "Jouer à un quiz",
+    "hi": "क्विज़ खेलें",
+    "pt": "Jogar um quiz",
+    "zh": "玩测验"
+  },
+  "Open this on your phone or computer": {
+    "ar": "افتح هذا على هاتفك أو حاسوبك",
+    "es": "Abre esto en tu teléfono o computadora",
+    "fr": "Ouvrez ceci sur votre téléphone ou ordinateur",
+    "hi": "इसे अपने फ़ोन या कंप्यूटर पर खोलें",
+    "pt": "Abra isto no celular ou computador",
+    "zh": "请在手机或电脑上打开"
+  }
+}

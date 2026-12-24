@@ -129,14 +129,14 @@ final class MacUpdater: ObservableObject {
                 request.timeoutInterval = 12
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                    throw UpdateError("The update server did not answer.")
+                    throw UpdateError(t("The update server did not answer."))
                 }
                 let manifest = try JSONDecoder().decode(ReleaseManifest.self, from: data)
                 if AppLinks.compareVersions(manifest.version, MacDevice.appVersion) <= 0 {
                     report("up-to-date", ["latestVersion": manifest.version])
                     if manual {
-                        showMessage("You are up to date (v\(MacDevice.appVersion)).",
-                                    detail: "The app stays synced with the main site automatically.")
+                        showMessage(t("You are up to date (v{version}).", ["version": MacDevice.appVersion]),
+                                    detail: t("The app stays synced with the main site automatically."))
                     }
                     return
                 }
@@ -144,8 +144,8 @@ final class MacUpdater: ObservableObject {
             } catch {
                 report("error", ["message": error.localizedDescription])
                 if manual {
-                    showMessage("Could not check for updates right now.",
-                                detail: "Check your internet connection and try again.")
+                    showMessage(t("Could not check for updates right now."),
+                                detail: t("Check your internet connection and try again."))
                 }
             }
         }
@@ -163,16 +163,17 @@ final class MacUpdater: ObservableObject {
 
         let canSwapInPlace = zipAsset != nil && Self.installLocationProblem() == nil
         let alert = NSAlert()
-        alert.messageText = "Learn Create Play Chat v\(manifest.version) is ready to install."
+        alert.messageText = t("Learn Create Play Chat v{version} is ready to install.", ["version": manifest.version])
+        let currentVersion = t("You are running v{version}.", ["version": MacDevice.appVersion])
         if canSwapInPlace {
-            alert.informativeText = "You are running v\(MacDevice.appVersion). The app will download the update, check it, install it, and reopen."
-            alert.addButton(withTitle: "Install & Restart")
+            alert.informativeText = currentVersion + " " + t("The app will download the update, check it, install it, and reopen.")
+            alert.addButton(withTitle: t("Install and restart"))
         } else {
-            alert.informativeText = "You are running v\(MacDevice.appVersion). "
-                + (Self.installLocationProblem() ?? "Open the downloads page to get the new version.")
-            alert.addButton(withTitle: "Open Download")
+            alert.informativeText = currentVersion + " "
+                + (Self.installLocationProblem() ?? t("Open the downloads page to get the new version."))
+            alert.addButton(withTitle: t("Open download"))
         }
-        alert.addButton(withTitle: "Later")
+        alert.addButton(withTitle: t("Later"))
         guard alert.runModal() == .alertFirstButtonReturn else { return }
 
         guard canSwapInPlace, let zipAsset,
@@ -188,7 +189,7 @@ final class MacUpdater: ObservableObject {
         let bundlePath = Bundle.main.bundleURL.path
         // macOS runs apps opened straight from a download or disk image from a hidden read-only copy.
         if bundlePath.contains("/AppTranslocation/") || bundlePath.hasPrefix("/Volumes/") {
-            return "Move Learn Create Play Chat into your Applications folder first, then check again."
+            return t("Move Learn Create Play Chat into your Applications folder first, then check again.")
         }
         return nil
     }
@@ -198,7 +199,7 @@ final class MacUpdater: ObservableObject {
         downloadProgress = 0
         report("downloading", ["latestVersion": version, "percent": 0])
         do {
-            guard AppLinks.isTrustedDownloadURL(zipURL) else { throw UpdateError("The update link is not trusted.") }
+            guard AppLinks.isTrustedDownloadURL(zipURL) else { throw UpdateError(t("The update link is not trusted.")) }
             let workFolder = FileManager.default.temporaryDirectory
                 .appendingPathComponent("lcpc-update-\(UUID().uuidString)", isDirectory: true)
             try FileManager.default.createDirectory(at: workFolder, withIntermediateDirectories: true)
@@ -219,10 +220,10 @@ final class MacUpdater: ObservableObject {
             report("error", ["message": error.localizedDescription])
             let alert = NSAlert()
             alert.alertStyle = .warning
-            alert.messageText = "Could not finish installing v\(version) automatically."
-            alert.informativeText = "\(error.localizedDescription) You can still download it yourself."
-            alert.addButton(withTitle: "Download Manually")
-            alert.addButton(withTitle: "Cancel")
+            alert.messageText = t("Could not finish installing v{version} automatically.", ["version": version])
+            alert.informativeText = error.localizedDescription + " " + t("You can still download it yourself.")
+            alert.addButton(withTitle: t("Download it yourself"))
+            alert.addButton(withTitle: t("Cancel"))
             if alert.runModal() == .alertFirstButtonReturn {
                 NSWorkspace.shared.open(fallbackURL)
             }
@@ -235,14 +236,14 @@ final class MacUpdater: ObservableObject {
             let data = try Data(contentsOf: zipFile, options: .mappedIfSafe)
             let actual = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
             guard actual.caseInsensitiveCompare(expected) == .orderedSame else {
-                throw UpdateError("The download did not match its SHA-256 checksum.")
+                throw UpdateError(t("The download was damaged."))
             }
         }
         let unpackFolder = workFolder.appendingPathComponent("unpacked", isDirectory: true)
         try runTool("/usr/bin/ditto", ["-xk", zipFile.path, unpackFolder.path])
         let entries = try FileManager.default.contentsOfDirectory(atPath: unpackFolder.path)
         guard let appName = entries.first(where: { $0.hasSuffix(".app") }) else {
-            throw UpdateError("The update did not contain the app.")
+            throw UpdateError(t("The download was damaged."))
         }
         let newBundle = unpackFolder.appendingPathComponent(appName)
         try runTool("/usr/bin/codesign", ["--verify", "--deep", "--strict", newBundle.path])

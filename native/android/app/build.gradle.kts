@@ -32,6 +32,14 @@ if (watchBuild) {
     }
     tasks.named("preBuild").configure { dependsOn(watchAssets) }
 }
+// Every app shows its own words in the language of the device.
+val translationAssets = tasks.register<Sync>("prepareTranslationAssets") {
+    from("../..") { include("translations.json") }
+    // Lessons and answers from the site use the website's own translations.
+    if (watchBuild) from("../../../prototype/i18n") { include("*.json") }
+    into(layout.buildDirectory.dir("generated/translationAssets"))
+}
+tasks.named("preBuild").configure { dependsOn(translationAssets) }
 
 android {
     if (watchBuild) {
@@ -39,6 +47,10 @@ android {
             setRoot("src/watch")
             assets.srcDir("build/watch/generated/watchAssets")
         }
+    }
+    sourceSets.getByName("main").apply {
+        kotlin.srcDir("src/shared/java")
+        assets.srcDir(layout.buildDirectory.dir("generated/translationAssets").get().asFile)
     }
     namespace = "app.learncreateplaychat.app"
     compileSdk = 35

@@ -415,7 +415,7 @@ function mountGovernance(root) {
       const confirmButton = makeElement(
         'button',
         proposal.myConfirmed
-          ? `✓ ${t('Vote confirmed')} (${proposal.confirmedCount} ${t('confirmed')})`
+          ? `✓ ${t('Vote confirmed')} (${proposal.confirmedCount})`
           : `${t('Confirm my vote')} (${proposal.myVote})`,
         'tool-button',
       );

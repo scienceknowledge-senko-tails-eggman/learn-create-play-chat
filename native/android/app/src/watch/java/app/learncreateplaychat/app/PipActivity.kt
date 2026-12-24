@@ -46,7 +46,7 @@ class PipActivity : Activity() {
         }
         setContentView(page)
         pip = ImageButton(this).apply {
-            contentDescription = "Change Pip’s outfit"
+            contentDescription = t("Change Pip’s outfit")
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(0, 0, 0, 0)
             setOnClickListener {
@@ -95,16 +95,16 @@ class PipActivity : Activity() {
         column.addView(pip, size, size)
         if (answer == null) {
             pose("wave")
-            message(lesson.getString("prompt"))
+            message(t(lesson.getString("prompt")))
             for (index in 0 until choices.length()) {
-                choice(choices.getJSONArray(index).getString(0)) { showQuestion(index) }
+                choice(t(choices.getJSONArray(index).getString(0))) { showQuestion(index) }
             }
         } else {
             val correct = answer == lesson.getInt("correct")
             pose(if (correct) "cheer" else "step")
-            message(if (correct) "Correct!" else "Try again")
-            message(choices.getJSONArray(answer).getString(1))
-            choice(if (correct) "Next question" else "Retry") {
+            message(t(if (correct) "Correct!" else "Try another answer"))
+            message(t(choices.getJSONArray(answer).getString(1)))
+            choice(t(if (correct) "Next question" else "Try again")) {
                 if (correct) {
                     question = (question + 1) % lessons.length()
                     preferences.edit().putInt("question", question).apply()

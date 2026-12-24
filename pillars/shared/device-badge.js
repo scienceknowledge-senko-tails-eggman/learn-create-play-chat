@@ -636,9 +636,9 @@ export async function renderDevicePrivacyForm(container, { onSaved } = {}) {
   const hardwareCheck = document.createElement('input');
   hardwareCheck.type = 'checkbox';
   hardwareCheck.checked = prefs.showHardware;
-  const hardwareDetected = [detected.manufacturer, detected.model].filter(Boolean).join(' ') || t('optional');
+  const hardwareDetected = [detected.manufacturer, detected.model].filter(Boolean).join(' ');
   const hardwareRow = makeElement('label', undefined, 'device-privacy-check');
-  hardwareRow.append(hardwareCheck, makeElement('span', `${t('Show device manufacturer & model')} (${hardwareDetected})`));
+  hardwareRow.append(hardwareCheck, makeElement('span', t('Show device manufacturer & model') + (hardwareDetected ? ` (${hardwareDetected})` : '')));
 
   const detailsWrap = makeElement('div', undefined, 'device-privacy-fields');
 

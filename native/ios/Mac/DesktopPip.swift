@@ -53,7 +53,7 @@ final class DesktopPip: NSObject {
         window.isReleasedWhenClosed = false
         let button = NSButton(image: frames[0], target: self, action: #selector(recall))
         button.isBordered = false
-        button.setAccessibilityLabel("Return Pip to the app")
+        button.setAccessibilityLabel(t("Return Pip to the app"))
         window.contentView = button
         panel = window
         webView.evaluateJavaScript("window.pipAway?.(true)")

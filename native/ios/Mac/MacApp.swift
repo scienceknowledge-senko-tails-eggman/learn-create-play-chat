@@ -48,34 +48,34 @@ struct LearnCreatePlayChatMacApp: App {
         .defaultSize(width: 1280, height: 840)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { updater.checkForUpdates(manual: true) }
+                Button(t("Check for updates")) { updater.checkForUpdates(manual: true) }
             }
             CommandGroup(replacing: .newItem) {
-                Button("Home") { browser.goHome() }
+                Button(t("Home")) { browser.goHome() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])
-                Button("Pip on Desktop") { browser.pip.toggle(from: browser.webView) }
-                Button("Downloads & Native Apps") { browser.open(path: "/downloads.html") }
+                Button(t("Pip on Desktop")) { browser.pip.toggle(from: browser.webView) }
+                Button(t("Downloads and apps")) { browser.open(path: "/downloads.html") }
             }
             CommandGroup(before: .toolbar) {
-                Button("Reload") { browser.reload() }
+                Button(t("Reload")) { browser.reload() }
                     .keyboardShortcut("r", modifiers: .command)
                 Divider()
-                Button("Back") { browser.goBack() }
+                Button(t("Back")) { browser.goBack() }
                     .keyboardShortcut("[", modifiers: .command)
-                Button("Forward") { browser.goForward() }
+                Button(t("Forward")) { browser.goForward() }
                     .keyboardShortcut("]", modifiers: .command)
                 Divider()
-                Button("Actual Size") { browser.resetZoom() }
+                Button(t("Actual size")) { browser.resetZoom() }
                     .keyboardShortcut("0", modifiers: .command)
-                Button("Zoom In") { browser.zoom(by: 0.1) }
+                Button(t("Zoom in")) { browser.zoom(by: 0.1) }
                     .keyboardShortcut("+", modifiers: .command)
-                Button("Zoom Out") { browser.zoom(by: -0.1) }
+                Button(t("Zoom out")) { browser.zoom(by: -0.1) }
                     .keyboardShortcut("-", modifiers: .command)
                 Divider()
             }
             CommandGroup(replacing: .help) {
-                Button("Check for Updates…") { updater.checkForUpdates(manual: true) }
-                Button("Open Main Site in Browser") { NSWorkspace.shared.open(AppLinks.siteBaseURL) }
+                Button(t("Check for updates")) { updater.checkForUpdates(manual: true) }
+                Button(t("Open the site in your browser")) { NSWorkspace.shared.open(AppLinks.siteBaseURL) }
             }
         }
     }

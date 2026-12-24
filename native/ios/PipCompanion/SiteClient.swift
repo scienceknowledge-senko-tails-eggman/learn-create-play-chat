@@ -7,7 +7,7 @@ import Foundation
 
 struct SiteError: LocalizedError, Decodable {
     let error: String
-    var errorDescription: String? { error }
+    var errorDescription: String? { t(error) }
 }
 
 struct Session: Decodable {
@@ -21,7 +21,7 @@ struct Device: Decodable {
     /// The same names that the site shows (see pillars/shared/device-badge.js).
     var label: String {
         ["windows": "Windows", "macos": "macOS", "linux": "Linux", "ios": "iOS", "android": "Android",
-         "watchos": "Apple Watch", "tvos": "Apple TV", "wearos": "Wear OS", "cli": "CLI"][os] ?? "Device"
+         "watchos": "Apple Watch", "tvos": "Apple TV", "wearos": "Wear OS", "cli": "CLI"][os] ?? t("Device")
     }
 }
 
@@ -33,7 +33,7 @@ struct Place: Decodable {
     var label: String {
         let names = ["home": "Town Square", "sessions": "Explore", "community": "Room Hub",
                      "commons": "3D Commons", "account": "Account", "music": "Listening Room"]
-        return [names[section] ?? section.capitalized, device?.label].compactMap { $0 }.joined(separator: " · ")
+        return [t(names[section] ?? section.capitalized), device?.label].compactMap { $0 }.joined(separator: " · ")
     }
 }
 
@@ -187,7 +187,7 @@ final class SiteClient: ObservableObject {
                 }
                 wait = max(progress.interval ?? start.interval, 1)
             }
-            message = "That code expired. Try again."
+            message = t("That code expired. Try again.")
         } catch is CancellationError {
             return
         } catch let error as URLError where error.code == .cancelled {

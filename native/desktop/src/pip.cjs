@@ -6,6 +6,7 @@
 'use strict';
 const { BrowserWindow, screen } = require('electron');
 const path = require('node:path');
+const { t } = require('./translations.cjs');
 const size = 80;
 let companion;
 let opening = false;
@@ -75,7 +76,7 @@ async function togglePip(owner, origin) {
     await window.loadFile(path.join(__dirname, 'pip.html'));
     if (window.isDestroyed()) return;
     const pictures = frames.map((frame) => Buffer.from(frame.slice('data:image/png;base64,'.length), 'base64'));
-    window.webContents.send('pip:pictures', pictures);
+    window.webContents.send('pip:pictures', pictures, t('Return Pip to the app'));
     await owner.webContents.executeJavaScript('window.pipAway?.(true)');
     if (window.isDestroyed()) return;
     window.showInactive();

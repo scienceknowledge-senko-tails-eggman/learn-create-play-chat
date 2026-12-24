@@ -21,13 +21,13 @@ struct MacContentView: View {
 
             if browser.isOffline {
                 VStack(spacing: 16) {
-                    Text("Unable to reach the playground")
+                    Text(t("Unable to reach the site"))
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
-                    Text("Check your internet connection. Learn Create Play Chat syncs live with the main site.")
+                    Text(t("Check your internet connection and try again."))
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    Button("Try again") { browser.goHome() }
+                    Button(t("Try again")) { browser.goHome() }
                         .buttonStyle(.borderedProminent)
                         .tint(brandPurple)
                         .keyboardShortcut(.defaultAction)
@@ -39,7 +39,7 @@ struct MacContentView: View {
 
             if updater.isDownloading {
                 VStack(spacing: 12) {
-                    Text("Downloading and checking the update…")
+                    Text(t("Downloading and checking the update…"))
                         .font(.headline)
                     ProgressView(value: updater.downloadProgress, total: 1.0)
                         .progressViewStyle(.linear)

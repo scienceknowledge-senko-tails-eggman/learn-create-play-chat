@@ -241,6 +241,7 @@ jobs:
           sparse-checkout: |
             native
             pillars/learn
+            prototype/i18n
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -275,8 +276,15 @@ jobs:
           cp native/android/app/build/outputs/apk/release/*arm64-v8a*.apk release-android/LCPC-android-arm64.apk
           cp native/android/app/build/outputs/apk/release/*x86_64*.apk release-android/LCPC-android-x64.apk
           cp native/android/app/build/watch/outputs/apk/release/app-release.apk release-android/LCPC-wearos.apk
-          # Fail the release if the offline lessons or any outfit is missing.
+          # Fail the release if the offline lessons, any outfit or any language is missing.
           unzip -p release-android/LCPC-wearos.apk assets/lessons.json | cmp - pillars/learn/lessons.json
+          # Every app needs its translations, and the watch also needs the website's words.
+          for app in android-arm64 android-x64 wearos; do
+            unzip -p "release-android/LCPC-$app.apk" assets/translations.json | cmp - native/translations.json
+          done
+          for words in prototype/i18n/*.json; do
+            unzip -p release-android/LCPC-wearos.apk "assets/$(basename "$words")" | cmp - "$words"
+          done
           for image in native/ios/PipCompanion/watch-pip-*.png; do
             unzip -p release-android/LCPC-wearos.apk "assets/$(basename "$image")" | cmp - "$image"
           done

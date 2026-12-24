@@ -31,7 +31,7 @@ function safeLink(raw, allowedHost) {
 }
 
 function supporterCount(count) {
-  return `${count} ${count === 1 ? t('supporter') : t('supporters')}`;
+  return `👍 ${count}`;
 }
 
 function outsideLink(text, href) {

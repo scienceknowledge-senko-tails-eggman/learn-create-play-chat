@@ -48,8 +48,10 @@ function showPictures(pictures) {
 }
 
 // The sandboxed preload receives only picture bytes. Page scripts have no access to Electron.
-ipcRenderer.once('pip:pictures', async (_event, pictures) => {
-  document.querySelector('button').onclick = () => window.close();
+ipcRenderer.once('pip:pictures', async (_event, pictures, buttonLabel) => {
+  const button = document.querySelector('button');
+  button.setAttribute('aria-label', buttonLabel);
+  button.onclick = () => window.close();
   try {
     showPictures(await Promise.all(pictures.map(decodePicture)));
   } catch {

@@ -36,12 +36,12 @@ struct MenuScreen: View {
     var body: some View {
         NavigationStack {
             List {
-                place("Votes", icon: "checkmark.seal", section: "home") { VotesScreen() }
-                place("Chat", icon: "bubble.left.and.bubble.right", section: "community") { RoomsScreen() }
-                place("Lessons", icon: "book", section: "sessions") { LessonsScreen() }
-                place("Pip and quizzes", icon: "star", section: "sessions") { CompanionView() }
-                place("Who is here · \(site.roster?.total ?? 0)", icon: "person.2", section: "home") { PeopleScreen() }
-                place("Account", icon: "person.crop.circle", section: "account") { AccountScreen() }
+                place(t("Votes"), icon: "checkmark.seal", section: "home") { VotesScreen() }
+                place(t("Chat"), icon: "bubble.left.and.bubble.right", section: "community") { RoomsScreen() }
+                place(t("Lessons"), icon: "book", section: "sessions") { LessonsScreen() }
+                place(t("Pip and quizzes"), icon: "star", section: "sessions") { CompanionView() }
+                place(t("Who is here now") + " · \(site.roster?.total ?? 0)", icon: "person.2", section: "home") { PeopleScreen() }
+                place(t("Account"), icon: "person.crop.circle", section: "account") { AccountScreen() }
             }
             .navigationTitle("Learn Create Play Chat")
         }
@@ -68,7 +68,7 @@ struct MenuScreen: View {
 private struct CompanionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AppStorage("pipOutfit") private var outfit = 0
-    @State private var reply = "Hi, I’m Pip!"
+    @State private var reply = t("Hi, I’m Pip!")
     @State private var pose = "wave"
     @State private var jump = 0
     @State private var distance: CGFloat = 0
@@ -84,7 +84,7 @@ private struct CompanionView: View {
         ScrollView {
             VStack(spacing: size / 8) {
                 Button {
-                    reply = "★ High five!"
+                    reply = t("★ High five!")
                     jump += 1
                 } label: {
                     Image("watch-pip-\(outfit)-\(pose)")
@@ -93,19 +93,19 @@ private struct CompanionView: View {
                         .offset(x: distance, y: height)
                         .frame(width: size * 2, height: size * 1.35)
                 }
-                .accessibilityLabel("Jump with Pip")
+                .accessibilityLabel(t("Jump with Pip"))
                 .task(id: jump) { await leap() }
                 Text(reply).multilineTextAlignment(.center)
-                Button("Hello!") {
-                    reply = "Want to play?"
+                Button(t("Hello!")) {
+                    reply = t("Want to play?")
                     pose = "wave"
                 }
-                Button("Outfit · \(costumes[outfit])") {
+                Button("\(t("Outfit")) · \(t(costumes[outfit]))") {
                     outfit = (outfit + 1) % costumes.count
-                    reply = "How do I look?"
+                    reply = t("How do I look?")
                     jump += 1
                 }
-                NavigationLink("Play a quiz") { PipQuiz(outfit: outfit) }
+                NavigationLink(t("Play a quiz")) { PipQuiz(outfit: outfit) }
             }
             .padding()
         }

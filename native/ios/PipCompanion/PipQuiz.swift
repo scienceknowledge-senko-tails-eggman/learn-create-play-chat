@@ -24,9 +24,9 @@ struct PipQuiz: View {
             if questions.indices.contains(index) {
                 questionView(questions[index])
             } else if failed {
-                Button("Try again") { Task { await load() } }
+                Button(t("Try again")) { Task { await load() } }
             } else {
-                ProgressView("Loading…")
+                ProgressView(t("Loading…"))
             }
         }
         .task { if questions.isEmpty { await load() } }
@@ -37,16 +37,16 @@ struct PipQuiz: View {
         return VStack {
             Image("watch-pip-\(outfit)-\(pose)").resizable().interpolation(.none)
                 .frame(width: 64, height: 64).accessibilityHidden(true)
-            Text(question.subject).bold()
-            Text(question.prompt)
+            Text(t(question.subject)).bold()
+            Text(t(question.prompt))
             if let answer {
-                Text(answer == question.correct ? "★ High five!" : "Try another answer")
-                Text(question.choices[answer][1])
+                Text(answer == question.correct ? t("★ High five!") : t("Try another answer"))
+                Text(t(question.choices[answer][1]))
             }
             ForEach(question.choices.indices, id: \.self) { choice in
-                Button(question.choices[choice][0]) { answer = choice }
+                Button(t(question.choices[choice][0])) { answer = choice }
             }
-            Button("Next") {
+            Button(t("Next")) {
                 answer = nil
                 index = (index + 1) % questions.count
             }

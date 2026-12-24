@@ -184,8 +184,8 @@ final class TelevisionSiteController: UIViewController {
             field.text = text
             field.isSecureTextEntry = isSecret
         }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { [weak self] _ in
+        alert.addAction(UIAlertAction(title: t("Cancel"), style: .cancel))
+        alert.addAction(UIAlertAction(title: t("OK"), style: .default) { [weak self] _ in
             self?.page?.run("lcpcRemote.type(\(Self.quoted(alert.textFields?.first?.text ?? "")))", whenDone: nil)
         })
         present(alert, animated: true)
@@ -198,7 +198,7 @@ final class TelevisionSiteController: UIViewController {
                 self?.page?.run("lcpcRemote.choose(\(index))", whenDone: nil)
             })
         }
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: t("Cancel"), style: .cancel))
         present(alert, animated: true)
     }
 
@@ -260,23 +260,23 @@ final class TelevisionSiteController: UIViewController {
     /// Apple TV has no browser, so show the address to open on another device.
     private func showAddress(_ target: URL) {
         let address = (target.host ?? "") + target.path
-        let alert = UIAlertController(title: "Open this on your phone or computer", message: address, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default))
+        let alert = UIAlertController(title: t("Open this on your phone or computer"), message: address, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: t("OK"), style: .default))
         present(alert, animated: true)
     }
 
     @objc(webView:runJavaScriptAlertPanelWithMessage:initiatedByFrame:completionHandler:)
     func showMessage(_ webView: UIView, message: String, frame: AnyObject, whenDone: @escaping () -> Void) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in whenDone() })
+        alert.addAction(UIAlertAction(title: t("OK"), style: .default) { _ in whenDone() })
         present(alert, animated: true)
     }
 
     @objc(webView:runJavaScriptConfirmPanelWithMessage:initiatedByFrame:completionHandler:)
     func askQuestion(_ webView: UIView, message: String, frame: AnyObject, whenDone: @escaping (Bool) -> Void) {
         let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in whenDone(false) })
-        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in whenDone(true) })
+        alert.addAction(UIAlertAction(title: t("Cancel"), style: .cancel) { _ in whenDone(false) })
+        alert.addAction(UIAlertAction(title: t("OK"), style: .default) { _ in whenDone(true) })
         present(alert, animated: true)
     }
 

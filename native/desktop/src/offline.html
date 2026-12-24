@@ -73,15 +73,22 @@
 <body>
   <main class="card">
     <div class="mark" aria-hidden="true"><i></i><i></i><i></i></div>
-    <h1>Unable to reach the playground</h1>
-    <p>Check your internet connection. Learn Create Play Chat syncs live with the main site and will reconnect as soon as you are back online.</p>
+    <h1 id="title">Unable to reach the site</h1>
+    <p id="help">Check your internet connection and try again.</p>
     <button type="button" id="retry">Try again</button>
     <p class="status" id="status" role="status"></p>
   </main>
   <script>
+    // The app sends these words in the address, already in the language of the computer.
+    const words = new URLSearchParams(location.search);
+    document.documentElement.lang = words.get('language') || 'en';
+    if (words.get('language') === 'ar') document.documentElement.dir = 'rtl';
+    for (const id of ['title', 'help', 'retry']) {
+      if (words.has(id)) document.getElementById(id).textContent = words.get(id);
+    }
     const status = document.getElementById('status');
     const retry = () => {
-      status.textContent = 'Reconnecting…';
+      status.textContent = words.get('connecting') || 'Reconnecting…';
       window.lcpcNative?.retryConnection();
     };
     document.getElementById('retry').addEventListener('click', retry);

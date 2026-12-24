@@ -20,10 +20,10 @@ private struct Loader<Content: View>: View {
             } else if let problem {
                 VStack {
                     Text(problem).multilineTextAlignment(.center)
-                    Button("Try again") { attempt += 1 }
+                    Button(t("Try again")) { attempt += 1 }
                 }
             } else {
-                ProgressView("Loading…")
+                ProgressView(t("Loading…"))
             }
         }
         .task(id: attempt) {
@@ -48,6 +48,9 @@ private struct Proposal: Decodable, Identifiable {
     let finalOutcome: String?
     let githubState: String?
 
+    /// The invisible marks keep each number beside its own thumb in languages that read from right to left.
+    var voteCounts: String { "\u{2066}👍 \(approvals) · 👎 \(rejections)\u{2069}" }
+
     var isOpen: Bool { finalOutcome == nil && !["merged", "closed"].contains(githubState ?? "") }
 }
 
@@ -67,20 +70,20 @@ struct VotesScreen: View {
         Loader(isReady: list != nil, load: load) {
             List {
                 let open = list?.proposals.filter(\.isOpen) ?? []
-                if open.isEmpty { Text("Nothing to vote on right now.") }
+                if open.isEmpty { Text(t("Nothing to vote on right now.")) }
                 ForEach(open) { proposal in
                     NavigationLink {
                         ProposalScreen(proposal: proposal, needed: list?.threshold ?? 0, canVote: list?.canVote ?? false)
                     } label: {
                         VStack(alignment: .leading) {
                             Text(proposal.title)
-                            Text("👍 \(proposal.approvals) · 👎 \(proposal.rejections)").font(.footnote)
+                            Text(proposal.voteCounts).font(.footnote)
                         }
                     }
                 }
             }
         }
-        .navigationTitle("Votes")
+        .navigationTitle(t("Votes"))
     }
 
     private func load() async throws {
@@ -100,16 +103,16 @@ private struct ProposalScreen: View {
         List {
             Text(proposal.title).bold()
             if let summary = proposal.summary { Text(summary) }
-            if proposal.ownerDecision == "paused" { Text("Paused for safety") }
-            Text("👍 \(proposal.approvals) · 👎 \(proposal.rejections) · \(needed) needed")
+            if proposal.ownerDecision == "paused" { Text(t("Paused for safety")) }
+            Text(proposal.voteCounts + " · " + t("{count} needed", ["count": "\(needed)"]))
             if canVote {
-                voteButton("Approve", vote: "approve")
-                voteButton("Reject", vote: "reject")
+                voteButton(t("Approve"), vote: "approve")
+                voteButton(t("Reject"), vote: "reject")
                 if proposal.confirmUntil != nil, proposal.myVote != nil, proposal.myConfirmed != true {
-                    Button("Confirm my vote") { Task { await send("confirm") } }.disabled(isSending)
+                    Button(t("Confirm my vote")) { Task { await send("confirm") } }.disabled(isSending)
                 }
             } else {
-                Text("Sign in with GitHub in Account to vote. One account, one vote.")
+                Text(t("Sign in with GitHub in Account to vote. One account, one vote."))
             }
             if let problem { Text(problem) }
         }
@@ -117,7 +120,7 @@ private struct ProposalScreen: View {
 
     private func voteButton(_ label: String, vote: String) -> some View {
         let isMine = proposal.myVote == vote
-        return Button(isMine ? "✓ \(label) (tap to undo)" : label) {
+        return Button(isMine ? "✓ " + t("{choice} (tap to undo)", ["choice": label]) : label) {
             Task { await send(isMine ? "clear" : vote) }
         }
         .disabled(isSending)
@@ -168,10 +171,10 @@ struct RoomsScreen: View {
     var body: some View {
         Loader(isReady: rooms != nil, load: load) {
             List(rooms ?? []) { room in
-                NavigationLink(room.name) { RoomScreen(room: room) }
+                NavigationLink(t(room.name)) { RoomScreen(room: room) }
             }
         }
-        .navigationTitle("Chat")
+        .navigationTitle(t("Chat"))
     }
 
     private func load() async throws {
@@ -204,8 +207,8 @@ private struct RoomScreen: View {
                     .focusable()
                     .id(message.id)
                 }
-                TextField("Write a message", text: $draft).onSubmit { Task { await send() } }
-                Button("Send") { Task { await send() } }
+                TextField(t("Write a message"), text: $draft).onSubmit { Task { await send() } }
+                Button(t("Send")) { Task { await send() } }
                     .disabled(isSending || draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 if let problem { Text(problem) }
             }
@@ -213,7 +216,7 @@ private struct RoomScreen: View {
                 if let newest { reader.scrollTo(newest, anchor: .bottom) }
             }
         }
-        .navigationTitle(room.name)
+        .navigationTitle(t(room.name))
         .task {
             while !Task.isCancelled {
                 await refresh()
@@ -276,16 +279,16 @@ struct LessonsScreen: View {
     var body: some View {
         Loader(isReady: lessons != nil, load: { lessons = try await site.load("lessons.json") }) {
             List(lessons ?? []) { lesson in
-                NavigationLink(lesson.subject) {
+                NavigationLink(t(lesson.subject)) {
                     List {
-                        Text(lesson.title).bold()
-                        Text(lesson.idea)
-                        ForEach(lesson.frames, id: \.self) { Text($0) }
+                        Text(t(lesson.title)).bold()
+                        Text(t(lesson.idea))
+                        ForEach(lesson.frames, id: \.self) { Text(t($0)) }
                     }
                 }
             }
         }
-        .navigationTitle("Lessons")
+        .navigationTitle(t("Lessons"))
     }
 }
 
@@ -297,24 +300,24 @@ struct PeopleScreen: View {
 
     var body: some View {
         List {
-            Text("\(site.roster?.total ?? 0) here now").bold()
+            Text(t("{count} here now", ["count": "\(site.roster?.total ?? 0)"])).bold()
             if let message = site.message { Text(message) }
             ForEach(site.roster?.visitors ?? []) { visitor in
                 VStack(alignment: .leading) {
-                    Text("\(visitor.logo) \(visitor.label)\(visitor.isYou ? " (you)" : "")")
+                    Text("\(visitor.logo) \(t(visitor.label))\(visitor.isYou ? " " + t("(you)") : "")")
                     ForEach(Array(visitor.locations.enumerated()), id: \.offset) { _, place in
                         Text(place.label).font(.footnote)
                     }
                 }
             }
-            Picker("Show me as", selection: $privacyMode) {
-                Text("My setting").tag("auto")
-                Text("Anonymous").tag("anonymous")
-                Text("Guest").tag("guest")
-                Text("Account").tag("account")
+            Picker(t("Show me as"), selection: $privacyMode) {
+                Text(t("My setting")).tag("auto")
+                Text(t("Anonymous")).tag("anonymous")
+                Text(t("Guest")).tag("guest")
+                Text(t("Account")).tag("account")
             }
         }
-        .navigationTitle("Who is here")
+        .navigationTitle(t("Who is here now"))
         .onAppear { privacyMode = site.privacyMode }
         .onChange(of: privacyMode) { _, mode in
             guard mode != site.privacyMode else { return }
@@ -332,19 +335,19 @@ struct AccountScreen: View {
 
     var body: some View {
         List {
-            Text(site.session?.name ?? "Connecting…").bold()
+            Text(site.session?.name ?? t("Connecting…")).bold()
             if let signIn = site.signIn {
-                Text("On your phone, open github.com/login/device and type:")
+                Text(t("On your phone, open github.com/login/device and type:"))
                 Text(signIn.userCode).font(.title3.monospaced()).bold()
-                Button("Cancel") { signInTask?.cancel() }
+                Button(t("Cancel")) { signInTask?.cancel() }
             } else if site.session?.account == true {
-                Button("Sign out") { Task { await site.signOut() } }
+                Button(t("Sign out")) { Task { await site.signOut() } }
             } else {
-                Button("Sign in with GitHub") { signInTask = Task { await site.signInWithCode() } }
+                Button(t("Sign in with GitHub")) { signInTask = Task { await site.signInWithCode() } }
             }
             if let message = site.message { Text(message) }
         }
-        .navigationTitle("Account")
+        .navigationTitle(t("Account"))
         .onDisappear { signInTask?.cancel() }
     }
 }

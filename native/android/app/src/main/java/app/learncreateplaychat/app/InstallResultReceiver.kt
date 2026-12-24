@@ -33,10 +33,11 @@ class InstallResultReceiver : BroadcastReceiver() {
             }
 
             else -> {
-                val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                // Android gives this reason in its own words, so it only follows the translated sentence.
+                val reason = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE).orEmpty()
                 Toast.makeText(
                     context,
-                    if (message.isNullOrBlank()) "Update install did not complete." else "Update failed: $message",
+                    "${context.t("The update was not installed.")} $reason".trim(),
                     Toast.LENGTH_LONG
                 ).show()
             }
