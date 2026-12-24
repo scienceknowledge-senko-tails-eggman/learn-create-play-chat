@@ -165,13 +165,13 @@ final class UpdateChecker: ObservableObject {
                 request.timeoutInterval = 12
                 let (data, response) = try await URLSession.shared.data(for: request)
                 guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                    if manual { statusMessage = "Could not check for updates right now." }
+                    if manual { statusMessage = t("Could not check for updates right now.") }
                     return
                 }
                 let manifest = try JSONDecoder().decode(ReleaseManifestResponse.self, from: data)
                 guard Self.compareSemver(manifest.version, currentVersion) > 0 else {
                     if manual {
-                        statusMessage = "You are up to date (v\(currentVersion)). Site features and content stay synced automatically."
+                        statusMessage = t("You are up to date (v{version}).", ["version": currentVersion])
                     }
                     return
                 }
@@ -221,7 +221,7 @@ final class UpdateChecker: ObservableObject {
                 )
             } catch {
                 if manual {
-                    statusMessage = "Could not check for updates right now."
+                    statusMessage = t("Could not check for updates right now.")
                 }
             }
         }
@@ -278,7 +278,7 @@ final class UpdateChecker: ObservableObject {
                 downloadedIPAForShare = namedFile
             } catch {
                 isDownloading = false
-                statusMessage = "Could not download the update right now. Try again shortly."
+                statusMessage = t("Could not download the update right now. Try again later.")
             }
         }
     }

@@ -27,14 +27,14 @@ struct ContentView: View {
 
             if isOffline {
                 VStack(spacing: 16) {
-                    Text("Unable to reach the playground")
+                    Text(t("Unable to reach the site"))
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
-                    Text("Check your internet connection. Learn Create Play Chat syncs live with the main site.")
+                    Text(t("Check your internet connection and try again."))
                         .font(.body)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
-                    Button("Try again") {
+                    Button(t("Try again")) {
                         isOffline = false
                         reloadTrigger += 1
                     }
@@ -48,7 +48,7 @@ struct ContentView: View {
 
             if updater.isDownloading {
                 VStack(spacing: 12) {
-                    Text("Downloading & Verifying Update…")
+                    Text(t("Downloading and checking the update…"))
                         .font(.headline)
                     ProgressView(value: updater.downloadProgress, total: 1.0)
                         .progressViewStyle(.linear)
@@ -67,7 +67,7 @@ struct ContentView: View {
             updater.checkForUpdates(manual: false)
         }
         .confirmationDialog(
-            updater.availableUpdate.map { "Update Available (v\($0.version))" } ?? "Update Available",
+            updater.availableUpdate.map { t("Update available (v{version})", ["version": $0.version]) } ?? t("Updates"),
             isPresented: Binding(
                 get: { updater.availableUpdate != nil },
                 set: { if !$0 { updater.availableUpdate = nil } }
@@ -76,32 +76,32 @@ struct ContentView: View {
         ) {
             if let update = updater.availableUpdate {
                 if update.installer.primaryInstallURL != nil {
-                    Button("Install Now via \(update.installer.displayName)") {
+                    Button(t("Install with {installer}", ["installer": update.installer.displayName])) {
                         updater.installUpdate(update)
                         updater.availableUpdate = nil
                     }
                 } else {
-                    Button("Download & Open in Installer") {
+                    Button(t("Download and open in an installer")) {
                         updater.installUpdate(update)
                         updater.availableUpdate = nil
                     }
                 }
                 if update.installer.autoUpdateSourceURL != nil {
-                    Button("Enable Auto-Updates in \(update.installer.displayName)") {
+                    Button(t("Turn on automatic updates in {installer}", ["installer": update.installer.displayName])) {
                         updater.openAutoUpdateSource(update)
                         updater.availableUpdate = nil
                     }
                 }
-                Button("Later", role: .cancel) {
+                Button(t("Later"), role: .cancel) {
                     updater.availableUpdate = nil
                 }
             }
         } message: {
             if let update = updater.availableUpdate {
                 if update.installer.primaryInstallURL != nil {
-                    Text("v\(update.version) is ready. Tap below to hand off directly to \(update.installer.displayName) to install over the app automatically.")
+                    Text(t("{installer} will install the update over this app.", ["installer": update.installer.displayName]))
                 } else {
-                    Text("v\(update.version) is ready. iOS requires an on-device installer (TrollStore, SideStore, AltStore, or signed OTA) to replace an IPA. We will download and verify SHA-256 in-app so you can open it straight into your installer.")
+                    Text(t("The app downloads and checks the update. Then you open it in TrollStore, SideStore or AltStore."))
                 }
             }
         }
@@ -113,11 +113,11 @@ struct ContentView: View {
                 ShareSheet(activityItems: [fileURL])
             }
         }
-        .alert("Updates", isPresented: Binding(
+        .alert(t("Updates"), isPresented: Binding(
             get: { updater.statusMessage != nil },
             set: { if !$0 { updater.statusMessage = nil } }
         )) {
-            Button("OK", role: .cancel) { updater.statusMessage = nil }
+            Button(t("OK"), role: .cancel) { updater.statusMessage = nil }
         } message: {
             Text(updater.statusMessage ?? "")
         }

@@ -228,7 +228,7 @@ function makeVisitorRow(visitor) {
   if (visitor.isYou && locations.length === 1) {
     const you = document.createElement('span');
     you.className = 'presence-you-tag';
-    you.textContent = t('you');
+    you.textContent = t('You');
     nameLine.append(you);
   }
 
@@ -243,7 +243,7 @@ function makeVisitorRow(visitor) {
     const metaLine = document.createElement('div');
     metaLine.className = 'presence-visitor-meta';
     const place = SECTION_LABELS[location.section] || location.section || 'Town Square';
-    const current = locations.length > 1 && location.isYou ? t('you') : '';
+    const current = locations.length > 1 && location.isYou ? t('You') : '';
     metaLine.textContent = [t(place), describeDevice(location.device), current].filter(Boolean).join(' · ');
     main.append(metaLine);
   }

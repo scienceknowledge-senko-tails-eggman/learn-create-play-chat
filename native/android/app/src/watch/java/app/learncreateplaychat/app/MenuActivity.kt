@@ -172,7 +172,7 @@ class MenuActivity : Activity() {
             screenThread.post {
                 if (asked != screenNumber || isDestroyed) return@post
                 answer.onSuccess(draw).onFailure { problem ->
-                    val reason = if (problem is SiteException) problem.message!! else "Check the watch's internet connection."
+                    val reason = t(if (problem is SiteException) problem.message!! else "Check your internet connection and try again.")
                     if (failed != null) failed(reason) else showProblem(reason)
                 }
             }
@@ -181,7 +181,7 @@ class MenuActivity : Activity() {
 
     private fun showProblem(reason: String) {
         words(reason)
-        button("Try again") { redraw() }
+        button(t("Try again")) { redraw() }
     }
 
     private fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
@@ -193,15 +193,15 @@ class MenuActivity : Activity() {
 
     private fun showMenu() {
         words("Learn Create Play Chat", bold = true)
-        place("Votes", "home") { showVotes() }
-        place("Chat", "community") { showRooms() }
-        place("Lessons", "sessions") { showLessons() }
-        button("Pip and quizzes") { startActivity(Intent(this, PipActivity::class.java)) }
+        place(t("Votes"), "home") { showVotes() }
+        place(t("Chat"), "community") { showRooms() }
+        place(t("Lessons"), "sessions") { showLessons() }
+        button(t("Pip and quizzes")) { startActivity(Intent(this, PipActivity::class.java)) }
         peopleButton = place(peopleLabel(), "home", redrawAfter = true) { showPeople() }
-        place("Account", "account") { showAccount() }
+        place(t("Account"), "account") { showAccount() }
     }
 
-    private fun peopleLabel() = "Who is here · ${roster.optInt("total")}"
+    private fun peopleLabel() = "${t("Who is here now")} · ${roster.optInt("total")}"
 
     private fun place(
         label: String, section: String, redrawAfter: Boolean = false, screen: () -> Unit,
@@ -212,12 +212,12 @@ class MenuActivity : Activity() {
     }
 
     private fun showVotes() {
-        words("Votes", bold = true)
+        words(t("Votes"), bold = true)
         ask({ JSONObject(site.load("/api/governance?sync=0")) }) { list ->
             val open = list.getJSONArray("proposals").objects().filter { proposal ->
                 proposal.isNull("finalOutcome") && proposal.optString("githubState") !in listOf("merged", "closed")
             }
-            if (open.isEmpty()) words("Nothing to vote on right now.")
+            if (open.isEmpty()) words(t("Nothing to vote on right now."))
             for (proposal in open) {
                 button("${proposal.getString("title")}\n${voteCounts(proposal)}") {
                     open { showProposal(proposal, list.getInt("threshold"), list.getBoolean("canVote")) }
@@ -226,16 +226,17 @@ class MenuActivity : Activity() {
         }
     }
 
+    /** The invisible marks keep each number beside its own thumb in languages that read from right to left. */
     private fun voteCounts(proposal: JSONObject) =
-        "👍 ${proposal.getInt("approvals")} · 👎 ${proposal.getInt("rejections")}"
+        "\u2066👍 ${proposal.getInt("approvals")} · 👎 ${proposal.getInt("rejections")}\u2069"
 
     private fun showProposal(proposal: JSONObject, needed: Int, canVote: Boolean) {
         words(proposal.getString("title"), bold = true)
         proposal.textOrNull("summary")?.let { words(it) }
-        if (proposal.textOrNull("ownerDecision") == "paused") words("Paused for safety")
-        words("${voteCounts(proposal)} · $needed needed")
+        if (proposal.textOrNull("ownerDecision") == "paused") words(t("Paused for safety"))
+        words("${voteCounts(proposal)} · ${t("{count} needed", "count" to needed)}")
         if (!canVote) {
-            words("Sign in with GitHub in Account to vote. One account, one vote.")
+            words(t("Sign in with GitHub in Account to vote. One account, one vote."))
             return
         }
         val send = { vote: String ->
@@ -246,35 +247,35 @@ class MenuActivity : Activity() {
             }
         }
         val myVote = proposal.textOrNull("myVote")
-        for ((vote, label) in listOf("approve" to "Approve", "reject" to "Reject")) {
+        for ((vote, label) in listOf("approve" to t("Approve"), "reject" to t("Reject"))) {
             val isMine = vote == myVote
-            button(if (isMine) "✓ $label (tap to undo)" else label) { send(if (isMine) "clear" else vote) }
+            button(if (isMine) "✓ " + t("{choice} (tap to undo)", "choice" to label) else label) { send(if (isMine) "clear" else vote) }
         }
         if (!proposal.isNull("confirmUntil") && myVote != null && !proposal.optBoolean("myConfirmed")) {
-            button("Confirm my vote") { send("confirm") }
+            button(t("Confirm my vote")) { send("confirm") }
         }
     }
 
     private fun showRooms() {
-        words("Chat", bold = true)
+        words(t("Chat"), bold = true)
         ask({
             site.startSession()
             JSONObject(site.load("/api/rooms")).getJSONArray("rooms").objects()
         }) { rooms ->
             // Voice rooms and rooms on Discord or Telegram need a bigger device.
             for (room in rooms.filter { it.isNull("provider") && it.getString("kind") != "voice" && it.optInt("hidden") == 0 }) {
-                button(room.getString("name")) { open { showRoom(room) } }
+                button(t(room.getString("name"))) { open { showRoom(room) } }
             }
         }
     }
 
     private fun showRoom(room: JSONObject) {
-        words(room.getString("name"), bold = true)
+        words(t(room.getString("name")), bold = true)
         val conversation = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         column.addView(conversation)
         val problem = words("")
         val draft = EditText(this).apply {
-            hint = "Write a message"
+            hint = t("Write a message")
             setTextColor(Color.WHITE)
             setHintTextColor(Color.LTGRAY)
         }
@@ -311,7 +312,7 @@ class MenuActivity : Activity() {
         }
 
         lateinit var sendButton: Button
-        sendButton = button("Send") {
+        sendButton = button(t("Send")) {
             val message = draft.text.toString().trim()
             if (message.isEmpty()) return@button
             sendButton.isEnabled = false
@@ -329,31 +330,31 @@ class MenuActivity : Activity() {
     }
 
     private fun showLessons() {
-        words("Lessons", bold = true)
+        words(t("Lessons"), bold = true)
         // The lessons are part of the app, so they also work without internet.
         val lessons = JSONArray(assets.open("lessons.json").bufferedReader().use { it.readText() })
         for (lesson in lessons.objects()) {
-            button(lesson.getString("subject")) {
+            button(t(lesson.getString("subject"))) {
                 open {
-                    words(lesson.getString("title"), bold = true)
-                    words(lesson.getString("idea"))
+                    words(t(lesson.getString("title")), bold = true)
+                    words(t(lesson.getString("idea")))
                     val frames = lesson.getJSONArray("frames")
-                    for (index in 0 until frames.length()) words("\n" + frames.getString(index))
+                    for (index in 0 until frames.length()) words("\n" + t(frames.getString(index)))
                 }
             }
         }
     }
 
     private fun showPeople() {
-        words("${roster.optInt("total")} here now", bold = true)
+        words(t("{count} here now", "count" to roster.optInt("total")), bold = true)
         for (visitor in roster.optJSONArray("visitors")?.objects() ?: emptyList()) {
-            val you = if (visitor.optBoolean("isYou")) " (you)" else ""
+            val you = if (visitor.optBoolean("isYou")) " ${t("(you)")}" else ""
             val places = visitor.getJSONArray("locations").objects().joinToString("\n") { placeLabel(it) }
-            words("\n${visitor.getString("logo")} ${visitor.getString("label")}$you\n$places")
+            words("\n${visitor.getString("logo")} ${t(visitor.getString("label"))}$you\n$places")
         }
-        words("\nShow me as:")
+        words("\n${t("Show me as")}")
         for ((mode, label) in listOf("auto" to "My setting", "anonymous" to "Anonymous", "guest" to "Guest", "account" to "Account")) {
-            button(if (mode == site.privacyMode) "✓ $label" else label) {
+            button(if (mode == site.privacyMode) "✓ ${t(label)}" else t(label)) {
                 site.privacyMode = mode
                 checkIn(redrawAfter = true)
             }
@@ -364,26 +365,26 @@ class MenuActivity : Activity() {
         val section = place.getString("section")
         val name = SECTION_NAMES[section] ?: section.replaceFirstChar { it.uppercase() }
         val device = place.optJSONObject("device")?.optString("os")
-        return if (device == null) name else "$name · ${DEVICE_NAMES[device] ?: "Device"}"
+        return if (device == null) t(name) else "${t(name)} · ${DEVICE_NAMES[device] ?: t("Device")}"
     }
 
     private fun showAccount() {
-        words("Account", bold = true)
+        words(t("Account"), bold = true)
         ask({ site.startSession() }) { session ->
             words(session.getString("name"))
             if (session.getBoolean("account")) {
-                button("Sign out") {
+                button(t("Sign out")) {
                     ask({ site.signOut() }, failed = { words(it) }) { redraw() }
                 }
             } else {
-                button("Sign in with GitHub") { open { showSignInCode() } }
+                button(t("Sign in with GitHub")) { open { showSignInCode() } }
             }
         }
     }
 
     private fun showSignInCode() {
         ask({ JSONObject(site.load("/api/account/device/start", JSONObject())) }) { start ->
-            words("On your phone, open github.com/login/device and type:")
+            words(t("On your phone, open github.com/login/device and type:"))
             words(start.getString("userCode"), bold = true)
             waitForSignIn(start.getString("state"), start.getLong("interval"))
         }

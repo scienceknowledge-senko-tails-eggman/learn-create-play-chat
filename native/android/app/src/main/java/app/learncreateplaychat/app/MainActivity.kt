@@ -406,20 +406,20 @@ class MainActivity : AppCompatActivity() {
             visibility = View.GONE
 
             addView(TextView(context).apply {
-                text = "Unable to reach the playground"
+                text = t("Unable to reach the site")
                 textSize = 22f
                 setTextColor(Color.parseColor("#251749"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(context).apply {
-                text = "Check your internet connection. Learn Create Play Chat syncs live with the main site."
+                text = t("Check your internet connection and try again.")
                 textSize = 15f
                 setTextColor(Color.parseColor("#5B5170"))
                 gravity = Gravity.CENTER
                 setPadding(0, (12 * density).toInt(), 0, (24 * density).toInt())
             })
             addView(Button(context).apply {
-                text = "Try again"
+                text = t("Try again")
                 setBackgroundColor(Color.parseColor("#6040AE"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
@@ -502,12 +502,12 @@ class MainActivity : AppCompatActivity() {
         fun saveFile(fileName: String, mimeType: String, base64Data: String) {
             val bytes = runCatching { Base64.decode(base64Data, Base64.DEFAULT) }.getOrNull()
             val saved = bytes != null && writeToDownloads(fileName, mimeType, bytes)
-            showToast(if (saved) "Saved to Downloads: $fileName" else "Could not save $fileName")
+            showToast(if (saved) t("Saved to Downloads: {file}", "file" to fileName) else t("Could not save this file"))
         }
 
         @JavascriptInterface
         fun saveFailed() {
-            showToast("Could not save this file")
+            showToast(t("Could not save this file"))
         }
     }
 }

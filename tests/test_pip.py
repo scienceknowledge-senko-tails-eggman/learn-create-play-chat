@@ -68,7 +68,7 @@ class PipDeviceTests(unittest.TestCase):
         self.assertNotIn('hash:', launcher)
         self.assertNotIn('location.', renderer)
         self.assertNotIn('.src =', renderer)
-        self.assertIn("send('pip:pictures', pictures)", launcher)
+        self.assertIn("send('pip:pictures', pictures, ", launcher)
         self.assertIn("once('pip:pictures'", renderer)
         self.assertIn('context.drawImage', renderer)
         self.assertIn("default-src 'none'; style-src 'self'", page)

@@ -14,6 +14,7 @@ const {
 } = require('electron');
 const { createUpdater } = require('./updater.cjs');
 const { togglePip } = require('./pip.cjs');
+const { loadTranslations, offlineWords, t } = require('./translations.cjs');
 
 function loadConfig() {
   const candidates = [
@@ -294,7 +295,7 @@ function buildMenu() {
       submenu: [
         { role: 'about' },
         {
-          label: 'Check for Updates…',
+          label: t('Check for updates'),
           click: () => updater?.checkForUpdates(true),
         },
         { type: 'separator' },
@@ -308,45 +309,45 @@ function buildMenu() {
       ],
     }] : []),
     {
-      label: 'File',
+      label: t('File'),
       submenu: [
         {
-          label: 'Home',
+          label: t('Home'),
           accelerator: 'CmdOrCtrl+Shift+H',
           click: () => mainWindow?.loadURL(SITE_URL),
         },
         {
-          label: 'Pip on Desktop',
+          label: t('Pip on Desktop'),
           click: () => togglePip(mainWindow, SITE_ORIGIN),
         },
         {
-          label: 'Downloads & Native Apps',
+          label: t('Downloads and apps'),
           click: () => mainWindow?.loadURL(`${SITE_URL}/downloads.html`),
         },
         { type: 'separator' },
-        isMac ? { role: 'close' } : { role: 'quit' },
+        isMac ? { role: 'close', label: t('Close') } : { role: 'quit', label: t('Quit') },
       ],
     },
     {
-      label: 'Edit',
+      label: t('Edit'),
       submenu: [
-        { role: 'undo' },
-        { role: 'redo' },
+        { role: 'undo', label: t('Undo') },
+        { role: 'redo', label: t('Redo') },
         { type: 'separator' },
-        { role: 'cut' },
-        { role: 'copy' },
-        { role: 'paste' },
-        { role: 'selectAll' },
+        { role: 'cut', label: t('Cut') },
+        { role: 'copy', label: t('Copy') },
+        { role: 'paste', label: t('Paste') },
+        { role: 'selectAll', label: t('Select all') },
       ],
     },
     {
-      label: 'View',
+      label: t('View'),
       submenu: [
-        { role: 'reload' },
-        { role: 'forceReload' },
+        { role: 'reload', label: t('Reload') },
+        { role: 'forceReload', label: t('Reload everything') },
         { type: 'separator' },
         {
-          label: 'Back',
+          label: t('Back'),
           accelerator: isMac ? 'Cmd+[' : 'Alt+Left',
           click: () => {
             if (mainWindow?.webContents.navigationHistory.canGoBack()) {
@@ -355,7 +356,7 @@ function buildMenu() {
           },
         },
         {
-          label: 'Forward',
+          label: t('Forward'),
           accelerator: isMac ? 'Cmd+]' : 'Alt+Right',
           click: () => {
             if (mainWindow?.webContents.navigationHistory.canGoForward()) {
@@ -364,22 +365,22 @@ function buildMenu() {
           },
         },
         { type: 'separator' },
-        { role: 'resetZoom' },
-        { role: 'zoomIn' },
-        { role: 'zoomOut' },
+        { role: 'resetZoom', label: t('Actual size') },
+        { role: 'zoomIn', label: t('Zoom in') },
+        { role: 'zoomOut', label: t('Zoom out') },
         { type: 'separator' },
-        { role: 'togglefullscreen' },
+        { role: 'togglefullscreen', label: t('Full screen') },
       ],
     },
     {
-      label: 'Help',
+      label: t('Help'),
       submenu: [
         {
-          label: 'Check for Updates…',
+          label: t('Check for updates'),
           click: () => updater?.checkForUpdates(true),
         },
         {
-          label: 'Open Main Site in Browser',
+          label: t('Open the site in your browser'),
           click: () => shell.openExternal(SITE_URL),
         },
       ],
@@ -441,7 +442,7 @@ function createWindow() {
 
   mainWindow.webContents.on('did-fail-load', (_event, errorCode, _description, _url, isMainFrame) => {
     if (!isMainFrame || errorCode === -3) return;
-    mainWindow.loadFile(path.join(__dirname, 'offline.html')).catch(() => {});
+    mainWindow.loadFile(path.join(__dirname, 'offline.html'), { query: offlineWords() }).catch(() => {});
   });
 
   mainWindow.on('closed', () => {
@@ -449,7 +450,7 @@ function createWindow() {
   });
 
   mainWindow.loadURL(SITE_URL).catch(() => {
-    mainWindow?.loadFile(path.join(__dirname, 'offline.html')).catch(() => {});
+    mainWindow?.loadFile(path.join(__dirname, 'offline.html'), { query: offlineWords() }).catch(() => {});
   });
 }
 
@@ -464,6 +465,7 @@ if (!gotSingleInstanceLock) {
   });
 
   app.whenReady().then(() => {
+    loadTranslations(app.getPreferredSystemLanguages());
     updater = createUpdater({
       siteUrl: SITE_URL,
       downloadsApiPath: config.downloadsApiPath || '/downloads/latest',

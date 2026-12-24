@@ -63,7 +63,7 @@ class AppUpdater(
                         activity.runOnUiThread {
                             Toast.makeText(
                                 activity,
-                                "You are up to date (v${BuildConfig.VERSION_NAME}).",
+                                activity.t("You are up to date (v{version}).", "version" to BuildConfig.VERSION_NAME),
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
@@ -97,12 +97,12 @@ class AppUpdater(
                 activity.runOnUiThread {
                     if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                     AlertDialog.Builder(activity)
-                        .setTitle("Update Available (v$latestVersion)")
-                        .setMessage("Learn Create Play Chat v$latestVersion is ready. Download, verify, and install automatically now?")
-                        .setPositiveButton("Install Update") { _, _ ->
+                        .setTitle(activity.t("Update available (v{version})", "version" to latestVersion))
+                        .setMessage(activity.t("Learn Create Play Chat v{version} is ready to install.", "version" to latestVersion))
+                        .setPositiveButton(activity.t("Install")) { _, _ ->
                             downloadAndInstall(fullUrl, fileName, expectedSha, latestVersion)
                         }
-                        .setNegativeButton("Later", null)
+                        .setNegativeButton(activity.t("Later"), null)
                         .show()
                 }
             } catch (_: Exception) {
@@ -110,7 +110,7 @@ class AppUpdater(
                     activity.runOnUiThread {
                         Toast.makeText(
                             activity,
-                            "Could not check for updates right now.",
+                            activity.t("Could not check for updates right now."),
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -162,7 +162,7 @@ class AppUpdater(
         val density = activity.resources.displayMetrics.density
         val pad = (20 * density).toInt()
         val statusText = TextView(activity).apply {
-            text = "Downloading v$latestVersion…"
+            text = activity.t("Downloading v{version}…", "version" to latestVersion)
         }
         val progressBar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
             isIndeterminate = true
@@ -175,7 +175,7 @@ class AppUpdater(
             addView(progressBar)
         }
         val progressDialog = AlertDialog.Builder(activity)
-            .setTitle("Installing Update")
+            .setTitle(activity.t("Updates"))
             .setView(container)
             .setCancelable(false)
             .show()
@@ -210,7 +210,7 @@ class AppUpdater(
                                     activity.runOnUiThread {
                                         progressBar.isIndeterminate = false
                                         progressBar.progress = pct
-                                        statusText.text = "Downloading v$latestVersion… $pct%"
+                                        statusText.text = activity.t("Downloading v{version}…", "version" to latestVersion) + " $pct%"
                                     }
                                 }
                             }
@@ -225,8 +225,6 @@ class AppUpdater(
                     }
                 }
                 activity.runOnUiThread {
-                    statusText.text = "Applying update…"
-                    progressBar.isIndeterminate = true
                     progressDialog.dismiss()
                     installApk(targetFile)
                 }
@@ -235,7 +233,7 @@ class AppUpdater(
                     progressDialog.dismiss()
                     Toast.makeText(
                         activity,
-                        "Update download failed. Please try again later.",
+                        activity.t("Could not download the update right now. Try again later."),
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -249,16 +247,16 @@ class AppUpdater(
         ) {
             pendingApkFile = apkFile
             AlertDialog.Builder(activity)
-                .setTitle("Allow Automatic Updates")
-                .setMessage("Enable installing updates for Learn Create Play Chat once. Installation will resume automatically as soon as you return.")
-                .setPositiveButton("Open Settings") { _, _ ->
+                .setTitle(activity.t("Allow automatic updates"))
+                .setMessage(activity.t("Allow this app to install updates once. The update continues when you come back."))
+                .setPositiveButton(activity.t("Open settings")) { _, _ ->
                     val intent = Intent(
                         Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                         Uri.parse("package:${activity.packageName}")
                     )
                     requestInstallPermission(intent)
                 }
-                .setNegativeButton("Cancel") { _, _ ->
+                .setNegativeButton(activity.t("Cancel")) { _, _ ->
                     pendingApkFile = null
                 }
                 .show()

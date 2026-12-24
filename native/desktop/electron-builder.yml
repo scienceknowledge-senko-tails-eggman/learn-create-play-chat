@@ -13,6 +13,8 @@ files:
 extraResources:
   - from: ../app-config.json
     to: app-config.json
+  - from: ../translations.json
+    to: translations.json
 publish:
   - provider: github
     owner: scienceknowledge-senko-tails-eggman

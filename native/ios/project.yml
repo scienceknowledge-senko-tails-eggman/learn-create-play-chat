@@ -25,6 +25,9 @@ targets:
     sources:
       - path: App
       - path: Shared
+      - path: Languages
+      - path: ../translations.json
+        buildPhase: resources
     info:
       path: App/Info.plist
       properties:
@@ -66,6 +69,9 @@ targets:
     sources:
       - path: Mac
       - path: Shared
+      - path: Languages
+      - path: ../translations.json
+        buildPhase: resources
       - path: ../desktop/build/icon.icns
         buildPhase: resources
     info:
@@ -100,6 +106,14 @@ targets:
       - path: PipCompanion
       - path: Watch.xcassets
       - path: Shared/AppLinks.swift
+      - path: Shared/Translations.swift
+      - path: Languages
+      - path: ../translations.json
+        buildPhase: resources
+      # Lessons and answers from the site use the website's own translations.
+      - path: ../../prototype/i18n
+        buildPhase: resources
+        includes: ["*.json"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.learncreateplaychat.pipwatch
@@ -117,6 +131,14 @@ targets:
       - path: PipCompanion
       - path: TV.xcassets
       - path: Shared/AppLinks.swift
+      - path: Shared/Translations.swift
+      - path: Languages
+      - path: ../translations.json
+        buildPhase: resources
+      # Lessons and answers from the site use the website's own translations.
+      - path: ../../prototype/i18n
+        buildPhase: resources
+        includes: ["*.json"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.learncreateplaychat.piptv

@@ -8,20 +8,23 @@ const { execFile, spawn } = require('node:child_process');
 const { promisify } = require('node:util');
 const { app, dialog, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
+const { t } = require('./translations.cjs');
 const {
-  archKey,
   compareSemver,
   detectLinuxPackageKind,
   isSafeUpdateFilename,
   isTrustedDownloadUrl,
   pickAutoInstallAsset,
   pickSiteDownloadAsset,
-  platformKey,
   resolveMacAppBundlePath,
 } = require('./updater-helpers.cjs');
 
 const execFileAsync = promisify(execFile);
 const CHECK_INTERVAL_MS = 4 * 60 * 60 * 1000;
+
+function currentVersion() {
+  return t('You are running v{version}.', { version: app.getVersion() });
+}
 
 function supportsElectronAutoUpdater() {
   if (!app.isPackaged) return false;
@@ -247,8 +250,8 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
         await dialog.showMessageBox(getWindow?.() || undefined, {
           type: 'info',
           title: 'Learn Create Play Chat',
-          message: `You are up to date (v${app.getVersion()}).`,
-          detail: 'The app stays synced with the main site automatically.',
+          message: t('You are up to date (v{version}).', { version: app.getVersion() }),
+          detail: t('The app stays synced with the main site automatically.'),
         });
       }
       return;
@@ -267,10 +270,10 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
     if (!asset?.downloadUrl || !app.isPackaged) {
       const fallbackResult = await dialog.showMessageBox(getWindow?.() || undefined, {
         type: 'info',
-        title: 'Update Available',
-        message: `Learn Create Play Chat v${release.version} is available.`,
-        detail: `You are running v${app.getVersion()}. Open the main site downloads page for ${platformKey()} (${archKey()}).`,
-        buttons: ['Open Downloads', 'Later'],
+        title: t('Updates'),
+        message: t('Update available (v{version})', { version: release.version }),
+        detail: `${currentVersion()} ${t('Open the downloads page to get the new version.')}`,
+        buttons: [t('Open download'), t('Later')],
         defaultId: 0,
         cancelId: 1,
       });
@@ -282,10 +285,10 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
 
     const result = await dialog.showMessageBox(getWindow?.() || undefined, {
       type: 'info',
-      title: 'Update Available',
-      message: `Learn Create Play Chat v${release.version} is ready to install.`,
-      detail: `You are running v${app.getVersion()}. The app will download, verify SHA-256, install the update, and relaunch automatically.`,
-      buttons: ['Install & Restart', 'Later'],
+      title: t('Updates'),
+      message: t('Learn Create Play Chat v{version} is ready to install.', { version: release.version }),
+      detail: `${currentVersion()} ${t('The app will download the update, check it, install it, and reopen.')}`,
+      buttons: [t('Install and restart'), t('Later')],
       defaultId: 0,
       cancelId: 1,
     });
@@ -297,10 +300,10 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
       notify('error', { message: installError?.message || 'Automatic install failed.' });
       const fallback = await dialog.showMessageBox(getWindow?.() || undefined, {
         type: 'warning',
-        title: 'Automatic Install Could Not Complete',
-        message: `Could not finish installing v${release.version} automatically.`,
-        detail: `${installError?.message || 'Install error.'} You can still open the installer directly.`,
-        buttons: ['Download Manually', 'Cancel'],
+        title: t('Updates'),
+        message: t('Could not finish installing v{version} automatically.', { version: release.version }),
+        detail: t('You can still download it yourself.'),
+        buttons: [t('Download it yourself'), t('Cancel')],
         defaultId: 0,
         cancelId: 1,
       });
@@ -334,8 +337,8 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
         dialog.showMessageBox(getWindow?.() || undefined, {
           type: 'info',
           title: 'Learn Create Play Chat',
-          message: `You are up to date (v${app.getVersion()}).`,
-          detail: 'Your app stays synced with the main site automatically.',
+          message: t('You are up to date (v{version}).', { version: app.getVersion() }),
+          detail: t('The app stays synced with the main site automatically.'),
         }).catch(() => {});
       }
     });
@@ -345,10 +348,10 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
       manualCheck = false;
       dialog.showMessageBox(getWindow?.() || undefined, {
         type: 'info',
-        title: 'Update Ready to Install',
-        message: `Learn Create Play Chat v${info?.version || ''} has been downloaded and verified.`,
-        detail: 'Restart now to install silently and relaunch automatically, or it will install when you quit.',
-        buttons: ['Install & Restart', 'Later'],
+        title: t('Updates'),
+        message: t('Learn Create Play Chat v{version} is ready to install.', { version: info?.version || '' }),
+        detail: t('The update is downloaded and checked. Restart now, or it installs when you quit.'),
+        buttons: [t('Install and restart'), t('Later')],
         defaultId: 0,
         cancelId: 1,
       }).then((result) => {
@@ -368,9 +371,9 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
         if (wasManual) {
           dialog.showMessageBox(getWindow?.() || undefined, {
             type: 'warning',
-            title: 'Update Check Failed',
-            message: 'Could not check for updates right now.',
-            detail: 'Check your internet connection and try again.',
+            title: t('Updates'),
+            message: t('Could not check for updates right now.'),
+            detail: t('Check your internet connection and try again.'),
           }).catch(() => {});
         }
       }
@@ -393,9 +396,9 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
       if (isManual) {
         await dialog.showMessageBox(getWindow?.() || undefined, {
           type: 'warning',
-          title: 'Update Check Failed',
-          message: 'Could not check for updates right now.',
-          detail: 'Check your internet connection and try again.',
+          title: t('Updates'),
+          message: t('Could not check for updates right now.'),
+          detail: t('Check your internet connection and try again.'),
         });
       }
     } finally {

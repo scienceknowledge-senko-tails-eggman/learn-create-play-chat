@@ -1,0 +1,3 @@
+/* Why the app asks for the camera and the microphone. */
+"NSCameraUsageDescription" = "Se usa para las salas de cámara y video de Learn Create Play Chat.";
+"NSMicrophoneUsageDescription" = "Se usa para el chat de voz, practicar idiomas y grabar audio en Learn Create Play Chat.";

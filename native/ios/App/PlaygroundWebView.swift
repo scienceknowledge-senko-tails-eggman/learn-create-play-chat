@@ -224,7 +224,7 @@ struct PlaygroundWebView: UIViewRepresentable {
             completionHandler: @escaping () -> Void
         ) {
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+            alert.addAction(UIAlertAction(title: t("OK"), style: .default) { _ in completionHandler() })
             presentAlert(alert, fallback: completionHandler)
         }
 
@@ -235,8 +235,8 @@ struct PlaygroundWebView: UIViewRepresentable {
             completionHandler: @escaping (Bool) -> Void
         ) {
             let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
-            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+            alert.addAction(UIAlertAction(title: t("Cancel"), style: .cancel) { _ in completionHandler(false) })
+            alert.addAction(UIAlertAction(title: t("OK"), style: .default) { _ in completionHandler(true) })
             presentAlert(alert) { completionHandler(false) }
         }
 
@@ -249,8 +249,8 @@ struct PlaygroundWebView: UIViewRepresentable {
         ) {
             let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
             alert.addTextField { field in field.text = defaultText }
-            alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(nil) })
-            alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+            alert.addAction(UIAlertAction(title: t("Cancel"), style: .cancel) { _ in completionHandler(nil) })
+            alert.addAction(UIAlertAction(title: t("OK"), style: .default) { _ in
                 completionHandler(alert.textFields?.first?.text ?? "")
             })
             presentAlert(alert) { completionHandler(nil) }
