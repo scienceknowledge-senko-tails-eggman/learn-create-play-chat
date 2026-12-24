@@ -62,3 +62,8 @@ class PipDeviceTests(unittest.TestCase):
         self.assertNotIn('unsafe-inline', page)
         self.assertNotIn('<script', page)
         self.assertNotIn('<img', page)
+
+    def test_desktop_return_button_has_a_name_and_visible_canvas(self):
+        page = (ROOT / 'native/desktop/src/pip.html').read_text()
+        self.assertIn('aria-label="Return Pip to the app"', page)
+        self.assertNotIn('aria-hidden', page)
