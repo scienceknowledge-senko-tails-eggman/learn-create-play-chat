@@ -22,6 +22,13 @@ class SubjectReaderTests(unittest.TestCase):
         self.assertIn("<!-- Watch lessons -->", watch)
         self.assertNotIn("<script", watch)
 
+    def test_watch_has_one_correct_answer_per_lesson(self):
+        lessons = json.loads((ROOT / "pillars/learn/lessons.json").read_text())
+        page = build_hosted_assets.render_watch("en")
+        self.assertEqual(page.count('<strong>Correct!</strong>'), len(lessons))
+        self.assertEqual(page.count('class="watch-answer"'), sum(len(lesson["choices"]) for lesson in lessons))
+        self.assertNotIn("watch-answer", build_hosted_assets.subject_preview())
+
     def test_watch_padding_uses_screen_dimensions(self):
         styles = (ROOT / "pillars/learn/watch.css").read_text()
         self.assertNotIn("(shape:", styles)

@@ -10,6 +10,9 @@ export const SITE_URL = 'https://learn-create-play-chat.vercel.app';
 const SAFE_ASSET_RE = /^[A-Za-z0-9._-]{1,140}$/;
 
 const PLATFORM_META = {
+  tvos: { id: 'tvos', name: 'Apple TV', summary: 'tvOS 17+' },
+  watchos: { id: 'watchos', name: 'Apple Watch', summary: 'watchOS 10+' },
+  wearos: { id: 'wearos', name: 'Wear OS', summary: 'Offline quizzes with Pip' },
   windows: {
     id: 'windows',
     name: 'Windows',
@@ -49,6 +52,12 @@ const MAC = '^(?:LCPC-mac|LearnCreatePlayChat-macos)-(x64|arm64)';
 const rule = (pattern, platform, kind, label, primary, shortLabel = label) =>
   ({ match: new RegExp(pattern + '$', 'i'), platform, kind, label, shortLabel, primary });
 const ASSET_RULES = [
+  // Companion packages have separate device and simulator names without a chip suffix.
+  ...['tvos', 'watchos'].flatMap((platform) => [
+    rule('^LCPC-' + platform + String.raw`-unsigned\.ipa`, platform, 'ipa', 'Unsigned (.ipa)', true),
+    rule('^LCPC-' + platform + String.raw`-simulator\.zip`, platform, 'simulator', 'Simulator (.zip)', false),
+  ]),
+  rule(String.raw`^LCPC-wearos\.apk`, 'wearos', 'apk', 'Wear OS (.apk)', true),
   rule(String.raw`^(?:LCPC-win|LearnCreatePlayChat-windows)-(x64|arm64)(?:-setup)?\.exe`, 'windows', 'installer', 'Installer (.exe)', true),
   rule(MAC + String.raw`\.dmg`, 'macos', 'dmg', 'Disk Image (.dmg)', true),
   rule(MAC + String.raw`\.zip`, 'macos', 'zip', 'Archive (.zip)', false),
@@ -112,15 +121,18 @@ export function classifyAsset(asset, checksumMap = new Map()) {
   const name = String(asset?.name || '');
   if (!isSafeAssetName(name)) return null;
   for (const { match, ...details } of ASSET_RULES) {
-    const chip = match.exec(name)?.[1].toLowerCase();
-    if (!chip) continue;
+    const matched = match.exec(name);
+    if (!matched) continue;
+    const chip = matched[1]?.toLowerCase() || 'universal';
+    // GitHub provides a SHA-256 digest even for files added after the checksum list.
+    const digest = /^sha256:([a-f0-9]{64})$/i.exec(asset.digest)?.[1];
     return {
       name,
       arch: CHIP_NAMES[chip] || chip,
       ...details,
       size: Number(asset.size) || 0,
       contentType: asset.content_type || 'application/octet-stream',
-      sha256: checksumMap.get(name) || null,
+      sha256: checksumMap.get(name) || digest || null,
       downloadUrl: `/downloads/file/${encodeURIComponent(name)}`,
     };
   }

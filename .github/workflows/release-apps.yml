@@ -238,7 +238,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: native
+          sparse-checkout: |
+            native
+            pillars/learn
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
@@ -259,21 +261,30 @@ jobs:
             printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
             echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
           fi
-      - name: Build Android ARM64 and x64 APKs
+      - name: Build Android and Wear OS APKs
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle -p native/android assembleRelease --no-daemon
+        run: |
+          gradle -p native/android assembleRelease --no-daemon
+          gradle -p native/android assembleRelease --no-daemon -Pwear=true
       - name: Collect Android APKs
         run: |
           mkdir -p release-android
           cp native/android/app/build/outputs/apk/release/*arm64-v8a*.apk release-android/LCPC-android-arm64.apk
           cp native/android/app/build/outputs/apk/release/*x86_64*.apk release-android/LCPC-android-x64.apk
+          cp native/android/app/build/watch/outputs/apk/release/app-release.apk release-android/LCPC-wearos.apk
+          # Fail the release if the offline lessons or any outfit is missing.
+          unzip -p release-android/LCPC-wearos.apk assets/lessons.json | cmp - pillars/learn/lessons.json
+          for image in native/ios/PipCompanion/watch-pip-*.png; do
+            unzip -p release-android/LCPC-wearos.apk "assets/$(basename "$image")" | cmp - "$image"
+          done
           APKSIGNER=$(find "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)
           if [ -n "$APKSIGNER" ]; then
             "$APKSIGNER" verify --verbose release-android/LCPC-android-arm64.apk
             "$APKSIGNER" verify --verbose release-android/LCPC-android-x64.apk
+            "$APKSIGNER" verify --verbose release-android/LCPC-wearos.apk
           fi
           ls -lh release-android/
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -384,6 +395,8 @@ jobs:
           (cd build/sim-x64/Build/Products/Release-iphonesimulator && zip -qry "$GITHUB_WORKSPACE/release-ios/LCPC-ios-sim-x64.zip" LearnCreatePlayChat.app)
 
           ls -lh "$GITHUB_WORKSPACE/release-ios/"
+      - name: Package Apple TV and Apple Watch companions
+        run: bash native/scripts/package-companions.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-ios
@@ -423,7 +436,7 @@ jobs:
         run: |
           set -euo pipefail
           cat <<EOF > release-notes.md
-          **Learn Create Play Chat v${VERSION}** — synced live with https://learn-create-play-chat.vercel.app/ with full auto-install updaters.
+          **Learn Create Play Chat v${VERSION}** · https://learn-create-play-chat.vercel.app/
 
           > **Not sure which file to pick?** Open https://learn-create-play-chat.vercel.app/downloads.html — it auto-detects your OS & CPU and filters installers for you.
 
@@ -436,6 +449,15 @@ jobs:
           | **Android** | [\`LCPC-android-arm64.apk\`](${BASE}/${TAG}/LCPC-android-arm64.apk) | [\`LCPC-android-x64.apk\`](${BASE}/${TAG}/LCPC-android-x64.apk) | In-app \`PackageInstaller\` |
           | **iOS** | [\`LCPC-ios-arm64.ipa\`](${BASE}/${TAG}/LCPC-ios-arm64.ipa) | — | TrollStore / SideStore / AltStore / OTA |
           | **Linux (AppImage)** | [\`LCPC-linux-arm64.AppImage\`](${BASE}/${TAG}/LCPC-linux-arm64.AppImage) | [\`LCPC-linux-x86_64.AppImage\`](${BASE}/${TAG}/LCPC-linux-x86_64.AppImage) | Auto-replace & relaunch |
+
+          ### Pip on TV and watches
+
+          - Wear OS · [Offline quiz APK](${BASE}/${TAG}/LCPC-wearos.apk)
+          - Apple Watch · [Unsigned IPA](${BASE}/${TAG}/LCPC-watchos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-watchos-simulator.zip)
+          - Apple TV · [Unsigned IPA](${BASE}/${TAG}/LCPC-tvos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-tvos-simulator.zip)
+          - Other watches with a browser · [Watch view](https://learn-create-play-chat.vercel.app/watch.html)
+
+          Sign Apple companion packages before installing on a device. Download companion updates manually.
 
           <details>
           <summary><strong>More Linux packages (Flatpak, Snap, Debian .deb, Fedora .rpm, Arch) &amp; macOS/iOS archives</strong></summary>

@@ -4082,5 +4082,12 @@
   "Use ↑ and ↓ to move. Press OK to choose.": "Usa ↑ y ↓ para moverte y OK para elegir.",
   "Add Open Pip in Shortcuts.": "Añade Open Pip en Atajos.",
   "Add the Pip widget to your home screen.": "Añade el widget de Pip a la pantalla de inicio.",
-  "Desktop app: {menu}. Click Pip to return.": "En la app de escritorio, elige {menu}. Haz clic en Pip para volver."
+  "Desktop app: {menu}. Click Pip to return.": "En la app de escritorio, elige {menu}. Haz clic en Pip para volver.",
+  "Other watches": "Otros relojes",
+  "Offline quizzes with Pip": "Cuestionarios sin conexión con Pip",
+  "Sign the IPA before installing. The ZIP is for Xcode Simulator on Mac.": "Firma el IPA antes de instalarlo. El ZIP es para el simulador de Xcode en Mac.",
+  "Unsigned (.ipa)": "Sin firmar (.ipa)",
+  "Simulator (.zip)": "Simulador (.zip)",
+  "Open the lessons and quizzes in your watch browser.": "Abre las lecciones y los cuestionarios en el navegador de tu reloj.",
+  "Choose your computer, phone, TV or watch.": "Elige tu ordenador, teléfono, televisor o reloj."
 }

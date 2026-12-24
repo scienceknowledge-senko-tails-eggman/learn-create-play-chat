@@ -4082,5 +4082,12 @@
   "Use ↑ and ↓ to move. Press OK to choose.": "↑ और ↓ से चलें। चुनने के लिए OK दबाएँ।",
   "Add Open Pip in Shortcuts.": "शॉर्टकट में Open Pip जोड़ें।",
   "Add the Pip widget to your home screen.": "होम स्क्रीन पर Pip विजेट जोड़ें।",
-  "Desktop app: {menu}. Click Pip to return.": "डेस्कटॉप ऐप में {menu} चुनें। वापस आने के लिए Pip पर क्लिक करें।"
+  "Desktop app: {menu}. Click Pip to return.": "डेस्कटॉप ऐप में {menu} चुनें। वापस आने के लिए Pip पर क्लिक करें।",
+  "Other watches": "अन्य घड़ियाँ",
+  "Offline quizzes with Pip": "पिप के साथ ऑफ़लाइन क्विज़",
+  "Sign the IPA before installing. The ZIP is for Xcode Simulator on Mac.": "इंस्टॉल करने से पहले IPA पर हस्ताक्षर करें। ZIP मैक पर Xcode सिम्युलेटर के लिए है।",
+  "Unsigned (.ipa)": "बिना हस्ताक्षर के (.ipa)",
+  "Simulator (.zip)": "सिम्युलेटर (.zip)",
+  "Open the lessons and quizzes in your watch browser.": "अपनी घड़ी के ब्राउज़र में पाठ और क्विज़ खोलें।",
+  "Choose your computer, phone, TV or watch.": "अपना कंप्यूटर, फ़ोन, टीवी या घड़ी चुनें।"
 }

@@ -4082,5 +4082,12 @@
   "Use ↑ and ↓ to move. Press OK to choose.": "استخدم ↑ و↓ للتنقل واضغط موافق للاختيار.",
   "Add Open Pip in Shortcuts.": "أضف Open Pip في تطبيق الاختصارات.",
   "Add the Pip widget to your home screen.": "أضف أداة بيب إلى شاشتك الرئيسية.",
-  "Desktop app: {menu}. Click Pip to return.": "في تطبيق الكمبيوتر اختر {menu}. انقر على بيب للعودة."
+  "Desktop app: {menu}. Click Pip to return.": "في تطبيق الكمبيوتر اختر {menu}. انقر على بيب للعودة.",
+  "Other watches": "ساعات أخرى",
+  "Offline quizzes with Pip": "اختبارات مع بيب دون اتصال",
+  "Sign the IPA before installing. The ZIP is for Xcode Simulator on Mac.": "وقّع ملف IPA قبل التثبيت. ملف ZIP مخصص لمحاكي Xcode على ماك.",
+  "Unsigned (.ipa)": "غير موقّع (.ipa)",
+  "Simulator (.zip)": "المحاكي (.zip)",
+  "Open the lessons and quizzes in your watch browser.": "افتح الدروس والاختبارات في متصفح ساعتك.",
+  "Choose your computer, phone, TV or watch.": "اختر حاسوبك أو هاتفك أو تلفازك أو ساعتك."
 }
