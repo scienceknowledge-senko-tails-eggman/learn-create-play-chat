@@ -16,7 +16,7 @@ This folder holds the small set of shared building blocks used across **Home, Le
 | **Living 3D worlds** | `living-background.js`, `game-worlds.js`, `game-props.js`, `world-kit.js`, `art-engine.js`, `art-styles.js`, `front-views.js` | The moving world behind each area. It rests while hidden or while another 3D view is in use |
 | **Graphics & sound settings** | `graphics-settings.js`, `graphics-panel.js` | Picture quality (automatic for each device, or chosen), art style, and sound volume |
 | **API & Offline Sync** | `api.js`, `api-response.js`, `offline.js`, `offline-sync.js`, `offline-store.js` | Shared `/api/*` requests, session deduplication, IndexedDB drafts, and reconnect sync |
-| **Languages & Accessibility** | `i18n.js`, `accessibility.js`, `accessibility.css` | 7 UI languages, RTL/LTR direction, text size, contrast, and reduced motion |
+| **Languages & Accessibility** | `i18n.js`, `language-choice.js`, `accessibility.js`, `accessibility.css` | 7 UI languages that follow the device until someone picks one, RTL/LTR direction, text size, contrast, and reduced motion |
 | **Shared Helpers** | `activity-loader.js`, `activity.css`, `device-badge.js`, `device-badge.css`, `file-download.js`, `fullscreen.js`, `media-url.js`, `scene.js` | Work-together invite loader, device badges, downloads, fullscreen, and 3D scene helpers |
 
 ## Rule of Thumb

@@ -36,7 +36,7 @@ class SubjectReaderTests(unittest.TestCase):
         self.assertIn("max-aspect-ratio", styles)
 
     def test_watch_page_is_ready_in_every_language(self):
-        names = re.search(r"export const languages = \{(.*?)\};", (ROOT / "pillars/shared/i18n.js").read_text(), re.S)[1]
+        names = re.search(r"export const languages = \{(.*?)\};", (ROOT / "pillars/shared/language-choice.js").read_text(), re.S)[1]
         self.assertEqual(build_hosted_assets.WATCH_LANGUAGES, dict(re.findall(r"(\w+): '([^']+)'", names)))
         english_words = set(re.findall(r">([^<>]*[a-z]{4}[^<>]*)<", build_hosted_assets.render_watch("en")))
         for language in build_hosted_assets.WATCH_LANGUAGES:
