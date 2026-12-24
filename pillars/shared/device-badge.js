@@ -16,6 +16,9 @@ const OS_META = {
   linux: { label: 'Linux', color: '#E95420' },
   ios: { label: 'iOS', color: '#0A84FF' },
   android: { label: 'Android', color: '#2FB96E' },
+  watchos: { label: 'Apple Watch', color: '#0A84FF' },
+  tvos: { label: 'Apple TV', color: '#5856D6' },
+  wearos: { label: 'Wear OS', color: '#2FB96E' },
   cli: { label: 'CLI', color: '#64748B' },
   unknown: { label: 'Device', color: '#7A718B' },
 };
@@ -279,7 +282,7 @@ function detectMacChipViaWebGL() {
 }
 
 async function detectBrowser(userAgent, userAgentData) {
-  if (globalThis.lcpcNative) return 'native-app';
+  if (globalThis.lcpcNative || userAgent.includes('LCPC-AppleTV')) return 'native-app';
   try {
     if (navigator.brave && typeof navigator.brave.isBrave === 'function' && await navigator.brave.isBrave()) {
       return 'brave';
@@ -316,6 +319,8 @@ function detectRawDevice() {
     let os = 'unknown';
     if (nativeInfo?.os && Object.hasOwn(OS_META, nativeInfo.os)) {
       os = nativeInfo.os;
+    } else if (userAgent.includes('LCPC-AppleTV')) {
+      os = 'tvos';
     } else if (native?.platform === 'win32') {
       os = 'windows';
     } else if (native?.platform === 'darwin') {

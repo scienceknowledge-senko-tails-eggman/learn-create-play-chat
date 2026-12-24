@@ -7,12 +7,14 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0917A9AD8EEE9CC019EC4D39 /* SiteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E8AD7B0D6B0A9D77327D39 /* SiteClient.swift */; };
 		0CBFEAE701BA59F0D7B72F46 /* watch-pip-0-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */; };
 		15D9AD7CE988B8D4BB10303A /* watch-pip-1-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */; };
 		169694A97F0B82817090711B /* DesktopPip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F7F8863F83A7B55817F8A0 /* DesktopPip.swift */; };
 		226DF6F55D49726C916BB80B /* MacUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */; };
 		227CB6F0645622ED6ED7142D /* MacDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CE10DCDA375E37860D17762 /* MacDevice.swift */; };
 		2619AE5B91506E160F7C6753 /* watch-pip-2-step.png in Resources */ = {isa = PBXBuildFile; fileRef = C17D955748E18ECC2DC5CB11 /* watch-pip-2-step.png */; };
+		2C18E0B82FE3FC3DB830C3B0 /* SiteClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97E8AD7B0D6B0A9D77327D39 /* SiteClient.swift */; };
 		2D83FE7A76A6C22025779BC3 /* watch-pip-1-step.png in Resources */ = {isa = PBXBuildFile; fileRef = F543D80B3AB5E420EBF4BB16 /* watch-pip-1-step.png */; };
 		2ECD96D7065B71CE4A5CBC47 /* LearnCreatePlayChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */; };
 		2FB583B687AB008A48923B5C /* watch-pip-0-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = 7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */; };
@@ -22,6 +24,7 @@
 		4812391CAE0CC90F56E56C0D /* watch-pip-1-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */; };
 		487F50E8996FF7FC9B129E95 /* watch-pip-2-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */; };
 		4BEAE1CFB63374AC40694F25 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 667C2444076D1A98BC7FA0A9 /* Assets.xcassets */; };
+		50A87E934B2DCC634E418295 /* TelevisionSite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A94C19D5479A6F380BDC56C /* TelevisionSite.swift */; };
 		5535E60CBDE7E36A51646293 /* PipShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D012D2DF0C4B2739B7492E /* PipShortcut.swift */; };
 		55E622B8510F456EE59577E9 /* watch-pip-2-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */; };
 		6320D53B2487E63583A71944 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5903811CA7749D398CCF345 /* BrowserModel.swift */; };
@@ -35,6 +38,7 @@
 		8705120EBD32F9F4A2E2CB0A /* MacWebViewHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */; };
 		87912472AF780739DF27994F /* PlaygroundWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */; };
 		8DD206D6226EF790B0FF3D88 /* watch-pip-0-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */; };
+		93C2064B165F76BB8953753B /* TelevisionSite.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A94C19D5479A6F380BDC56C /* TelevisionSite.swift */; };
 		9B34A359DE453A6991EDAE05 /* PipQuiz.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */; };
 		A41AAD492EEBBE313C04B9D9 /* watch-pip-0-step.png in Resources */ = {isa = PBXBuildFile; fileRef = 22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */; };
 		A662D279D8138FF54EC44C5A /* watch-pip-0-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = 7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */; };
@@ -48,9 +52,11 @@
 		DAC8C844A69770602D2776DB /* watch-pip-2-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */; };
 		DBAA7339B0FC3FE35C987D9F /* watch-pip-1-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */; };
 		DF167DAA03E1D715EFCAF053 /* watch-pip-2-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */; };
+		E5162A96D1B64E4C5C88CB50 /* SiteScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003C4F91BD5963C4B5A3E4BB /* SiteScreens.swift */; };
 		E72F5847353BC127C4D0F1A1 /* watch-pip-0-run.png in Resources */ = {isa = PBXBuildFile; fileRef = BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */; };
 		E9A80C59A05CBBE437C76F54 /* watch-pip-2-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */; };
 		EAF5CE38AA22CFCACD5620CE /* PipCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */; };
+		ECB4C6D3BC06E29742C6CC05 /* SiteScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003C4F91BD5963C4B5A3E4BB /* SiteScreens.swift */; };
 		ED12DDEB69A305445C028657 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FE96C6905454048EC68584 /* UpdateChecker.swift */; };
 		EDACE2489483171A4637AA42 /* watch-pip-1-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */; };
 		F12D0B91807ACB003DDB2091 /* MacContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E27EB3FEA936734F5A9E19 /* MacContentView.swift */; };
@@ -58,9 +64,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		003C4F91BD5963C4B5A3E4BB /* SiteScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteScreens.swift; sourceTree = "<group>"; };
 		00D012D2DF0C4B2739B7492E /* PipShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipShortcut.swift; sourceTree = "<group>"; };
 		04E27EB3FEA936734F5A9E19 /* MacContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacContentView.swift; sourceTree = "<group>"; };
 		0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWebViewHandler.swift; sourceTree = "<group>"; };
+		1A94C19D5479A6F380BDC56C /* TelevisionSite.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelevisionSite.swift; sourceTree = "<group>"; };
 		1CE10DCDA375E37860D17762 /* MacDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDevice.swift; sourceTree = "<group>"; };
 		22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-0-step.png"; sourceTree = "<group>"; };
 		26768C1A7E5559F7E5E9892B /* TV.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TV.xcassets; sourceTree = "<group>"; };
@@ -78,6 +86,7 @@
 		86FE96C6905454048EC68584 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
 		8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipQuiz.swift; sourceTree = "<group>"; };
 		936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-2-run.png"; sourceTree = "<group>"; };
+		97E8AD7B0D6B0A9D77327D39 /* SiteClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiteClient.swift; sourceTree = "<group>"; };
 		98E1A20881649A7D7580EEA3 /* icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icon.icns; sourceTree = "<group>"; };
 		9DBD59E5366F10D3031E8F4B /* PipTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PipTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundWebView.swift; sourceTree = "<group>"; };
@@ -153,6 +162,9 @@
 			children = (
 				C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */,
 				8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */,
+				97E8AD7B0D6B0A9D77327D39 /* SiteClient.swift */,
+				003C4F91BD5963C4B5A3E4BB /* SiteScreens.swift */,
+				1A94C19D5479A6F380BDC56C /* TelevisionSite.swift */,
 				7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */,
 				BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */,
 				22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */,
@@ -381,6 +393,9 @@
 				A90715233DA27B3D910F6C8F /* AppLinks.swift in Sources */,
 				82A44E49A682929493D36933 /* PipCompanion.swift in Sources */,
 				9B34A359DE453A6991EDAE05 /* PipQuiz.swift in Sources */,
+				0917A9AD8EEE9CC019EC4D39 /* SiteClient.swift in Sources */,
+				E5162A96D1B64E4C5C88CB50 /* SiteScreens.swift in Sources */,
+				50A87E934B2DCC634E418295 /* TelevisionSite.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -391,6 +406,9 @@
 				668AE1A2FE37C58B2387C492 /* AppLinks.swift in Sources */,
 				EAF5CE38AA22CFCACD5620CE /* PipCompanion.swift in Sources */,
 				80BFE815A50853CF59CA24C9 /* PipQuiz.swift in Sources */,
+				2C18E0B82FE3FC3DB830C3B0 /* SiteClient.swift in Sources */,
+				ECB4C6D3BC06E29742C6CC05 /* SiteScreens.swift in Sources */,
+				93C2064B165F76BB8953753B /* TelevisionSite.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -431,7 +449,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_CFBundleDisplayName = "Learn Create Play Chat";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -539,7 +557,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
 				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_CFBundleDisplayName = "Learn Create Play Chat";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -618,7 +636,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_CFBundleDisplayName = "Learn Create Play Chat";
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKWatchOnly = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.pipwatch;
@@ -634,7 +652,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_CFBundleDisplayName = "Learn Create Play Chat";
 				INFOPLIST_KEY_WKApplication = YES;
 				INFOPLIST_KEY_WKWatchOnly = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.pipwatch;
