@@ -376,9 +376,9 @@
     "zh": "好"
   },
   "Forward": {
-    "ar": "التالي",
+    "ar": "إلى الأمام",
     "es": "Adelante",
-    "fr": "Suivant",
+    "fr": "Avancer",
     "hi": "आगे",
     "pt": "Avançar",
     "zh": "前进"
@@ -477,7 +477,7 @@
     "fr": "Téléchargements et applications",
     "hi": "डाउनलोड और ऐप",
     "pt": "Downloads e aplicativos",
-    "zh": "下载和应用"
+    "zh": "下载内容和应用程序"
   },
   "Open the site in your browser": {
     "ar": "فتح الموقع في المتصفح",
@@ -565,7 +565,7 @@
     "fr": "L’application va télécharger la mise à jour, la vérifier, l’installer, puis se rouvrir.",
     "hi": "ऐप अपडेट डाउनलोड करेगा, जाँचेगा, इंस्टॉल करेगा और फिर से खुलेगा।",
     "pt": "O aplicativo vai baixar a atualização, verificar, instalar e abrir de novo.",
-    "zh": "应用会下载更新、检查、安装，然后重新打开。"
+    "zh": "应用会下载并验证更新，完成安装后重新打开。"
   },
   "Open the downloads page to get the new version.": {
     "ar": "افتح صفحة التنزيلات للحصول على الإصدار الجديد.",
@@ -637,7 +637,7 @@
     "fr": "L’application télécharge et vérifie la mise à jour. Vous l’ouvrez ensuite dans TrollStore, SideStore ou AltStore.",
     "hi": "ऐप अपडेट डाउनलोड करके जाँचता है। फिर आप उसे TrollStore, SideStore या AltStore में खोलते हैं।",
     "pt": "O aplicativo baixa e verifica a atualização. Depois você abre no TrollStore, SideStore ou AltStore.",
-    "zh": "应用会下载并检查更新，然后由你在 TrollStore、SideStore 或 AltStore 中打开。"
+    "zh": "应用会下载并验证更新文件，然后由你在 TrollStore、SideStore 或 AltStore 中打开。"
   },
   "Open download": {
     "ar": "فتح التنزيل",
@@ -661,7 +661,7 @@
     "fr": "Téléchargement et vérification de la mise à jour…",
     "hi": "अपडेट डाउनलोड और जाँचा जा रहा है…",
     "pt": "Baixando e verificando a atualização…",
-    "zh": "正在下载并检查更新…"
+    "zh": "正在下载并验证更新…"
   },
   "Downloading v{version}…": {
     "ar": "جارٍ تنزيل v{version}…",
@@ -848,8 +848,8 @@
     "zh": "将我显示为"
   },
   "My setting": {
-    "ar": "إعدادي",
-    "es": "Mi ajuste",
+    "ar": "إعداداتي",
+    "es": "Mi configuración",
     "fr": "Mon réglage",
     "hi": "मेरी सेटिंग",
     "pt": "Minha configuração",
@@ -893,7 +893,7 @@
     "fr": "Sauter avec Pip",
     "hi": "Pip के साथ कूदें",
     "pt": "Pule com Pip",
-    "zh": "和 Pip 一起跳"
+    "zh": "和 Pip 一起跳跃"
   },
   "Change Pip’s outfit": {
     "ar": "تغيير زي Pip",
@@ -931,8 +931,8 @@
     "ar": "كيف أبدو؟",
     "es": "¿Qué tal me veo?",
     "fr": "De quoi ai-je l’air ?",
-    "hi": "मैं कैसा लग रहा हूँ?",
-    "pt": "Como estou?",
+    "hi": "मैं कैसा दिख रहा हूँ?",
+    "pt": "Que tal meu visual?",
     "zh": "我看起来怎么样？"
   },
   "Play a quiz": {

@@ -54,7 +54,7 @@ GAME_NAV_LINKS = {
     "games.html#itch": ("itch.io games", "Browse and play free browser games from itch.io."),
     "games.html#roblox": ("Roblox", "Open and share Roblox games, and start making your own in Roblox Studio."),
 }
-# The same languages as pillars/shared/i18n.js.
+# The same languages as pillars/shared/language-choice.js.
 WATCH_LANGUAGES = {
     "en": "English", "ar": "العربية", "es": "Español", "fr": "Français",
     "zh": "简体中文", "hi": "हिन्दी", "pt": "Português",

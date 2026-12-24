@@ -1,15 +1,12 @@
 /*
  * Shared Core — Language & Translation Helper
- * What it does: Detects and stores the active UI language (7 languages),
+ * What it does: Follows the device language or the person's choice (7 languages),
  * sets text direction (LTR/RTL), and translates UI strings with t().
  * Branch: main (Shared core used by all 5 pillars)
- * Connects to: /i18n/*.json and every pillar page
+ * Connects to: ./language-choice.js, /i18n/*.json and every pillar page
  */
 
-export const languages = {
-  en: 'English', ar: 'العربية', es: 'Español', fr: 'Français',
-  zh: '简体中文', hi: 'हिन्दी', pt: 'Português',
-};
+import { chooseLanguage, languages } from './language-choice.js';
 
 const key = 'one-step:app-language';
 let saved;
@@ -19,8 +16,9 @@ try {
   // The language can still be picked on the current page.
 }
 const requested = new URLSearchParams(location.search).get('lang');
-export const appLanguage = Object.hasOwn(languages, requested) ? requested
-  : Object.hasOwn(languages, saved) ? saved : 'en';
+export const appLanguage = chooseLanguage({
+  linkLanguage: requested, savedLanguage: saved, deviceLanguages: navigator.languages,
+});
 export const direction = (language) => language === 'ar' ? 'rtl' : 'ltr';
 document.documentElement.lang = appLanguage === 'zh' ? 'zh-Hans' : appLanguage;
 document.documentElement.dir = direction(appLanguage);
@@ -60,7 +58,8 @@ export function localizeStatic(root) {
   }
 }
 
-document.title = t(document.title);
+// A title like "Learn Create Play Chat · Town Square" can also be translated part by part.
+document.title = translations[document.title] || document.title.split(' · ').map((part) => t(part)).join(' · ');
 localizeStatic(document.body);
 // The smartwatch page has no scripts, so every language has its own page.
 if (appLanguage !== 'en') {
