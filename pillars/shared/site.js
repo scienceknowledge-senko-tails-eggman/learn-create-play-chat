@@ -12,3 +12,4 @@ import './game-feel.js';
 import './theme.js';
 import './offline.js';
 import './activity-loader.js';
+import './pip.js';

@@ -14,6 +14,7 @@ const POINTER_TURN = 0.12;
 const SCROLL_TILT = 0.16;
 // 1 is a plain picture. A little more makes the worlds as bright as a game.
 const RICH_COLOURS = { saturation: 1.38, contrast: 1.06 };
+const PIXEL_COLOURS = { saturation: 1.04, contrast: 1, pixelRows: 340 };
 // Below this width the page's panel covers everything under the first screen.
 const PANEL_FILLS_WIDTH = 900;
 
@@ -48,8 +49,9 @@ async function start() {
     const map = document.getElementById('world-map') ? await import('./world-map.js') : null;
     const makeWorld = map ? map.makeMap : (await import('./game-worlds.js')).gameWorldFor(root.dataset.area);
     if (!worldIsWanted() || view) return;
-    view = createWorldView(layer, { makeWorld, style: graphicsSettings().style, interactive: false, sway: !map, backdrop: true, onFrame: map?.followPlayer });
-    view.look.settings = RICH_COLOURS;
+    const style = graphicsSettings().style;
+    const settings = style === 'pixel' ? PIXEL_COLOURS : RICH_COLOURS;
+    view = createWorldView(layer, { makeWorld, style, settings, interactive: false, sway: !map, backdrop: true, onFrame: map?.followPlayer });
     isMap = Boolean(map);
     map?.connectMap(view);
     root.dataset.livingWorld = 'on';
@@ -76,6 +78,7 @@ function update() {
   const style = graphicsSettings().style;
   const changed = view.look.style !== style;
   view.look.style = style;
+  view.look.settings = style === 'pixel' ? PIXEL_COLOURS : RICH_COLOURS;
   // The map is a game, so it keeps moving when the player moves it. Its idle parts hold still.
   const still = motionIsReduced() && !isMap;
   view.setStill(still);

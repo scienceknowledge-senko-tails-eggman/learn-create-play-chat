@@ -1,0 +1,132 @@
+/*
+ * What it does: Gives the game world pixel lettering, cartridge edges and Pip's wardrobe.
+ * Branch: main
+ * Connects to: ./game-look.css, ./pip.js
+ */
+@font-face {
+  font-family: Silkscreen;
+  src: url('./pixel-title.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --pixel-title: Silkscreen, var(--game-title);
+  --pixel-edge: #231844;
+  --pixel-light: #ffcd59;
+  --pixel-sky: #6347bd;
+  --pixel-dusk: #ef718e;
+}
+[data-pip-era="Arcade"] { --pixel-edge: #081028; --pixel-light: #fff58b; --pixel-sky: #101941; --pixel-dusk: #186b94; }
+[data-pip-era="Handheld"] { --pixel-edge: #17352b; --pixel-light: #e1f59a; --pixel-sky: #557749; --pixel-dusk: #bace73; }
+[data-pip-era="Neon"] { --pixel-edge: #190e41; --pixel-light: #4bffed; --pixel-sky: #302389; --pixel-dusk: #e63ad8; }
+html .brand-mark, html .workspace-mobile-brand .brand-mark, html .sidebar-brand .brand-mark {
+  background: var(--pip-logo) center/contain no-repeat, var(--pixel-light) !important;
+  image-rendering: pixelated;
+  border-radius: 3px;
+}
+html .brand-mark i { display: none; }
+html[data-site-skin="world"]:not([data-high-contrast]) {
+  & .workspace-capsule-link[data-pillar="home"] .place-icon,
+  & .mobile-tab[data-pillar="home"] .place-icon,
+  & .dock-item[data-pillar="home"] .place-icon {
+    background: var(--pip-logo) center/contain no-repeat;
+    image-rendering: pixelated;
+  }
+  & [data-pillar="home"] .place-icon use { display: none; }
+  &[data-workspace-ready] .workspace-bar {
+    border-radius: 4px;
+    border-color: var(--pixel-edge);
+    box-shadow: inset 0 2px #ffffff38, 0 4px var(--pixel-light), 0 7px var(--pixel-edge);
+  }
+  &:not([data-site-theme])[data-workspace-ready] .workspace-bar { background: var(--pixel-edge); }
+  & :is(.workspace-bar .workspace-control, .workspace-capsule-link, .mobile-tab, .dock-item, .world-map-stars, .world-map-words p, .world-map-pad button, .world-map-enter) { border-radius: 4px; }
+  & :is(.place-tile, .place-tile.is-big) {
+    border: 3px solid var(--pixel-edge);
+    border-radius: 3px;
+    box-shadow: inset 0 4px #ffffff55, inset 0 -4px #0002, 0 5px var(--pixel-edge);
+  }
+  & .place-tile:is(:hover,:focus-visible) { border-color: var(--pixel-light); }
+  &:not([data-readable-font]) :is(.area-name, .world-map-words h1, .place-tile.is-big span, main h1, .town-square-intro h2) {
+    font-family: var(--pixel-title);
+    font-weight: 700;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  & .area-name { font-size: clamp(1.7rem,4vw,3rem); }
+  & .world-map-words h1 { font-size: clamp(1.38rem,4.3vw,3.6rem); text-wrap: balance; }
+  & .place-tile.is-big span { font-size: clamp(.72rem,2vw,1.5rem); }
+  & :is(main.shell, .town-square, .town-square-tabs button, .subject-card, .create-tile, .post-card, .web-tool-card, .library-theme-card) { border-radius: 5px; }
+  &[data-site-wallpaper="living"] .site-wallpaper-layer {
+    background: linear-gradient(var(--pixel-sky),var(--pixel-dusk) 60%,var(--pixel-light));
+  }
+  &[data-site-wallpaper="living"] .site-wallpaper-layer::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(var(--pixel-sky), transparent 45%, transparent 73%, var(--pixel-dusk));
+    opacity: .36;
+  }
+  &[data-pip-era="Handheld"] .site-wallpaper-layer canvas { filter: grayscale(1) sepia(.9) hue-rotate(38deg); }
+  &[data-pip-era="Arcade"] .site-wallpaper-layer canvas { filter: contrast(1.3) saturate(1.6) brightness(.7); }
+  &[data-pip-era="Neon"] .site-wallpaper-layer canvas { filter: hue-rotate(53deg) saturate(1.7); }
+}
+#pip-helper {
+  position: fixed; z-index: 950; inset: auto 12px calc(88px + env(safe-area-inset-bottom)) auto;
+  display: grid; place-items: center; width: 64px; height: 64px; min-width: 0; min-height: 0;
+  background: none; border: 0; box-shadow: none; padding: 0; cursor: pointer; transition: none;
+  filter: drop-shadow(0 3px 0 #17102988);
+}
+#pip-helper[hidden], :is([data-focus-mode],[data-calm-view]) #pip-helper { display: none; }
+#pip-helper:focus-visible { outline: 3px solid var(--theme-accent); background: var(--theme-surface); }
+#pip-helper canvas, #pip-panel canvas { display: block; width: 64px; height: 64px; image-rendering: pixelated; }
+#pip-panel {
+  box-sizing: border-box; margin: auto; width: min(396px,94vw); max-height: 90vh; overflow: auto;
+  background: var(--theme-surface,Canvas); color: var(--theme-surface-ink,CanvasText);
+  border: 4px solid var(--pixel-edge); border-radius: 4px; padding: 16px;
+  box-shadow: 0 5px var(--pixel-light), 0 9px var(--pixel-edge); text-align: start;
+}
+#pip-panel::backdrop { background: #10092b85; }
+#pip-panel > :is(header,form,div:not(.pip-wardrobe)) { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; }
+#pip-panel strong { font: 700 1.4rem var(--pixel-title); }
+#pip-panel .pip-speech { background: var(--pixel-edge); color: #fffbea; padding: 10px; }
+#pip-panel .pip-speech div, #pip-panel form input { flex: 1; min-width: 0; }
+#pip-panel .pip-speech a { color: var(--pixel-light); }
+#pip-panel a { color: inherit; font-weight: 700; text-decoration: underline; }
+#pip-panel :is(input,select,button) { box-sizing: border-box; font: inherit; border: 2px solid currentColor; border-radius: 3px; color: inherit; background: var(--theme-tint,Canvas); padding: 6px; min-height: 38px; }
+#pip-panel button { cursor: pointer; background: var(--pixel-light); color: var(--pixel-edge); }
+#pip-panel .pip-wardrobe { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+#pip-panel label { display: grid; gap: 4px; min-width: 0; }
+#pip-panel label :is(input,select) { width: 100%; min-width: 0; }
+#pip-panel input[type="checkbox"] { width: 24px; margin: 0; }
+@media (max-width: 520px) {
+  html[data-site-skin="world"]:not([data-high-contrast]):not([data-readable-font]) .world-map .place-tile.is-big span { font: 600 .85rem var(--game-text); }
+  #pip-helper { right: 4px; }
+}
+
+#pip-panel .pip-actions select { flex: 1; min-width: 0; }
+#pip-panel > button { margin-bottom: 12px; }
+#pip-panel button:disabled { opacity: .6; cursor: default; }
+html[data-area="home"]:not([data-no-world]) #pip-helper { bottom: calc(194px + env(safe-area-inset-bottom)); }
+@media (pointer: coarse) {
+  html[data-area="home"]:not([data-no-world]) #pip-helper { left: 6px; right: auto; }
+}
+@media (min-width: 521px) and (max-width: 860px) {
+  html[data-site-skin="world"] .world-map .place-tile.is-big { display: flex; padding: 8px 4px; }
+}
+/* Show the same four cartridges on the map, top bar and phone navigation. */
+html[data-site-skin="world"] :is(.world-map-places,.workspace-capsule-nav,.mobile-tab-bar,.desktop-dock) :is([data-area],[data-pillar]):not([data-pillar="home"]) .place-icon {
+  background: url('./pixel-places.svg') var(--cartridge) center / 400% 100% no-repeat;
+  image-rendering: pixelated;
+}
+html[data-site-skin="world"] :is(.world-map-places,.workspace-capsule-nav,.mobile-tab-bar,.desktop-dock) .place-icon use { display: none; }
+:is([data-area="learn"],[data-pillar="learn"]) { --cartridge: 0%; }
+:is([data-area="create"],[data-pillar="create"]) { --cartridge: 33.333%; }
+:is([data-area="play"],[data-pillar="play"]) { --cartridge: 66.667%; }
+:is([data-area="chat"],[data-pillar="chat"]) { --cartridge: 100%; }
+#pip-helper { touch-action: none; }
+[data-television] #pip-helper { right: 3vw; bottom: 12vh; }
+[data-television] #pip-panel { width: min(570px,92vw); font-size: 1.25rem; }
+[data-television] #pip-panel :focus { outline: 4px solid Highlight !important; outline-offset: 2px; }
+@media (pointer: coarse) {
+  #pip-panel :is(input,select,button) { min-height: 44px; font-size: max(1rem,16px); }
+  #pip-panel a { display: inline-flex; min-height: 44px; align-items: center; }
+  #pip-panel { max-height: 90dvh; }
+}

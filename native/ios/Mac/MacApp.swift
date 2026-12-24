@@ -28,6 +28,7 @@ struct LearnCreatePlayChatMacApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("Home") { browser.goHome() }
                     .keyboardShortcut("h", modifiers: [.command, .shift])
+                Button("Pip on Desktop") { browser.pip.toggle(from: browser.webView) }
                 Button("Downloads & Native Apps") { browser.open(path: "/downloads.html") }
             }
             CommandGroup(before: .toolbar) {

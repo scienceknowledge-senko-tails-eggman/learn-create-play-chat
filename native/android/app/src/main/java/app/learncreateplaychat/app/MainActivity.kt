@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.net.Uri
@@ -59,6 +60,7 @@ class MainActivity : AppCompatActivity() {
     // Set from page JavaScript on each touch, so drawing or scrolling an inner panel never reloads the page.
     @Volatile private var pullToRefreshAllowed = true
 
+    private var pipRequested = false
     private val siteUri: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val trustedAuthHosts = setOf("github.com", "api.github.com")
 
@@ -103,6 +105,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pipRequested = intent.action == OPEN_PIP
         updater = AppUpdater(this) { intent ->
             installPermissionLauncher.launch(intent)
         }
@@ -159,7 +162,9 @@ class MainActivity : AppCompatActivity() {
                 }
                 mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 cacheMode = WebSettings.LOAD_DEFAULT
-                userAgentString = "$userAgentString LearnCreatePlayChatNative/${BuildConfig.VERSION_NAME}"
+                val television = (resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK) == Configuration.UI_MODE_TYPE_TELEVISION
+                val device = if (television) " LCPC-TV" else ""
+                userAgentString = "$userAgentString LearnCreatePlayChatNative/${BuildConfig.VERSION_NAME}$device"
             }
             addJavascriptInterface(NativeBridge(), "lcpcAndroidBridge")
         }
@@ -186,6 +191,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 swipeRefresh.isRefreshing = false
                 injectNativeBridge(view)
+                openPipIfReady()
                 CookieManager.getInstance().flush()
             }
 
@@ -316,6 +322,22 @@ class MainActivity : AppCompatActivity() {
 
         webView.loadUrl(BuildConfig.SITE_URL)
         updater.checkForUpdates(manual = false)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.action == OPEN_PIP) {
+            pipRequested = true
+            openPipIfReady()
+        }
+    }
+
+    private fun openPipIfReady() {
+        if (!pipRequested || webView.progress < 100) return
+        val page = webView.url ?: return
+        if (Uri.parse(page).host != siteUri.host) return
+        pipRequested = false
+        webView.evaluateJavascript("document.getElementById('pip-helper')?.click()", null)
     }
 
     private fun isAllowedInApp(target: Uri): Boolean {

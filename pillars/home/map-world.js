@@ -9,7 +9,34 @@ import {
   pencil, rainbow, ringedPlanet, speechBubble, star, tent,
 } from './game-props.js';
 import { BRIDGE_WIDTH, ISLANDS, islandAt, pathBetween, PLAYER_START, STAR_PLACES, stepTo } from './map-paths.js';
-import { ball, cone, group, makePip, paint, pickable, placeAt, rock, rod, sign, softBox, startWorld, THREE, tree, tube } from './world-kit.js';
+import { drawPip, look, size as spriteSize } from './pip-art.js';
+import { motionIsReduced } from './motion.js';
+import { ball, cone, group, paint, pickable, placeAt, rock, rod, sign, softBox, startWorld, THREE, tree, tube } from './world-kit.js';
+
+// A camera-facing sprite stays readable even when the player turns away.
+function mapPip() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = spriteSize;
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.magFilter = texture.minFilter = THREE.NearestFilter;
+  texture.generateMipmaps = false;
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture, transparent: true }));
+  sprite.center.set(0.5, 0.06);
+  let previous = '';
+  sprite.userData.animate = (time) => {
+    const walking = sprite.userData.mood === 'walk' && !motionIsReduced();
+    const stride = Math.floor(time * 9) % 2 ? 'step' : 'run';
+    const pose = walking ? stride : 'wave';
+    const frame = pose + look.ink + look.hat + look.trim + look.outfit;
+    if (frame === previous) return;
+    previous = frame;
+    drawPip(canvas, pose);
+    texture.needsUpdate = true;
+  };
+  sprite.userData.animate(0);
+  return sprite;
+}
 
 const WALK_SPEED = 4.6;
 const STAR_REACH = 0.85;
@@ -89,7 +116,7 @@ export function mapWorld(renderer, { names, onIsland, onStar, onStep }) {
     const root = pickable(group(islandGround(island), furnish(world, island.id)), island.id);
     root.position.set(island.x, 0, island.z);
     if (names[island.id]) {
-      const board = sign(names[island.id], { back: SIGN_COLOURS[island.id], size: 1.9 });
+      const board = sign(names[island.id], { back: SIGN_COLOURS[island.id], size: 2.3 });
       board.position.set(0, 4.7, 0);
       root.add(board);
     }
@@ -105,7 +132,7 @@ export function mapWorld(renderer, { names, onIsland, onStar, onStep }) {
   }));
   world.birds(6, { height: 6, reach: 11, colour: '#ffffff' });
 
-  const player = placeAt(makePip({ colour: '#6d5bff', hat: 'cap' }), PLAYER_START.x, 0, PLAYER_START.z, 0, 1.3);
+  const player = placeAt(mapPip(), PLAYER_START.x, 0, PLAYER_START.z, 0, 2.3);
   world.add(player);
   const stars = STAR_PLACES.map(({ x, z }, i) => {
     const item = placeAt(star(0.36), x, 0.95, z);

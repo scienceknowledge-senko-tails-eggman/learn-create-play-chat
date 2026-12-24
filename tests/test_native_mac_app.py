@@ -27,7 +27,12 @@ class NativeMacAppTests(unittest.TestCase):
 
     def test_mac_app_shares_rules_with_the_ios_app(self):
         project = read("native/ios/project.yml")
-        self.assertEqual(project.count("- path: Shared"), 2, "Both the iOS and Mac targets must build Shared/")
+        # The watch and TV only import AppLinks.swift. Check each full app separately.
+        for target in ("LearnCreatePlayChat", "LearnCreatePlayChatMac"):
+            section = project.split(f"\n  {target}:\n", 1)[1]
+            # The next two-space heading starts another build target.
+            settings = re.split(r"^  [A-Za-z]+:", section, maxsplit=1, flags=re.MULTILINE)[0]
+            self.assertIn("      - path: Shared", settings.splitlines(), target)
         for swift_file in ("native/ios/App/PlaygroundWebView.swift", "native/ios/Mac/MacWebViewHandler.swift"):
             self.assertIn("AppLinks.opensInApp(", read(swift_file))
 

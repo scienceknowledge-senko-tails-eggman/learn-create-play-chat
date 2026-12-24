@@ -8,11 +8,27 @@
 </head>
 <body>
   <main>
+    <details class="watch-pip">
+      <summary><span aria-hidden="true"></span>Pip</summary>
+      <p>Hi, I’m Pip! Where shall we go?</p>
+      <a href="#topics">Subjects</a>
+      <a href="#places">Full site</a>
+      <fieldset>
+        <legend>Outfit</legend>
+        <label><input type="radio" name="outfit" checked><img src="./watch-pip-0-wave.png" alt=""><span>Scarf</span></label>
+        <label><input type="radio" name="outfit"><img src="./watch-pip-1-wave.png" alt=""><span>Crown</span></label>
+        <label><input type="radio" name="outfit"><img src="./watch-pip-2-wave.png" alt=""><span>Sprout</span></label>
+      </fieldset>
+      <details class="watch-jump">
+        <summary><span aria-hidden="true"></span>Jump</summary>
+        <p>★ High five!</p>
+      </details>
+    </details>
     <h1 id="topics">Subjects</h1>
     <!-- Watch lessons -->
     <a href="#topics">Back to top</a>
   </main>
-  <nav aria-label="Full site">
+  <nav id="places" aria-label="Full site">
     <h2>Full site</h2>
     <a href="./">Home</a>
     <a href="./sessions.html">Learn in 3D</a>

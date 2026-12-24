@@ -77,6 +77,7 @@ final class MacWebViewHandler: NSObject, WKNavigationDelegate, WKUIDelegate, WKS
     // MARK: Offline screen
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        browser?.pip.recall()
         Task { @MainActor in self.browser?.isOffline = false }
     }
 

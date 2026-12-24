@@ -1,0 +1,14 @@
+{
+  "layers": [
+    {
+      "filename": "Pip.imagestacklayer"
+    },
+    {
+      "filename": "Sky.imagestacklayer"
+    }
+  ],
+  "info": {
+    "author": "xcode",
+    "version": 1
+  }
+}
