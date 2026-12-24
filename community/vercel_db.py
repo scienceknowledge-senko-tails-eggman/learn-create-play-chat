@@ -141,7 +141,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 14
+SCHEMA_VERSION = 15
 
 
 class Database:
@@ -171,14 +171,14 @@ class Database:
                     row["name"]
                     for row in db.execute(
                         "SELECT name FROM sqlite_master WHERE type = 'table' "
-                        "AND name IN ('app_schema', 'presence_preferences', 'presence_privacy', 'governance_logs', 'homepage_layouts', 'user_devices', 'room_destinations', 'bridge_messages')"
+                        "AND name IN ('app_schema', 'presence_preferences', 'presence_sessions', 'presence_privacy', 'governance_logs', 'homepage_layouts', 'user_devices', 'room_destinations', 'bridge_messages')"
                     )
                 }
                 if "app_schema" in tables:
                     version = db.execute("SELECT version FROM app_schema WHERE id = 1").fetchone()
                     if version and version["version"] > SCHEMA_VERSION:
                         raise sqlite3.OperationalError("Database schema requires a newer app build")
-                    expected = {"app_schema", "presence_preferences", "presence_privacy", "governance_logs", "homepage_layouts", "user_devices", "room_destinations", "bridge_messages"}
+                    expected = {"app_schema", "presence_preferences", "presence_sessions", "presence_privacy", "governance_logs", "homepage_layouts", "user_devices", "room_destinations", "bridge_messages"}
                     if version and version["version"] == SCHEMA_VERSION and expected.issubset(tables):
                         self.ready = True
                         return db

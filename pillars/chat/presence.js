@@ -8,30 +8,31 @@
  */
 import { request } from './api.js';
 import { t } from './i18n.js';
-import { buildOutgoingDevicePayload, mountHeaderDeviceIndicator } from './device-badge.js';
+import { buildOutgoingDevicePayload, describeDevice, mountHeaderDeviceIndicator } from './device-badge.js';
 
 const PRIVACY_KEY = 'lcpc:presence-mode';
+let temporaryPrivacy;
 const VALID_PRIVACY = new Set(['auto', 'anonymous', 'guest', 'account']);
 
 const SECTION_LABELS = {
   home: 'Home',
   sessions: 'Explore',
   study: 'Study & 3D Books',
-  books: 'Study & 3D Books',
+  books: 'Books',
   uploads: 'Languages & Religion',
-  languages: 'Languages & Religion',
-  religion: 'Languages & Religion',
+  languages: 'Languages',
+  religion: 'Religion library',
   media: 'Create',
   themes: 'Theme Library',
   terminal: 'Code, Terminal & AI',
   task: 'Code, Terminal & AI',
   games: 'Games',
-  godot: 'Games',
+  godot: 'Godot Web Editor',
   music: 'Listening Room',
   youtube: 'YouTube',
   computer: 'Cloud Apps',
-  community: 'Community & 3D World',
-  commons: 'Community & 3D World',
+  community: 'Room Hub',
+  commons: '3D Commons',
   feedback: 'Feedback',
   account: 'Account',
   downloads: 'Apps',
@@ -45,6 +46,7 @@ function sectionFromPath(pathname) {
 }
 
 function getPresencePrivacyMode() {
+  if (temporaryPrivacy) return temporaryPrivacy;
   try {
     const saved = localStorage.getItem(PRIVACY_KEY);
     return VALID_PRIVACY.has(saved) ? saved : 'auto';
@@ -101,10 +103,22 @@ if (sidebarCounter) {
 }
 
 let latestPresence = null;
-let hasLeft = false;
+let hasLeft = true;
 let hiddenLeaveTimer = null;
 let rosterRefreshTimer = null;
 let lastPingAt = 0;
+let lastPosition = {};
+let revision = 0;
+let displayedRevision = 0;
+// Tabs sharing a session compare the time they most recently became active.
+let visit = Math.round(performance.timeOrigin * 1000);
+
+function activatePage() {
+  if (document.hidden) return;
+  visit = Math.max(visit + 1, Math.round((performance.timeOrigin + performance.now()) * 1000));
+  savedDetails = '';
+  updatePresence().catch(() => {});
+}
 
 function sendLeaveSignal() {
   if (hasLeft) return;
@@ -117,7 +131,7 @@ function sendLeaveSignal() {
         'Content-Type': 'application/json',
         'X-LCPC-Request': '1',
       },
-      body: JSON.stringify({ section, leave: true }),
+      body: JSON.stringify({ section, leave: true, visit, revision: ++revision }),
       keepalive: true,
       mode: 'same-origin',
       credentials: 'same-origin',
@@ -155,18 +169,13 @@ function kindBadgeInfo(kind) {
 
 function visitorSummaryText(visitor) {
   const badge = kindBadgeInfo(visitor.kind).text;
+  if (visitor.kind === 'anonymous') return badge;
   if (visitor.handle) return `${visitor.label} (@${visitor.handle} · ${badge})`;
   return `${visitor.label} (${badge})`;
 }
 
-function formatDeviceShort(device) {
-  if (!device || !device.os) return '';
-  const osNames = { macos: 'macOS', windows: 'Windows', linux: 'Linux', ios: 'iOS', android: 'Android', cli: 'CLI' };
-  const parts = [osNames[device.os] || device.os];
-  if (device.browser && device.browser !== 'web') {
-    parts.push(device.browser === 'native-app' ? 'App' : device.browser[0].toUpperCase() + device.browser.slice(1));
-  }
-  return parts.join(' · ');
+function visitorLocations(visitor) {
+  return visitor.locations?.length ? visitor.locations : [visitor];
 }
 
 function makeVisitorRow(visitor) {
@@ -193,7 +202,8 @@ function makeVisitorRow(visitor) {
     handle.textContent = '@' + visitor.handle;
     nameLine.append(handle);
   }
-  if (visitor.isYou) {
+  const locations = visitorLocations(visitor);
+  if (visitor.isYou && locations.length === 1) {
     const you = document.createElement('span');
     you.className = 'presence-you-tag';
     you.textContent = t('you');
@@ -204,16 +214,17 @@ function makeVisitorRow(visitor) {
   const pill = document.createElement('span');
   pill.className = `presence-kind-badge ${badge.cls}`;
   pill.textContent = badge.text;
-  nameLine.append(pill);
+  if (visitor.kind !== 'anonymous') nameLine.append(pill);
 
-  const metaLine = document.createElement('div');
-  metaLine.className = 'presence-visitor-meta';
-  const place = SECTION_LABELS[visitor.section] || visitor.section || 'Home';
-  metaLine.textContent = t(place);
-  const deviceText = formatDeviceShort(visitor.device);
-  if (deviceText) metaLine.textContent += ' · ' + deviceText;
-
-  main.append(nameLine, metaLine);
+  main.append(nameLine);
+  for (const location of locations) {
+    const metaLine = document.createElement('div');
+    metaLine.className = 'presence-visitor-meta';
+    const place = SECTION_LABELS[location.section] || location.section || 'Home';
+    const current = locations.length > 1 && location.isYou ? t('you') : '';
+    metaLine.textContent = [t(place), describeDevice(location.device), current].filter(Boolean).join(' · ');
+    main.append(metaLine);
+  }
   row.append(avatar, main);
   return row;
 }
@@ -234,9 +245,8 @@ function buildPrivacyControls(presence) {
 
   const viewer = presence?.viewer || {};
   const stored = getPresencePrivacyMode();
-  const activeChoice = stored === 'auto'
-    ? (viewer.hasAccount ? 'account' : 'guest')
-    : stored;
+  const actual = viewer.kind === 'github' ? 'account' : viewer.kind;
+  const activeChoice = actual || (stored === 'auto' ? 'guest' : stored);
 
   const choices = [
     { value: 'anonymous', label: t('Anonymous') },
@@ -252,13 +262,12 @@ function buildPrivacyControls(presence) {
     button.setAttribute('aria-pressed', String(activeChoice === choice.value));
     button.addEventListener('click', () => {
       setPresencePrivacyMode(choice.value);
-      updatePresence().catch(() => {});
     });
     buttonsRow.append(button);
   }
   wrap.append(buttonsRow);
 
-  if (activeChoice === 'account' && !viewer.hasAccount) {
+  if (stored === 'account' && !viewer.hasAccount) {
     const note = document.createElement('p');
     note.className = 'presence-privacy-hint';
     note.append(t('Currently shown as Guest. '));
@@ -383,7 +392,7 @@ async function sendPresence(position) {
   if (isNews) await request('/api/session', {});
   try {
     const presence = await request('/api/presence', { section, ...(isNews ? details : {}), ...position });
-    savedDetails = detailsText;
+    if (!position.revision || position.revision === revision) savedDetails = detailsText;
     return presence;
   } catch (error) {
     // The session may have ended or changed. Start fresh next time.
@@ -393,11 +402,28 @@ async function sendPresence(position) {
 }
 
 export async function updatePresence(position = {}) {
+  if (document.hidden || !navigator.onLine) return latestPresence || {};
   hasLeft = false;
   lastPingAt = Date.now();
-  const presence = await sendPresence(position);
+  if (position.section === 'commons') lastPosition = position;
+  else if (!commonsChecksIn()) lastPosition = {};
+  const sent = ++revision;
+  const activeVisit = visit;
+  const payload = { ...lastPosition, visit, revision: sent };
+  let presence = await sendPresence(payload);
+  if (presence.needsDetails && !hasLeft && activeVisit === visit && sent === revision) {
+    savedDetails = '';
+    presence = await sendPresence(payload);
+  }
+  if (hasLeft || activeVisit !== visit || sent < displayedRevision) return latestPresence || {};
+  displayedRevision = sent;
   latestPresence = presence;
 
+  renderPresence(presence);
+  return presence;
+}
+
+function renderPresence(presence) {
   const totalText = t('{count} here now', { count: presence.total });
   if (sidebarButton) {
     sidebarButton.hidden = false;
@@ -414,11 +440,18 @@ export async function updatePresence(position = {}) {
     positionHeaderPanel();
   }
 
+  renderSectionCounts(presence);
+}
+
+function renderSectionCounts(presence) {
   const visitorsBySection = new Map();
   for (const visitor of presence.visitors || []) {
-    const bucket = visitorsBySection.get(visitor.section) || [];
-    bucket.push(visitorSummaryText(visitor));
-    visitorsBySection.set(visitor.section, bucket);
+    const places = new Set(visitorLocations(visitor).map(place => place.section));
+    for (const place of places) {
+      const bucket = visitorsBySection.get(place) || [];
+      bucket.push(visitorSummaryText(visitor));
+      visitorsBySection.set(place, bucket);
+    }
   }
 
   for (const navLink of document.querySelectorAll('.playground-sidebar .nav-link, .site-navigation a')) {
@@ -437,14 +470,38 @@ export async function updatePresence(position = {}) {
       navLink.append(countBadge);
     }
   }
-  return presence;
 }
 
-window.addEventListener('lcpc-presence-privacy', () => {
-  if (latestPresence) {
-    if (sidebarPanel && !sidebarPanel.hidden) renderRosterInto(sidebarPanel, latestPresence);
-    if (!headerPanel.hidden) renderRosterInto(headerPanel, latestPresence);
+function refreshDetails() {
+  savedDetails = '';
+  if (!document.hidden) updatePresence().catch(() => {});
+}
+
+window.addEventListener('offline', () => {
+  hasLeft = true;
+  latestPresence = null;
+  for (const button of [headerButton, sidebarButton]) {
+    if (!button) continue;
+    button.textContent = t('Offline');
+    button.setAttribute('aria-label', t('Offline'));
   }
+  for (const panel of [headerPanel, sidebarPanel]) {
+    if (panel) panel.textContent = t('Offline');
+  }
+  renderSectionCounts({ sections: {} });
+});
+
+window.addEventListener('lcpc-presence-privacy', (event) => {
+  temporaryPrivacy = VALID_PRIVACY.has(event.detail) ? event.detail : undefined;
+  refreshDetails();
+});
+window.addEventListener('lcpc:device-change', refreshDetails);
+window.addEventListener('storage', (event) => {
+  if (event.key === PRIVACY_KEY) temporaryPrivacy = undefined;
+  if ([PRIVACY_KEY, 'lcpc:device-badge-prefs', 'lcpc:account-change'].includes(event.key)) refreshDetails();
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) activatePage();
 });
 
 // Only 'pagehide': a 'beforeunload' listener stops some browsers from keeping the page ready for the Back button.
@@ -461,8 +518,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     clearTimeout(hiddenLeaveTimer);
     hiddenLeaveTimer = null;
-    hasLeft = false;
-    updatePresence().catch(() => {});
+    activatePage();
     syncRosterLiveRefresh();
   }
 });
@@ -483,8 +539,8 @@ function pingIfVisible(force = false) {
   updatePresence().catch(() => {});
 }
 
-window.addEventListener('focus', () => pingIfVisible(true), { passive: true });
+window.addEventListener('focus', activatePage, { passive: true });
 // Wait briefly after page load so main page data loads first without database lock contention.
 setTimeout(() => pingIfVisible(true), 700);
 setInterval(() => pingIfVisible(false), CHECK_IN_EVERY_MS);
-window.addEventListener('online', () => pingIfVisible(true));
+window.addEventListener('online', refreshDetails);

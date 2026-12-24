@@ -42,6 +42,14 @@ CREATE TABLE IF NOT EXISTS site_presence (
     x REAL, y REAL
 );
 CREATE INDEX IF NOT EXISTS presence_seen ON site_presence (seen);
+CREATE TABLE IF NOT EXISTS presence_sessions (
+    session_key TEXT PRIMARY KEY, user TEXT NOT NULL, section TEXT NOT NULL,
+    seen INTEGER NOT NULL, active INTEGER NOT NULL, visit INTEGER NOT NULL,
+    revision INTEGER NOT NULL, mode TEXT NOT NULL, badge_json TEXT,
+    x REAL, y REAL
+);
+CREATE INDEX IF NOT EXISTS presence_session_user ON presence_sessions (user, active, seen);
+CREATE INDEX IF NOT EXISTS presence_session_seen ON presence_sessions (active, seen);
 CREATE TABLE IF NOT EXISTS message_profiles (
     message INTEGER PRIMARY KEY, user TEXT NOT NULL
 );
@@ -293,10 +301,9 @@ def resolve_presence_kind(row):
     return "guest"
 
 
-def format_visitor(row, viewer_user, anon_index):
+def format_visitor(row, is_you, anon_index):
     """Build a privacy-safe live visitor entry for the online roster."""
     kind = resolve_presence_kind(row)
-    is_you = row["userId"] == viewer_user
     if kind == "anonymous":
         return {
             "id": f"anon:{anon_index}",
@@ -334,76 +341,75 @@ def format_visitor(row, viewer_user, anon_index):
     return entry
 
 
-def save_presence_privacy(db, user, raw_mode):
-    if not isinstance(raw_mode, str) or raw_mode not in PRIVACY_MODES:
-        return None
-    normalized = "account" if raw_mode == "github" else raw_mode
-    db.execute("""
-        INSERT INTO presence_privacy (user, mode, updated)
-        VALUES (?, ?, ?)
-        ON CONFLICT(user) DO UPDATE
-        SET mode = excluded.mode, updated = excluded.updated
-    """, (user, normalized, int(time.time())))
-    return normalized
-
-
-def _active_visitors(db, user, now):
-    visitor_rows = db.execute("""
-        SELECT p.user AS userId,
-               p.section,
-               s.name AS sessionName,
-               a.user AS accountUser,
-               a.handle,
-               a.logo,
-               a.presence AS accountPresence,
-               COALESCE(pp.mode, 'auto') AS privacyMode,
-               CASE WHEN ca.user IS NOT NULL THEN 1 ELSE 0 END AS githubLinked,
-               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
-        FROM site_presence p
+def _active_visitors(db, session_key, now):
+    # One browser session owns one current page. Multiple GitHub links must never multiply rows.
+    rows = db.execute("""
+        SELECT p.user AS userId, p.session_key, p.section, p.mode AS privacyMode,
+               s.name AS sessionName, a.user AS accountUser, a.handle, a.logo,
+               a.presence AS accountPresence, p.badge_json AS device_json,
+               EXISTS (SELECT 1 FROM connected_accounts ca
+                       WHERE ca.user = p.user AND ca.provider = 'github') AS githubLinked
+        FROM presence_sessions p
         JOIN sessions s ON s.id = p.user
         LEFT JOIN accounts a ON a.user = p.user
-        LEFT JOIN presence_privacy pp ON pp.user = p.user
-        LEFT JOIN connected_accounts ca ON ca.user = p.user AND ca.provider = 'github'
-        LEFT JOIN user_devices ud ON ud.user = p.user
-        WHERE p.seen >= ?
-        ORDER BY (p.user = ?) DESC, p.seen DESC
-        LIMIT 40
-    """, (now - PRESENT, user)).fetchall()
-    visitors = []
+        WHERE p.active = 1 AND p.seen >= ?
+        ORDER BY (p.session_key = ?) DESC, p.seen DESC, p.rowid DESC
+    """, (now - PRESENT, session_key))
+    visitors = {}
+    identities = set()
+    sections = {}
     viewer = {"privacyMode": "auto", "hasAccount": False, "hasGithub": False}
-    anon_counter = 0
-    for row in visitor_rows:
-        if row["userId"] == user:
+    for row in rows:
+        kind = resolve_presence_kind(row)
+        current = row["session_key"] == session_key
+        if current:
             viewer = {
-                "privacyMode": row["privacyMode"] or "auto",
+                "privacyMode": row["privacyMode"], "kind": kind,
                 "hasAccount": bool(row["accountUser"]),
                 "hasGithub": bool(row["githubLinked"]),
             }
-        if resolve_presence_kind(row) == "anonymous":
-            anon_counter += 1
-        visitors.append(format_visitor(row, user, anon_counter))
-    return visitors, viewer
+        # Only group publicly identified devices. Never connect an anonymous visit to a handle.
+        key = (kind, row["userId"] if kind in ("github", "account") else row["session_key"])
+        sections.setdefault(row["section"], set()).add(key)
+        identities.add(key)
+        if len(visitors) >= 40 and key not in visitors:
+            continue
+        if key not in visitors:
+            visitors[key] = format_visitor(row, current, len(visitors) + 1)
+        location = {"section": row["section"], "isYou": current}
+        if kind != "anonymous" and row["device_json"]:
+            location["device"] = decode_device(row["device_json"])
+        visitors[key].setdefault("locations", []).append(location)
+    return {
+        "sections": {name: len(keys) for name, keys in sections.items()},
+        "total": len(identities),
+        "visitors": list(visitors.values()),
+        "viewer": viewer,
+    }
 
 
 def _commons_people(db, user, now):
     rows = db.execute("""
-        SELECT COALESCE(a.handle, '') AS handle,
-               COALESCE(a.logo, '👤') AS logo,
+        SELECT CASE WHEN p.mode = 'guest' THEN '' ELSE COALESCE(a.handle, '') END AS handle,
+               CASE WHEN p.mode = 'guest' THEN '👤' ELSE COALESCE(a.logo, '👤') END AS logo,
                s.name AS name,
-               (a.user IS NULL) AS isGuest,
+               (a.user IS NULL OR p.mode = 'guest') AS isGuest,
                p.user AS userId,
                p.x, p.y,
-               CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
-        FROM site_presence p
+               p.badge_json AS device_json
+        FROM presence_sessions p
         JOIN sessions s ON s.id = p.user
         LEFT JOIN accounts a ON a.user = p.user
-        LEFT JOIN user_devices ud ON ud.user = p.user
-        WHERE p.section = 'commons' AND p.x IS NOT NULL AND p.seen >= ?
+        WHERE p.active = 1 AND p.mode != 'anonymous' AND p.section = 'commons' AND p.x IS NOT NULL AND p.seen >= ?
           AND (a.user IS NULL OR a.presence = 'online')
           AND p.user != ? ORDER BY p.seen DESC LIMIT 50
     """, (now - PRESENT, user))
     people_list = []
+    seen_users = set()
     for row in rows:
+        if row["userId"] in seen_users:
+            continue
+        seen_users.add(row["userId"])
         item = {
             "handle": row["handle"],
             "logo": row["logo"],
@@ -420,10 +426,71 @@ def _commons_people(db, user, now):
     return people_list
 
 
+def refresh_account_presence(db, user):
+    """Keep the single status used by profiles and rooms in sync with remaining devices."""
+    db.execute("""
+        INSERT OR REPLACE INTO site_presence (user, section, seen, x, y)
+        SELECT user, section, seen, x, y FROM presence_sessions
+        WHERE user = ? AND active = 1 ORDER BY seen DESC, rowid DESC LIMIT 1
+    """, (user,))
+    db.execute("""
+        DELETE FROM site_presence WHERE user = ? AND NOT EXISTS
+        (SELECT 1 FROM presence_sessions WHERE user = ? AND active = 1)
+    """, (user, user))
+
+
+def end_presence_session(db, user, session_key):
+    # Keep a short-lived marker so a late request from the previous page cannot revive a guest.
+    db.execute("""
+        UPDATE presence_sessions SET active = 0, seen = ?, badge_json = NULL
+        WHERE user = ? AND session_key = ?
+    """, (int(time.time()), user, session_key))
+    refresh_account_presence(db, user)
+
+
+def _older_visit(previous, visit, revision, now):
+    if not previous or previous["seen"] < now - PRESENT:
+        return False
+    if visit != previous["visit"]:
+        return visit < previous["visit"]
+    if visit and not previous["active"]:
+        return True
+    return revision < previous["revision"]
+
+
+def _record_visit(db, user, session_key, data, section, position, now):
+    visit = data.get("visit", 0)
+    revision = data.get("revision", 0)
+    if any(type(value) is not int or not 0 <= value < 2**53 for value in (visit, revision)):
+        raise ApiError(400, "Invalid page visit.")
+    previous = db.execute("SELECT * FROM presence_sessions WHERE session_key = ?", (session_key,)).fetchone()
+    leaving = data.get("leave") is True
+    # A compact heartbeat may arrive on a fresh cookie. Never guess its privacy settings.
+    if visit and not leaving and not previous and "privacyMode" not in data:
+        return None
+    if _older_visit(previous, visit, revision, now):
+        return False
+    mode = data.get("privacyMode")
+    if not isinstance(mode, str) or mode not in PRIVACY_MODES:
+        mode = previous["mode"] if previous else "auto"
+    badge = previous["badge_json"] if previous else None
+    if "device" in data and not leaving:
+        device = save_device(db, user, data["device"])["device"]
+        badge = json.dumps(device) if device else None
+    db.execute("""
+        INSERT OR REPLACE INTO presence_sessions
+        (session_key, user, section, seen, active, visit, revision, mode, badge_json, x, y)
+        VALUES (?,?,?,?,?,?,?,?,?,?,?)
+    """, (session_key, user, section, now, int(not leaving), visit, revision, mode, badge, *position))
+    if leaving:
+        refresh_account_presence(db, user)
+    else:
+        db.execute("INSERT OR REPLACE INTO site_presence VALUES (?,?,?,?,?)", (user, section, now, *position))
+    return True
+
+
 def ping(db, user, data):
-    if data.get("leave") is True:
-        db.execute("DELETE FROM site_presence WHERE user = ?", (user,))
-        return {"left": True}
+    session_key = data.get("_presence_session", user)
     client = data.get("_session_interface")
     section = "cli" if client == "cli" else data.get("section")
     if not isinstance(section, str) or section not in SECTIONS or (section == "cli" and client != "cli"):
@@ -435,27 +502,20 @@ def ping(db, user, data):
             raise ApiError(400, "Choose a position inside the Commons.")
         position = x, y
     now = int(time.time())
-    if "device" in data:
-        save_device(db, user, data.get("device"))
-    if "privacyMode" in data:
-        save_presence_privacy(db, user, data.get("privacyMode"))
+    recorded = _record_visit(db, user, session_key, data, section, position, now)
+    if data.get("leave") is True:
+        return {"left": recorded}
     global _last_presence_cleanup
     if now - _last_presence_cleanup >= PRESENCE_CLEANUP_INTERVAL:
         _last_presence_cleanup = now
         db.execute("DELETE FROM site_presence WHERE seen < ?", (now - PRESENT * 4,))
-    db.execute("""
-        INSERT INTO site_presence VALUES (?,?,?,?,?) ON CONFLICT(user) DO UPDATE
-        SET section=excluded.section, seen=excluded.seen, x=excluded.x, y=excluded.y
-    """, (user, section, now, *position))
-    # Heartbeats are the busiest write. Save this one now so the read-only roster
-    # queries below do not keep everyone else waiting for the write lock.
+        db.execute("DELETE FROM presence_sessions WHERE seen < ?", (now - PRESENT * 4,))
+    # Release the write lock before reading the roster.
     db.execute("COMMIT")
     db.execute("BEGIN")
-    counts = db.execute("SELECT section, COUNT(*) AS total FROM site_presence WHERE seen >= ? GROUP BY section",
-                        (now - PRESENT,))
-    sections = {row["section"]: row["total"] for row in counts}
-    visitors, viewer = _active_visitors(db, user, now)
-    result = {"sections": sections, "total": sum(sections.values()), "visitors": visitors, "viewer": viewer}
+    result = _active_visitors(db, session_key, now)
+    if recorded is None:
+        result["needsDetails"] = True
     if section == "commons":
         result["people"] = _commons_people(db, user, now)
     return result

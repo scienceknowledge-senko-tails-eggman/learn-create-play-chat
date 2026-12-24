@@ -608,6 +608,11 @@ class Handler(SimpleHTTPRequestHandler):
     def studio_suggestion(self, user, data):
         return media_studio.suggest(user, data)
 
+    def presence_key(self):
+        # Never accept the roster key from the client payload or return it to other visitors.
+        cookie = SimpleCookie(self.headers.get("Cookie", ""))[COOKIE]
+        return secret_hash(cookie.value)
+
     def normalize_session(self, db):
         jar = SimpleCookie()
         try:
@@ -699,9 +704,12 @@ class Handler(SimpleHTTPRequestHandler):
                     if not session and url.path not in (themes.PUBLIC_ROUTES | homepage_layouts.PUBLIC_ROUTES | town_square.PUBLIC_ROUTES):
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
                     if url.path == "/api/presence":
-                        data = {**data, "_session_interface": session["client"]}
+                        data = {**data, "_session_interface": session["client"],
+                                "_presence_session": self.presence_key()}
                     response = sync_data.run(db, session["id"] if session else None, url.path, routes[url.path],
                                              data, self.headers.get("X-LCPC-Operation"), self.headers.get("X-LCPC-Scope"))
+                if session and token is not None:
+                    people.end_presence_session(db, session["id"], self.presence_key())
             self.json_response(status, response, token)
         except ApiError as error:
             self.json_response(error.status, {"error": str(error)})
@@ -973,6 +981,8 @@ class Handler(SimpleHTTPRequestHandler):
             db.execute("BEGIN IMMEDIATE")
             identity.read_challenge(db, user, "device", state)
             token = identity.connect_github(db, user, subject, None, cli=not app)
+            # Device sign-in starts with a guest. Its user ID is already the guest cookie digest.
+            people.end_presence_session(db, user, user)
         self.json_response(200, {"pending": False}, token)
 
     def oauth_callback(self, url):
@@ -989,6 +999,7 @@ class Handler(SimpleHTTPRequestHandler):
             with closing(self.connect()) as db, db:
                 db.execute("BEGIN IMMEDIATE")
                 token = identity.connect_github(db, user, subject, state["account"])
+                people.end_presence_session(db, user, self.presence_key())
             self.send_response(303)
             self.send_header("Location", "/account.html?connected=1")
             scheme = self.headers.get("X-Forwarded-Proto", "").split(",")[0]

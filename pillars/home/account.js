@@ -371,6 +371,10 @@ function wirePresencePrivacy(profile, linkedGithub) {
   };
 
   renderState(readMode());
+  window.addEventListener('lcpc-presence-privacy', (event) => renderState(event.detail));
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'lcpc:presence-mode') renderState(readMode());
+  });
 
   for (const presenceButton of buttons) {
     presenceButton.addEventListener('click', () => {
@@ -380,7 +384,6 @@ function wirePresencePrivacy(profile, linkedGithub) {
       } catch { /* Ignore storage restrictions. */ }
       window.dispatchEvent(new CustomEvent('lcpc-presence-privacy', { detail: chosen }));
       renderState(chosen);
-      request('/api/presence', { section: 'account', privacyMode: chosen }).catch(() => {});
       report('Online privacy updated.');
     });
   }
