@@ -1,10 +1,34 @@
 import AppKit
 import SwiftUI
+import WebKit
 
 /// Quits the app when its only window closes, like most single-window Mac apps.
+@MainActor
 final class MacAppDelegate: NSObject, NSApplicationDelegate {
+    weak var webView: WKWebView?
+    private var isWaitingToQuit = false
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
+    }
+
+    /// Quitting at once would lose the page's last message, and this Mac would stay in "Who is here now".
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard let webView, webView.url?.host == AppLinks.siteBaseURL.host else { return .terminateNow }
+        isWaitingToQuit = true
+        webView.callAsyncJavaScript(AppLinks.leavePageScript, arguments: [:], in: nil, in: .page) { [weak self] _ in
+            self?.finishQuitting()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + AppLinks.leavePageSeconds) { [weak self] in
+            self?.finishQuitting()
+        }
+        return .terminateLater
+    }
+
+    private func finishQuitting() {
+        guard isWaitingToQuit else { return }
+        isWaitingToQuit = false
+        NSApp.reply(toApplicationShouldTerminate: true)
     }
 }
 
@@ -19,6 +43,7 @@ struct LearnCreatePlayChatMacApp: App {
         Window("Learn Create Play Chat", id: "main") {
             MacContentView(browser: browser, updater: updater)
                 .frame(minWidth: 420, minHeight: 560)
+                .onAppear { appDelegate.webView = browser.webView }
         }
         .defaultSize(width: 1280, height: 840)
         .commands {

@@ -5,6 +5,11 @@ enum AppLinks {
     static let siteBaseURL = URL(string: "https://learn-create-play-chat.vercel.app")!
     static let releasesAPIURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/latest")!
 
+    /// Tells the site this device is leaving, and finishes once the site has answered (see presence.js).
+    static let leavePageScript = "await window.lcpcLeavePage?.()"
+    /// Longest wait for that answer, so a slow connection never keeps the app open.
+    static let leavePageSeconds = 2.0
+
     /// GitHub sign-in pages stay inside the app so the sign-in cookie lands in the app.
     private static let trustedSignInHosts: Set<String> = ["github.com", "api.github.com"]
 

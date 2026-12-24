@@ -96,6 +96,24 @@ struct PlaygroundWebView: UIViewRepresentable {
             self.parent = parent
             self.lastReloadTrigger = parent.reloadTrigger
             self.siteHost = parent.url.host?.lowercased() ?? "learn-create-play-chat.vercel.app"
+            super.init()
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(appWentToBackground),
+                name: UIApplication.didEnterBackgroundNotification, object: nil)
+        }
+
+        /// iOS pauses the app soon after it closes. Ask for a little time, so the site hears that this phone left.
+        @objc private func appWentToBackground() {
+            guard let webView, webView.url?.host?.lowercased() == siteHost else { return }
+            let application = UIApplication.shared
+            var task = UIBackgroundTaskIdentifier.invalid
+            let finish = {
+                guard task != .invalid else { return }
+                application.endBackgroundTask(task)
+                task = .invalid
+            }
+            task = application.beginBackgroundTask(withName: "Leave the site", expirationHandler: finish)
+            webView.callAsyncJavaScript(AppLinks.leavePageScript, arguments: [:], in: nil, in: .page) { _ in finish() }
         }
 
         @objc func handleRefresh(_ sender: UIRefreshControl) {

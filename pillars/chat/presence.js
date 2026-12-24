@@ -106,6 +106,7 @@ let latestPresence = null;
 let hasLeft = true;
 let pagePaused = document.hidden;
 let rosterRefreshTimer = null;
+const OPEN_ROSTER_REFRESH_MS = 4000;
 let lastPingAt = 0;
 let lastPosition = {};
 let revision = 0;
@@ -120,11 +121,29 @@ function activatePage() {
   updatePresence().catch(() => {});
 }
 
+function leaveMessage() {
+  return JSON.stringify({ section, leave: true, visit, revision: ++revision });
+}
+
+function postLeaveMessage(body) {
+  return fetch(new URL('/api/presence', location.origin), {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-LCPC-Request': '1',
+    },
+    body,
+    keepalive: true,
+    mode: 'same-origin',
+    credentials: 'same-origin',
+  });
+}
+
 function sendLeaveSignal() {
   if (hasLeft) return;
   hasLeft = true;
   if (!navigator.onLine) return;
-  const body = JSON.stringify({ section, leave: true, visit, revision: ++revision });
+  const body = leaveMessage();
   // A phone can suspend all timers as soon as the app goes into the background.
   try {
     if (navigator.sendBeacon?.('/api/presence', new Blob([body], { type: 'application/json' }))) return;
@@ -132,21 +151,20 @@ function sendLeaveSignal() {
     // Some web views only support keepalive fetch.
   }
   try {
-    fetch(new URL('/api/presence', location.origin), {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-LCPC-Request': '1',
-      },
-      body,
-      keepalive: true,
-      mode: 'same-origin',
-      credentials: 'same-origin',
-    }).catch(() => {});
+    postLeaveMessage(body).catch(() => {});
   } catch {
     // Ignore errors during page unload.
   }
 }
+
+// The Mac and iPhone apps call this and wait for it before they close (see AppLinks.swift).
+// It always sends, because a message the page sent a moment ago is lost if the app closes first.
+window.lcpcLeavePage = async () => {
+  pagePaused = true;
+  hasLeft = true;
+  syncRosterLiveRefresh();
+  if (navigator.onLine) await postLeaveMessage(leaveMessage());
+};
 
 function isAnyRosterOpen() {
   return !headerPanel.hidden || Boolean(sidebarPanel && !sidebarPanel.hidden);
@@ -159,7 +177,7 @@ function syncRosterLiveRefresh() {
         if (!document.hidden && navigator.onLine && isAnyRosterOpen()) {
           updatePresence().catch(() => {});
         }
-      }, 8000);
+      }, OPEN_ROSTER_REFRESH_MS);
     }
   } else if (rosterRefreshTimer) {
     clearInterval(rosterRefreshTimer);
@@ -531,9 +549,9 @@ document.addEventListener('visibilitychange', () => {
   else resumePage();
 });
 
-// The server forgets a visitor after 45 seconds. These two together must stay below that.
-const CHECK_IN_EVERY_MS = 28000;
-const RECENT_CHECK_IN_MS = 16000;
+// The server forgets a visitor after 25 seconds (PRESENT in people.py). These two together must stay below that.
+const CHECK_IN_EVERY_MS = 10000;
+const RECENT_CHECK_IN_MS = 5000;
 
 // An open 3D Commons sends its own check-ins, with the place where the player stands (see commons.js).
 function commonsChecksIn() {

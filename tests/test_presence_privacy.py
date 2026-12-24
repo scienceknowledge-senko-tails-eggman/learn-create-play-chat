@@ -176,6 +176,27 @@ class PresencePrivacyTests(unittest.TestCase):
             remaining = post(second, "/api/presence", {"section": "games"})
             self.assertEqual(remaining["sections"], {"games": 1})
 
+    def test_pages_check_in_twice_before_the_server_forgets_them(self):
+        import re
+        from pathlib import Path
+
+        chat = Path(__file__).resolve().parent.parent / "pillars/chat"
+        source = (chat / "presence.js").read_text()
+        every, recent = (int(re.search(rf"{name} = (\d+)", source).group(1))
+                         for name in ("CHECK_IN_EVERY_MS", "RECENT_CHECK_IN_MS"))
+        # A check-in can be skipped when another one was just sent, so the longest gap is both added together.
+        self.assertLess(every + recent, people.PRESENT * 1000)
+        self.assertLess(every * 2, people.PRESENT * 1000)
+
+    def test_a_repeated_leave_message_keeps_the_device_away(self):
+        phone = {"_presence_session": "phone", "section": "home", "visit": 5, "privacyMode": "account"}
+        people.ping(self.db, "gh_user", {**phone, "revision": 1})
+        for revision in (2, 3):
+            people.ping(self.db, "gh_user", {**phone, "leave": True, "revision": revision})
+        # A check-in that was still travelling when the phone closed must not bring it back.
+        people.ping(self.db, "gh_user", {**phone, "revision": 1})
+        self.assertEqual(people.ping(self.db, "guest_user", {"section": "home"})["total"], 1)
+
     def test_leave_immediately_removes_visitor_from_online_roster(self):
         self.assertLessEqual(people.PRESENT, 60)
         people.ping(self.db, "guest_user", {"section": "home"})
