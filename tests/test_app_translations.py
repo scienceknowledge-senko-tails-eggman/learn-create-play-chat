@@ -48,6 +48,15 @@ class AppTranslationTests(unittest.TestCase):
         folders = {folder.stem.removesuffix("-Hans") for folder in (ROOT / "native/ios/Languages").glob("*.lproj")}
         self.assertEqual(folders, {"en", *SITE})
 
+    def test_release_downloads_the_words_each_app_needs(self):
+        workflow = (ROOT / ".github/workflows/release-apps.yml").read_text(encoding="utf-8")
+        jobs = re.split(r"(?m)^(?=  [a-z-]+:\n)", workflow)
+        # These tools put the website's words into the TV and watch apps, so their jobs must download them.
+        jobs_with_words = [job for job in jobs if "xcodegen generate" in job or "-Pwear=true" in job]
+        self.assertEqual(len(jobs_with_words), 3)
+        for job in jobs_with_words:
+            self.assertRegex(job, r"sparse-checkout: \|\n(?: {12}\S+\n)* {12}prototype/i18n\n", job.splitlines()[0])
+
 
 if __name__ == "__main__":
     unittest.main()
