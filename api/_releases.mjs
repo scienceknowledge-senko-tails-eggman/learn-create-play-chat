@@ -12,7 +12,7 @@ const SAFE_ASSET_RE = /^[A-Za-z0-9._-]{1,140}$/;
 const PLATFORM_META = {
   tvos: { id: 'tvos', name: 'Apple TV', summary: 'tvOS 17+' },
   watchos: { id: 'watchos', name: 'Apple Watch', summary: 'watchOS 10+' },
-  wearos: { id: 'wearos', name: 'Wear OS', summary: 'Offline quizzes with Pip' },
+  wearos: { id: 'wearos', name: 'Wear OS', summary: 'Wear OS 2+' },
   windows: {
     id: 'windows',
     name: 'Windows',

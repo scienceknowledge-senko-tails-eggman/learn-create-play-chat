@@ -1,0 +1,6 @@
+<resources>
+    <!-- The menu goes back one screen on a swipe. The watch's own swipe would close the whole app. -->
+    <style name="Theme.SiteMenu" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowSwipeToDismiss">false</item>
+    </style>
+</resources>

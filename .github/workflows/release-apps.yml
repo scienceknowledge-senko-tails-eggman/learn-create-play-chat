@@ -450,9 +450,11 @@ jobs:
           | **iOS** | [\`LCPC-ios-arm64.ipa\`](${BASE}/${TAG}/LCPC-ios-arm64.ipa) | — | TrollStore / SideStore / AltStore / OTA |
           | **Linux (AppImage)** | [\`LCPC-linux-arm64.AppImage\`](${BASE}/${TAG}/LCPC-linux-arm64.AppImage) | [\`LCPC-linux-x86_64.AppImage\`](${BASE}/${TAG}/LCPC-linux-x86_64.AppImage) | Auto-replace & relaunch |
 
-          ### Pip on TV and watches
+          ### TV and watches
 
-          - Wear OS · [Offline quiz APK](${BASE}/${TAG}/LCPC-wearos.apk)
+          Apple TV shows the full website. Watches have votes, chat, lessons, quizzes, who is here, and sign-in with a code.
+
+          - Wear OS · [Watch app APK](${BASE}/${TAG}/LCPC-wearos.apk)
           - Apple Watch · [Unsigned IPA](${BASE}/${TAG}/LCPC-watchos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-watchos-simulator.zip)
           - Apple TV · [Unsigned IPA](${BASE}/${TAG}/LCPC-tvos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-tvos-simulator.zip)
           - Other watches with a browser · [Watch view](https://learn-create-play-chat.vercel.app/watch.html)

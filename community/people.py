@@ -80,7 +80,7 @@ CREATE INDEX IF NOT EXISTS connected_accounts_user ON connected_accounts (user, 
 LOGOS = ("🌱", "🪁", "🍊", "💎", "🌙", "🤖", "🎧", "🎨", "🎲", "🦋")
 PRIVACY_MODES = frozenset({"auto", "anonymous", "guest", "account", "github"})
 METHODS = ("password", "pattern", "pictures", "tones", "puzzle")
-DEVICE_OS = frozenset({"windows", "macos", "linux", "ios", "android", "cli", "unknown"})
+DEVICE_OS = frozenset({"windows", "macos", "linux", "ios", "android", "watchos", "tvos", "wearos", "cli", "unknown"})
 DEVICE_ARCH = frozenset({"arm64", "x64", "apple-silicon", "intel", ""})
 DEVICE_BROWSERS = frozenset({
     "native-app", "chrome", "brave", "firefox", "safari", "edge", "arc",
