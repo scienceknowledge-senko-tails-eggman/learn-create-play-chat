@@ -4089,5 +4089,13 @@
   "Unsigned (.ipa)": "बिना हस्ताक्षर के (.ipa)",
   "Simulator (.zip)": "सिम्युलेटर (.zip)",
   "Open the lessons and quizzes in your watch browser.": "अपनी घड़ी के ब्राउज़र में पाठ और क्विज़ खोलें।",
-  "Choose your computer, phone, TV or watch.": "अपना कंप्यूटर, फ़ोन, टीवी या घड़ी चुनें।"
+  "Choose your computer, phone, TV or watch.": "अपना कंप्यूटर, फ़ोन, टीवी या घड़ी चुनें।",
+  "Web app": "वेब ऐप",
+  "Install web app": "वेब ऐप इंस्टॉल करें",
+  "Web app installed": "वेब ऐप इंस्टॉल हो गया",
+  "In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें पर टैप करें। अगर वेब ऐप के रूप में खोलें दिखे तो इसे चालू करें और जोड़ें दबाएँ।",
+  "In Safari, choose File → Add to Dock. In Chrome or Edge, use the install option in the browser menu.": "Safari में फ़ाइल → Dock में जोड़ें चुनें। Chrome या Edge में ब्राउज़र मेन्यू से इंस्टॉल करें।",
+  "In Chrome, open the menu and choose Add to Home screen → Install.": "Chrome का मेन्यू खोलें और होम स्क्रीन पर जोड़ें → इंस्टॉल करें चुनें।",
+  "Look for Install app in your browser menu. If it is missing, bookmark this site.": "ब्राउज़र मेन्यू में ऐप इंस्टॉल करें खोजें। विकल्प न मिले तो साइट को बुकमार्क करें।",
+  "The native iPhone and iPad app needs signing or a sideloading tool.": "iPhone और iPad के मूल ऐप के लिए हस्ताक्षर या बाहरी इंस्टॉलेशन टूल चाहिए।"
 }

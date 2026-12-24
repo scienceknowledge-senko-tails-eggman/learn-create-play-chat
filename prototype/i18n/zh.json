@@ -4089,5 +4089,13 @@
   "Unsigned (.ipa)": "未签名 (.ipa)",
   "Simulator (.zip)": "模拟器 (.zip)",
   "Open the lessons and quizzes in your watch browser.": "在手表浏览器中打开课程和测验。",
-  "Choose your computer, phone, TV or watch.": "请选择电脑、手机、电视或手表。"
+  "Choose your computer, phone, TV or watch.": "请选择电脑、手机、电视或手表。",
+  "Web app": "网页应用",
+  "Install web app": "安装网页应用",
+  "Web app installed": "网页应用已安装",
+  "In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.": "在 Safari 中轻点共享 → 添加到主屏幕。如有“作为网页 App 打开”选项，请开启，然后轻点添加。",
+  "In Safari, choose File → Add to Dock. In Chrome or Edge, use the install option in the browser menu.": "在 Safari 中选择文件 → 添加到程序坞。在 Chrome 或 Edge 中，使用浏览器菜单中的安装选项。",
+  "In Chrome, open the menu and choose Add to Home screen → Install.": "在 Chrome 中打开菜单，选择添加到主屏幕 → 安装。",
+  "Look for Install app in your browser menu. If it is missing, bookmark this site.": "在浏览器菜单中找到安装应用。如果没有此选项，请将此网站添加到书签。",
+  "The native iPhone and iPad app needs signing or a sideloading tool.": "iPhone 和 iPad 原生应用需要签名或侧载工具。"
 }

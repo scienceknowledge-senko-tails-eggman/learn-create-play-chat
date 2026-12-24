@@ -6,8 +6,11 @@
  * Connects to: ./downloads.html, GitHub Releases API, ./i18n.js
  */
 
+import { webInstallPanel } from './web-install.js';
+import { devicePlatform, installChoice } from './install-choice.js';
 import { appLanguage, t } from './i18n.js';
 
+const RELEASE_TIMEOUT_MS = 12000;
 const COMPANIONS = ['tvos', 'watchos', 'wearos', 'watches'];
 const PLATFORM_ORDER = ['windows', 'macos', 'linux', 'android', 'ios', ...COMPANIONS];
 const PLATFORM_LABELS = {
@@ -48,22 +51,12 @@ function formatBytes(bytes) {
 
 async function detectClientEnvironment() {
   const userAgent = navigator.userAgent || '';
-  const platformText = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+  const os = devicePlatform(navigator);
+  if (os === 'ios') return { os, arch: 'arm64' };
+  if (COMPANIONS.includes(os) || os === 'web') return { os, arch: 'unknown' };
 
-  let os = 'windows';
-  // Check watch and TV identifiers before matching Android or Apple phones.
-  if (/wear os|android wear|android.*watch/i.test(userAgent)) return { os: 'wearos', arch: 'unknown' };
-  if (/watchos|apple watch/i.test(userAgent)) return { os: 'watchos', arch: 'unknown' };
-  if (/tvos|appletv/i.test(userAgent)) return { os: 'tvos', arch: 'unknown' };
-  if (/smartwatch|tizen.*watch|wearable/i.test(userAgent)) return { os: 'watches', arch: 'unknown' };
-  if (/android/i.test(userAgent)) os = 'android';
-  else if (/iphone|ipad|ipod/i.test(userAgent) || (platformText.includes('mac') && navigator.maxTouchPoints > 1)) os = 'ios';
-  else if (/mac/i.test(platformText) || /mac os x/i.test(userAgent)) os = 'macos';
-  else if (/linux/i.test(platformText) || /linux/i.test(userAgent)) os = 'linux';
-  else if (/win/i.test(platformText) || /windows/i.test(userAgent)) os = 'windows';
-
-  let arch = (os === 'android' || os === 'ios') ? 'arm64' : 'x64';
-  let archKnown = os === 'android' || os === 'ios';
+  let arch = os === 'android' ? 'arm64' : 'x64';
+  let archKnown = os === 'android';
   if (typeof navigator.userAgentData?.getHighEntropyValues === 'function') {
     try {
       const entropy = await navigator.userAgentData.getHighEntropyValues(['architecture']);
@@ -141,25 +134,35 @@ function renderNativeRunningBanner(container) {
   container.append(banner);
 }
 
-function renderRecommendedBar(container, manifest, env) {
-  const platform = manifest.platforms?.[env.os];
-  const assets = platform?.assets || [];
-  if (!assets.length) return;
-  if (env.os === 'macos' && env.arch === 'unknown') {
-    renderMacChipChoice(container, platform, assets);
+function renderInstallOptions(container, manifest, env) {
+  if (globalThis.lcpcNative || globalThis.lcpcAndroidBridge) return;
+  const chosen = installChoice(manifest, env);
+  if (chosen === 'signing') return;
+  if (chosen === 'reader') {
+    container.append(watchLink('primary'));
     return;
   }
-  const chosen = assets.find((item) => item.arch === env.arch && item.primary)
-    || assets.find((item) => item.arch === env.arch)
-    || assets.find((item) => item.primary)
-    || assets[0];
-  if (!chosen) return;
+  if (chosen !== 'web') renderRecommendedBar(container, manifest, env, chosen);
+  if (env.os !== 'wearos') container.append(webInstallPanel(env.os, chosen === 'web', t));
+}
 
+function watchLink(style) {
+  const reader = makeElement('a', t('Watch view'), style);
+  reader.href = appLanguage === 'en' ? './watch.html' : `./watch-${appLanguage}.html`;
+  return reader;
+}
+
+function renderRecommendedBar(container, manifest, env, chosen) {
+  const platform = manifest.platforms[env.os];
+  if (chosen === 'chips') {
+    renderMacChipChoice(container, platform, platform.assets);
+    return;
+  }
   const box = makeElement('div', undefined, 'downloads-recommended');
   const copy = makeElement('div');
-  const archLabel = chosen.arch === 'arm64' ? 'ARM64' : 'x64';
+  const archLabel = { arm64: ' · ARM64', x64: ' · x64' }[chosen.arch] || '';
   copy.append(
-    makeElement('h3', `${t('Recommended for your device')}: ${platform.name} · ${archLabel}`),
+    makeElement('h3', `${t('Recommended for your device')}: ${platform.name}${archLabel}`),
     makeElement('p', `${chosen.shortLabel || chosen.name}${chosen.size ? ` · ${formatBytes(chosen.size)}` : ''}`),
   );
   const button = makeElement('a', `${t('Download')} ${chosen.shortLabel || platform.name}`, 'primary');
@@ -279,7 +282,10 @@ function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView)
   if (isDetected) {
     head.append(makeElement('span', t('Your device'), 'download-badge'));
   }
-  card.append(head, makeElement('p', t(platform.summary), 'download-summary'));
+  const summary = platform.id === 'ios'
+    ? t('The native iPhone and iPad app needs signing or a sideloading tool.')
+    : t(platform.summary);
+  card.append(head, makeElement('p', summary, 'download-summary'));
 
   const allAssets = Array.isArray(platform.assets) ? platform.assets : [];
   const filteredAssets = selectedArch === 'all'
@@ -303,15 +309,13 @@ function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView)
     card.append(makeElement('p', missing, 'downloads-status'));
   }
   if (['watchos', 'wearos', 'watches'].includes(platform.id)) {
-    const reader = makeElement('a', t('Watch view'), 'tool-button');
-    reader.href = appLanguage === 'en' ? './watch.html' : `./watch-${appLanguage}.html`;
-    card.append(reader);
+    card.append(watchLink('tool-button'));
   }
 
   if (isFullView && filteredAssets.some((item) => item.sha256)) {
     appendChecksums(card, filteredAssets);
   }
-  if (platform.autoUpdate) {
+  if (platform.autoUpdate && platform.id !== 'ios') {
     card.append(makeElement('p', platform.autoUpdate, 'download-auto-note'));
   }
   return card;
@@ -324,10 +328,7 @@ function renderAltStoreBox(container, manifest) {
   const otaUrl = new URL(manifest.otaManifestUrl || '/downloads/ios-manifest.plist', location.origin).toString();
 
   const card = makeElement('section', undefined, 'downloads-notes-card');
-  card.append(
-    makeElement('h2', t('iOS 1-tap install & automatic updates')),
-    makeElement('p', t('Install directly via SideStore, AltStore, TrollStore, or signed OTA so iOS updates automatically without manual files:'), 'downloads-status'),
-  );
+  card.append(makeElement('h2', 'SideStore · AltStore · TrollStore'));
 
   const quickActions = makeElement('div', undefined, 'tool-actions');
   if (manifest.signedIpa) {
@@ -381,7 +382,10 @@ async function mountDownloads(root) {
   // Only show the server's own error text. Browser errors (offline, a page that is not JSON) are not readable for people.
   let serverError = '';
   try {
-    const response = await fetch('/downloads/latest', { headers: { Accept: 'application/json' } });
+    const response = await fetch('/downloads/latest', {
+      headers: { Accept: 'application/json' },
+      signal: globalThis.AbortSignal?.timeout?.(RELEASE_TIMEOUT_MS),
+    });
     manifest = await response.json();
     if (!response.ok || !manifest?.available) {
       serverError = typeof manifest?.error === 'string' ? manifest.error : '';
@@ -390,6 +394,7 @@ async function mountDownloads(root) {
   } catch {
     body.replaceChildren();
     renderNativeRunningBanner(body);
+    renderInstallOptions(body, {}, env);
     body.append(makeElement('p', serverError || t('Native app downloads are being prepared. Check back shortly.'), 'downloads-status'));
     return;
   }
@@ -411,17 +416,21 @@ async function mountDownloads(root) {
   }
 
   const filterState = {
-    os: env.os,
+    os: env.os === 'web' ? 'all' : env.os,
     arch: env.arch === 'unknown' ? 'all' : env.arch,
   };
 
+  body.replaceChildren();
+  renderNativeRunningBanner(body);
+  const recommendation = makeElement('div');
+  renderInstallOptions(recommendation, manifest, env);
+  const catalog = makeElement('div');
+  body.append(recommendation, catalog);
+
   function render() {
-    body.replaceChildren();
-    renderNativeRunningBanner(body);
-    if (!COMPANIONS.includes(env.os) && !COMPANIONS.includes(filterState.os)) {
-      renderRecommendedBar(body, manifest, env);
-    }
-    body.append(renderFilterBar(filterState, env, render));
+    recommendation.hidden = !['all', env.os].includes(filterState.os)
+      || (env.arch !== 'unknown' && !['all', env.arch].includes(filterState.arch));
+    catalog.replaceChildren(renderFilterBar(filterState, env, render));
 
     const visibleKeys = filterState.os === 'all'
       ? PLATFORM_ORDER
@@ -436,10 +445,10 @@ async function mountDownloads(root) {
       if (!platform) continue;
       grid.append(renderPlatformCard(platform, env, filterState.arch, isSingleOs, isFullView));
     }
-    body.append(grid);
+    catalog.append(grid);
 
     if ((isFullView && filterState.os === 'all') || filterState.os === 'ios') {
-      renderAltStoreBox(body, manifest);
+      renderAltStoreBox(catalog, manifest);
     }
     if (isFullView && manifest.notes) {
       const notesCard = makeElement('details', undefined, 'downloads-notes-card');
@@ -447,7 +456,7 @@ async function mountDownloads(root) {
         makeElement('summary', t('Release notes')),
         makeElement('pre', manifest.notes, 'downloads-notes-body'),
       );
-      body.append(notesCard);
+      catalog.append(notesCard);
     }
   }
 
