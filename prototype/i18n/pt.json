@@ -4089,5 +4089,13 @@
   "Unsigned (.ipa)": "Sem assinatura (.ipa)",
   "Simulator (.zip)": "Simulador (.zip)",
   "Open the lessons and quizzes in your watch browser.": "Abra as aulas e os testes no navegador do seu relógio.",
-  "Choose your computer, phone, TV or watch.": "Escolha seu computador, celular, TV ou relógio."
+  "Choose your computer, phone, TV or watch.": "Escolha seu computador, celular, TV ou relógio.",
+  "Web app": "Aplicativo web",
+  "Install web app": "Instalar aplicativo web",
+  "Web app installed": "Aplicativo web instalado",
+  "In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.": "No Safari, toque em Compartilhar → Adicionar à Tela de Início. Ative Abrir como App da Web se aparecer e toque em Adicionar.",
+  "In Safari, choose File → Add to Dock. In Chrome or Edge, use the install option in the browser menu.": "No Safari, escolha Arquivo → Adicionar ao Dock. No Chrome ou Edge, use a opção de instalação no menu.",
+  "In Chrome, open the menu and choose Add to Home screen → Install.": "No Chrome, abra o menu e escolha Adicionar à tela inicial → Instalar.",
+  "Look for Install app in your browser menu. If it is missing, bookmark this site.": "Procure Instalar aplicativo no menu do navegador. Se a opção não aparecer, salve este site nos favoritos.",
+  "The native iPhone and iPad app needs signing or a sideloading tool.": "O aplicativo nativo para iPhone e iPad exige assinatura ou uma ferramenta de instalação externa."
 }

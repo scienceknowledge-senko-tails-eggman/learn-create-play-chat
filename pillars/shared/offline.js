@@ -17,6 +17,7 @@ const headerTools = document.querySelector('[data-header-tools]') || document.qu
 if ('serviceWorker' in navigator && headerTools) {
   const launch = document.createElement('button');
   launch.type = 'button';
+  launch.dataset.offlineOptions = '';
   launch.className = 'tool-button';
   launch.textContent = t('Offline');
   launch.setAttribute('aria-haspopup', 'dialog');

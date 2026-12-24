@@ -4089,5 +4089,13 @@
   "Unsigned (.ipa)": "غير موقّع (.ipa)",
   "Simulator (.zip)": "المحاكي (.zip)",
   "Open the lessons and quizzes in your watch browser.": "افتح الدروس والاختبارات في متصفح ساعتك.",
-  "Choose your computer, phone, TV or watch.": "اختر حاسوبك أو هاتفك أو تلفازك أو ساعتك."
+  "Choose your computer, phone, TV or watch.": "اختر حاسوبك أو هاتفك أو تلفازك أو ساعتك.",
+  "Web app": "تطبيق الويب",
+  "Install web app": "تثبيت تطبيق الويب",
+  "Web app installed": "تم تثبيت تطبيق الويب",
+  "In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.": "في سفاري، اضغط على مشاركة ← إضافة إلى الشاشة الرئيسية. فعّل فتح كتطبيق ويب إن ظهر، ثم اضغط على إضافة.",
+  "In Safari, choose File → Add to Dock. In Chrome or Edge, use the install option in the browser menu.": "في سفاري، اختر ملف ← إضافة إلى شريط التطبيقات. في كروم أو إيدج، اختر التثبيت من قائمة المتصفح.",
+  "In Chrome, open the menu and choose Add to Home screen → Install.": "في كروم، افتح القائمة واختر إضافة إلى الشاشة الرئيسية ← تثبيت.",
+  "Look for Install app in your browser menu. If it is missing, bookmark this site.": "ابحث عن تثبيت التطبيق في قائمة المتصفح. إن لم تجده، أضف الموقع إلى المفضلة.",
+  "The native iPhone and iPad app needs signing or a sideloading tool.": "يتطلب تطبيق آيفون وآيباد الأصلي توقيعًا أو أداة تثبيت خارجية."
 }
