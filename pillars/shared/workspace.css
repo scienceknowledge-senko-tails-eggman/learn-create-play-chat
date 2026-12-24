@@ -1195,3 +1195,11 @@ html[data-workspace-ready]:not([data-high-contrast]) #town-square .governance-to
   box-shadow: none;
   border-radius: .65rem;
 }
+
+/* Let longer translated destination names fit within their mobile tab. */
+.mobile-tab[data-pillar="home"] span {
+  max-inline-size: 100%;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

@@ -25,6 +25,20 @@ class WorkspaceNavigationTests(unittest.TestCase):
                 self.assertEqual(bar.count('class="workspace-capsule-link"'), 5)
                 self.assertEqual(page.count('class="mobile-tab"'), 5)
 
+    def test_town_square_is_the_only_home_destination(self):
+        for name in build_hosted_assets.PUBLIC_PAGES:
+            with self.subTest(page=name):
+                page = build_hosted_assets.render_vercel(name)
+                sidebar = page.split('id="workspace-sidebar"', 1)[1].split('</aside>', 1)[0]
+                self.assertEqual(sidebar.count('#town-square"'), 1)
+                self.assertEqual(sidebar.count('Town Square</a>'), 1)
+                self.assertNotIn('>Home</a>', sidebar)
+                self.assertIn('Feedback</a>', sidebar)
+                self.assertIn('Account</a>', sidebar)
+                if name == "index.html":
+                    self.assertIn('aria-current="page"', sidebar.split('Town Square</a>')[0])
+                    self.assertIn('id="world-map"', page)
+
     def test_home_has_one_tab_per_topic_and_no_duplicate_intro_buttons(self):
         page = build_hosted_assets.render_vercel("index.html")
         intro = page.split('class="town-square-intro">')[1].split('class="town-square-tabs"')[0]

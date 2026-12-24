@@ -15,7 +15,7 @@ let temporaryPrivacy;
 const VALID_PRIVACY = new Set(['auto', 'anonymous', 'guest', 'account']);
 
 const SECTION_LABELS = {
-  home: 'Home',
+  home: 'Town Square',
   sessions: 'Explore',
   study: 'Study & 3D Books',
   books: 'Books',
@@ -104,7 +104,7 @@ if (sidebarCounter) {
 
 let latestPresence = null;
 let hasLeft = true;
-let hiddenLeaveTimer = null;
+let pagePaused = document.hidden;
 let rosterRefreshTimer = null;
 let lastPingAt = 0;
 let lastPosition = {};
@@ -114,7 +114,7 @@ let displayedRevision = 0;
 let visit = Math.round(performance.timeOrigin * 1000);
 
 function activatePage() {
-  if (document.hidden) return;
+  if (document.hidden || pagePaused) return;
   visit = Math.max(visit + 1, Math.round((performance.timeOrigin + performance.now()) * 1000));
   savedDetails = '';
   updatePresence().catch(() => {});
@@ -124,6 +124,13 @@ function sendLeaveSignal() {
   if (hasLeft) return;
   hasLeft = true;
   if (!navigator.onLine) return;
+  const body = JSON.stringify({ section, leave: true, visit, revision: ++revision });
+  // A phone can suspend all timers as soon as the app goes into the background.
+  try {
+    if (navigator.sendBeacon?.('/api/presence', new Blob([body], { type: 'application/json' }))) return;
+  } catch {
+    // Some web views only support keepalive fetch.
+  }
   try {
     fetch(new URL('/api/presence', location.origin), {
       method: 'POST',
@@ -131,7 +138,7 @@ function sendLeaveSignal() {
         'Content-Type': 'application/json',
         'X-LCPC-Request': '1',
       },
-      body: JSON.stringify({ section, leave: true, visit, revision: ++revision }),
+      body,
       keepalive: true,
       mode: 'same-origin',
       credentials: 'same-origin',
@@ -146,7 +153,7 @@ function isAnyRosterOpen() {
 }
 
 function syncRosterLiveRefresh() {
-  if (isAnyRosterOpen() && !document.hidden) {
+  if (isAnyRosterOpen() && !pagePaused && !document.hidden) {
     if (!rosterRefreshTimer) {
       rosterRefreshTimer = setInterval(() => {
         if (!document.hidden && navigator.onLine && isAnyRosterOpen()) {
@@ -220,7 +227,7 @@ function makeVisitorRow(visitor) {
   for (const location of locations) {
     const metaLine = document.createElement('div');
     metaLine.className = 'presence-visitor-meta';
-    const place = SECTION_LABELS[location.section] || location.section || 'Home';
+    const place = SECTION_LABELS[location.section] || location.section || 'Town Square';
     const current = locations.length > 1 && location.isYou ? t('you') : '';
     metaLine.textContent = [t(place), describeDevice(location.device), current].filter(Boolean).join(' · ');
     main.append(metaLine);
@@ -390,6 +397,8 @@ async function sendPresence(position) {
   const isNews = detailsText !== savedDetails;
   // A session lasts for months, so it is only checked when there is something new to save.
   if (isNews) await request('/api/session', {});
+  // Session setup can finish after the user has already left or reopened this page.
+  if (position.visit && (hasLeft || position.visit !== visit)) return {};
   try {
     const presence = await request('/api/presence', { section, ...(isNews ? details : {}), ...position });
     if (!position.revision || position.revision === revision) savedDetails = detailsText;
@@ -402,7 +411,7 @@ async function sendPresence(position) {
 }
 
 export async function updatePresence(position = {}) {
-  if (document.hidden || !navigator.onLine) return latestPresence || {};
+  if (pagePaused || document.hidden || !navigator.onLine) return latestPresence || {};
   hasLeft = false;
   lastPingAt = Date.now();
   if (position.section === 'commons') lastPosition = position;
@@ -500,27 +509,26 @@ window.addEventListener('storage', (event) => {
   if (event.key === PRIVACY_KEY) temporaryPrivacy = undefined;
   if ([PRIVACY_KEY, 'lcpc:device-badge-prefs', 'lcpc:account-change'].includes(event.key)) refreshDetails();
 });
-window.addEventListener('pageshow', (event) => {
-  if (event.persisted) activatePage();
-});
+function pausePage() {
+  pagePaused = true;
+  sendLeaveSignal();
+  syncRosterLiveRefresh();
+}
 
-// Only 'pagehide': a 'beforeunload' listener stops some browsers from keeping the page ready for the Back button.
-window.addEventListener('pagehide', sendLeaveSignal);
+function resumePage() {
+  if (document.hidden || !pagePaused) return;
+  pagePaused = false;
+  activatePage();
+  syncRosterLiveRefresh();
+}
 
+window.addEventListener('pagehide', pausePage);
+window.addEventListener('pageshow', resumePage);
+document.addEventListener('freeze', pausePage);
+document.addEventListener('resume', resumePage);
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
-    syncRosterLiveRefresh();
-    clearTimeout(hiddenLeaveTimer);
-    // If the user switches away or locks their phone for more than 12 seconds, mark them away.
-    hiddenLeaveTimer = setTimeout(() => {
-      if (document.hidden) sendLeaveSignal();
-    }, 12000);
-  } else {
-    clearTimeout(hiddenLeaveTimer);
-    hiddenLeaveTimer = null;
-    activatePage();
-    syncRosterLiveRefresh();
-  }
+  if (document.hidden) pausePage();
+  else resumePage();
 });
 
 // The server forgets a visitor after 45 seconds. These two together must stay below that.

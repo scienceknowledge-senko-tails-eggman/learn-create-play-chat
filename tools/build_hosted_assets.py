@@ -15,7 +15,7 @@ PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
 
 # The same destinations drive the Vercel header and public sitemap.
 PRIMARY = {
-    "index.html": ("Home", None),
+    "index.html": ("Town Square", "Vote on changes, share ideas, see the roadmap, meet stewards, and run your own copy."),
     "games.html": ("Games", "Play chess, Block Battle, Sudoku, and Solitaire, or explore browser games and game-making tools."),
     "sessions.html": ("Explore", "Step inside 14 living 3D topics, and see the games, videos, books, and posts people share."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
@@ -42,9 +42,6 @@ ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from anoth
 PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
 # Five-pillar grouping (Home · Learn · Create · Play · Chat) for top navigation & sidebar.
-HOME_NAV_LINKS = {
-    "index.html#town-square": ("Town Square", "Vote on changes, share ideas, see the roadmap, meet stewards, and run your own copy."),
-}
 # Each game gets its own Play menu entry. The Play button itself opens the first game, Chess.
 GAME_NAV_LINKS = {
     "games.html#chess": ("Chess", "Play chess against the computer or a friend."),
@@ -62,10 +59,10 @@ WATCH_LANGUAGES = {
     "en": "English", "ar": "العربية", "es": "Español", "fr": "Français",
     "zh": "简体中文", "hi": "हिन्दी", "pt": "Português",
 }
-NAV_LABELS = PUBLIC_PAGES | HOME_NAV_LINKS | GAME_NAV_LINKS
+NAV_LABELS = PUBLIC_PAGES | GAME_NAV_LINKS
 PILLAR_GROUPS = (
-    ("home", "Home", (
-        "index.html", "index.html#town-square", "feedback.html", "account.html",
+    ("home", "Main", (
+        "index.html", "feedback.html", "account.html",
     )),
     ("learn", "Learn", (
         "sessions.html", "study.html", "uploads.html",
@@ -84,7 +81,7 @@ PILLAR_GROUPS = (
 )
 # Which picture in game-icons.svg stands for each destination.
 PLACE_ICONS = {
-    "index.html": "home", "index.html#town-square": "square", "feedback.html": "feedback", "account.html": "account",
+    "index.html": "square", "feedback.html": "feedback", "account.html": "account",
     "sessions.html": "explore", "study.html": "study", "uploads.html": "languages",
     "media.html": "create", "themes.html": "themes", "terminal.html": "code",
     "games.html#chess": "chess", "games.html#block-battle": "blocks", "games.html#color-clash": "clash", "games.html#sudoku": "sudoku", "games.html#solitaire": "cards",
@@ -94,7 +91,7 @@ PLACE_ICONS = {
 }
 # The five main buttons: area, words, page and picture.
 MAIN_AREAS = (
-    ("home", "Home", "", "home"),
+    ("home", "Town Square", "#town-square", "square"),
     ("learn", "Learn", "sessions.html", "explore"),
     ("create", "Create", "media.html", "create"),
     ("play", "Play", "games.html", "games"),
@@ -120,6 +117,11 @@ def route(name):
     if name.startswith("index.html#"):
         return name.removeprefix("index.html")
     return name.removesuffix("index.html")
+
+
+def menu_route(target):
+    # Keep the root URL canonical, but open the square even if Explore was last selected.
+    return "#town-square" if target == "index.html" else route(target)
 
 
 def add_metadata(page, name):
@@ -160,7 +162,7 @@ def area_banner(name, prefix, active_pillar):
     tiles = []
     for target in targets:
         current = ' aria-current="page"' if name == target else ''
-        tiles.append(f'<a class="place-tile" href="{prefix}{route(target)}"{current}>{place_icon(PLACE_ICONS[target], prefix)}'
+        tiles.append(f'<a class="place-tile" href="{prefix}{menu_route(target)}"{current}>{place_icon(PLACE_ICONS[target], prefix)}'
                      f'<span>{escape(NAV_LABELS[target][0])}</span></a>')
     return (f'<section class="area-banner" aria-label="Places in this area">'
             f'<p class="area-name">{escape(heading)}</p><nav class="place-row" aria-label="Places in this area">'
@@ -181,7 +183,7 @@ def add_navigation(page, name, prefix):
                 current = ' aria-current="page"' if name == target else ''
                 keywords = escape(f"{label} {description or ''} {pillar}".lower())
                 items.append(
-                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>'
+                    f'<a class="nav-link" href="{prefix}{menu_route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>'
                     f'{place_icon(PLACE_ICONS[target], prefix)}{escape(label)}</a>'
                 )
             open_attribute = ' open' if pillar == active_pillar else ''
@@ -218,7 +220,7 @@ def add_navigation(page, name, prefix):
                 label, _ = NAV_LABELS[target]
                 current = ' aria-current="page"' if name == target else ''
                 items.append(
-                    f'<a class="nav-link" href="{prefix}{route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
+                    f'<a class="nav-link" href="{prefix}{menu_route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
                 )
             hidden_attribute = '' if pillar == active_pillar else ' hidden'
             yield (
