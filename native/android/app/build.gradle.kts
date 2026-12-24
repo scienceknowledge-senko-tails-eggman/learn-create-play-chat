@@ -21,13 +21,31 @@ val hasReleaseKeystore = !keystorePath.isNullOrBlank() &&
     !keyAliasEnv.isNullOrBlank() &&
     !keyPasswordEnv.isNullOrBlank()
 
+// Keep phone resources and permissions out of the standalone watch package.
+val watchBuild = providers.gradleProperty("wear").orNull == "true"
+if (watchBuild) {
+    layout.buildDirectory.set(layout.projectDirectory.dir("build/watch"))
+    val watchAssets = tasks.register<Sync>("prepareWatchAssets") {
+        from("../../ios/PipCompanion") { include("watch-pip-*.png") }
+        from("../../../pillars/learn") { include("lessons.json") }
+        into(layout.buildDirectory.dir("generated/watchAssets"))
+    }
+    tasks.named("preBuild").configure { dependsOn(watchAssets) }
+}
+
 android {
+    if (watchBuild) {
+        sourceSets.getByName("main").apply {
+            setRoot("src/watch")
+            assets.srcDir("build/watch/generated/watchAssets")
+        }
+    }
     namespace = "app.learncreateplaychat.app"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "app.learncreateplaychat.app"
-        minSdk = 24
+        applicationId = if (watchBuild) "app.learncreateplaychat.wear" else "app.learncreateplaychat.app"
+        minSdk = if (watchBuild) 28 else 24
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
@@ -66,7 +84,7 @@ android {
 
     splits {
         abi {
-            isEnable = true
+            isEnable = !watchBuild
             reset()
             include("arm64-v8a", "x86_64")
             isUniversalApk = false
@@ -90,6 +108,7 @@ kotlin {
 }
 
 dependencies {
+    if (watchBuild) return@dependencies
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.8.0")
     implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.2.0")

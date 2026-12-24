@@ -6,15 +6,20 @@
  * Connects to: ./downloads.html, GitHub Releases API, ./i18n.js
  */
 
-import { t } from './i18n.js';
+import { appLanguage, t } from './i18n.js';
 
-const PLATFORM_ORDER = ['windows', 'macos', 'linux', 'android', 'ios'];
+const COMPANIONS = ['tvos', 'watchos', 'wearos', 'watches'];
+const PLATFORM_ORDER = ['windows', 'macos', 'linux', 'android', 'ios', ...COMPANIONS];
 const PLATFORM_LABELS = {
   windows: 'Windows',
   macos: 'macOS',
   linux: 'Linux',
   android: 'Android',
   ios: 'iOS',
+  tvos: 'Apple TV',
+  watchos: 'Apple Watch',
+  wearos: 'Wear OS',
+  watches: t('Other watches'),
 };
 const ARCH_OPTIONS = [
   { id: 'arm64', label: 'ARM64', hint: 'Apple Silicon / Mobile' },
@@ -46,6 +51,11 @@ async function detectClientEnvironment() {
   const platformText = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
 
   let os = 'windows';
+  // Check watch and TV identifiers before matching Android or Apple phones.
+  if (/wear os|android wear|android.*watch/i.test(userAgent)) return { os: 'wearos', arch: 'unknown' };
+  if (/watchos|apple watch/i.test(userAgent)) return { os: 'watchos', arch: 'unknown' };
+  if (/tvos|appletv/i.test(userAgent)) return { os: 'tvos', arch: 'unknown' };
+  if (/smartwatch|tizen.*watch|wearable/i.test(userAgent)) return { os: 'watches', arch: 'unknown' };
   if (/android/i.test(userAgent)) os = 'android';
   else if (/iphone|ipad|ipod/i.test(userAgent) || (platformText.includes('mac') && navigator.maxTouchPoints > 1)) os = 'ios';
   else if (/mac/i.test(platformText) || /mac os x/i.test(userAgent)) os = 'macos';
@@ -96,10 +106,10 @@ function createDownloadLink(asset, highlightPrimary) {
   link.title = asset.name;
 
   const main = makeElement('span', undefined, 'download-link-arch');
-  main.append(
-    makeElement('span', asset.arch === 'arm64' ? 'ARM64' : 'x64', 'arch-tag'),
-    makeElement('span', asset.shortLabel || asset.label || asset.name, 'download-link-title'),
-  );
+  if (asset.arch !== 'universal') {
+    main.append(makeElement('span', asset.arch === 'arm64' ? 'ARM64' : 'x64', 'arch-tag'));
+  }
+  main.append(makeElement('span', t(asset.shortLabel || asset.label || asset.name), 'download-link-title'));
 
   const size = makeElement('span', formatBytes(asset.size) || t('Download'), 'download-size');
   link.append(main, size);
@@ -230,8 +240,35 @@ function renderFilterBar(state, env, onChange) {
   }
   archGroup.append(archPills);
 
-  bar.append(osGroup, archGroup);
+  bar.append(osGroup);
+  if (!COMPANIONS.includes(state.os)) bar.append(archGroup);
   return bar;
+}
+
+function appendChecksums(card, filteredAssets) {
+  const sums = makeElement('details', undefined, 'download-extra');
+  sums.append(makeElement('summary', t('SHA-256 checksums')));
+  const sumList = makeElement('div', undefined, 'download-extra-list');
+  for (const asset of filteredAssets) {
+    if (!asset.sha256) continue;
+    const row = makeElement('div', undefined, 'checksum-row');
+    row.append(
+      makeElement('strong', asset.name),
+      makeElement('code', asset.sha256),
+    );
+    const copyButton = makeElement('button', t('Copy'), 'tool-button');
+    copyButton.type = 'button';
+    copyButton.addEventListener('click', () => {
+      navigator.clipboard?.writeText(asset.sha256).then(() => {
+        copyButton.textContent = t('Copied');
+        setTimeout(() => { copyButton.textContent = t('Copy'); }, 1500);
+      }).catch(() => {});
+    });
+    row.append(copyButton);
+    sumList.append(row);
+  }
+  sums.append(sumList);
+  card.append(sums);
 }
 
 function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView) {
@@ -242,13 +279,16 @@ function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView)
   if (isDetected) {
     head.append(makeElement('span', t('Your device'), 'download-badge'));
   }
-  card.append(head, makeElement('p', platform.summary, 'download-summary'));
+  card.append(head, makeElement('p', t(platform.summary), 'download-summary'));
 
   const allAssets = Array.isArray(platform.assets) ? platform.assets : [];
   const filteredAssets = selectedArch === 'all'
     ? allAssets
-    : allAssets.filter((item) => item.arch === selectedArch);
+    : allAssets.filter((item) => item.arch === selectedArch || item.arch === 'universal');
 
+  if (platform.id === 'watchos' || platform.id === 'tvos') {
+    card.append(makeElement('p', t('Sign the IPA before installing. The ZIP is for Xcode Simulator on Mac.')));
+  }
   if (filteredAssets.length) {
     const list = makeElement('div', undefined, `download-arch-list${isSingleOs ? ' is-grid' : ''}`);
     for (const asset of filteredAssets) {
@@ -256,36 +296,21 @@ function renderPlatformCard(platform, env, selectedArch, isSingleOs, isFullView)
       list.append(createDownloadLink(asset, highlight));
     }
     card.append(list);
-  } else {
-    card.append(makeElement('p', t('No packages for this architecture — switch to ARM64 or All.'), 'downloads-status'));
+  } else if (platform.id !== 'watches') {
+    const missing = COMPANIONS.includes(platform.id)
+      ? t('Native app downloads are being prepared. Check back shortly.')
+      : t('No packages for this architecture — switch to ARM64 or All.');
+    card.append(makeElement('p', missing, 'downloads-status'));
+  }
+  if (['watchos', 'wearos', 'watches'].includes(platform.id)) {
+    const reader = makeElement('a', t('Watch view'), 'tool-button');
+    reader.href = appLanguage === 'en' ? './watch.html' : `./watch-${appLanguage}.html`;
+    card.append(reader);
   }
 
   if (isFullView && filteredAssets.some((item) => item.sha256)) {
-    const sums = makeElement('details', undefined, 'download-extra');
-    sums.append(makeElement('summary', t('SHA-256 checksums')));
-    const sumList = makeElement('div', undefined, 'download-extra-list');
-    for (const asset of filteredAssets) {
-      if (!asset.sha256) continue;
-      const row = makeElement('div', undefined, 'checksum-row');
-      row.append(
-        makeElement('strong', asset.name),
-        makeElement('code', asset.sha256),
-      );
-      const copyButton = makeElement('button', t('Copy'), 'tool-button');
-      copyButton.type = 'button';
-      copyButton.addEventListener('click', () => {
-        navigator.clipboard?.writeText(asset.sha256).then(() => {
-          copyButton.textContent = t('Copied');
-          setTimeout(() => { copyButton.textContent = t('Copy'); }, 1500);
-        }).catch(() => {});
-      });
-      row.append(copyButton);
-      sumList.append(row);
-    }
-    sums.append(sumList);
-    card.append(sums);
+    appendChecksums(card, filteredAssets);
   }
-
   if (platform.autoUpdate) {
     card.append(makeElement('p', platform.autoUpdate, 'download-auto-note'));
   }
@@ -393,7 +418,9 @@ async function mountDownloads(root) {
   function render() {
     body.replaceChildren();
     renderNativeRunningBanner(body);
-    renderRecommendedBar(body, manifest, env);
+    if (!COMPANIONS.includes(env.os) && !COMPANIONS.includes(filterState.os)) {
+      renderRecommendedBar(body, manifest, env);
+    }
     body.append(renderFilterBar(filterState, env, render));
 
     const visibleKeys = filterState.os === 'all'
@@ -403,13 +430,15 @@ async function mountDownloads(root) {
 
     const grid = makeElement('div', undefined, `downloads-grid${isSingleOs ? ' is-single' : ''}`);
     for (const key of visibleKeys) {
-      const platform = manifest.platforms?.[key];
+      const platform = key === 'watches'
+        ? { id: key, name: PLATFORM_LABELS[key], summary: 'Open the lessons and quizzes in your watch browser.' }
+        : manifest.platforms?.[key];
       if (!platform) continue;
       grid.append(renderPlatformCard(platform, env, filterState.arch, isSingleOs, isFullView));
     }
     body.append(grid);
 
-    if (isFullView || filterState.os === 'ios') {
+    if ((isFullView && filterState.os === 'all') || filterState.os === 'ios') {
       renderAltStoreBox(body, manifest);
     }
     if (isFullView && manifest.notes) {

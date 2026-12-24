@@ -373,16 +373,23 @@ def add_discovery_files(destination):
         shutil.copy2(llms_file, destination / "llms.txt")
 
 
-def subject_preview():
+def subject_preview(include_quiz=False):
     """Keep lessons readable while the interactive library loads or if scripts fail."""
     lessons = json.loads(find_source_file("lessons.json").read_text(encoding="utf-8"))
     cards = []
     for lesson in lessons:
         steps = lesson["frames"]
         instructions = "".join(f"<li>{escape(step)}</li>" for step in steps)
+        quiz = ""
+        if include_quiz:
+            quiz = f'<p>{escape(lesson["prompt"])}</p>'
+            for index, (answer, feedback) in enumerate(lesson["choices"]):
+                result = "Correct!" if index == lesson["correct"] else "Try again"
+                quiz += (f'<details class="watch-answer"><summary>{escape(answer)}</summary>'
+                         f'<strong>{result}</strong><p>{escape(feedback)}</p></details>')
         cards.append(f'<details class="subject-card"><summary>{escape(lesson["subject"])}</summary>'
                      f'<h3>{escape(lesson["title"])}</h3><p>{escape(lesson["idea"])}</p>'
-                     f'<ol>{instructions}</ol></details>')
+                     f'<ol>{instructions}</ol>{quiz}</details>')
     return '<div id="subject-preview" class="subject-grid">' + "".join(cards) + '</div>'
 
 
@@ -392,7 +399,7 @@ def watch_page_name(language):
 
 def render_watch(language):
     """The smartwatch page has no scripts, so each language gets its own ready-made page."""
-    page = find_source_file("watch.html").read_text(encoding="utf-8").replace("<!-- Watch lessons -->", subject_preview())
+    page = find_source_file("watch.html").read_text(encoding="utf-8").replace("<!-- Watch lessons -->", subject_preview(include_quiz=True))
     if language != "en":
         words = json.loads((CDN_ASSETS / "i18n" / f"{language}.json").read_text(encoding="utf-8"))
 

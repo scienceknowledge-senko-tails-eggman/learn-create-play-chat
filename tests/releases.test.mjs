@@ -202,3 +202,24 @@ test('native app manifests stay aligned with native/app-config.json', async () =
   assert.match(iosProject, new RegExp(`MARKETING_VERSION:\\s*"${config.version.replaceAll('.', '\\.')}"`));
   assert.match(snapcraft, new RegExp(`version:\\s*'${config.version.replaceAll('.', '\\.')}'`));
 });
+
+test('Pip downloads keep watch and TV packages separate from phones and simulators', () => {
+  const digest = 'b'.repeat(64);
+  const names = [
+    'LCPC-watchos-simulator.zip', 'LCPC-watchos-unsigned.ipa',
+    'LCPC-tvos-simulator.zip', 'LCPC-tvos-unsigned.ipa', 'LCPC-wearos.apk',
+  ];
+  const assets = names.map((name) => ({ name, digest: 'sha256:' + digest }));
+  const { platforms } = buildReleaseManifest({ assets });
+  for (const platform of ['watchos', 'tvos']) {
+    const [device, simulator] = platforms[platform].assets;
+    assert.equal(device.downloadUrl, '/downloads/file/LCPC-' + platform + '-unsigned.ipa');
+    assert.equal(device.sha256, digest);
+    assert.equal(simulator.kind, 'simulator');
+    assert.equal(simulator.primary, false);
+  }
+  assert.equal(platforms.wearos.assets[0].arch, 'universal');
+  assert.equal(platforms.android.assets.length + platforms.ios.assets.length, 0);
+  assert.equal(classifyAsset({ name: 'LCPC-wearos.apk', digest: 'sha256:bad' }).sha256, null);
+  assert.equal(classifyAsset({ name: 'LCPC-watchos-unsigned.ipa.exe' }), null);
+});

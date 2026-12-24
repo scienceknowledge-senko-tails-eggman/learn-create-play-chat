@@ -13,7 +13,7 @@ summary, a {
   font-weight: 650;
 }
 summary { display: list-item; list-style-position: inside; }
-details[open] summary, [aria-current] { background: Highlight; color: HighlightText; }
+details[open] > summary, [aria-current] { background: Highlight; color: HighlightText; }
 :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
 ol { padding-inline-start: 1.35rem; }
 li { margin-block: .8rem; }

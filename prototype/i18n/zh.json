@@ -4082,5 +4082,12 @@
   "Use ↑ and ↓ to move. Press OK to choose.": "使用 ↑ 和 ↓ 移动，按确定选择。",
   "Add Open Pip in Shortcuts.": "在快捷指令中添加 Open Pip。",
   "Add the Pip widget to your home screen.": "把 Pip 小组件添加到主屏幕。",
-  "Desktop app: {menu}. Click Pip to return.": "在桌面应用中选择 {menu}。点击 Pip 即可返回。"
+  "Desktop app: {menu}. Click Pip to return.": "在桌面应用中选择 {menu}。点击 Pip 即可返回。",
+  "Other watches": "其他手表",
+  "Offline quizzes with Pip": "与 Pip 一起离线答题",
+  "Sign the IPA before installing. The ZIP is for Xcode Simulator on Mac.": "安装前请为 IPA 签名。ZIP 适用于 Mac 上的 Xcode 模拟器。",
+  "Unsigned (.ipa)": "未签名 (.ipa)",
+  "Simulator (.zip)": "模拟器 (.zip)",
+  "Open the lessons and quizzes in your watch browser.": "在手表浏览器中打开课程和测验。",
+  "Choose your computer, phone, TV or watch.": "请选择电脑、手机、电视或手表。"
 }
