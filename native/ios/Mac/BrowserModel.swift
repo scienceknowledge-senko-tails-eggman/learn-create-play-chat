@@ -7,6 +7,7 @@ final class BrowserModel: ObservableObject {
     @Published var isOffline = false
 
     let webView: WKWebView
+    let pip = DesktopPip()
     private let navigationHandler: MacWebViewHandler
 
     init() {

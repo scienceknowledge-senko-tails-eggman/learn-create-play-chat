@@ -20,7 +20,7 @@ export const QUALITY_LEVELS = [
 ];
 const MOVING_LEVELS = ['ultra', 'high', 'medium', 'low'];
 
-const START = { quality: 'auto', style: 'natural', volume: 60 };
+const START = { quality: 'auto', style: 'pixel', volume: 60 };
 
 export function cleanSettings(raw) {
   const given = raw && typeof raw === 'object' ? raw : {};

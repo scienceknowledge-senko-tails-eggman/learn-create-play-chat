@@ -143,6 +143,8 @@ struct PlaygroundWebView: UIViewRepresentable {
             webView.scrollView.refreshControl?.endRefreshing()
             DispatchQueue.main.async {
                 self.parent.isOffline = false
+                PipShortcut.page = webView
+                PipShortcut.showIfReady()
             }
         }
 

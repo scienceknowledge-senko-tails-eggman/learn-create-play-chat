@@ -16,8 +16,8 @@ test('each device gets a fitting picture level, and new devices get the rich one
   assert.equal(levelForDevice({ cores: 8, memory: 8, softwareOnly: true }), 'still');
   assert.equal(lowerLevel('ultra'), 'high');
   assert.equal(lowerLevel('low'), 'low', 'automatic steps never turn the world off');
-  assert.deepEqual(cleanSettings({ quality: 'wrong', style: 7, volume: 900 }), { quality: 'auto', style: 'natural', volume: 100 });
-  assert.deepEqual(cleanSettings(null), { quality: 'auto', style: 'natural', volume: 60 });
+  assert.deepEqual(cleanSettings({ quality: 'wrong', style: 7, volume: 900 }), { quality: 'auto', style: 'pixel', volume: 100 });
+  assert.deepEqual(cleanSettings(null), { quality: 'auto', style: 'pixel', volume: 60 });
 });
 
 test('the player can walk to every island and every star without touching water', () => {

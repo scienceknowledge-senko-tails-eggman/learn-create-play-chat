@@ -49,6 +49,7 @@ uniform bool simplifiedGlow;
 uniform vec2 size;
 uniform float time;
 uniform float strength;
+uniform float pixelRows;
 uniform int style;
 uniform bool fromLight;
 uniform bool flipped;
@@ -205,7 +206,7 @@ vec3 paintRetro(vec2 spot) {
 }
 
 vec3 paintPixel(vec2 spot) {
-  float rows = 150.0;
+  float rows = min(pixelRows, size.y);
   vec2 cell = vec2(floor(rows * size.x / size.y), rows);
   vec2 block = floor(spot * cell);
   vec3 colour = colourAt((block + 0.5) / cell, 1.0);

@@ -24,3 +24,13 @@ This folder holds the small set of shared building blocks used across **Home, Le
 - Put code here **only if 2 or more pillars need it**.
 - Keep changes backwards-compatible with every pillar page, because all 5 pillars import from here using flat relative paths (`./api.js`, `./theme.js`, `./workspace.js`).
 - After editing anything in `pillars/shared/`, run the full test suite and `npm run build`.
+
+## Pip
+
+Click the stick figure to reply, change colours, choose an outfit or switch the game era. Drag Pip away from a control, turn off Roam to keep him still, or use Focus mode to hide him. Replies use a small set of local phrases. The page control picker only acts when you press the button.
+
+- The shared sprite in `pip-art.js` also appears on the island map. `pip.js` handles movement and loads `pip-panel.js` on demand.
+- In the desktop app, choose **File → Pip on Desktop**. Click Pip to return. Pip only controls his own window.
+- The Android home screen widget and the iOS **Open Pip** shortcut open the helper. The shortcut can be added through Shortcuts.
+- Android TV starts in remote mode. Other TV browsers can use `/?tv=1` and leave with `/?tv=0`. Use the red remote key or F2 to call Pip. Up and down move between fields.
+- Watch view works without scripts. The small Apple Watch and Apple TV companion apps use the **PipWatch** and **PipTV** targets in the Apple project. They offer three outfits and read quizzes from the site. Each device keeps its own choices.

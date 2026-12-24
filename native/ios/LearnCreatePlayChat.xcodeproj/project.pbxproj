@@ -7,40 +7,94 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0CBFEAE701BA59F0D7B72F46 /* watch-pip-0-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */; };
+		15D9AD7CE988B8D4BB10303A /* watch-pip-1-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */; };
+		169694A97F0B82817090711B /* DesktopPip.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1F7F8863F83A7B55817F8A0 /* DesktopPip.swift */; };
 		226DF6F55D49726C916BB80B /* MacUpdater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */; };
 		227CB6F0645622ED6ED7142D /* MacDevice.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CE10DCDA375E37860D17762 /* MacDevice.swift */; };
+		2619AE5B91506E160F7C6753 /* watch-pip-2-step.png in Resources */ = {isa = PBXBuildFile; fileRef = C17D955748E18ECC2DC5CB11 /* watch-pip-2-step.png */; };
+		2D83FE7A76A6C22025779BC3 /* watch-pip-1-step.png in Resources */ = {isa = PBXBuildFile; fileRef = F543D80B3AB5E420EBF4BB16 /* watch-pip-1-step.png */; };
 		2ECD96D7065B71CE4A5CBC47 /* LearnCreatePlayChatApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */; };
+		2FB583B687AB008A48923B5C /* watch-pip-0-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = 7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */; };
+		378B8FCE828EF88197072221 /* watch-pip-0-run.png in Resources */ = {isa = PBXBuildFile; fileRef = BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */; };
 		37DD3314AC68299DF39B814F /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
 		3DBB504A2CCB8844E871DFAB /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
+		4812391CAE0CC90F56E56C0D /* watch-pip-1-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */; };
+		487F50E8996FF7FC9B129E95 /* watch-pip-2-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */; };
 		4BEAE1CFB63374AC40694F25 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 667C2444076D1A98BC7FA0A9 /* Assets.xcassets */; };
+		5535E60CBDE7E36A51646293 /* PipShortcut.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00D012D2DF0C4B2739B7492E /* PipShortcut.swift */; };
+		55E622B8510F456EE59577E9 /* watch-pip-2-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */; };
 		6320D53B2487E63583A71944 /* BrowserModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B5903811CA7749D398CCF345 /* BrowserModel.swift */; };
+		668AE1A2FE37C58B2387C492 /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
+		66A587F6549ECE54DDE098B0 /* watch-pip-1-step.png in Resources */ = {isa = PBXBuildFile; fileRef = F543D80B3AB5E420EBF4BB16 /* watch-pip-1-step.png */; };
+		67AB9D30EFB3B315D35EB44F /* Watch.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A59DE79F827811C88B6BCBE9 /* Watch.xcassets */; };
+		8006A53CAA930FE76F91264F /* watch-pip-2-step.png in Resources */ = {isa = PBXBuildFile; fileRef = C17D955748E18ECC2DC5CB11 /* watch-pip-2-step.png */; };
+		80BFE815A50853CF59CA24C9 /* PipQuiz.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */; };
+		82A44E49A682929493D36933 /* PipCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */; };
+		83370806F2564B7C753AE22F /* watch-pip-1-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = C19552DC412E251FC6ECCA59 /* watch-pip-1-cheer.png */; };
 		8705120EBD32F9F4A2E2CB0A /* MacWebViewHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */; };
 		87912472AF780739DF27994F /* PlaygroundWebView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */; };
+		8DD206D6226EF790B0FF3D88 /* watch-pip-0-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */; };
+		9B34A359DE453A6991EDAE05 /* PipQuiz.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */; };
+		A41AAD492EEBBE313C04B9D9 /* watch-pip-0-step.png in Resources */ = {isa = PBXBuildFile; fileRef = 22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */; };
+		A662D279D8138FF54EC44C5A /* watch-pip-0-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = 7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */; };
+		A90715233DA27B3D910F6C8F /* AppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49CB892E32426BA6B89FDAC7 /* AppLinks.swift */; };
 		AD8292D7DC2D78236E419CBE /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 800CB3B5CDCF32FF2EAFBE88 /* ContentView.swift */; };
 		B165E83F2CB5D357096ACBB1 /* MacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF94F5E90F5C1CE434344AD4 /* MacApp.swift */; };
+		B46D80B8DE316F3573721313 /* watch-pip-0-step.png in Resources */ = {isa = PBXBuildFile; fileRef = 22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */; };
+		D808169FB783215EF5439099 /* watch-pip-2-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */; };
 		D85870ED83D86A9BD5365E2D /* icon.icns in Resources */ = {isa = PBXBuildFile; fileRef = 98E1A20881649A7D7580EEA3 /* icon.icns */; };
+		DA012CD6E6066EE162D3B043 /* TV.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 26768C1A7E5559F7E5E9892B /* TV.xcassets */; };
+		DAC8C844A69770602D2776DB /* watch-pip-2-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */; };
+		DBAA7339B0FC3FE35C987D9F /* watch-pip-1-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = 3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */; };
+		DF167DAA03E1D715EFCAF053 /* watch-pip-2-wave.png in Resources */ = {isa = PBXBuildFile; fileRef = B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */; };
+		E72F5847353BC127C4D0F1A1 /* watch-pip-0-run.png in Resources */ = {isa = PBXBuildFile; fileRef = BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */; };
+		E9A80C59A05CBBE437C76F54 /* watch-pip-2-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */; };
+		EAF5CE38AA22CFCACD5620CE /* PipCompanion.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */; };
 		ED12DDEB69A305445C028657 /* UpdateChecker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86FE96C6905454048EC68584 /* UpdateChecker.swift */; };
+		EDACE2489483171A4637AA42 /* watch-pip-1-run.png in Resources */ = {isa = PBXBuildFile; fileRef = 7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */; };
 		F12D0B91807ACB003DDB2091 /* MacContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04E27EB3FEA936734F5A9E19 /* MacContentView.swift */; };
+		FB8CD530272D6AE7361D8132 /* watch-pip-1-cheer.png in Resources */ = {isa = PBXBuildFile; fileRef = C19552DC412E251FC6ECCA59 /* watch-pip-1-cheer.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		00D012D2DF0C4B2739B7492E /* PipShortcut.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipShortcut.swift; sourceTree = "<group>"; };
 		04E27EB3FEA936734F5A9E19 /* MacContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacContentView.swift; sourceTree = "<group>"; };
 		0662EF9A54AFC9EA9480F767 /* MacWebViewHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacWebViewHandler.swift; sourceTree = "<group>"; };
 		1CE10DCDA375E37860D17762 /* MacDevice.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacDevice.swift; sourceTree = "<group>"; };
+		22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-0-step.png"; sourceTree = "<group>"; };
+		26768C1A7E5559F7E5E9892B /* TV.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = TV.xcassets; sourceTree = "<group>"; };
+		3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-1-wave.png"; sourceTree = "<group>"; };
 		49CB892E32426BA6B89FDAC7 /* AppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLinks.swift; sourceTree = "<group>"; };
+		5230EC03B88482F17DC7F75D /* PipWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PipWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearnCreatePlayChatApp.swift; sourceTree = "<group>"; };
+		655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-0-wave.png"; sourceTree = "<group>"; };
 		667C2444076D1A98BC7FA0A9 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		73FCF22CAF17DA55DCBA8199 /* MacUpdater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacUpdater.swift; sourceTree = "<group>"; };
+		7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-0-cheer.png"; sourceTree = "<group>"; };
+		7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-1-run.png"; sourceTree = "<group>"; };
 		7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LearnCreatePlayChatMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		800CB3B5CDCF32FF2EAFBE88 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		86FE96C6905454048EC68584 /* UpdateChecker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
+		8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipQuiz.swift; sourceTree = "<group>"; };
+		936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-2-run.png"; sourceTree = "<group>"; };
 		98E1A20881649A7D7580EEA3 /* icon.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icon.icns; sourceTree = "<group>"; };
+		9DBD59E5366F10D3031E8F4B /* PipTV.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = PipTV.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaygroundWebView.swift; sourceTree = "<group>"; };
+		A59DE79F827811C88B6BCBE9 /* Watch.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Watch.xcassets; sourceTree = "<group>"; };
+		B1F7F8863F83A7B55817F8A0 /* DesktopPip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopPip.swift; sourceTree = "<group>"; };
+		B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-2-wave.png"; sourceTree = "<group>"; };
 		B46E9D6DFF49402FD6617BAD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		B5903811CA7749D398CCF345 /* BrowserModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrowserModel.swift; sourceTree = "<group>"; };
+		BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-0-run.png"; sourceTree = "<group>"; };
+		C17D955748E18ECC2DC5CB11 /* watch-pip-2-step.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-2-step.png"; sourceTree = "<group>"; };
+		C19552DC412E251FC6ECCA59 /* watch-pip-1-cheer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-1-cheer.png"; sourceTree = "<group>"; };
+		C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PipCompanion.swift; sourceTree = "<group>"; };
 		CF94F5E90F5C1CE434344AD4 /* MacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MacApp.swift; sourceTree = "<group>"; };
 		D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = LearnCreatePlayChat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E4B2DEB3CAE8E53E5EA238F0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		F543D80B3AB5E420EBF4BB16 /* watch-pip-1-step.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-1-step.png"; sourceTree = "<group>"; };
+		F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "watch-pip-2-cheer.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -65,6 +119,8 @@
 			children = (
 				D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */,
 				7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */,
+				9DBD59E5366F10D3031E8F4B /* PipTV.app */,
+				5230EC03B88482F17DC7F75D /* PipWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -72,9 +128,12 @@
 		8456CFF189571FEE7E1CBE91 = {
 			isa = PBXGroup;
 			children = (
+				26768C1A7E5559F7E5E9892B /* TV.xcassets */,
+				A59DE79F827811C88B6BCBE9 /* Watch.xcassets */,
 				BE9ABC3AD6BFFF31C8B5BD9C /* App */,
 				87142B949E2403E793F5CB00 /* Mac */,
 				84A484540F070449E22AF832 /* native */,
+				861C7535DEDAA4482C6F2B69 /* PipCompanion */,
 				95A9D04DC4C0E91E71CF2524 /* Shared */,
 				49F9A92C40CBBCF76A15A03B /* Products */,
 			);
@@ -89,10 +148,32 @@
 			path = ..;
 			sourceTree = "<group>";
 		};
+		861C7535DEDAA4482C6F2B69 /* PipCompanion */ = {
+			isa = PBXGroup;
+			children = (
+				C6B18717F783D5EB8BB2FA98 /* PipCompanion.swift */,
+				8743A52A2D3A995B7F8528D2 /* PipQuiz.swift */,
+				7CCA42C86DD95CBD31DB5A9D /* watch-pip-0-cheer.png */,
+				BA4915BD08F8DBBD9192DFC2 /* watch-pip-0-run.png */,
+				22CDD74FE9E91048F39A1E4E /* watch-pip-0-step.png */,
+				655A1DAB87F6AD0DDDEDD01F /* watch-pip-0-wave.png */,
+				C19552DC412E251FC6ECCA59 /* watch-pip-1-cheer.png */,
+				7F015196B206D1EC8B03DAEB /* watch-pip-1-run.png */,
+				F543D80B3AB5E420EBF4BB16 /* watch-pip-1-step.png */,
+				3BEFD6A8C05FDEF9151EC92E /* watch-pip-1-wave.png */,
+				F80B02CE48D7308E6AD40FF8 /* watch-pip-2-cheer.png */,
+				936D376BC78CFC166C1E5EFA /* watch-pip-2-run.png */,
+				C17D955748E18ECC2DC5CB11 /* watch-pip-2-step.png */,
+				B42BE3E46B2589C08A8DA4FC /* watch-pip-2-wave.png */,
+			);
+			path = PipCompanion;
+			sourceTree = "<group>";
+		};
 		87142B949E2403E793F5CB00 /* Mac */ = {
 			isa = PBXGroup;
 			children = (
 				B5903811CA7749D398CCF345 /* BrowserModel.swift */,
+				B1F7F8863F83A7B55817F8A0 /* DesktopPip.swift */,
 				E4B2DEB3CAE8E53E5EA238F0 /* Info.plist */,
 				CF94F5E90F5C1CE434344AD4 /* MacApp.swift */,
 				04E27EB3FEA936734F5A9E19 /* MacContentView.swift */,
@@ -118,6 +199,7 @@
 				800CB3B5CDCF32FF2EAFBE88 /* ContentView.swift */,
 				B46E9D6DFF49402FD6617BAD /* Info.plist */,
 				5FB0B3BCCD48D71AC8CEBAC1 /* LearnCreatePlayChatApp.swift */,
+				00D012D2DF0C4B2739B7492E /* PipShortcut.swift */,
 				A4AB84AC3D4E25263AA85FB0 /* PlaygroundWebView.swift */,
 				86FE96C6905454048EC68584 /* UpdateChecker.swift */,
 			);
@@ -145,6 +227,24 @@
 			productReference = D074536622A42102CDE5D04B /* LearnCreatePlayChat.app */;
 			productType = "com.apple.product-type.application";
 		};
+		A8D0E625282A898E227FFCF1 /* PipWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1D1555A7991F15BB138609EF /* Build configuration list for PBXNativeTarget "PipWatch" */;
+			buildPhases = (
+				2114E23E41E1571C8676C965 /* Sources */,
+				B56A78AB4E81E042FBA9D74A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PipWatch;
+			packageProductDependencies = (
+			);
+			productName = PipWatch;
+			productReference = 5230EC03B88482F17DC7F75D /* PipWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
 		DE2B729F7ECCC3DCBAAD0F73 /* LearnCreatePlayChatMac */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 26FFA502B4674AD461C599EC /* Build configuration list for PBXNativeTarget "LearnCreatePlayChatMac" */;
@@ -161,6 +261,24 @@
 			);
 			productName = LearnCreatePlayChatMac;
 			productReference = 7F18AC57C6A71845226BC601 /* LearnCreatePlayChatMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+		EA76F6B83D845C4FE91CFB8A /* PipTV */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6D6B9222D3EB31022CB2FBBC /* Build configuration list for PBXNativeTarget "PipTV" */;
+			buildPhases = (
+				20F2AC50FC04B44DC20C62AD /* Sources */,
+				6BCF93B5FFA93FC96B50CB18 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PipTV;
+			packageProductDependencies = (
+			);
+			productName = PipTV;
+			productReference = 9DBD59E5366F10D3031E8F4B /* PipTV.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -190,6 +308,8 @@
 			targets = (
 				479D48B0AA05536F35928D12 /* LearnCreatePlayChat */,
 				DE2B729F7ECCC3DCBAAD0F73 /* LearnCreatePlayChatMac */,
+				A8D0E625282A898E227FFCF1 /* PipWatch */,
+				EA76F6B83D845C4FE91CFB8A /* PipTV */,
 			);
 		};
 /* End PBXProject section */
@@ -211,15 +331,76 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		6BCF93B5FFA93FC96B50CB18 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DA012CD6E6066EE162D3B043 /* TV.xcassets in Resources */,
+				2FB583B687AB008A48923B5C /* watch-pip-0-cheer.png in Resources */,
+				378B8FCE828EF88197072221 /* watch-pip-0-run.png in Resources */,
+				B46D80B8DE316F3573721313 /* watch-pip-0-step.png in Resources */,
+				0CBFEAE701BA59F0D7B72F46 /* watch-pip-0-wave.png in Resources */,
+				83370806F2564B7C753AE22F /* watch-pip-1-cheer.png in Resources */,
+				15D9AD7CE988B8D4BB10303A /* watch-pip-1-run.png in Resources */,
+				66A587F6549ECE54DDE098B0 /* watch-pip-1-step.png in Resources */,
+				DBAA7339B0FC3FE35C987D9F /* watch-pip-1-wave.png in Resources */,
+				55E622B8510F456EE59577E9 /* watch-pip-2-cheer.png in Resources */,
+				DAC8C844A69770602D2776DB /* watch-pip-2-run.png in Resources */,
+				8006A53CAA930FE76F91264F /* watch-pip-2-step.png in Resources */,
+				DF167DAA03E1D715EFCAF053 /* watch-pip-2-wave.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B56A78AB4E81E042FBA9D74A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				67AB9D30EFB3B315D35EB44F /* Watch.xcassets in Resources */,
+				A662D279D8138FF54EC44C5A /* watch-pip-0-cheer.png in Resources */,
+				E72F5847353BC127C4D0F1A1 /* watch-pip-0-run.png in Resources */,
+				A41AAD492EEBBE313C04B9D9 /* watch-pip-0-step.png in Resources */,
+				8DD206D6226EF790B0FF3D88 /* watch-pip-0-wave.png in Resources */,
+				FB8CD530272D6AE7361D8132 /* watch-pip-1-cheer.png in Resources */,
+				EDACE2489483171A4637AA42 /* watch-pip-1-run.png in Resources */,
+				2D83FE7A76A6C22025779BC3 /* watch-pip-1-step.png in Resources */,
+				4812391CAE0CC90F56E56C0D /* watch-pip-1-wave.png in Resources */,
+				E9A80C59A05CBBE437C76F54 /* watch-pip-2-cheer.png in Resources */,
+				D808169FB783215EF5439099 /* watch-pip-2-run.png in Resources */,
+				2619AE5B91506E160F7C6753 /* watch-pip-2-step.png in Resources */,
+				487F50E8996FF7FC9B129E95 /* watch-pip-2-wave.png in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		20F2AC50FC04B44DC20C62AD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A90715233DA27B3D910F6C8F /* AppLinks.swift in Sources */,
+				82A44E49A682929493D36933 /* PipCompanion.swift in Sources */,
+				9B34A359DE453A6991EDAE05 /* PipQuiz.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2114E23E41E1571C8676C965 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				668AE1A2FE37C58B2387C492 /* AppLinks.swift in Sources */,
+				EAF5CE38AA22CFCACD5620CE /* PipCompanion.swift in Sources */,
+				80BFE815A50853CF59CA24C9 /* PipQuiz.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		7874060CDA6EAEC0E8329C6F /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				37DD3314AC68299DF39B814F /* AppLinks.swift in Sources */,
 				6320D53B2487E63583A71944 /* BrowserModel.swift in Sources */,
+				169694A97F0B82817090711B /* DesktopPip.swift in Sources */,
 				B165E83F2CB5D357096ACBB1 /* MacApp.swift in Sources */,
 				F12D0B91807ACB003DDB2091 /* MacContentView.swift in Sources */,
 				227CB6F0645622ED6ED7142D /* MacDevice.swift in Sources */,
@@ -235,6 +416,7 @@
 				3DBB504A2CCB8844E871DFAB /* AppLinks.swift in Sources */,
 				AD8292D7DC2D78236E419CBE /* ContentView.swift in Sources */,
 				2ECD96D7065B71CE4A5CBC47 /* LearnCreatePlayChatApp.swift in Sources */,
+				5535E60CBDE7E36A51646293 /* PipShortcut.swift in Sources */,
 				87912472AF780739DF27994F /* PlaygroundWebView.swift in Sources */,
 				ED12DDEB69A305445C028657 /* UpdateChecker.swift in Sources */,
 			);
@@ -243,6 +425,24 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		031132DCD4989F3E0F218CFE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.piptv;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Debug;
+		};
 		1FD796C3BCC753BB7E519C99 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -333,6 +533,24 @@
 			};
 			name = Release;
 		};
+		5D324DE7B9C6108ED0F07A98 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.piptv;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+			};
+			name = Release;
+		};
 		68999D6233CF71E53C9186A2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -392,6 +610,38 @@
 				PRODUCT_NAME = "Learn Create Play Chat";
 				SDKROOT = macosx;
 				TARGETED_DEVICE_FAMILY = "";
+			};
+			name = Debug;
+		};
+		DF48A036762566A9403D9B70 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.pipwatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+		EC7F47FF18D0521806C7C4CE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = PipIcon;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Pip;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = app.learncreateplaychat.pipwatch;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 			};
 			name = Debug;
 		};
@@ -462,6 +712,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		1D1555A7991F15BB138609EF /* Build configuration list for PBXNativeTarget "PipWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EC7F47FF18D0521806C7C4CE /* Debug */,
+				DF48A036762566A9403D9B70 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		26FFA502B4674AD461C599EC /* Build configuration list for PBXNativeTarget "LearnCreatePlayChatMac" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -476,6 +735,15 @@
 			buildConfigurations = (
 				1FD796C3BCC753BB7E519C99 /* Debug */,
 				F4B3961AE894479B7BDF08C5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6D6B9222D3EB31022CB2FBBC /* Build configuration list for PBXNativeTarget "PipTV" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				031132DCD4989F3E0F218CFE /* Debug */,
+				5D324DE7B9C6108ED0F07A98 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

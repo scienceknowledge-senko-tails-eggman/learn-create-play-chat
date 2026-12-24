@@ -13,6 +13,7 @@ const {
   shell,
 } = require('electron');
 const { createUpdater } = require('./updater.cjs');
+const { togglePip } = require('./pip.cjs');
 
 function loadConfig() {
   const candidates = [
@@ -313,6 +314,10 @@ function buildMenu() {
           label: 'Home',
           accelerator: 'CmdOrCtrl+Shift+H',
           click: () => mainWindow?.loadURL(SITE_URL),
+        },
+        {
+          label: 'Pip on Desktop',
+          click: () => togglePip(mainWindow, SITE_ORIGIN),
         },
         {
           label: 'Downloads & Native Apps',

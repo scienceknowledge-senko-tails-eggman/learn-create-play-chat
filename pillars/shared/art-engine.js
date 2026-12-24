@@ -40,6 +40,7 @@ export function createPainter({ canvas, samples = 4 } = {}) {
   });
   const uniforms = {
     simplifiedGlow: { value: false },
+    pixelRows: { value: 150 },
     picture: { value: null }, size: { value: new THREE.Vector2(4, 4) }, time: { value: 0 }, strength: { value: 1 },
     style: { value: 0 }, fromLight: { value: true }, flipped: { value: false }, haze: { value: 0 }, vision: { value: 0 },
     keyColour: { value: new THREE.Color() }, keyReach: { value: 0 },
@@ -68,6 +69,8 @@ export function createPainter({ canvas, samples = 4 } = {}) {
   function applyLook({ style = 'natural', strength = 1, time = 0, vision = 'full', haze = 0, settings = {}, key } = {}) {
     uniforms.style.value = artStyle(style).code;
     uniforms.strength.value = strength;
+    // The map needs finer pixels than the Studio filter so island signs stay readable.
+    uniforms.pixelRows.value = settings.pixelRows ?? 150;
     uniforms.time.value = time;
     uniforms.vision.value = COLOUR_VISION[vision] || 0;
     uniforms.haze.value = haze;
@@ -194,7 +197,7 @@ function disposeWorld(root) {
  * Puts a living world on the page. `makeWorld` builds it; see ../learn/topic-worlds.js.
  * `backdrop` is for the world behind a page: it rests while another world is on screen.
  */
-export function createWorldView(container, { makeWorld, style = 'natural', interactive = true, onPick, onFrame, sway = true, backdrop = false }) {
+export function createWorldView(container, { makeWorld, style = 'natural', settings = {}, interactive = true, onPick, onFrame, sway = true, backdrop = false }) {
   const chosenQuality = () => worldQuality(currentQuality(), graphicsSettings().quality === 'auto', backdrop);
   const painter = createPainter({ samples: chosenQuality().samples });
   let quality;
@@ -205,7 +208,7 @@ export function createWorldView(container, { makeWorld, style = 'natural', inter
   canvas.setAttribute('aria-hidden', 'true');
   container.append(canvas);
 
-  const look = { style, vision: 'full', haze: 0 };
+  const look = { style, settings, vision: 'full', haze: 0 };
   let sharpness = 1;
   let time = 0;
   let lastFrame = 0;

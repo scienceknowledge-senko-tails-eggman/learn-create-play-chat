@@ -54,6 +54,7 @@ struct MacContentView: View {
                 .shadow(radius: 10)
             }
         }
+        .onDisappear { browser.pip.recall() }
         .onAppear {
             // Both objects live as long as the app, so plain references are fine here.
             let updater = updater

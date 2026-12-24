@@ -19,3 +19,30 @@ ol { padding-inline-start: 1.35rem; }
 li { margin-block: .8rem; }
 /* Leave room for curved edges on compact, nearly square displays. */
 @media (max-width: 480px) and (min-aspect-ratio: 9/10) and (max-aspect-ratio: 10/9) { body { padding: 25vh 15vw; } }
+
+/* The watch can dress and animate Pip even in a reader that cannot run scripts. */
+.watch-pip { text-align: center; --wave: url('./watch-pip-0-wave.png'); --jump: url('./watch-pip-0-cheer.png'); --run: url('./watch-pip-0-run.png'); --step: url('./watch-pip-0-step.png'); }
+.watch-pip:has(label:nth-of-type(2) input:checked) { --wave: url('./watch-pip-1-wave.png'); --jump: url('./watch-pip-1-cheer.png'); --run: url('./watch-pip-1-run.png'); --step: url('./watch-pip-1-step.png'); }
+.watch-pip:has(label:nth-of-type(3) input:checked) { --wave: url('./watch-pip-2-wave.png'); --jump: url('./watch-pip-2-cheer.png'); --run: url('./watch-pip-2-run.png'); --step: url('./watch-pip-2-step.png'); }
+.watch-pip > summary, .watch-jump summary {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  padding: .2rem; background: #211647; color: #ffdf70; border-radius: .3rem;
+}
+.watch-pip > summary span, .watch-jump summary span {
+  content: ""; width: 48px; height: 48px; image-rendering: pixelated;
+  background: var(--wave) center / contain no-repeat;
+}
+.watch-pip fieldset { padding: 0; margin: 0; min-inline-size: 0; border: 0; }
+.watch-pip label { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-height: 44px; cursor: pointer; }
+.watch-pip img { width: 32px; height: 32px; image-rendering: pixelated; }
+.watch-pip input { margin: 0; accent-color: #7445db; }
+.watch-jump summary { padding: 20px 0 0; }
+.watch-jump[open] summary span { background-image: var(--jump); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduced-motion]) .watch-jump[open] summary span { animation: watch-hop .65s steps(9) 2; }
+}
+@keyframes watch-hop {
+  0% { transform: translateX(-12px); background-image: var(--run); }
+  50% { transform: translateY(-18px); background-image: var(--jump); }
+  100% { transform: translateX(12px); background-image: var(--step); }
+}
