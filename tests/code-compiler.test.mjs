@@ -108,13 +108,15 @@ test('expanded security, quality, and performance checks catch common JavaScript
 test('HTML checks flag unsafe links, duplicate ids, missing frame titles, and survive style comments', () => {
   const report = checkPage([
     '<a href="javascript:alert(1)">Bad</a>',
+    '<a href="vbscript:msgbox(1)">Also bad</a>',
+    '<a href="data:text/html,hi">Data</a>',
     '<a href="https://example.org" target="_blank">Tab</a>',
     '<div id="box"></div><div id="box"></div>',
     '<iframe src="https://example.org"></iframe>',
     '<style><!-- comment -->p { color red; }</style>',
   ].join('\n'));
   const texts = report.notices.map(item => item.text);
-  assert.ok(texts.some(text => text.includes('javascript:')));
+  assert.equal(texts.filter(text => text.includes('javascript:')).length, 3);
   assert.ok(texts.some(text => text.includes('noopener')));
   assert.ok(texts.some(text => text.includes('Duplicate id')));
   assert.ok(texts.some(text => text.includes('title attribute')));

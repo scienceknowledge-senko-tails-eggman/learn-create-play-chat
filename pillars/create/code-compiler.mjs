@@ -326,8 +326,9 @@ export function checkPage(source) {
       }
     }
     for (const linkName of ['href', 'src', 'action']) {
-      if ((attributes.get(linkName) || '').trim().toLowerCase().startsWith('javascript:')) {
-        notices.push({ line, text: 'Security · Avoid javascript: links.' });
+      const target = (attributes.get(linkName) || '').trim().toLowerCase();
+      if (['javascript:', 'vbscript:', 'data:'].some(scheme => target.startsWith(scheme))) {
+        notices.push({ line, text: 'Security · Avoid javascript:, vbscript:, or data: links.' });
       }
     }
     if (node.tagName === 'iframe' && !(attributes.get('title') || '').trim()) {
