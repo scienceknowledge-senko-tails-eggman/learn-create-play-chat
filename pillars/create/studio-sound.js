@@ -108,13 +108,20 @@ async function renderMusic(layer) {
   return made;
 }
 
+// The same two-second echo can serve every layer at this sample rate.
+let echoBuffer;
 function caveEcho(context) {
   const room = context.createConvolver();
+  if (echoBuffer?.sampleRate === context.sampleRate) {
+    room.buffer = echoBuffer;
+    return room;
+  }
   const buffer = context.createBuffer(2, context.sampleRate * 2, context.sampleRate);
   for (const channel of [0, 1]) {
     const samples = buffer.getChannelData(channel);
     for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length) ** 3;
   }
+  echoBuffer = buffer;
   room.buffer = buffer;
   return room;
 }
@@ -180,6 +187,13 @@ async function prepareSounds(project, getBlob) {
   }));
   return made.filter((item) => item.buffer);
 }
+// On a short clip the two fades meet in the middle, even after trimming.
+export function fadeTimes(layer, begin, end) {
+  const peak = Math.min(layer.fade, layer.length / 2);
+  const times = new Set([layer.start + peak, layer.start + layer.length - peak, end]);
+  return [...times].filter(time => time > begin && time <= end);
+}
+
 function schedule(context, target, sounds, project, from, startAt) {
   const sources = [];
   for (const { layer, buffer } of sounds) {
@@ -198,8 +212,8 @@ function schedule(context, target, sounds, project, from, startAt) {
     if (layer.fade) {
       const levelAt = (time) => layer.volume * Math.max(0, Math.min(1, (time - layer.start) / layer.fade, (layer.start + layer.length - time) / layer.fade));
       volume.gain.setValueAtTime(levelAt(begin), when);
-      for (const corner of [layer.start + layer.fade, layer.start + layer.length - layer.fade, end]) {
-        if (corner > begin && corner <= end) volume.gain.linearRampToValueAtTime(levelAt(corner), startAt + corner - from);
+      for (const corner of fadeTimes(layer, begin, end)) {
+        volume.gain.linearRampToValueAtTime(levelAt(corner), startAt + corner - from);
       }
     }
     addEffect(context, layer.effect, source, volume);
@@ -265,7 +279,7 @@ export async function renderSound(project, getBlob) {
 }
 
 /* A WAV file: a 44-byte description, then the sound samples. */
-function writeWave(buffer) {
+export function writeWave(buffer) {
   const channels = buffer.numberOfChannels;
   const bytes = buffer.length * channels * 2;
   const view = new DataView(new ArrayBuffer(44 + bytes));
@@ -285,8 +299,9 @@ function writeWave(buffer) {
   const samples = Array.from({ length: channels }, (_, channel) => buffer.getChannelData(channel));
   let position = 44;
   for (let i = 0; i < buffer.length; i++) {
-    for (const channel of samples) {
-      view.setInt16(position, Math.max(-1, Math.min(1, channel[i])) * 32767, true);
+    // Avoid creating an iterator for each of the 44,100 frames per second.
+    for (let channel = 0; channel < channels; channel++) {
+      view.setInt16(position, Math.max(-1, Math.min(1, samples[channel][i])) * 32767, true);
       position += 2;
     }
   }

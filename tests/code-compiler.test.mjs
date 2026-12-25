@@ -51,3 +51,33 @@ test('step over skips a nested function and step out returns to the caller', () 
   assert.equal(nextFrame(steps, 1, false), 3);
   assert.equal(nextFrame(steps, 1, true), 4);
 });
+
+test('review distinguishes constant markup from inserted values and callback loops from nested loops', () => {
+  const source = [
+    'panel.innerHTML = `<b>Hello</b>`;',
+    'panel.innerHTML = `<b>${name}</b>`;',
+    'panel["innerHTML"] = text;',
+    'for (const item of items) item.onclick = () => { for (const choice of choices) select(choice); };',
+    'for (const item of items) for (const choice of choices) select(choice);',
+  ].join('\n');
+  assert.deepEqual(compileScript(source).notices.map(item => item.line), [2, 3, 5]);
+});
+
+test('many scripts cannot crowd out a later CSS error', () => {
+  const report = checkPage('<script></script>\n'.repeat(50) + '<style>p { color red }</style>');
+  assert.ok(report.notices.some(item => item.error && item.line === 51));
+});
+
+test('the debugger keeps the closest 20 names when a function shadows outer bindings', () => {
+  const names = Array.from({ length: 30 }, (_, index) => 'name' + index).join(',');
+  const report = compileScript('let ' + names + '; function play(score) { print(score); }', true);
+  const body = report.code.split('function play(score)')[1];
+  assert.match(body, /=>score/);
+  assert.match(body, /=>name18\]/);
+  assert.doesNotMatch(body, /=>name19\]/);
+});
+
+test('fixed HTML containing event handlers still gets a review warning', () => {
+  const report = compileScript('panel.innerHTML = `<button onclick="run()">Go</button>`;');
+  assert.match(report.notices[0].text, /Security/);
+});

@@ -11,7 +11,7 @@ import { blockBattleRoom } from '../block-battle-room.js';
 import { createPlayerArea, createRivalArea, makeElement } from './block-battle-board.js';
 import { hideOnlinePanel, showOnlinePanel, wasInvited } from './online-panel.js';
 import { newSeed } from './puzzles.js';
-import { createBlockBattle } from './block-battle-rules.js';
+import { createBlockBattle, heldMoves } from './block-battle-rules.js';
 
 const COUNTDOWN_STEPS = 3;
 const COUNTDOWN_STEP_MS = 700;
@@ -102,10 +102,10 @@ export function blockBattleController({ stage, announce, configureActions }) {
 
   function repeatHeldMoves(seat, now) {
     for (const action of ['left', 'right']) {
-      while (seat.held.has(action) && now >= seat.held.get(action)) {
-        act(seat, action);
-        seat.held.set(action, seat.held.get(action) + REPEAT_EVERY_MS);
-      }
+      const repeat = heldMoves(seat.held.get(action), now, REPEAT_EVERY_MS);
+      if (!repeat) continue;
+      seat.held.set(action, repeat.next);
+      for (let i = 0; i < repeat.moves; i++) act(seat, action);
     }
   }
 

@@ -10,6 +10,8 @@ import { newSeed, validSeed } from './games/puzzles.js';
 
 const MOVES = new Set(['play', 'draw', 'keep', 'sayLastCard']);
 const EVENT_KINDS = new Set(['play', 'draw', 'keep', 'last', 'forgot', 'left']);
+// A draw event represents one card, a missed call, a draw-two or a draw-four.
+const MOST_PER_DRAW = 4;
 const ALL_CARDS = fullDeck().length;
 
 const isList = (value, length, check) => Array.isArray(value) && value.length === length && value.every((item) => check(item));
@@ -30,7 +32,7 @@ export function validView(view, playerCount) {
     && isList(view.saidLastCard, playerCount, isTrueOrFalse) && isList(view.left, playerCount, isTrueOrFalse)
     && Array.isArray(view.events) && view.events.length <= playerCount * 3
     && view.events.every((event) => event && EVENT_KINDS.has(event.kind) && isSeat(event.seat)
-      && (event.kind !== 'play' || isCard(event.card)) && (event.kind !== 'draw' || isCount(event.amount)));
+      && (event.kind !== 'play' || isCard(event.card)) && (event.kind !== 'draw' || (isCount(event.amount) && event.amount > 0 && event.amount <= MOST_PER_DRAW)));
 }
 
 const noMatch = () => ({ players: [], names: [], view: null });

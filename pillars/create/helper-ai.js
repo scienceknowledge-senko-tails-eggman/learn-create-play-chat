@@ -102,7 +102,7 @@ export function createHelperAi(button) {
   dialog.setAttribute('aria-labelledby', titleId);
   dialog.innerHTML = `
     <form autocomplete="off">
-      <h2 id="${titleId}" data-translate>AI provider</h2>
+      <h2 data-translate>AI provider</h2>
       <p data-translate>Use LM Studio or Ollama on this device, or connect a provider with your own API key.</p>
       <label><span data-translate>Choose a provider</span><select name="provider"></select></label>
       <div data-connection-fields hidden>
@@ -121,6 +121,7 @@ export function createHelperAi(button) {
         <button type="submit" data-translate>Use this AI</button>
       </div>
     </form>`;
+  dialog.querySelector('h2').id = titleId;
   dialog.querySelectorAll('[data-translate]').forEach((element) => {
     element.textContent = t(element.textContent);
   });
