@@ -125,9 +125,7 @@ function render() {
   hints.hidden = !ready && !(watching && permission);
 }
 
-async function stopComputer() {
-  const closing = releaseLaunch();
-  if (!machine) return closing;
+async function closeMachine() {
   const session = machine;
   input?.release(localIdentity);
   for (const identity of guestsWithInput.keys()) input?.release(identity);
@@ -140,6 +138,12 @@ async function stopComputer() {
   root.dispatchEvent(new Event('computer-stopped'));
   render();
   await session.destroy().catch(() => {});
+}
+
+/** Answers whether the server confirmed that the app closed. */
+async function stopComputer() {
+  const closing = releaseLaunch();
+  if (machine) await closeMachine();
   return closing;
 }
 

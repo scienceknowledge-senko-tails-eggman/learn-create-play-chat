@@ -6,7 +6,8 @@
 import { parse } from 'acorn';
 import { fullAncestor } from 'acorn-walk';
 import { parseFragment } from 'parse5';
-import { parse as parseStyles } from 'css-tree';
+// The parser alone is much smaller than all of css-tree.
+import parseStyles from 'css-tree/parser';
 
 const MAX_NAMES = 20;
 const MAX_NOTICES = 40;
@@ -28,16 +29,20 @@ function insideLoop(parents, bodyOnly = false) {
   return false;
 }
 
+// A generator pauses at each yield, so its caller decides when the loop stops.
+const LOOP_EXITS = new Set(['BreakStatement', 'ReturnStatement', 'ThrowStatement', 'YieldExpression']);
+
 function hasLoopExit(body) {
   let found = false;
   fullAncestor(body, (child, state, parents) => {
-    if (found) return;
-    if (!['BreakStatement', 'ReturnStatement', 'ThrowStatement'].includes(child.type)) return;
-    // Only count an exit that belongs to this loop, not an inner function.
-    for (let i = parents.length - 2; i >= 1; i--) {
-      if (parents[i].params) return;
-    }
-    found = true;
+    if (found || !LOOP_EXITS.has(child.type)) return;
+    const holders = parents.slice(0, -1);
+    // An exit inside another function does not stop this loop.
+    if (holders.some(holder => holder.params)) return;
+    // A break without a label only leaves the closest loop or switch.
+    const staysInside = child.type === 'BreakStatement' && !child.label
+      && holders.some(holder => LOOPS.has(holder.type) || holder.type === 'SwitchStatement');
+    if (!staysInside) found = true;
   });
   return found;
 }
@@ -193,7 +198,9 @@ function localNames(block, parent) {
     for (const declaration of parent.init.declarations) collectPatternNames(declaration.id, names);
   }
   if (parent?.left?.type === 'VariableDeclaration') collectPatternNames(parent.left.declarations[0].id, names);
-  for (const statement of block.body || []) {
+  const statements = block.type === 'SwitchStatement' ? block.cases.flatMap(branch => branch.consequent) : block.body;
+  // A short loop body is one statement, so there is no list to read.
+  for (const statement of Array.isArray(statements) ? statements : []) {
     if (names.length >= MAX_NAMES) break;
     if (statement.type !== 'VariableDeclaration') continue;
     for (const declaration of statement.declarations) collectPatternNames(declaration.id, names);
@@ -224,9 +231,11 @@ function describeScope(parents, scopes, debug) {
   let label;
   for (let i = parents.length - 1; i >= 0; i--) {
     const block = parents[i];
-    if (!['Program', 'BlockStatement'].includes(block.type)) continue;
-    const parent = parents[i - 1];
-    const foundLabel = functionLabel(parents, i);
+    // A loop without braces has no block, so its own names count as the closest ones.
+    const isShortLoop = i === parents.length - 1 && LOOPS.has(block.type);
+    if (!isShortLoop && !['Program', 'BlockStatement', 'SwitchStatement'].includes(block.type)) continue;
+    const parent = isShortLoop ? block : parents[i - 1];
+    const foundLabel = isShortLoop ? null : functionLabel(parents, i);
     if (foundLabel) label ??= foundLabel;
     if (!debug || names.size === MAX_NAMES) {
       if (label) break;
@@ -241,33 +250,52 @@ function describeScope(parents, scopes, debug) {
   return { names, label: label || 'main' };
 }
 
+// Finds the short bodies written without braces, as in "if (ready) start(); else wait();".
+function shortBodies(node) {
+  const bodies = node.type === 'IfStatement' ? [node.consequent, node.alternate] : LOOPS.has(node.type) ? [node.body] : [];
+  return bodies.filter(body => body && !['BlockStatement', 'EmptyStatement', 'FunctionDeclaration'].includes(body.type)
+    // "else if" already gets a step for the first "if" of the chain.
+    && !(body === node.alternate && body.type === 'IfStatement'));
+}
+
 // Insert only between complete statements. Never split a string, directive or if/else pair.
 function recordingPoints(tree, notices, debug) {
   const points = [];
   const scopes = new Map();
   fullAncestor(tree, (node, state, parents) => {
     inspectStatement(node, parents, notices);
-    if (!['Program', 'BlockStatement', 'SwitchCase'].includes(node.type)) return;
+    const isList = ['Program', 'BlockStatement', 'SwitchCase'].includes(node.type);
+    const statements = isList ? (node.type === 'SwitchCase' ? node.consequent : node.body) : shortBodies(node);
+    if (!statements.length) return;
     const { names, label } = describeScope(parents, scopes, debug);
-    const statements = node.type === 'SwitchCase' ? node.consequent : node.body;
     for (const statement of statements) {
       if (statement.directive || statement.type === 'EmptyStatement') continue;
-      points.push({ start: statement.start, line: statement.loc.start.line, names: [...names], label, type: statement.type });
+      const point = { start: statement.start, line: statement.loc.start.line, names: [...names], label, type: statement.type };
+      // A short body needs braces to hold both the recording call and the statement.
+      if (!isList) point.end = statement.end;
+      points.push(point);
     }
   });
+  notices.sort((left, right) => left.line - right.line);
   return points.sort((left, right) => left.start - right.start);
 }
 
 function instrument(source, points) {
   let hook = 'lcpcRecordStep';
   while (source.includes(hook)) hook += '_';
+  const inserts = points.map(({ start, end, line, label, names }) => {
+    const readers = names.map(name => '[' + JSON.stringify(name) + ',()=>' + name + ']');
+    const call = hook + '(' + line + ',' + JSON.stringify(label) + ',[' + readers.join(',') + ']);';
+    return { place: start, order: 1, text: (end ? '{' : ';') + call };
+  });
+  // When one statement touches the next, the closing brace comes first.
+  for (const { end } of points) if (end) inserts.push({ place: end, order: 0, text: '}' });
+  inserts.sort((left, right) => left.place - right.place || left.order - right.order);
   const parts = [];
   let start = 0;
-  for (const point of points) {
-    const readers = point.names.map(name => '[' + JSON.stringify(name) + ',()=>' + name + ']');
-    parts.push(source.slice(start, point.start), ';' + hook + '(' + point.line + ',' +
-      JSON.stringify(point.label) + ',[' + readers.join(',') + ']);');
-    start = point.start;
+  for (const { place, text } of inserts) {
+    parts.push(source.slice(start, place), text);
+    start = place;
   }
   parts.push(source.slice(start));
   return { code: parts.join(''), hook };
@@ -281,6 +309,20 @@ export function compileScript(source, debug = false, sourceType = 'script') {
   const result = { notices, statements: points.length, listing };
   if (debug) Object.assign(result, instrument(source, points));
   return result;
+}
+
+// Browsers ignore spaces and line breaks inside a scheme, so "java script:" can still run.
+const HIDDEN_CHARACTERS = /[\u0000-\u0020]+/g;
+const LINK_NAMES = ['href', 'src', 'action', 'formaction'];
+// These only show or play their data, so data: is safe there.
+const MEDIA_TAGS = new Set(['img', 'image', 'audio', 'video', 'source', 'track']);
+
+function hasUnsafeLink(tagName, attributes) {
+  const schemes = MEDIA_TAGS.has(tagName) ? ['javascript:', 'vbscript:'] : ['javascript:', 'vbscript:', 'data:'];
+  return LINK_NAMES.some(name => {
+    const target = (attributes.get(name) || '').replace(HIDDEN_CHARACTERS, '').toLowerCase();
+    return schemes.some(scheme => target.startsWith(scheme));
+  });
 }
 
 export function checkStyles(source, line = 1, context = 'stylesheet') {
@@ -303,6 +345,8 @@ export function checkPage(source) {
   const listing = [];
   while (pending.length && notices.length < MAX_NOTICES) {
     const node = pending.pop();
+    // The parts of a <template> are kept apart from its other children.
+    if (node.content) pending.push(node.content);
     for (let i = (node.childNodes?.length || 0) - 1; i >= 0; i--) pending.push(node.childNodes[i]);
     if (!node.tagName) continue;
     elements++;
@@ -325,11 +369,8 @@ export function checkPage(source) {
         notices.push({ line, text: 'Security · Add rel="noopener" when opening a new tab.' });
       }
     }
-    for (const linkName of ['href', 'src', 'action']) {
-      const target = (attributes.get(linkName) || '').trim().toLowerCase();
-      if (['javascript:', 'vbscript:', 'data:'].some(scheme => target.startsWith(scheme))) {
-        notices.push({ line, text: 'Security · Avoid javascript:, vbscript:, or data: links.' });
-      }
+    if (hasUnsafeLink(node.tagName, attributes)) {
+      notices.push({ line, text: 'Security · Avoid javascript:, vbscript:, or data: links.' });
     }
     if (node.tagName === 'iframe' && !(attributes.get('title') || '').trim()) {
       notices.push({ line, text: 'Quality · Add a title attribute to describe this frame.' });

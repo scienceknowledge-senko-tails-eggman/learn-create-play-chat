@@ -8,20 +8,26 @@ import ast
 import pathlib
 import sys
 import time
+import warnings
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-PYTHON_FOLDERS = ("community", "tools")
+PYTHON_FOLDERS = ("api", "community", "deploy", "tools")
 
 
 def loop_can_stop(body):
-    pending = list(body)
+    # Each entry says whether a break there belongs to this loop. The caller of a generator decides when it stops.
+    pending = [(node, True) for node in body]
     while pending:
-        node = pending.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        node, owns_break = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
             continue
-        if isinstance(node, (ast.Break, ast.Return, ast.Raise)):
+        if isinstance(node, (ast.Return, ast.Raise, ast.Yield, ast.YieldFrom)) or (owns_break and isinstance(node, ast.Break)):
             return True
-        pending.extend(ast.iter_child_nodes(node))
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+            pending.extend((child, False) for child in node.body)
+            pending.extend((child, owns_break) for child in node.orelse)
+        else:
+            pending.extend((child, owns_break) for child in ast.iter_child_nodes(node))
     return False
 
 
@@ -77,18 +83,25 @@ def inspect_node(node, notices):
         inspect_dict_keys(node, notices)
     elif isinstance(node, ast.Compare):
         for operator, target in zip(node.ops, node.comparators):
-            if isinstance(operator, (ast.Is, ast.IsNot)) and isinstance(target, ast.Constant) and target.value not in (None, True, False):
+            if isinstance(operator, (ast.Is, ast.IsNot)) and isinstance(target, ast.Constant) and type(target.value) in (str, bytes, int, float, complex):
                 notices.append({"line": node.lineno, "text": "Quality · Use == instead of is when comparing text or numbers."})
     inspect_branches(node, notices)
 
 
 def inspect_python_source(source, filename):
-    try:
-        tree = ast.parse(source, filename=filename)
-        compile(tree, filename, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    except SyntaxError as error:
-        return [{"line": error.lineno or 1, "text": error.msg, "error": True}]
-    notices = []
+    # Python's own warnings become hints instead of printed errors.
+    with warnings.catch_warnings(record=True) as python_warnings:
+        warnings.simplefilter("always")
+        try:
+            tree = ast.parse(source, filename=filename)
+            compile(tree, filename, "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        except SyntaxError as error:
+            return [{"line": error.lineno or 1, "text": error.msg, "error": True}]
+    # The check for "is" in inspect_node already explains that one in simpler words.
+    notices = [
+        {"line": item.lineno, "text": f"Quality · {item.message}"}
+        for item in python_warnings if not str(item.message).startswith('"is')
+    ]
     for node in ast.walk(tree):
         inspect_node(node, notices)
     notices.sort(key=lambda item: item["line"])

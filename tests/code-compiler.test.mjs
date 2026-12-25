@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import vm from 'node:vm';
 import { compileScript, checkPage } from '../pillars/create/code-compiler.mjs';
 import { LANGUAGES } from '../pillars/create/code-languages.mjs';
 import { nextFrame, nextStop, inspectProgram } from '../pillars/create/code-inspection.js';
@@ -139,4 +143,121 @@ test('debugger instrumentation captures destructured, default, and catch variabl
   assert.match(report.code, /"double",\[\["value",\(\)=>value\],\["extras",\(\)=>extras\],\["first",\(\)=>first\],\["second",\(\)=>second\]/);
   assert.match(report.code, /lcpcRecordStep\(6,"double"/);
   assert.match(report.code, /\["problem",\(\)=>problem\]/);
+});
+
+/** Runs recorded code here and returns each step as [line, {name: value}]. */
+function recordSteps(source) {
+  const report = compileScript(source, true);
+  const steps = [];
+  vm.runInNewContext(report.code, {
+    print() {},
+    [report.hook]: (line, label, readers) => {
+      const values = {};
+      for (const [name, read] of readers) {
+        try { values[name] = read(); } catch { /* The variable is not ready yet. */ }
+      }
+      steps.push([line, values]);
+    },
+  });
+  return steps;
+}
+
+test('bodies without braces are recorded and still run the same way', () => {
+  const steps = recordSteps([
+    'let total = 0;',
+    'for (const item of [1, 2])',
+    '  total += item;',
+    'if (total === 3)',
+    '  if (total > 5) print("big");',
+    '  else total = 10;',
+    'print(total);',
+  ].join('\n'));
+  assert.deepEqual(steps.map(([line]) => line), [1, 2, 3, 3, 4, 5, 6, 7]);
+  assert.deepEqual(steps.filter(([line]) => line === 3).map(([, values]) => values.item), [1, 2]);
+  assert.equal(steps.at(-1)[1].total, 10);
+});
+
+test('variables declared inside a switch are shown', () => {
+  const steps = recordSteps('switch (1) {\ncase 1:\nconst prize = 7;\nprint(prize);\n}');
+  assert.equal(steps.find(([line]) => line === 4)[1].prize, 7);
+});
+
+test('only an exit that leaves the loop hides the endless loop hint', () => {
+  const lines = source => compileScript(source).notices.map(item => item.line);
+  assert.ok(lines('while (true) { for (;;) { break; } }').length);
+  assert.ok(lines('while (true) { switch (score) { case 1: break; } }').length);
+  assert.ok(lines('while (true) { run(() => { return 1; }); }').length);
+  assert.deepEqual(lines('outer: while (true) { switch (score) { case 1: break outer; } }'), []);
+  assert.deepEqual(lines('function* count() { while (true) { yield 1; } }'), []);
+});
+
+test('hints are listed from the top of the program to the bottom', () => {
+  const report = compileScript('function run() {\nview.innerHTML = text;\nreturn 1;\nprint(2);\n}\nwhile (true) { go(); }');
+  const lines = report.notices.map(item => item.line);
+  assert.deepEqual(lines, lines.toSorted((left, right) => left - right));
+  assert.ok(lines.length >= 3);
+});
+
+test('HTML checks see hidden links and templates and allow pictures stored as data', () => {
+  const unsafe = source => checkPage(source).notices.some(item => item.text.includes('javascript:'));
+  assert.ok(unsafe('<a href="java&#10;script:alert(1)">Bad</a>'));
+  assert.ok(unsafe('<button formaction="javascript:alert(1)">Bad</button>'));
+  assert.ok(unsafe('<template><a href="javascript:alert(1)">Bad</a></template>'));
+  assert.ok(!unsafe('<img alt="Dot" src="data:image/png;base64,AAAA">'));
+});
+
+/** Sends worker messages to a Python debug session and returns the final report. */
+function debugPython(messages) {
+  let report;
+  let worker;
+  globalThis.Worker = class {
+    constructor() { worker = this; }
+    postMessage() {}
+    terminate() {}
+  };
+  try {
+    inspectProgram({ language: 'python', code: '', debug: true }, result => { report = result; });
+    for (const data of [{ kind: 'compiled', notices: [], listing: '' }, ...messages]) worker.onmessage({ data });
+  } finally {
+    delete globalThis.Worker;
+  }
+  return report;
+}
+
+const pythonStep = line => ({ kind: 'step', line, label: 'main', values: [], stack: ['main'] });
+
+test('a printed error keeps its line and does not end the recording', () => {
+  const report = debugPython([pythonStep(2), { kind: 'error', text: 'careful' }, pythonStep(3), { kind: 'done' }]);
+  assert.deepEqual(report.steps.map(step => step.line), [2, 3]);
+  assert.deepEqual(report.notices, [{ error: true, text: 'careful', line: 2 }]);
+});
+
+test('a Python error points at the line Python names', () => {
+  const text = 'File "main.py", line 9, in <module>\nFile "main.py", line 4, in play\nZeroDivisionError';
+  const report = debugPython([pythonStep(9), { kind: 'error', text }, { kind: 'done' }]);
+  assert.equal(report.notices[0].line, 4);
+});
+
+test('a program that prints endless errors keeps a short list', () => {
+  const errors = Array.from({ length: 200 }, () => ({ kind: 'error', text: 'again' }));
+  assert.equal(debugPython([...errors, { kind: 'done' }]).notices.length, 40);
+});
+
+const projectFolder = fileURLToPath(new URL('..', import.meta.url));
+
+for (const [name, command, script] of [
+  ['web', process.execPath, 'tools/check_site_code.mjs'],
+  ['Python', 'python3', 'tools/check_python_code.py'],
+]) {
+  test(`the site's own ${name} code has no errors, security hints or quality hints`, () => {
+    const { status, stdout, stderr } = spawnSync(command, [script], { cwd: projectFolder, encoding: 'utf8' });
+    assert.equal(status, 0, stdout + stderr);
+    assert.match(stdout, / 0 errors\. .*security: 0, quality: 0,/);
+  });
+}
+
+test('translated watch links change only the page name', () => {
+  const source = readFileSync(new URL('../pillars/shared/i18n.js', import.meta.url), 'utf8');
+  assert.match(source, /link\.pathname = link\.pathname\.replace/);
+  assert.doesNotMatch(source, /link\.href =/);
 });
