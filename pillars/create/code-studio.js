@@ -95,7 +95,10 @@ const paintButton = byName('paint-toggle');
 const coachList = byName('coach');
 const starsNode = byName('stars');
 
-let language = LANGUAGES[files.language] ? files.language : 'python';
+// Rooms and saved settings can hold any text, so only a name from our own list is used.
+const knownLanguage = name => Object.keys(LANGUAGES).find(key => key === name);
+
+let language = knownLanguage(files.language) || 'python';
 // False until the first program is in the editor, so the empty box is never saved over it.
 let codeLoaded = false;
 let running = null;
@@ -671,8 +674,9 @@ function celebrate(pieces) {
 
 /* ---------- Languages and starters ---------- */
 
-function chooseLanguage(next, { fromRoom = false } = {}) {
-  if (!LANGUAGES[next]) return;
+function chooseLanguage(wanted, { fromRoom = false } = {}) {
+  const next = knownLanguage(wanted);
+  if (!next) return;
   // While watching a room, the language follows the others.
   if (together && input.readOnly && !fromRoom) return;
   // The old language's code is saved first, so it never lands in the new language's file.

@@ -8,6 +8,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { runInNewContext } from 'node:vm';
 import { isCrypticName, reviewCode } from '../pillars/create/code-coach.mjs';
 import { LANGUAGES, highlightTokens } from '../pillars/create/code-languages.mjs';
 
@@ -72,4 +73,13 @@ test('code runs only in workers, and live rooms share the code safely', () => {
   assert.match(activity, /code\?\.removePeer/);
   const vercel = JSON.parse(read('vercel.json'));
   assert.ok(vercel.rewrites.some(rule => rule.source === '/vendor/pyodide/:path*'));
+});
+
+test('a room can only choose a language from the list', () => {
+  const source = read('pillars/create/code-studio.js');
+  const line = source.match(/const knownLanguage = (.+);/)[1];
+  const knownLanguage = runInNewContext(line, { LANGUAGES });
+  assert.equal(knownLanguage('python'), 'python');
+  for (const name of ['constructor', '__proto__', 'ruby', undefined]) assert.equal(knownLanguage(name), undefined);
+  assert.match(source, /const next = knownLanguage\(wanted\);/);
 });
