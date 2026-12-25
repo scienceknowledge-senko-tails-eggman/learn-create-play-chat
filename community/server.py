@@ -58,6 +58,7 @@ AUDIO_BYTES = 3200
 AUDIO_TTL = 2
 COOKIE = "one_step_session"
 RUNTIME = ROOT / ".community"
+new_guests = speed_limits.NewGuests()
 captions = None
 
 SCHEMA = speed_limits.SCHEMA + """
@@ -628,6 +629,9 @@ class Handler(SimpleHTTPRequestHandler):
     def governance_service(self):
         return self.server.governance
 
+    def network_address(self):
+        return self.client_address[0]
+
     def json_body_limit(self, large_request):
         return uploads.MAX_REQUEST if large_request else 65536
 
@@ -699,6 +703,8 @@ class Handler(SimpleHTTPRequestHandler):
                 db.execute("BEGIN IMMEDIATE" if needs_write_lock else "BEGIN")
                 session = self.normalize_session(db)
                 status = 200
+                if session and needs_write_lock:
+                    speed_limits.count_route(db, session["id"], url.path, int(time.time()))
                 if url.path == "/api/account/login" and self.command == "POST" and session:
                     response, account, status = people.authenticate_legacy(db, data)
                     token = None
@@ -727,6 +733,7 @@ class Handler(SimpleHTTPRequestHandler):
                         name = session["name"]
                         user = session["id"]
                     else:
+                        new_guests.count(self.network_address(), int(time.time()))
                         token = secrets.token_urlsafe(32)
                         name = "Guest " + secrets.token_hex(2).upper()
                         user = secret_hash(token)
@@ -996,6 +1003,9 @@ class Handler(SimpleHTTPRequestHandler):
             self.json_response(503, {"error": "Terminal sign-in is temporarily unavailable."})
 
     def device_start(self, user):
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            speed_limits.count_route(db, user, "/api/account/device/start", int(time.time()))
         code, user_code, expires, interval = identity.device_start()
         with closing(self.connect()) as db, db:
             db.execute("BEGIN IMMEDIATE")

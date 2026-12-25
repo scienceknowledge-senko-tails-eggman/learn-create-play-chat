@@ -100,6 +100,10 @@ class HostedRequest(server.Handler):
     def governance_service(self):
         return governance
 
+    def network_address(self):
+        # Vercel writes this header itself, so a visitor cannot choose the first address.
+        return (self.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+
     def json_body_limit(self, large_request):
         return 4 * (MAX_UPLOAD // 3) + 65536 if large_request else super().json_body_limit(False)
 

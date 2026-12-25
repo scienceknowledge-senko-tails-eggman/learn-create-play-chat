@@ -18,6 +18,7 @@ The **Home** pillar is its own separate top-level section right before Learn. It
 ## Connected Backend Modules
 
 - `community/governance.py` — Proposals, voting, confirmation timers, and change history logs
+- `community/speed_limits.py` — How often one person can do something (used by the whole site)
 - `community/homepage_layouts.py` — Saved homepage section visibility and party sync
 - `community/feedback.py` — Public feedback submissions
 - `community/identity.py` & `community/people.py` — Sessions, profiles, and people directory
