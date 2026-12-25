@@ -3,7 +3,7 @@
  * What it does: Shows one proposed site change in the middle and the others around it, lets people signed in with GitHub vote and
  * confirm after the timer, holds a discussion under each change, and shows the public history.
  * The community decides: 10 approvals, or most of 3+ voters after 7 days. The owner can only
- * pause a change for safety, with a public reason.
+ * pause a change for safety, with a public reason. An approved steward can put a vote on hold for 24 hours.
  * Branch: main (Home pillar)
  * Connects to: /api/governance, /api/square/comments, ./api.js, ./i18n.js
  */
@@ -115,6 +115,7 @@ function mountGovernance(root) {
   let busyId = null;
   let finalizePending = false;
   let ownerToolsAreOpen = false;
+  let stewardToolsAreOpen = false;
   const openDetailsIds = new Set();
   const openCommentIds = new Set();
   // Comments and unsent drafts survive the regular refresh, which redraws every card.
@@ -189,10 +190,17 @@ function mountGovernance(root) {
     sessionReady = true;
   }
 
+  /* Drawing the votes again clears the line under the toolbar, so a problem is written after that. */
+  function redrawWith(problem) {
+    renderProposals();
+    if (problem) statusLine.textContent = problem;
+  }
+
   async function handleVote(proposal, desiredVote) {
     if (busyId) return;
     busyId = proposal.id;
     renderProposals();
+    let problem = '';
     try {
       await ensureSession();
       const nextVote = desiredVote === 'confirm'
@@ -206,43 +214,43 @@ function mountGovernance(root) {
         latestData.proposals = latestData.proposals.map((item) =>
           item.id === result.proposal.id ? result.proposal : item);
       }
-      statusLine.textContent = '';
       loadGovernance().catch(() => {});
     } catch (error) {
-      statusLine.textContent = error?.message || t('Could not record your vote right now.');
+      problem = error?.message || t('Could not record your vote right now.');
     } finally {
       busyId = null;
-      renderProposals();
+      redrawWith(problem);
     }
   }
 
-  async function handleOwnerBackup(proposal, decision) {
+  function handleOwnerBackup(proposal, decision) {
+    return sendPause(proposal, '/api/governance/owner', { decision }, decision === 'paused');
+  }
+
+  /* Sends an owner or steward decision. Pausing always needs a public reason. */
+  async function sendPause(proposal, path, choice, needsReason) {
     if (busyId) return;
     const reason = (pauseDrafts.get(proposal.id) || '').trim();
-    if (decision === 'paused' && !reason) {
+    if (needsReason && !reason) {
       statusLine.textContent = t('Write a public reason before pausing a change.');
       return;
     }
     busyId = proposal.id;
     renderProposals();
+    let problem = '';
     try {
       await ensureSession();
-      const result = await request('/api/governance/owner', {
-        proposalId: proposal.id,
-        decision,
-        reason,
-      });
+      const result = await request(path, { proposalId: proposal.id, reason, ...choice });
       pauseDrafts.delete(proposal.id);
       if (result?.proposal && latestData) {
         latestData.proposals = latestData.proposals.map((item) =>
           item.id === result.proposal.id ? result.proposal : item);
       }
-      statusLine.textContent = '';
     } catch (error) {
-      statusLine.textContent = error?.message || t('Could not update the owner backup controls.');
+      problem = error?.message || t('Could not update the owner backup controls.');
     } finally {
       busyId = null;
-      renderProposals();
+      redrawWith(problem);
     }
   }
 
@@ -257,15 +265,16 @@ function mountGovernance(root) {
   }
 
   async function sendComment(proposalId, path, payload) {
+    let problem = '';
     try {
       await ensureSession();
       const result = await request(path, payload);
       commentCache.set(proposalId, result.comments || []);
       if (path === '/api/square/comments') commentDrafts.delete(proposalId);
     } catch (error) {
-      statusLine.textContent = error?.message || t('Could not save your comment.');
+      problem = error?.message || t('Could not save your comment.');
     }
-    renderProposals();
+    redrawWith(problem);
   }
 
   function renderComments(proposal) {
@@ -438,7 +447,8 @@ function mountGovernance(root) {
     button.type = 'button';
     button.dataset.keepFocus = vote;
     button.setAttribute('aria-pressed', String(chosen));
-    button.disabled = !proposal.canVote || !latestData?.canVote || busyId === proposal.id;
+    const isAllowed = approves ? proposal.canApprove : proposal.canVote;
+    button.disabled = !isAllowed || !latestData?.canVote || Boolean(latestData.waitingNote) || busyId === proposal.id;
     const fill = makeElement('span', undefined, 'vote-btn-fill');
     fill.style.width = `${percent}%`;
     const mark = approves ? '✓' : '✕';
@@ -515,6 +525,34 @@ function mountGovernance(root) {
     return details;
   }
 
+  /* Approved moderation and security stewards can hold a vote for 24 hours when it looks abused. */
+  function renderStewardTools(proposal) {
+    const details = makeElement('details', undefined, 'proposal-owner');
+    details.open = stewardToolsAreOpen;
+    details.addEventListener('toggle', () => { stewardToolsAreOpen = details.open; });
+    const bar = makeElement('div', undefined, 'proposal-owner-bar');
+    const starting = !proposal.stewardHold;
+    if (starting) {
+      const label = makeElement('label', t('Write a public reason before pausing a change.'));
+      const reasonInput = makeElement('input');
+      reasonInput.type = 'text';
+      reasonInput.maxLength = 200;
+      reasonInput.value = pauseDrafts.get(proposal.id) || '';
+      reasonInput.addEventListener('input', () => pauseDrafts.set(proposal.id, reasonInput.value));
+      label.append(reasonInput);
+      bar.append(label);
+    }
+    const holdButton = makeElement('button', starting ? t('Pause for safety') : t('Lift safety pause'), 'tool-button');
+    holdButton.type = 'button';
+    holdButton.disabled = busyId === proposal.id;
+    holdButton.addEventListener('click', () => {
+      sendPause(proposal, '/api/governance/hold', { hold: starting }, starting).catch(() => {});
+    });
+    bar.append(holdButton);
+    details.append(makeElement('summary', t('Stewards')), bar);
+    return details;
+  }
+
   function renderOwnerTools(proposal) {
     const details = makeElement('details', undefined, 'proposal-owner');
     details.open = ownerToolsAreOpen;
@@ -551,6 +589,9 @@ function mountGovernance(root) {
     more.append(renderComments(proposal), renderVoteLog(proposal));
     if (latestData?.isOwner && proposal.githubState !== 'merged' && !proposal.finalOutcome) {
       more.append(renderOwnerTools(proposal));
+    }
+    if (!proposal.finalOutcome && (latestData?.canHold || (latestData?.isOwner && proposal.stewardHold))) {
+      more.append(renderStewardTools(proposal));
     }
     card.append(more);
     return card;
@@ -674,7 +715,8 @@ function mountGovernance(root) {
         : t('No active site changes yet. Submit a feature request or bug report in Feedback or open a GitHub PR to start a community vote.');
       return;
     }
-    statusLine.textContent = activeFilter === 'all' && !shown.some(isOpen) ? t('Nothing needs a vote right now. These are the newest changes.') : '';
+    const quietNote = activeFilter === 'all' && !shown.some(isOpen) ? t('Nothing needs a vote right now. These are the newest changes.') : '';
+    statusLine.textContent = latestData.waitingNote || quietNote;
     showVotes(shown);
     if (focused) root.querySelector(`[data-keep-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
