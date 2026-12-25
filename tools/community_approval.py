@@ -22,15 +22,16 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "community"))
-from governance import AI_PATTERNS, parse_proposal_marker  # noqa: E402
+from governance import AI_PATTERNS, parse_proposal_marker, without_comments  # noqa: E402
 
 API = "https://api.github.com"
 STATUS_CONTEXT = "Community approval"
 VOTES_URL = "https://learn-create-play-chat.vercel.app/#votes"
 WAITING_RULE = "needs 10 community approvals in Votes, or most of 3+ voters after 7 days."
 # Lines that name the tool that wrote a change. Only these are searched, so a normal
-# word like "cursor" in a title never marks a PR as AI-made.
-AI_CREDIT_LINE = re.compile(r"^\s*(co-authored-by:|generated with|made with|assisted-by:|written by|ai:)(.*)$",
+# word like "cursor" in a title never marks a PR as AI-made. The line may start with a bullet
+# or an emoji, like "- Made by: Claude Code" or "🤖 Generated with Claude Code".
+AI_CREDIT_LINE = re.compile(r"^[^\w\n]*(co-authored-by:|generated (?:with|by)|made (?:with|by)|assisted-by:|written by|ai:)(.*)$",
                             re.IGNORECASE | re.MULTILINE)
 AI_BOT_LOGINS = ("copilot", "devin-ai", "gemini-code-assist", "codex", "claude", "cursor", "jules", "sweep-ai")
 AI_EMAIL_PARTS = ("noreply@anthropic.com", "+claude@users.noreply.github.com", "copilot", "openai.com", "cursor")
@@ -57,7 +58,8 @@ def detect_ai(pull, commits):
     if any(part in author for part in AI_BOT_LOGINS):
         return find_ai_name(author) or "AI assistant"
 
-    credits = [match.group(2) for match in AI_CREDIT_LINE.finditer(body)]
+    # The hint in the PR template names AI tools too, so comments do not count.
+    credits = [match.group(2) for match in AI_CREDIT_LINE.finditer(without_comments(body))]
     for commit in commits:
         details = commit.get("commit", {})
         credits.extend(match.group(2) for match in AI_CREDIT_LINE.finditer(details.get("message", "")))
@@ -85,7 +87,16 @@ def parse_time(value):
     return datetime.fromisoformat(str(value).replace("Z", "+00:00")).timestamp()
 
 
-def decide(ai_name, proposal, last_commit_time, same_changes=False):
+def changed_since_approval(proposal, approved_at, last_commit_time, current_commit):
+    """True when the PR is no longer at the version that was approved."""
+    approved_commit = proposal.get("approvedHeadSha")
+    if approved_commit and current_commit:
+        return approved_commit != current_commit
+    # Votes did not save the version, so only the time is left. The author of a commit can choose its time.
+    return approved_at is not None and last_commit_time is not None and last_commit_time > approved_at
+
+
+def decide(ai_name, proposal, last_commit_time, same_changes=False, current_commit=None):
     """Return (state, description) for the commit status. States: success, pending, failure.
 
     same_changes is True when the PR changes exactly the same files in exactly the same way
@@ -102,8 +113,7 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False):
     if final == "denied":
         return "failure", "The community voted no."
     if final == "approved":
-        approved_at = parse_time(proposal.get("finalizedAt"))
-        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+        if changed_since_approval(proposal, parse_time(proposal.get("finalizedAt")), last_commit_time, current_commit):
             if same_changes:
                 return "success", "Approved by the community vote. Only main was brought in since."
             return "pending", "New commits came after the community vote. A new approval is needed."
@@ -111,8 +121,7 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False):
     if proposal.get("ownerDecision") == "backup":
         if int(proposal.get("rejections") or 0) > 0:
             return "pending", f"A community rejection cancelled the owner backup approval. {ai_name} change: {WAITING_RULE}"
-        approved_at = parse_time(proposal.get("ownerDecidedAt"))
-        if approved_at is not None and last_commit_time is not None and last_commit_time > approved_at:
+        if changed_since_approval(proposal, parse_time(proposal.get("ownerDecidedAt")), last_commit_time, current_commit):
             if same_changes:
                 return "success", "Owner backup approval, no community objections. Only main was brought in since."
             return "pending", "New commits came after the owner backup approval. A new approval is needed."
@@ -131,6 +140,21 @@ def call(method, url, token=None, payload=None):
     request = urllib.request.Request(url, data=data, method=method, headers=headers)
     with urllib.request.urlopen(request, timeout=30) as response:
         return json.loads(response.read() or b"null")
+
+
+PAGE_SIZE = 100
+
+
+def call_every_page(url, token):
+    """Read a whole GitHub list, 100 items at a time."""
+    items = []
+    page = 1
+    while True:
+        found = call("GET", f"{url}{'&' if '?' in url else '?'}per_page={PAGE_SIZE}&page={page}", token)
+        items.extend(found)
+        if len(found) < PAGE_SIZE:
+            return items
+        page += 1
 
 
 def load_proposals(site):
@@ -181,7 +205,7 @@ def has_same_changes(repository, token, pull, proposal):
 
 
 def check_pull(repository, token, pull, proposals, dry_run):
-    commits = call("GET", f"{API}/repos/{repository}/pulls/{pull['number']}/commits?per_page=100", token)
+    commits = call_every_page(f"{API}/repos/{repository}/pulls/{pull['number']}/commits", token)
     ai_name = detect_ai(pull, commits)
     commit_times = [parse_time((commit.get("commit", {}).get("committer") or {}).get("date")) for commit in commits]
     last_commit_time = max((time for time in commit_times if time is not None), default=None)
@@ -189,10 +213,11 @@ def check_pull(repository, token, pull, proposals, dry_run):
         state, description = "pending", "Could not read the live votes. Will check again soon."
     else:
         proposal = (proposals or {}).get(pull["number"])
-        state, description = decide(ai_name, proposal, last_commit_time)
+        current_commit = pull["head"]["sha"]
+        state, description = decide(ai_name, proposal, last_commit_time, current_commit=current_commit)
         if state == "pending" and description.startswith("New commits came after"):
             same = has_same_changes(repository, token, pull, proposal)
-            state, description = decide(ai_name, proposal, last_commit_time, same_changes=same)
+            state, description = decide(ai_name, proposal, last_commit_time, same_changes=same, current_commit=current_commit)
     print(f"PR #{pull['number']}: {state} - {description}")
     if not dry_run:
         call("POST", f"{API}/repos/{repository}/statuses/{pull['head']['sha']}", token, {
@@ -216,14 +241,20 @@ def main():
     if options.pull:
         pulls = [call("GET", f"{API}/repos/{repository}/pulls/{options.pull}", token)]
     else:
-        pulls = call("GET", f"{API}/repos/{repository}/pulls?state=open&per_page=100", token)
+        pulls = call_every_page(f"{API}/repos/{repository}/pulls?state=open", token)
     proposals = load_proposals(site)
+    failed = False
     for pull in pulls:
         # A PR named with --pull is checked even after it merges, so an approval given in
         # Votes after the merge still clears a status that was left pending.
         if pull.get("state") == "open" or options.pull:
-            check_pull(repository, token, pull, proposals, options.dry_run)
-    return 0
+            try:
+                check_pull(repository, token, pull, proposals, options.dry_run)
+            except (urllib.error.URLError, TimeoutError, ValueError) as error:
+                # One PR that cannot be checked must not stop the others. Without a status it cannot merge.
+                failed = True
+                print(f"PR #{pull['number']}: could not be checked - {error}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

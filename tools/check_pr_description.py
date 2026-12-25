@@ -12,8 +12,8 @@ import sys
 PILLAR_HEADING = "## Which pillar does this change?"
 GUIDELINES_HEADING = "## Guidelines followed"
 # A ticked Markdown checkbox, like "- [x] Home".
-TICKED_BOX = re.compile(r"^\s*[-*] \[[xX]\] ", re.MULTILINE)
-READ_AGENTS_ITEM = re.compile(r"^\s*[-*] \[[xX]\] Read `AGENTS\.md`", re.MULTILINE)
+TICKED_BOX = re.compile(r"^[ \t]*[-*] \[[xX]\] ", re.MULTILINE)
+READ_AGENTS_ITEM = re.compile(r"^[ \t]*[-*] \[[xX]\] Read `AGENTS\.md`", re.MULTILINE)
 
 
 def section(description, heading):

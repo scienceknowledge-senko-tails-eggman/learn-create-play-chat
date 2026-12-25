@@ -2,6 +2,7 @@
 import json
 import pathlib
 import sys
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -41,10 +42,25 @@ class PlainNamesTests(unittest.TestCase):
         found = {name for _, name in check_names.js_names(source) if check_names.is_cryptic(name)}
         self.assertEqual(found, {"btn", "el", "e", "s", "k", "p", "err"})
 
+    def test_javascript_reader_finds_one_name_before_an_arrow(self):
+        for source in ("run(async e => e.key);", "run(e => e.key);", "const go =e=> e;", "return e => e;"):
+            with self.subTest(source=source):
+                self.assertEqual([name for _, name in check_names.js_names(source) if name == "e"], ["e"])
+        self.assertEqual(list(check_names.js_names("functionName(first, second);")), [])
+
+    def test_huge_strange_code_is_read_quickly(self):
+        started = time.perf_counter()
+        for source in ("function " + " " * 20000, "a " * 20000, "(" * 20000):
+            self.assertEqual(list(check_names.js_names(source)), [])
+        self.assertLess(time.perf_counter() - started, 2)
+
     def test_python_reader_finds_arguments_and_loop_names(self):
         source = "def load(req, *, ctx=None):\n    for idx, row in enumerate([]):\n        pass\n"
         found = {name for _, name in check_names.python_names(source) if check_names.is_cryptic(name)}
         self.assertEqual(found, {"req", "ctx", "idx"})
+        source = "import numpy as np\nclass El:\n    pass\nrun = lambda *cb, **opts: 1\nmatch run:\n    case [e, *vals]:\n        pass\n"
+        found = {name for _, name in check_names.python_names(source) if check_names.is_cryptic(name)}
+        self.assertEqual(found, {"np", "El", "cb", "opts", "e", "vals"})
 
     def test_every_ai_entry_file_points_to_the_name_check(self):
         manifest = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))

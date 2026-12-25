@@ -1,5 +1,6 @@
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -66,6 +67,10 @@ class GovernanceTests(unittest.TestCase):
                 "## Guidelines followed\n- [x] Read AGENTS.md")
         self.assertEqual(governance.plain_summary(body), "What changed: Town Square Why: community")
         self.assertEqual(governance.plain_summary("Just a plain issue <!-- hidden -->"), "Just a plain issue")
+        self.assertEqual(governance.plain_summary("Kept <!-- one --> and <!-- never ends"), "Kept  and <!-- never ends")
+        started = time.perf_counter()
+        governance.plain_summary("<!--" * 16000)
+        self.assertLess(time.perf_counter() - started, 1)
 
     def test_proposal_marker_respects_privacy(self):
         marker = governance.format_proposal_marker("ai", requester_name="secret_user", ai_name="Claude", kind="feature")
@@ -245,6 +250,22 @@ class GovernanceTests(unittest.TestCase):
             self.service.owner_action(self.db, "owner-1", {"proposalId": proposal["id"], "decision": "backup"},
                                       now=start_time + 40)
         self.assertEqual(caught.exception.status, 409)
+
+    def test_a_rejection_that_cancels_a_backup_starts_the_approval_check(self):
+        self._create_owner()
+        for index in range(2):
+            self._create_user(f"voter-{index}", f"Voter {index}", handle=f"voter{index}", github_id=f"90{index}")
+        governance.insert_local_proposal(self.db, "gh-pr-5", title="T", summary="S", kind="bug", requester="sam",
+                                         ai_name="Claude", privacy="both", detail="New")
+        self.db.commit()
+        self.service.owner_action(self.db, "owner-1", {"proposalId": "gh-pr-5", "decision": "backup"})
+        with mock.patch.object(self.service, "request_approval_check") as check:
+            for voter, vote, expected in (
+                ("voter-0", "approve", 0), ("voter-0", "reject", 1), ("voter-1", "reject", 1),
+                ("voter-0", "clear", 1), ("voter-1", "clear", 2),
+            ):
+                self.service.cast_vote(self.db, voter, {"proposalId": "gh-pr-5", "vote": vote})
+                self.assertEqual(check.call_count, expected, (voter, vote))
 
     def test_owner_backup_cannot_change_a_decided_vote(self):
         start_time = 1_800_000_000
