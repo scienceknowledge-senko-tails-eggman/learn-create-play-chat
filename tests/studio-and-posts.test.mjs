@@ -119,6 +119,24 @@ test('two people edit different blocks without undoing each other', async (conte
   people.forEach((person) => person.postRoom.disconnect());
 });
 
+test('a guest who was only watching can still share edits later', async (context) => {
+  const load = await flatSite(context);
+  const { postRoom, postChanged, shareComposer } = await load('composer-room.js');
+  const doc = new Y.Doc();
+  const post = { kind: 'post', subject: '', topic: 'Mine', blocks: [] };
+  const wait = () => new Promise((resolve) => { setTimeout(resolve, 400); });
+  postRoom.connect({ doc, host: false });
+  shareComposer({ post, files: { get() {} }, setRoom() {}, receive() {} });
+  postChanged();
+  await wait();
+  assert.equal(doc.getMap('post').size, 0, 'watching never changes the shared post');
+  postRoom.setEditable(true);
+  postChanged();
+  await wait();
+  assert.equal(doc.getMap('post').get('topic'), 'Mine');
+  postRoom.disconnect();
+});
+
 test('files are saved in groups that fit one request', async (context) => {
   const { bitsToFit, groupFiles } = await (await flatSite(context))('composer.js');
   assert.deepEqual(groupFiles([{ size: 2 }, { size: 2 }, { size: 1 }], 3).map((group) => group.length), [1, 2]);

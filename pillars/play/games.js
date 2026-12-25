@@ -360,6 +360,9 @@ function solitaireController(challenge) {
   let selected = null;
   let player = 1;
   let playMode = 'solo';
+  // The card that gets the keyboard focus after the next draw, for example "column-3-5".
+  let focusTarget = null;
+  const cardPlace = ({ kind, column, index }) => (kind === 'waste' ? kind : [kind, column, index].join('-'));
 
   const instance = {
     modes: { solo: 'Play on your own', local: 'Two players on this device', computer: 'Play with computer hints' },
@@ -391,10 +394,14 @@ function solitaireController(challenge) {
     },
     share: () => 'solitaire=' + seed,
     render() {
+      // Drawing the table again removes the button that had the focus, so keyboard players get it back below.
+      const focusedCard = focusTarget || (board.contains(document.activeElement) && document.activeElement.dataset.card);
+      focusTarget = null;
       const frame = element('div', 'solitaire-board');
       frame.dir = 'ltr';
       const top = element('div', 'card-piles');
       const stock = button(cards.stock.length ? String(cards.stock.length) : '↻', 'card stock', () => act({ draw: true }));
+      stock.dataset.card = 'stock';
       stock.setAttribute('aria-label', t(cards.stock.length ? 'Draw a card' : 'Recycle the stock'));
       top.append(stock);
       const waste = { kind: 'waste', index: cards.waste.length - 1 };
@@ -417,6 +424,7 @@ function solitaireController(challenge) {
       }
       frame.append(top, columns);
       board.replaceChildren(frame);
+      if (focusedCard) (frame.querySelector(`[data-card="${focusedCard}"]:enabled`) || stock).focus({ preventScroll: true });
       const remaining = 52 - cards.foundations.reduce((total, column) => total + column.length, 0);
       if (!remaining) announce('Deal completed in {count} moves.', { count: cards.moves });
       else if (playMode === 'local') announce('Player {player} to play.', { player });
@@ -430,6 +438,7 @@ function solitaireController(challenge) {
     const face = card?.up;
     const tile = button(face ? (rankLabels[card.rank] || card.rank) + suitGlyphs[card.suit] : symbol,
       'card', () => choose(position));
+    tile.dataset.card = cardPlace(position);
     tile.setAttribute('aria-label', face ? t('{rank} of {suit}', {
       rank: rankLabels[card.rank] || card.rank, suit: t(suitLabels[card.suit]),
     }) : empty);
@@ -451,6 +460,11 @@ function solitaireController(challenge) {
     previous.push(snapshot);
     selected = null;
     if (playMode === 'local') player = 3 - player;
+    // The focus follows a moved card to the end of its new pile.
+    if (board.contains(document.activeElement) && plan.destination) {
+      const { destination } = plan;
+      focusTarget = cardPlace({ ...destination, index: pile(cards, destination).length - 1 });
+    }
     instance.render();
     return true;
   }

@@ -281,3 +281,43 @@ test('the online list keeps its buttons while it refreshes', () => {
   assert.equal(document.activeElement.dataset.choice, 'anonymous', 'the new button gets the focus back');
   assert.ok(panel.contains(document.activeElement));
 });
+
+test('a voice room waits longer after each failed try', async () => {
+  const source = read('chat/voice.js');
+  const waits = [];
+  const context = { setTimeout: (action, wait) => { waits.push(wait); } };
+  runInNewContext(source.slice(source.indexOf('const POLL_MS')).replace('export class VoiceRoom', 'VoiceRoom = class'), context);
+  let isOffline = true;
+  const answer = { peers: [], frames: [], cameras: [], captions: [] };
+  const callbacks = { connectionError: ignore, participants: ignore, cameras: ignore, captions: ignore };
+  const room = new context.VoiceRoom(async () => { if (isOffline) throw new Error('offline'); return answer; }, callbacks);
+  for (let i = 0; i < 8; i++) await room.poll();
+  assert.ok(waits.every((wait, i) => i === 0 || wait >= waits[i - 1]));
+  assert.equal(waits.at(-1), 5000);
+  isOffline = false;
+  await room.poll();
+  assert.equal(waits.at(-1), 115);
+});
+
+test('drawing on the whiteboard does not repaint the finished marks', () => {
+  const source = read('create/board.js');
+  let paintedMarks = 0;
+  let boardOptions;
+  const context = {
+    BOARD_WIDTH: 1600, BOARD_HEIGHT: 1000, t: text => text,
+    document: { createElement: () => ({ setAttribute: ignore, addEventListener: ignore, getContext: () => ({ drawImage: ignore }) }) },
+    paintBoard(canvas, marks) { paintedMarks += marks.length; }, paintMark() { paintedMarks += 1; },
+    createBrushes(options) { boardOptions = options; return {}; },
+  };
+  runInNewContext(source.slice(source.indexOf('/* A full whiteboard editor.')).replace('export ', ''), context);
+  const marks = Array.from({ length: 500 }, (_, i) => ({ id: i }));
+  context.createBoardEditor({ append: ignore }, { marks, onChange: ignore });
+  assert.equal(paintedMarks, 500);
+  for (let i = 0; i < 10; i++) boardOptions.onPreview({ id: 'new' });
+  assert.equal(paintedMarks, 510, 'only the new line is drawn while drawing');
+  boardOptions.onPreview(null);
+  boardOptions.setMarks([...marks, { id: 'new' }]);
+  assert.equal(paintedMarks, 511);
+  boardOptions.setMarks(marks.slice(1));
+  assert.equal(paintedMarks, 1010, 'removing a mark paints the board again');
+});

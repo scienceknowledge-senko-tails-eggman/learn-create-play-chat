@@ -52,6 +52,15 @@ class TownSquareTests(unittest.TestCase):
             town_square.add_idea(self.db, guest, {"title": "Dark mode", "body": "Please"})
         self.assertEqual(caught.exception.status, 403)
 
+    def test_changing_steward_roles_keeps_the_note(self):
+        steward = self.add_person("steward")
+        town_square.join_stewards(self.db, steward, {"roles": ["welcome"], "note": "Evenings"})
+        self.assertEqual(town_square.overview(self.db, steward, {})["me"]["note"], "Evenings")
+        town_square.join_stewards(self.db, steward, {"roles": ["welcome", "moderation"]})
+        self.assertEqual(town_square.overview(self.db, steward, {})["me"]["note"], "Evenings")
+        town_square.join_stewards(self.db, steward, {"roles": ["welcome"], "note": ""})
+        self.assertEqual(town_square.overview(self.db, steward, {})["me"]["note"], "")
+
     def test_five_supporters_turn_an_idea_into_a_vote(self):
         author = self.add_person("author")
         ideas = town_square.add_idea(self.db, author, {"title": "Add a quiet room", "body": "No music, no voice."})["ideas"]

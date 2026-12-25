@@ -22,6 +22,9 @@ async function cameraImage(canvas) {
 
 const SAMPLE_RATE = 16000;
 
+const POLL_MS = 115;
+const LONGEST_WAIT_MS = 5000;
+
 export class VoiceRoom {
   constructor(request, callbacks) {
     this.request = request;
@@ -35,6 +38,7 @@ export class VoiceRoom {
     this.timer = null;
     this.active = true;
     this.sending = 0;
+    this.failedPolls = 0;
   }
 
   async join(room) {
@@ -83,6 +87,7 @@ export class VoiceRoom {
         peer: this.peer, after: this.after, cameraAfter: this.cameraAfter, captionAfter: this.captionAfter,
       });
       if (!this.active) return;
+      this.failedPolls = 0;
       const { peers, frames, cameras, captions, partial } = result;
       this.after = result.cursor;
       this.cameraAfter = result.cameraCursor;
@@ -101,9 +106,12 @@ export class VoiceRoom {
         this.callbacks.expired(error.message);
         return;
       }
+      this.failedPolls += 1;
       this.callbacks.connectionError();
     } finally {
-      if (this.active) this.timer = setTimeout(() => this.poll(), 115);
+      // While the connection is down, wait twice as long after each try.
+      const wait = Math.min(POLL_MS * 2 ** this.failedPolls, LONGEST_WAIT_MS);
+      if (this.active) this.timer = setTimeout(() => this.poll(), wait);
     }
   }
 

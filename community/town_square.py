@@ -104,6 +104,11 @@ def steward_roles(db, user):
     return row["roles"].split(",") if row else []
 
 
+def steward_note(db, user):
+    row = db.execute("SELECT note FROM square_stewards WHERE user = ?", (user,)).fetchone()
+    return row["note"] if row else ""
+
+
 def is_owner(db, user):
     return governance.Governance(None).is_owner(db, user)
 
@@ -230,6 +235,7 @@ def overview(db, user, data):
         "me": {
             "github": has_github,
             "roles": roles,
+            "note": steward_note(db, user) if roles else "",
         },
     }
 
@@ -341,7 +347,8 @@ def join_stewards(db, user, data):
     roles = data.get("roles")
     if not isinstance(roles, list) or not roles or any(role not in STEWARD_ROLES for role in roles):
         raise ApiError(400, "Choose at least one steward role.")
-    note = str(data.get("note") or "").strip()[:200]
+    # Changing only the roles keeps the note that was saved before.
+    note = str(data.get("note") or "").strip()[:200] if "note" in data else steward_note(db, user)
     db.execute("""
         INSERT INTO square_stewards (user, label, roles, note, created) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(user) DO UPDATE SET label = excluded.label, roles = excluded.roles, note = excluded.note

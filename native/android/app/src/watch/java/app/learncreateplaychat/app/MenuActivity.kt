@@ -26,6 +26,7 @@ import android.widget.TextView
 import android.window.OnBackInvokedDispatcher
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 import java.net.URLEncoder
 import java.util.concurrent.Executors
 import kotlin.math.abs
@@ -45,6 +46,8 @@ class MenuActivity : Activity() {
     private var roster = JSONObject()
     private var peopleButton: Button? = null
     private val checkInAgain = Runnable { checkIn() }
+    /** Asks for new messages while a chat room is showing. */
+    private var chatRefresh: Runnable? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -73,12 +76,15 @@ class MenuActivity : Activity() {
         isOpen = true
         network.execute { site.startVisit() }
         checkIn()
+        // Chat stops asking while the watch sleeps, so start it again.
+        chatRefresh?.run()
     }
 
     override fun onStop() {
         super.onStop()
         isOpen = false
         screenThread.removeCallbacks(checkInAgain)
+        chatRefresh?.let(screenThread::removeCallbacks)
         network.execute { runCatching { site.leave() } }
     }
 
@@ -97,6 +103,8 @@ class MenuActivity : Activity() {
 
     private fun redraw() {
         screenNumber += 1
+        chatRefresh?.let(screenThread::removeCallbacks)
+        chatRefresh = null
         column.removeAllViews()
         screens.last()()
         page.scrollTo(0, 0)
@@ -299,15 +307,11 @@ class MenuActivity : Activity() {
         }
 
         fun refresh() {
-            val again = {
-                val shown = screenNumber
-                screenThread.postDelayed({ if (shown == screenNumber && isOpen) refresh() }, CHAT_REFRESH_MILLISECONDS)
-            }
             val address = "/api/messages?room=${URLEncoder.encode(roomId, "UTF-8")}&after=$newest"
-            ask({ JSONObject(site.load(address)) }, failed = { problem.text = it; again() }) { answer ->
+            ask({ JSONObject(site.load(address)) }, failed = { problem.text = it; refreshChatLater() }) { answer ->
                 problem.text = ""
                 // A full answer means that more messages are waiting.
-                if (add(answer) == MESSAGES_PER_ANSWER) refresh() else again()
+                if (add(answer) == MESSAGES_PER_ANSWER) refresh() else refreshChatLater()
             }
         }
 
@@ -326,7 +330,15 @@ class MenuActivity : Activity() {
                 add(answer)
             }
         }
+        chatRefresh = Runnable { refresh() }
         refresh()
+    }
+
+    private fun refreshChatLater() {
+        val refresh = chatRefresh ?: return
+        // Only one refresh may wait at a time, also when the watch wakes up during a slow answer.
+        screenThread.removeCallbacks(refresh)
+        if (isOpen) screenThread.postDelayed(refresh, CHAT_REFRESH_MILLISECONDS)
     }
 
     private fun showLessons() {
@@ -386,18 +398,31 @@ class MenuActivity : Activity() {
         ask({ JSONObject(site.load("/api/account/device/start", JSONObject())) }) { start ->
             words(t("On your phone, open github.com/login/device and type:"))
             words(start.getString("userCode"), bold = true)
-            waitForSignIn(start.getString("state"), start.getLong("interval"))
+            val endsAt = System.currentTimeMillis() + start.getLong("expiresIn") * 1000
+            waitForSignIn(start.getString("state"), start.getLong("interval"), endsAt)
         }
     }
 
-    private fun waitForSignIn(state: String, seconds: Long) {
+    private fun waitForSignIn(state: String, seconds: Long, endsAt: Long) {
         val shown = screenNumber
         screenThread.postDelayed({
             if (shown != screenNumber || isDestroyed) return@postDelayed
+            if (System.currentTimeMillis() > endsAt) {
+                showProblem(t("That code expired. Try again."))
+                return@postDelayed
+            }
             val question = JSONObject().put("state", state).put("app", true)
-            ask({ JSONObject(site.load("/api/account/device/poll", question)) }) { answer ->
+            ask({
+                try {
+                    JSONObject(site.load("/api/account/device/poll", question))
+                } catch (problem: IOException) {
+                    // The code is still good after a short connection problem, so keep waiting.
+                    if (!isPassingProblem(problem)) throw problem
+                    JSONObject().put("pending", true)
+                }
+            }) { answer ->
                 if (answer.getBoolean("pending")) {
-                    waitForSignIn(state, answer.optLong("interval", seconds).coerceAtLeast(1))
+                    waitForSignIn(state, answer.optLong("interval", seconds).coerceAtLeast(1), endsAt)
                 } else {
                     screens.removeLast()
                     redraw()

@@ -1116,6 +1116,7 @@ def main():
         db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + town_square.SCHEMA + homepage_layouts.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         governance.migrate(db)
+        themes.migrate(db)
         guest_cleanup.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
         db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")

@@ -502,8 +502,10 @@ export function buildCustomColorBuilder() {
     };
     if (colorCount >= 4) detail.secondary = secondaryP.input.value;
     if (colorCount >= 5) detail.extra = extraP.input.value;
-    window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', { detail }));
-    status.textContent = t('Your custom colors are now active!');
+    // theme.js cancels this event when the list of saved themes is full.
+    const wasSaved = window.dispatchEvent(new CustomEvent('lcpc:apply-custom-theme', { detail, cancelable: true }));
+    status.textContent = t('Your custom colors are now active!')
+      + (wasSaved ? '' : ' ' + t('You can save up to 12 custom themes. Delete one to make room.'));
   });
 
   const moreButton = document.createElement('button');

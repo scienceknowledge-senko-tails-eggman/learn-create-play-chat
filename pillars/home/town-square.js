@@ -304,6 +304,7 @@ function mountTownSquare(root) {
     const noteLabel = makeElement('label', t('When you are around, or anything else (optional)'));
     const noteInput = makeElement('input');
     noteInput.maxLength = 200;
+    noteInput.value = square.me.note || '';
     noteLabel.append(noteInput);
     const saveButton = makeElement('button', mine.size ? t('Update my steward roles') : t('Become a steward'), 'primary');
     saveButton.type = 'submit';

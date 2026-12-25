@@ -8,12 +8,52 @@
  */
 
 const RUN_LIMIT_MS = 20000;
+// How long to wait after the last line or timer, so finished promises and their errors still arrive.
+const QUIET_MS = 20;
+// A program that prints without end waits a little between groups of messages, so the page stays usable.
+// python-worker.js has the same two numbers.
+const GROUP_SIZE = 200;
+const GROUP_MS = 50;
 
 // The helpers JavaScript code can use: print(), input(), and draw.*.
 function javascriptPrelude(answers) {
   return `
 const lcpcAnswers = ${JSON.stringify(answers)};
-const lcpcSend = (kind, details) => postMessage({ kind, ...details });
+let lcpcGroupStart = 0;
+let lcpcGroupCount = 0;
+const lcpcSend = (kind, details) => {
+  if (performance.now() - lcpcGroupStart > ${GROUP_MS}) { lcpcGroupStart = performance.now(); lcpcGroupCount = 0; }
+  if (++lcpcGroupCount > ${GROUP_SIZE}) {
+    while (performance.now() - lcpcGroupStart <= ${GROUP_MS}) { /* Let the page catch up. */ }
+    lcpcGroupStart = performance.now();
+    lcpcGroupCount = 1;
+  }
+  postMessage({ kind, ...details });
+};
+// The program is finished when its code has run and no timers are left.
+const lcpcTimers = new Set();
+const lcpcWait = self.setTimeout.bind(self);
+const lcpcRepeat = self.setInterval.bind(self);
+const lcpcStopTimer = self.clearTimeout.bind(self);
+const lcpcFinishWhenQuiet = () => lcpcWait(() => { if (!lcpcTimers.size) lcpcSend('done', {}); }, ${QUIET_MS});
+self.setTimeout = (action, wait, ...values) => {
+  const timer = lcpcWait(() => {
+    lcpcTimers.delete(timer);
+    lcpcFinishWhenQuiet();
+    action(...values);
+  }, wait);
+  lcpcTimers.add(timer);
+  return timer;
+};
+self.setInterval = (action, wait, ...values) => {
+  const timer = lcpcRepeat(() => action(...values), wait);
+  lcpcTimers.add(timer);
+  return timer;
+};
+self.clearTimeout = self.clearInterval = timer => {
+  lcpcStopTimer(timer);
+  if (lcpcTimers.delete(timer)) lcpcFinishWhenQuiet();
+};
 const lcpcFormat = value => typeof value === 'string' ? value : (() => { try { return JSON.stringify(value); } catch { return String(value); } })();
 const print = (...values) => lcpcSend('print', { text: values.map(lcpcFormat).join(' ') });
 const input = (question = '') => { if (question) print(question); return lcpcAnswers.length ? lcpcAnswers.shift() : ''; };
@@ -32,7 +72,7 @@ self.addEventListener('unhandledrejection', event => lcpcSend('error', { text: S
 }
 
 function runJavaScript(code, answers, handlers) {
-  const source = `${javascriptPrelude(answers)}\ntry {\n${code}\n} catch (error) { lcpcSend('error', { text: String(error) }); }\nlcpcSend('done', {});`;
+  const source = `${javascriptPrelude(answers)}\ntry {\n${code}\n} catch (error) { lcpcSend('error', { text: String(error) }); }\nlcpcFinishWhenQuiet();`;
   const address = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
   const worker = new Worker(address);
   URL.revokeObjectURL(address);
@@ -70,6 +110,7 @@ function startPython(onStatus) {
 }
 
 // Runs code and calls handlers.onPrint, onError, onDraw, and onDone. Returns a stop function.
+// onDone gets { stopped: true } when the code was stopped before it finished.
 export function runCode(language, code, answers, handlers) {
   let finished = false;
   let worker = null;
@@ -84,13 +125,15 @@ export function runCode(language, code, answers, handlers) {
     }, RUN_LIMIT_MS);
   }
 
-  function finish() {
+  function finish(stopped = false) {
     if (finished) return;
     finished = true;
     clearTimeout(timer);
     // The Python worker stays loaded for the next run, so stop listening to it.
     worker?.removeEventListener('message', listen);
-    handlers.onDone();
+    // Each JavaScript run has its own worker, so close it instead of leaving it running.
+    if (language === 'javascript') worker?.terminate();
+    handlers.onDone({ stopped });
   }
 
   function listen(event) {
@@ -105,10 +148,10 @@ export function runCode(language, code, answers, handlers) {
     if (worker) worker.terminate();
     // A stopped Python worker has to load again next time.
     if (worker && worker === pythonWorker) pythonWorker = null;
-    finish();
+    finish(true);
   }
 
-  const errorHandlers = { ...handlers, onDone: finish };
+  const errorHandlers = { ...handlers, onDone: () => finish() };
   if (language === 'javascript') {
     worker = runJavaScript(code, answers, errorHandlers);
     worker.addEventListener('message', listen);

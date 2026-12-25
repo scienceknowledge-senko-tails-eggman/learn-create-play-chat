@@ -244,6 +244,10 @@ def change_theme(db, user, data):
                 if not isinstance(value, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", value):
                     raise ApiError(400, "Choose valid theme colors.")
                 palette[key] = value
+            for key in ("secondary", "extra"):
+                value = theme.get(key)
+                if isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+                    palette[key] = value
         else:
             raise ApiError(400, "Choose a valid theme.")
         db.execute("""

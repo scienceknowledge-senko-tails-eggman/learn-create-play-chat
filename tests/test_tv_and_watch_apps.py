@@ -44,6 +44,25 @@ class TvAndWatchAppTests(unittest.TestCase):
         wear = int(re.search(r"CHECK_IN_MILLISECONDS = ([\d_]+)", APPS["Wear OS"]).group(1)) / 1000
         self.assertLess(max(apple, wear) * 2, people.PRESENT)
 
+    def test_watch_apps_keep_waiting_through_short_connection_problems(self):
+        # Sign-in goes on after a lost connection, and stops when the code runs out.
+        self.assertIn("if (!isPassingProblem(problem)) throw problem", APPS["Wear OS"])
+        self.assertIn("catch let problem as SiteError where problem.isPassing", APPS["Apple"])
+        self.assertIn("catch let problem as URLError where problem.code != .cancelled", APPS["Apple"])
+        for source in APPS.values():
+            self.assertIn('t("That code expired. Try again.")', source)
+        # Chat on Wear OS starts again when the screen turns on.
+        on_start = APPS["Wear OS"].split("override fun onStart()", 1)[1].split("override fun", 1)[0]
+        self.assertIn("chatRefresh?.run()", on_start)
+
+    def test_the_android_app_survives_low_memory_and_keeps_file_names(self):
+        source = (ROOT / "native/android/app/src/main/java/app/learncreateplaychat/app/MainActivity.kt").read_text()
+        self.assertIn("override fun onRenderProcessGone", source)
+        self.assertIn("name: link.download", source)
+        # The site's security rules block fetch for files made in the page.
+        self.assertIn("window.lcpcPageFiles.get($safeUrl)", source)
+        self.assertIn("saveFile(name, ", source)
+
     def test_new_devices_have_their_own_name_in_the_roster(self):
         badge = (ROOT / "pillars/shared/device-badge.js").read_text()
         db = sqlite3.connect(":memory:")

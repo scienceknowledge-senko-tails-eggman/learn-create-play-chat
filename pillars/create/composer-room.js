@@ -53,9 +53,10 @@ async function smallPicture(blob) {
 }
 
 function push() {
-  if (!room || !composer || !(room.host || room.editable)) return;
+  if (!room) return;
   clearTimeout(room.timer);
   room.timer = 0;
+  if (!composer || !(room.host || room.editable)) return;
   const { doc, map, known } = room;
   const next = postRecords(composer.post);
   // Only what changed here is sent. Everything else keeps what the others wrote.
@@ -123,7 +124,7 @@ export function shareComposer(next) {
   if (composer && room?.host) push();
 }
 export function postChanged() {
-  if (room && !room.timer) room.timer = setTimeout(push, WAIT_MS);
+  if (room && !room.timer && (room.host || room.editable)) room.timer = setTimeout(push, WAIT_MS);
 }
 export function onSharedPost(action) { openShared = action; }
 export const isGuest = () => Boolean(room && !room.host);

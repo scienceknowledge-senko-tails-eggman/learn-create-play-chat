@@ -90,6 +90,9 @@ const legacyAliases = {
 const original = { id: 'original' };
 const storageKey = 'lcpc:themes';
 const colors = ['canvas', 'surface', 'accent'];
+// Look Studio can add these two. This dialog has no fields for them, but keeps them.
+const optionalColors = ['secondary', 'extra'];
+const MAX_CUSTOM_THEMES = 12;
 const html = document.documentElement;
 if (!document.querySelector('[data-accessibility="high-contrast"]')) {
   try { html.toggleAttribute('data-high-contrast', localStorage.getItem('one-step:accessibility:high-contrast') === 'on'); }
@@ -120,7 +123,7 @@ function readPreferences() {
 
 const saved = readPreferences();
 let personal = validTheme(saved.personal) || original;
-let customs = (Array.isArray(saved.customs) ? saved.customs : []).slice(0, 12)
+let customs = (Array.isArray(saved.customs) ? saved.customs : []).slice(0, MAX_CUSTOM_THEMES)
   .map(validTheme).filter(value => value?.id === 'custom');
 const rooms = new Map();
 let editing;
@@ -130,6 +133,7 @@ let libraryId;
 let draftId;
 let savingLibrary = false;
 let editorVersion = 0;
+let keptColors = {};
 
 function persist() {
   try { localStorage.setItem(storageKey, JSON.stringify({ personal, customs })); }
@@ -302,6 +306,8 @@ function show(theme, option = optionFor(theme)) {
   find('custom').hidden = !editing;
   find('delete').hidden = !customs.some(item => optionFor(item) === option);
   name.value = theme.id === 'custom' ? theme.name : '';
+  keptColors = theme.id === 'custom'
+    ? Object.fromEntries(optionalColors.filter(key => theme[key]).map(key => [key, theme[key]])) : {};
   for (const key of colors) colorFields[key].value = paletteFor(theme)[key];
   paintTheme(preview, paletteFor(theme));
 }
@@ -313,7 +319,7 @@ function selection() {
 }
 
 function selectedColors() {
-  return Object.fromEntries(colors.map(key => [key, colorFields[key].value]));
+  return { ...keptColors, ...Object.fromEntries(colors.map(key => [key, colorFields[key].value])) };
 }
 
 function report(message) { status.textContent = t(message); }
@@ -356,7 +362,7 @@ for (const field of Object.values(colorFields)) field.addEventListener('input', 
 find('save').addEventListener('click', () => {
   const theme = selection();
   if (!theme || theme.id !== 'custom') return;
-  if (customs.length >= 12 && !customs.some(item => item.name === theme.name)) {
+  if (customs.length >= MAX_CUSTOM_THEMES && !customs.some(item => item.name === theme.name)) {
     report('You can save up to 12 custom themes. Delete one to make room.');
     return;
   }
@@ -456,21 +462,18 @@ roomClear.addEventListener('click', () => applyForRoom(null, 'Everyone is back t
 window.addEventListener('lcpc:select-theme-preset', event => {
   const id = event?.detail?.id;
   if (typeof id !== 'string' || !Object.hasOwn(presets, id)) return;
-  personal = { id };
-  persist();
-  refresh();
-  window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id } }));
+  applyPersonalTheme({ id });
 });
 
 window.addEventListener('lcpc:apply-custom-theme', event => {
   const detail = event?.detail;
   const candidate = validTheme({ id: 'custom', ...detail });
   if (!candidate) return;
-  personal = candidate;
-  customs = [candidate, ...customs.filter(item => item.name.toLowerCase() !== candidate.name.toLowerCase())].slice(0, 12);
-  persist();
-  refresh();
-  window.dispatchEvent(new CustomEvent('lcpc:theme-changed', { detail: { id: 'custom' } }));
+  const others = customs.filter(item => item.name.toLowerCase() !== candidate.name.toLowerCase());
+  // A full list keeps every saved theme. Cancelling the event tells custom-look.js that this one was not saved.
+  if (others.length >= MAX_CUSTOM_THEMES) event.preventDefault();
+  else customs = [candidate, ...others];
+  applyPersonalTheme(candidate);
 });
 
 window.addEventListener('lcpc:open-theme-dialog', () => button.click());

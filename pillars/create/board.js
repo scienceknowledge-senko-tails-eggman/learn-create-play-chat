@@ -293,10 +293,24 @@ export function createBoardEditor(root, { marks = [], onChange }) {
   canvas.setAttribute('role', 'application');
   canvas.setAttribute('aria-label', t('Whiteboard. Draw here, or move with the arrow keys and press Enter to start and finish a line.'));
   let showSpot = false;
+  // Finished marks stay on their own picture, so drawing a new line does not draw all the old ones again.
+  const finished = document.createElement('canvas');
+  finished.width = BOARD_WIDTH;
+  finished.height = BOARD_HEIGHT;
+  let finishedMarks = null;
+  function paintFinished() {
+    if (finishedMarks === saved) return;
+    const hasOneMore = finishedMarks?.length === saved.length - 1 && finishedMarks.every((mark, i) => mark === saved[i]);
+    if (hasOneMore) paintMark(finished.getContext('2d'), saved.at(-1));
+    else paintBoard(finished, saved);
+    finishedMarks = saved;
+  }
   function paintNow() {
-    paintBoard(canvas, preview ? [...saved, preview] : saved);
-    if (!showSpot) return;
+    paintFinished();
     const context = canvas.getContext('2d');
+    context.drawImage(finished, 0, 0);
+    if (preview) paintMark(context, preview);
+    if (!showSpot) return;
     context.strokeStyle = '#2f5bff';
     context.lineWidth = 4;
     context.beginPath();

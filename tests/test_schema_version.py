@@ -17,8 +17,8 @@ sys.path.insert(0, str(COMMUNITY))
 
 # When you change the database tables: bump SCHEMA_VERSION in community/vercel_db.py,
 # then set both values below to the new version and the fingerprint this test prints.
-EXPECTED_VERSION = 16
-EXPECTED_FINGERPRINT = "f796a195ab422e4d"
+EXPECTED_VERSION = 17
+EXPECTED_FINGERPRINT = "b2df57db706e505e"
 
 
 def load_vercel_db():
@@ -38,6 +38,7 @@ def schema_fingerprint(vercel_db):
     db.executescript(vercel_db.APP_SCHEMA)
     vercel_db.server.uploads.migrate(db)
     vercel_db.server.governance.migrate(db)
+    vercel_db.server.themes.migrate(db)
     tables = [row["name"] for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")]
     columns = [f"{table}.{row['name']}" for table in tables
                for row in db.execute(f"PRAGMA table_info({table})")]
