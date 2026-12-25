@@ -352,24 +352,63 @@ class GovernanceTests(unittest.TestCase):
             self._vote(voter, {"id": "gh-pr-7"}, "approve", 1_800_000_000)
         self.service.finalize_due(self.db, now=1_800_000_400)
 
-    def test_a_pull_request_that_changes_after_approval_gets_a_new_vote(self):
+    CHANGED = {"first": [{"filename": "a.js", "sha": "1"}], "second": [{"filename": "a.js", "sha": "2"}]}
+
+    def test_a_pull_request_that_changes_after_approval_gets_new_approvals(self):
         self._approve_pull()
-        one, other = [{"filename": "a.js", "sha": "1"}], [{"filename": "a.js", "sha": "2"}]
-        saved, checks = self._sync_pull("second", {"first": one, "second": other})
-        self.assertIsNone(saved["final_outcome"])
-        self.assertIsNone(saved["approved_head_sha"])
-        self.assertEqual(checks, 1)
+        saved, checks = self._sync_pull("second", self.CHANGED)
+        self.assertEqual((saved["final_outcome"], saved["approved_head_sha"], checks), (None, None, 1))
         started = saved["round_started"]
         # Three new votes are not enough yet: the 7 days start again too.
         for number in range(3):
             card = self._vote(f"voter-{number}", saved, "approve", started + 60)
         self.assertEqual((card["approvals"], card["pendingOutcome"]), (3, None))
-        self.assertIn("New vote", card["stage"])
+        self.assertIn("approvals started again", card["stage"])
         self.assertEqual(card["fallbackAt"], started + governance.FALLBACK_SECONDS)
-        self.assertIn("a new vote started", " ".join(log["detail"] or "" for log in card["logs"]))
-        # The same new version does not start another vote.
+        self.assertIn("approvals start again", " ".join(log["detail"] or "" for log in card["logs"]))
+        # The same new version does not start them again.
         saved, checks = self._sync_pull("second", {})
         self.assertEqual((saved["round_started"], checks), (started, 0))
+
+    def test_an_edit_during_the_vote_clears_approvals_and_keeps_rejections(self):
+        self._sync_pull("first", {})
+        for voter in self._create_voters("fan", 9):
+            self._vote(voter, {"id": "gh-pr-7"}, "approve", 1_800_000_000)
+        for voter in self._create_voters("critic", 2):
+            self._vote(voter, {"id": "gh-pr-7"}, "reject", 1_800_000_000)
+        saved, _ = self._sync_pull("second", self.CHANGED)
+        self.assertEqual(self.service._vote_counts(self.db, "gh-pr-7"), (0, 2))
+        card = self._vote("fan-0", saved, "approve", saved["round_started"] + 60)
+        self.assertEqual((card["approvals"], card["rejections"], card["pendingOutcome"]), (1, 2, None))
+
+    def test_an_edit_during_the_countdown_stops_an_approval_but_not_a_rejection(self):
+        for choice, pending in (("approve", None), ("reject", "denied")):
+            with self.subTest(choice=choice):
+                self.db.execute("DELETE FROM governance_proposals")
+                self.db.execute("DELETE FROM governance_votes")
+                self.db.commit()
+                self._sync_pull("first", {})
+                for voter in self._create_voters(choice, 10):
+                    self._vote(voter, {"id": "gh-pr-7"}, choice, 1_800_000_000)
+                saved, _ = self._sync_pull("second", self.CHANGED)
+                self.assertEqual(saved["pending_outcome"], pending)
+                self.assertEqual(saved["confirm_until"] is None, pending is None)
+
+    def test_an_edit_that_github_cannot_compare_yet_never_counts_as_approved(self):
+        self._sync_pull("first", {})
+        for voter in self._create_voters("voter", 10):
+            self._vote(voter, {"id": "gh-pr-7"}, "approve", 1_800_000_000)
+        down = governance.HTTPError("url", 502, "Bad Gateway", {}, None)
+        self._sync_pull("second", {"first": down})
+        self.service.finalize_due(self.db, now=1_800_000_400)
+        saved = self.db.execute("SELECT * FROM governance_proposals WHERE id = 'gh-pr-7'").fetchone()
+        # The approval check compares this with the newest commit, so the edit still waits.
+        self.assertEqual(saved["approved_head_sha"], "first")
+
+    def test_an_edit_before_any_vote_is_not_announced(self):
+        self._sync_pull("first", {})
+        saved, checks = self._sync_pull("second", {})
+        self.assertEqual((saved["round_started"], checks), (None, 0))
 
     def test_bringing_in_only_main_keeps_the_approval(self):
         self._approve_pull()
@@ -387,14 +426,14 @@ class GovernanceTests(unittest.TestCase):
         gone = governance.HTTPError("url", 404, "Not Found", {}, None)
         self.assertIsNone(self._sync_pull("second", {"first": gone, "second": files})[0]["final_outcome"])
 
-    def test_a_change_after_a_backup_approval_keeps_every_vote(self):
+    def test_an_edit_ends_a_backup_approval_and_keeps_rejections(self):
         self._create_owner()
         self._sync_pull("first", {})
         self.service.owner_action(self.db, "owner-1", {"proposalId": "gh-pr-7", "decision": "backup"})
         (critic,) = self._create_voters("critic", 1)
         self._vote(critic, {"id": "gh-pr-7"}, "reject", 1_800_000_000)
         saved, checks = self._sync_pull("second", {"first": [], "second": [{"filename": "a.js", "sha": "2"}]})
-        self.assertEqual((saved["owner_decision"], saved["round_started"], checks), (None, None, 1))
+        self.assertEqual((saved["owner_decision"], checks), (None, 1))
         self.assertEqual(self.service._vote_counts(self.db, "gh-pr-7"), (0, 1))
 
     def test_migration_adds_the_pr_version_columns_to_old_databases(self):
@@ -404,7 +443,7 @@ class GovernanceTests(unittest.TestCase):
         old.execute("CREATE TABLE governance_votes (proposal_id TEXT, user TEXT)")
         governance.migrate(old)
         columns = {row["name"] for row in old.execute("PRAGMA table_info(governance_proposals)")}
-        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason", "round_started"} <= columns)
+        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason", "round_started", "voted_head_sha"} <= columns)
         old.close()
 
     def test_refresh_checks_github_again_sooner_than_the_normal_cache(self):
