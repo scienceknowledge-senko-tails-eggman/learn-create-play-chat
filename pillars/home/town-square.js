@@ -103,7 +103,7 @@ function mountTownSquare(root) {
       square = await request('/api/square');
       message = '';
     } catch (error) {
-      message = error?.message || t('The Town Square is unavailable right now.');
+      message = t(error?.message || 'The Town Square is unavailable right now.');
     }
     renderAll();
   }
@@ -115,7 +115,7 @@ function mountTownSquare(root) {
       await loadSquare();
       return true;
     } catch (error) {
-      message = error?.message || t('That did not work. Try again.');
+      message = t(error?.message || 'That did not work. Try again.');
       renderAll();
       return false;
     }
@@ -248,10 +248,10 @@ function mountTownSquare(root) {
   }
 
   function moderatorApproval({ handle, approved, approvals, needed, mine, canApprove }) {
-    const state = approved ? t('Approved moderator') : `${t('Moderator waiting for approval')}: ${approvals}/${needed}`;
+    const state = approved ? t('Approved steward') : `${t('Steward waiting for approval')}: ${approvals}/${needed}`;
     const parts = [makeElement('p', state, 'town-square-meta')];
     if (canApprove) {
-      const button = makeElement('button', mine ? t('Take back my approval') : t('Approve as moderator'), 'tool-button');
+      const button = makeElement('button', mine ? t('Take back my approval') : t('Approve as steward'), 'tool-button');
       button.type = 'button';
       button.setAttribute('aria-label', `${button.textContent}: @${handle}`);
       button.addEventListener('click', () => {
@@ -264,7 +264,7 @@ function mountTownSquare(root) {
 
   function renderStewards(panel) {
     panel.replaceChildren(makeElement('h2', t('Stewards')));
-    panel.append(makeElement('p', t('Stewards are volunteers who answer reports, check accessibility and security, review changes, and welcome people. Anyone signed in with GitHub can become one, and can stop any time. Moderators can remove other people’s posts, so the site owner or 10 people must approve them first.')));
+    panel.append(makeElement('p', t('Stewards are volunteers who answer reports, check accessibility and security, review changes, and welcome people. Anyone signed in with GitHub can become one, and can stop any time. Moderators can remove other people’s posts, and moderation and security stewards can put a vote on hold for 24 hours, so the site owner or 10 people must approve them first.')));
     panel.append(statusLine());
     if (!square) return;
 

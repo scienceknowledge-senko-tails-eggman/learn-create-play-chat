@@ -37,10 +37,10 @@ async function openVotesPage(answer, vote = openVote) {
     if (path === '/api/session') return {};
     throw new Error('You are changing your vote very often.');
   };
-  const page = { createElement: (tag) => new FakeElement(tag), querySelectorAll: () => [root], activeElement: null };
+  const page = { createElement: (tag) => new FakeElement(tag), querySelectorAll: () => [root], activeElement: null, documentElement: { lang: 'en' } };
   const source = (await readFile(new URL('../pillars/home/governance.js', import.meta.url), 'utf8')).replaceAll(/^import .*$/gm, '');
   const start = new Function('request', 't', 'motionIsReduced', 'document', 'Option', 'setInterval', 'globalThis', source);
-  start(request, (words) => words, () => true, page, class extends FakeElement {}, () => {}, { addEventListener() {} });
+  start(request, (words, fields) => (fields ? words.replace('{date}', fields.date) : words), () => true, page, class extends FakeElement {}, () => {}, { addEventListener() {} });
   await settle();
   return { root, sent };
 }
@@ -58,12 +58,13 @@ test('approving rests after too many edits, but rejecting still works', async ()
   const { root } = await openVotesPage({}, { ...openVote, canApprove: false });
   assert.equal(root.find(button('Approve')).disabled, true);
   assert.equal(root.find(button('Reject')).disabled, false);
+  assert.match(root.textContent, /approving rests until 24 hours pass/);
 });
 
 test('someone with a new GitHub account reads when they can vote', async () => {
-  const { root } = await openVotesPage({ waitingNote: 'You can vote after 24 January 2027.' });
+  const { root } = await openVotesPage({ votingOpensAt: Date.UTC(2027, 0, 24, 12) / 1000 });
   assert.equal(root.find(button('Reject')).disabled, true);
-  assert.match(root.textContent, /You can vote after 24 January 2027\./);
+  assert.match(root.textContent, /you can vote after January 24, 2027\./);
 });
 
 test('only approved stewards see the hold button, and a hold needs a reason', async () => {

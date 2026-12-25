@@ -11,7 +11,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 - Theme Library (`themes.html`, `theme-library.js`, `theme-library-session.js`, `community/themes.py`).
 - Merged Code, Terminal & AI (`terminal.html`, `terminal.js`, `terminal-commands.mjs`, `app.js`, `helper-ai.js`, `cli.mjs`).
 - Code Studio (`code-studio.js/.css`, `code-languages.mjs`, `code-coach.mjs`, `code-run.js`, `python-worker.js`): runs code only in workers (Python through Pyodide at `/vendor/pyodide/`), never with `eval`. Live co-coding goes through `deploy/vercel/activity.js` (`channel: 'code'`).
-- Cloud Apps (computer.html, computer.css, api/launch.mjs, deploy/vercel/computer.js, deploy/apps/) runs Linux, Windows and Android together.
+- Cloud Apps (computer.html, computer.css, api/launch.mjs, deploy/vercel/computer.js, deploy/apps/) runs Linux, Windows and Android together. Each person has one app at a time (api/_one-app.mjs).
 - Godot launcher wrapper (`games/godot/index.html`, `isolation.js`, `launch.js` — linked from Games → Web tools).
 
 ## Keep In Mind

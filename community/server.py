@@ -866,6 +866,9 @@ class Handler(SimpleHTTPRequestHandler):
                     sync = data.get("sync", "1") != "0"
                     fresh = data.get("fresh") == "1"
                     response = service.list_proposals(db, user, sync=sync, fresh=fresh)
+                    if response["waitingNote"]:
+                        # The page writes this date in the person's own language.
+                        response["votingOpensAt"] = service.saved_account_date(db, user) + governance.ACCOUNT_AGE_TO_VOTE
                     response["canHold"] = response["canVote"] and town_square.can_hold_votes(db, user)
                 else:
                     if not user:

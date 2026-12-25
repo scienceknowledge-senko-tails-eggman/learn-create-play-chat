@@ -87,6 +87,19 @@ test('private files use only the verified account and follow it across devices',
   assert.equal(await verifiedDriveName(undefined, same), null);
 });
 
+test('each person has one cloud app, and both places are never taken by one person', async () => {
+  const { planLaunch, visitorName } = await import('../api/_one-app.mjs');
+  const app = (name, visitor) => ({ name, tags: { visitor } });
+  assert.deepEqual(planLaunch([app('one', 'sam')], 'alex', false), { close: [] });
+  assert.equal(planLaunch([app('one', 'sam')], 'sam', undefined).alreadyOpen, true);
+  assert.deepEqual(planLaunch([app('one', 'sam'), app('two', 'alex')], 'sam', true), { close: ['one'] });
+  assert.equal(planLaunch([app('one', 'sam'), app('two', 'alex')], 'kim', true).status, 429);
+  const site = headers => async () => Response.json({ scope: 'a'.repeat(64), account: false }, { headers });
+  assert.match(await visitorName('one_step_session=guest', site({})), /^[a-f0-9]{64}$/);
+  assert.equal(await visitorName('one_step_session=made-up', site({ 'Set-Cookie': 'one_step_session=new' })), null);
+  assert.equal(await visitorName('', site({})), null);
+});
+
 test('temporary sessions never mount drives and private sessions fail closed', async () => {
   const { fileStorage } = await import('../api/_cloud-files.mjs');
   const { SESSION_MILLISECONDS } = await import('../api/launch.mjs');

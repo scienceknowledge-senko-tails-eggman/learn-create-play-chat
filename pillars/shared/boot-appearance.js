@@ -99,7 +99,7 @@
   const language = [new URLSearchParams(location.search).get('lang'), read('one-step:app-language'), ...deviceLanguages]
     .find(name => LANGUAGES.includes(name)) || 'en';
   if (language !== 'en') {
-    const address = new URL('/i18n/' + language + '.json?v=translations-12', location.origin).href;
+    const address = new URL('/i18n/' + language + '.json?v=translations-13', location.origin).href;
     const download = fetch(address);
     // i18n.js handles a failed download. This only stops an extra error in the browser console.
     download.catch(() => {});

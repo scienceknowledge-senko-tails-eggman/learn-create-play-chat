@@ -69,6 +69,7 @@ Stewards have one vote, like everyone else.
 - **Fast clicking:** you can change your vote on one change 4 times in 10 minutes and 12 times a day. After that your last vote stays.
 - **Strange votes:** an approved steward can put a vote on hold with a public reason. No vote is lost, voting continues, and the hold ends by itself. A steward can hold the same vote only once a week.
 - **Flooding the site:** every button and form has a speed limit for each person, like 5 new public rooms an hour. Normal use, whole classes, and saved offline work stay far below the limits.
+- **Cloud Apps:** each person can have one app open at a time, because there are only two places.
 
 Anyone can suggest a change on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) or in **Ideas**. You can say whether you used AI, and you choose how your name is shown.
 

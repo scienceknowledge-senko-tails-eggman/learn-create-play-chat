@@ -82,7 +82,8 @@
         "community/media_studio.py",
         "community/themes.py",
         "community/helper_ai.py",
-        "api/launch.mjs"
+        "api/launch.mjs",
+        "api/_one-app.mjs"
       ]
     },
     "play": {

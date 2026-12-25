@@ -786,7 +786,7 @@ function initHomepageCustomizer() {
           }
         }
       } catch (error) {
-        status.textContent = error?.message || t('Could not save layout right now.');
+        status.textContent = t(error?.message || 'Could not save layout right now.');
       } finally {
         saveButton.disabled = false;
       }
@@ -849,7 +849,7 @@ function initHomepageCustomizer() {
         visibilityButton.addEventListener('click', () => {
           request('/api/homepage/visibility', { id: item.id, visibility: nextVis })
             .then(() => renderDialogTab())
-            .catch((error) => { status.textContent = error?.message || t('Could not change visibility.'); });
+            .catch((error) => { status.textContent = t(error?.message || 'Could not change visibility.'); });
         });
 
         const deleteButton = makeElement('button', t('Delete'), 'tool-button');
@@ -857,7 +857,7 @@ function initHomepageCustomizer() {
         deleteButton.addEventListener('click', () => {
           request('/api/homepage/delete', { id: item.id })
             .then(() => renderDialogTab())
-            .catch((error) => { status.textContent = error?.message || t('Could not delete layout.'); });
+            .catch((error) => { status.textContent = t(error?.message || 'Could not delete layout.'); });
         });
 
         actions.append(visibilityButton, deleteButton);
@@ -865,7 +865,7 @@ function initHomepageCustomizer() {
         list.append(card);
       }
     } catch (error) {
-      status.textContent = error?.message || t('Could not load saved layouts.');
+      status.textContent = t(error?.message || 'Could not load saved layouts.');
     }
   }
 
@@ -937,7 +937,7 @@ function initHomepageCustomizer() {
         await loadPreviewFromParams(id, invite);
         dialog.close();
       } catch (error) {
-        inviteStatus.textContent = error?.message || t('Could not load that invite link.');
+        inviteStatus.textContent = t(error?.message || 'Could not load that invite link.');
       }
     });
 
@@ -984,7 +984,7 @@ function initHomepageCustomizer() {
         galleryList.append(card);
       }
     } catch (error) {
-      galleryStatus.textContent = error?.message || t('Could not load community layouts right now.');
+      galleryStatus.textContent = t(error?.message || 'Could not load community layouts right now.');
     }
   }
 

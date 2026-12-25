@@ -2,7 +2,7 @@
  * Create Pillar — Start and stop Cloud Apps
  * What it does: Opens Linux, Windows and Android apps in a private cloud computer, and closes them again.
  * Branch: pillar/create (merges to main)
- * Connects to: ./_network-policy.mjs, ./_cloud-files.mjs, ./_apps-snapshot.mjs, deploy/vercel/computer.js
+ * Connects to: ./_network-policy.mjs, ./_cloud-files.mjs, ./_one-app.mjs, ./_apps-snapshot.mjs, deploy/vercel/computer.js
  */
 import { Sandbox } from '@vercel/sandbox';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
@@ -14,6 +14,7 @@ import {
   resolveNetworkMode,
 } from './_network-policy.mjs';
 import { fileStorage } from './_cloud-files.mjs';
+import { planLaunch, visitorName } from './_one-app.mjs';
 import { APPS_SNAPSHOT } from './_apps-snapshot.mjs';
 
 // Files copied into each new session; they run the app and share its screen.
@@ -87,10 +88,15 @@ export default async function launch(request, response) {
   }
   let instance;
   try {
-    const { sandboxes } = await Sandbox.list({ tags: { feature: 'shared-apps' } });
-    if (sandboxes.filter(sandbox => ['pending', 'running'].includes(sandbox.status)).length >= 2) {
-      return response.status(429).json({ error: 'Both app sessions are busy. Try again in a few minutes.' });
+    const visitor = await visitorName(request.headers.cookie).catch(() => null);
+    if (!visitor) {
+      return response.status(401).json({ error: 'Could not check who is opening the app. Reload the page and try again.' });
     }
+    const { sandboxes } = await Sandbox.list({ tags: { feature: 'shared-apps' } });
+    const openApps = sandboxes.filter(sandbox => ['pending', 'running'].includes(sandbox.status));
+    const { status, close, ...refusal } = planLaunch(openApps, visitor, request.body.replace);
+    if (status) return response.status(status).json(refusal);
+    await Promise.all(close.map(async name => (await Sandbox.get({ name })).stop()));
     const saved = request.body.storage === 'saved';
     const storage = await fileStorage(request.headers.cookie, saved).catch(() => ({
       status: 503, error: 'Could not open your private drive. Try again later or choose Temporary.',
@@ -103,7 +109,7 @@ export default async function launch(request, response) {
       ...storage,
       name: 'shared-' + randomBytes(12).toString('hex'),
       source: { type: 'snapshot', snapshotId },
-      tags: { feature: 'shared-apps', owner: digest(key), network: networkMode },
+      tags: { feature: 'shared-apps', owner: digest(key), visitor, network: networkMode },
       persistent: false, networkPolicy, ports: [8080], timeout: SESSION_MILLISECONDS,
     });
     const files = desktop ? [...SESSION_FILES, 'desktop.py'] : SESSION_FILES;

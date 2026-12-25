@@ -182,8 +182,13 @@ form.addEventListener('submit', async event => {
       setStatus('Reload to check your account or choose Temporary.');
       return;
     }
-    const response = await appRequest({ app, network, storage });
-    const result = await response.json();
+    let response = await appRequest({ app, network, storage });
+    let result = await response.json();
+    // Each person has one app at a time, so others get a turn. Closing the other one is their choice.
+    if (result.alreadyOpen && confirm(t('You already have an app open. Close that app and open this one?'))) {
+      response = await appRequest({ app, network, storage, replace: true });
+      result = await response.json();
+    }
     if (!response.ok) {
       setStatus(result.error || 'Could not start the app.');
       return;
