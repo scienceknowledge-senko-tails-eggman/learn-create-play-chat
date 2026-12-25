@@ -1,6 +1,7 @@
 """Every PR description says which pillar it changed and that AGENTS.md was followed."""
 import pathlib
 import sys
+import time
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -32,6 +33,11 @@ class PullRequestDescriptionTests(unittest.TestCase):
         description = TEMPLATE.replace("- [ ] Read `AGENTS.md`", "- [x] Read `AGENTS.md`").replace(
             "- [ ] Verified locally", "- [x] Verified locally")
         self.assertEqual(check.problems_with(description), ["Tick at least one pillar, like - [x] Home."])
+
+    def test_a_huge_empty_description_is_read_quickly(self):
+        started = time.perf_counter()
+        check.problems_with(f"{check.PILLAR_HEADING}{chr(10) * 60000}{check.GUIDELINES_HEADING}{chr(10) * 60000}")
+        self.assertLess(time.perf_counter() - started, 2)
 
     def test_workflow_runs_the_check_without_pasting_the_description_into_a_script(self):
         workflow = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")

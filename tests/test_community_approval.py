@@ -1,6 +1,7 @@
 import os
 import pathlib
 import sys
+import time
 import unittest
 from unittest import mock
 
@@ -36,6 +37,23 @@ class DetectAiTest(unittest.TestCase):
         self.assertEqual(detect_ai(make_pull(), made_with), "Google Antigravity")
         by_email = [make_commit("Tidy", email="81847+claude@users.noreply.github.com")]
         self.assertEqual(detect_ai(make_pull(), by_email), "Claude (Claude Code)")
+
+    def test_finds_ai_credits_after_a_bullet_or_an_emoji(self):
+        for body in ("- Made by: Claude Code", "🤖 Generated with [Claude Code](https://claude.com/claude-code)", "* **Made by:** Claude Code"):
+            with self.subTest(body=body):
+                self.assertEqual(detect_ai(make_pull(body=body), []), "Claude (Claude Code)")
+
+    def test_the_hint_in_the_template_does_not_count(self):
+        template = (pathlib.Path(__file__).resolve().parents[1] / ".github/pull_request_template.md").read_text(encoding="utf-8")
+        self.assertIn("Made by:", template)
+        self.assertEqual(detect_ai(make_pull(body=template), []), "")
+        self.assertEqual(detect_ai(make_pull(body=template.replace("Made by:", "Made by: Sam")), []), "")
+
+    def test_huge_strange_text_is_read_quickly(self):
+        started = time.perf_counter()
+        for body in ("\n" * 65000, "<!--" * 16000, "- " * 32000):
+            self.assertEqual(detect_ai(make_pull(body=body), []), "")
+        self.assertLess(time.perf_counter() - started, 2)
 
     def test_finds_ai_bot_authors_and_labels(self):
         self.assertTrue(detect_ai(make_pull(login="Copilot"), []))
@@ -77,6 +95,18 @@ class DecideTest(unittest.TestCase):
     def test_new_commits_after_approval_need_a_new_approval(self):
         community = {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME - 60}
         self.assertEqual(decide("Claude", community, COMMIT_TIME)[0], "pending")
+
+    def test_an_old_date_on_a_new_commit_does_not_keep_the_approval(self):
+        for approval in (
+            {"finalOutcome": "approved", "finalizedAt": COMMIT_TIME + 60},
+            {"ownerDecision": "backup", "ownerDecidedAt": COMMIT_TIME + 60, "rejections": 0},
+        ):
+            with self.subTest(approval=approval):
+                approval["approvedHeadSha"] = "approved"
+                self.assertEqual(decide("Claude", approval, COMMIT_TIME, current_commit="sneaky")[0], "pending")
+                self.assertEqual(decide("Claude", approval, COMMIT_TIME, current_commit="approved")[0], "success")
+                only_main = decide("Claude", approval, COMMIT_TIME, same_changes=True, current_commit="sneaky")
+                self.assertEqual(only_main[0], "success")
 
     def test_rejections_and_safety_pauses_fail(self):
         self.assertEqual(decide("Claude", {"finalOutcome": "denied"}, COMMIT_TIME)[0], "failure")
@@ -134,7 +164,7 @@ class MergedPullTest(unittest.TestCase):
 
         def fake_call(method, url, token=None, payload=None):
             calls.append((method, url, payload))
-            if url.endswith("/commits?per_page=100"):
+            if url.endswith("/commits?per_page=100&page=1"):
                 return [make_commit("Fix\n\nCo-Authored-By: Claude <noreply@anthropic.com>")]
             if "/pulls/" in url:
                 return pull
@@ -158,6 +188,30 @@ class MergedPullTest(unittest.TestCase):
 
     def test_schedule_only_checks_open_pulls(self):
         self.assertEqual(self.run_main([], {}), [])
+
+    def test_one_failing_pull_does_not_stop_the_others(self):
+        pulls = [{**make_pull(), "number": number, "state": "open", "head": {"sha": f"head-{number}"}} for number in (1, 2)]
+        statuses = []
+
+        def fake_call(method, url, token=None, payload=None):
+            if "/pulls/1/commits" in url:
+                raise community_approval.urllib.error.URLError("down")
+            if method == "POST":
+                statuses.append(url)
+            if "state=open" in url:
+                return pulls
+            return {"proposals": []} if "/api/governance" in url else []
+
+        environment = {"GITHUB_TOKEN": "test", "GITHUB_REPOSITORY": "owner/repo"}
+        with mock.patch.object(community_approval, "call", fake_call), mock.patch.dict(os.environ, environment), \
+                mock.patch.object(sys, "argv", ["community_approval.py"]), mock.patch("builtins.print"):
+            self.assertEqual(community_approval.main(), 1)
+        self.assertEqual([url.rsplit("/", 1)[1] for url in statuses], ["head-2"])
+
+    def test_long_lists_are_read_to_the_end(self):
+        pages = {1: list(range(100)), 2: [100]}
+        with mock.patch.object(community_approval, "call", lambda method, url, token: pages[int(url.rsplit("=", 1)[1])]):
+            self.assertEqual(community_approval.call_every_page("https://example.org/list?state=open", "t"), list(range(101)))
 
 
 if __name__ == "__main__":

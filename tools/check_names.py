@@ -60,9 +60,10 @@ def is_cryptic(name):
 
 JS_WORD = r"[A-Za-z_$][\w$]*"
 JS_DECLARATION = re.compile(rf"\b(?:const|let|var)\s+({JS_WORD})")
-JS_FUNCTION = re.compile(rf"\bfunction\s*\*?\s*({JS_WORD})?\s*\(([^()]*)\)")
+JS_FUNCTION = re.compile(rf"\bfunction\b\s*(?:\*\s*)?(?:({JS_WORD})\s*)?\(([^()]*)\)")
 JS_ARROW_LIST = re.compile(r"\(([^()]*)\)\s*=>")
-JS_ARROW_SINGLE = re.compile(rf"(?<![\w$.]) ({JS_WORD})\s*=>|[(,=:]\s*({JS_WORD})\s*=>")
+# One name before an arrow, like "event => ..." or "async event => ...".
+JS_ARROW_SINGLE = re.compile(rf"(?<![\w$.])({JS_WORD})\s*=>")
 JS_METHOD = re.compile(rf"^[ \t]*(?:async[ \t]+|static[ \t]+)*(?!(?:if|for|while|switch|catch|function|return)\b)({JS_WORD})[ \t]*\(([^()]*)\)[ \t]*\{{", re.M)
 JS_DESTRUCTURE = re.compile(r"\b(?:const|let|var)\s*[\[{]([^\[\]{}=]*)[\]}]\s*(?:=|of\b|in\b)")
 JS_NEXT_DECLARATION = re.compile(rf",[ \t]*\n[ \t]*({JS_WORD})[ \t]*=(?![=>])")
@@ -115,23 +116,35 @@ def js_names(source):
         for name in plain_parameter_names(match.group(1)):
             yield line_of(match), name
     for match in JS_ARROW_SINGLE.finditer(clean):
-        yield line_of(match), match.group(1) or match.group(2)
+        yield line_of(match), match.group(1)
 
 
 # --- Python -------------------------------------------------------------------
+
+def every_argument(function):
+    """All the inputs of a function or lambda, also *items and **options."""
+    given = function.args
+    return given.posonlyargs + given.args + given.kwonlyargs + [extra for extra in (given.vararg, given.kwarg) if extra]
+
 
 def python_names(source):
     tree = ast.parse(source)
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             yield node.lineno, node.name
-            every_argument = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
-            every_argument += [argument for argument in (node.args.vararg, node.args.kwarg) if argument]
-            for argument in every_argument:
+            for argument in every_argument(node):
                 yield argument.lineno, argument.arg
         elif isinstance(node, ast.Lambda):
-            for argument in node.args.args:
+            for argument in every_argument(node):
                 yield argument.lineno, argument.arg
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for imported in node.names:
+                if imported.asname:
+                    yield node.lineno, imported.asname
+        elif isinstance(node, ast.ClassDef):
+            yield node.lineno, node.name
+        elif isinstance(node, (ast.MatchAs, ast.MatchStar)) and node.name:
+            yield node.lineno, node.name
         elif isinstance(node, ast.ExceptHandler) and node.name:
             yield node.lineno, node.name
         elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):

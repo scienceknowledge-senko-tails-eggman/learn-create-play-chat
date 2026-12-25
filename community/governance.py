@@ -191,15 +191,27 @@ def format_proposal_marker(privacy, requester_name=None, ai_name=None, kind="oth
     return f"{PROPOSAL_MARKER_PREFIX} {json.dumps(payload, ensure_ascii=True)} {PROPOSAL_MARKER_SUFFIX}"
 
 
-# HTML comments, like the hints in the pull request template.
-HTML_COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 # The "## Summary ..." section of a pull request, up to the next "## " heading.
 SUMMARY_SECTION = re.compile(r"^##\s*Summary[^\n]*\n(.*?)(?=(?:^##\s)|(?:\Z))", re.MULTILINE | re.DOTALL | re.IGNORECASE)
 
 
+def without_comments(body):
+    """Remove HTML comments, like the hints in the pull request template."""
+    kept = []
+    position = 0
+    while (start := body.find("<!--", position)) != -1:
+        end = body.find("-->", start)
+        if end == -1:
+            break  # This comment never ends, so the rest stays as it is.
+        kept.append(body[position:start])
+        position = end + len("-->")
+    kept.append(body[position:])
+    return "".join(kept)
+
+
 def plain_summary(body):
     """The readable part of an issue or pull request body for a Votes card."""
-    cleaned = HTML_COMMENT.sub("", body or "")
+    cleaned = without_comments(body or "")
     section = SUMMARY_SECTION.search(cleaned)
     if section:
         cleaned = section.group(1)
@@ -1183,6 +1195,7 @@ class Governance:
 
         with db:
             db.execute("BEGIN IMMEDIATE")
+            rejections_before = self._vote_counts(db, proposal_id)[1]
             if choice == "clear":
                 db.execute("DELETE FROM governance_votes WHERE proposal_id = ? AND voter = ?", (proposal_id, user))
                 event = "vote_cleared"
@@ -1213,6 +1226,9 @@ class Governance:
             )
             self._update_countdown_after_vote(db, proposal, approvals, rejections, current_time)
 
+        # The first rejection cancels an owner backup approval, and clearing the last one brings it back.
+        if proposal["owner_decision"] == "backup" and bool(rejections) != bool(rejections_before):
+            self.request_approval_check(proposal)
         self.finalize_due(db, now=current_time)
         return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
 
