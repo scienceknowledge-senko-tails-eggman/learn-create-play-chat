@@ -66,7 +66,10 @@ document.title = translations[document.title] || document.title.split(' · ').ma
 localizeStatic(document.body);
 // The smartwatch page has no scripts, so every language has its own page.
 if (appLanguage !== 'en') {
-  for (const link of document.querySelectorAll('a[href$="watch.html"]')) link.href = link.href.replace(/watch\.html$/, `watch-${appLanguage}.html`);
+  for (const link of document.querySelectorAll('a[href$="watch.html"]')) {
+    // Only the page name changes, so the link can never lead to another website.
+    link.pathname = link.pathname.replace(/watch\.html$/, `watch-${appLanguage}.html`);
+  }
 }
 
 const picker = document.createElement('select');

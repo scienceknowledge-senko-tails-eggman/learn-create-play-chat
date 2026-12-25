@@ -96,15 +96,19 @@ const ${hook} = (() => {
       if (value.length > 6) items.push('…');
       return ('[' + items.join(', ') + ']').slice(0, 100);
     }
-    if (kind === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+    if (kind === 'object') {
+      const maker = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(value) || {}, 'constructor')?.value;
+      const name = typeof maker === 'function' && maker !== Object
+        ? String(Object.getOwnPropertyDescriptor(maker, 'name')?.value || 'object').slice(0, 40) : '';
       const keys = Object.keys(value);
+      if (name && !keys.length) return '[' + name + ']';
       const pairs = [];
       for (const key of keys.slice(0, 5)) {
         const entry = Object.getOwnPropertyDescriptor(value, key);
         if (entry && 'value' in entry) pairs.push(key + ': ' + formatLeaf(entry.value));
       }
       if (keys.length > 5) pairs.push('…');
-      return ('{' + pairs.join(', ') + '}').slice(0, 100);
+      return ((name && name + ' ') + '{' + pairs.join(', ') + '}').slice(0, 100);
     }
     return '[' + kind + ']';
   };

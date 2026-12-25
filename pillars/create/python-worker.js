@@ -111,21 +111,23 @@ async function inspectPython(message) {
   self.recordLimit = () => send('truncated');
   try {
     python.runPython(`
-import ast, dis, json, itertools
+import ast, dis, json, itertools, warnings
 _steps = 0
 _line_count = len(_source.splitlines())
-def _display_leaf(value):
+# Python refuses to write out numbers with thousands of digits, and that would stop the recording.
+_LARGEST_BITS = 1000
+_type_name = type.__dict__['__name__'].__get__
+
+def _display_leaf(value, limit=60):
     if type(value) is str:
-        return repr(value[:60])
+        return repr(value[:limit])
+    if type(value) is int and value.bit_length() > _LARGEST_BITS:
+        return '[large int]'
     if type(value) in (int, float, bool, type(None)):
-        return str(value)[:60]
-    return '[object]'
+        return str(value)[:limit]
+    return '[' + _type_name(type(value))[:40] + ']'
 
 def _display(value):
-    if type(value) is str:
-        return repr(value[:100])
-    if type(value) in (int, float, bool, type(None)):
-        return str(value)[:100]
     if type(value) in (list, tuple):
         parts = [_display_leaf(item) for item in value[:6]]
         if len(value) > 6:
@@ -137,7 +139,17 @@ def _display(value):
         if len(value) > 5:
             pairs.append('…')
         return ('{' + ', '.join(pairs) + '}')[:100]
-    return '[object]'
+    # Read the saved fields directly, so the program's own methods never run here.
+    try:
+        fields = object.__getattribute__(value, '__dict__')
+    except AttributeError:
+        fields = None
+    if type(fields) is dict and fields and not issubclass(type(value), (type, type(ast), type(_display_leaf))):
+        pairs = [f"{name[:40]}: {_display_leaf(item)}" for name, item in itertools.islice(fields.items(), 5) if type(name) is str]
+        if len(fields) > 5:
+            pairs.append('…')
+        return (_type_name(type(value))[:40] + ' {' + ', '.join(pairs) + '}')[:100]
+    return _display_leaf(value, 100)
 
 def _record(frame, event, argument):
     global _steps
@@ -165,24 +177,42 @@ def _record(frame, event, argument):
     return _record
 
 def _loop_can_stop(body):
-    pending = list(body)
+    # Each entry says whether a break there belongs to this loop. The caller of a generator decides when it stops.
+    pending = [(node, True) for node in body]
     while pending:
-        node = pending.pop()
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        node, owns_break = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
             continue
-        if isinstance(node, (ast.Break, ast.Return, ast.Raise)):
+        if isinstance(node, (ast.Return, ast.Raise, ast.Yield, ast.YieldFrom)) or (owns_break and isinstance(node, ast.Break)):
             return True
-        for child in ast.iter_child_nodes(node):
-            pending.append(child)
+        if isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
+            pending.extend((child, False) for child in node.body)
+            pending.extend((child, owns_break) for child in node.orelse)
+        else:
+            pending.extend((child, owns_break) for child in ast.iter_child_nodes(node))
     return False
 
+def _all_instructions(program):
+    # Functions keep their own bytecode inside the program's constants.
+    pending = [program]
+    while pending:
+        part = pending.pop(0)
+        for item in dis.get_instructions(part):
+            yield part.co_name, item
+        pending.extend(constant for constant in part.co_consts if isinstance(constant, type(part)))
+
 def _check():
-    try:
-        tree = ast.parse(_source, filename="main.py")
-        program = compile(tree, "main.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
-    except SyntaxError as error:
-        return json.dumps(dict(notices=[dict(line=error.lineno, text=error.msg, error=True)]))
-    notices = []
+    # Python's own warnings become hints instead of printed errors.
+    with warnings.catch_warnings(record=True) as python_warnings:
+        warnings.simplefilter("always")
+        try:
+            tree = ast.parse(_source, filename="main.py")
+            program = compile(tree, "main.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        except SyntaxError as error:
+            return json.dumps(dict(notices=[dict(line=error.lineno, text=error.msg, error=True)]))
+    # The check for "is" below already explains that one in simpler words.
+    notices = [dict(line=item.lineno, text="Quality · " + str(item.message))
+        for item in python_warnings if not str(item.message).startswith('"is')]
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec", "__import__"):
@@ -211,7 +241,7 @@ def _check():
                     seen.add(marker)
         if isinstance(node, ast.Compare):
             for operator, target in zip(node.ops, node.comparators):
-                if isinstance(operator, (ast.Is, ast.IsNot)) and isinstance(target, ast.Constant) and target.value not in (None, True, False):
+                if isinstance(operator, (ast.Is, ast.IsNot)) and isinstance(target, ast.Constant) and type(target.value) in (str, bytes, int, float, complex):
                     notices.append(dict(line=node.lineno, text="Quality · Use == instead of is when comparing text or numbers."))
         for branch_name in ("body", "orelse", "finalbody"):
             statements = getattr(node, branch_name, None)
@@ -221,8 +251,8 @@ def _check():
                         notices.append(dict(line=statements[index + 1].lineno, text="Quality · Code after return, raise, break, or continue never runs."))
                         break
     notices.sort(key=lambda item: item["line"])
-    instructions = itertools.islice(dis.get_instructions(program), 500)
-    listing = [f"{item.offset:4}  {item.opname}  {item.argrepr[:80]}" for item in instructions]
+    instructions = itertools.islice(_all_instructions(program), 500)
+    listing = [f"{name}  {item.offset:4}  {item.opname}  {item.argrepr[:80]}" for name, item in instructions]
     return json.dumps(dict(notices=notices[:40], listing=chr(10).join(listing)))
 `);
     const result = JSON.parse(python.runPython('_check()'));
@@ -231,7 +261,8 @@ def _check():
     const namespace = python.globals.get('dict')();
     namespace.set('__name__', '__main__');
     try {
-      python.runPython('sys.settrace(_record)');
+      // The check already listed Python's warnings, so the run does not print them again.
+      python.runPython('warnings.simplefilter("ignore", SyntaxWarning)\nsys.settrace(_record)');
       // A final pass stops the interactive console from returning the last expression.
       await python.runPythonAsync(message.code + '\npass', { globals: namespace, filename: 'main.py' });
     } finally {

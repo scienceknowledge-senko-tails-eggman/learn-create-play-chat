@@ -9,6 +9,9 @@ const LOAD_LIMIT = 60000;
 const RUN_LIMIT = 20000;
 const MAX_STEPS = 500;
 const MAX_OUTPUT = 12000;
+const MAX_PROBLEMS = 40;
+// The last place Python names in an error, for example: File "main.py", line 3
+const PYTHON_LINE = /File "main\.py", line (\d+)/g;
 
 export function inspectProgram(program, complete) {
   const { code, language, answers, debug } = program;
@@ -44,6 +47,18 @@ export function inspectProgram(program, complete) {
       outputEnd: report.output.length });
   }
 
+  // A program can print an error and continue, so an error message does not end the recording.
+  function addProblem(text) {
+    if (report.notices.length >= MAX_PROBLEMS) return;
+    const notice = { error: true, text: String(text) };
+    const pythonLine = [...notice.text.matchAll(PYTHON_LINE)].at(-1)?.[1];
+    // After 500 steps the last recorded line is no longer where the program is.
+    const lastLine = report.truncated ? undefined : report.steps.at(-1)?.line;
+    const line = pythonLine ? Number(pythonLine) : lastLine;
+    if (line) notice.line = line;
+    report.notices.push(notice);
+  }
+
   function print(text) {
     const remaining = MAX_OUTPUT - report.output.length;
     const line = String(text) + '\n';
@@ -65,7 +80,7 @@ export function inspectProgram(program, complete) {
       worker.terminate();
       runner = runCode(language, result.code, answers, {
         hook: result.hook, onStep: record, onPrint: print,
-        onError: text => finish(text), onDone: () => finish(),
+        onError: addProblem, onDone: () => finish(),
         onTruncated: () => { report.truncated = true; },
         onDraw: () => { report.drew = true; },
       });
@@ -80,8 +95,8 @@ export function inspectProgram(program, complete) {
       case 'print': print(message.text); break;
       case 'draw': report.drew = true; break;
       case 'truncated': report.truncated = true; break;
-      case 'load-error':
-      case 'error': finish(message.text); break;
+      case 'load-error': finish(message.text); break;
+      case 'error': addProblem(message.text); break;
       case 'done': finish(); break;
     }
   }
