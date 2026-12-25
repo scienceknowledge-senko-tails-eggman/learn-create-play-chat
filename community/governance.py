@@ -44,6 +44,10 @@ LOGS_PER_PROPOSAL = 30
 # Only the newest pull requests ask GitHub whether their website update is live.
 DEPLOY_CHECKS = 3
 REFRESH_SYNC_SECONDS = 15
+# When GitHub cannot answer, show the saved votes and wait this long before asking again.
+RETRY_SYNC_SECONDS = 60
+# Items GitHub no longer lists as open are looked up one by one, a few at a time.
+MISSING_ITEM_CHECKS = 5
 # GitHub account ID of the repository owner (scienceknowledge-senko-tails-eggman).
 DEFAULT_OWNER_GITHUB_IDS = "114259095"
 PRIVACY_OPTIONS = ("both", "user", "ai", "anonymous")
@@ -451,6 +455,7 @@ class Governance:
         }
         self.sync_lock = Lock()
         self.last_sync = float("-inf")  # never synced; time.monotonic() can be near 0 after a restart
+        self.next_try = float("-inf")  # after a failed sync, do not ask GitHub before this time
 
     def connect(self):
         if self.connection is not None:
@@ -573,6 +578,32 @@ class Governance:
             states = pool.map(lambda commit: self._fetch_deploy_state(commit, "merged"), commits)
             return {int(pull["number"]): state for pull, state in zip(merged, states)}
 
+    def _missing_items(self, db, pulls, issues):
+        """Look up items that Votes still shows as open but GitHub left out of its lists, because they closed."""
+        listed = {int(item["number"]) for item in pulls + issues}
+        saved = db.execute("""
+            SELECT id, github_number, github_kind FROM governance_proposals
+            WHERE github_state = 'open' AND github_number IS NOT NULL ORDER BY updated
+        """).fetchall()
+        missing = [row for row in saved if row["github_number"] not in listed][:MISSING_ITEM_CHECKS]
+        found_pulls, found_issues, deleted = [], [], []
+        for row in missing:
+            is_pr = row["github_kind"] == "pr"
+            try:
+                item = self.call_github(f"/{'pulls' if is_pr else 'issues'}/{int(row['github_number'])}")
+            except HTTPError as error:
+                if error.code not in (404, 410):
+                    raise
+                item = {}
+            # A deleted item is not found. One that moved to another project answers with a different number.
+            if not isinstance(item, dict) or item.get("number") != row["github_number"]:
+                deleted.append((row["id"],))
+            elif is_pr:
+                found_pulls.append(item)
+            else:
+                found_issues.append(item)
+        return found_pulls, found_issues, deleted
+
     def _upsert_github_item(self, db, raw, saved, *, is_pr, deploy_state="idle"):
         number = int(raw["number"])
         proposal_id = f"gh-pr-{number}" if is_pr else f"gh-issue-{number}"
@@ -651,7 +682,7 @@ class Governance:
 
     def sync_from_github(self, db, *, force=False, max_age=SYNC_CACHE_SECONDS):
         now = time.monotonic()
-        if not force and now - self.last_sync < max_age:
+        if not force and (now - self.last_sync < max_age or now < self.next_try):
             return
         if not self.sync_lock.acquire(blocking=False):
             return
@@ -662,11 +693,13 @@ class Governance:
             newest = {"sort": "updated", "direction": "desc"}
             with ThreadPoolExecutor(max_workers=2) as pool:
                 pulls_answer = pool.submit(self.call_github, "/pulls", params={"state": "all", **newest, "per_page": 12})
-                issues_answer = pool.submit(self.call_github, "/issues", params={"state": "open", **newest, "per_page": 15})
+                issues_answer = pool.submit(self.call_github, "/issues", params={"state": "open", **newest, "per_page": 100})
                 pulls, issues = pulls_answer.result(), issues_answer.result()
             pulls = pulls if isinstance(pulls, list) else []
             issues = [issue for issue in issues if "pull_request" not in issue] if isinstance(issues, list) else []
             deploy_states = self._deploy_states(pulls)
+            missing_pulls, missing_issues, deleted = self._missing_items(db, pulls, issues)
+            pulls, issues = pulls + missing_pulls, issues + missing_issues
             ids = [f"gh-pr-{int(pull['number'])}" for pull in pulls] + [f"gh-issue-{int(issue['number'])}" for issue in issues]
             with db:
                 db.execute("BEGIN IMMEDIATE")
@@ -678,9 +711,13 @@ class Governance:
                                              deploy_state=deploy_states.get(int(pull["number"]), finished))
                 for issue in issues:
                     self._upsert_github_item(db, issue, saved, is_pr=False)
+                if deleted:
+                    db.executemany("UPDATE governance_proposals SET github_state = 'closed' WHERE id = ?", deleted)
             self.last_sync = time.monotonic()
+            self.next_try = float("-inf")
         except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error) as error:
             # Votes still works from saved data, but new PRs will not show until a sync succeeds.
+            self.next_try = time.monotonic() + RETRY_SYNC_SECONDS
             logging.warning("Votes could not sync from GitHub: %s", error)
         finally:
             self.sync_lock.release()
@@ -875,12 +912,15 @@ class Governance:
         )
         with db:
             db.execute("BEGIN IMMEDIATE")
-            db.execute("""
+            saved = db.execute("""
                 UPDATE governance_proposals
                 SET final_outcome = ?, finalized_at = ?, confirm_until = NULL, pending_outcome = NULL, updated = ?,
                     approved_head_sha = CASE WHEN ? = 'approved' THEN pr_head_sha ELSE approved_head_sha END
                 WHERE id = ? AND final_outcome IS NULL
-            """, (outcome, now, now, outcome, proposal["id"]))
+            """, (outcome, now, now, outcome, proposal["id"])).rowcount
+            if not saved:
+                # Another server finished this vote a moment ago and tells GitHub about it.
+                return False
             self._record_log(db, proposal["id"], event, "Community vote", approvals, rejections, detail=detail, now=now)
         self._sync_outcome_to_github(db, proposal, outcome, approvals, rejections, overrode)
         self.request_approval_check(proposal)

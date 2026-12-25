@@ -42,6 +42,13 @@ class FileResponseTests(unittest.TestCase):
         self.assertEqual(response.status, 404)
         self.assertNotIn(b"invalid media", response.read())
 
+    def test_only_the_visitors_own_browser_keeps_media(self):
+        media = self.response(b"OggS0123456789", "sample.ogg", preview=True)
+        self.assertEqual(media.getheader("Cache-Control"), "private, max-age=86400")
+        self.assertEqual(media.getheader("Vary"), "Cookie")
+        # Downloads are counted, so they always ask the server.
+        self.assertEqual(self.response(b"data", "notes.txt").getheader("Cache-Control"), "no-store")
+
     def test_preview_ranges(self):
         data = b"OggS0123456789"
         response = self.response(data, "sample.ogg", "bytes=4-7", preview=True)

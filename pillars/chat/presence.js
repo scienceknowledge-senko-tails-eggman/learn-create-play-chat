@@ -281,6 +281,7 @@ function buildPrivacyControls(presence) {
     button.type = 'button';
     button.className = 'presence-privacy-btn';
     button.textContent = choice.label;
+    button.dataset.choice = choice.value;
     button.setAttribute('aria-pressed', String(activeChoice === choice.value));
     button.addEventListener('click', () => {
       setPresencePrivacyMode(choice.value);
@@ -295,6 +296,7 @@ function buildPrivacyControls(presence) {
     note.append(t('Currently shown as Guest. '));
     const link = document.createElement('a');
     link.href = './account.html';
+    link.dataset.choice = 'sign-in';
     link.textContent = t('Sign in with GitHub →');
     note.append(link);
     wrap.append(note);
@@ -303,10 +305,10 @@ function buildPrivacyControls(presence) {
   return wrap;
 }
 
-function renderRosterInto(container, presence) {
-  if (!container || !presence) return;
-  container.replaceChildren();
+// The parts of each open list. They stay on the page, so a keyboard or TV remote keeps its place.
+const rosterParts = new WeakMap();
 
+function buildRoster(container) {
   const header = document.createElement('div');
   header.className = 'presence-roster-header';
   const title = document.createElement('strong');
@@ -320,32 +322,62 @@ function renderRosterInto(container, presence) {
   refreshButton.title = t('Refresh list');
   refreshButton.setAttribute('aria-label', t('Refresh list'));
   refreshButton.addEventListener('click', () => {
-    refreshButton.disabled = true;
-    updatePresence().catch(() => {}).finally(() => {
-      refreshButton.disabled = false;
-    });
+    // A disabled button would lose the keyboard focus, so extra presses are ignored instead.
+    if (refreshButton.getAttribute('aria-busy') === 'true') return;
+    refreshButton.setAttribute('aria-busy', 'true');
+    updatePresence().catch(() => {}).finally(() => refreshButton.removeAttribute('aria-busy'));
   });
   const count = document.createElement('span');
   count.className = 'presence-roster-total';
-  count.textContent = String(presence.total || 0);
   headerRight.append(refreshButton, count);
   header.append(title, headerRight);
-  container.append(header);
 
+  const people = document.createElement('div');
+  const privacy = document.createElement('div');
+  container.replaceChildren(header, people, privacy);
+  const parts = { header, count, people, privacy, shownPeople: '', shownPrivacy: '' };
+  rosterParts.set(container, parts);
+  return parts;
+}
+
+function showPeople(people, presence) {
   const visitors = Array.isArray(presence.visitors) ? presence.visitors : [];
   if (visitors.length) {
     const list = document.createElement('ul');
     list.className = 'presence-visitor-list';
     for (const visitor of visitors) list.append(makeVisitorRow(visitor));
-    container.append(list);
+    people.replaceChildren(list);
   } else {
     const empty = document.createElement('p');
     empty.className = 'presence-privacy-hint';
     empty.textContent = t('No active visitors listed right now.');
-    container.append(empty);
+    people.replaceChildren(empty);
   }
+}
 
-  container.append(buildPrivacyControls(presence));
+function showPrivacy(privacy, presence) {
+  const focusedChoice = privacy.contains(document.activeElement) ? document.activeElement.dataset.choice : '';
+  privacy.replaceChildren(buildPrivacyControls(presence));
+  if (focusedChoice) privacy.querySelector(`[data-choice="${focusedChoice}"]`)?.focus({ preventScroll: true });
+}
+
+function renderRosterInto(container, presence) {
+  if (!container || !presence) return;
+  const saved = rosterParts.get(container);
+  // Going offline replaces the whole list with one word, so it is built again afterwards.
+  const parts = saved?.header.parentNode === container ? saved : buildRoster(container);
+  parts.count.textContent = String(presence.total || 0);
+
+  const people = JSON.stringify(presence.visitors || []);
+  if (people !== parts.shownPeople) {
+    parts.shownPeople = people;
+    showPeople(parts.people, presence);
+  }
+  const privacy = JSON.stringify([presence.viewer, getPresencePrivacyMode()]);
+  if (privacy !== parts.shownPrivacy) {
+    parts.shownPrivacy = privacy;
+    showPrivacy(parts.privacy, presence);
+  }
 }
 
 function positionHeaderPanel() {

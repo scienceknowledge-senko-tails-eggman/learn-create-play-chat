@@ -216,3 +216,68 @@ test('an app that is closing sends its own leave message and waits for the answe
   await leaving;
   assert.equal(runInNewContext('pagePaused', context), true);
 });
+
+test('with reduced motion the 3D world is only drawn again after a change', () => {
+  const source = read('chat/commons.js');
+  let drawings = 0;
+  const legs = [{ rotation: {} }, { rotation: {} }];
+  const context = {
+    Math, requestAnimationFrame: ignore, motionIsReduced: () => true, SHORTEST_FRAME_MS: 0, lastFrameTime: 0, clock: 0,
+    keysHeld: new Set(), walkTarget: null, position: { x: 0, y: 0 }, jumpVelocity: 0, avatarY: 0, remote: new Map(),
+    THREE: { MathUtils: { clamp: value => value, lerp: (from, to, share) => from + (to - from) * share } },
+    view: { focus: ignore, render: () => { drawings += 1; } },
+    worldRefs: { selfAvatar: { rotation: {}, position: { set: ignore }, userData: { legs } }, stars: [], targetRing: {} },
+  };
+  runInNewContext(source.slice(source.indexOf('let worldIsOnScreen'), source.indexOf('// The world rests while'))
+    .replace('worldIsOnScreen = false', 'worldIsOnScreen = true'), context);
+  let now = 0;
+  const drawnIn = frames => {
+    const before = drawings;
+    for (let i = 0; i < frames; i++) context.animateWorld(now += 50);
+    return drawings - before;
+  };
+  assert.equal(drawnIn(10), 1, 'a still world is drawn once');
+  context.keysHeld.add('w');
+  assert.equal(drawnIn(10), 10, 'walking is drawn');
+  context.keysHeld.clear();
+  assert.equal(drawnIn(10), 1, 'the last step is drawn once');
+  context.remote.set('friend', { position: { x: 0, z: 0 }, userData: { targetPos: { x: 3, z: 0 } } });
+  assert.ok(drawnIn(200) < 100, 'another player stops being drawn after arriving');
+});
+
+test('the online list keeps its buttons while it refreshes', () => {
+  const source = read('chat/presence.js');
+  const makeNode = tag => ({
+    tag, children: [], dataset: {}, listeners: {},
+    setAttribute: ignore, addEventListener: ignore,
+    append(...items) { for (const item of items) { item.parentNode = this; this.children.push(item); } },
+    replaceChildren(...items) { this.children = []; this.append(...items); },
+    contains(item) { return this === item || this.children.some(child => child.contains?.(item)); },
+    querySelector(selector) {
+      return this.children.map(child => ('[data-choice="' + child.dataset.choice + '"]' === selector ? child
+        : child.querySelector(selector))).find(Boolean);
+    },
+    focus() { document.activeElement = this; },
+  });
+  const document = { createElement: makeNode, activeElement: null };
+  let privacy = 'guest';
+  const context = { document, t: text => text, getPresencePrivacyMode: () => privacy, WeakMap, JSON,
+    SECTION_LABELS: {}, describeDevice: () => '', setPresencePrivacyMode: ignore };
+  runInNewContext(source.slice(source.indexOf('function kindBadgeInfo'), source.indexOf('function positionHeaderPanel')), context);
+  const panel = makeNode('div');
+  const presence = kind => ({ total: 1, visitors: [{ label: 'Sam', kind }], viewer: { kind } });
+  context.renderRosterInto(panel, presence('guest'));
+  const [header, people] = panel.children;
+  const [list] = people.children;
+  const button = panel.querySelector('[data-choice="anonymous"]');
+  button.focus();
+  context.renderRosterInto(panel, presence('guest'));
+  assert.equal(panel.children[0], header);
+  assert.equal(people.children[0], list, 'nothing changed, so nothing is rebuilt');
+  assert.equal(document.activeElement, button);
+  privacy = 'anonymous';
+  context.renderRosterInto(panel, presence('anonymous'));
+  assert.notEqual(document.activeElement, button);
+  assert.equal(document.activeElement.dataset.choice, 'anonymous', 'the new button gets the focus back');
+  assert.ok(panel.contains(document.activeElement));
+});

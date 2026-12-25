@@ -2,7 +2,7 @@
 Home Pillar — Accounts and who is online
 What it does: Keeps profiles, finds people by name, and shows who is here now.
 Branch: main
-Connects to: identity.py, server.py, pillars/chat/presence.js
+Connects to: identity.py, server.py, guest_cleanup.py, pillars/chat/presence.js
 """
 import hashlib
 import hmac
@@ -12,6 +12,7 @@ import secrets
 import time
 
 from api_validation import ApiError, text
+import guest_cleanup
 
 
 SCHEMA = """
@@ -37,11 +38,10 @@ CREATE TABLE IF NOT EXISTS account_attempts (
 CREATE TABLE IF NOT EXISTS account_contacts (
     user TEXT NOT NULL, kind TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY (user, kind)
 );
-CREATE TABLE IF NOT EXISTS site_presence (
-    user TEXT PRIMARY KEY, section TEXT NOT NULL, seen INTEGER NOT NULL,
-    x REAL, y REAL
+CREATE TABLE IF NOT EXISTS guest_sessions (
+    user TEXT PRIMARY KEY, created INTEGER NOT NULL
 );
-CREATE INDEX IF NOT EXISTS presence_seen ON site_presence (seen);
+CREATE INDEX IF NOT EXISTS guest_sessions_created ON guest_sessions (created);
 CREATE TABLE IF NOT EXISTS presence_sessions (
     session_key TEXT PRIMARY KEY, user TEXT NOT NULL, section TEXT NOT NULL,
     seen INTEGER NOT NULL, active INTEGER NOT NULL, visit INTEGER NOT NULL,
@@ -96,6 +96,12 @@ LIFETIME = 90 * 86400
 PRESENT = 25
 PRESENCE_CLEANUP_INTERVAL = 180
 _last_presence_cleanup = 0
+# The last public check-in of each person. Someone shown as Anonymous or Guest must not
+# appear online under their account name in search, rooms, or messages.
+PUBLIC_PRESENCE = """(
+    SELECT user, section, MAX(seen) AS seen FROM presence_sessions
+    WHERE active = 1 AND mode NOT IN ('anonymous', 'guest') GROUP BY user
+)"""
 
 
 def digest(token):
@@ -180,10 +186,33 @@ def save_device(db, user, raw_device):
     return {"visible": visible, "device": badge if visible else None}
 
 
+def hides_account(db, user, mode):
+    """Anonymous hides everyone. Guest only hides something when there is an account behind it."""
+    if mode == "guest":
+        return db.execute("SELECT 1 FROM accounts WHERE user = ?", (user,)).fetchone() is not None
+    return mode == "anonymous"
+
+
+def hide_private_device(db, user):
+    """Forget the device shown next to a private person's name, unless another page of theirs is public."""
+    db.execute("""
+        DELETE FROM user_devices WHERE user = ? AND NOT EXISTS (
+            SELECT 1 FROM presence_sessions
+            WHERE user = ? AND active = 1 AND seen >= ? AND mode NOT IN ('anonymous', 'guest'))
+    """, (user, user, int(time.time()) - PRESENT))
+
+
 def update_device(db, user, data):
     raw = data.get("device") if isinstance(data, dict) else None
     if raw is None and isinstance(data, dict):
         raw = data
+    visible, badge = sanitize_device(raw)
+    private_page = db.execute("SELECT mode FROM presence_sessions WHERE user = ? AND active = 1 AND seen >= ? "
+                              "AND mode IN ('anonymous', 'guest') ORDER BY mode LIMIT 1",
+                              (user, int(time.time()) - PRESENT)).fetchone()
+    if visible and private_page and hides_account(db, user, private_page["mode"]):
+        # The open page still shows the choice, but it is not saved next to the account.
+        return {"visible": True, "device": badge}
     return save_device(db, user, raw)
 
 
@@ -198,7 +227,8 @@ def profile(db, user):
             "device": device_info,
         }
     preference = db.execute("SELECT share_interface FROM presence_preferences WHERE user=?", (user,)).fetchone()
-    active = db.execute("SELECT section FROM site_presence WHERE user=? AND seen>=?", (user, int(time.time())-PRESENT)).fetchone()
+    active = db.execute("SELECT section FROM presence_sessions WHERE user=? AND active=1 AND seen>=? ORDER BY seen DESC LIMIT 1",
+                        (user, int(time.time())-PRESENT)).fetchone()
     return {
         "shareInterface": bool(preference and preference["share_interface"]),
         "currentInterface": "cli" if active and active["section"] == "cli" else "gui" if active else None,
@@ -427,26 +457,12 @@ def _commons_people(db, user, now):
     return people_list
 
 
-def refresh_account_presence(db, user):
-    """Keep the single status used by profiles and rooms in sync with remaining devices."""
-    db.execute("""
-        INSERT OR REPLACE INTO site_presence (user, section, seen, x, y)
-        SELECT user, section, seen, x, y FROM presence_sessions
-        WHERE user = ? AND active = 1 ORDER BY seen DESC, rowid DESC LIMIT 1
-    """, (user,))
-    db.execute("""
-        DELETE FROM site_presence WHERE user = ? AND NOT EXISTS
-        (SELECT 1 FROM presence_sessions WHERE user = ? AND active = 1)
-    """, (user, user))
-
-
 def end_presence_session(db, user, session_key):
     # Keep a short-lived marker so a late request from the previous page cannot revive a guest.
     db.execute("""
         UPDATE presence_sessions SET active = 0, seen = ?, badge_json = NULL
         WHERE user = ? AND session_key = ?
     """, (int(time.time()), user, session_key))
-    refresh_account_presence(db, user)
 
 
 def _older_visit(previous, visit, revision, now):
@@ -459,11 +475,22 @@ def _older_visit(previous, visit, revision, now):
     return revision < previous["revision"]
 
 
+def _repeat_visit(db, user, session_key, visit, revision, section, position, now):
+    """Most check-ins only say "still here". They need one trip to the database instead of two."""
+    return db.execute("""
+        UPDATE presence_sessions SET section = ?, seen = ?, revision = ?, x = ?, y = ?
+        WHERE session_key = ? AND user = ? AND active = 1 AND visit = ? AND revision <= ?
+    """, (section, now, revision, *position, session_key, user, visit, revision)).rowcount > 0
+
+
 def _record_visit(db, user, session_key, data, section, position, now):
     visit = data.get("visit", 0)
     revision = data.get("revision", 0)
     if any(type(value) is not int or not 0 <= value < 2**53 for value in (visit, revision)):
         raise ApiError(400, "Invalid page visit.")
+    has_news = any(name in data for name in ("leave", "privacyMode", "device"))
+    if not has_news and _repeat_visit(db, user, session_key, visit, revision, section, position, now):
+        return True
     previous = db.execute("SELECT * FROM presence_sessions WHERE session_key = ?", (session_key,)).fetchone()
     leaving = data.get("leave") is True
     # A compact heartbeat may arrive on a fresh cookie. Never guess its privacy settings.
@@ -475,18 +502,23 @@ def _record_visit(db, user, session_key, data, section, position, now):
     if not isinstance(mode, str) or mode not in PRIVACY_MODES:
         mode = previous["mode"] if previous else "auto"
     badge = previous["badge_json"] if previous else None
+    has_details = not leaving and ("device" in data or "privacyMode" in data)
+    private = has_details and hides_account(db, user, mode)
     if "device" in data and not leaving:
-        device = save_device(db, user, data["device"])["device"]
+        if private:
+            # Never save it next to the account, where search and messages would show it.
+            visible, badge_details = sanitize_device(data["device"])
+            device = badge_details if visible else None
+        else:
+            device = save_device(db, user, data["device"])["device"]
         badge = json.dumps(device) if device else None
     db.execute("""
         INSERT OR REPLACE INTO presence_sessions
         (session_key, user, section, seen, active, visit, revision, mode, badge_json, x, y)
         VALUES (?,?,?,?,?,?,?,?,?,?,?)
     """, (session_key, user, section, now, int(not leaving), visit, revision, mode, badge, *position))
-    if leaving:
-        refresh_account_presence(db, user)
-    else:
-        db.execute("INSERT OR REPLACE INTO site_presence VALUES (?,?,?,?,?)", (user, section, now, *position))
+    if private:
+        hide_private_device(db, user)
     return True
 
 
@@ -509,8 +541,8 @@ def ping(db, user, data):
     global _last_presence_cleanup
     if now - _last_presence_cleanup >= PRESENCE_CLEANUP_INTERVAL:
         _last_presence_cleanup = now
-        db.execute("DELETE FROM site_presence WHERE seen < ?", (now - PRESENT * 4,))
         db.execute("DELETE FROM presence_sessions WHERE seen < ?", (now - PRESENT * 4,))
+        guest_cleanup.remove_old_guests(db, now)
     # Release the write lock before reading the roster.
     db.execute("COMMIT")
     db.execute("BEGIN")
@@ -528,14 +560,14 @@ def search(db, user, data):
         raise ApiError(400, "Enter at least two characters.")
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,23}", query):
         raise ApiError(400, "Search by username.")
-    rows = db.execute("""
+    rows = db.execute(f"""
         SELECT a.handle, a.logo, s.name, a.allow_dm AS canMessage,
         CASE WHEN a.presence = 'hidden' THEN NULL
              WHEN a.presence = 'online' AND p.seen >= ? THEN 'online' ELSE 'offline' END AS status,
         CASE WHEN a.presence='online' AND p.seen >= ? AND prefs.share_interface = 1
              THEN CASE WHEN p.section='cli' THEN 'cli' ELSE 'gui' END END AS interface,
         CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
-        FROM accounts a JOIN sessions s ON s.id = a.user LEFT JOIN site_presence p ON p.user = a.user
+        FROM accounts a JOIN sessions s ON s.id = a.user LEFT JOIN {PUBLIC_PRESENCE} p ON p.user = a.user
         LEFT JOIN presence_preferences prefs ON prefs.user=a.user
         LEFT JOIN user_devices ud ON ud.user = a.user
         WHERE a.discoverable = 1 AND substr(a.handle,1,?) = ? ORDER BY a.handle LIMIT 20

@@ -62,15 +62,22 @@ class Connection:
     def __init__(self, database, token):
         self.holds_write_lock = False
         self.in_transaction = False
+        self.checks_links = False
         try:
             self.connection = libsql.connect(database, auth_token=token, timeout=15, isolation_level=None)
         except (libsql.Error, ValueError) as error:
             raise sqlite3.OperationalError("Remote database connection failed") from error
-        try:
-            self.execute("PRAGMA foreign_keys = ON")
-        except sqlite3.Error:
-            self.close()
-            raise
+
+    def check_links_before_writing(self, sql):
+        """Turn on the checks that keep linked rows together, like a post and its files.
+
+        Only writes need them, and each question is a trip over the network, so pages that only
+        read skip it. SQLite ignores this setting inside a transaction, so it must come first.
+        """
+        if self.checks_links or self.in_transaction or not WRITE_STATEMENT.match(sql.lstrip()):
+            return
+        query(self.connection.execute, "PRAGMA foreign_keys = ON", ())
+        self.checks_links = True
 
     def wait_for_write_turn(self, sql):
         statement = sql.lstrip()
@@ -95,6 +102,7 @@ class Connection:
             WRITE_LOCK.release()
 
     def execute(self, sql, parameters=()):
+        self.check_links_before_writing(sql)
         self.wait_for_write_turn(sql)
         try:
             return Cursor(query(self.connection.execute, sql, parameters))
@@ -104,6 +112,7 @@ class Connection:
     def executemany(self, sql, rows):
         # The native SDK takes a materialized sequence of bind values.
         if rows := list(rows):
+            self.check_links_before_writing(sql)
             self.wait_for_write_turn(sql)
             try:
                 query(self.connection.executemany, sql, rows)
@@ -141,7 +150,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 15
+SCHEMA_VERSION = 16
 
 
 class Database:
@@ -189,6 +198,7 @@ class Database:
                             db.execute(statement)
                     server.uploads.migrate(db)
                     server.governance.migrate(db)
+                    server.guest_cleanup.migrate(db)
                     db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
                     db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
                     db.execute("""

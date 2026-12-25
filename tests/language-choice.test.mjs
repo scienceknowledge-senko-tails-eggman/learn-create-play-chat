@@ -1,7 +1,9 @@
 // The site opens in the language of the device, until the person picks another one.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { chooseLanguage } from '../pillars/shared/language-choice.js';
+import { runInNewContext } from 'node:vm';
+import { chooseLanguage, languages } from '../pillars/shared/language-choice.js';
 
 test('a first visit follows the device', () => {
   assert.equal(chooseLanguage({ deviceLanguages: ['pt-BR', 'en-US'] }), 'pt');
@@ -17,4 +19,33 @@ test('a chosen language is always kept', () => {
 test('unknown languages fall back to English', () => {
   assert.equal(chooseLanguage({ linkLanguage: 'toString', savedLanguage: 'xx', deviceLanguages: ['de'] }), 'en');
   assert.equal(chooseLanguage({}), 'en');
+});
+
+test('the early download at the top of the page picks the same language and file', () => {
+  const read = name => readFileSync(new URL('../pillars/shared/' + name, import.meta.url), 'utf8');
+  const bootScript = read('boot-appearance.js');
+  const start = bootScript.indexOf('const LANGUAGES');
+  const source = bootScript.slice(start, bootScript.indexOf('const hexLuminance'));
+  const [fileVersion] = read('i18n.js').match(/\.json\?v=[\w-]+/);
+
+  function downloadedFor({ linkLanguage, savedLanguage, deviceLanguages }) {
+    const asked = [];
+    runInNewContext(source, {
+      URL, URLSearchParams, window: {}, navigator: { languages: deviceLanguages }, read: () => savedLanguage ?? null,
+      location: { origin: 'https://site.test', search: linkLanguage ? '?lang=' + linkLanguage : '' },
+      fetch: address => { asked.push(address); return Promise.resolve(); },
+    });
+    return asked;
+  }
+  const visits = [
+    ...Object.keys(languages).map(savedLanguage => ({ savedLanguage })),
+    { deviceLanguages: ['de-DE', 'fr-CH', 'en'] }, { deviceLanguages: ['de'] }, {},
+    { linkLanguage: 'hi', savedLanguage: 'es', deviceLanguages: ['ar'] },
+    { linkLanguage: 'toString', savedLanguage: 'xx', deviceLanguages: ['pt-BR'] },
+  ];
+  for (const visit of visits) {
+    const language = chooseLanguage(visit);
+    const expected = language === 'en' ? [] : ['https://site.test/i18n/' + language + fileVersion];
+    assert.deepEqual(downloadedFor(visit), expected, JSON.stringify(visit));
+  }
 });

@@ -1,8 +1,9 @@
 /*
  * Shared Core — First colours
  * What it does: Sets the saved theme before the page is drawn, so colours do not flash between pages.
+ * It also starts the download of the page's language, so other languages open sooner.
  * Branch: main
- * Connects to: ./theme.js, ./custom-look.js
+ * Connects to: ./theme.js, ./custom-look.js, ./i18n.js
  */
 (() => {
   const html = document.documentElement;
@@ -90,6 +91,21 @@
   const read = key => {
     try { return localStorage.getItem(key); } catch { return null; }
   };
+
+  // Keep in step with chooseLanguage() in language-choice.js and the address in i18n.js
+  // (tests/language-choice.test.mjs checks this).
+  const LANGUAGES = ['en', 'ar', 'es', 'fr', 'zh', 'hi', 'pt'];
+  const deviceLanguages = (navigator.languages || []).map(name => name.toLowerCase().split('-')[0]);
+  const language = [new URLSearchParams(location.search).get('lang'), read('one-step:app-language'), ...deviceLanguages]
+    .find(name => LANGUAGES.includes(name)) || 'en';
+  if (language !== 'en') {
+    const address = new URL('/i18n/' + language + '.json?v=translations-10', location.origin).href;
+    const download = fetch(address);
+    // i18n.js handles a failed download. This only stops an extra error in the browser console.
+    download.catch(() => {});
+    window.lcpcEarlyTranslation = { address, download };
+  }
+
   const hexLuminance = hex => {
     const parts = hex.slice(1).match(/../g);
     if (!parts) return 0.5;

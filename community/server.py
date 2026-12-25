@@ -27,6 +27,7 @@ import chat_bridge
 import discussion
 import feedback
 import governance
+import guest_cleanup
 import helper_ai
 import homepage_layouts
 import media_studio
@@ -92,6 +93,11 @@ ROOMS = [
     ("study-room", "Study room", "voice", None),
     ("coffee-room", "Coffee chat", "voice", None),
 ]
+
+MESSAGES_PER_PAGE = 100
+MEDIA_CACHE_SECONDS = 86400
+LAST_POSSIBLE_MESSAGE = 2**63 - 1
+
 
 class VoiceAudio:
     """Keep a short, bounded buffer in memory for listeners in each room."""
@@ -209,7 +215,7 @@ def _attach_device(row):
 
 def list_rooms(db, user):
     cutoff = int(time.time()) - people.PRESENT
-    return [_attach_device(row) for row in db.execute("""
+    return [_attach_device(row) for row in db.execute(f"""
         SELECT rooms.id, COALESCE(peer.name, rooms.name) AS name, destination.provider, destination.link,
                CASE WHEN dm.room IS NOT NULL THEN 'direct' ELSE rooms.kind END AS kind,
                profile.handle, profile.logo,
@@ -228,7 +234,7 @@ def list_rooms(db, user):
         LEFT JOIN sessions peer ON peer.id = CASE WHEN dm.first_user = members.user
              THEN dm.second_user ELSE dm.first_user END
         LEFT JOIN accounts profile ON profile.user = peer.id
-        LEFT JOIN site_presence live ON live.user = peer.id
+        LEFT JOIN {people.PUBLIC_PRESENCE} live ON live.user = peer.id
         LEFT JOIN presence_preferences prefs ON prefs.user = peer.id
         LEFT JOIN user_devices ud ON ud.user = peer.id
         WHERE rooms.kind IN ('shared','voice') OR members.user IS NOT NULL
@@ -263,19 +269,34 @@ def read_messages(db, user, data):
 
 
 def room_messages(db, room, data):
-    after = max(cursor(data), room["after_id"] or 0)
+    """A room opens with its newest messages. "after" asks for what came since, "before" for older ones."""
+    joined_after = room["after_id"] or 0
+    after = max(cursor(data), joined_after)
+    before = cursor({"after": data.get("before", 0)})
     cutoff = int(time.time()) - people.PRESENT
-    return {"messages": [_attach_device(row) for row in db.execute("""
+    newest_first = bool(before) or after == joined_after
+    if newest_first:
+        # One extra message tells us whether there are even older ones.
+        limits, order, amount = "m.id > ? AND m.id < ?", "DESC", MESSAGES_PER_PAGE + 1
+        positions = (joined_after, before or LAST_POSSIBLE_MESSAGE)
+    else:
+        limits, order, amount = "m.id > ?", "ASC", MESSAGES_PER_PAGE
+        positions = (after,)
+    rows = db.execute(f"""
         SELECT m.id, m.author, m.body, m.kind, m.created, a.handle, a.logo,
                CASE WHEN a.presence = 'online' AND p.seen >= ? THEN 'online'
                     WHEN a.presence = 'offline' OR a.presence = 'online' THEN 'offline' END AS presence,
                CASE WHEN ud.visible = 1 THEN ud.badge_json END AS device_json
         FROM messages m LEFT JOIN message_profiles profile ON profile.message = m.id
         LEFT JOIN accounts a ON a.user = profile.user AND a.discoverable = 1
-        LEFT JOIN site_presence p ON p.user = a.user
+        LEFT JOIN {people.PUBLIC_PRESENCE} p ON p.user = a.user
         LEFT JOIN user_devices ud ON ud.user = profile.user
-        WHERE m.room = ? AND m.id > ? ORDER BY m.id LIMIT 100
-    """, (cutoff, room["id"], after))]}
+        WHERE m.room = ? AND {limits} ORDER BY m.id {order} LIMIT ?
+    """, (cutoff, room["id"], *positions, amount)).fetchall()
+    if not newest_first:
+        return {"messages": [_attach_device(row) for row in rows]}
+    return {"messages": [_attach_device(row) for row in reversed(rows[:MESSAGES_PER_PAGE])],
+            "hasEarlier": len(rows) > MESSAGES_PER_PAGE}
 
 
 def post_message(db, user, data):
@@ -693,6 +714,7 @@ class Handler(SimpleHTTPRequestHandler):
                         name = "Guest " + secrets.token_hex(2).upper()
                         user = secret_hash(token)
                         db.execute("INSERT INTO sessions VALUES (?, ?)", (user, name))
+                        guest_cleanup.remember_guest(db, user, int(time.time()))
                     response = {"name": name, "scope": sync_data.session_scope(user),
                                 "account": people.profile(db, user)["account"]}
                     if data.get("includeRooms"):
@@ -880,7 +902,11 @@ class Handler(SimpleHTTPRequestHandler):
         if content_range:
             self.send_header("Content-Range", content_range)
         self.send_header("Content-Security-Policy", "sandbox; default-src 'none'")
-        self.send_header("Cache-Control", "no-store")
+        # A saved file never changes, so the visitor's own browser may keep pictures and videos for a day.
+        # "private" keeps them out of shared caches. "Vary: Cookie" asks again after someone signs in or out.
+        self.send_header("Cache-Control", f"private, max-age={MEDIA_CACHE_SECONDS}" if preview else "no-store")
+        if preview:
+            self.send_header("Vary", "Cookie")
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         try:
@@ -1090,6 +1116,7 @@ def main():
         db.executescript(SCHEMA + practice.SCHEMA + study.SCHEMA + people.SCHEMA + identity.SCHEMA + feedback.SCHEMA + governance.SCHEMA + town_square.SCHEMA + homepage_layouts.SCHEMA + uploads.SCHEMA + discussion.SCHEMA + themes.SCHEMA + sync_data.SCHEMA)
         uploads.migrate(db)
         governance.migrate(db)
+        guest_cleanup.migrate(db)
         db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", ROOMS)
         db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")
     captions = Captions(RUNTIME)
