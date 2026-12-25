@@ -27,12 +27,20 @@ OTHER_PEOPLES_FILES = {"pillars/play/games/chess-engine.js"}
 FILE_ENDING = r"\.(?:mjs|js|py|html|css|json|ya?ml|md|svg|sh)\b"
 # A file name with an ending we know, like ./games/puzzles.js. Names with * in them are skipped.
 FILE_NAME = re.compile(rf"(?<![\w*/.-])[\w./-]*\w{FILE_ENDING}(?!\*)")
-# The "Connects to" part of a header, up to the end of the comment.
-CONNECTS_TO = re.compile(r'Connects to:(.*?)(?:\*/|"""|\n\s*\n)', re.S)
+# The "Connects to" part of a header stops at the end of the comment or at an empty line.
+CONNECTS_TO = "Connects to:"
+END_OF_PART = re.compile(r'\*/|"""|\n[^\S\n]*\n')
 # A Markdown link to a file in this project: [words](path).
 MARKDOWN_LINK = re.compile(r"\]\((?!https?:|mailto:|#)([^)#\s]+)")
 # A file path with a folder, written in backticks: `tools/check_names.py`.
 MARKDOWN_PATH = re.compile(rf"`((?:[\w.-]+/)+[\w.-]+{FILE_ENDING})`")
+
+
+def connections_in(header):
+    """The words after "Connects to:". Empty when that part never ends."""
+    after = header.partition(CONNECTS_TO)[2]
+    end = END_OF_PART.search(after)
+    return after[:end.start()] if end else ""
 
 
 def tracked_files(*patterns):
@@ -89,8 +97,7 @@ def script_problems():
         if missing:
             yield f"{name}: the header needs {', '.join(missing)}"
             continue
-        connections = CONNECTS_TO.search(header)
-        for reference in FILE_NAME.findall(connections.group(1) if connections else ""):
+        for reference in FILE_NAME.findall(connections_in(header)):
             if not points_to_a_file(reference, name, site_names):
                 yield f"{name}: the header points to {reference}, which does not exist"
 

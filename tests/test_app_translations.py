@@ -44,6 +44,19 @@ class AppTranslationTests(unittest.TestCase):
         # The name GitHub is the same in every language.
         self.assertEqual(missing - {"GitHub"}, set())
 
+    def test_every_debugger_hint_is_translated(self):
+        create = ROOT / "pillars/create"
+        hints = set()
+        for name in ("code-compiler.mjs", "python-worker.js"):
+            # A hint in quotes, like 'Quality · Duplicate key in this object.'
+            found = re.findall(r"""(['"])(Security|Quality|Performance) · (.+?)\1""", (create / name).read_text(encoding="utf-8"))
+            hints.update(word for _, group, hint in found for word in (group, hint))
+        # A coach tip, like text: 'Line {number} is long.', and a message that ends the debug session.
+        hints.update(re.findall(r"text: '([^']+)'", (create / "code-coach.mjs").read_text(encoding="utf-8")))
+        hints.update(re.findall(r"'([A-Z][^']+\.)'", (create / "code-inspection.js").read_text(encoding="utf-8")))
+        self.assertGreater(len(hints), 35)
+        self.assertEqual(hints - SITE["es"].keys(), set(), "Add these to prototype/i18n/*.json")
+
     def test_apple_knows_every_language(self):
         folders = {folder.stem.removesuffix("-Hans") for folder in (ROOT / "native/ios/Languages").glob("*.lproj")}
         self.assertEqual(folders, {"en", *SITE})

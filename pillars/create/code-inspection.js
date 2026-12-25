@@ -50,7 +50,8 @@ export function inspectProgram(program, complete) {
   // A program can print an error and continue, so an error message does not end the recording.
   function addProblem(text) {
     if (report.notices.length >= MAX_PROBLEMS) return;
-    const notice = { error: true, text: String(text) };
+    // The program's own words are shown as they are, never translated.
+    const notice = { error: true, text: String(text), fromProgram: true };
     const pythonLine = [...notice.text.matchAll(PYTHON_LINE)].at(-1)?.[1];
     // After 500 steps the last recorded line is no longer where the program is.
     const lastLine = report.truncated ? undefined : report.steps.at(-1)?.line;

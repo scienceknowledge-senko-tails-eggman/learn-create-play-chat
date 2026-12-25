@@ -518,7 +518,7 @@ function renderCoach() {
   starsNode.textContent = '★'.repeat(review.stars) + '☆'.repeat(5 - review.stars);
   starsNode.setAttribute('aria-label', t('{stars} out of 5 stars', { stars: review.stars }));
   coachList.replaceChildren(...(review.tips.length
-    ? review.tips.map(tip => makeElement('li', '', t(tip.text)))
+    ? review.tips.map(tip => makeElement('li', '', t(tip.text, tip.fields)))
     : [makeElement('li', '', t('Beautiful! Clear names, tidy lines, and helpful comments. ✨'))]));
   return review;
 }
@@ -954,7 +954,7 @@ export function codeCommand(command, argument) {
   }
   if (command === 'coach') {
     const review = renderCoach();
-    return `${'★'.repeat(review.stars)}${'☆'.repeat(5 - review.stars)}\n${review.tips.map(tip => '• ' + t(tip.text)).join('\n') || t('Beautiful code! ✨')}`;
+    return `${'★'.repeat(review.stars)}${'☆'.repeat(5 - review.stars)}\n${review.tips.map(tip => '• ' + t(tip.text, tip.fields)).join('\n') || t('Beautiful code! ✨')}`;
   }
   if (command === 'starter') {
     if (input.readOnly) return t(WATCHING);
