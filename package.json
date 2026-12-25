@@ -7,6 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
+    "check:code": "node tools/check_site_code.mjs",
     "build": "python3 tools/build_hosted_assets.py && node tools/build_vercel.mjs"
   },
   "devDependencies": {
@@ -15,9 +16,13 @@
   "dependencies": {
     "@novnc/novnc": "1.7.0",
     "@vercel/sandbox": "5.4.0",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "css-tree": "^3.2.1",
     "fflate": "0.8.4",
     "fix-webm-duration": "1.0.6",
     "livekit-client": "2.26.3",
+    "parse5": "^8.1.1",
     "pdfjs-dist": "6.5.438",
     "three": "0.187.0",
     "yjs": "13.6.33"

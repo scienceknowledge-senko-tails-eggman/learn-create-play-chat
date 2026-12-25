@@ -251,7 +251,7 @@ document.getElementById('workspace-tools-close')?.addEventListener('click', () =
 document.addEventListener('click', event => {
   if (!toolsOpen || topbar?.contains(event.target)) return;
   if (!header?.contains(event.target)) setTools(false);
-  else if (event.target.closest('.workspace-shortcuts button, #open-access-tools')) setTools(false, true);
+  else if (event.target.closest('.workspace-shortcuts button, .workspace-shortcuts a, #open-access-tools')) setTools(false, true);
 }, true);
 focus?.addEventListener('click', () => setFocusMode(!focusMode));
 focusExit?.addEventListener('click', () => {

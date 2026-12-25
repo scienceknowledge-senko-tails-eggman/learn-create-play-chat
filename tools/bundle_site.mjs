@@ -127,5 +127,11 @@ async function removePackedSources({ inputs, outputs }) {
 }
 
 export async function bundleSite() {
-  await Promise.all([bundleScripts(), bundleSharedStyles()]);
+  await Promise.all([bundleScripts(), bundleSharedStyles(), build({
+    entryPoints: ['pillars/create/compiler-worker.js'],
+    outfile: 'dist/compiler-worker.js',
+    bundle: true,
+    minify: true,
+    target: OLDEST_BROWSERS,
+  })]);
 }

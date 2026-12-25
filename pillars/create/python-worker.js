@@ -79,6 +79,8 @@ self.addEventListener('message', async event => {
     } catch {
       send('load-error', { text: 'Python could not load. Check your internet connection and try again.' });
     }
+  } else if (message.kind === 'inspect' && python) {
+    await inspectPython(message);
   } else if (message.kind === 'run' && python) {
     answers = Array.isArray(message.answers) ? message.answers.map(String) : [];
     // Each run starts fresh, so old variables never surprise anyone.
@@ -98,3 +100,83 @@ self.addEventListener('message', async event => {
     send('done');
   }
 });
+
+// A fresh worker owns each inspection. Compilation never executes the student's program.
+async function inspectPython(message) {
+  answers = message.answers;
+  python.globals.set('_source', message.code);
+  self.recordLine = (line, label, values, stack) => send('step', {
+    line, label, values: JSON.parse(values), stack: JSON.parse(stack),
+  });
+  self.recordLimit = () => send('truncated');
+  try {
+    python.runPython(`
+import ast, dis, json, itertools
+_steps = 0
+_line_count = len(_source.splitlines())
+def _display(value):
+    if type(value) is str:
+        return repr(value[:100])
+    if type(value) in (int, float, bool, type(None)):
+        return str(value)[:100]
+    return '[object]'
+
+def _record(frame, event, argument):
+    global _steps
+    if frame.f_code.co_filename != "main.py":
+        return None
+    if event == "line" and frame.f_lineno <= _line_count:
+        _steps += 1
+        if _steps > 500:
+            js.recordLimit()
+            sys.settrace(None)
+            return None
+        values = []
+        for name, value in frame.f_locals.items():
+            if type(name) is str and not name.startswith("__"):
+                values.append([name[:100], _display(value)])
+            if len(values) >= 20:
+                break
+        stack = []
+        caller = frame
+        while caller and len(stack) < 20:
+            if caller.f_code.co_filename == "main.py":
+                stack.append(caller.f_code.co_name)
+            caller = caller.f_back
+        js.recordLine(frame.f_lineno, frame.f_code.co_name, json.dumps(values), json.dumps(stack))
+    return _record
+
+def _check():
+    try:
+        program = compile(_source, "main.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+    except SyntaxError as error:
+        return json.dumps(dict(notices=[dict(line=error.lineno, text=error.msg, error=True)]))
+    notices = []
+    for node in ast.walk(ast.parse(_source)):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec"):
+            notices.append(dict(line=node.lineno, text="Security · Avoid running text as code."))
+        if isinstance(node, ast.While) and isinstance(node.test, ast.Constant) and node.test.value:
+            notices.append(dict(line=node.lineno, text="Performance · Check how this loop stops."))
+    instructions = itertools.islice(dis.get_instructions(program), 500)
+    listing = [f"{item.offset:4}  {item.opname}  {item.argrepr[:80]}" for item in instructions]
+    return json.dumps(dict(notices=notices[:40], listing=chr(10).join(listing)))
+`);
+    const result = JSON.parse(python.runPython('_check()'));
+    send('compiled', result);
+    if (!message.debug || result.notices.some(notice => notice.error)) return;
+    const namespace = python.globals.get('dict')();
+    namespace.set('__name__', '__main__');
+    try {
+      python.runPython('sys.settrace(_record)');
+      // A final pass stops the interactive console from returning the last expression.
+      await python.runPythonAsync(message.code + '\npass', { globals: namespace, filename: 'main.py' });
+    } finally {
+      python.runPython('sys.settrace(None)\n_lcpc_show_unfinished_lines()');
+      namespace.destroy();
+    }
+  } catch (error) {
+    send('error', { text: String(error.message || error).trim().split('\n').slice(-4).join('\n') });
+  } finally {
+    send('done');
+  }
+}

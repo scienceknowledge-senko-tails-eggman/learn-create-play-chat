@@ -9,9 +9,11 @@
 import { request } from './api.js';
 import { appLanguage, t } from './i18n.js';
 import { askPlayground, commandHelp, parseTerminalInput, runTerminalCommand } from './terminal-commands.mjs';
-import { codeCommand } from './code-studio.js';
+import { codeCommand, debuggerPanel } from './code-studio.js';
 
 const codeHelp = [
+  ['compile', 'Check the current file without running it'],
+  ['debug', 'Record the current program for replay'],
   ['run', 'Run the code in the Code Studio'],
   ['lang <python|javascript|html>', 'Switch the Code Studio language'],
   ['coach', 'Show stars and tips for clear, beautiful code'],
@@ -83,6 +85,12 @@ async function run(line) {
   append('› ' + line, true);
   if (command === 'help') {
     append([...commandHelp, ...codeHelp, ['clear', 'Clear command output']].map(([usage, description]) => `${usage} — ${t(description)}`).join('\n'));
+    return;
+  }
+  if (command === 'compile' || command === 'debug') {
+    setTerminalView('all');
+    debuggerPanel.show();
+    debuggerPanel.start(command === 'debug');
     return;
   }
   const codeReply = codeCommand(command, argument);
@@ -180,3 +188,14 @@ if (window.parent !== window && new URLSearchParams(location.search).get('worksp
   document.documentElement.classList.add('cloud-panel');
   document.getElementById('site-wallpaper-layer')?.remove();
 }
+
+function openDebugger() {
+  if (location.hash !== '#debug') return;
+  setTerminalView('code');
+  debuggerPanel.show();
+}
+// Clicking the same fragment twice does not fire another hashchange.
+document.querySelector('.workspace-shortcuts a[href$="#debug"]')?.addEventListener('click', openDebugger);
+globalThis.addEventListener('hashchange', openDebugger);
+globalThis.addEventListener('lcpc:debug-question', () => setTerminalView('all'));
+openDebugger();

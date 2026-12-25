@@ -90,3 +90,25 @@ test('Python runs as the main program and shows text without a line ending', () 
   assert.match(source, /namespace\.set\('__name__', '__main__'\)/);
   assert.match(source, /\.finally\(\(\) => python\.runPython\('_lcpc_show_unfinished_lines\(\)'\)\)/);
 });
+
+test('debug builds capture arguments and locals without changing branches or output', async () => {
+  const { compileScript } = await import('../pillars/create/code-compiler.mjs');
+  const { code, hook } = compileScript(`let score = 3
+function add(points) {
+  if (points) score += points
+  else score = 0
+  print(score)
+}
+add(4)`, true);
+  const steps = [];
+  const output = [];
+  await new Promise((resolve, reject) => runCode('javascript', code, [], {
+    hook, onStep: step => steps.push(step), onError: reject, onDone: resolve,
+    onPrint: text => output.push(text),
+  }));
+  assert.deepEqual(output, ['7']);
+  const frame = steps.find(step => step.line === 5);
+  assert.equal(frame.label, 'add');
+  assert.equal(new Map(frame.values).get('score'), '7');
+  assert.equal(new Map(frame.values).get('points'), '4');
+});

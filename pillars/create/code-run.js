@@ -71,8 +71,41 @@ self.addEventListener('unhandledrejection', event => lcpcSend('error', { text: S
 `;
 }
 
+// Read simple values only. Inspecting an object must never call its getters or toString.
+function recorder(hook) {
+  if (!hook) return '';
+  return `
+const ${hook} = (() => {
+  let count = 0;
+  return (line, label, readers) => {
+    if (++count > 500) {
+      if (count === 501) lcpcSend('truncated', {});
+      return;
+    }
+    const values = [];
+    for (const [name, read] of readers) {
+      try {
+        const value = read();
+        const kind = typeof value;
+        let display = '[' + kind + ']';
+        if (kind === 'string') display = JSON.stringify(value.slice(0, 100));
+        else if (value === null || ['boolean', 'number', 'undefined'].includes(kind)) display = String(value);
+        values.push([name, display]);
+      } catch { /* This variable has not been assigned yet. */ }
+    }
+    // Browsers format stack frames differently. Keep only function names from this worker.
+    const frames = String(new Error().stack || '').split('\\n').filter(frame => frame.includes('blob:'));
+    const stack = frames.slice(1, 21).map(frame => {
+      const prefix = frame.slice(0, frame.indexOf('blob:')).trim();
+      return prefix.replace('at ', '').replace('(', '').replace('@', '').trim() || 'main';
+    });
+    lcpcSend('step', { line, label, values, stack });
+  };
+})();`;
+}
+
 function runJavaScript(code, answers, handlers) {
-  const source = `${javascriptPrelude(answers)}\ntry {\n${code}\n} catch (error) { lcpcSend('error', { text: String(error) }); }\nlcpcFinishWhenQuiet();`;
+  const source = `${javascriptPrelude(answers)}${recorder(handlers.hook)}\ntry {\n${code}\n} catch (error) { lcpcSend('error', { text: String(error) }); }\nlcpcFinishWhenQuiet();`;
   const address = URL.createObjectURL(new Blob([source], { type: 'text/javascript' }));
   const worker = new Worker(address);
   URL.revokeObjectURL(address);
@@ -138,7 +171,9 @@ export function runCode(language, code, answers, handlers) {
 
   function listen(event) {
     const message = event.data || {};
-    if (message.kind === 'print') handlers.onPrint(String(message.text));
+    if (message.kind === 'step') handlers.onStep?.(message);
+    else if (message.kind === 'truncated') handlers.onTruncated?.();
+    else if (message.kind === 'print') handlers.onPrint(String(message.text));
     else if (message.kind === 'error') handlers.onError(String(message.text));
     else if (message.kind === 'draw') handlers.onDraw(message.shape, message.values);
     else if (message.kind === 'done') finish();

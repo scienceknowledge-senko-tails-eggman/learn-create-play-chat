@@ -107,6 +107,43 @@
         <button class="tool-button" type="button" data-code="paint-clear">Clear paint</button>
       </div>
 
+      <details class="code-debug" id="debug">
+        <summary>Compiler &amp; debugger</summary>
+        <p class="code-note">Compile checks the file without running it. Debug runs Python or JavaScript once, then replays up to 500 steps. Breakpoints pause replay only. Run only code you trust.</p>
+        <div class="code-toolbar">
+          <button type="button" class="tool-button" data-code="compile">Compile</button>
+          <button type="button" class="primary" data-code="debug">Debug</button>
+          <button type="button" class="tool-button" data-code="cancel-debug" disabled>Stop</button>
+          <button type="button" class="tool-button" data-code="ask-debug" disabled>Draft AI question</button>
+        </div>
+        <p role="status" data-code="debug-status"></p>
+        <div data-code="diagnostics"></div>
+        <details data-code="build" hidden>
+          <summary data-code="build-title"></summary>
+          <pre data-code="listing" dir="ltr"></pre>
+        </details>
+        <div data-code="replay">
+          <div class="code-toolbar">
+            <label>Break at lines <input data-code="breakpoints" placeholder="4, 12" size="10"></label>
+            <button class="tool-button" type="button" data-code="toggle-break">Toggle at cursor</button>
+            <label>Watch names <input data-code="watches" placeholder="score, total" size="15"></label>
+          </div>
+          <div data-code="timeline" hidden>
+            <div class="code-toolbar">
+              <button type="button" class="tool-button" data-code="back">Back</button>
+              <button type="button" class="tool-button" data-code="step">Step</button>
+              <button type="button" class="tool-button" data-code="over">Step over</button>
+              <button type="button" class="tool-button" data-code="out">Step out</button>
+              <button type="button" class="tool-button" data-code="continue">Continue</button>
+              <input type="range" min="0" value="0" aria-label="Recorded step" data-code="position">
+              <button type="button" class="tool-button" data-code="jump">Go to line</button>
+            </div>
+            <pre data-code="frame" aria-live="polite" dir="ltr"></pre>
+          </div>
+        </div>
+        <pre data-code="debug-output" dir="ltr" hidden></pre>
+      </details>
+
       <div class="code-editor" data-code="editor">
         <pre class="code-gutter" data-code="gutter" aria-hidden="true">1</pre>
         <div class="code-layers">

@@ -200,3 +200,25 @@
   .code-spark, .code-confetti { display: none; }
 }
 [data-reduced-motion] .code-remote-caret, [data-reduced-motion] .code-toast { animation: none; }
+
+.code-debug {
+  margin-block: .75rem;
+  border: 1px solid currentColor;
+  border-radius: .8rem;
+  padding: .75rem;
+  background: var(--theme-surface);
+}
+.code-debug summary { cursor: pointer; font-weight: 700; }
+.code-debug .code-toolbar { margin-block: .6rem; flex-wrap: wrap; }
+.code-debug input { max-width: 100%; color: inherit; background: var(--theme-tint); padding: .4rem; }
+.code-debug pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 15rem;
+  overflow: auto;
+  background: var(--theme-tint);
+  padding: .75rem;
+  border-radius: .5rem;
+}
+.code-debug [data-code="diagnostics"] { max-height: 12rem; overflow: auto; }
+.code-debug [data-code="diagnostics"] button { display: block; text-align: start; margin-block: .35rem; }
