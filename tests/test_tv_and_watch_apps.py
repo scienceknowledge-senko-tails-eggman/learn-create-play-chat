@@ -34,8 +34,8 @@ class TvAndWatchAppTests(unittest.TestCase):
             self.assertIn(f'"{address}"', server_source)
 
     def test_chat_reads_as_many_messages_as_the_server_sends(self):
-        source = (ROOT / "community/server.py").read_text()
-        limit = re.search(r"m\.id > \? ORDER BY m\.id LIMIT (\d+)", source).group(1)
+        limit = server.MESSAGES_PER_PAGE
+        self.assertIn(f"MESSAGES_PER_PAGE = {limit};", (ROOT / "pillars/chat/community.js").read_text())
         self.assertIn(f"messagesPerAnswer = {limit}", APPS["Apple"])
         self.assertIn(f"MESSAGES_PER_ANSWER = {limit}", APPS["Wear OS"])
 

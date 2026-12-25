@@ -128,6 +128,40 @@ class PresencePrivacyTests(unittest.TestCase):
         self.assertNotIn("session_key", str(result))
         self.assertEqual(people.ping(self.db, "hidden_user", {"section": "home"})["viewer"]["kind"], "anonymous")
 
+    def seen_by_others(self):
+        """What a guest learns about @sayed from search and from an old message."""
+        found = people.search(self.db, "guest_user", {"q": "sayed"})["people"][0]
+        message = server.read_messages(self.db, "guest_user", {"room": "general"})["messages"][0]
+        return (found["status"], found.get("device")), (message["presence"], message.get("device"))
+
+    def test_private_choices_also_hide_the_account_in_search_and_messages(self):
+        self.db.executemany("INSERT INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
+        server.add_message(self.db, "general", "Sayed", "Hello", "person", "gh_user")
+        page = {"section": "home", "device": {"os": "macos"}}
+        online, offline = ("online", {"os": "macos"}), ("offline", None)
+        for mode, expected in (("account", online), ("anonymous", offline), ("account", online), ("guest", offline)):
+            people.ping(self.db, "gh_user", {**page, "privacyMode": mode})
+            self.assertEqual(self.seen_by_others(), (expected, expected), mode)
+        # Changing the device settings while private must not show the device again.
+        people.update_device(self.db, "gh_user", {"device": {"os": "macos"}})
+        self.assertEqual(self.seen_by_others(), (offline, offline))
+        # Another device that is shown publicly keeps the account online.
+        people.ping(self.db, "gh_user", {"_presence_session": "phone", "section": "home", "privacyMode": "account",
+                                         "device": {"os": "ios"}})
+        people.ping(self.db, "gh_user", {**page, "privacyMode": "anonymous"})
+        self.assertEqual(self.seen_by_others()[0], ("online", {"os": "ios"}))
+
+    def test_a_short_check_in_keeps_the_privacy_choice_with_one_write(self):
+        first = {"section": "home", "visit": 7, "revision": 1, "privacyMode": "anonymous", "device": {"os": "ios"}}
+        people.ping(self.db, "gh_user", first)
+        questions = []
+        self.db.set_trace_callback(questions.append)
+        result = people.ping(self.db, "gh_user", {"section": "games", "visit": 7, "revision": 2})
+        self.db.set_trace_callback(None)
+        self.assertEqual((result["viewer"]["kind"], result["sections"]), ("anonymous", {"games": 1}))
+        table_questions = [question for question in questions if "presence_sessions" in question]
+        self.assertEqual(len(table_questions), 2, "one update and one list of visitors")
+
     def test_late_guest_ping_cannot_reappear_after_sign_in(self):
         guest = {"section": "account", "visit": 10, "revision": 1, "privacyMode": "guest"}
         people.ping(self.db, "guest_user", guest)

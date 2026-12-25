@@ -38,6 +38,7 @@
         "community/feedback.py",
         "community/identity.py",
         "community/people.py",
+        "community/guest_cleanup.py",
         "api/releases.mjs"
       ]
     },

@@ -25,6 +25,9 @@ function updateMessageFocus() {
 }
 new ResizeObserver(updateMessageFocus).observe(messageList);
 const emptyChat = byId('empty-chat');
+const earlierButton = node('button', '↑ ' + t('Show more'), 'earlier-messages');
+earlierButton.type = 'button';
+earlierButton.hidden = true;
 const messageInput = byId('message-input');
 const helperMode = byId('helper-mode');
 const composer = byId('composer');
@@ -53,6 +56,9 @@ let rooms = [];
 let hasAccount = false;
 let current = null;
 let messageCursor = 0;
+let oldestShown = 0;
+// The server sends at most this many messages at once (MESSAGES_PER_PAGE in server.py).
+const MESSAGES_PER_PAGE = 100;
 let version = 0;
 let refreshTimer;
 let voice = null;
@@ -335,7 +341,9 @@ function openRoom(id, moveFocus = false) {
   current = room;
   document.documentElement.dataset.experienceMode = current?.kind || 'rooms';
   messageCursor = 0;
-  messageList.replaceChildren(emptyChat);
+  oldestShown = 0;
+  earlierButton.hidden = true;
+  messageList.replaceChildren(earlierButton, emptyChat);
   messageList.scrollTop = 0;
   updateMessageFocus();
   emptyChat.hidden = false;
@@ -365,46 +373,55 @@ function openRoom(id, moveFocus = false) {
   else if (moveFocus) focusRoom();
 }
 
-function showMessages(messages) {
+function makeMessage(message) {
+  const entry = node('article', undefined, message.kind === 'helper' ? 'message helper' : 'message');
+  const meta = node('div', undefined, 'message-meta');
+  const stamp = node('time', time.format(message.created));
+  stamp.dateTime = new Date(message.created).toISOString();
+  const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
+    : message.kind === 'helper' ? t(message.author) : message.author;
+  const avatar = node('span', undefined, 'buddy');
+  avatar.setAttribute('aria-hidden', 'true');
+  avatar.dataset.colour = String((author.codePointAt(0) + author.length) % 4);
+  meta.append(avatar, node('strong', author));
+  if (['discord', 'telegram'].includes(message.kind)) {
+    const badge = node('span', hostNames[message.kind], 'host-badge');
+    badge.dataset.provider = message.kind;
+    meta.append(badge);
+  }
+  if (message.kind !== 'helper') {
+    const deviceBadge = createDeviceBadge(message.device);
+    if (deviceBadge) meta.append(deviceBadge);
+  }
+  meta.append(stamp);
+  if (message.presence) meta.append(node('span', t(message.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
+  const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
+  if (!composer.hidden && current.kind !== 'individual') {
+    const respond = node('button', t('Reply'), 'respond');
+    respond.type = 'button';
+    respond.addEventListener('click', () => insertText('@' + (message.handle || message.author) + ' '));
+    meta.append(respond);
+  }
+  entry.append(meta, node('p', body, 'message-body'));
+  if (body.length > SHORT_POST_LENGTH || body.includes('\n')) entry.classList.add('long-message');
+  if (gestures.has(body)) entry.classList.add('gesture');
+  return entry;
+}
+
+function showMessages({ messages, hasEarlier }) {
   if (!messages.length) return;
   const nearBottom = nearLatest();
   const incoming = document.createDocumentFragment();
   const initial = !messageCursor;
+  if (initial) {
+    oldestShown = messages[0].id;
+    earlierButton.hidden = !hasEarlier;
+  }
   for (const message of messages) {
     if (message.id <= messageCursor) continue;
     messageCursor = message.id;
     emptyChat.hidden = true;
-    const entry = node('article', undefined, message.kind === 'helper' ? 'message helper' : 'message');
-    const meta = node('div', undefined, 'message-meta');
-    const stamp = node('time', time.format(message.created));
-    stamp.dateTime = new Date(message.created).toISOString();
-    const author = message.handle ? [message.logo, message.author + ' (@' + message.handle + ')'].filter(Boolean).join(' ')
-      : message.kind === 'helper' ? t(message.author) : message.author;
-    const avatar = node('span', undefined, 'buddy');
-    avatar.setAttribute('aria-hidden', 'true');
-    avatar.dataset.colour = String((author.codePointAt(0) + author.length) % 4);
-    meta.append(avatar, node('strong', author));
-    if (['discord', 'telegram'].includes(message.kind)) {
-      const badge = node('span', hostNames[message.kind], 'host-badge');
-      badge.dataset.provider = message.kind;
-      meta.append(badge);
-    }
-    if (message.kind !== 'helper') {
-      const deviceBadge = createDeviceBadge(message.device);
-      if (deviceBadge) meta.append(deviceBadge);
-    }
-    meta.append(stamp);
-    if (message.presence) meta.append(node('span', t(message.presence === 'online' ? 'Online' : 'Offline'), 'room-hidden-label'));
-    const body = message.kind === 'helper' && message.author === 'Task helper' ? t(message.body) : message.body;
-    if (!composer.hidden && current.kind !== 'individual') {
-      const respond = node('button', t('Reply'), 'respond');
-      respond.type = 'button';
-      respond.addEventListener('click', () => insertText('@' + (message.handle || message.author) + ' '));
-      meta.append(respond);
-    }
-    entry.append(meta, node('p', body, 'message-body'));
-    if (body.length > SHORT_POST_LENGTH || body.includes('\n')) entry.classList.add('long-message');
-    if (gestures.has(body)) entry.classList.add('gesture');
+    const entry = makeMessage(message);
     if (!initial) entry.classList.add('arriving');
     incoming.append(entry);
   }
@@ -414,6 +431,31 @@ function showMessages(messages) {
   if (nearBottom) catchUp();
   else latest.hidden = false;
 }
+
+earlierButton.addEventListener('click', launch(async () => {
+  if (earlierButton.getAttribute('aria-busy') === 'true') return;
+  const activeVersion = version;
+  earlierButton.setAttribute('aria-busy', 'true');
+  try {
+    const params = new URLSearchParams({ room: current.id, before: oldestShown });
+    const { messages, hasEarlier } = await request(messagePath(current) + '?' + params);
+    if (version !== activeVersion) return;
+    const buttonHadFocus = document.activeElement === earlierButton;
+    const heightBefore = messageList.scrollHeight;
+    const placeBefore = messageList.scrollTop;
+    if (messages.length) oldestShown = messages[0].id;
+    // Screen readers read new messages aloud by themselves. Old ones should stay quiet.
+    messageList.setAttribute('aria-live', 'off');
+    setTimeout(() => messageList.removeAttribute('aria-live'), 1000);
+    earlierButton.after(...messages.map(makeMessage));
+    earlierButton.hidden = !hasEarlier;
+    // Keep the message the person was reading in the same place.
+    messageList.scrollTop = placeBefore + messageList.scrollHeight - heightBefore;
+    if (buttonHadFocus && earlierButton.hidden) messageList.focus({ preventScroll: true });
+  } finally {
+    earlierButton.removeAttribute('aria-busy');
+  }
+}));
 
 let pollFailures = 0;
 let idleMessagePolls = 0;
@@ -434,15 +476,19 @@ async function refreshMessages(activeVersion) {
   if (!current || isElsewhere(current) || activeVersion !== version) return;
   pollingVersion = activeVersion;
   let received = false;
+  let moreIsWaiting = false;
   try {
     if (onVercel && document.hidden) return;
     const params = new URLSearchParams({ room: current.id, after: messageCursor });
-    const { messages, reachable } = await request(messagePath(current) + '?' + params);
+    const wasFirstLoad = !messageCursor;
+    const response = await request(messagePath(current) + '?' + params);
+    const { messages, reachable } = response;
     pollFailures = 0;
     if (version === activeVersion) {
       received = messages.length > 0;
+      moreIsWaiting = !wasFirstLoad && messages.length >= MESSAGES_PER_PAGE;
       idleMessagePolls = received ? 0 : Math.min(idleMessagePolls + 1, 4);
-      showMessages(messages);
+      showMessages(response);
       if (status.textContent && !status.querySelector('button')) status.textContent = '';
       if (reachable === false) status.textContent = t('New messages from the other app may be delayed.');
     }
@@ -465,6 +511,8 @@ async function refreshMessages(activeVersion) {
         // Stay snappy during active chat, then ease off when a room is quiet to save serverless usage.
         baseDelay = received ? 3500 : Math.min(18000, 5000 + idleMessagePolls * 3000);
       }
+      // After a long break, get the next messages right away instead of waiting for the next turn.
+      if (moreIsWaiting) baseDelay = 100;
       const backoff = pollFailures ? Math.min(20000, baseDelay * (pollFailures + 1)) : baseDelay;
       refreshTimer = setTimeout(() => refreshMessages(activeVersion), backoff);
     }
@@ -492,11 +540,11 @@ composer.addEventListener('submit', launch(async (event) => {
   helperStatus.textContent = mode ? t('Getting an AI reply…') : '';
   button.disabled = true;
   try {
-    const { messages } = await (mode ? reply(message, mode, roomDetails)
+    const response = await (mode ? reply(message, mode, roomDetails)
       : request(messagePath(current), { ...roomDetails, message }));
     drafts.sent(roomDetails.room, submittedValue);
     if (version === activeVersion) {
-      showMessages(messages);
+      showMessages(response);
       catchUp();
       messageInput.focus();
     }

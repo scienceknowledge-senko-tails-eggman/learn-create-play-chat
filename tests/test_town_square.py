@@ -35,6 +35,14 @@ class TownSquareTests(unittest.TestCase):
         self.assertEqual(town_square.vote_counts(self.db, [{"id": "visible"}]), {"visible": (1, 0)})
         self.assertEqual(town_square.vote_counts(self.db, []), {})
 
+    def test_opening_the_town_square_asks_each_question_once(self):
+        person = self.add_person("reader")
+        questions = []
+        self.db.set_trace_callback(questions.append)
+        town_square.overview(self.db, person, {})
+        self.db.set_trace_callback(None)
+        self.assertEqual(len(questions), len(set(questions)), questions)
+
     def test_guests_can_read_but_need_github_to_write(self):
         guest = self.add_person("guest", github=False)
         overview = town_square.overview(self.db, None, {})

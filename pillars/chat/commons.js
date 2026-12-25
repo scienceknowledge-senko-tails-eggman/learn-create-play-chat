@@ -354,6 +354,7 @@ function buildWorld(styleKey) {
   worldRefs = { cfg: config, selfAvatar, fountain, buildings, trees, clouds, fireflies, stars, targetRing, ground };
   canvas.dataset.artStyle = config.artStyle;
   view.render();
+  pictureIsOld = true;
 }
 
 function mountWorldHud() {
@@ -521,6 +522,9 @@ window.addEventListener('blur', letGoOfKeys);
 
 let worldIsOnScreen = false;
 let nextFrame = 0;
+// With reduced motion the world is a still picture. It is only drawn again after something changed.
+let pictureIsOld = true;
+const ALMOST_THERE = 0.01;
 function animateWorld(now) {
   nextFrame = worldIsOnScreen ? requestAnimationFrame(animateWorld) : 0;
   if (now - lastFrameTime < SHORTEST_FRAME_MS) return;
@@ -563,7 +567,8 @@ function animateWorld(now) {
   }
 
   // Smooth jump physics
-  if (jumpVelocity !== 0 || avatarY > 0) {
+  const jumping = jumpVelocity !== 0 || avatarY > 0;
+  if (jumping) {
     avatarY += jumpVelocity * seconds;
     jumpVelocity -= 18 * seconds;
     if (avatarY <= 0) {
@@ -633,21 +638,28 @@ function animateWorld(now) {
     }
   }
 
+  let othersAreWalking = false;
   for (const token of remote.values()) {
     const target = token.userData.targetPos;
     if (target) {
+      const distance = Math.hypot(target.x - token.position.x, target.z - token.position.z);
+      if (distance > ALMOST_THERE) othersAreWalking = true;
       token.position.x = THREE.MathUtils.lerp(token.position.x, target.x, Math.min(1, seconds * 5));
       token.position.z = THREE.MathUtils.lerp(token.position.z, target.z, Math.min(1, seconds * 5));
     }
   }
 
-  view.render();
+  const somethingMoves = !reduced || moving || jumping || othersAreWalking;
+  if (somethingMoves || pictureIsOld) view.render();
+  // Draw one more picture after the last step, so everything is shown where it stopped.
+  pictureIsOld = somethingMoves;
 }
 
 // The world rests while it is hidden or scrolled away, which saves battery.
 if (canvas) {
   new IntersectionObserver(([entry]) => {
     worldIsOnScreen = entry.isIntersecting;
+    pictureIsOld = true;
     if (worldIsOnScreen && !nextFrame) nextFrame = requestAnimationFrame(animateWorld);
   }).observe(canvas);
 }
@@ -662,6 +674,7 @@ async function refresh() {
       if (!active.has(key)) {
         disposeAvatar(token);
         remote.delete(key);
+        pictureIsOld = true;
       }
     }
     if (people) {
@@ -678,6 +691,7 @@ async function refresh() {
               token.position.set(person.x, 0, person.y);
               remote.set(key, token);
               view.scene.add(token);
+              pictureIsOld = true;
             }
             token.userData.targetPos.set(person.x, 0, person.y);
           }

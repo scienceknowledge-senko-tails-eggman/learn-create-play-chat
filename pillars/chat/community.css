@@ -291,6 +291,8 @@ html:not([data-high-contrast]) .camp {
 #community-main .composer { padding: 10px 15px 14px; }
 #community-main .compose-row { align-items: stretch; }
 #community-main textarea { box-sizing: border-box; min-width: 0; font-size: 1rem; border-radius: 16px; }
+.earlier-messages { margin: 0 auto 14px; padding: 8px 16px; min-height: 40px; border-radius: 20px; border: 2px solid var(--theme-accent); color: var(--theme-surface-ink); background: var(--theme-surface); cursor: pointer; }
+.earlier-messages:not([hidden]) { display: block; }
 .latest { position: absolute; bottom: 12px; inset-inline-end: 12px; padding: 10px 16px; border-radius: 22px; border: 2px solid var(--theme-surface); color: var(--theme-accent-ink); background: var(--theme-accent); cursor: pointer; }
 
 /* Tiny campsite companions are drawn with two eyes and a smile. */

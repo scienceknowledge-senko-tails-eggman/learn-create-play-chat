@@ -112,8 +112,8 @@ def enough_approvals(approvals, by_owner):
     return bool(by_owner) or approvals >= APPROVALS_TO_MODERATE
 
 
-def can_moderate(db, user):
-    if "moderation" not in steward_roles(db, user):
+def can_moderate(db, user, roles=None):
+    if "moderation" not in (steward_roles(db, user) if roles is None else roles):
         return False
     row = db.execute("SELECT COUNT(*) AS approvals, MAX(by_owner) AS by_owner FROM square_moderator_approvals "
                      "WHERE steward = ?", (user,)).fetchone()
@@ -136,8 +136,10 @@ def vote_counts(db, proposals):
     return {row["proposal_id"]: (int(row["approvals"] or 0), int(row["rejections"] or 0)) for row in rows}
 
 
-def roadmap(db):
+def roadmap(db, ideas=None):
     """Now, Next, Later, and Done lists, built only from votes and ideas."""
+    if ideas is None:
+        ideas = list_ideas(db, None)
     proposals = db.execute("""
         SELECT id, title, github_url, github_state, deploy_state, owner_decision,
             pending_outcome, final_outcome, finalized_at, updated
@@ -164,13 +166,13 @@ def roadmap(db):
     next_list.sort(key=lambda item: (item["rejections"] - item["approvals"], item["title"]))
     later_list = [
         {"id": idea["id"], "title": idea["title"], "supports": idea["supports"]}
-        for idea in list_ideas(db, None) if not idea["proposalId"]
+        for idea in ideas if not idea["proposalId"]
     ][:6]
     return {"now": now_list[:6], "next": next_list[:6], "later": later_list, "done": done_list[:6]}
 
 
-def list_ideas(db, user):
-    moderator = can_moderate(db, user)
+def list_ideas(db, user, roles=None):
+    moderator = can_moderate(db, user, roles)
     rows = db.execute("""
         SELECT square_ideas.*, COUNT(square_idea_supports.supporter) AS supports,
             MAX(square_idea_supports.supporter = ?) AS mine
@@ -186,7 +188,7 @@ def list_ideas(db, user):
     } for row in rows]
 
 
-def list_stewards(db, user):
+def list_stewards(db, user, may_approve=None):
     """Everyone who volunteers. Never includes the session id, because that is private."""
     rows = db.execute("""
         SELECT square_stewards.*, accounts.handle, COUNT(approval.approver) AS approvals,
@@ -195,8 +197,9 @@ def list_stewards(db, user):
             LEFT JOIN square_moderator_approvals approval ON approval.steward = square_stewards.user
         GROUP BY square_stewards.user ORDER BY square_stewards.created
     """, (user or "",)).fetchall()
-    may_approve = github_linked(db, user)
-    owner = is_owner(db, user)
+    if may_approve is None:
+        may_approve = github_linked(db, user)
+    owner = may_approve and is_owner(db, user)
     stewards = []
     for row in rows:
         roles = row["roles"].split(",")
@@ -213,16 +216,20 @@ def list_stewards(db, user):
 
 
 def overview(db, user, data):
+    # Each question is a trip to the database, so ask once and share the answers.
+    has_github = bool(user) and github_linked(db, user)
+    roles = steward_roles(db, user)
+    ideas = list_ideas(db, user, roles)
     return {
-        "ideas": list_ideas(db, user),
-        "roadmap": roadmap(db),
-        "stewards": list_stewards(db, user),
+        "ideas": ideas,
+        "roadmap": roadmap(db, ideas),
+        "stewards": list_stewards(db, user, has_github),
         "roles": STEWARD_ROLES,
         "realities": load_realities(),
         "supportsToPropose": SUPPORTS_TO_PROPOSE,
         "me": {
-            "github": bool(user) and github_linked(db, user),
-            "roles": steward_roles(db, user),
+            "github": has_github,
+            "roles": roles,
         },
     }
 

@@ -3,7 +3,7 @@
  * What it does: Follows the device language or the person's choice (7 languages),
  * sets text direction (LTR/RTL), and translates UI strings with t().
  * Branch: main (Shared core used by all 5 pillars)
- * Connects to: ./language-choice.js, /i18n/*.json and every pillar page
+ * Connects to: ./language-choice.js, ./boot-appearance.js, /i18n/*.json and every pillar page
  */
 
 import { chooseLanguage, languages } from './language-choice.js';
@@ -33,7 +33,10 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=translations-10', import.meta.url));
+    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-10', import.meta.url);
+    // boot-appearance.js has already started this download at the top of the page.
+    const early = window.lcpcEarlyTranslation;
+    const response = await (early?.address === href ? early.download : fetch(href));
     if (response.ok) translations = await response.json();
   } catch {
     // English is the fallback for an unavailable translation file.

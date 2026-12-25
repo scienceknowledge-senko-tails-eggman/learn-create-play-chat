@@ -100,8 +100,20 @@ class WriteTurnTest(unittest.TestCase):
 
     def test_single_autocommit_write_releases_right_away(self):
         connection = self.connect()
-        connection.execute("DELETE FROM site_presence WHERE seen < ?", (0,))
+        connection.execute("DELETE FROM presence_sessions WHERE seen < ?", (0,))
         self.assertFalse(connection.holds_write_lock)
+
+    def test_link_checks_start_before_the_first_write_and_reads_skip_them(self):
+        reader = self.connect()
+        reader.execute("BEGIN")
+        reader.execute("SELECT 1")
+        self.assertEqual(reader.connection.statements, ["BEGIN", "SELECT"])
+        writer = self.connect()
+        writer.execute("BEGIN IMMEDIATE")
+        writer.execute("DELETE FROM sessions")
+        writer.execute("COMMIT")
+        writer.executemany("DELETE FROM sessions WHERE id = ?", [("a",)])
+        self.assertEqual(writer.connection.statements, ["PRAGMA", "BEGIN", "DELETE", "COMMIT", "DELETE"])
 
     def test_busy_worker_fails_fast_instead_of_hanging(self):
         holder, waiter = self.connect(), self.connect()

@@ -29,6 +29,9 @@ WRITES = frozenset({
     "/api/themes/save", "/api/uploads/save",
 })
 
+# How many answered edits we remember for each person.
+KEPT_RECEIPTS = 200
+
 UUID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 
 
@@ -56,6 +59,11 @@ def run(db, user, route, action, data, operation, scope):
         return json.loads(previous["result"])
     result = action(db, user, data)
     db.execute("INSERT INTO offline_receipts VALUES (?, ?, ?, ?)", (user, operation, route, json.dumps(result)))
+    # A browser only sends an edit again when it missed the last answers, so old receipts can go.
+    db.execute("""
+        DELETE FROM offline_receipts WHERE user = ? AND rowid <= (
+            SELECT rowid FROM offline_receipts WHERE user = ? ORDER BY rowid DESC LIMIT 1 OFFSET ?)
+    """, (user, user, KEPT_RECEIPTS))
     return result
 
 

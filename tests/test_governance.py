@@ -381,6 +381,46 @@ class GovernanceTests(unittest.TestCase):
             self.service.sync_from_github(self.db, force=True)
         self.assertIn("could not sync", logs.output[0])
 
+    def test_votes_does_not_wait_for_github_again_while_it_is_down(self):
+        with mock.patch.object(self.service, "call_github", side_effect=governance.URLError("down")) as call_github, \
+                self.assertLogs(level="WARNING"):
+            for _ in range(5):
+                self.service.list_proposals(self.db, None)
+            self.assertEqual(call_github.call_count, 2)
+            self.service.next_try -= governance.RETRY_SYNC_SECONDS + 1
+            self.service.list_proposals(self.db, None)
+            self.assertEqual(call_github.call_count, 4)
+
+    def test_items_closed_or_deleted_on_github_close_in_votes(self):
+        def item(number, state):
+            return {"number": number, "title": "Bug", "body": "", "state": state, "user": {"login": "sam"},
+                    "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z"}
+
+        open_issues = [item(8, "open"), item(9, "open"), item(10, "open")]
+        with mock.patch.object(self.service, "call_github", side_effect=lambda path, **_: open_issues if path == "/issues" else []):
+            self.service.sync_from_github(self.db, force=True)
+
+        def answer(path, **_):
+            if path == "/issues/9":
+                raise governance.HTTPError(path, 404, "Not Found", {}, None)
+            return {"/issues": [item(10, "open")], "/issues/8": item(8, "closed")}.get(path, [])
+
+        with mock.patch.object(self.service, "call_github", side_effect=answer):
+            self.service.sync_from_github(self.db, force=True)
+        states = {row["github_number"]: row["github_state"] for row in self.db.execute("SELECT * FROM governance_proposals")}
+        self.assertEqual(states, {8: "closed", 9: "closed", 10: "open"})
+
+    def test_two_servers_announce_one_result_only_once(self):
+        governance.insert_local_proposal(self.db, "same", title="T", summary="S", kind="bug", requester="sam",
+                                         ai_name=None, privacy="both", detail="New")
+        self.db.execute("UPDATE governance_proposals SET pending_outcome = 'approved', confirm_until = 1")
+        self.db.commit()
+        proposal = self.db.execute("SELECT * FROM governance_proposals").fetchone()
+        with mock.patch.object(self.service, "_sync_outcome_to_github") as announce:
+            answers = [self.service._finalize_one(self.db, proposal, governance.VOTE_THRESHOLD, 0, 100) for _ in range(2)]
+        self.assertEqual(answers, [True, False])
+        announce.assert_called_once()
+
     def test_approval_check_request_skips_non_prs_and_survives_github_errors(self):
         self.service.token = "test-token"
         issue = {"github_kind": "issue", "github_number": 3}

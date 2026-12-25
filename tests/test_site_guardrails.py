@@ -137,7 +137,7 @@ class SiteGuardrailTests(unittest.TestCase):
                 "members_user",
                 "learning_players_user",
                 "study_members_user",
-                "presence_seen",
+                "presence_session_user",
                 "messages_room",
             ):
                 self.assertIn(required, indexes)
