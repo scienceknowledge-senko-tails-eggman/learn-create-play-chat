@@ -2,6 +2,8 @@
 import sqlite3
 import unittest
 
+from github_people import link_github
+import governance
 import hosted_voice
 import people
 import server
@@ -12,7 +14,7 @@ class RoomHostTests(unittest.TestCase):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
         self.db.row_factory = sqlite3.Row
-        self.db.executescript(server.SCHEMA + people.SCHEMA)
+        self.db.executescript(server.SCHEMA + people.SCHEMA + governance.SCHEMA)
         self.db.execute("INSERT INTO sessions VALUES ('guest','Guest')")
         for index in range(10):
             user = f"member{index}"
@@ -58,7 +60,11 @@ class RoomHostTests(unittest.TestCase):
         server.hide_room(self.db, "guest", {"room": room, "hidden": True})
         self.assertTrue(server.list_rooms(self.db, "guest")[0]["hidden"])
         self.assertFalse(server.list_rooms(self.db, "member0")[0]["hidden"])
+        with self.assertRaises(server.ApiError) as refused:
+            server.delete_room(self.db, "member0", {"room": room})  # Not signed in with GitHub
+        self.assertEqual(refused.exception.status, 403)
         for index in range(10):
+            link_github(self.db, f"member{index}")
             result = server.delete_room(self.db, f"member{index}", {"room": room})
         self.assertTrue(result["deleted"])
         self.assertEqual(server.list_rooms(self.db, "guest"), [])

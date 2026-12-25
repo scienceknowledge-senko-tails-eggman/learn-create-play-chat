@@ -30,7 +30,7 @@ This code applies everywhere the project lives: the website's rooms, messages, c
 
 This project is run by its community, so reports are handled by the community, not by one person.
 
-- **Moderation stewards** read reports and act on them. Stewards are volunteers from the community. You can see who they are in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards), and anyone signed in with GitHub can offer to be one. The site owner or 10 community members must approve a moderation steward before they can remove anything.
+- **Moderation stewards** read reports and act on them. Stewards are volunteers from the community. You can see who they are in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards), and anyone signed in with GitHub can offer to be one. The site owner or 10 community members must approve a moderation steward before they can remove anything or put a vote on hold.
 - A steward who is part of the problem steps aside, and another steward handles it.
 - The name of the person who reported stays private.
 - There is no fixed reply time. Volunteers help when they can. For anything dangerous or illegal, also use GitHub's report tool, because GitHub's own staff act on those reports.

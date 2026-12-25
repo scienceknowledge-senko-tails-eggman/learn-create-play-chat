@@ -43,6 +43,12 @@ class DetectAiTest(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertEqual(detect_ai(make_pull(body=body), []), "Claude (Claude Code)")
 
+    def test_a_steward_hold_stops_the_merge_until_it_ends(self):
+        approved = {"finalOutcome": None, "ownerDecision": "backup", "rejections": 0,
+                    "stewardHold": {"by": "@sam", "reason": "Ten votes in one minute"}}
+        self.assertEqual(decide("Claude", approved, None), ("failure", "On hold by a steward: Ten votes in one minute"))
+        self.assertEqual(decide("Claude", {**approved, "stewardHold": None}, None)[0], "success")
+
     def test_the_hint_in_the_template_does_not_count(self):
         template = (pathlib.Path(__file__).resolve().parents[1] / ".github/pull_request_template.md").read_text(encoding="utf-8")
         self.assertIn("Made by:", template)

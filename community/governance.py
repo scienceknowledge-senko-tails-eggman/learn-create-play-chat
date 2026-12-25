@@ -2,7 +2,7 @@
 Home Pillar — Community votes
 What it does: Runs the votes on every change: live counts, the waiting time, the history, and updates to GitHub and Vercel.
 Branch: main
-Connects to: town_square.py, tools/community_approval.py, pillars/home/governance.js
+Connects to: town_square.py, speed_limits.py, tools/community_approval.py, pillars/home/governance.js
 
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
@@ -11,11 +11,17 @@ When an open pull request changes, approvals start again on the same pull reques
 The owner is only a backup: they can pause a change for safety, with a public reason, and they can
 approve a change while the community is quiet (a backup approval). Any community rejection cancels a
 backup approval, and 10 rejections still undo a change after it merges.
+
+Against trolls and bots:
+- A GitHub account must be 30 days old to vote, and one person can only change their vote a few times.
+- After 3 edits in a day that cost people their approvals, approving that change rests for 24 hours.
+- An approved moderation or security steward can put a vote on hold for 24 hours, with a public reason.
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import logging
+import math
 import os
 import re
 import sqlite3
@@ -27,6 +33,7 @@ from urllib.request import Request, urlopen
 
 from api_validation import ApiError, text
 import people
+from speed_limits import DAY, MINUTE, Limit, count_action
 
 VOTE_THRESHOLD = 10
 DEFAULT_CONFIRMATION_SECONDS = 300
@@ -35,6 +42,20 @@ DEFAULT_CONFIRMATION_SECONDS = 300
 FALLBACK_SECONDS = 7 * 24 * 60 * 60
 FALLBACK_MIN_VOTERS = 3
 PAUSE_REASON_LIMIT = 200
+# New GitHub accounts wait this long before they can vote, so nobody can make ten accounts and vote ten times today.
+ACCOUNT_AGE_TO_VOTE = 30 * DAY
+# How often one person can change their vote: on one change, and on all changes together.
+VOTES_ON_ONE_CHANGE = (Limit(4, 10 * MINUTE), Limit(12, DAY))
+VOTES_ON_ALL_CHANGES = (Limit(40, 10 * MINUTE),)
+PROPOSALS_BY_ONE_PERSON = (Limit(3, DAY),)
+# After this many edits in EDIT_WINDOW that made approvals start again, approving rests for REST_AFTER_EDITS.
+EDITS_BEFORE_REST = 3
+EDIT_WINDOW = DAY
+REST_AFTER_EDITS = DAY
+# A steward's hold ends by itself, and the same steward cannot hold the same change again and again.
+STEWARD_HOLD = DAY
+HOLDS_ON_ONE_CHANGE = (Limit(1, 7 * DAY),)
+HOLDS_BY_ONE_STEWARD = (Limit(3, DAY),)
 # Only votes from people who signed in with GitHub count, so one person cannot vote many times.
 GITHUB_VOTER = ("EXISTS (SELECT 1 FROM connected_accounts linked "
                 "WHERE linked.user = governance_votes.voter AND linked.provider = 'github')")
@@ -101,6 +122,10 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     pause_reason TEXT,
     round_started INTEGER,
     voted_head_sha TEXT,
+    rest_until INTEGER,
+    hold_until INTEGER,
+    hold_reason TEXT,
+    hold_by TEXT,
     created INTEGER NOT NULL,
     updated INTEGER NOT NULL
 );
@@ -131,6 +156,7 @@ CREATE TABLE IF NOT EXISTS governance_logs (
 );
 CREATE INDEX IF NOT EXISTS governance_logs_proposal ON governance_logs (proposal_id, id DESC);
 CREATE INDEX IF NOT EXISTS governance_logs_recent ON governance_logs (id DESC);
+CREATE TABLE IF NOT EXISTS github_account_dates (subject TEXT PRIMARY KEY, created INTEGER NOT NULL);
 """
 
 
@@ -153,6 +179,12 @@ def migrate(db):
         ("round_started", "INTEGER"),
         # The head commit that the current votes are about.
         ("voted_head_sha", "TEXT"),
+        # Approving waits until this time, because the PR was edited too often.
+        ("rest_until", "INTEGER"),
+        # A steward put the vote on hold until this time. The reason and name are shown to everyone.
+        ("hold_until", "INTEGER"),
+        ("hold_reason", "TEXT"),
+        ("hold_by", "TEXT"),
     ):
         if proposal_cols and column not in proposal_cols:
             db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {column} {definition}")
@@ -314,6 +346,21 @@ def vote_started(proposal):
     return proposal["round_started"] or proposal["created"]
 
 
+def is_resting(proposal, now):
+    """True while approving waits, because the pull request was edited too often."""
+    return (proposal["rest_until"] or 0) > now
+
+
+def is_on_hold(proposal, now):
+    """True while a steward's hold stops the result from being applied."""
+    return (proposal["hold_until"] or 0) > now
+
+
+def time_left(until, now):
+    hours = math.ceil((until - now) / 3600)
+    return f"about {hours} hours" if hours > 1 else "less than an hour"
+
+
 def fallback_outcome(proposal, approvals, rejections, *, now):
     """The 7-day rule: the majority outcome of an open change that waited 7 days, or None."""
     if (proposal["github_state"] or "open") != "open" or approvals == rejections:
@@ -350,6 +397,12 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
                               approve_pct, reject_pct,
                               "Paused for safety · Votes still count and apply when the pause ends",
                               can_vote=not final_outcome)
+
+    if is_on_hold(proposal, current_time) and not final_outcome:
+        return _state_payload("paused", "Paused for safety", max(5, round(max(approvals, rejections) * 50 / VOTE_THRESHOLD)),
+                              approve_pct, reject_pct,
+                              f"On hold by a steward for {time_left(proposal['hold_until'], current_time)} · "
+                              "Votes still count and apply when the hold ends")
 
     if final_outcome == "denied":
         overrode = owner_decision == "approved" or github_state == "merged"
@@ -415,6 +468,11 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
         return _state_payload("denied", "Closed · Vote Open", max(10, vote_progress), approve_pct, reject_pct,
                               "Closed on GitHub · 10 approvals reopen and apply it",
                               can_vote=True)
+
+    if is_resting(proposal, current_time):
+        return _state_payload("in_progress", "In Progress · Voting", vote_progress, approve_pct, reject_pct,
+                              "This was edited too often, so approving rests for "
+                              f"{time_left(proposal['rest_until'], current_time)} · You can still reject it")
 
     waited = current_time - int(vote_started(proposal) or current_time)
     rule = (
@@ -508,8 +566,8 @@ class Governance:
         db.row_factory = sqlite3.Row
         return db
 
-    def call_github(self, path, *, method="GET", params=None, payload=None, use_auth=True):
-        url = self.api_base + path + ("?" + urlencode(params) if params else "")
+    def call_github(self, path, *, method="GET", params=None, payload=None, use_auth=True, base=None):
+        url = (base or self.api_base) + path + ("?" + urlencode(params) if params else "")
         headers = {
             "Accept": "application/vnd.github+json",
             "X-GitHub-Api-Version": "2022-11-28",
@@ -528,7 +586,7 @@ class Governance:
                 return json.loads(raw.decode("utf-8")) if raw else {}
         except HTTPError as error:
             if method == "GET" and use_auth and self.token and error.code in (401, 403):
-                return self.call_github(path, method=method, params=params, payload=payload, use_auth=False)
+                return self.call_github(path, method=method, params=params, payload=payload, use_auth=False, base=base)
             raise
 
     def request_approval_check(self, proposal):
@@ -575,6 +633,58 @@ class Governance:
         return db.execute(
             "SELECT 1 FROM connected_accounts WHERE user = ? AND provider = 'github'", (user,)
         ).fetchone() is not None
+
+    def account_created(self, db, user):
+        """When this person's GitHub account was made, or None when GitHub cannot say. The answer is saved."""
+        account = db.execute("""
+            SELECT linked.subject, saved.created FROM connected_accounts linked
+            LEFT JOIN github_account_dates saved ON saved.subject = linked.subject
+            WHERE linked.user = ? AND linked.provider = 'github'
+        """, (user,)).fetchone()
+        if not account or account["created"]:
+            return account and account["created"]
+        try:
+            answer = self.call_github(f"/user/{int(account['subject'])}", base="https://api.github.com")
+            created = int(datetime.fromisoformat(answer["created_at"].replace("Z", "+00:00")).timestamp())
+        except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as error:
+            logging.warning("GitHub did not say when an account was made: %s", type(error).__name__)
+            return None
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("INSERT OR IGNORE INTO github_account_dates VALUES (?, ?)", (account["subject"], created))
+        return created
+
+    def waiting_note(self, created, now):
+        """Tell someone with a new GitHub account when they can vote, or None when they already can."""
+        opens = created + ACCOUNT_AGE_TO_VOTE
+        if opens <= now:
+            return None
+        day = datetime.fromtimestamp(opens, timezone.utc)
+        return (f"Your GitHub account is new, so you can vote after {day.day} {day:%B %Y}. "
+                "This stops people from making many accounts to vote many times.")
+
+    def require_voter(self, db, user, now, *, created=None):
+        """Only people with a GitHub account that is old enough can vote.
+
+        Inside a transaction, ask account_created first and leave out `created`: then only the saved date is read,
+        because nobody else can write while GitHub answers.
+        """
+        if not self.has_github(db, user):
+            raise ApiError(403, "Sign in with GitHub on the Account page to vote. One GitHub account, one vote.")
+        if self.is_owner(db, user):
+            return
+        created = created or self.saved_account_date(db, user)
+        if not created:
+            raise ApiError(503, "GitHub could not tell us how old your account is. Try again in a few minutes.")
+        if note := self.waiting_note(created, now):
+            raise ApiError(403, note)
+
+    def saved_account_date(self, db, user):
+        row = db.execute("""
+            SELECT created FROM github_account_dates WHERE subject IN
+                (SELECT subject FROM connected_accounts WHERE user = ? AND provider = 'github')
+        """, (user,)).fetchone()
+        return row["created"] if row else None
 
     def _voter_label(self, db, user):
         profile = people.profile(db, user)
@@ -687,12 +797,15 @@ class Governance:
         """The pull request changed, so approvals and the 7 days start again. Rejections stay, so an edit never hides a "no"."""
         proposal_id = f"gh-pr-{number}"
         proposal = db.execute("""
-            SELECT final_outcome, owner_decision, pending_outcome FROM governance_proposals
+            SELECT final_outcome, owner_decision, pending_outcome, rest_until FROM governance_proposals
             WHERE id = ? AND COALESCE(voted_head_sha, approved_head_sha) = ? AND github_state = 'open'
         """, (proposal_id, judged_commit)).fetchone()
         if not proposal:
             return False  # Another server did this a moment ago.
         approvals, rejections = self._vote_counts(db, proposal_id)
+        if is_resting(proposal, now):
+            # Each edit during the rest makes the rest start again.
+            db.execute("UPDATE governance_proposals SET rest_until = ? WHERE id = ?", (now + REST_AFTER_EDITS, proposal_id))
         db.execute("DELETE FROM governance_votes WHERE proposal_id = ? AND vote = 'approve'", (proposal_id,))
         # Ten rejections still stop the change, so their countdown keeps running.
         stopping = int(proposal["pending_outcome"] == "denied" and rejections >= VOTE_THRESHOLD)
@@ -710,7 +823,21 @@ class Governance:
         db.execute("UPDATE governance_proposals SET round_started = ? WHERE id = ?", (now, proposal_id))
         self._record_log(db, proposal_id, "approvals_restarted", "Community vote", approvals, rejections, now=now,
                          detail="This changed, so approvals start again and rejections stay. Please look again and vote.")
+        self._rest_after_many_edits(db, proposal_id, approvals, rejections, now)
         return True
+
+    def _rest_after_many_edits(self, db, proposal_id, approvals, rejections, now):
+        """Someone who keeps editing cannot make everyone vote again and again. Only this change rests."""
+        edits = db.execute("""
+            SELECT COUNT(*) FROM governance_logs
+            WHERE proposal_id = ? AND event = 'approvals_restarted' AND created > ?
+        """, (proposal_id, now - EDIT_WINDOW)).fetchone()[0]
+        if edits < EDITS_BEFORE_REST:
+            return
+        db.execute("UPDATE governance_proposals SET rest_until = ? WHERE id = ?", (now + REST_AFTER_EDITS, proposal_id))
+        self._record_log(db, proposal_id, "approvals_rest", "Community vote", approvals, rejections, now=now,
+                         detail=f"Edited {edits} times in one day, so approving rests until 24 hours pass without edits. "
+                                "Rejecting still works.")
 
     def _upsert_github_item(self, db, raw, saved, *, is_pr, deploy_state="idle"):
         number = int(raw["number"])
@@ -876,6 +1003,8 @@ class Governance:
         return proposal_id
 
     def create_local_proposal(self, db, user, data):
+        if not self.has_github(db, user):
+            raise ApiError(403, "Sign in with GitHub on the Account page to suggest a change.")
         kind = data.get("kind", "feature")
         if kind not in PROPOSAL_KINDS:
             raise ApiError(400, "Choose a feature request, bug report, or other change.")
@@ -890,6 +1019,8 @@ class Governance:
         proposal_id = f"site-{int(time.time())}-{user[:8]}"
         with db:
             db.execute("BEGIN IMMEDIATE")
+            count_action(db, f"propose:{user}", PROPOSALS_BY_ONE_PERSON,
+                         "You can suggest 3 changes a day. Try again tomorrow.", int(time.time()))
             insert_local_proposal(db, proposal_id, title=title, summary=summary, kind=kind, requester=requester,
                                   ai_name=ai_name or None, privacy=privacy, detail="Submitted via site proposal form")
         return self._serialize_one(db, proposal_id, user)
@@ -1006,6 +1137,8 @@ class Governance:
         outcome = proposal["pending_outcome"]
         if proposal["owner_decision"] == "paused":
             # A safety pause holds the result. It applies as soon as the pause ends.
+            return False
+        if is_on_hold(proposal, now):
             return False
         reached = (
             (outcome == "approved" and approvals >= VOTE_THRESHOLD)
@@ -1146,7 +1279,11 @@ class Governance:
 
         approvals = len(approvers)
         rejections = len(rejectors)
-        state = compute_proposal_state(proposal, approvals, rejections, now=now)
+        current_time = int(time.time()) if now is None else int(now)
+        state = compute_proposal_state(proposal, approvals, rejections, now=current_time)
+        hold = None
+        if is_on_hold(proposal, current_time):
+            hold = {"by": proposal["hold_by"], "reason": proposal["hold_reason"], "until": proposal["hold_until"]}
         attribution = format_attribution(proposal["requester_name"], proposal["ai_name"], proposal["privacy"])
         return {
             "id": proposal["id"],
@@ -1176,13 +1313,20 @@ class Governance:
             "finalOutcome": proposal["final_outcome"],
             "finalizedAt": proposal["finalized_at"],
             "approvedHeadSha": proposal["approved_head_sha"],
-            "pauseReason": proposal["pause_reason"] if proposal["owner_decision"] == "paused" else None,
+            "pauseReason": self._pause_reason(proposal, hold),
+            "stewardHold": hold,
+            "canApprove": state["canVote"] and not is_resting(proposal, current_time),
             "fallbackAt": int(vote_started(proposal) or 0) + FALLBACK_SECONDS,
             "logs": self._serialize_logs(log_rows),
             "created": proposal["created"],
             "updated": proposal["updated"],
             **state,
         }
+
+    def _pause_reason(self, proposal, hold):
+        if proposal["owner_decision"] == "paused":
+            return proposal["pause_reason"]
+        return f"{hold['reason']} ({hold['by']})" if hold else None
 
     def list_proposals(self, db, user, *, sync=True, fresh=False, now=None):
         if sync:
@@ -1205,11 +1349,14 @@ class Governance:
             ORDER BY l.id DESC
             LIMIT 50
         """).fetchall()
+        owner = self.is_owner(db, user)
+        created = None if owner else self.saved_account_date(db, user)
         return {
             "threshold": VOTE_THRESHOLD,
             "confirmationSeconds": self.confirmation_seconds,
-            "isOwner": self.is_owner(db, user),
+            "isOwner": owner,
             "canVote": self.has_github(db, user),
+            "waitingNote": self.waiting_note(created, int(time.time()) if now is None else int(now)) if created else None,
             "fallbackDays": FALLBACK_SECONDS // 86400,
             "fallbackMinVoters": FALLBACK_MIN_VOTERS,
             "github": self.github,
@@ -1267,14 +1414,22 @@ class Governance:
         if proposal["final_outcome"]:
             raise ApiError(409, "Community voting has already finalized after the confirmation countdown.")
 
-        if choice != "clear" and not self.has_github(db, user):
-            raise ApiError(403, "Sign in with GitHub on the Account page to vote. One GitHub account, one vote.")
+        if choice != "clear":
+            self.require_voter(db, user, current_time, created=self.account_created(db, user))
         actor_label = self._voter_label(db, user)
         existing_vote = db.execute(
             "SELECT vote, confirmed FROM governance_votes WHERE proposal_id = ? AND voter = ?",
             (proposal_id, user),
         ).fetchone()
         previous_vote = existing_vote["vote"] if existing_vote else None
+
+        already_confirmed = choice == "confirm" and existing_vote and existing_vote["confirmed"]
+        if already_confirmed or choice == (previous_vote or "clear"):
+            # Nothing changes, so clicking again and again never fills the public history.
+            return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
+        if choice == "approve" and is_resting(proposal, current_time):
+            raise ApiError(409, "This was edited too often, so approving rests for "
+                                f"{time_left(proposal['rest_until'], current_time)}. You can still reject it.")
 
         if choice == "confirm":
             if not existing_vote:
@@ -1296,6 +1451,9 @@ class Governance:
 
         with db:
             db.execute("BEGIN IMMEDIATE")
+            too_fast = "You are changing your vote very often. Your last vote stays. Try again later."
+            count_action(db, f"vote:{proposal_id}:{user}", VOTES_ON_ONE_CHANGE, too_fast, current_time)
+            count_action(db, f"votes:{user}", VOTES_ON_ALL_CHANGES, too_fast, current_time)
             approvals_before, rejections_before = self._vote_counts(db, proposal_id)
             if not approvals_before and not rejections_before:
                 # The first vote decides which version the votes are about.
@@ -1387,6 +1545,45 @@ class Governance:
             self._record_log(db, proposal_id, event, actor_label, approvals, rejections, detail=detail, now=current_time)
 
         if not value:
+            self.finalize_due(db, now=current_time)
+        self.request_approval_check(proposal)
+        return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}
+
+    def steward_hold(self, db, user, data, *, is_steward, now=None):
+        """Let an approved moderation or security steward stop a result for 24 hours, so people can look at strange votes.
+
+        Votes are kept and still count. The hold ends by itself, or a steward or the owner lifts it earlier.
+        """
+        current_time = int(time.time()) if now is None else int(now)
+        starting = data.get("hold") is True
+        if not is_steward and (starting or not self.is_owner(db, user)):
+            raise ApiError(403, "Only approved moderation and security stewards can put a vote on hold.")
+        proposal_id = text(data, "proposalId", 80)
+        reason = text(data, "reason", PAUSE_REASON_LIMIT) if starting else None
+        self.finalize_due(db, now=current_time)
+        proposal = db.execute("SELECT * FROM governance_proposals WHERE id = ?", (proposal_id,)).fetchone()
+        if not proposal:
+            raise ApiError(404, "That proposed change was not found.")
+        if starting and proposal["final_outcome"]:
+            raise ApiError(409, "The community has already decided this change.")
+        if is_on_hold(proposal, current_time) == starting:
+            raise ApiError(409, "This vote is already on hold." if starting else "This vote is not on hold.")
+        approvals, rejections = self._vote_counts(db, proposal_id)
+        actor_label = self._voter_label(db, user)
+        with db:
+            db.execute("BEGIN IMMEDIATE")
+            if starting:
+                count_action(db, f"hold:{proposal_id}:{user}", HOLDS_ON_ONE_CHANGE,
+                             "You can put the same vote on hold once a week.", current_time)
+                count_action(db, f"holds:{user}", HOLDS_BY_ONE_STEWARD,
+                             "You can put 3 votes on hold a day. Ask another steward to help.", current_time)
+            db.execute("UPDATE governance_proposals SET hold_until = ?, hold_reason = ?, hold_by = ?, updated = ? WHERE id = ?",
+                       (current_time + STEWARD_HOLD if starting else None, reason, actor_label if starting else None,
+                        current_time, proposal_id))
+            self._record_log(db, proposal_id, "steward_hold" if starting else "steward_hold_lifted", actor_label,
+                             approvals, rejections, now=current_time,
+                             detail=f"On hold for 24 hours: {reason}" if starting else "The hold was lifted. The community vote decides.")
+        if not starting:
             self.finalize_due(db, now=current_time)
         self.request_approval_check(proposal)
         return {"proposal": self._serialize_one(db, proposal_id, user, now=current_time)}

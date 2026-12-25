@@ -48,7 +48,9 @@ CREATE TABLE IF NOT EXISTS square_moderator_approvals (
 
 # An idea with this many supporters becomes a proposal in Votes automatically.
 SUPPORTS_TO_PROPOSE = 5
-# Moderators can remove other people's posts, so the owner or this many people must approve them first.
+# Moderators can remove other people's posts, and moderators and security stewards can put a vote on hold.
+# So the owner or this many people must approve them first.
+TRUSTED_ROLES = frozenset({"moderation", "security"})
 APPROVALS_TO_MODERATE = governance.VOTE_THRESHOLD
 IDEAS_PER_DAY = 5
 COMMENTS_PER_MINUTE = 6
@@ -117,12 +119,19 @@ def enough_approvals(approvals, by_owner):
     return bool(by_owner) or approvals >= APPROVALS_TO_MODERATE
 
 
-def can_moderate(db, user, roles=None):
-    if "moderation" not in (steward_roles(db, user) if roles is None else roles):
-        return False
+def is_approved(db, user):
     row = db.execute("SELECT COUNT(*) AS approvals, MAX(by_owner) AS by_owner FROM square_moderator_approvals "
                      "WHERE steward = ?", (user,)).fetchone()
     return enough_approvals(row["approvals"], row["by_owner"])
+
+
+def can_moderate(db, user, roles=None):
+    return "moderation" in (steward_roles(db, user) if roles is None else roles) and is_approved(db, user)
+
+
+def can_hold_votes(db, user):
+    """Approved moderation and security stewards can put a vote on hold when it looks abused."""
+    return bool(TRUSTED_ROLES.intersection(steward_roles(db, user))) and is_approved(db, user)
 
 
 def vote_counts(db, proposals):
@@ -210,7 +219,7 @@ def list_stewards(db, user, may_approve=None):
         roles = row["roles"].split(",")
         steward = {"label": "@" + row["handle"] if row["handle"] else row["label"], "roles": roles,
                    "note": row["note"], "since": row["created"]}
-        if "moderation" in roles:
+        if TRUSTED_ROLES.intersection(roles):
             steward["moderator"] = {
                 "handle": row["handle"], "approved": enough_approvals(row["approvals"], row["by_owner"]),
                 "approvals": row["approvals"], "needed": APPROVALS_TO_MODERATE, "mine": bool(row["mine"]),
@@ -347,13 +356,16 @@ def join_stewards(db, user, data):
     roles = data.get("roles")
     if not isinstance(roles, list) or not roles or any(role not in STEWARD_ROLES for role in roles):
         raise ApiError(400, "Choose at least one steward role.")
+    trusted_before = TRUSTED_ROLES.intersection(steward_roles(db, user))
     # Changing only the roles keeps the note that was saved before.
     note = str(data.get("note") or "").strip()[:200] if "note" in data else steward_note(db, user)
     db.execute("""
         INSERT INTO square_stewards (user, label, roles, note, created) VALUES (?, ?, ?, ?, ?)
         ON CONFLICT(user) DO UPDATE SET label = excluded.label, roles = excluded.roles, note = excluded.note
     """, (user, author_label(db, user), ",".join(sorted(set(roles))), note, int(time.time())))
-    if "moderation" not in roles:
+    trusted_now = TRUSTED_ROLES.intersection(roles)
+    if not trusted_now or trusted_now - trusted_before:
+        # People approved the roles they saw. A new trusted role needs a new approval.
         forget_approvals(db, user)
     return {"stewards": list_stewards(db, user), "roles": steward_roles(db, user)}
 
@@ -365,14 +377,14 @@ def leave_stewards(db, user, data):
 
 
 def forget_approvals(db, steward):
-    """Someone who stops moderating needs new approvals to start again."""
+    """Someone who stops, or asks for another trusted role, needs new approvals."""
     db.execute("DELETE FROM square_moderator_approvals WHERE steward = ?", (steward,))
 
 
 def approve_moderator(db, user, data):
     require_github(db, user)
     account = db.execute("SELECT user FROM accounts WHERE handle = ?", (text(data, "handle", 80),)).fetchone()
-    if not account or "moderation" not in steward_roles(db, account["user"]):
+    if not account or not TRUSTED_ROLES.intersection(steward_roles(db, account["user"])):
         raise ApiError(404, "That person is not asking to be a moderator.")
     steward = account["user"]
     if data.get("approve") is False:
@@ -381,6 +393,7 @@ def approve_moderator(db, user, data):
     owner = is_owner(db, user)
     if steward == user and not owner:
         raise ApiError(403, "You cannot approve yourself.")
+    governance.Governance(None).require_voter(db, user, int(time.time()))
     db.execute("INSERT OR IGNORE INTO square_moderator_approvals VALUES (?, ?, ?, ?)",
                (steward, user, int(owner), int(time.time())))
     return {"stewards": list_stewards(db, user)}
