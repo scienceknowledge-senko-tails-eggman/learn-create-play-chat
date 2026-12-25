@@ -1,6 +1,7 @@
 package app.learncreateplaychat.app
 
 import android.Manifest
+import android.annotation.TargetApi
 import android.annotation.SuppressLint
 import android.app.DownloadManager
 import android.content.Intent
@@ -22,6 +23,7 @@ import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
+import android.webkit.RenderProcessGoneDetail
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -44,6 +46,8 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 
+private const val PAGE_TO_REOPEN = "pageToReopen"
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
@@ -61,6 +65,8 @@ class MainActivity : AppCompatActivity() {
     @Volatile private var pullToRefreshAllowed = true
 
     private var pipRequested = false
+    /** The page to open again after the system closed the web page to free memory. */
+    private var pageToReopen: String? = null
     private val siteUri: Uri = Uri.parse(BuildConfig.SITE_URL)
     private val trustedAuthHosts = setOf("github.com", "api.github.com")
 
@@ -105,7 +111,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        pipRequested = intent.action == OPEN_PIP
+        pipRequested = savedInstanceState == null && intent.action == OPEN_PIP
         updater = AppUpdater(this) { intent ->
             installPermissionLauncher.launch(intent)
         }
@@ -193,6 +199,20 @@ class MainActivity : AppCompatActivity() {
                 injectNativeBridge(view)
                 openPipIfReady()
                 CookieManager.getInstance().flush()
+            }
+
+            /**
+             * The page runs in its own process, and the system may end it when memory runs low.
+             * Without this answer Android would close the whole app.
+             */
+            @TargetApi(Build.VERSION_CODES.O)
+            override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                // A page that crashed by itself could crash again, so then the app starts from the home page.
+                pageToReopen = if (detail.didCrash()) null else view.url
+                swipeRefresh.removeView(view)
+                view.destroy()
+                recreate()
+                return true
             }
 
             override fun onReceivedError(
@@ -320,8 +340,14 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        webView.loadUrl(BuildConfig.SITE_URL)
+        val lastPage = savedInstanceState?.getString(PAGE_TO_REOPEN)?.takeIf { isAllowedInApp(Uri.parse(it)) }
+        webView.loadUrl(lastPage ?: BuildConfig.SITE_URL)
         updater.checkForUpdates(manual = false)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString(PAGE_TO_REOPEN, pageToReopen)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -378,6 +404,30 @@ class MainActivity : AppCompatActivity() {
                 return Promise.resolve({ ok: true });
               }
             };
+            if (!window.lcpcPageFiles) {
+              // The site's security rules do not let the app load a file made in the page by its address,
+              // so keep the file itself until the page gives the address up.
+              window.lcpcPageFiles = new Map();
+              var makeAddress = URL.createObjectURL.bind(URL);
+              var giveUpAddress = URL.revokeObjectURL.bind(URL);
+              URL.createObjectURL = function(file) {
+                var address = makeAddress(file);
+                if (file instanceof Blob) window.lcpcPageFiles.set(address, file);
+                return address;
+              };
+              URL.revokeObjectURL = function(address) {
+                window.lcpcPageFiles.delete(address);
+                giveUpAddress(address);
+              };
+            }
+            if (!window.lcpcLastDownload) {
+              window.lcpcLastDownload = {};
+              // Android does not tell the app the name of a file made in the page, so remember it here.
+              document.addEventListener('click', function(event) {
+                var link = event.target.closest && event.target.closest('a[download]');
+                if (link) window.lcpcLastDownload = { address: link.href, name: link.download };
+              }, true);
+            }
             if (!window.lcpcPullGuard) {
               window.lcpcPullGuard = true;
               var blocksPull = function(target) {
@@ -446,11 +496,15 @@ class MainActivity : AppCompatActivity() {
         val safeUrl = JSONObject.quote(url)
         val script = """
             (function() {
-              fetch($safeUrl).then(function(response) { return response.blob(); }).then(function(blob) {
+              var last = window.lcpcLastDownload || {};
+              var name = last.address === $safeUrl && last.name ? last.name : $safeName;
+              var file = window.lcpcPageFiles && window.lcpcPageFiles.get($safeUrl);
+              var loading = file ? Promise.resolve(file) : fetch($safeUrl).then(function(response) { return response.blob(); });
+              loading.then(function(blob) {
                 var reader = new FileReader();
                 reader.onloadend = function() {
                   var data = String(reader.result || '');
-                  window.lcpcAndroidBridge.saveFile($safeName, blob.type || $safeType, data.slice(data.indexOf(',') + 1));
+                  window.lcpcAndroidBridge.saveFile(name, blob.type || $safeType, data.slice(data.indexOf(',') + 1));
                 };
                 reader.readAsDataURL(blob);
               }).catch(function() { window.lcpcAndroidBridge.saveFailed(); });

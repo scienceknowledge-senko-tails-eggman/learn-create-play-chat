@@ -7,6 +7,10 @@ import Foundation
 
 struct SiteError: LocalizedError, Decodable {
     let error: String
+    /// The number of the site's answer, for example 404.
+    var status: Int?
+    /// A busy site usually recovers, so it is worth trying again.
+    var isPassing: Bool { status == 408 || (status ?? 0) >= 500 }
     var errorDescription: String? { t(error) }
 }
 
@@ -105,9 +109,12 @@ final class SiteClient: ObservableObject {
 
     func load<Answer: Decodable>(_ path: String, query: [String: String] = [:], body: [String: Any]? = nil) async throws -> Answer {
         let (data, response) = try await URLSession.shared.data(for: makeRequest(path, query: query, body: body))
-        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-            throw (try? JSONDecoder().decode(SiteError.self, from: data))
+        let status = (response as? HTTPURLResponse)?.statusCode
+        guard status == 200 else {
+            var problem = (try? JSONDecoder().decode(SiteError.self, from: data))
                 ?? SiteError(error: "The site is unavailable. Try again.")
+            problem.status = status
+            throw problem
         }
         return try JSONDecoder().decode(Answer.self, from: data)
     }
@@ -178,8 +185,15 @@ final class SiteClient: ObservableObject {
             let deadline = Date().addingTimeInterval(TimeInterval(start.expiresIn))
             while Date() < deadline {
                 try await Task.sleep(for: .seconds(wait))
-                let progress: SignInProgress = try await load(
-                    "api/account/device/poll", body: ["state": start.state, "app": true])
+                let progress: SignInProgress
+                // The code is still good after a short connection problem, so keep waiting.
+                do {
+                    progress = try await load("api/account/device/poll", body: ["state": start.state, "app": true])
+                } catch let problem as URLError where problem.code != .cancelled {
+                    continue
+                } catch let problem as SiteError where problem.isPassing {
+                    continue
+                }
                 if !progress.pending {
                     try await startSession()
                     await checkIn()

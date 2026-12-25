@@ -216,12 +216,20 @@ export function createComposer(root, start, { draftKey, onSaved, onClose }) {
     for (const id of known.keys()) if (!post.blocks.some((block) => block.id === id)) closeEditor(id);
     if (wanted.length !== list.children.length || wanted.some((shell, i) => list.children[i] !== shell)) list.replaceChildren(...wanted);
     list.classList.toggle('is-single', wanted.length === 1);
-    for (const [i, block] of post.blocks.entries()) {
-      const [, up, down] = wanted[i].querySelector('.composer-bar').children;
-      up.disabled = i === 0;
-      down.disabled = i === post.blocks.length - 1;
+    showBlockButtons();
+    for (const block of post.blocks) {
       // Small editors are always open. Big ones open on request.
       if (!BIG_EDITORS.includes(block.type)) open(block.id);
+    }
+  }
+  /* While only watching a room, the buttons that change the post are off. Opening a block still works. */
+  function showBlockButtons() {
+    const allowed = canEdit();
+    for (const [i, shell] of [...list.children].entries()) {
+      const [, up, down, remove] = shell.querySelector('.composer-bar').children;
+      up.disabled = !allowed || i === 0;
+      down.disabled = !allowed || i === post.blocks.length - 1;
+      remove.disabled = !allowed;
     }
   }
   function addBlock(type) {
@@ -354,6 +362,7 @@ export function createComposer(root, start, { draftKey, onSaved, onClose }) {
     const guest = Boolean(room && !room.host);
     for (const part of [details, addBar]) part.inert = !allowed;
     for (const entry of editors.values()) entry.body.inert = !allowed;
+    showBlockButtons();
     visibility.hidden = publish.hidden = guest;
     guestNote.hidden = !guest;
     if (guest) guestNote.textContent = t(allowed ? 'You are editing together. The host saves and shares this post.' : 'You are watching live. The host can let you edit.');

@@ -11,7 +11,12 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 
-class SiteException(message: String) : IOException(message)
+/** The site answered with a problem. The status is the answer's number, for example 404. */
+class SiteException(message: String, val status: Int) : IOException(message)
+
+/** A lost connection or a busy site usually passes, so it is worth trying again. */
+fun isPassingProblem(problem: IOException) =
+    problem !is SiteException || problem.status == HttpURLConnection.HTTP_CLIENT_TIMEOUT || problem.status >= 500
 
 /** Every function that asks the site something must run away from the screen's own thread. */
 class SiteClient(context: Context) {
@@ -50,7 +55,7 @@ class SiteClient(context: Context) {
             if (succeeded) return answer
             if (connection.responseCode == HttpURLConnection.HTTP_UNAUTHORIZED) hasSession = false
             val reason = runCatching { JSONObject(answer).getString("error") }.getOrNull()
-            throw SiteException(reason ?: "The site is unavailable. Try again.")
+            throw SiteException(reason ?: "The site is unavailable. Try again.", connection.responseCode)
         } finally {
             connection.disconnect()
         }

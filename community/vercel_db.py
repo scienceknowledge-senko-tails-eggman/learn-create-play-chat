@@ -150,7 +150,7 @@ APP_SCHEMA = (
     + "CREATE TABLE IF NOT EXISTS hosted_ai_limits (bucket TEXT PRIMARY KEY, used INTEGER NOT NULL, expires INTEGER NOT NULL);"
     + "CREATE INDEX IF NOT EXISTS hosted_ai_expiry ON hosted_ai_limits (expires);"
 )
-SCHEMA_VERSION = 16
+SCHEMA_VERSION = 17
 
 
 class Database:
@@ -198,6 +198,7 @@ class Database:
                             db.execute(statement)
                     server.uploads.migrate(db)
                     server.governance.migrate(db)
+                    server.themes.migrate(db)
                     server.guest_cleanup.migrate(db)
                     db.executemany("INSERT OR IGNORE INTO rooms VALUES (?, ?, ?, ?)", server.ROOMS)
                     db.execute("DELETE FROM rooms WHERE id IN (SELECT id FROM archived_rooms)")

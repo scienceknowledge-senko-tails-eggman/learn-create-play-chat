@@ -529,13 +529,43 @@ function friendly(text) {
   return match ? `${text}\n💡 ${t(match[1])}` : text;
 }
 
+const MAX_OUTPUT_LINES = 300;
+// The room shows at most 4,000 characters of one message (see receive below).
+const MAX_SHARED_TEXT = 3000;
+const SHARE_DELAY_MS = 50;
+let pendingScroll;
+let unsharedLines = null;
+let shareTimer;
+
 function logLine(text, kind = 'print', { share = true } = {}) {
   const line = makeElement('pre', `code-output-line is-${kind}`, text);
   line.dir = 'auto';
   output.append(line);
-  while (output.childElementCount > 300) output.firstElementChild.remove();
-  output.scrollTop = output.scrollHeight;
-  if (share) together?.shareOutput({ type: 'line', kind, text });
+  while (output.childElementCount > MAX_OUTPUT_LINES) output.firstElementChild.remove();
+  // Measuring the page is slow, so scroll once per frame instead of once per line.
+  pendingScroll ??= requestAnimationFrame(() => {
+    pendingScroll = undefined;
+    output.scrollTop = output.scrollHeight;
+  });
+  if (share && together) shareLine(text, kind);
+}
+
+// Lines printed close together go to the room as one message.
+function shareLine(text, kind) {
+  const isSameGroup = unsharedLines?.kind === kind && unsharedLines.text.length + text.length < MAX_SHARED_TEXT;
+  if (isSameGroup) {
+    unsharedLines.text += '\n' + text;
+    return;
+  }
+  shareLinesNow();
+  unsharedLines = { type: 'line', kind, text };
+  shareTimer = setTimeout(shareLinesNow, SHARE_DELAY_MS);
+}
+
+function shareLinesNow() {
+  clearTimeout(shareTimer);
+  if (unsharedLines) together?.shareOutput(unsharedLines);
+  unsharedLines = null;
 }
 
 function shapeOnCanvas(shape, values, { share = true } = {}) {
@@ -543,7 +573,7 @@ function shapeOnCanvas(shape, values, { share = true } = {}) {
   if (share) together?.shareOutput({ type: 'draw', shape, values });
 }
 
-function finishRun(failed) {
+function finishRun({ failed = false, stopped = false } = {}) {
   running = null;
   runButton.disabled = false;
   stopButton.disabled = true;
@@ -557,6 +587,11 @@ function finishRun(failed) {
     }
     lastRunFailed = true;
     say('The code stopped with a message. Read the tip in the output.');
+    return;
+  }
+  // Only a program that reached its end earns XP.
+  if (stopped) {
+    say('Stopped.');
     return;
   }
   playSound('run');
@@ -578,6 +613,7 @@ function startRun() {
   if (running) return;
   const code = currentCode();
   output.replaceChildren();
+  shareLinesNow();
   together?.shareOutput({ type: 'reset' });
   drawShape(drawCanvas, 'clear');
   preview.hidden = language !== 'html';
@@ -586,7 +622,7 @@ function startRun() {
     preview.srcdoc = code;
     together?.shareOutput({ type: 'html', code });
     logLine(t('Your page is showing below. Scripts do not run here, so the page stays safe.'), 'info');
-    finishRun(false);
+    finishRun();
     return;
   }
   runButton.disabled = true;
@@ -607,9 +643,9 @@ function startRun() {
       drew = true;
       shapeOnCanvas(shape, values);
     },
-    onDone: () => {
-      if (drew) earn('artist');
-      finishRun(failed);
+    onDone: ({ stopped }) => {
+      if (drew && !stopped) earn('artist');
+      finishRun({ failed, stopped });
     },
   });
 }
@@ -637,7 +673,11 @@ function celebrate(pieces) {
 
 function chooseLanguage(next, { fromRoom = false } = {}) {
   if (!LANGUAGES[next]) return;
-  if (!together) saveFile();
+  // While watching a room, the language follows the others.
+  if (together && input.readOnly && !fromRoom) return;
+  // The old language's code is saved first, so it never lands in the new language's file.
+  saveFile();
+  const isOtherLanguage = next !== language;
   language = next;
   languageSelect.value = next;
   byName('language-hint').textContent = t(LANGUAGES[next].hint);
@@ -649,8 +689,14 @@ function chooseLanguage(next, { fromRoom = false } = {}) {
     codeLoaded = true;
     files.language = next;
     writeJson(FILES_KEY, files);
-  } else if (!fromRoom) {
-    together.setLanguage(next);
+  } else {
+    if (!fromRoom) together.setLanguage(next);
+    // The host has the saved programs, so the host opens the new language's program for everyone.
+    if (together.host && isOtherLanguage) {
+      setCode(files[next] ?? LANGUAGES[next].starter);
+      together.pushCode(input.value);
+      saveFile();
+    }
   }
   refreshEditor();
   renderPaint();
@@ -699,6 +745,8 @@ function validColour(value) {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : CURSOR_COLOURS[0];
 }
 
+const WATCHING = 'Watching: you can see the code and cursors. The host can let you type.';
+
 function setEditable(allowed) {
   input.readOnly = !allowed;
   languageSelect.disabled = !allowed;
@@ -707,7 +755,7 @@ function setEditable(allowed) {
   root.classList.toggle('is-watching', !allowed);
   if (!allowed) setPainting(false);
   byName('room-mode').textContent = together
-    ? t(allowed ? 'Coding together: everyone can type. Coloured cursors show who is where.' : 'Watching: you can see the code and cursors. The host can let you type.')
+    ? t(allowed ? 'Coding together: everyone can type. Coloured cursors show who is where.' : WATCHING)
     : '';
 }
 
@@ -718,7 +766,9 @@ export const codeStudio = {
     const meta = doc.getMap('meta');
     const paint = doc.getArray('paint');
     const terminalLine = doc.getText('terminal');
-    const ownCode = input.value;
+    // Everyone's own program is saved before the room's code takes its place.
+    saveFile();
+    const ownLanguage = language;
     const ownStrokes = paintStrokes().slice(-200);
     let pushing = false;
 
@@ -808,10 +858,17 @@ export const codeStudio = {
     this.restore = () => {
       together = null;
       remoteCursors.clear();
-      if (!host) setCode(ownCode);
       setEditable(true);
-      refreshEditor();
-      renderPaint();
+      if (host) {
+        saveFile();
+        refreshEditor();
+        renderPaint();
+      } else {
+        // The editor still shows the room's code, so do not save it as this person's own program.
+        codeLoaded = false;
+        chooseLanguage(ownLanguage);
+      }
+      this.restore = null;
     };
   },
   setEditable(allowed) {
@@ -873,6 +930,7 @@ export function codeCommand(command, argument) {
   if (command === 'lang') {
     const next = Object.keys(LANGUAGES).find(key => key === argument.trim().toLowerCase() || LANGUAGES[key].label.toLowerCase() === argument.trim().toLowerCase());
     if (!next) return t('Choose one: python, javascript, html');
+    if (input.readOnly) return t(WATCHING);
     chooseLanguage(next);
     return t('Now writing {language}.', { language: LANGUAGES[next].label });
   }
@@ -881,6 +939,7 @@ export function codeCommand(command, argument) {
     return `${'★'.repeat(review.stars)}${'☆'.repeat(5 - review.stars)}\n${review.tips.map(tip => '• ' + t(tip.text)).join('\n') || t('Beautiful code! ✨')}`;
   }
   if (command === 'starter') {
+    if (input.readOnly) return t(WATCHING);
     setCode(LANGUAGES[language].starter);
     input.dispatchEvent(new Event('input'));
     return t('Loaded the starter example.');

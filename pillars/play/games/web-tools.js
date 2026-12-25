@@ -70,6 +70,12 @@ function openRouteEmbed() {
   const button = tabs.find(tab => tab.dataset.embed === embedName);
   if (button && activeButton !== button) load(button);
 }
-window.addEventListener('hashchange', openRouteEmbed);
+// A web game keeps running and playing sound while it is loaded, so leaving for another game closes it.
+const webGameRoutes = ['web-tools', 'roblox', ...Object.keys(routeEmbeds)];
+function followRoute() {
+  if (activeButton && !webGameRoutes.includes(location.hash.slice(1))) unload(false);
+  openRouteEmbed();
+}
+window.addEventListener('hashchange', followRoute);
 openRouteEmbed();
 close.addEventListener('click', () => unload(true));

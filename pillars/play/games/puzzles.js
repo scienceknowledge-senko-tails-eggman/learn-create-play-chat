@@ -146,20 +146,47 @@ export function drawCard(state) {
   return true;
 }
 
+const allPlaces = [
+  ...suits.map((_, column) => ({ kind: 'foundation', column })),
+  ...Array.from({ length: 7 }, (_, column) => ({ kind: 'column', column })),
+];
+
+function placeFor(state, source) {
+  return allPlaces.find((destination) => validCardMove(state, source, destination));
+}
+
+/*
+ * Suggests one move. Every suggestion brings the deal closer to its end, so following the hints
+ * never goes in circles. When nothing useful is left, the answer is null.
+ */
 export function cardHint(state) {
-  const sources = state.columns.flatMap((column, index) => column.flatMap((card, cardIndex) =>
-    card.up ? [{ kind: 'column', column: index, index: cardIndex }] : []));
-  if (state.waste.length) sources.unshift({ kind: 'waste', index: state.waste.length - 1 });
-  for (const source of sources) {
+  const topCards = state.columns.flatMap((stack, column) =>
+    stack.length ? [{ kind: 'column', column, index: stack.length - 1 }] : []);
+  const waste = { kind: 'waste', index: state.waste.length - 1 };
+  if (state.waste.length) topCards.unshift(waste);
+  for (const source of topCards) {
     const destination = { kind: 'foundation', column: suits.indexOf(pile(state, source)[source.index].suit) };
     if (validCardMove(state, source, destination)) return { source, destination };
   }
-  for (const source of sources) {
-    for (let column = 0; column < 7; column += 1) {
-      const destination = { kind: 'column', column };
-      if (source.kind === 'column' && source.index === 0 && !state.columns[column].length) continue;
-      if (validCardMove(state, source, destination)) return { source, destination };
+
+  // Moving part of a column only helps when it turns a card over, empties the column, or frees a card for its suit pile.
+  for (const [column, stack] of state.columns.entries()) {
+    const firstOpen = stack.findIndex((card) => card.up);
+    for (let index = Math.max(firstOpen, 0); index < stack.length; index += 1) {
+      const source = { kind: 'column', column, index };
+      const destination = placeFor(state, source);
+      if (!destination || (index === 0 && !pile(state, destination).length)) continue;
+      const cardBelow = stack[index - 1];
+      const freesCard = cardBelow && state.foundations[suits.indexOf(cardBelow.suit)].length === cardBelow.rank - 1;
+      if (index === firstOpen || freesCard) return { source, destination };
     }
   }
-  return state.stock.length || state.waste.length ? { draw: true } : null;
+
+  if (state.waste.length) {
+    const destination = placeFor(state, waste);
+    if (destination) return { source: waste, destination };
+  }
+  // Drawing only helps while one of the cards still in the stock or waste has a place to go.
+  const isUseful = (card) => placeFor({ ...state, waste: [{ ...card, up: true }] }, { kind: 'waste', index: 0 });
+  return [...state.stock, ...state.waste].some(isUseful) ? { draw: true } : null;
 }

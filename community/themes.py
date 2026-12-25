@@ -23,15 +23,26 @@ CREATE TABLE IF NOT EXISTS theme_library (
     visibility TEXT NOT NULL DEFAULT 'private' CHECK (visibility IN ('private','invite','public')),
     invite TEXT UNIQUE,
     updated_at INTEGER NOT NULL,
-    published_at INTEGER
+    published_at INTEGER,
+    secondary TEXT,
+    extra TEXT
 );
 CREATE INDEX IF NOT EXISTS theme_library_owner ON theme_library (owner, updated_at DESC, id DESC);
 CREATE INDEX IF NOT EXISTS theme_library_public ON theme_library (published_at DESC, id DESC) WHERE visibility = 'public';
 """
 VISIBILITY = ("private", "invite", "public")
 COLOR_KEYS = ("canvas", "surface", "accent")
+# Look Studio themes can have a fourth and fifth color.
+OPTIONAL_COLOR_KEYS = ("secondary", "extra")
 THEME_ID = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 INVITE = re.compile(r"[A-Za-z0-9_-]{43}")
+
+
+def migrate(db):
+    columns = {column["name"] for column in db.execute("PRAGMA table_info(theme_library)")}
+    for column in OPTIONAL_COLOR_KEYS:
+        if column not in columns:
+            db.execute(f"ALTER TABLE theme_library ADD COLUMN {column} TEXT")
 
 
 def unavailable():
@@ -48,16 +59,19 @@ def identifier(data):
 def palette(data):
     name = text(data, "name", 40)
     colors = [data.get(key) for key in COLOR_KEYS]
+    optional = [data.get(key) for key in OPTIONAL_COLOR_KEYS]
+    colors += [value for value in optional if value is not None]
     if not all(isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value) for value in colors):
         raise ApiError(400, "Choose valid theme colors.")
-    return name, *(value.lower() for value in colors)
+    return name, *(data[key].lower() for key in COLOR_KEYS), *(value and value.lower() for value in optional)
 
 
 def result(row, *, owner=False):
     if not row:
         raise unavailable()
     view = {"id": row["id"], "visibility": row["visibility"], "theme": {
-        "id": "custom", "name": row["name"], **{key: row[key] for key in COLOR_KEYS}
+        "id": "custom", "name": row["name"], **{key: row[key] for key in COLOR_KEYS},
+        **{key: row[key] for key in OPTIONAL_COLOR_KEYS if row[key]},
     }}
     if owner and row["visibility"] == "invite":
         view["invite"] = row["invite"]
@@ -85,7 +99,7 @@ def listing(rows, *, owner=False):
 def gallery(db, user, data):
     query = data.get("q", "").strip()[:40]
     rows = db.execute("""
-        SELECT id, name, canvas, surface, accent, visibility
+        SELECT id, name, canvas, surface, accent, secondary, extra, visibility
         FROM theme_library WHERE visibility = 'public' AND instr(lower(name), lower(?)) > 0
         ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?
     """, (query, PAGE_SIZE + 1, offset(data))).fetchall()
@@ -102,7 +116,7 @@ def mine(db, user, data):
 
 def preview(db, user, data):
     row = db.execute("""
-        SELECT id, name, canvas, surface, accent, visibility
+        SELECT id, name, canvas, surface, accent, secondary, extra, visibility
         FROM theme_library WHERE id = ? AND visibility = 'public'
     """, (identifier(data),)).fetchone()
     return result(row)
@@ -113,7 +127,7 @@ def invited(db, user, data):
     if not isinstance(token, str) or not INVITE.fullmatch(token):
         raise unavailable()
     row = db.execute("""
-        SELECT id, name, canvas, surface, accent, visibility
+        SELECT id, name, canvas, surface, accent, secondary, extra, visibility
         FROM theme_library WHERE invite = ? AND visibility = 'invite'
     """, (token,)).fetchone()
     return result(row)
@@ -127,13 +141,13 @@ def save(db, user, data):
     values = (*palette(fields), time.time_ns() // 1_000_000)
     if data.get("create") is True:
         db.execute("""
-            INSERT INTO theme_library (name, canvas, surface, accent, updated_at, id, owner)
-            VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
+            INSERT INTO theme_library (name, canvas, surface, accent, secondary, extra, updated_at, id, owner)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
         """, (*values, theme_id, user))
     else:
         owned(db, user, theme_id)
         db.execute("""
-            UPDATE theme_library SET name = ?, canvas = ?, surface = ?, accent = ?, updated_at = ?
+            UPDATE theme_library SET name = ?, canvas = ?, surface = ?, accent = ?, secondary = ?, extra = ?, updated_at = ?
             WHERE id = ? AND owner = ?
         """, (*values, theme_id, user))
     return result(owned(db, user, theme_id), owner=True)
@@ -150,8 +164,8 @@ def copy_theme(db, user, data):
         source = preview(db, user, {"id": data.get("sourceId")})
     values = (*palette(source["theme"]), time.time_ns() // 1_000_000)
     db.execute("""
-        INSERT INTO theme_library (name, canvas, surface, accent, updated_at, id, owner)
-        VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
+        INSERT INTO theme_library (name, canvas, surface, accent, secondary, extra, updated_at, id, owner)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING
     """, (*values, theme_id, user))
     return result(owned(db, user, theme_id), owner=True)
 
