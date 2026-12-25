@@ -33,7 +33,7 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=translations-9', import.meta.url));
+    const response = await fetch(new URL('./i18n/' + appLanguage + '.json?v=translations-10', import.meta.url));
     if (response.ok) translations = await response.json();
   } catch {
     // English is the fallback for an unavailable translation file.
