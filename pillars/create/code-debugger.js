@@ -15,6 +15,13 @@ function lineStops(field) {
   return new Set(entries(field).map(Number).filter(line => Number.isInteger(line) && line > 0));
 }
 
+const lineLabel = line => t('Line {number}', { number: line });
+
+// A hint like "Quality · Duplicate key" is translated part by part.
+function hintText({ text, fields, fromProgram }) {
+  return fromProgram ? text : text.split(' · ').map(part => t(part, fields)).join(' · ');
+}
+
 export function createDebugger(byName, getLanguage, positionOf) {
   const panel = document.getElementById('debug');
   const input = byName('input');
@@ -90,7 +97,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
     const rows = names.map(name => name + ' = ' + (locals.get(name) ?? t('unavailable')));
     const code = source.split('\n')[line - 1] || '';
     byName('frame').textContent = [
-      (position + 1) + ' / ' + steps.length + '  ·  ' + callers + '  ·  ' + t('Line') + ' ' + line,
+      (position + 1) + ' / ' + steps.length + '  ·  ' + callers + '  ·  ' + lineLabel(line),
       code, ...rows, report.output.slice(0, outputEnd),
     ].join('\n');
   }
@@ -117,7 +124,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
       const counts = new Map();
       for (const step of result.steps) counts.set(step.line, (counts.get(step.line) || 0) + 1);
       const [line, visits] = [...counts].sort((left, right) => right[1] - left[1])[0];
-      summary.push(t('Most visits') + ' · ' + t('Line') + ' ' + line + ' × ' + visits);
+      summary.push(t('Most visits') + ' · ' + lineLabel(line) + ' × ' + visits);
       if (lineStops(breakpoints).size) advance(-1);
       else replay(0);
     }
@@ -131,11 +138,11 @@ export function createDebugger(byName, getLanguage, positionOf) {
     const tips = reviewCode(source, language).tips;
     for (const notice of [...result.notices, ...tips]) {
       const item = document.createElement(notice.line ? 'button' : 'p');
-      item.textContent = notice.kind ? t(notice.text) : notice.text;
+      item.textContent = hintText(notice);
       if (notice.line) {
         item.type = 'button';
         item.className = 'tool-button';
-        item.textContent = t('Line') + ' ' + notice.line + ' · ' + item.textContent;
+        item.textContent = lineLabel(notice.line) + ' · ' + item.textContent;
         item.onclick = () => jump(notice.line);
       }
       diagnostics.append(item);
@@ -153,7 +160,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
     source = input.value;
     diagnostics.replaceChildren();
     byName('debug-output').hidden = true;
-    status.textContent = t(debug ? 'Recording…' : 'Compiling…');
+    status.textContent = t(debug ? 'Recording steps…' : 'Compiling…');
     const answers = byName('answers').value.split('\n').filter(Boolean);
     cancel = inspectProgram({ code: source, language, debug, answers }, display);
     buttons();

@@ -58,7 +58,7 @@ function functionTips(lines, language) {
     const below = (lines[index + 1] || '').trim();
     const documented = above.startsWith(COMMENT_START[language]) || below.startsWith('"""') || below.startsWith("'''");
     if (!documented) {
-      tips.push({ line: index + 1, kind: 'comment', text: `Add a one-line comment above line ${index + 1} that says what this function does.` });
+      tips.push({ line: index + 1, kind: 'comment', text: 'Add a one-line comment above line {number} that says what this function does.', fields: { number: index + 1 } });
     }
     // Leading spaces show how deeply a line is nested.
     const indent = line.match(/^\s*/)[0].length;
@@ -69,28 +69,29 @@ function functionTips(lines, language) {
       length += 1;
     }
     if (length > LONG_FUNCTION) {
-      tips.push({ line: index + 1, kind: 'length', text: `The function on line ${index + 1} is ${length} lines long. Try splitting it into smaller functions with clear names.` });
+      tips.push({ line: index + 1, kind: 'length', text: 'The function on line {number} is {length} lines long. Try splitting it into smaller functions with clear names.', fields: { number: index + 1, length } });
     }
   });
   return tips;
 }
 
 // Returns { stars, tips }. Stars go from 1 to 5. Tips are short, kind sentences.
+// Show one with t(tip.text, tip.fields), which translates it and fills in {name} or {number}.
 export function reviewCode(code, language) {
   const lines = code.split('\n');
   const tips = [];
   for (const name of namesIn(code, language)) {
     if (isCrypticName(name)) {
-      tips.push({ kind: 'name', name, text: `"${name}" is hard to understand. Try a whole word that says what it holds, like "score" or "player_name".` });
+      tips.push({ kind: 'name', name, text: '“{name}” is hard to understand. Try a whole word that says what it holds, like “score” or “player_name”.', fields: { name } });
     }
   }
   lines.forEach((line, index) => {
     if (line.length > LONG_LINE) {
-      tips.push({ line: index + 1, kind: 'long', text: `Line ${index + 1} is long. Break it into two lines so it is easier to read.` });
+      tips.push({ line: index + 1, kind: 'long', text: 'Line {number} is long. Break it into two lines so it is easier to read.', fields: { number: index + 1 } });
     }
     // Spaces or tabs after the last character on a line.
     if (/\S[ \t]+$/.test(line)) {
-      tips.push({ line: index + 1, kind: 'space', text: `Line ${index + 1} has extra spaces at the end.` });
+      tips.push({ line: index + 1, kind: 'space', text: 'Line {number} has extra spaces at the end.', fields: { number: index + 1 } });
     }
   });
   tips.push(...functionTips(lines, language));

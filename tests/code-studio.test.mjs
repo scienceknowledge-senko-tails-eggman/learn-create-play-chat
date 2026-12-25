@@ -18,7 +18,7 @@ test('the coach asks for clear names and tidy lines', () => {
   const messy = reviewCode('n = 5\ndef go():\n    print(n)  \n', 'python');
   assert.ok(messy.stars < 5);
   assert.ok(messy.tips.some(tip => tip.kind === 'name' && tip.name === 'n'));
-  assert.ok(messy.tips.some(tip => tip.kind === 'space'));
+  assert.ok(messy.tips.some(tip => tip.kind === 'space' && tip.fields.number === 3));
   assert.ok(isCrypticName('tmp'));
   assert.ok(!isCrypticName('player_score'));
 });

@@ -229,7 +229,7 @@ const pythonStep = line => ({ kind: 'step', line, label: 'main', values: [], sta
 test('a printed error keeps its line and does not end the recording', () => {
   const report = debugPython([pythonStep(2), { kind: 'error', text: 'careful' }, pythonStep(3), { kind: 'done' }]);
   assert.deepEqual(report.steps.map(step => step.line), [2, 3]);
-  assert.deepEqual(report.notices, [{ error: true, text: 'careful', line: 2 }]);
+  assert.deepEqual(report.notices, [{ error: true, text: 'careful', line: 2, fromProgram: true }]);
 });
 
 test('a Python error points at the line Python names', () => {

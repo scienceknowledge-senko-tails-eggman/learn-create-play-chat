@@ -26,6 +26,16 @@ class GuideTests(unittest.TestCase):
         for reference in ("./no-such-file.js", "community/no_such_file.py"):
             self.assertFalse(found(reference), reference)
 
+    def test_connections_stop_at_the_end_of_the_comment_or_an_empty_line(self):
+        for header, expected in (
+            ("Connects to: ./one.js */ ./two.js", " ./one.js "),
+            ('Connects to: one.py,\n two.py\n"""\nthree.py', " one.py,\n two.py\n"),
+            ("Connects to: one.py\n \t \ntwo.py", " one.py"),
+            ("Connects to: never ends", ""),
+            ("no such part */", ""),
+        ):
+            self.assertEqual(check_guides.connections_in(header), expected)
+
     def test_every_pillar_and_shared_core_has_its_own_ai_guide(self):
         for folder in (ROOT / "pillars").iterdir():
             if folder.is_dir():
