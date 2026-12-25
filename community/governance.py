@@ -7,6 +7,7 @@ Connects to: town_square.py, tools/community_approval.py, pillars/home/governanc
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
 One GitHub account gives one vote. The community comes first.
+When an open pull request changes after it was approved, a new vote starts on the same pull request.
 The owner is only a backup: they can pause a change for safety, with a public reason, and they can
 approve a change while the community is quiet (a backup approval). Any community rejection cancels a
 backup approval, and 10 rejections still undo a change after it merges.
@@ -98,6 +99,7 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     pr_head_sha TEXT,
     approved_head_sha TEXT,
     pause_reason TEXT,
+    round_started INTEGER,
     created INTEGER NOT NULL,
     updated INTEGER NOT NULL
 );
@@ -146,6 +148,8 @@ def migrate(db):
         ("approved_head_sha", "TEXT"),
         # Why the owner paused a change for safety. Shown to everyone.
         ("pause_reason", "TEXT"),
+        # When the newest vote started, after the PR changed. Empty while the first vote still counts.
+        ("round_started", "INTEGER"),
     ):
         if proposal_cols and column not in proposal_cols:
             db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {column} {definition}")
@@ -285,13 +289,35 @@ def _state_payload(status, status_label, progress_pct, approve_pct, reject_pct, 
     }
 
 
+# GitHub lists at most 300 files in a compare. A bigger change is never treated as the same.
+COMPARE_FILE_LIMIT = 300
+
+
+def changed_files(compare):
+    """Describe what a PR version changes from GitHub's compare answer, or None when it cannot be told.
+
+    Each changed file is listed with its name, its old name, how it changed, and the exact
+    content it ends with. Two versions match only if every file ends up identical.
+    """
+    files = (compare or {}).get("files")
+    if not isinstance(files, list) or len(files) >= COMPARE_FILE_LIMIT:
+        return None
+    return sorted((item.get("filename"), item.get("previous_filename") or "", item.get("status"), item.get("sha") or "")
+                  for item in files)
+
+
+def vote_started(proposal):
+    """When the vote that counts now started, in seconds."""
+    return proposal["round_started"] or proposal["created"]
+
+
 def fallback_outcome(proposal, approvals, rejections, *, now):
     """The 7-day rule: the majority outcome of an open change that waited 7 days, or None."""
     if (proposal["github_state"] or "open") != "open" or approvals == rejections:
         return None
     if approvals + rejections < FALLBACK_MIN_VOTERS:
         return None
-    if int(now) - int(proposal["created"] or now) < FALLBACK_SECONDS:
+    if int(now) - int(vote_started(proposal) or now) < FALLBACK_SECONDS:
         return None
     return "approved" if approvals > rejections else "denied"
 
@@ -387,7 +413,7 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
                               "Closed on GitHub · 10 approvals reopen and apply it",
                               can_vote=True)
 
-    waited = current_time - int(proposal["created"] or current_time)
+    waited = current_time - int(vote_started(proposal) or current_time)
     rule = (
         f" · 7-day rule active: most of {FALLBACK_MIN_VOTERS}+ voters decides"
         if waited >= FALLBACK_SECONDS
@@ -399,7 +425,8 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
         vote_progress,
         approve_pct,
         reject_pct,
-        f"Open for community vote ({approvals}/{VOTE_THRESHOLD} approve · {rejections}/{VOTE_THRESHOLD} reject){rule}",
+        ("New vote, because this changed after it was approved · " if proposal["round_started"] else "")
+        + f"Open for community vote ({approvals}/{VOTE_THRESHOLD} approve · {rejections}/{VOTE_THRESHOLD} reject){rule}",
         can_vote=True,
     )
 
@@ -468,6 +495,8 @@ class Governance:
         self.sync_lock = Lock()
         self.last_sync = float("-inf")  # never synced; time.monotonic() can be near 0 after a restart
         self.next_try = float("-inf")  # after a failed sync, do not ask GitHub before this time
+        # (approved commit, newer commit) pairs that change the same files in the same way.
+        self.same_versions = set()
 
     def connect(self):
         if self.connection is not None:
@@ -616,6 +645,66 @@ class Governance:
                 found_issues.append(item)
         return found_pulls, found_issues, deleted
 
+    def _changes_in(self, base, commit):
+        """What this version of a pull request changes, or None when GitHub no longer has it."""
+        try:
+            return changed_files(self.call_github(f"/compare/{base}...{commit}"))
+        except HTTPError as error:
+            if error.code in (404, 422):
+                return None
+            raise
+
+    def _pulls_changed_after_approval(self, db, pulls):
+        """Return {number: approved commit} for open pull requests whose own files changed since their approval."""
+        saved = {row["github_number"]: row["approved_head_sha"] for row in db.execute("""
+            SELECT github_number, approved_head_sha FROM governance_proposals
+            WHERE github_kind = 'pr' AND github_state = 'open' AND approved_head_sha != ''
+                AND (final_outcome = 'approved' OR owner_decision = 'backup')
+        """).fetchall()}
+        changed = {}
+        for pull in pulls:
+            number = int(pull["number"])
+            approved, current = saved.get(number), (pull.get("head") or {}).get("sha")
+            if pull.get("state") != "open" or not approved or not current or approved == current:
+                continue
+            if (approved, current) in self.same_versions:
+                continue
+            base = (pull.get("base") or {}).get("ref") or "main"
+            try:
+                before, after = self._changes_in(base, approved), self._changes_in(base, current)
+            except (HTTPError, URLError, TimeoutError, ValueError):
+                continue  # The next sync asks again. Until then the approval check stays pending.
+            if before is not None and before == after:
+                self.same_versions.add((approved, current))  # Only main was brought in.
+            else:
+                changed[number] = approved
+        return changed
+
+    def _end_old_approval(self, db, number, approved_commit, now):
+        """Make room for a new approval on the same pull request. The history keeps the old votes."""
+        proposal_id = f"gh-pr-{number}"
+        proposal = db.execute("""
+            SELECT final_outcome FROM governance_proposals
+            WHERE id = ? AND approved_head_sha = ? AND github_state = 'open'
+        """, (proposal_id, approved_commit)).fetchone()
+        if not proposal:
+            return False  # Another server did this a moment ago.
+        approvals, rejections = self._vote_counts(db, proposal_id)
+        detail = "This changed after the owner backup approval, so that approval no longer counts. All votes stay."
+        if proposal["final_outcome"]:
+            detail = "This changed after it was approved, so a new vote started. Please look again and vote."
+            db.execute("DELETE FROM governance_votes WHERE proposal_id = ?", (proposal_id,))
+            db.execute("UPDATE governance_proposals SET round_started = ? WHERE id = ?", (now, proposal_id))
+        db.execute("""
+            UPDATE governance_proposals
+            SET final_outcome = NULL, finalized_at = NULL, approved_head_sha = NULL, updated = ?,
+                owner_decided_at = CASE WHEN owner_decision = 'paused' THEN owner_decided_at END,
+                owner_decision = CASE WHEN owner_decision = 'paused' THEN owner_decision END
+            WHERE id = ?
+        """, (now, proposal_id))
+        self._record_log(db, proposal_id, "approval_ended", "Community vote", approvals, rejections, detail=detail, now=now)
+        return True
+
     def _upsert_github_item(self, db, raw, saved, *, is_pr, deploy_state="idle"):
         number = int(raw["number"])
         proposal_id = f"gh-pr-{number}" if is_pr else f"gh-issue-{number}"
@@ -712,6 +801,7 @@ class Governance:
             deploy_states = self._deploy_states(pulls)
             missing_pulls, missing_issues, deleted = self._missing_items(db, pulls, issues)
             pulls, issues = pulls + missing_pulls, issues + missing_issues
+            changed_pulls = self._pulls_changed_after_approval(db, pulls)
             ids = [f"gh-pr-{int(pull['number'])}" for pull in pulls] + [f"gh-issue-{int(issue['number'])}" for issue in issues]
             with db:
                 db.execute("BEGIN IMMEDIATE")
@@ -723,10 +813,14 @@ class Governance:
                                              deploy_state=deploy_states.get(int(pull["number"]), finished))
                 for issue in issues:
                     self._upsert_github_item(db, issue, saved, is_pr=False)
+                restarted = [number for number, commit in changed_pulls.items()
+                             if self._end_old_approval(db, number, commit, int(time.time()))]
                 if deleted:
                     db.executemany("UPDATE governance_proposals SET github_state = 'closed' WHERE id = ?", deleted)
             self.last_sync = time.monotonic()
             self.next_try = float("-inf")
+            for number in restarted:
+                self.request_approval_check({"github_kind": "pr", "github_number": number})
         except (HTTPError, URLError, TimeoutError, ValueError, sqlite3.Error) as error:
             # Votes still works from saved data, but new PRs will not show until a sync succeeds.
             self.next_try = time.monotonic() + RETRY_SYNC_SECONDS
@@ -944,7 +1038,7 @@ class Governance:
             SELECT governance_proposals.* FROM governance_proposals
             JOIN governance_votes ON governance_votes.proposal_id = governance_proposals.id
             WHERE final_outcome IS NULL AND pending_outcome IS NULL AND github_state = 'open'
-                AND governance_proposals.created <= ? AND """ + GITHUB_VOTER + """
+                AND COALESCE(governance_proposals.round_started, governance_proposals.created) <= ? AND """ + GITHUB_VOTER + """
             GROUP BY governance_proposals.id
             HAVING COUNT(*) >= ?
         """, (now - FALLBACK_SECONDS, FALLBACK_MIN_VOTERS)).fetchall()
@@ -1076,7 +1170,7 @@ class Governance:
             "finalizedAt": proposal["finalized_at"],
             "approvedHeadSha": proposal["approved_head_sha"],
             "pauseReason": proposal["pause_reason"] if proposal["owner_decision"] == "paused" else None,
-            "fallbackAt": int(proposal["created"] or 0) + FALLBACK_SECONDS,
+            "fallbackAt": int(vote_started(proposal) or 0) + FALLBACK_SECONDS,
             "logs": self._serialize_logs(log_rows),
             "created": proposal["created"],
             "updated": proposal["updated"],

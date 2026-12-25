@@ -16,6 +16,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      # The overlap check reads the other open PRs.
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -32,6 +36,12 @@ jobs:
         run: PYTHONPATH=community python3 -m unittest discover -s tests
       - name: Build production site
         run: npm run build
+      - name: Look for an open PR that already does the same work
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PULL_NUMBER: ${{ github.event.pull_request.number }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: python3 tools/check_pr_overlap.py --pull "$PULL_NUMBER"
       - name: Check the PR description follows AGENTS.md
         if: github.event.pull_request.user.login != 'dependabot[bot]'
         env:

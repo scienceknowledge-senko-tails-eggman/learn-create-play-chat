@@ -21,4 +21,4 @@
 - Keep the 4-line header on scripts and keep guides up to date; `tools/check_guides.py` fails the tests on missing headers and old file names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).
 - AI-made changes merge only after the community approves in Votes: 10 approvals, or most of 3+ voters after 7 days, one GitHub account per vote (`Community approval` check). The community comes first; the owner is only a backup (a backup approval works while nobody has rejected the change) and can pause a change for safety. Credit the AI in every commit. See AGENTS.md section 6.
-- Fill in the PR template (checked by `tools/check_pr_description.py`), keep one open PR at a time, ask for approval only when every check is green, and never push to an approved PR without asking.
+- Fill in the PR template (checked by `tools/check_pr_description.py`), run `tools/check_pr_overlap.py` to choose between updating an open PR and opening a separate one, ask for approval only when every check is green, and never push to an approved PR without asking.
