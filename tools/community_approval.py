@@ -22,7 +22,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "community"))
-from governance import AI_PATTERNS, parse_proposal_marker, without_comments  # noqa: E402
+from governance import AI_PATTERNS, changed_files, parse_proposal_marker, without_comments  # noqa: E402
 
 API = "https://api.github.com"
 STATUS_CONTEXT = "Community approval"
@@ -170,27 +170,12 @@ def load_proposals(site):
     }
 
 
-# GitHub lists at most 300 files in a compare. A bigger change is never treated as the same.
-COMPARE_FILE_LIMIT = 300
-
-
 def change_fingerprint(repository, token, base, head):
-    """Describe what a PR version changes compared with base, or None when it cannot be told.
-
-    Each changed file is listed with its name, its old name, how it changed, and the exact
-    content it ends with. Two versions match only if every file ends up identical.
-    """
+    """Describe what a PR version changes compared with base, or None when it cannot be told."""
     try:
-        compare = call("GET", f"{API}/repos/{repository}/compare/{base}...{head}", token)
+        return changed_files(call("GET", f"{API}/repos/{repository}/compare/{base}...{head}", token))
     except (urllib.error.URLError, TimeoutError, ValueError):
         return None
-    files = (compare or {}).get("files")
-    if not isinstance(files, list) or len(files) >= COMPARE_FILE_LIMIT:
-        return None
-    return sorted(
-        (item.get("filename"), item.get("previous_filename"), item.get("status"), item.get("sha"))
-        for item in files
-    )
 
 
 def has_same_changes(repository, token, pull, proposal):

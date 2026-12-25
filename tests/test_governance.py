@@ -326,6 +326,77 @@ class GovernanceTests(unittest.TestCase):
         finalized, _ = self._listed(proposal, start_time + 400)
         self.assertEqual(finalized["approvedHeadSha"], "abc123")
 
+    def _sync_pull(self, commit, files_by_commit):
+        """Sync one open pull request at this commit. The files say what each commit changes."""
+        pull = {"number": 7, "title": "Change", "body": "", "state": "open", "user": {"login": "sam"},
+                "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z",
+                "head": {"sha": commit}, "base": {"ref": "main"}}
+
+        def answer(path, **_):
+            if path.startswith("/compare/"):
+                files = files_by_commit[path.rsplit("...", 1)[1]]
+                if isinstance(files, Exception):
+                    raise files
+                return {"files": files}
+            return [pull] if path == "/pulls" else []
+
+        with mock.patch.object(self.service, "call_github", side_effect=answer), \
+                mock.patch.object(self.service, "request_approval_check") as check:
+            self.service.sync_from_github(self.db, force=True)
+        saved = self.db.execute("SELECT * FROM governance_proposals WHERE id = 'gh-pr-7'").fetchone()
+        return saved, check.call_count
+
+    def _approve_pull(self):
+        self._sync_pull("first", {})
+        for voter in self._create_voters("voter", 10):
+            self._vote(voter, {"id": "gh-pr-7"}, "approve", 1_800_000_000)
+        self.service.finalize_due(self.db, now=1_800_000_400)
+
+    def test_a_pull_request_that_changes_after_approval_gets_a_new_vote(self):
+        self._approve_pull()
+        one, other = [{"filename": "a.js", "sha": "1"}], [{"filename": "a.js", "sha": "2"}]
+        saved, checks = self._sync_pull("second", {"first": one, "second": other})
+        self.assertIsNone(saved["final_outcome"])
+        self.assertIsNone(saved["approved_head_sha"])
+        self.assertEqual(checks, 1)
+        started = saved["round_started"]
+        # Three new votes are not enough yet: the 7 days start again too.
+        for number in range(3):
+            card = self._vote(f"voter-{number}", saved, "approve", started + 60)
+        self.assertEqual((card["approvals"], card["pendingOutcome"]), (3, None))
+        self.assertIn("New vote", card["stage"])
+        self.assertEqual(card["fallbackAt"], started + governance.FALLBACK_SECONDS)
+        self.assertIn("a new vote started", " ".join(log["detail"] or "" for log in card["logs"]))
+        # The same new version does not start another vote.
+        saved, checks = self._sync_pull("second", {})
+        self.assertEqual((saved["round_started"], checks), (started, 0))
+
+    def test_bringing_in_only_main_keeps_the_approval(self):
+        self._approve_pull()
+        same = [{"filename": "a.js", "sha": "1"}]
+        for _ in range(2):  # The second sync remembers the answer and asks GitHub nothing.
+            saved, checks = self._sync_pull("merged-main", {"first": same, "merged-main": list(same)})
+            self.assertEqual((saved["final_outcome"], checks), ("approved", 0))
+        self.assertEqual(len(self.service.same_versions), 1)
+
+    def test_an_approval_stays_when_github_cannot_answer_and_ends_when_the_old_version_is_gone(self):
+        self._approve_pull()
+        files = [{"filename": "a.js", "sha": "1"}]
+        down = governance.HTTPError("url", 502, "Bad Gateway", {}, None)
+        self.assertEqual(self._sync_pull("second", {"first": down, "second": files})[0]["final_outcome"], "approved")
+        gone = governance.HTTPError("url", 404, "Not Found", {}, None)
+        self.assertIsNone(self._sync_pull("second", {"first": gone, "second": files})[0]["final_outcome"])
+
+    def test_a_change_after_a_backup_approval_keeps_every_vote(self):
+        self._create_owner()
+        self._sync_pull("first", {})
+        self.service.owner_action(self.db, "owner-1", {"proposalId": "gh-pr-7", "decision": "backup"})
+        (critic,) = self._create_voters("critic", 1)
+        self._vote(critic, {"id": "gh-pr-7"}, "reject", 1_800_000_000)
+        saved, checks = self._sync_pull("second", {"first": [], "second": [{"filename": "a.js", "sha": "2"}]})
+        self.assertEqual((saved["owner_decision"], saved["round_started"], checks), (None, None, 1))
+        self.assertEqual(self.service._vote_counts(self.db, "gh-pr-7"), (0, 1))
+
     def test_migration_adds_the_pr_version_columns_to_old_databases(self):
         old = sqlite3.connect(":memory:")
         old.row_factory = sqlite3.Row
@@ -333,7 +404,7 @@ class GovernanceTests(unittest.TestCase):
         old.execute("CREATE TABLE governance_votes (proposal_id TEXT, user TEXT)")
         governance.migrate(old)
         columns = {row["name"] for row in old.execute("PRAGMA table_info(governance_proposals)")}
-        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason"} <= columns)
+        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason", "round_started"} <= columns)
         old.close()
 
     def test_refresh_checks_github_again_sooner_than_the_normal_cache(self):

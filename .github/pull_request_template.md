@@ -19,5 +19,5 @@
 - [ ] No unrelated pillars or existing features were overwritten
 - [ ] Names are whole English words, and the code makes sense without an AI explaining it (`python3 tools/check_names.py`)
 - [ ] Verified locally (`node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, `npm run build`)
-- [ ] This is my only open PR, or the community agreed to more than one
+- [ ] No other open PR does the same work (`python3 tools/check_pr_overlap.py`)
 - [ ] AI changes: every commit has a `Co-Authored-By:` line, and I will ask the community to vote in the Town Square only after every check passes
