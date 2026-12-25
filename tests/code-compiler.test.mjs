@@ -81,3 +81,60 @@ test('fixed HTML containing event handlers still gets a review warning', () => {
   const report = compileScript('panel.innerHTML = `<button onclick="run()">Go</button>`;');
   assert.match(report.notices[0].text, /Security/);
 });
+
+test('expanded security, quality, and performance checks catch common JavaScript mistakes', () => {
+  const source = [
+    'const maker = new Function("return 1");',
+    'setTimeout("print(1)", 10);',
+    'document.write(name);',
+    'parent.postMessage("hi", "*");',
+    'window.open("https://example.org", "_blank");',
+    'if (score === NaN) print("bad");',
+    'if (score === score) print("always");',
+    'if (score = 5) print("assigned");',
+    'const pair = { score: 1, score: 2 };',
+    'switch (score) { case 1: break; case 1: break; }',
+    'function early() { return 1; print("never"); }',
+    'while (true) { work(); }',
+    'for (const item of items) { const style = getComputedStyle(item); }',
+  ].join('\n');
+  const lines = compileScript(source).notices.map(item => item.line);
+  for (let expected = 1; expected <= 13; expected++) {
+    assert.ok(lines.includes(expected), `expected notice on line ${expected}`);
+  }
+  assert.equal(compileScript('while (true) { if (done) break; }').notices.length, 0);
+});
+
+test('HTML checks flag unsafe links, duplicate ids, missing frame titles, and survive style comments', () => {
+  const report = checkPage([
+    '<a href="javascript:alert(1)">Bad</a>',
+    '<a href="https://example.org" target="_blank">Tab</a>',
+    '<div id="box"></div><div id="box"></div>',
+    '<iframe src="https://example.org"></iframe>',
+    '<style><!-- comment -->p { color red; }</style>',
+  ].join('\n'));
+  const texts = report.notices.map(item => item.text);
+  assert.ok(texts.some(text => text.includes('javascript:')));
+  assert.ok(texts.some(text => text.includes('noopener')));
+  assert.ok(texts.some(text => text.includes('Duplicate id')));
+  assert.ok(texts.some(text => text.includes('title attribute')));
+});
+
+test('debugger instrumentation captures destructured, default, and catch variables plus arrow names and switch cases', () => {
+  const source = [
+    'const double = (value = 2, ...extras) => {',
+    '  const { first } = { first: value };',
+    '  const [second] = extras;',
+    '  switch (first) {',
+    '    case 2:',
+    '      return first + second;',
+    '  }',
+    '};',
+    'try { double(2, 3); } catch (problem) { print(problem); }',
+  ].join('\n');
+  const report = compileScript(source, true);
+  assert.doesNotThrow(() => compileScript(report.code));
+  assert.match(report.code, /"double",\[\["value",\(\)=>value\],\["extras",\(\)=>extras\],\["first",\(\)=>first\],\["second",\(\)=>second\]/);
+  assert.match(report.code, /lcpcRecordStep\(6,"double"/);
+  assert.match(report.code, /\["problem",\(\)=>problem\]/);
+});

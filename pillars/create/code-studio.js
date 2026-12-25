@@ -431,12 +431,22 @@ function renderPaint() {
   context.lineCap = 'round';
   context.lineJoin = 'round';
   for (const stroke of [...paintStrokes(), ...(paintStroke ? [paintStroke] : [])]) {
-    context.strokeStyle = stroke.colour;
-    context.lineWidth = stroke.size;
-    context.globalCompositeOperation = stroke.erase ? 'destination-out' : 'source-over';
+    if (!stroke || !Array.isArray(stroke.points) || !stroke.points.length) continue;
+    context.strokeStyle = validColour(stroke.colour);
+    const size = Number(stroke.size);
+    context.lineWidth = Number.isFinite(size) ? Math.min(40, Math.max(1, size)) : 6;
+    context.globalCompositeOperation = stroke.erase === true ? 'destination-out' : 'source-over';
     context.beginPath();
-    stroke.points.forEach(([x, y], position) => (position ? context.lineTo(x, y) : context.moveTo(x, y)));
-    context.stroke();
+    let started = false;
+    for (const point of stroke.points) {
+      if (!Array.isArray(point) || !Number.isFinite(point[0]) || !Number.isFinite(point[1])) continue;
+      if (started) context.lineTo(point[0], point[1]);
+      else {
+        context.moveTo(point[0], point[1]);
+        started = true;
+      }
+    }
+    if (started) context.stroke();
   }
   context.globalCompositeOperation = 'source-over';
 }

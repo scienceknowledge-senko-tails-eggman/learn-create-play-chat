@@ -9,6 +9,13 @@ function labelFor(control) {
   return (control.getAttribute('aria-label') || control.innerText || control.title || '').trim();
 }
 
+function isVisibleControl(control) {
+  if (typeof control.checkVisibility === 'function') {
+    return control.checkVisibility({ visibilityProperty: true });
+  }
+  return getComputedStyle(control).visibility === 'visible';
+}
+
 export function addControls(panel) {
   const chooser = document.createElement('select');
   chooser.setAttribute('aria-label', t('Page controls'));
@@ -16,12 +23,13 @@ export function addControls(panel) {
   const controls = [];
   const selector = 'button,a[href],summary,[role="button"],[role="tab"],[role="treeitem"]';
   for (const control of document.querySelectorAll(selector)) {
-    if (control.id === 'pip-helper' || control.closest('[inert],[aria-hidden="true"]') || !control.getClientRects().length) continue;
-    if (control.matches(':disabled,[aria-disabled="true"]') || getComputedStyle(control).visibility !== 'visible') continue;
+    if (control.id === 'pip-helper' || control.matches(':disabled,[aria-disabled="true"]')
+      || control.closest('[inert],[aria-hidden="true"]')) continue;
+    const title = labelFor(control);
+    if (!title || !control.getClientRects().length) continue;
     const bounds = control.getBoundingClientRect();
     if (bounds.bottom < 0 || bounds.top > innerHeight || bounds.right < 0 || bounds.left > innerWidth) continue;
-    const title = labelFor(control);
-    if (!title) continue;
+    if (!isVisibleControl(control)) continue;
     chooser.add(new Option(title, String(controls.length)));
     controls.push(control);
   }

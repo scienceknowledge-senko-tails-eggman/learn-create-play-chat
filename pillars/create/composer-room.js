@@ -8,9 +8,25 @@ import { blockFiles } from './post-format.js';
 
 const WAIT_MS = 350;
 const LARGEST_PREVIEW = 40_000;
+// Only base64 raster images from a host's preview canvas are accepted, never URLs or SVG.
+const SAFE_PREVIEW_ADDRESS = /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 let room = null;
 let composer = null;
 let openShared = () => {};
+
+export function readSharedPreview(raw) {
+  if (typeof raw !== 'string') return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return null;
+    const { name, preview } = parsed;
+    if (typeof name !== 'string' || typeof preview !== 'string') return null;
+    if (preview.length > LARGEST_PREVIEW || !SAFE_PREVIEW_ADDRESS.test(preview)) return null;
+    return { name: name.slice(0, 120), preview };
+  } catch {
+    return null;
+  }
+}
 
 /*
  * A post as separate small records, so two people editing different blocks never undo each other.
@@ -44,12 +60,16 @@ function postFromRecords(records) {
 
 async function smallPicture(blob) {
   const picture = await createImageBitmap(blob);
-  const scale = Math.min(1, 420 / Math.max(picture.width, picture.height));
-  const canvas = document.createElement('canvas');
-  Object.assign(canvas, { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
-  canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
-  const address = canvas.toDataURL('image/webp', 0.6);
-  return address.length <= LARGEST_PREVIEW ? address : null;
+  try {
+    const scale = Math.min(1, 420 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    Object.assign(canvas, { width: Math.round(picture.width * scale), height: Math.round(picture.height * scale) });
+    canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
+    const address = canvas.toDataURL('image/webp', 0.6);
+    return address.length <= LARGEST_PREVIEW ? address : null;
+  } finally {
+    picture.close();
+  }
 }
 
 function push() {
@@ -88,9 +108,10 @@ function receive(keys) {
   if (!composer) return;
   if (!room.host) {
     for (const key of keys) {
-      if (!key.startsWith('photo:') || !room.map.get(key)) continue;
-      const { name, preview } = JSON.parse(room.map.get(key));
-      composer.files.addPreview(key.slice('photo:'.length), name, preview);
+      if (!key.startsWith('photo:')) continue;
+      const shared = readSharedPreview(room.map.get(key));
+      if (!shared) continue;
+      void composer.files.addPreview(key.slice('photo:'.length), shared.name, shared.preview).catch(() => {});
     }
   }
   composer.receive(post);
