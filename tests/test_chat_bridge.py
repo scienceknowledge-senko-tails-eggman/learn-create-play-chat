@@ -10,6 +10,8 @@ from unittest import mock
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "community"))
 import chat_bridge
+from github_people import link_github
+import governance
 import hosted_voice
 import people
 import server
@@ -35,7 +37,7 @@ class ChatBridgeTest(unittest.TestCase):
         self.path = pathlib.Path(folder.name) / "rooms.sqlite3"
         self.db = self.connect()
         self.addCleanup(self.db.close)
-        self.db.executescript(server.SCHEMA + people.SCHEMA)
+        self.db.executescript(server.SCHEMA + people.SCHEMA + governance.SCHEMA)
         for user in ("guest", "member"):
             self.db.execute("INSERT INTO sessions VALUES (?,?)", (user, user.title()))
         self.db.execute("INSERT INTO accounts (user, handle) VALUES ('member','member')")
@@ -145,6 +147,7 @@ class ChatBridgeTest(unittest.TestCase):
         for index in range(10):
             self.db.execute("INSERT INTO sessions VALUES (?,?)", (f"voter{index}", "Voter"))
             self.db.execute("INSERT INTO accounts (user, handle) VALUES (?,?)", (f"voter{index}", f"voter{index}"))
+            link_github(self.db, f"voter{index}")
             server.delete_room(self.db, f"voter{index}", {"room": "telegram"})
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM bridge_messages").fetchone()[0], 0)
 

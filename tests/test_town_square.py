@@ -1,10 +1,12 @@
 import json
 import sqlite3
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
 
+from github_people import link_github
 import governance
 import people
 import server
@@ -24,7 +26,7 @@ class TownSquareTests(unittest.TestCase):
         self.db.execute("INSERT INTO sessions VALUES (?, ?)", (user, user.title()))
         self.db.execute("INSERT INTO accounts (user, handle) VALUES (?, ?)", (user, user))
         if github:
-            self.db.execute("INSERT INTO connected_accounts VALUES ('github', ?, ?)", (f"github-{user}", user))
+            link_github(self.db, user)
         return user
 
     def test_vote_counts_only_include_requested_proposals(self):
@@ -128,6 +130,33 @@ class TownSquareTests(unittest.TestCase):
         town_square.join_stewards(self.db, volunteer, {"roles": ["welcome"]})
         town_square.join_stewards(self.db, volunteer, {"roles": ["moderation"]})
         self.assertFalse(town_square.can_moderate(self.db, volunteer))
+
+    def test_only_approved_moderation_and_security_stewards_can_hold_votes(self):
+        volunteer = self.add_person("volunteer")
+        town_square.join_stewards(self.db, volunteer, {"roles": ["security"]})
+        self.assertFalse(town_square.can_hold_votes(self.db, volunteer))
+        self.approve_as_owner("volunteer")
+        self.assertTrue(town_square.can_hold_votes(self.db, volunteer))
+        self.assertFalse(town_square.can_moderate(self.db, volunteer))
+        # People approved a security steward, so asking for moderation needs a new approval.
+        town_square.join_stewards(self.db, volunteer, {"roles": ["security", "moderation"]})
+        self.assertFalse(town_square.can_hold_votes(self.db, volunteer) or town_square.can_moderate(self.db, volunteer))
+
+    def test_dropping_one_trusted_role_keeps_the_approval_for_the_other(self):
+        volunteer = self.add_person("volunteer")
+        town_square.join_stewards(self.db, volunteer, {"roles": ["security", "moderation"]})
+        self.approve_as_owner("volunteer")
+        town_square.join_stewards(self.db, volunteer, {"roles": ["security", "welcome"]})
+        self.assertTrue(town_square.can_hold_votes(self.db, volunteer))
+
+    def test_new_github_accounts_cannot_approve_a_moderator(self):
+        volunteer = self.add_person("volunteer")
+        town_square.join_stewards(self.db, volunteer, {"roles": ["moderation"]})
+        self.add_person("new")
+        self.db.execute("UPDATE github_account_dates SET created = ? WHERE subject = 'github-new'", (int(time.time()),))
+        with self.assertRaises(town_square.ApiError) as refused:
+            town_square.approve_moderator(self.db, "new", {"handle": "volunteer"})
+        self.assertEqual(refused.exception.status, 403)
 
     def test_comments_are_rate_limited(self):
         author = self.add_person("author")

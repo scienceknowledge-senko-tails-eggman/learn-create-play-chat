@@ -4,8 +4,8 @@ What it does: Sets a "Community approval" commit status on each open PR. A PR ma
 an AI agent passes only after the community approves it in the Town Square: 10 approvals,
 or, after 7 days, most of at least 3 voters (one GitHub account, one vote). The community
 comes first. The owner is a backup: a backup approval passes only while nobody in the
-community has rejected the change, and the owner can pause a change for safety. Other PRs
-pass right away.
+community has rejected the change, and the owner can pause a change for safety. An approved
+steward can put a vote on hold for 24 hours. Other PRs pass right away.
 Branch: main (runs from .github/workflows/community-approval.yml)
 Connects to: community/governance.py (AI names), /api/governance (live votes)
 
@@ -109,6 +109,8 @@ def decide(ai_name, proposal, last_commit_time, same_changes=False, current_comm
     if proposal.get("ownerDecision") == "paused":
         reason = proposal.get("pauseReason") or "no reason given"
         return "failure", f"Paused for safety: {reason}"
+    if hold := proposal.get("stewardHold"):
+        return "failure", f"On hold by a steward: {hold.get('reason') or 'no reason given'}"
     final = proposal.get("finalOutcome")
     if final == "denied":
         return "failure", "The community voted no."

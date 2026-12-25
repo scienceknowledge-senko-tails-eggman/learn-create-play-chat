@@ -61,7 +61,7 @@ This project is run by its community, not by one person. Every pull request show
 
 - **10 approvals** apply a change, and **10 rejections** stop it.
 - **The 7-day rule:** after 7 days open, a change with at least **3 voters** goes the way most of them voted. Ties wait.
-- **One GitHub account, one vote.** Only people signed in with GitHub can vote.
+- **One GitHub account, one vote.** The account must be at least 30 days old. Limits on speed and edits, and a 24-hour hold by an approved steward, stop trolls and bots (README, "Who may do what").
 - **The community comes first; the owner is only a backup.** A **backup approval** works only while nobody has rejected the change (one rejection cancels it; 10 rejections still undo a merged change). A **safety pause** (leaked secrets, malware, illegal content) needs a public reason; votes keep counting.
 
 Rules for AI agents:

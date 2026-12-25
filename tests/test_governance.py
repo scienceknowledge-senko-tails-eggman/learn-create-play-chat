@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from github_people import link_github
 import governance
 import people
 import server
@@ -34,7 +35,7 @@ class GovernanceTests(unittest.TestCase):
         if handle:
             self.db.execute("INSERT INTO accounts (user, handle) VALUES (?, ?)", (user_id, handle))
         if github_id:
-            self.db.execute("INSERT INTO connected_accounts VALUES ('github', ?, ?)", (github_id, user_id))
+            link_github(self.db, user_id, github_id)
         self.db.commit()
 
     def _create_owner(self, user_id="owner-1"):
@@ -81,6 +82,97 @@ class GovernanceTests(unittest.TestCase):
         self.assertNotIn("requester", meta)
         self.assertEqual(cleaned, "Add dark mode")
 
+    def test_new_github_accounts_wait_before_they_can_vote(self):
+        proposal = self._propose()
+        now = 1_800_000_000
+        self.db.execute("INSERT INTO sessions VALUES ('new', 'New')")
+        link_github(self.db, "new", "501", created=now - 10 * governance.DAY)
+        self.db.commit()
+        with self.assertRaises(governance.ApiError) as too_new:
+            self._vote("new", proposal, "approve", now)
+        self.assertEqual(too_new.exception.status, 403)
+        self.assertIn("after 4 February 2027", str(too_new.exception))
+        self.assertIn("after 4 February 2027", self._listed(proposal, now, "new")[1]["waitingNote"])
+        later = now + 21 * governance.DAY
+        self.assertEqual(self._vote("new", proposal, "approve", later)["approvals"], 1)
+        self.assertIsNone(self._listed(proposal, later, "new")[1]["waitingNote"])
+
+    def test_the_account_date_is_asked_once_and_never_guessed(self):
+        proposal = self._propose()
+        self.db.execute("INSERT INTO sessions VALUES ('sam', 'Sam')")
+        self.db.execute("INSERT INTO connected_accounts VALUES ('github', '502', 'sam')")
+        self.db.commit()
+        with mock.patch.object(self.service, "call_github", side_effect=governance.URLError("down")), \
+                self.assertLogs(level="WARNING"), self.assertRaises(governance.ApiError) as unknown:
+            self._vote("sam", proposal, "approve", 1_800_000_000)
+        self.assertEqual(unknown.exception.status, 503)
+        with mock.patch.object(self.service, "call_github", return_value={"created_at": "2015-05-01T00:00:00Z"}) as call_github:
+            self._vote("sam", proposal, "approve", 1_800_000_000)
+            self._vote("sam", proposal, "reject", 1_800_000_000)
+        call_github.assert_called_once_with("/user/502", base="https://api.github.com")
+
+    def test_clicking_again_and_again_stops_and_keeps_the_last_vote(self):
+        proposal = self._propose()
+        self._create_voters("fast", 1)
+        now = 1_800_000_000
+        for choice in ("approve", "reject", "approve", "reject"):
+            for _ in range(3):  # The same vote again changes nothing and is not counted.
+                card = self._vote("fast-0", proposal, choice, now)
+        self.assertEqual(len([log for log in card["logs"] if log["event"].startswith("vote_")]), 4)
+        with self.assertRaises(governance.ApiError) as limit:
+            self._vote("fast-0", proposal, "approve", now + 60)
+        self.assertEqual(limit.exception.status, 429)
+        self.assertEqual(self._listed(proposal, now + 60, "fast-0")[0]["myVote"], "reject")
+        self.assertEqual(self._vote("fast-0", proposal, "approve", now + 601)["myVote"], "approve")
+
+    def test_proposals_need_github_and_have_a_daily_limit(self):
+        self._create_user("guest", "Guest")
+        words = {"title": "More games", "summary": "Add a game."}
+        with self.assertRaises(governance.ApiError) as refused:
+            self.service.create_local_proposal(self.db, "guest", words)
+        self.assertEqual(refused.exception.status, 403)
+        self._create_voters("author", 1)
+        with mock.patch.object(governance.time, "time", side_effect=range(1_800_000_000, 1_800_001_000)):
+            for _ in range(3):
+                self.service.create_local_proposal(self.db, "author-0", words)
+            with self.assertRaises(governance.ApiError) as limit:
+                self.service.create_local_proposal(self.db, "author-0", words)
+        self.assertEqual(limit.exception.status, 429)
+
+    def _hold(self, user, proposal, now, *, hold=True, is_steward=True):
+        return self.service.steward_hold(self.db, user, {"proposalId": proposal["id"], "hold": hold, "reason": "Ten votes in one minute"},
+                                         is_steward=is_steward, now=now)["proposal"]
+
+    def test_a_steward_can_hold_a_result_for_24_hours(self):
+        now = 1_800_000_000
+        proposal = self._propose(created=now)
+        voters = self._create_voters("voter", 10)
+        for voter in voters:
+            self._vote(voter, proposal, "approve", now)
+        with self.assertRaises(governance.ApiError) as refused:
+            self._hold("voter-0", proposal, now, is_steward=False)
+        self.assertEqual(refused.exception.status, 403)
+        held = self._hold("voter-0", proposal, now + 10)
+        self.assertEqual((held["status"], held["canVote"], held["stewardHold"]["by"]), ("paused", True, "@voter0"))
+        self.assertIn("Ten votes in one minute", held["pauseReason"])
+        self.service.finalize_due(self.db, now=now + 1000)
+        self.assertIsNone(self._listed(proposal, now + 1000)[0]["finalOutcome"])
+        # It ends by itself, all votes are still there, and the result applies.
+        ended, _ = self._listed(proposal, now + 10 + governance.STEWARD_HOLD)
+        self.assertEqual((ended["finalOutcome"], ended["approvals"], ended["stewardHold"]), ("approved", 10, None))
+
+    def test_a_hold_can_be_lifted_early_but_not_repeated(self):
+        now = 1_800_000_000
+        self._create_owner()
+        self._create_voters("steward", 2)
+        proposal = self._propose(created=now)
+        self._hold("steward-0", proposal, now)
+        self.assertIsNone(self._hold("owner-1", proposal, now + 60, hold=False, is_steward=False)["stewardHold"])
+        with self.assertRaises(governance.ApiError) as again:
+            self._hold("steward-0", proposal, now + 120)
+        self.assertEqual(again.exception.status, 429)
+        self.assertIsNotNone(self._hold("steward-1", proposal, now + 120)["stewardHold"])
+
     def _create_voters(self, prefix, count):
         voters = []
         for number in range(count):
@@ -90,7 +182,7 @@ class GovernanceTests(unittest.TestCase):
         return voters
 
     def _propose(self, author="author-1", created=None):
-        self._create_user(author, "Alex")
+        self._create_user(author, "Alex", github_id=f"{author}-github")
         proposal = self.service.create_local_proposal(self.db, author, {
             "kind": "feature",
             "title": "Add keyboard sound toggle",
@@ -381,6 +473,44 @@ class GovernanceTests(unittest.TestCase):
         card = self._vote("fan-0", saved, "approve", saved["round_started"] + 60)
         self.assertEqual((card["approvals"], card["rejections"], card["pendingOutcome"]), (1, 2, None))
 
+    def _edit_many_times(self, edits):
+        """Someone votes and the pull request changes, again and again. Returns the saved vote."""
+        self._sync_pull("version-0", {})
+        self._create_voters("fan", 1)
+        for number in range(1, edits + 1):
+            self._vote("fan-0", {"id": "gh-pr-7"}, "approve", int(time.time()))
+            files = {f"version-{version}": [{"filename": "a.js", "sha": str(version)}] for version in (number - 1, number)}
+            saved, _ = self._sync_pull(f"version-{number}", files)
+        return saved
+
+    def test_editing_too_often_rests_approving_but_never_rejecting(self):
+        self.assertIsNone(self._edit_many_times(governance.EDITS_BEFORE_REST - 1)["rest_until"])
+        self.db.execute("DELETE FROM governance_proposals")
+        self.db.execute("DELETE FROM governance_logs")
+        self.db.execute("DELETE FROM connected_accounts")
+        self.db.execute("DELETE FROM github_account_dates")
+        self.db.execute("DELETE FROM accounts")
+        self.db.execute("DELETE FROM sessions")
+        self.db.execute("DELETE FROM action_counts")
+        self.db.commit()
+        saved = self._edit_many_times(governance.EDITS_BEFORE_REST)
+        now = int(time.time())
+        self.assertGreater(saved["rest_until"], now + governance.REST_AFTER_EDITS - 60)
+        with self.assertRaises(governance.ApiError) as resting:
+            self._vote("fan-0", saved, "approve", now)
+        self.assertEqual(resting.exception.status, 409)
+        card = self._vote("fan-0", saved, "reject", now)
+        self.assertEqual((card["rejections"], card["canVote"], card["canApprove"]), (1, True, False))
+        self.assertIn("approving rests", card["stage"])
+        # Another edit makes the rest longer, and after a quiet day approving works again.
+        self.db.execute("UPDATE governance_proposals SET rest_until = ?", (now + 60,))
+        self.db.commit()
+        files = {"version-3": [], "version-4": [{"filename": "a.js", "sha": "4"}]}
+        saved, _ = self._sync_pull("version-4", files)
+        self.assertGreater(saved["rest_until"], now + 60)
+        later = saved["rest_until"] + 1
+        self.assertEqual(self._vote("fan-0", saved, "approve", later)["approvals"], 1)
+
     def test_an_edit_during_the_countdown_stops_an_approval_but_not_a_rejection(self):
         for choice, pending in (("approve", None), ("reject", "denied")):
             with self.subTest(choice=choice):
@@ -443,7 +573,8 @@ class GovernanceTests(unittest.TestCase):
         old.execute("CREATE TABLE governance_votes (proposal_id TEXT, user TEXT)")
         governance.migrate(old)
         columns = {row["name"] for row in old.execute("PRAGMA table_info(governance_proposals)")}
-        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason", "round_started", "voted_head_sha"} <= columns)
+        self.assertTrue({"pr_head_sha", "approved_head_sha", "pause_reason", "round_started", "voted_head_sha",
+                         "rest_until", "hold_until", "hold_reason", "hold_by"} <= columns)
         old.close()
 
     def test_refresh_checks_github_again_sooner_than_the_normal_cache(self):

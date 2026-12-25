@@ -35,6 +35,7 @@ import media_studio
 import practice
 import people
 import identity
+import speed_limits
 import study
 import sync_data
 import themes
@@ -59,7 +60,7 @@ COOKIE = "one_step_session"
 RUNTIME = ROOT / ".community"
 captions = None
 
-SCHEMA = """
+SCHEMA = speed_limits.SCHEMA + """
 CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, name TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rooms (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, kind TEXT NOT NULL, owner TEXT
@@ -369,6 +370,8 @@ def delete_room(db, user, data):
         if data.get("remove") is True:
             db.execute("DELETE FROM room_votes WHERE room = ? AND user = ?", (room_id, user))
         else:
+            # Ten votes remove a room for everyone, so this follows the same rule as Votes.
+            governance.Governance(None).require_voter(db, user, int(time.time()))
             db.execute("INSERT OR IGNORE INTO room_votes VALUES (?,?)", (room_id, user))
         total = db.execute("SELECT COUNT(*) FROM room_votes WHERE room = ?", (room_id,)).fetchone()[0]
         if total < 10:
@@ -579,6 +582,10 @@ POST_ROUTES = {
 }
 
 
+# These count people, so they need to know how old a GitHub account is.
+VOTER_ROUTES = frozenset({"/api/rooms/delete", "/api/square/stewards/approve"})
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC), **kwargs)
@@ -676,8 +683,17 @@ class Handler(SimpleHTTPRequestHandler):
             return identity.github_start(db, session["id"], identity.base_origin(self), account), None
         return people.profile(db, account), people.session_token(db, account)
 
+    def look_up_account_date(self):
+        """Ask GitHub before the write starts, because nobody else can write while GitHub answers."""
+        with closing(self.connect()) as db:
+            session = self.normalize_session(db)
+            if session:
+                self.governance_service().account_created(db, session["id"])
+
     def api(self, url, routes, data):
         try:
+            if self.command == "POST" and url.path in VOTER_ROUTES:
+                self.look_up_account_date()
             with closing(self.connect()) as db, db:
                 needs_write_lock = self.command == "POST" and url.path != "/api/session"
                 db.execute("BEGIN IMMEDIATE" if needs_write_lock else "BEGIN")
@@ -843,6 +859,7 @@ class Handler(SimpleHTTPRequestHandler):
                     sync = data.get("sync", "1") != "0"
                     fresh = data.get("fresh") == "1"
                     response = service.list_proposals(db, user, sync=sync, fresh=fresh)
+                    response["canHold"] = response["canVote"] and town_square.can_hold_votes(db, user)
                 else:
                     if not user:
                         raise ApiError(401, "Your browser session has ended. Reload to continue.")
@@ -850,6 +867,8 @@ class Handler(SimpleHTTPRequestHandler):
                         response = service.cast_vote(db, user, data)
                     elif path == "/api/governance/owner":
                         response = service.owner_action(db, user, data)
+                    elif path == "/api/governance/hold":
+                        response = service.steward_hold(db, user, data, is_steward=town_square.can_hold_votes(db, user))
                     elif path == "/api/governance/propose":
                         response = {"proposal": service.create_local_proposal(db, user, data)}
                     elif path == "/api/governance/finalize":

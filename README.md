@@ -22,7 +22,7 @@ This site belongs to the people who use it, not to one person. It started from a
 - **The community comes first.** The person who started the project is only a **backup**, so the site does not get stuck while few people use it:
   - They can give a **backup approval** to a change, but only while nobody in the community has rejected it. One rejection cancels it, and the community vote decides. 10 rejections can still undo a change after it goes live.
   - They can **pause** a change for safety, such as a leaked password or harmful code. They have to give a public reason, and the votes still decide once the pause ends.
-- **Volunteers help, not managers.** **Stewards** are community members who answer reports, check accessibility and security, review changes, and welcome new people. Anyone can become one. Moderators need approval first, from the owner or 10 community members.
+- **Volunteers help, not managers.** **Stewards** are community members who answer reports, check accessibility and security, review changes, and welcome new people. Anyone can become one. Moderation and security stewards need approval first, from the owner or 10 community members.
 - **Anyone can run their own copy.** The code is free. You can put your own version online on free accounts, change anything, and add it to the **Realities** list.
 
 ## The Town Square
@@ -34,7 +34,7 @@ The Town Square is the first thing you see on the home page. It has six tabs:
 | **Votes** | Vote on every proposed change and pull request. Read the reasons and talk about each change under **Discuss this change**. See the full public history. |
 | **Ideas** | Share an idea and support other people's ideas. An idea with **5 supporters** becomes a vote by itself. |
 | **Roadmap** | See **Now** (approved, being applied), **Next** (open votes), **Later** (top ideas), and **Done** (live). It is built only from votes and ideas. |
-| **Stewards** | See who volunteers for what, or sign up yourself: moderation, accessibility, security, reviews, or welcome. Approve people who want to moderate. You can stop any time. |
+| **Stewards** | See who volunteers for what, or sign up yourself: moderation, accessibility, security, reviews, or welcome. Approve people who want to moderate or help with security. You can stop any time. |
 | **Realities** | Visit other versions of this site that community members run. Each one can look and work completely differently. |
 | **Run your own** | Copy the code, put your own version online, and see how this site is built and deployed. |
 
@@ -49,6 +49,25 @@ Reading is open to everyone. To vote, post, or volunteer, sign in with GitHub on
 - When a vote reaches a result, a **5-minute timer** starts. You can still change or confirm your vote. Then the result is final.
 - An approved pull request merges and goes live by itself. A rejected one is closed. If the community rejects a change that is already live, it is undone.
 - **Changes made with AI** follow exactly the same vote.
+
+### Who may do what
+
+| Action | Who |
+| --- | --- |
+| Read votes, ideas, and comments | Everyone |
+| Comment, share ideas, become a steward | Anyone signed in with GitHub |
+| Vote, approve a steward, vote to remove a public room | Anyone whose GitHub account is at least **30 days old** |
+| Edit a pull request | Only the person who opened it, and people with write access to the project on GitHub. There is no edit button on the site. |
+| Put a vote on hold for 24 hours | **Moderation** and **security** stewards, after the owner or 10 people approved them |
+| Pause a change for safety, or give a backup approval | The owner |
+
+Stewards have one vote, like everyone else.
+
+### Protection against trolls and bots
+
+- **Too many edits:** when a pull request is edited 3 times in one day and people lose their approvals each time, approving it **rests for 24 hours**. Every new edit makes the rest start again. Other changes are not affected, and rejecting always works.
+- **Fast clicking:** you can change your vote on one change 4 times in 10 minutes and 12 times a day. After that your last vote stays.
+- **Strange votes:** an approved steward can put a vote on hold with a public reason. No vote is lost, voting continues, and the hold ends by itself. A steward can hold the same vote only once a week.
 
 Anyone can suggest a change on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) or in **Ideas**. You can say whether you used AI, and you choose how your name is shown.
 
