@@ -247,6 +247,7 @@ def add_navigation(page, name, prefix):
         '<button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Appearance</span></button>'
         '<button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus mode</span></button>'
         '<button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>'
+        f'<a class="workspace-control" href="{prefix}terminal.html#debug"><span>Compiler &amp; debugger</span></a>'
         f'<a class="workspace-control workspace-apps-btn" href="{prefix}downloads.html"{apps_current}><span>Apps</span></a>'
         '</div>',
         '<div class="site-header-tools" data-header-tools></div>',

@@ -33,7 +33,7 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-10', import.meta.url);
+    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-11', import.meta.url);
     // boot-appearance.js has already started this download at the top of the page.
     const early = window.lcpcEarlyTranslation;
     const response = await (early?.address === href ? early.download : fetch(href));

@@ -10,6 +10,7 @@
  *   ./terminal.js (shared terminal), deploy/vercel/activity.js (live rooms)
  */
 
+import { createDebugger } from './code-debugger.js';
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
 import { createHelperAi } from './helper-ai.js';
@@ -307,7 +308,10 @@ function sizeEditor() {
   gutter.textContent = lines.map((_, index) => index + 1).join('\n');
 }
 
+export const debuggerPanel = createDebugger(byName, () => language, positionOf);
+
 function refreshEditor() {
+  debuggerPanel.reset();
   if (pendingRefresh !== undefined) cancelAnimationFrame(pendingRefresh);
   pendingRefresh = undefined;
   // Built from text nodes, so typed code can never become HTML.
