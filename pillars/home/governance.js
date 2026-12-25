@@ -70,6 +70,23 @@ function placeInLine(proposal) {
   return proposal.confirming ? 0 : STATUS_ORDER[proposal.status] || 3;
 }
 
+// Approving waits after too many edits. Rejecting still works.
+const isResting = (proposal) => proposal.canVote && !proposal.canApprove;
+const restNote = () => t('This was edited too often, so approving rests until 24 hours pass without edits. You can still reject it.');
+
+function waitingNote(opensAt) {
+  const date = new Date(opensAt * 1000).toLocaleDateString(document.documentElement.lang, { dateStyle: 'long' });
+  return t('Your GitHub account is new, so you can vote after {date}. This stops people from making many accounts to vote many times.', { date });
+}
+
+function progressNote(proposal) {
+  if (proposal.stewardHold) {
+    const date = formatTimestamp(proposal.stewardHold.until);
+    return t('On hold by a steward until {date}. Votes still count and apply when the hold ends.', { date });
+  }
+  return isResting(proposal) ? restNote() : proposal.syncNote || proposal.stage;
+}
+
 const isOpen = (proposal) => placeInLine(proposal) < 2;
 
 function renderVoterGroup(label, voters, chipClass) {
@@ -131,7 +148,8 @@ function mountGovernance(root) {
   const heading = makeElement('h2', t('Votes'));
   heading.id = 'governance-heading';
   heading.hidden = Boolean(root.closest('#town-square'));
-  rules.append(summary, makeElement('p', t('Each GitHub account gets one vote. Ten approvals pass a change and ten rejections stop it. After seven days, a majority decides if at least three people voted. Ties stay open.')));
+  rules.append(summary, makeElement('p', t('Each GitHub account gets one vote. Ten approvals pass a change and ten rejections stop it. After seven days, a majority decides if at least three people voted. Ties stay open.')),
+    makeElement('p', t('Your GitHub account must be at least 30 days old to vote. When a change is edited too often, approving it rests for 24 hours. An approved moderation or security steward can put a vote on hold for 24 hours, with a public reason.')));
 
   const proposeLink = makeElement('a', t('Suggest a change'), 'tool-button');
   proposeLink.href = './feedback.html';
@@ -196,6 +214,15 @@ function mountGovernance(root) {
     if (problem) statusLine.textContent = problem;
   }
 
+  /* Says why a vote was refused, in the person's own language. */
+  function explainRefusal(error, proposalId) {
+    // The line under the toolbar already says when this person can vote.
+    if (latestData?.votingOpensAt) return '';
+    const proposal = latestData?.proposals.find((item) => item.id === proposalId);
+    if (error?.status === 409 && proposal && isResting(proposal)) return restNote();
+    return t(error?.message || 'Could not record your vote right now.');
+  }
+
   async function handleVote(proposal, desiredVote) {
     if (busyId) return;
     busyId = proposal.id;
@@ -216,7 +243,8 @@ function mountGovernance(root) {
       }
       loadGovernance().catch(() => {});
     } catch (error) {
-      problem = error?.message || t('Could not record your vote right now.');
+      await loadGovernance();
+      problem = explainRefusal(error, proposal.id);
     } finally {
       busyId = null;
       redrawWith(problem);
@@ -247,7 +275,7 @@ function mountGovernance(root) {
           item.id === result.proposal.id ? result.proposal : item);
       }
     } catch (error) {
-      problem = error?.message || t('Could not update the owner backup controls.');
+      problem = t(error?.message || 'Could not update the owner backup controls.');
     } finally {
       busyId = null;
       redrawWith(problem);
@@ -259,7 +287,7 @@ function mountGovernance(root) {
       const result = await request(`/api/square/comments?proposal=${encodeURIComponent(proposalId)}`);
       commentCache.set(proposalId, result.comments || []);
     } catch (error) {
-      commentCache.set(proposalId, { error: error?.message || t('Comments are unavailable right now.') });
+      commentCache.set(proposalId, { error: t(error?.message || 'Comments are unavailable right now.') });
     }
     renderProposals();
   }
@@ -272,7 +300,7 @@ function mountGovernance(root) {
       commentCache.set(proposalId, result.comments || []);
       if (path === '/api/square/comments') commentDrafts.delete(proposalId);
     } catch (error) {
-      problem = error?.message || t('Could not save your comment.');
+      problem = t(error?.message || 'Could not save your comment.');
     }
     redrawWith(problem);
   }
@@ -448,7 +476,7 @@ function mountGovernance(root) {
     button.dataset.keepFocus = vote;
     button.setAttribute('aria-pressed', String(chosen));
     const isAllowed = approves ? proposal.canApprove : proposal.canVote;
-    button.disabled = !isAllowed || !latestData?.canVote || Boolean(latestData.waitingNote) || busyId === proposal.id;
+    button.disabled = !isAllowed || !latestData?.canVote || Boolean(latestData.votingOpensAt) || busyId === proposal.id;
     const fill = makeElement('span', undefined, 'vote-btn-fill');
     fill.style.width = `${percent}%`;
     const mark = approves ? '✓' : '✕';
@@ -489,7 +517,7 @@ function mountGovernance(root) {
     const rollout = makeElement('div', undefined, 'proposal-rollout');
     const words = makeElement('div', undefined, 'proposal-rollout-row');
     words.append(
-      makeElement('span', proposal.syncNote || proposal.stage, 'proposal-stage'),
+      makeElement('span', progressNote(proposal), 'proposal-stage'),
       makeElement('span', `${proposal.progressPct}%`, 'proposal-pct'),
     );
     const meter = makeElement('div', undefined, 'proposal-meter');
@@ -716,7 +744,7 @@ function mountGovernance(root) {
       return;
     }
     const quietNote = activeFilter === 'all' && !shown.some(isOpen) ? t('Nothing needs a vote right now. These are the newest changes.') : '';
-    statusLine.textContent = latestData.waitingNote || quietNote;
+    statusLine.textContent = latestData.votingOpensAt ? waitingNote(latestData.votingOpensAt) : quietNote;
     showVotes(shown);
     if (focused) root.querySelector(`[data-keep-focus="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
   }
@@ -747,7 +775,7 @@ function mountGovernance(root) {
       renderProposals();
     } catch (error) {
       if (!latestData) {
-        statusLine.textContent = error?.message || t('Live voting is temporarily unavailable.');
+        statusLine.textContent = t(error?.message || 'Live voting is temporarily unavailable.');
       }
     }
   }

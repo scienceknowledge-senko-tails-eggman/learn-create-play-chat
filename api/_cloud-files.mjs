@@ -1,7 +1,7 @@
 /*
  * What it does: Mounts a private file drive only after the site confirms the account.
  * Branch: pillar/create
- * Connects to: launch.mjs, /api/session and deploy/apps/stream.py
+ * Connects to: launch.mjs, _one-app.mjs, /api/session and deploy/apps/stream.py
  */
 import { Drive } from '@vercel/sandbox';
 import { createHash } from 'node:crypto';
@@ -10,7 +10,8 @@ const DRIVE_BYTES = 1024 ** 3;
 const REGION = 'iad1';
 const PRODUCTION_SITE = 'https://learn-create-play-chat.vercel.app';
 
-export async function verifiedDriveName(cookie, send = fetch) {
+/* Asks the site who this is. Answers null for someone the site does not know. */
+export async function siteSession(cookie, send = fetch) {
   // Only forward the site's session cookie to a trusted deployment, never a supplied host.
   const session = cookie?.split(';').map(part => part.trim()).find(part => part.startsWith('one_step_session='));
   if (!session) return null;
@@ -21,10 +22,17 @@ export async function verifiedDriveName(cookie, send = fetch) {
     body: '{}',
   });
   if (!response.ok) throw new Error('Account check failed');
+  // A new cookie means the site did not know the old one, so it could be made up.
+  if (response.headers.has('Set-Cookie')) return null;
   const { account, scope } = await response.json();
-  // Account scopes are 64 lowercase hexadecimal digits.
-  if (account !== true || typeof scope !== 'string' || !/^[a-f0-9]{64}$/.test(scope)) return null;
-  const identity = createHash('sha256').update('cloud-files:' + scope).digest('hex');
+  // Scopes are 64 lowercase hexadecimal digits.
+  return typeof scope === 'string' && /^[a-f0-9]{64}$/.test(scope) ? { account, scope } : null;
+}
+
+export async function verifiedDriveName(cookie, send = fetch) {
+  const session = await siteSession(cookie, send);
+  if (session?.account !== true) return null;
+  const identity = createHash('sha256').update('cloud-files:' + session.scope).digest('hex');
   return 'files-' + identity.slice(0, 40);
 }
 

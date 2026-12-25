@@ -1,4 +1,5 @@
 """Keeps the words in every app, and the words the website asks for, complete in every language."""
+import ast
 import json
 import pathlib
 import re
@@ -43,6 +44,22 @@ class AppTranslationTests(unittest.TestCase):
         missing = words_in((ROOT / "pillars").rglob("*.js")) - SITE["es"].keys()
         # The name GitHub is the same in every language.
         self.assertEqual(missing - {"GitHub"}, set())
+
+    def test_messages_about_voting_and_speed_limits_are_translated(self):
+        messages = set()
+        for name in ("governance.py", "town_square.py", "speed_limits.py"):
+            tree = ast.parse((ROOT / "community" / name).read_text(encoding="utf-8"))
+            for call in ast.walk(tree):
+                # The words inside ApiError(…) and count_action(…). Sentences with a changing number are put together later.
+                if isinstance(call, ast.Call) and getattr(call.func, "id", "") in ("ApiError", "count_action"):
+                    messages.update(part.value for given in call.args if not isinstance(given, ast.JoinedStr)
+                                    for part in ast.walk(given) if isinstance(part, ast.Constant) and " " in str(part.value))
+        import speed_limits
+        import town_square
+        messages.update({speed_limits.TOO_FAST, f"You can share {town_square.IDEAS_PER_DAY} ideas a day. Try again tomorrow."})
+        messages.update(town_square.STEWARD_ROLES.keys() | set(town_square.STEWARD_ROLES.values()))
+        self.assertGreater(len(messages), 30)
+        self.assertEqual(messages - SITE["es"].keys(), set(), "Add these to prototype/i18n/*.json")
 
     def test_every_debugger_hint_is_translated(self):
         create = ROOT / "pillars/create"
