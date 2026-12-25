@@ -25,7 +25,11 @@ function toCover(source, width, height) {
 }
 async function pictureOf(blob) {
   const picture = await createImageBitmap(blob);
-  return toCover(picture, picture.width, picture.height);
+  try {
+    return await toCover(picture, picture.width, picture.height);
+  } finally {
+    picture.close();
+  }
 }
 
 /* One moment of a 3D world as a picture. */

@@ -112,3 +112,27 @@ add(4)`, true);
   assert.equal(new Map(frame.values).get('score'), '7');
   assert.equal(new Map(frame.values).get('points'), '4');
 });
+
+test('debug previews show lists and plain objects without calling getters, and name top-level frames main', async () => {
+  const { compileScript } = await import('../pillars/create/code-compiler.mjs');
+  const { code, hook } = compileScript(`let touched = 0;
+const scores = [10, 20, 30];
+const hero = { hp: 5, name: "Robin" };
+Object.defineProperty(hero, "trap", { enumerable: true, get() { touched++; return 99; } });
+print(touched);`, true);
+  const steps = [];
+  const output = [];
+  await new Promise((resolve, reject) => runCode('javascript', code, [], {
+    hook, onStep: step => steps.push(step), onError: reject, onDone: resolve,
+    onPrint: text => output.push(text),
+  }));
+  assert.deepEqual(output, ['0'], 'inspecting variables must never run a getter');
+  const lastFrame = steps.at(-1);
+  const values = new Map(lastFrame.values);
+  assert.equal(values.get('scores'), '[10, 20, 30]');
+  assert.equal(values.get('hero'), '{hp: 5, name: "Robin"}');
+
+  // Verify the Chrome top-level stack frame format ("at blob:...") maps to "main", not "at".
+  const source = readFileSync(new URL('../pillars/create/code-run.js', import.meta.url), 'utf8');
+  assert.match(source, /replace\(\/\^at\\\\b\\\\s\*\/, ''\)/);
+});

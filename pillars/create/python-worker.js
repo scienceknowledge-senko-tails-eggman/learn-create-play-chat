@@ -103,7 +103,7 @@ self.addEventListener('message', async event => {
 
 // A fresh worker owns each inspection. Compilation never executes the student's program.
 async function inspectPython(message) {
-  answers = message.answers;
+  answers = Array.isArray(message.answers) ? message.answers.map(String) : [];
   python.globals.set('_source', message.code);
   self.recordLine = (line, label, values, stack) => send('step', {
     line, label, values: JSON.parse(values), stack: JSON.parse(stack),
@@ -114,11 +114,29 @@ async function inspectPython(message) {
 import ast, dis, json, itertools
 _steps = 0
 _line_count = len(_source.splitlines())
+def _display_leaf(value):
+    if type(value) is str:
+        return repr(value[:60])
+    if type(value) in (int, float, bool, type(None)):
+        return str(value)[:60]
+    return '[object]'
+
 def _display(value):
     if type(value) is str:
         return repr(value[:100])
     if type(value) in (int, float, bool, type(None)):
         return str(value)[:100]
+    if type(value) in (list, tuple):
+        parts = [_display_leaf(item) for item in value[:6]]
+        if len(value) > 6:
+            parts.append('…')
+        left, right = ('[', ']') if type(value) is list else ('(', ')')
+        return (left + ', '.join(parts) + right)[:100]
+    if type(value) is dict:
+        pairs = [f"{_display_leaf(key)}: {_display_leaf(item)}" for key, item in itertools.islice(value.items(), 5)]
+        if len(value) > 5:
+            pairs.append('…')
+        return ('{' + ', '.join(pairs) + '}')[:100]
     return '[object]'
 
 def _record(frame, event, argument):
@@ -146,17 +164,63 @@ def _record(frame, event, argument):
         js.recordLine(frame.f_lineno, frame.f_code.co_name, json.dumps(values), json.dumps(stack))
     return _record
 
+def _loop_can_stop(body):
+    pending = list(body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(node, (ast.Break, ast.Return, ast.Raise)):
+            return True
+        for child in ast.iter_child_nodes(node):
+            pending.append(child)
+    return False
+
 def _check():
     try:
-        program = compile(_source, "main.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
+        tree = ast.parse(_source, filename="main.py")
+        program = compile(tree, "main.py", "exec", flags=ast.PyCF_ALLOW_TOP_LEVEL_AWAIT)
     except SyntaxError as error:
         return json.dumps(dict(notices=[dict(line=error.lineno, text=error.msg, error=True)]))
     notices = []
-    for node in ast.walk(ast.parse(_source)):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec"):
-            notices.append(dict(line=node.lineno, text="Security · Avoid running text as code."))
-        if isinstance(node, ast.While) and isinstance(node.test, ast.Constant) and node.test.value:
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            if isinstance(node.func, ast.Name) and node.func.id in ("eval", "exec", "__import__"):
+                notices.append(dict(line=node.lineno, text="Security · Avoid running text as code."))
+            elif isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                if node.func.value.id == "os" and node.func.attr in ("system", "popen"):
+                    notices.append(dict(line=node.lineno, text="Security · Avoid running shell text directly."))
+            for keyword in node.keywords:
+                if keyword.arg == "shell" and isinstance(keyword.value, ast.Constant) and keyword.value.value is True:
+                    notices.append(dict(line=node.lineno, text="Security · Avoid shell=True when starting commands."))
+        if isinstance(node, ast.While) and isinstance(node.test, ast.Constant) and node.test.value and not _loop_can_stop(node.body):
             notices.append(dict(line=node.lineno, text="Performance · Check how this loop stops."))
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            defaults = list(node.args.defaults) + [item for item in node.args.kw_defaults if item is not None]
+            if any(isinstance(item, (ast.List, ast.Dict, ast.Set)) for item in defaults):
+                notices.append(dict(line=node.lineno, text="Quality · Avoid using a list, dict, or set as a default argument."))
+        if isinstance(node, ast.ExceptHandler) and node.type is None:
+            notices.append(dict(line=node.lineno, text="Quality · Catch a specific error instead of bare except."))
+        if isinstance(node, ast.Dict):
+            seen = set()
+            for key in node.keys:
+                if isinstance(key, ast.Constant):
+                    marker = (type(key.value), key.value)
+                    if marker in seen:
+                        notices.append(dict(line=key.lineno, text="Quality · Duplicate key in this dictionary."))
+                    seen.add(marker)
+        if isinstance(node, ast.Compare):
+            for operator, target in zip(node.ops, node.comparators):
+                if isinstance(operator, (ast.Is, ast.IsNot)) and isinstance(target, ast.Constant) and target.value not in (None, True, False):
+                    notices.append(dict(line=node.lineno, text="Quality · Use == instead of is when comparing text or numbers."))
+        for branch_name in ("body", "orelse", "finalbody"):
+            statements = getattr(node, branch_name, None)
+            if isinstance(statements, list):
+                for index in range(len(statements) - 1):
+                    if isinstance(statements[index], (ast.Return, ast.Raise, ast.Break, ast.Continue)):
+                        notices.append(dict(line=statements[index + 1].lineno, text="Quality · Code after return, raise, break, or continue never runs."))
+                        break
+    notices.sort(key=lambda item: item["line"])
     instructions = itertools.islice(dis.get_instructions(program), 500)
     listing = [f"{item.offset:4}  {item.opname}  {item.argrepr[:80]}" for item in instructions]
     return json.dumps(dict(notices=notices[:40], listing=chr(10).join(listing)))

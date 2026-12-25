@@ -77,6 +77,37 @@ function recorder(hook) {
   return `
 const ${hook} = (() => {
   let count = 0;
+  const formatLeaf = value => {
+    const kind = typeof value;
+    if (kind === 'string') return JSON.stringify(value.slice(0, 60));
+    if (value === null || ['boolean', 'number', 'undefined'].includes(kind)) return String(value);
+    return '[' + kind + ']';
+  };
+  const formatValue = value => {
+    const kind = typeof value;
+    if (kind === 'string') return JSON.stringify(value.slice(0, 100));
+    if (value === null || ['boolean', 'number', 'undefined'].includes(kind)) return String(value);
+    if (Array.isArray(value)) {
+      const items = [];
+      for (let i = 0; i < Math.min(value.length, 6); i++) {
+        const entry = Object.getOwnPropertyDescriptor(value, i);
+        items.push(entry && 'value' in entry ? formatLeaf(entry.value) : '[empty]');
+      }
+      if (value.length > 6) items.push('…');
+      return ('[' + items.join(', ') + ']').slice(0, 100);
+    }
+    if (kind === 'object' && Object.getPrototypeOf(value) === Object.prototype) {
+      const keys = Object.keys(value);
+      const pairs = [];
+      for (const key of keys.slice(0, 5)) {
+        const entry = Object.getOwnPropertyDescriptor(value, key);
+        if (entry && 'value' in entry) pairs.push(key + ': ' + formatLeaf(entry.value));
+      }
+      if (keys.length > 5) pairs.push('…');
+      return ('{' + pairs.join(', ') + '}').slice(0, 100);
+    }
+    return '[' + kind + ']';
+  };
   return (line, label, readers) => {
     if (++count > 500) {
       if (count === 501) lcpcSend('truncated', {});
@@ -85,19 +116,14 @@ const ${hook} = (() => {
     const values = [];
     for (const [name, read] of readers) {
       try {
-        const value = read();
-        const kind = typeof value;
-        let display = '[' + kind + ']';
-        if (kind === 'string') display = JSON.stringify(value.slice(0, 100));
-        else if (value === null || ['boolean', 'number', 'undefined'].includes(kind)) display = String(value);
-        values.push([name, display]);
+        values.push([name, formatValue(read())]);
       } catch { /* This variable has not been assigned yet. */ }
     }
     // Browsers format stack frames differently. Keep only function names from this worker.
     const frames = String(new Error().stack || '').split('\\n').filter(frame => frame.includes('blob:'));
     const stack = frames.slice(1, 21).map(frame => {
       const prefix = frame.slice(0, frame.indexOf('blob:')).trim();
-      return prefix.replace('at ', '').replace('(', '').replace('@', '').trim() || 'main';
+      return prefix.replace(/^at\\b\\s*/, '').replace(/\\s*\\($/, '').replace(/@$/, '').trim() || 'main';
     });
     lcpcSend('step', { line, label, values, stack });
   };

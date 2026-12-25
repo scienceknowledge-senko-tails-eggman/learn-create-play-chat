@@ -11,6 +11,7 @@ from contextlib import closing
 from http.cookies import CookieError, SimpleCookie
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import hashlib
+import hmac
 from io import BytesIO
 import json
 import re
@@ -141,7 +142,7 @@ class VoiceCameras:
         return self.feeds[peer][0]
 
     def update(self, peer, token, image):
-        if peer not in self.feeds or self.feeds[peer][0] != token:
+        if peer not in self.feeds or not isinstance(token, str) or not hmac.compare_digest(self.feeds[peer][0], token):
             return
         self.version += 1
         self.feeds[peer] = (token, self.version, image, time.monotonic())

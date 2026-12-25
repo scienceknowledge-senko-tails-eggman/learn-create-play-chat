@@ -20,6 +20,10 @@ import { isSound, newLayer, newProject, readProject } from './studio-project.js'
 const DRAFT_WAIT_MS = 1200;
 const SUBJECTS = ['Technology', 'Robotics', 'Engineering', 'Math', 'Science', 'Farming', 'Autism', 'ADHD', 'Healthcare', 'Philosophy', 'Education', 'Color vision', 'Hearing access', 'Vision access', 'Art', 'Music', 'Stories', 'Fun'];
 
+// Only base64 raster image previews are safe to decode locally; never fetch arbitrary URLs.
+const SAFE_PREVIEW_ADDRESS = /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
+const LARGEST_PREVIEW = 40_000;
+
 /* The photos, videos and sounds of one post. */
 function createFiles(saved = []) {
   const list = new Map(saved.map((file) => [file.id, file]));
@@ -33,9 +37,10 @@ function createFiles(saved = []) {
       return file;
     },
     async addPreview(id, name, address) {
-      if (list.has(id)) return;
+      if (list.has(id) || typeof address !== 'string') return;
+      if (address.length > LARGEST_PREVIEW || !SAFE_PREVIEW_ADDRESS.test(address)) return;
       const blob = await (await fetch(address)).blob();
-      list.set(id, { id, name, size: blob.size, mediaType: blob.type, blob, preview: true });
+      list.set(id, { id, name: String(name || 'photo').slice(0, 120), size: blob.size, mediaType: blob.type, blob, preview: true });
     },
     async blob(id) {
       const file = get(id);

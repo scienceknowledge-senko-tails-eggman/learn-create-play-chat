@@ -143,3 +143,17 @@ test('files are saved in groups that fit one request', async (context) => {
   assert.deepEqual(groupFiles([]), [[]]);
   assert.ok(bitsToFit(120) * 120 / 8 < 3 * 1024 * 1024);
 });
+
+test('shared post previews reject non-image URLs, SVG, and malformed JSON', async (context) => {
+  const { readSharedPreview } = await (await flatSite(context))('composer-room.js');
+  const valid = JSON.stringify({ name: 'cat.webp', preview: 'data:image/webp;base64,UklGRh4AAABXRUJQ' });
+  assert.deepEqual(readSharedPreview(valid), {
+    name: 'cat.webp',
+    preview: 'data:image/webp;base64,UklGRh4AAABXRUJQ',
+  });
+  assert.equal(readSharedPreview('not-json'), null);
+  assert.equal(readSharedPreview(JSON.stringify({ name: 'x', preview: 'https://evil.example/track' })), null);
+  assert.equal(readSharedPreview(JSON.stringify({ name: 'x', preview: '/api/profile' })), null);
+  assert.equal(readSharedPreview(JSON.stringify({ name: 'x', preview: 'data:image/svg+xml;base64,PHN2Zz4=' })), null);
+  assert.equal(readSharedPreview(JSON.stringify({ name: 'x', preview: 'data:image/png;base64,' + 'A'.repeat(50_000) })), null);
+});

@@ -11,6 +11,10 @@ function entries(field) {
   return field.value.split(',').map(value => value.trim()).filter(Boolean);
 }
 
+function lineStops(field) {
+  return new Set(entries(field).map(Number).filter(line => Number.isInteger(line) && line > 0));
+}
+
 export function createDebugger(byName, getLanguage, positionOf) {
   const panel = document.getElementById('debug');
   const input = byName('input');
@@ -92,8 +96,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
   }
 
   function advance(from) {
-    const stops = new Set(entries(breakpoints).map(Number));
-    replay(nextStop(report.steps, from, stops));
+    replay(nextStop(report.steps, from, lineStops(breakpoints)));
   }
 
   function display(result) {
@@ -115,7 +118,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
       for (const step of result.steps) counts.set(step.line, (counts.get(step.line) || 0) + 1);
       const [line, visits] = [...counts].sort((left, right) => right[1] - left[1])[0];
       summary.push(t('Most visits') + ' · ' + t('Line') + ' ' + line + ' × ' + visits);
-      if (entries(breakpoints).length) advance(-1);
+      if (lineStops(breakpoints).size) advance(-1);
       else replay(0);
     }
     if (result.truncated) summary.push(t('Only the first 500 steps were recorded.'));
@@ -158,7 +161,7 @@ export function createDebugger(byName, getLanguage, positionOf) {
 
   function toggle() {
     const line = input.value.slice(0, input.selectionStart).split('\n').length;
-    const stops = new Set(entries(breakpoints).map(Number));
+    const stops = lineStops(breakpoints);
     if (stops.has(line)) stops.delete(line);
     else stops.add(line);
     breakpoints.value = [...stops].sort((left, right) => left - right).join(', ');
@@ -168,7 +171,10 @@ export function createDebugger(byName, getLanguage, positionOf) {
   byName('debug').onclick = () => start(true);
   byName('cancel-debug').onclick = () => cancel?.();
   byName('toggle-break').onclick = toggle;
-  byName('jump').onclick = () => jump(report.steps[position].line);
+  byName('jump').onclick = () => {
+    const current = report?.steps?.[position];
+    if (current) jump(current.line);
+  };
   byName('back').onclick = () => replay(position - 1);
   byName('step').onclick = () => replay(position + 1);
   byName('over').onclick = () => replay(nextFrame(report.steps, position, false));
@@ -177,7 +183,8 @@ export function createDebugger(byName, getLanguage, positionOf) {
   slider.oninput = () => replay(Number(slider.value));
   watches.oninput = () => replay(position);
   byName('ask-debug').onclick = () => {
-    const message = report.notices[0]?.text || status.textContent;
+    const first = report?.notices?.[0];
+    const message = first ? (first.line ? `Line ${first.line} · ${first.text}` : first.text) : status.textContent;
     const task = document.getElementById('task');
     const question = 'Help me understand this ' + language + ' result: ' + message;
     task.value = [task.value, question].filter(Boolean).join('\n').slice(0, task.maxLength);
