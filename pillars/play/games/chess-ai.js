@@ -21,14 +21,15 @@ export function computerMove(game) {
   let choice;
   for (const move of game.moves({ verbose: true })) {
     game.move(move);
-    let score = evaluation(game);
-    if (!game.isGameOver()) {
-      score = Infinity;
+    let score = Infinity;
+    if (game.isGameOver()) score = evaluation(game);
+    else {
       for (const reply of game.moves({ verbose: true })) {
         game.move(reply);
         score = Math.min(score, evaluation(game));
         game.undo();
-        if (score < best) break;
+        // A tie keeps the earlier move. More replies can only lower this score.
+        if (score <= best) break;
       }
     }
     game.undo();

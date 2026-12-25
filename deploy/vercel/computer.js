@@ -6,6 +6,7 @@
  */
 import { request } from '../../pillars/shared/api.js';
 import { t } from '../../pillars/shared/i18n.js';
+import { uploadApk } from './apk-upload.js';
 import { connectDesktop } from './remote-desktop.js';
 import { createComputerInput, hasKey } from './computer-input.js';
 
@@ -20,12 +21,7 @@ const desktop = root.querySelector('#remote-display');
 let activeLaunch;
 let activeTitle = '';
 const androidKeys = root.querySelector('#android-keys');
-// Uploads go in 60 KB pieces; the app session accepts messages up to 64 KB.
-const UPLOAD_CHUNK_BYTES = 60 * 1024;
 const MAX_APK_BYTES = 200 * 1024 * 1024;
-// Wait for the socket to send most of what is queued before adding more.
-const UPLOAD_QUEUE_BYTES = 1024 * 1024;
-const UPLOAD_SECONDS = 180;
 let activePlatform = '';
 const networkLabels = {
   offline: 'Offline',
@@ -147,47 +143,6 @@ async function stopComputer() {
   return closing;
 }
 
-const waitFor = milliseconds => new Promise(resolve => { setTimeout(resolve, milliseconds); });
-
-// Send the APK to the running Android session, then wait for its answer.
-async function uploadApk(url, token, file) {
-  const socket = new WebSocket(url + '/install');
-  socket.binaryType = 'arraybuffer';
-  const answer = new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error('The upload took too long.')), UPLOAD_SECONDS * 1000);
-    socket.addEventListener('message', message => {
-      clearTimeout(timer);
-      try {
-        resolve(JSON.parse(message.data));
-      } catch {
-        reject(new Error('The app session sent an unreadable answer.'));
-      }
-    }, { once: true });
-    socket.addEventListener('close', () => {
-      clearTimeout(timer);
-      reject(new Error('The upload stopped.'));
-    }, { once: true });
-  });
-  answer.catch(() => {});
-  await new Promise((resolve, reject) => {
-    socket.addEventListener('open', resolve, { once: true });
-    socket.addEventListener('error', reject, { once: true });
-  });
-  socket.send(token);
-  for (let start = 0; start < file.size; start += UPLOAD_CHUNK_BYTES) {
-    while (socket.bufferedAmount > UPLOAD_QUEUE_BYTES) await waitFor(50);
-    socket.send(await file.slice(start, start + UPLOAD_CHUNK_BYTES).arrayBuffer());
-    setStatus(`Uploading ${file.name}… ${Math.min(100, Math.round(((start + UPLOAD_CHUNK_BYTES) / file.size) * 100))}%`);
-  }
-  socket.send('done');
-  setStatus('Installing ' + file.name + '…');
-  try {
-    return await answer;
-  } finally {
-    socket.close();
-  }
-}
-
 function pressAndroidKey(code) {
   sendInput(['key', code, true]);
   sendInput(['key', code, false]);
@@ -243,7 +198,7 @@ form.addEventListener('submit', async event => {
     ready = true;
     render();
     if (choice === 'apk') {
-      const installed = await uploadApk(result.url, result.token, file).catch(error => ({ error: error.message }));
+      const installed = await uploadApk(result.url, result.token, file, setStatus).catch(error => ({ error: error.message }));
       if (installed.error) {
         setStatus(installed.error);
         return;

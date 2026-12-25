@@ -231,3 +231,11 @@ test('the host can play on when someone is away, and a late friend can watch', (
   assert.equal(late.view.seat, -1);
   assert.equal(late.isPlaying(), false);
 });
+
+test('draw animations accept only amounts the rules can send', () => {
+  const view = createColorClash(seedFor(15), 2).view(0);
+  for (const amount of [0, 1, 2, 3, 4, 5, 108]) {
+    view.events = [{ kind: 'draw', seat: 0, amount }];
+    assert.equal(validView(view, 2), [1, 2, 3, 4].includes(amount));
+  }
+});

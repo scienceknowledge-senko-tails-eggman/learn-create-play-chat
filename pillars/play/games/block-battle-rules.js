@@ -7,6 +7,13 @@
 import { randomFor, shuffle } from './puzzles.js';
 
 export const COLUMNS = 10;
+// After a sleeping tab wakes, a piece can travel at most one board width.
+export function heldMoves(next, now, interval) {
+  if (next === undefined || now < next) return null;
+  const due = Math.floor((now - next) / interval) + 1;
+  return { moves: Math.min(due, COLUMNS), next: next + due * interval };
+}
+
 export const VISIBLE_ROWS = 20;
 // Two extra rows above the part people can see, for when the top is nearly full.
 const HIDDEN_ROWS = 2;

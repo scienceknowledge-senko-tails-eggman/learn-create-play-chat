@@ -502,10 +502,11 @@ function renderPresence(presence) {
 function renderSectionCounts(presence) {
   const visitorsBySection = new Map();
   for (const visitor of presence.visitors || []) {
+    const summary = visitorSummaryText(visitor);
     const places = new Set(visitorLocations(visitor).map(place => place.section));
     for (const place of places) {
       const bucket = visitorsBySection.get(place) || [];
-      bucket.push(visitorSummaryText(visitor));
+      bucket.push(summary);
       visitorsBySection.set(place, bucket);
     }
   }
@@ -513,17 +514,20 @@ function renderSectionCounts(presence) {
   for (const navLink of document.querySelectorAll('.playground-sidebar .nav-link, .site-navigation a')) {
     const linkSection = sectionFromPath(new URL(navLink.href).pathname);
     if (!navLink.dataset.label) navLink.dataset.label = navLink.textContent;
-    navLink.textContent = navLink.dataset.label;
+    // Keep the original icon, translated label and keyboard focus across check-ins.
+    const existing = navLink.querySelector('.sidebar-count');
     const peopleHere = presence.sections[linkSection];
-    if (peopleHere) {
-      const countBadge = document.createElement('span');
+    if (!peopleHere) {
+      existing?.remove();
+    } else {
+      const countBadge = existing || document.createElement('span');
       countBadge.className = 'sidebar-count';
       countBadge.textContent = String(peopleHere);
       const names = visitorsBySection.get(linkSection) || [];
       const tip = names.length ? names.join(', ') : t('{count} here now', { count: peopleHere });
       countBadge.title = tip;
       countBadge.setAttribute('aria-label', tip);
-      navLink.append(countBadge);
+      if (!existing) navLink.append(countBadge);
     }
   }
 }
