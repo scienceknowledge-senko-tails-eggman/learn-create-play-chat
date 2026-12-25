@@ -7,7 +7,7 @@ Connects to: town_square.py, tools/community_approval.py, pillars/home/governanc
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
 One GitHub account gives one vote. The community comes first.
-When an open pull request changes after it was approved, a new vote starts on the same pull request.
+When an open pull request changes, approvals start again on the same pull request and rejections stay.
 The owner is only a backup: they can pause a change for safety, with a public reason, and they can
 approve a change while the community is quiet (a backup approval). Any community rejection cancels a
 backup approval, and 10 rejections still undo a change after it merges.
@@ -100,6 +100,7 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     approved_head_sha TEXT,
     pause_reason TEXT,
     round_started INTEGER,
+    voted_head_sha TEXT,
     created INTEGER NOT NULL,
     updated INTEGER NOT NULL
 );
@@ -148,8 +149,10 @@ def migrate(db):
         ("approved_head_sha", "TEXT"),
         # Why the owner paused a change for safety. Shown to everyone.
         ("pause_reason", "TEXT"),
-        # When the newest vote started, after the PR changed. Empty while the first vote still counts.
+        # When approvals last started again, because the PR changed. Empty until that happens.
         ("round_started", "INTEGER"),
+        # The head commit that the current votes are about.
+        ("voted_head_sha", "TEXT"),
     ):
         if proposal_cols and column not in proposal_cols:
             db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {column} {definition}")
@@ -425,7 +428,7 @@ def compute_proposal_state(proposal, approvals, rejections, *, now=None):
         vote_progress,
         approve_pct,
         reject_pct,
-        ("New vote, because this changed after it was approved · " if proposal["round_started"] else "")
+        ("This changed, so approvals started again · " if proposal["round_started"] else "")
         + f"Open for community vote ({approvals}/{VOTE_THRESHOLD} approve · {rejections}/{VOTE_THRESHOLD} reject){rule}",
         can_vote=True,
     )
@@ -654,55 +657,59 @@ class Governance:
                 return None
             raise
 
-    def _pulls_changed_after_approval(self, db, pulls):
-        """Return {number: approved commit} for open pull requests whose own files changed since their approval."""
-        saved = {row["github_number"]: row["approved_head_sha"] for row in db.execute("""
-            SELECT github_number, approved_head_sha FROM governance_proposals
-            WHERE github_kind = 'pr' AND github_state = 'open' AND approved_head_sha != ''
-                AND (final_outcome = 'approved' OR owner_decision = 'backup')
+    def _pulls_changed_since_votes(self, db, pulls):
+        """Return {number: (judged commit, new commit)} for open pull requests whose own files changed since people judged them."""
+        saved = {row["github_number"]: row["judged"] for row in db.execute("""
+            SELECT github_number, COALESCE(voted_head_sha, approved_head_sha) AS judged FROM governance_proposals
+            WHERE github_kind = 'pr' AND github_state = 'open' AND COALESCE(final_outcome, '') != 'denied'
+                AND (voted_head_sha IS NOT NULL OR final_outcome = 'approved' OR owner_decision = 'backup')
         """).fetchall()}
         changed = {}
         for pull in pulls:
             number = int(pull["number"])
-            approved, current = saved.get(number), (pull.get("head") or {}).get("sha")
-            if pull.get("state") != "open" or not approved or not current or approved == current:
+            judged, current = saved.get(number), (pull.get("head") or {}).get("sha")
+            if pull.get("state") != "open" or not judged or not current or judged == current:
                 continue
-            if (approved, current) in self.same_versions:
+            if (judged, current) in self.same_versions:
                 continue
             base = (pull.get("base") or {}).get("ref") or "main"
             try:
-                before, after = self._changes_in(base, approved), self._changes_in(base, current)
+                before, after = self._changes_in(base, judged), self._changes_in(base, current)
             except (HTTPError, URLError, TimeoutError, ValueError):
-                continue  # The next sync asks again. Until then the approval check stays pending.
+                continue  # The next sync asks again. An approval stays tied to the version people judged.
             if before is not None and before == after:
-                self.same_versions.add((approved, current))  # Only main was brought in.
+                self.same_versions.add((judged, current))  # Only main was brought in.
             else:
-                changed[number] = approved
+                changed[number] = (judged, current)
         return changed
 
-    def _end_old_approval(self, db, number, approved_commit, now):
-        """Make room for a new approval on the same pull request. The history keeps the old votes."""
+    def _restart_approvals(self, db, number, judged_commit, new_commit, now):
+        """The pull request changed, so approvals and the 7 days start again. Rejections stay, so an edit never hides a "no"."""
         proposal_id = f"gh-pr-{number}"
         proposal = db.execute("""
-            SELECT final_outcome FROM governance_proposals
-            WHERE id = ? AND approved_head_sha = ? AND github_state = 'open'
-        """, (proposal_id, approved_commit)).fetchone()
+            SELECT final_outcome, owner_decision, pending_outcome FROM governance_proposals
+            WHERE id = ? AND COALESCE(voted_head_sha, approved_head_sha) = ? AND github_state = 'open'
+        """, (proposal_id, judged_commit)).fetchone()
         if not proposal:
             return False  # Another server did this a moment ago.
         approvals, rejections = self._vote_counts(db, proposal_id)
-        detail = "This changed after the owner backup approval, so that approval no longer counts. All votes stay."
-        if proposal["final_outcome"]:
-            detail = "This changed after it was approved, so a new vote started. Please look again and vote."
-            db.execute("DELETE FROM governance_votes WHERE proposal_id = ?", (proposal_id,))
-            db.execute("UPDATE governance_proposals SET round_started = ? WHERE id = ?", (now, proposal_id))
+        db.execute("DELETE FROM governance_votes WHERE proposal_id = ? AND vote = 'approve'", (proposal_id,))
+        # Ten rejections still stop the change, so their countdown keeps running.
+        stopping = int(proposal["pending_outcome"] == "denied" and rejections >= VOTE_THRESHOLD)
         db.execute("""
             UPDATE governance_proposals
-            SET final_outcome = NULL, finalized_at = NULL, approved_head_sha = NULL, updated = ?,
+            SET final_outcome = NULL, finalized_at = NULL, approved_head_sha = NULL, voted_head_sha = ?, updated = ?,
+                pending_outcome = CASE WHEN ? THEN pending_outcome END,
+                confirm_until = CASE WHEN ? THEN confirm_until END,
                 owner_decided_at = CASE WHEN owner_decision = 'paused' THEN owner_decided_at END,
                 owner_decision = CASE WHEN owner_decision = 'paused' THEN owner_decision END
             WHERE id = ?
-        """, (now, proposal_id))
-        self._record_log(db, proposal_id, "approval_ended", "Community vote", approvals, rejections, detail=detail, now=now)
+        """, (new_commit, now, stopping, stopping, proposal_id))
+        if not (approvals or rejections or proposal["final_outcome"] or proposal["owner_decision"] == "backup"):
+            return False  # Nobody had judged it, so there is nothing to tell people.
+        db.execute("UPDATE governance_proposals SET round_started = ? WHERE id = ?", (now, proposal_id))
+        self._record_log(db, proposal_id, "approvals_restarted", "Community vote", approvals, rejections, now=now,
+                         detail="This changed, so approvals start again and rejections stay. Please look again and vote.")
         return True
 
     def _upsert_github_item(self, db, raw, saved, *, is_pr, deploy_state="idle"):
@@ -801,7 +808,7 @@ class Governance:
             deploy_states = self._deploy_states(pulls)
             missing_pulls, missing_issues, deleted = self._missing_items(db, pulls, issues)
             pulls, issues = pulls + missing_pulls, issues + missing_issues
-            changed_pulls = self._pulls_changed_after_approval(db, pulls)
+            changed_pulls = self._pulls_changed_since_votes(db, pulls)
             ids = [f"gh-pr-{int(pull['number'])}" for pull in pulls] + [f"gh-issue-{int(issue['number'])}" for issue in issues]
             with db:
                 db.execute("BEGIN IMMEDIATE")
@@ -813,8 +820,8 @@ class Governance:
                                              deploy_state=deploy_states.get(int(pull["number"]), finished))
                 for issue in issues:
                     self._upsert_github_item(db, issue, saved, is_pr=False)
-                restarted = [number for number, commit in changed_pulls.items()
-                             if self._end_old_approval(db, number, commit, int(time.time()))]
+                restarted = [number for number, (judged, current) in changed_pulls.items()
+                             if self._restart_approvals(db, number, judged, current, int(time.time()))]
                 if deleted:
                     db.executemany("UPDATE governance_proposals SET github_state = 'closed' WHERE id = ?", deleted)
             self.last_sync = time.monotonic()
@@ -1021,7 +1028,7 @@ class Governance:
             saved = db.execute("""
                 UPDATE governance_proposals
                 SET final_outcome = ?, finalized_at = ?, confirm_until = NULL, pending_outcome = NULL, updated = ?,
-                    approved_head_sha = CASE WHEN ? = 'approved' THEN pr_head_sha ELSE approved_head_sha END
+                    approved_head_sha = CASE WHEN ? = 'approved' THEN COALESCE(voted_head_sha, pr_head_sha) ELSE approved_head_sha END
                 WHERE id = ? AND final_outcome IS NULL
             """, (outcome, now, now, outcome, proposal["id"])).rowcount
             if not saved:
@@ -1289,7 +1296,10 @@ class Governance:
 
         with db:
             db.execute("BEGIN IMMEDIATE")
-            rejections_before = self._vote_counts(db, proposal_id)[1]
+            approvals_before, rejections_before = self._vote_counts(db, proposal_id)
+            if not approvals_before and not rejections_before:
+                # The first vote decides which version the votes are about.
+                db.execute("UPDATE governance_proposals SET voted_head_sha = pr_head_sha WHERE id = ?", (proposal_id,))
             if choice == "clear":
                 db.execute("DELETE FROM governance_votes WHERE proposal_id = ? AND voter = ?", (proposal_id, user))
                 event = "vote_cleared"

@@ -66,9 +66,9 @@ def compare_with(change, pull):
         return Advice("separate", pull.number, "It changes other files, so both can wait for votes side by side.")
     names = ", ".join(shared[:SHOWN_FILES]) + (" and more" if len(shared) > SHOWN_FILES else "")
     if pull.state == "approved":
-        return Advice("wait", pull.number, f"It is approved, and a new commit would start its vote again. Let it merge, then open a separate PR. Both change {names}.")
+        return Advice("wait", pull.number, f"It is approved, and a new commit would start the approvals again. Let it merge, then open a separate PR. Both change {names}.")
     if pull.state == "voting":
-        return Advice("wait", pull.number, f"People already voted on it. Fix a problem there, but put new ideas in a separate PR after it merges. Both change {names}.")
+        return Advice("wait", pull.number, f"People already voted on it, and a new commit starts the approvals again. Fix a problem there, but put new ideas in a separate PR after it merges. Both change {names}.")
     return Advice("update", pull.number, f"Nobody voted yet, and both change {names}. Add your commits there if the goal is the same. If it is not your PR, leave a comment there.")
 
 
@@ -159,8 +159,8 @@ def main():
         change = read_local_change()
         own = next((pull for pull in pulls if pull.branch and pull.branch == change.branch), None)
         if own:
-            note = {"open": "Nobody voted yet, so you can push.", "voting": "People already voted, so only push a fix.",
-                    "approved": "It is approved. A push starts its vote again."}[own.state]
+            note = {"open": "Nobody voted yet, so you can push.", "voting": "People already voted. A push starts the approvals again.",
+                    "approved": "It is approved. A push starts the approvals again."}[own.state]
             print(f"THIS BRANCH · It already has PR #{own.number}. {note}")
     if not change.files:
         print("NOTHING NEW · main already holds all of these changes, so no PR is needed.")

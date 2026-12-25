@@ -45,7 +45,7 @@ Reading is open to everyone. To vote, post, or volunteer, sign in with GitHub on
 - **10 approvals** apply a change. **10 rejections** stop it.
 - **Owner backup:** while nobody has rejected a change, the project's owner can approve it as a backup. Any rejection cancels the backup.
 - **The 7-day rule:** while the community is small, a change that has been open for 7 days, with at least **3 voters**, goes the way most of them voted. A tie keeps waiting.
-- **A changed change gets a new vote:** if a pull request changes after it was approved, a new vote starts by itself on the same pull request. The history keeps the old votes.
+- **When a change is edited:** approvals and the 7 days start again on the same pull request, because people approved an older version. Rejections stay. The history keeps every vote.
 - When a vote reaches a result, a **5-minute timer** starts. You can still change or confirm your vote. Then the result is final.
 - An approved pull request merges and goes live by itself. A rejected one is closed. If the community rejects a change that is already live, it is undone.
 - **Changes made with AI** follow exactly the same vote.

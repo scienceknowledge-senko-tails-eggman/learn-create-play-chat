@@ -67,14 +67,14 @@ This project is run by its community, not by one person. Every pull request show
 Rules for AI agents:
 
 1. **Credit yourself.** End every commit with `Co-Authored-By: <AI name> <email>` and name the tool in the PR body. The `Community approval` check uses this to find AI changes.
-2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. If the PR's own files change after approval, a new vote starts by itself on the same PR, with 0 votes and a new 7 days. Bringing in only `main` keeps the approval.
+2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. If the PR's own files change, approvals and the 7 days start again on the same PR, and rejections stay. Bringing in only `main` keeps every vote.
    - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the community approves, even when nobody is around. Votes start the check right away.
 3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the voting rules and owner settings in `community/governance.py`, `tools/check_names.py`, `tools/check_guides.py`, or `tools/check_pr_description.py` to get around it.
 4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
 5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and pillars/learn/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the pillar and the guidelines you followed. `Regression tests` fails until the pillar and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
 6. **Update an open PR or open a separate one?** Run `python3 tools/check_pr_overlap.py` first. **Update** a PR with the same goal while nobody voted yet; never open a second PR for the same work. **Separate** PRs are fine for another goal in other files, also several at once (say which to vote on first). **Wait** when a PR with the same files has votes or is approved. **Split** the approval files (rule 3) from site changes. `Regression tests` shows the same advice, and fails only for an exact copy of an older open PR.
 7. **Ask for votes only when every check is green.** Wait for `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL` to pass, fix any finding, and only then say "ready for the community vote in the Town Square".
-8. **Never push to an approved PR without asking.** A new commit starts the vote again. If a check fails after the community approved, stop, explain the problem in plain words, and ask before pushing a fix.
+8. **Never push to an approved PR without asking.** A new commit starts the approvals again. If a check fails after the community approved, stop, explain the problem in plain words, and ask before pushing a fix.
 9. **Report back plainly.** When done, tell the person you work for: what changed for people using the site, the checks you ran, which guidelines you followed, and what they need to do next (if anything).
 
 ## 7. Easy to Maintain (Humans & AI)
