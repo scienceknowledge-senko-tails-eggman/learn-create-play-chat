@@ -11,7 +11,7 @@ import shutil
 
 from pillar_paths import CDN_ASSETS, ROOT, copy_games_tree, find_source_file, list_top_level_assets
 
-PUBLIC_SITE = "https://learn-create-play-chat.vercel.app/"
+PUBLIC_SITE = "https://life-in-play.vercel.app/"
 
 # The same destinations drive the Vercel header and public sitemap.
 PRIMARY = {

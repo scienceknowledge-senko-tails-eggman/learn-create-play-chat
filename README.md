@@ -1,10 +1,10 @@
 # Life in Play
 
-Recharge here. Take it into real life. [World Atlas](https://learn-create-play-chat.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
+Recharge here. Take it into real life. [World Atlas](https://life-in-play.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
 
 **A free website where people learn, make things, play games, and talk together. It is run by its community.**
 
-[Open the Town Square](https://learn-create-play-chat.vercel.app/#town-square) · [Open the site](https://learn-create-play-chat.vercel.app/) · [Download the apps](https://learn-create-play-chat.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
+[Open the Town Square](https://life-in-play.vercel.app/#town-square) · [Open the site](https://life-in-play.vercel.app/) · [Download the apps](https://life-in-play.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
 
 [![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/learn-create-play-chat)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -73,7 +73,7 @@ Stewards have one vote, like everyone else.
 - **Flooding the site:** every button and form has a speed limit for each person, like 5 new public rooms an hour. Normal use, whole classes, and saved offline work stay far below the limits.
 - **Cloud Apps:** each person can have one app open at a time, because there are only two places.
 
-Anyone can suggest a change on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) or in **Ideas**. You can say whether you used AI, and you choose how your name is shown.
+Anyone can suggest a change on the [Feedback page](https://life-in-play.vercel.app/feedback.html) or in **Ideas**. You can say whether you used AI, and you choose how your name is shown.
 
 ## Other versions: Realities
 
@@ -178,7 +178,7 @@ There are apps for **Windows, macOS, Linux, Android, and iOS**. The Mac, iPhone,
 - **Android:** Open the `.apk` file.
 - **iPhone and iPad:** Install with SideStore, AltStore, TrollStore, or Sideloadly.
 
-[Download the apps](https://learn-create-play-chat.vercel.app/downloads.html)
+[Download the apps](https://life-in-play.vercel.app/downloads.html)
 
 ## Free plan usage
 
@@ -227,7 +227,7 @@ You are welcome to add an activity, share art, build a tool, fix a bug, or impro
 
 The [contributing guide](CONTRIBUTING.md) has the full steps.
 
-[Share feedback](https://learn-create-play-chat.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose)
+[Share feedback](https://life-in-play.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose)
 
 ## Community and safety
 

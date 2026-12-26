@@ -3,7 +3,7 @@
 set -eu
 umask 077
 
-site=https://learn-create-play-chat.vercel.app
+site=https://life-in-play.vercel.app
 version=v24.24.0
 install_dir="${HOME:?Set HOME to your user folder}/.learn-create-play-chat/cli"
 mkdir -p "$install_dir"

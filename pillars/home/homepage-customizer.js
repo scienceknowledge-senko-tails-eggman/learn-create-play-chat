@@ -919,7 +919,7 @@ function initHomepageCustomizer() {
     const linkRow = makeElement('div', undefined, 'homepage-accent-row');
     const linkInput = makeElement('input');
     linkInput.type = 'text';
-    linkInput.placeholder = 'https://learn-create-play-chat.vercel.app/?layout=…&invite=…';
+    linkInput.placeholder = 'https://life-in-play.vercel.app/?layout=…&invite=…';
     linkInput.style.flex = '1 1 240px';
     const joinButton = makeElement('button', t('Preview & sync'), 'primary');
     joinButton.type = 'submit';

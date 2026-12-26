@@ -1,6 +1,6 @@
 # Installs the playground CLI for the current user and opens it.
 $ErrorActionPreference = 'Stop'
-$site = 'https://learn-create-play-chat.vercel.app'
+$site = 'https://life-in-play.vercel.app'
 $version = 'v24.24.0'
 $installDir = Join-Path $HOME '.learn-create-play-chat\cli'
 $temporary = Join-Path $installDir ('.setup-' + [guid]::NewGuid())
