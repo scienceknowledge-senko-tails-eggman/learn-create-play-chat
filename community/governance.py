@@ -2,7 +2,7 @@
 Home Pillar — Community votes
 What it does: Runs the votes on every change: live counts, the waiting time, the history, and updates to GitHub and Vercel.
 Branch: main
-Connects to: town_square.py, speed_limits.py, tools/community_approval.py, pillars/home/governance.js
+Connects to: town_square.py, github_requests.py, speed_limits.py, tools/community_approval.py, pillars/home/governance.js
 
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
@@ -29,9 +29,10 @@ from threading import Lock
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from api_validation import ApiError, text
+import github_requests
 import people
 from speed_limits import DAY, MINUTE, Limit, count_action
 
@@ -525,7 +526,7 @@ class Governance:
         self.connection = connection
         self.repo = os.getenv(
             "ONE_STEP_GITHUB_REPOSITORY",
-            "scienceknowledge-senko-tails-eggman/learn-create-play-chat",
+            github_requests.DEFAULT_REPOSITORY,
         ).strip()
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo, re.ASCII):
             raise ValueError("ONE_STEP_GITHUB_REPOSITORY must be owner/repository.")
@@ -581,7 +582,7 @@ class Governance:
             data = json.dumps(payload).encode()
         request = Request(url, data=data, headers=headers, method=method)
         try:
-            with urlopen(request, timeout=8) as response:
+            with github_requests.open_github(request, timeout=8) as response:
                 raw = response.read()
                 return json.loads(raw.decode("utf-8")) if raw else {}
         except HTTPError as error:
