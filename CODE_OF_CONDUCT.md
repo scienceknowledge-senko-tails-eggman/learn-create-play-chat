@@ -1,6 +1,6 @@
 # Code of Conduct
 
-Learn Create Play Chat is a calm place to learn, create, play, and chat. It was made with autistic people and people with ADHD in mind. Everyone is welcome.
+Life in Play is a calm place to learn, make things, play, and talk with people. It was made with autistic people and people with ADHD in mind. Everyone is welcome.
 
 This code applies everywhere the project lives: the website's rooms, messages, comments, and uploads, and this GitHub repository (issues, pull requests, and discussions).
 
@@ -23,14 +23,14 @@ This code applies everywhere the project lives: the website's rooms, messages, c
 
 ## How to report a problem
 
-- **On the website:** use the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html) and choose to keep the report private.
+- **On the website:** use the [Feedback page](https://life-in-play.vercel.app/feedback.html) and choose to keep the report private.
 - **On GitHub:** use GitHub's [report content](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam) tool on the comment, issue, or pull request.
 
 ## Who handles reports
 
 This project is run by its community, so reports are handled by the community, not by one person.
 
-- **Moderation stewards** read reports and act on them. Stewards are volunteers from the community. You can see who they are in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards), and anyone signed in with GitHub can offer to be one. The site owner or 10 community members must approve a moderation steward before they can remove anything or put a vote on hold.
+- **Moderation stewards** read reports and act on them. Stewards are volunteers from the community. You can see who they are in the **Stewards** tab of the [Town Square](https://life-in-play.vercel.app/#stewards), and anyone signed in with GitHub can offer to be one. The site owner or 10 community members must approve a moderation steward before they can remove anything or put a vote on hold.
 - A steward who is part of the problem steps aside, and another steward handles it.
 - The name of the person who reported stays private.
 - There is no fixed reply time. Volunteers help when they can. For anything dangerous or illegal, also use GitHub's report tool, because GitHub's own staff act on those reports.

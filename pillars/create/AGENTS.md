@@ -4,7 +4,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 
 ## What You Own Here
 
-- Create page (`media.html`, `media.js`, `media.css`): start tiles, My work, and one composer (`composer.js`, `block-editors.js`, `post-drafts.js`, `post-cover.js`). A post is a list of blocks; the format lives in `../learn/post-format.js`.
+- The Workshop (`media.html`, `media.js`, `media.css`): start tiles, My work, and one composer (`composer.js`, `block-editors.js`, `post-drafts.js`, `post-cover.js`). A post is a list of blocks; the format lives in `../learn/post-format.js`.
 - Studio (`studio.js` and `studio-*.js`): layers and a timeline for photos, video, 3D, drawing, text, and sound. `studio-project.js` holds the rules without any page code, so test new edits there.
 - Game maker (`game-maker.js`) and whiteboard (`board.js`).
 - Editing one post together (`composer-room.js`) goes through `deploy/vercel/activity.js` (`channel: 'post'`).
@@ -16,7 +16,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 
 ## Keep In Mind
 
-1. **Everything on the Create page is ours.** Do not embed editors from other sites; add a block or a Studio layer instead.
+1. **Everything in the Workshop is ours.** Do not embed editors from other sites; add a block or a Studio layer instead.
 2. **Names are shared with the server.** Post kinds are also in `community/uploads.py`, and scene names (styles, worlds, things) in `community/media_studio.py`. `tests/studio-and-posts.test.mjs` checks both.
 3. **Do NOT move `prototype/games/godot/editor/`**—those large binaries are served through `vercel.json` jsDelivr rewrites.
 4. **Never store or log user AI API keys on the server.** Keep personal keys local or passed only as requested.

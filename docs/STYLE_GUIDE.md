@@ -61,10 +61,10 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 
 ## 5. Keeping Pillars Clean
 
-- **Home** (`pillars/home/`): homepage, voting & announcements, navigation, account, feedback, native downloads.
-- **Learn** (`pillars/learn/`): lessons, sessions, languages, study space, 3D books, community uploads, religion library.
-- **Create** (`pillars/create/`): Create page and Studio, Godot web editor, theme library, AI task helper, terminal.
-- **Play** (`pillars/play/`): games (each with its own menu entry).
+- **Home** (`pillars/home/`): home page, island, voting & announcements, navigation, account, feedback, native downloads.
+- **Learn** (`pillars/learn/`): World Atlas, lessons, sessions, languages, study space, 3D books, community uploads, religion library.
+- **Create** (`pillars/create/`): Workshop page and Studio, Godot web editor, theme library, AI task helper, terminal.
+- **Play** (`pillars/play/`): games (each its own thing in `pillars/things.json`).
 - **Chat** (`pillars/chat/`): community chat/voice/video rooms, helper rooms, live presence, 3D Commons, music listening room, YouTube watch room, Cloud Apps.
 - **Shared** (`pillars/shared/`): only utilities used across multiple pillars.
 

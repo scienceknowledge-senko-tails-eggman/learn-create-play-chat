@@ -1,9 +1,9 @@
 # Play Pillar (`pillars/play/`)
 
 **Branch:** `pillar/play` (merges into `main`)
-**Live Site:** [https://learn-create-play-chat.vercel.app/games.html](https://learn-create-play-chat.vercel.app/games.html)
+**Live Site:** [https://life-in-play.vercel.app/games.html](https://life-in-play.vercel.app/games.html)
 
-The **Play** pillar holds the games. Each one has its own Play menu entry: Chess, Block Battle, Color Clash, Sudoku, Solitaire, Retro consoles (RetroArch), Flash games (Ruffle), itch.io games, Roblox (with Roblox Studio), and the Godot game maker. The Listening Room and YouTube are in the [Chat pillar](../chat/README.md), and Cloud Apps is in the [Create pillar](../create/README.md).
+The **Play** pillar holds the games. Each one is its own thing in the list: Chess, Block Battle, Color Clash, Sudoku, Solitaire, Retro consoles (RetroArch), Flash games (Ruffle), itch.io games, Roblox (with Roblox Studio), and the Godot game maker. The Listening Room and YouTube are in the [Chat pillar](../chat/README.md), and Cloud Apps is in the [Create pillar](../create/README.md).
 
 ## Pages & Scripts
 

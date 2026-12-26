@@ -1,6 +1,6 @@
 # Full-site hosting
 
-The public app runs on [Vercel](https://learn-create-play-chat.vercel.app/). GitHub hosts the source and issue tracker. The [Vercel deployment guide](vercel-migration.md) covers Turso for community data, LiveKit for voice and camera, and the available AI connections.
+The public app runs on [Vercel](https://life-in-play.vercel.app/). GitHub hosts the source and issue tracker. The [Vercel deployment guide](vercel-migration.md) covers Turso for community data, LiveKit for voice and camera, and the available AI connections.
 
 The repository’s Dockerfile prepares the complete platform as a single web service. Visitors open its HTTPS URL and use the site in a browser. The same service handles web pages, application APIs, SQLite, captions, and the open model. The model runs on the container’s loopback interface. On the Docker deployment, SQLite is stored on a mounted volume at `/data`.
 

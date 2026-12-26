@@ -1,6 +1,6 @@
 # Accessibility
 
-Learn Create Play Chat was made with autistic people and people with ADHD in mind. Everyone is welcome. We want every page to be calm, clear, and usable with a keyboard, a screen reader, or a touch screen.
+Life in Play was made with autistic people and people with ADHD in mind. Everyone is welcome. We want every page to be calm, clear, and usable with a keyboard, a screen reader, or a touch screen.
 
 We aim to meet the [Web Content Accessibility Guidelines (WCAG) 2.2](https://www.w3.org/TR/WCAG22/) at level AA. We have not had an outside audit yet, so some pages may still fall short. Please tell us when they do.
 
@@ -36,7 +36,7 @@ Your choices are saved in your browser and follow you to every page.
 ## Supported environments
 
 - **Browsers:** the latest versions of Chrome, Edge, Firefox, and Safari, on computers and phones.
-- **Apps:** Windows, macOS, Linux, Android, iPhone, and iPad ([downloads](https://learn-create-play-chat.vercel.app/downloads.html)). The Mac, iPhone, iPad, and Android apps are native. Windows and Linux use Electron.
+- **Apps:** Windows, macOS, Linux, Android, iPhone, and iPad ([downloads](https://life-in-play.vercel.app/downloads.html)). The Mac, iPhone, iPad, and Android apps are native. Windows and Linux use Electron.
 - **Assistive tools:** pages are built to work with keyboard-only use and with screen readers (for example VoiceOver, TalkBack, Narrator, and NVDA). We have not tested every page with every screen reader yet.
 
 ## Known limitations
@@ -52,11 +52,11 @@ Your choices are saved in your browser and follow you to every page.
 
 If something is hard to read, hear, use, or understand, please tell us:
 
-- **On the website:** use the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html). No GitHub account needed.
-- **On GitHub:** open an [Accessibility problem issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new?template=accessibility.md).
+- **On the website:** use the [Feedback page](https://life-in-play.vercel.app/feedback.html). No GitHub account needed.
+- **On GitHub:** open an [Accessibility problem issue](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/issues/new?template=accessibility.md).
 
 It helps to say which page or app, what was hard, and what you use (for example a screen reader, keyboard only, or high contrast).
 
-This project is run by its community. **Accessibility stewards** (volunteers you can find in the **Stewards** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#stewards)) and anyone else in the community can pick up a report. There is no fixed reply time. You can also share the fix as an idea in the Town Square, so the community can support it and vote on it.
+This project is run by its community. **Accessibility stewards** (volunteers you can find in the **Stewards** tab of the [Town Square](https://life-in-play.vercel.app/#stewards)) and anyone else in the community can pick up a report. There is no fixed reply time. You can also share the fix as an idea in the Town Square, so the community can support it and vote on it.
 
 Want to help fix things? See the [contributing guide](CONTRIBUTING.md).

@@ -1,12 +1,12 @@
-# Run Learn Create Play Chat on Vercel
+# Run Life in Play on Vercel
 
 To run your own copy on free accounts, start with [Run your own copy](run-your-own.md).
 
-Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. The production site is public at [learn-create-play-chat.vercel.app](https://learn-create-play-chat.vercel.app/). The GitHub repository triggers Vercel builds from `main`.
+Vercel serves the site, bundled games and Godot editor, and the Python API from one address. Turso stores community data. LiveKit carries voice and camera streams. The production site is public at [life-in-play.vercel.app](https://life-in-play.vercel.app/). The GitHub repository triggers Vercel builds from `main`.
 
 ## Connect GitHub and the services
 
-1. Open the [Vercel dashboard](https://vercel.com/new) and import the existing `scienceknowledge-senko-tails-eggman/learn-create-play-chat` repository. Select **Other**, keep the repository root, and use Node 24. The repository declares the build command, static output, API routes, and Python 3.12 runtime.
+1. Open the [Vercel dashboard](https://vercel.com/new) and import the existing `scienceknowledge-senko-tails-eggman/Life-in-Play` repository. Select **Other**, keep the repository root, and use Node 24. The repository declares the build command, static output, API routes, and Python 3.12 runtime.
 2. Create an empty [Turso database](https://turso.tech/pricing) for the Vercel deployment. Set its URL and token in the Vercel project's environment variables. The first API request creates the tables and default rooms. Use a separate database if preview deployments should have community access.
 3. Add the LiveKit and GitHub credentials below for the corresponding features. Visitors can use Ollama, LM Studio, or connect a provider with their own API key. Set these values in Vercel's dashboard. Keep credentials out of GitHub and out of browser-side environment variables.
 4. Deploy and open `/api/health` on the new address. A ready database returns `{"status":"ready"}`. Verify the hosted features on the Vercel address.
@@ -26,7 +26,7 @@ The Vercel project is connected to GitHub and uses Turso Starter. The public rou
 ## Connect Ollama
 
 1. Install [Ollama](https://ollama.com/) and download a model, for example with `ollama pull llama3.2`.
-2. Set `OLLAMA_ORIGINS` to `https://learn-create-play-chat.vercel.app` in the environment that runs Ollama, then restart Ollama. Keep it on the local device.
+2. Set `OLLAMA_ORIGINS` to `https://life-in-play.vercel.app` in the environment that runs Ollama, then restart Ollama. Keep it on the local device.
 3. In the task helper, private helper room, or the Studio, select **Ollama (this device)**. Enter your installed model name, such as `llama3.2`. The default URL is `http://127.0.0.1:11434/v1/chat/completions`. Allow local network access if your browser asks.
 
 [Ollama origin settings](https://docs.ollama.com/faq#how-can-i-allow-additional-web-origins-to-access-ollama)
@@ -35,7 +35,7 @@ The Vercel project is connected to GitHub and uses Turso Starter. The public rou
 
 1. On the device you use to open the site, load your Llama model in LM Studio and start its local server. Enable **CORS**, keep server authentication on if you use it, and leave **Serve on Local Network** off.
 2. In the task helper, a private helper room, or the Studio, choose **AI provider → LM Studio (this device)**. Enter the model ID shown in LM Studio and, if you enabled authentication, its API token. The default URL is `http://127.0.0.1:1234/v1/chat/completions`.
-3. If the browser asks for local network access, allow it for `learn-create-play-chat.vercel.app`. A browser that blocks access to localhost can still use a personal provider key or a trusted HTTPS OpenAI-compatible endpoint.
+3. If the browser asks for local network access, allow it for `life-in-play.vercel.app`. A browser that blocks access to localhost can still use a personal provider key or a trusted HTTPS OpenAI-compatible endpoint.
 
 The browser connects directly to LM Studio on the device running the browser. Other visitors can use their own LM Studio or their own OpenAI, Gemini, or Claude API key. Keys stay in the open page and are sent only as needed to run a request. With a private helper room, its members can see the saved prompt and reply. The Studio sends the AI only your scene description. Pictures, video, and sound are made in the browser.
 

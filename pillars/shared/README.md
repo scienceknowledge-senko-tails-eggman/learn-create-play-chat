@@ -1,16 +1,17 @@
 # Shared Core (`pillars/shared/`)
 
 **Branch:** `main` (shared by all 5 pillars)
-**Live Site:** [https://learn-create-play-chat.vercel.app/](https://learn-create-play-chat.vercel.app/)
+**Live Site:** [https://life-in-play.vercel.app/](https://life-in-play.vercel.app/)
 
-This folder holds the small set of shared building blocks used across **Home, Learn, Create, Play, and Chat**.
+This folder holds the small set of shared building blocks that every page uses.
 
 ## What Lives Here
 
 | Area | Files | What it does |
 | --- | --- | --- |
 | **Every page's start** | `site.js`, `site.css` | One list of the shared scripts and one list of the shared styles. Add a new site-wide file here. `tools/bundle_site.mjs` packs each page into small files, so pages open faster |
-| **Workspace & Navigation** | `workspace.js`, `workspace.css`, `navigation.css`, `layouts.css`, `playground.css`, `experiences.css` | Top bar, sidebar, quick-jump search, Focus Mode, and page layout modes |
+| **The space** | `space-state.js`, `space.js`, `pane.js`, `space.css` | Opens one thing or several side by side, keeps waiting things running, focuses on one thing, and remembers what was open. The link after `#open=` holds what is on screen |
+| **Workspace & Navigation** | `workspace.js`, `workspace.css`, `navigation.css`, `layouts.css`, `playground.css`, `experiences.css` | Menu, search and picker, Focus Mode, and page layout modes |
 | **Look Studio & Themes** | `theme.js`, `theme.css`, `custom-look.js`, `custom-look.css`, `boot-appearance.js` | Built-in themes in 4 groups (Arcade & retro, Game consoles, Game heroes, Simple colors), custom 3/4/5-color builder, wallpapers, skins, and animations |
 | **Game World look** | `game-look.css`, `game-feel.js`, `game-sounds.js`, `game-icons.svg`, `game-title.woff2`, `game-text.woff2` | Area colours, place tiles, buttons, sparks, sound effects, icons, and the two fonts (`FONT-LICENSES.txt`) |
 | **Living 3D worlds** | `living-background.js`, `game-worlds.js`, `game-props.js`, `world-kit.js`, `art-engine.js`, `art-styles.js`, `front-views.js` | The moving world behind each area. It rests while hidden or while another 3D view is in use |

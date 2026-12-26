@@ -1,7 +1,7 @@
 # Chat Pillar (`pillars/chat/`)
 
 **Branch:** `pillar/chat` (merges into `main`)
-**Live Site:** [https://learn-create-play-chat.vercel.app/community.html](https://learn-create-play-chat.vercel.app/community.html)
+**Live Site:** [https://life-in-play.vercel.app/community.html](https://life-in-play.vercel.app/community.html)
 
 The **Chat** pillar brings real-time hangouts together into **Room Hub**: an open-world 3D clubhouse where you can walk around freely while chatting, talking in voice/video rooms, using private helper rooms, or sending direct messages. It also holds the **Listening Room** and the **YouTube** watch room.
 
@@ -35,7 +35,7 @@ Without the four settings below, both rooms stay plain links. Keep the bot keys 
 | `TELEGRAM_BOT_TOKEN` | `@BotFather`. Also turn off **Group Privacy**, then remove the bot from the group and add it again |
 | `TELEGRAM_CHAT_ID` | Put the key in `TELEGRAM_BOT_TOKEN`, then `python3 tools/connect_telegram.py` lists it |
 
-After Telegram's settings are live, run `python3 tools/connect_telegram.py --deliver-to https://learn-create-play-chat.vercel.app` once.
+After Telegram's settings are live, run `python3 tools/connect_telegram.py --deliver-to https://life-in-play.vercel.app` once.
 
 ## Pages & Scripts
 
