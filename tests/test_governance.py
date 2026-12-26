@@ -63,7 +63,7 @@ class GovernanceTests(unittest.TestCase):
         self.assertNotIn("Codex", anon["label"])
 
     def test_vote_cards_show_the_summary_section_of_a_pull_request(self):
-        body = ("## Which pillar does this change?\n<!-- Tick all -->\n- [x] Home\n\n"
+        body = ("## Which folder does this change?\n<!-- Tick all -->\n- [x] Home\n\n"
                 "## Summary (short & plain English)\n- What changed: Town Square\n- Why: community\n\n"
                 "## Guidelines followed\n- [x] Read AGENTS.md")
         self.assertEqual(governance.plain_summary(body), "What changed: Town Square Why: community")

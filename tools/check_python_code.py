@@ -1,8 +1,8 @@
 """
 Tools — Python site code check
 What it does: Runs Python syntax, security, quality, and performance checks on project Python files.
-Branch: pillar/create
-Connects to: pillars/create/python-worker.js, package.json
+Branch: main
+Connects to: site/workshop/python-worker.js, package.json
 """
 import ast
 import pathlib

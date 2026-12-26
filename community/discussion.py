@@ -1,8 +1,8 @@
 """
-Learn Pillar — Comments
+Explore — Comments
 What it does: Saves and shows public comments on shared posts and built-in lessons.
-Branch: pillar/learn (merges to main)
-Connects to: uploads.py, pillars/learn/discussion.js
+Branch: main
+Connects to: uploads.py, site/explore/discussion.js
 """
 import json
 from pathlib import Path
@@ -22,7 +22,7 @@ CREATE INDEX IF NOT EXISTS comment_lesson ON learning_comments (lesson, id);
 CREATE INDEX IF NOT EXISTS comment_author ON learning_comments (author, created);
 """
 LESSONS = frozenset(item["id"] for item in json.loads(
-    (Path(__file__).resolve().parents[1] / "pillars" / "learn" / "lessons.json").read_text()
+    (Path(__file__).resolve().parents[1] / "site" / "explore" / "lessons.json").read_text()
 ))
 PAGE = 25
 

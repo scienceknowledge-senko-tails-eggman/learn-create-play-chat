@@ -1,14 +1,14 @@
 /*
  * Tests — Block Battle
  * What it does: Checks the Block Battle rules, and plays online matches between pretend friends.
- * Branch: pillar/play (merges to main)
- * Connects to: ../pillars/play/games/block-battle-rules.js, ../pillars/play/block-battle-room.js
+ * Branch: main
+ * Connects to: ../site/games/games/block-battle-rules.js, ../site/games/block-battle-room.js
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { COLUMNS, SENT_ROW_COLOR, createBlockBattle, pieceSquares } from '../pillars/play/games/block-battle-rules.js';
-import { createBlockBattleRoom } from '../pillars/play/block-battle-room.js';
+import { COLUMNS, SENT_ROW_COLOR, createBlockBattle, pieceSquares } from '../site/games/games/block-battle-rules.js';
+import { createBlockBattleRoom } from '../site/games/block-battle-room.js';
 
 const SEED = '0123456789ab';
 const filled = (picture) => [...picture].filter((square) => square !== '0').length;
@@ -228,7 +228,7 @@ test('opening a room waits until the room script is ready', () => {
 });
 
 test('Block Battle is in the list of things, and the old Games tile that repeated Chess is gone', async () => {
-  const { things } = JSON.parse(await readFile('pillars/things.json', 'utf8'));
+  const { things } = JSON.parse(await readFile('site/things.json', 'utf8'));
   const addresses = things.map(thing => thing.address);
   assert.ok(addresses.includes('games.html#block-battle'));
   assert.ok(!addresses.includes('games.html'));

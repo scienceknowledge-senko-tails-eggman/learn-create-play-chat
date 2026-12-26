@@ -1,7 +1,7 @@
 /*
- * Create Pillar — One cloud app per person
+ * Workshop — One cloud app per person
  * What it does: Finds out who opens a cloud app, and makes sure nobody takes both places.
- * Branch: pillar/create (merges to main)
+ * Branch: main
  * Connects to: launch.mjs, _cloud-files.mjs, deploy/vercel/computer.js
  */
 import { createHash } from 'node:crypto';

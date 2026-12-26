@@ -3,11 +3,11 @@
 !package-lock.json
 !community/
 !community/*.py
-!pillars/
-!pillars/**
+!site/
+!site/**
 !prototype/
 !prototype/**
 !tools/
 !tools/start_hosted.py
 !tools/database_snapshots.py
-!tools/pillar_paths.py
+!tools/site_folders.py

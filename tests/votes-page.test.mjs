@@ -38,7 +38,7 @@ async function openVotesPage(answer, vote = openVote) {
     throw new Error('You are changing your vote very often.');
   };
   const page = { createElement: (tag) => new FakeElement(tag), querySelectorAll: () => [root], activeElement: null, documentElement: { lang: 'en' } };
-  const source = (await readFile(new URL('../pillars/home/governance.js', import.meta.url), 'utf8')).replaceAll(/^import .*$/gm, '');
+  const source = (await readFile(new URL('../site/home/governance.js', import.meta.url), 'utf8')).replaceAll(/^import .*$/gm, '');
   const start = new Function('request', 't', 'motionIsReduced', 'document', 'Option', 'setInterval', 'globalThis', source);
   start(request, (words, fields) => (fields ? words.replace('{date}', fields.date) : words), () => true, page, class extends FakeElement {}, () => {}, { addEventListener() {} });
   await settle();

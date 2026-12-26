@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { chooseLanguage, languages } from '../pillars/shared/language-choice.js';
+import { chooseLanguage, languages } from '../site/shared/language-choice.js';
 
 test('a first visit follows the device', () => {
   assert.equal(chooseLanguage({ deviceLanguages: ['pt-BR', 'en-US'] }), 'pt');
@@ -22,7 +22,7 @@ test('unknown languages fall back to English', () => {
 });
 
 test('the early download at the top of the page picks the same language and file', () => {
-  const read = name => readFileSync(new URL('../pillars/shared/' + name, import.meta.url), 'utf8');
+  const read = name => readFileSync(new URL('../site/shared/' + name, import.meta.url), 'utf8');
   const bootScript = read('boot-appearance.js');
   const start = bootScript.indexOf('const LANGUAGES');
   const source = bootScript.slice(start, bootScript.indexOf('const hexLuminance'));

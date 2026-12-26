@@ -202,22 +202,23 @@ Everyone can also see [every deployment](https://github.com/scienceknowledge-sen
 
 ## How the code is organised
 
-People see one list of things ([pillars/things.json](pillars/things.json)). Behind it, the code is split into **5 folders called pillars** plus a **shared** core. Each pillar has its own Git branch. All of them run on the same website.
+People see one list of things ([site/things.json](site/things.json)). Behind it, the code is split into **6 folders** named after what people see, plus a **shared** core. All of them run on the same website.
 
-| Pillar | Folder | Branch | What it holds | Guides |
-| --- | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Home page, Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Island, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
-| **Learn** | `pillars/learn/` | `pillar/learn` | World Atlas, Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Workshop (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
-| **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
-| **Shared** | `pillars/shared/` | `main` | Code every page uses: the space (side by side and focus), themes, menu, languages, offline sync | [README](pillars/shared/README.md) · [AI guide](pillars/shared/AGENTS.md) |
+| Name | Folder | What it holds | Guides |
+| --- | --- | --- | --- |
+| **Home** | `site/home/` | Home page, Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Island, Feedback, Account, app downloads, usage meter | [README](site/home/README.md) · [AI guide](site/home/AGENTS.md) |
+| **World Atlas** | `site/atlas/` | A map of who sells to whom, country facts, and short stories, in 7 languages | [README](site/atlas/README.md) · [AI guide](site/atlas/AGENTS.md) |
+| **Explore** | `site/explore/` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](site/explore/README.md) · [AI guide](site/explore/AGENTS.md) |
+| **Workshop** | `site/workshop/` | Workshop (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](site/workshop/README.md) · [AI guide](site/workshop/AGENTS.md) |
+| **Games** | `site/games/` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](site/games/README.md) · [AI guide](site/games/AGENTS.md) |
+| **Rooms** | `site/rooms/` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](site/rooms/README.md) · [AI guide](site/rooms/AGENTS.md) |
+| **Shared** | `site/shared/` | Code every page uses: the space (side by side and focus), themes, menu, languages, offline sync | [README](site/shared/README.md) · [AI guide](site/shared/AGENTS.md) |
 
 Other useful files:
 
 - [AGENTS.md](AGENTS.md): the main guide for people and AI tools working on the code.
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): how to write clear code.
-- [pillars/pillars.json](pillars/pillars.json): a map of which pillar owns each file.
+- [site/folders.json](site/folders.json): a map of which folder owns each file.
 - `prototype/media/`, `prototype/i18n/`, and `prototype/games/godot/editor/` hold large files. Do not move them, because live links depend on them.
 
 ### Run it on your computer

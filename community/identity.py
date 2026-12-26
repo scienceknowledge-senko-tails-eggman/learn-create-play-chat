@@ -1,8 +1,8 @@
 """
-Home Pillar — GitHub sign-in
+Home — GitHub sign-in
 What it does: Signs people in with GitHub, and proves who owns an account before it moves to another device.
 Branch: main
-Connects to: people.py, server.py, pillars/home/account.js
+Connects to: people.py, server.py, site/home/account.js
 """
 import base64
 import hashlib

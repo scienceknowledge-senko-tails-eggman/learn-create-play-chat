@@ -1,6 +1,6 @@
 /*
  * Tests — Flat site copy
- * What it does: Puts every pillar script in one temporary folder, like the built site, so tests can import them.
+ * What it does: Puts every site script in one temporary folder, like the built site, so tests can import them.
  * Branch: main
  * Connects to: topic-models.test.mjs, studio-and-posts.test.mjs, tools/build_hosted_assets.py
  */
@@ -35,8 +35,8 @@ export async function flatSite(context) {
   context.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(join(root, 'vendor'));
   await writeFile(join(root, 'package.json'), '{"type":"module"}');
-  for (const pillar of ['shared', 'home', 'learn', 'create', 'chat']) {
-    for (const name of await readdir('pillars/' + pillar)) if (name.endsWith('.js')) await copyFile(`pillars/${pillar}/${name}`, join(root, name));
+  for (const folder of ['shared', 'home', 'atlas', 'explore', 'workshop', 'rooms']) {
+    for (const name of await readdir('site/' + folder)) if (name.endsWith('.js')) await copyFile(`site/${folder}/${name}`, join(root, name));
   }
   // Translations need a page, so tests read the English text.
   await writeFile(join(root, 'i18n.js'), "export const t = (text) => text; export const appLanguage = 'en'; export const direction = () => 'ltr'; export const localizeStatic = () => {};");

@@ -3,7 +3,7 @@
 What it does: x11vnc (-pipeinput) writes one line per event to this script's input.
 The script keeps one Android shell open and sends each event as a quick `cmd input`
 command, so a tap reaches the app in a few milliseconds.
-Branch: pillar/chat (merges to main)
+Branch: main
 Connects to: android_session.py, stream.py
 """
 import subprocess

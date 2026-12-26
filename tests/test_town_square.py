@@ -189,7 +189,7 @@ class TownSquareTests(unittest.TestCase):
 
 class HomepageOrderTests(unittest.TestCase):
     def test_town_square_comes_right_after_the_list_of_things(self):
-        page = (Path(__file__).resolve().parents[1] / "pillars" / "home" / "index.html").read_text()
+        page = (Path(__file__).resolve().parents[1] / "site" / "home" / "index.html").read_text()
         square = page.index('id="town-square"')
         self.assertLess(page.index('data-home-section="hero"'), page.index('data-home-section="destinations"'))
         self.assertLess(page.index('data-home-section="destinations"'), square)

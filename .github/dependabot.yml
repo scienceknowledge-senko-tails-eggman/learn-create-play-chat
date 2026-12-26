@@ -1,5 +1,5 @@
 # What it does: Lets GitHub Dependabot open update PRs for each package manager.
-# Branch: main (PRs still need Regression tests + SonarCloud to pass before merging).
+# Branch: main.
 # Connects to: package.json, native/desktop/package.json, native/android/, .github/workflows/
 version: 2
 updates:

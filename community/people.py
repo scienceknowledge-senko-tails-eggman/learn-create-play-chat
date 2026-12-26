@@ -1,8 +1,8 @@
 """
-Home Pillar — Accounts and who is online
+Home — Accounts and who is online
 What it does: Keeps profiles, finds people by name, and shows who is here now.
 Branch: main
-Connects to: identity.py, server.py, guest_cleanup.py, pillars/chat/presence.js
+Connects to: identity.py, server.py, guest_cleanup.py, site/rooms/presence.js
 """
 import hashlib
 import hmac

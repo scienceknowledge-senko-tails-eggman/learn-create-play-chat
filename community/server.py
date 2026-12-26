@@ -44,12 +44,13 @@ import uploads
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC_DIRS = (
-    ROOT / "pillars" / "home",
-    ROOT / "pillars" / "learn",
-    ROOT / "pillars" / "create",
-    ROOT / "pillars" / "play",
-    ROOT / "pillars" / "chat",
-    ROOT / "pillars" / "shared",
+    ROOT / "site" / "home",
+    ROOT / "site" / "atlas",
+    ROOT / "site" / "explore",
+    ROOT / "site" / "workshop",
+    ROOT / "site" / "games",
+    ROOT / "site" / "rooms",
+    ROOT / "site" / "shared",
     ROOT / "prototype",
 )
 STATIC = STATIC_DIRS[0]

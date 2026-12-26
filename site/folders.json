@@ -1,0 +1,124 @@
+{
+  "siteUrl": "https://life-in-play.vercel.app/",
+  "mainBranch": "main",
+  "sharedFolder": "site/shared",
+  "cdnAssetsFolder": "prototype",
+  "aiEntryFiles": [
+    "AGENTS.md",
+    "CODEX.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "llms.txt",
+    ".github/copilot-instructions.md",
+    ".cursor/rules/project.mdc",
+    ".windsurfrules",
+    ".clinerules",
+    ".aider.conf.yml",
+    ".continue/rules/project.md",
+    ".junie/guidelines.md",
+    ".amazonq/rules/project.md"
+  ],
+  "folders": {
+    "home": {
+      "name": "Home",
+      "folder": "site/home",
+      "summary": "The home page: World Atlas, pairs that go well together and every thing in one list (site/things.json), then the Town Square (community votes, ideas, roadmap, stewards, realities, and run-your-own). Also the walkable 3D Island, feedback, account, and app downloads.",
+      "pages": [
+        "index.html",
+        "island.html",
+        "feedback.html",
+        "account.html",
+        "downloads.html",
+        "offline.html"
+      ],
+      "backendModules": [
+        "community/governance.py",
+        "community/town_square.py",
+        "community/speed_limits.py",
+        "community/homepage_layouts.py",
+        "community/feedback.py",
+        "community/github_requests.py",
+        "community/identity.py",
+        "community/people.py",
+        "community/guest_cleanup.py",
+        "api/releases.mjs"
+      ]
+    },
+    "atlas": {
+      "name": "World Atlas",
+      "folder": "site/atlas",
+      "summary": "World Atlas: a map of who sells to whom, country facts side by side, and short stories about what trade means. All words come in 7 languages.",
+      "pages": [
+        "atlas.html"
+      ],
+      "backendModules": []
+    },
+    "explore": {
+      "name": "Explore",
+      "folder": "site/explore",
+      "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
+      "pages": [
+        "sessions.html",
+        "watch.html",
+        "study.html",
+        "uploads.html",
+        "books.html",
+        "languages.html",
+        "religion.html"
+      ],
+      "backendModules": [
+        "community/practice.py",
+        "community/study.py",
+        "community/uploads.py",
+        "community/discussion.py",
+        "community/sync_data.py"
+      ]
+    },
+    "workshop": {
+      "name": "Workshop",
+      "folder": "site/workshop",
+      "summary": "The Workshop: one page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding), and Cloud Apps (Linux, Windows and Android).",
+      "pages": [
+        "media.html",
+        "themes.html",
+        "terminal.html",
+        "computer.html",
+        "task.html",
+        "games/godot/index.html"
+      ],
+      "backendModules": [
+        "community/media_studio.py",
+        "community/themes.py",
+        "community/helper_ai.py",
+        "api/launch.mjs",
+        "api/_one-app.mjs"
+      ]
+    },
+    "games": {
+      "name": "Games",
+      "folder": "site/games",
+      "summary": "Games, each its own thing in the list: Chess, Block Battle and Color Clash (alone, together, or online), Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, Roblox and Roblox Studio links, and the Godot game maker.",
+      "pages": [
+        "games.html"
+      ],
+      "backendModules": []
+    },
+    "rooms": {
+      "name": "Rooms",
+      "folder": "site/rooms",
+      "summary": "Unified Community & 3D World (walk freely in open-world 3D Commons while chatting or speaking in voice/video rooms), private helper rooms, direct messages, live presence, the Listening Room and the YouTube watch room.",
+      "pages": [
+        "community.html",
+        "commons.html",
+        "music.html",
+        "youtube.html"
+      ],
+      "backendModules": [
+        "community/server.py",
+        "community/hosted_voice.py",
+        "community/chat_bridge.py",
+        "community/captions.py"
+      ]
+    }
+  }
+}

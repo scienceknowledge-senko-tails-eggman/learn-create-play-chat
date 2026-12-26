@@ -24,7 +24,7 @@ REPOSITORY = "scienceknowledge-senko-tails-eggman/learn-create-play-chat"
 SITE = "https://learn-create-play-chat.vercel.app"
 
 # Many unrelated changes add a line to these files, so sharing only these says nothing.
-OFTEN_SHARED = re.compile(r"prototype/i18n/|package(-lock)?\.json$|pillars/pillars\.json$|tests/")
+OFTEN_SHARED = re.compile(r"prototype/i18n/|package(-lock)?\.json$|site/folders\.json$|tests/")
 # These files decide how changes get approved. People should see such a change on its own.
 APPROVAL_FILES = {
     ".github/workflows/community-approval.yml", "tools/community_approval.py", "community/governance.py",
@@ -84,7 +84,7 @@ def should_split(files):
     if not APPROVAL_FILES & files.keys():
         return False
     others = [name for name in files.keys() - APPROVAL_FILES if not OFTEN_SHARED.search(name)]
-    return any(name.startswith("pillars/") and not name.endswith(".md") for name in others)
+    return any(name.startswith("site/") and not name.endswith(".md") for name in others)
 
 
 def vote_state(proposal):

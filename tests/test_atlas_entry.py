@@ -14,7 +14,7 @@ class AtlasEntryTest(unittest.TestCase):
         opening = home.split('class="start"')[1].split('class="things"')[0]
         self.assertIn('class="star-thing" href="./atlas.html"', opening)
         self.assertIn("<strong>World Atlas</strong>", opening)
-        self.assertTrue((ROOT / "pillars/learn/atlas.html").is_file())
+        self.assertTrue((ROOT / "site/atlas/atlas.html").is_file())
 
 
 if __name__ == "__main__":

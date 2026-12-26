@@ -1,23 +1,24 @@
 # Life in Play — AI & LLM Repo Map (`llms.txt`)
 
-> A free, calm community playground built for autistic and ADHD readers, where people open one thing or several side by side. The code sits in 5 folders ("pillars") plus a small shared core, all deploying to https://life-in-play.vercel.app/.
+> A free, calm community playground built for autistic and ADHD readers, where people open one thing or several side by side. The code sits in 6 folders plus a small shared core, all deploying to https://life-in-play.vercel.app/.
 
 ## Read First (Required Before Making Changes)
 - [AGENTS.md](AGENTS.md): Single source of truth for humans and all AI agents (ChatGPT, Codex, Claude, Gemini, Copilot, Cursor, Windsurf, Cline, Aider, Amazon Q, Junie).
-- [pillars/pillars.json](pillars/pillars.json): Machine-readable map of all 5 pillars, branches, pages, and backend modules.
-- [pillars/things.json](pillars/things.json): The one list of every thing people can open, with tags and ready-made pairs. The home page, menu, and search are built from it.
+- [site/folders.json](site/folders.json): Machine-readable map of all folders, pages, and backend modules.
+- [site/things.json](site/things.json): The one list of every thing people can open, with tags and ready-made pairs. The home page, menu, and search are built from it.
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): Plain-English naming and commenting guide (not cryptic, not overly verbose). Code must make sense without an AI explaining it; `tools/check_names.py` checks names in the tests.
 
-## Five Pillars
-- [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Home page (World Atlas, pairs, every thing), Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Island, Feedback, Account, Apps.
-- [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — World Atlas, Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
-- [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Workshop (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
-- [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Block Battle (online for up to 8), Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
-- [Chat](pillars/chat/AGENTS.md): `pillars/chat/` (`pillar/chat`) — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube.
-- [Shared](pillars/shared/AGENTS.md): `pillars/shared/` (`main`) — The space (side by side and focus), menu, Look Studio, API, i18n, offline sync.
+## Folders
+- [Home](site/home/AGENTS.md): `site/home/` — Home page (World Atlas, pairs, every thing), Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Island, Feedback, Account, Apps.
+- [World Atlas](site/atlas/AGENTS.md): `site/atlas/` — Trade map, country facts and short stories, in 7 languages.
+- [Explore](site/explore/AGENTS.md): `site/explore/` — Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
+- [Workshop](site/workshop/AGENTS.md): `site/workshop/` — Workshop (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
+- [Games](site/games/AGENTS.md): `site/games/` — Games: Chess, Block Battle (online for up to 8), Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
+- [Rooms](site/rooms/AGENTS.md): `site/rooms/` — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube.
+- [Shared](site/shared/AGENTS.md): `site/shared/` — The space (side by side and focus), menu, Look Studio, API, i18n, offline sync.
 
 ## Hard Guardrails
-- Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.
+- Never overwrite unrelated folders, remove working features, or move CDN assets out of `prototype/`.
 - Use whole-word names (`closeButton`, not `btn`); `tools/check_names.py` fails the tests on cryptic names.
 - Keep the 4-line header on scripts and keep guides up to date; `tools/check_guides.py` fails the tests on missing headers and old file names.
 - Never push directly to `main` or bypass GitHub checks (`Regression tests` + `SonarCloud Code Analysis`).

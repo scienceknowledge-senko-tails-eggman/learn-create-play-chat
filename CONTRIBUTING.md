@@ -17,8 +17,8 @@ By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 ## Before you start
 
 1. Read [AGENTS.md](AGENTS.md). It is the main guide for people and AI tools.
-2. Find which pillar owns the files you want to change in [pillars/pillars.json](pillars/pillars.json): `home`, `learn`, `create`, `play`, `chat`, or `shared`.
-3. Read that pillar's `pillars/<pillar>/AGENTS.md`.
+2. Find which folder owns the files you want to change in [site/folders.json](site/folders.json): `home`, `atlas`, `explore`, `workshop`, `games`, `rooms`, or `shared`.
+3. Read that folder's `site/<folder>/AGENTS.md`.
 4. Follow [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md). Use whole English names (`closeButton`, not `btn`), and add a one-line comment for anything a reader would need explained.
 
 Please do not move or edit `prototype/media/`, `prototype/i18n/`, or `prototype/games/godot/editor/`. Live links depend on them.
@@ -26,7 +26,7 @@ Please do not move or edit `prototype/media/`, `prototype/i18n/`, or `prototype/
 ## Make your change
 
 ```bash
-git checkout -b <pillar>/<short-name>                       # Work on a branch, never on main
+git checkout -b <folder>/<short-name>                       # Work on a branch, never on main
 npm ci --ignore-scripts                                     # Install what the project needs
 node --test tests/*.mjs                                     # JavaScript tests
 PYTHONPATH=community python3 -m unittest discover -s tests  # Python tests
@@ -37,7 +37,7 @@ npm run build                                               # Build the site int
 
 ## Open a pull request
 
-1. Open a pull request into `main` and fill in the [pull request template](.github/pull_request_template.md). Tick the pillar you changed and the `AGENTS.md` box, or the checks fail.
+1. Open a pull request into `main` and fill in the [pull request template](.github/pull_request_template.md). Tick the folder you changed and the `AGENTS.md` box, or the checks fail.
 2. Keep one open pull request at a time.
 3. Wait for the checks to pass: `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL`.
 4. Ask the community to vote in the Town Square. **10 approvals** pass a change and **10 rejections** stop it. After **7 days**, a change with at least **3 voters** goes the way most of them voted. The community comes first. The person who started the project is only a **backup**: they can approve a change while nobody in the community has rejected it, so work does not stop when few people are around. One rejection cancels that backup approval. They can also use a public **safety pause** for things like leaked secrets or harmful code.

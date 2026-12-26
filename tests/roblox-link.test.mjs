@@ -1,13 +1,13 @@
 /*
- * Play Pillar — Roblox link tests
+ * Games — Roblox link tests
  * What it does: Checks that only real Roblox game links are opened, and that Play shows both Roblox cards.
- * Branch: pillar/play (merges to main)
- * Connects to: ../pillars/play/games/roblox-link.js, ../pillars/play/games.html
+ * Branch: main
+ * Connects to: ../site/games/games/roblox-link.js, ../site/games/games.html
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { placeNumberFrom, robloxGameLink } from '../pillars/play/games/roblox-link.js';
+import { placeNumberFrom, robloxGameLink } from '../site/games/games/roblox-link.js';
 
 test('Roblox game links and place numbers are understood', () => {
   for (const link of ['1818', ' 1818 ', 'https://www.roblox.com/games/1818/Crossroads', 'roblox.com/games/1818',
@@ -22,7 +22,7 @@ test('other links are refused', () => {
 });
 
 test('the Play page has a card for Roblox and one for Roblox Studio', async () => {
-  const page = await readFile('pillars/play/games.html', 'utf8');
+  const page = await readFile('site/games/games.html', 'utf8');
   assert.equal(page.split('data-web-tool="roblox"').length - 1, 2);
   assert.match(page, /create\.roblox\.com\/docs\/studio\/setup/);
 });

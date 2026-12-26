@@ -87,12 +87,12 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
             self.assertIn(origin, games_csp)
 
     def test_create_tab_and_merged_terminal_ai_and_media_studio(self):
-        media_html = (ROOT / "pillars" / "create" / "media.html").read_text(encoding="utf-8")
+        media_html = (ROOT / "site" / "workshop" / "media.html").read_text(encoding="utf-8")
         for part in ("create-tiles", "my-work", "create-editor"):
             self.assertIn(f'id="{part}"', media_html)
-        self.assertFalse((ROOT / "pillars" / "create" / "dashboards.html").exists())
+        self.assertFalse((ROOT / "site" / "workshop" / "dashboards.html").exists())
 
-        term_html = (ROOT / "pillars" / "create" / "terminal.html").read_text(encoding="utf-8")
+        term_html = (ROOT / "site" / "workshop" / "terminal.html").read_text(encoding="utf-8")
         self.assertIn('id="terminal-form"', term_html)
         self.assertIn('id="task-form"', term_html)
         self.assertIn('id="ai-provider"', term_html)
@@ -102,34 +102,34 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertIn("data-code-studio", term_html)
         self.assertIn("data-open-activity", term_html)
 
-        things = json.loads((ROOT / "pillars" / "things.json").read_text(encoding="utf-8"))["things"]
+        things = json.loads((ROOT / "site" / "things.json").read_text(encoding="utf-8"))["things"]
         addresses = [thing["address"] for thing in things]
         self.assertNotIn("task.html", addresses)
         self.assertIn("terminal.html", addresses)
 
-    def test_merged_pillars_and_reorganized_bars(self):
-        community_html = (ROOT / "pillars" / "chat" / "community.html").read_text(encoding="utf-8")
+    def test_merged_pages_and_reorganized_bars(self):
+        community_html = (ROOT / "site" / "rooms" / "community.html").read_text(encoding="utf-8")
         self.assertIn('id="community-world-section"', community_html)
         self.assertIn('id="commons-canvas"', community_html)
         self.assertIn('./commons.js', community_html)
 
-        sessions_html = (ROOT / "pillars" / "learn" / "sessions.html").read_text(encoding="utf-8")
+        sessions_html = (ROOT / "site" / "explore" / "sessions.html").read_text(encoding="utf-8")
         self.assertIn('id="subjects-tab-panel"', sessions_html)
         self.assertIn('id="sessions-tab-panel"', sessions_html)
         self.assertIn('./library.js', sessions_html)
 
-        study_html = (ROOT / "pillars" / "learn" / "study.html").read_text(encoding="utf-8")
+        study_html = (ROOT / "site" / "explore" / "study.html").read_text(encoding="utf-8")
         self.assertIn('id="books-tab-panel"', study_html)
         self.assertIn('id="book-reader"', study_html)
         self.assertIn('./books.js', study_html)
 
-        uploads_html = (ROOT / "pillars" / "learn" / "uploads.html").read_text(encoding="utf-8")
+        uploads_html = (ROOT / "site" / "explore" / "uploads.html").read_text(encoding="utf-8")
         self.assertIn('id="languages-tab-panel"', uploads_html)
         self.assertIn('id="religion-tab-panel"', uploads_html)
         self.assertIn('./languages.js', uploads_html)
         self.assertIn('./religion.js', uploads_html)
 
-        home_html = (ROOT / "pillars" / "home" / "index.html").read_text(encoding="utf-8")
+        home_html = (ROOT / "site" / "home" / "index.html").read_text(encoding="utf-8")
         self.assertNotIn('id="subjects"', home_html)
         self.assertNotIn('id="native-apps"', home_html)
 

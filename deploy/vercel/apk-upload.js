@@ -1,6 +1,6 @@
 /**
  * What it does: Sends an Android app in small pieces and stops if the connection stalls.
- * Branch: pillar/create
+ * Branch: main
  * Connects to: ./computer.js
  */
 // The session accepts messages up to 64 KB.

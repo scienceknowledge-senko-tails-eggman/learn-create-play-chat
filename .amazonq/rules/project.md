@@ -1,9 +1,9 @@
 # Amazon Q Developer Rules
 
-Read `AGENTS.md` and `pillars/pillars.json` before modifying files.
+Read `AGENTS.md` and `site/folders.json` before modifying files.
 
-1. Stay scoped to the requested pillar (`pillars/home/`, `pillars/learn/`, `pillars/create/`, `pillars/play/`, `pillars/chat/`) and read its `AGENTS.md`.
-2. Never overwrite unrelated pillars, remove existing features, or move `prototype/media/`, `prototype/i18n/`, or `prototype/games/godot/editor/`.
+1. Stay scoped to the requested folder (`site/home/`, `site/atlas/`, `site/explore/`, `site/workshop/`, `site/games/`, `site/rooms/`) and read its `AGENTS.md`.
+2. Never overwrite unrelated folders, remove existing features, or move `prototype/media/`, `prototype/i18n/`, or `prototype/games/godot/editor/`.
 3. **Plain words, readable alone:** Use whole English names (`closeButton`, `makeElement`)—never short forms (`btn`, `el`, `cfg`, `e`, `s`) and never bloated. A person must understand the code without asking an AI to explain it: if you would explain a name or trick in chat, rename it or add a one-line comment instead. `tools/check_names.py` checks names in the tests. Keep replies short and easy to skim for autistic/ADHD readers.
 4. Verify with `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build` before opening a PR into `main`. Never bypass required GitHub checks.
 5. **AI changes need approval:** Credit yourself with a `Co-Authored-By:` line in every commit. Never merge until the `Community approval` check passes: 10 community members approve in Votes, or most of 3+ voters after 7 days (one GitHub account, one vote). The community comes first; the owner is only a backup (a backup approval works while nobody has rejected the change) and can pause a change for safety. Never edit the guardrail files to get around it. See `AGENTS.md` section 6.

@@ -1,5 +1,5 @@
 """
-Home Pillar — Old guest visits
+Home — Old guest visits
 What it does: Removes guests who can never come back and who never made anything on the site.
 Branch: main
 Connects to: people.py, server.py, vercel_db.py

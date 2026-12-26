@@ -2,7 +2,7 @@
 Tools — First build step
 What it does: Puts every page, script and picture of the site into dist/, and adds the bar and the menu.
 Branch: main
-Connects to: ./pillar_paths.py, ./build_vercel.mjs, ../pillars/things.json
+Connects to: ./site_folders.py, ./build_vercel.mjs, ../site/things.json
 """
 import json
 from html import escape, unescape
@@ -10,7 +10,7 @@ import re
 import shutil
 from urllib.parse import quote
 
-from pillar_paths import CDN_ASSETS, ROOT, copy_games_tree, find_source_file, list_top_level_assets
+from site_folders import CDN_ASSETS, ROOT, copy_games_tree, find_source_file, list_top_level_assets
 
 PUBLIC_SITE = "https://life-in-play.vercel.app/"
 
@@ -58,13 +58,13 @@ GAME_NAV_LINKS = {
     "games.html#itch": ("itch.io games", "Browse and play free browser games from itch.io."),
     "games.html#roblox": ("Roblox", "Open and share Roblox games, and start making your own in Roblox Studio."),
 }
-# The same languages as pillars/shared/language-choice.js.
+# The same languages as site/shared/language-choice.js.
 WATCH_LANGUAGES = {
     "en": "English", "ar": "العربية", "es": "Español", "fr": "Français",
     "zh": "简体中文", "hi": "हिन्दी", "pt": "Português",
 }
 NAV_LABELS = PUBLIC_PAGES | ATLAS | TOWN_SQUARE | GAME_NAV_LINKS
-THINGS_FILE = json.loads((ROOT / "pillars" / "things.json").read_text(encoding="utf-8"))
+THINGS_FILE = json.loads((ROOT / "site" / "things.json").read_text(encoding="utf-8"))
 THINGS = THINGS_FILE["things"]
 TAGS = THINGS_FILE["tags"]
 # The big button on the home page already opens the first thing, the World Atlas.
@@ -129,7 +129,7 @@ def thing_attributes(thing):
     label, description = NAV_LABELS[thing["address"]]
     words = " ".join((label, description, *(TAGS[tag] for tag in thing["tags"]))).lower()
     own_window = " data-own-window" if thing.get("ownWindow") else ""
-    return (f'data-thing="{thing["address"]}" data-pillar="{thing["pillar"]}" data-tags="{" ".join(thing["tags"])}" '
+    return (f'data-thing="{thing["address"]}" data-folder="{thing["folder"]}" data-tags="{" ".join(thing["tags"])}" '
             f'data-keywords="{escape(words)}"{own_window}')
 
 
@@ -190,7 +190,7 @@ def space_bar(name, prefix):
 
 
 def add_navigation(page, name, prefix):
-    page = page.replace("<html ", f'<html data-area="{thing_for(name)["pillar"]}" ', 1)
+    page = page.replace("<html ", f'<html data-area="{thing_for(name)["folder"]}" ', 1)
     apps_current = ' aria-current="page"' if name == "downloads.html" else ''
     tools = "\n        ".join((
         '<div class="workspace-tools-title"><strong>Tools</strong>'
@@ -365,7 +365,7 @@ def build():
     destination.mkdir()
     # The atlas has its own full-screen controls and a link back to the town square.
     for atlas_file in ("atlas.html", "atlas.js"):
-        shutil.copy2(ROOT / "pillars" / "learn" / atlas_file, destination / atlas_file)
+        shutil.copy2(ROOT / "site" / "atlas" / atlas_file, destination / atlas_file)
     for name, source in list_top_level_assets().items():
         shutil.copy2(source, destination / name)
     for name in PUBLIC_PAGES:

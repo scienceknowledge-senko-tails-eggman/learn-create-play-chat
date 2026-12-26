@@ -1,7 +1,7 @@
 """
-Chat — Discord and Telegram bridge
+Rooms — Discord and Telegram bridge
 What it does: Copies messages between our two linked rooms and the real Discord channel and Telegram group.
-Branch: pillar/chat
+Branch: main
 Connects to: server.py, vercel_db.py, tools/connect_telegram.py
 """
 from contextlib import closing

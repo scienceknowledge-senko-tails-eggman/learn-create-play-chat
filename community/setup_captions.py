@@ -1,7 +1,7 @@
 """
-Chat Pillar — Caption setup
+Rooms — Caption setup
 What it does: Downloads the English caption model, and checks it before use.
-Branch: pillar/chat (merges to main)
+Branch: main
 Connects to: captions.py
 """
 import hashlib

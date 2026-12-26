@@ -34,7 +34,7 @@ test('offline sessions accept only server-format namespace digests', async () =>
     setItem: (key, value) => store.set(key, value),
   };
   globalThis.document = { documentElement: { hasAttribute: () => false } };
-  const { offlineRequest } = await import('../pillars/shared/offline-sync.js');
+  const { offlineRequest } = await import('../site/shared/offline-sync.js');
   const valid = 'ab'.repeat(32);
   const session = scope => {
     globalThis.fetch = async () => Response.json({ scope });
@@ -50,8 +50,8 @@ test('offline sessions accept only server-format namespace digests', async () =>
 test('direct and offline API calls stay on local routes', async () => {
   globalThis.location = new URL('https://club.example/');
   globalThis.document = { documentElement: { hasAttribute: () => false } };
-  const { request } = await import('../pillars/shared/api.js');
-  const { offlineRequest } = await import('../pillars/shared/offline-sync.js');
+  const { request } = await import('../site/shared/api.js');
+  const { offlineRequest } = await import('../site/shared/offline-sync.js');
   const calls = [];
   globalThis.fetch = async (url, options) => {
     calls.push(url.href);
@@ -75,7 +75,7 @@ test('Community previews discard legacy profiles, private rooms and user metadat
     setItem: (key, value) => store.set(key, value),
     removeItem: key => store.delete(key),
   };
-  const { readPublicRooms, savePublicRooms } = await import('../pillars/chat/public-rooms.js');
+  const { readPublicRooms, savePublicRooms } = await import('../site/rooms/public-rooms.js');
   assert.deepEqual(readPublicRooms(), []);
   assert.equal(store.size, 0);
   const general = { id: 'general', name: 'General', kind: 'shared' };
@@ -87,7 +87,7 @@ test('Community previews discard legacy profiles, private rooms and user metadat
 });
 
 test('presence shares Community startup and logout clears saved identity', async () => {
-  const { request, clearSessionCache } = await import('../pillars/shared/api.js');
+  const { request, clearSessionCache } = await import('../site/shared/api.js');
   clearSessionCache();
   const store = new Map([['lcpc:community:cache', 'old'], ['lcpc:sync-scope', 'old']]);
   globalThis.localStorage = {
@@ -191,7 +191,7 @@ test('the saved copy opens without the network only when it is exactly the versi
 });
 
 test('Room Hub checks cached destinations before opening external rooms', async () => {
-  const { destinationFor } = await import('../pillars/chat/public-rooms.js');
+  const { destinationFor } = await import('../site/rooms/public-rooms.js');
   const room = { kind: 'voice', provider: 'discord', link: 'https://discord.gg/example' };
   assert.equal(destinationFor(room), room.link);
   assert.equal(destinationFor({ ...room, provider: 'telegram' }), null);

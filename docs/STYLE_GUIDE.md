@@ -31,9 +31,9 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 
 ```js
 /*
- * Play Pillar — Games Room (Chess, Block Battle, Sudoku, Solitaire)
+ * Games — Games page (Chess, Block Battle, Sudoku, Solitaire)
  * What it does: Runs local and shared tabletop games with calm controls.
- * Branch: pillar/play (merges to main)
+ * Branch: main
  * Connects to: ./games/chess-engine.js, ./games/puzzles.js
  */
 ```
@@ -59,14 +59,15 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 - Prefer one clear helper function per job (for example: `loadRooms()`, `renderRoomList()`, `openRoom()`).
 - Keep UI labels short and friendly—especially for people with autism or ADHD who prefer direct, low-clutter wording.
 
-## 5. Keeping Pillars Clean
+## 5. Keeping Folders Clean
 
-- **Home** (`pillars/home/`): home page, island, voting & announcements, navigation, account, feedback, native downloads.
-- **Learn** (`pillars/learn/`): World Atlas, lessons, sessions, languages, study space, 3D books, community uploads, religion library.
-- **Create** (`pillars/create/`): Workshop page and Studio, Godot web editor, theme library, AI task helper, terminal.
-- **Play** (`pillars/play/`): games (each its own thing in `pillars/things.json`).
-- **Chat** (`pillars/chat/`): community chat/voice/video rooms, helper rooms, live presence, 3D Commons, music listening room, YouTube watch room, Cloud Apps.
-- **Shared** (`pillars/shared/`): only utilities used across multiple pillars.
+- **Home** (`site/home/`): home page, island, voting & announcements, navigation, account, feedback, native downloads.
+- **World Atlas** (`site/atlas/`): the trade map, country facts, and stories.
+- **Explore** (`site/explore/`): lessons, sessions, languages, study space, 3D books, community uploads, religion library.
+- **Workshop** (`site/workshop/`): Workshop page and Studio, Godot web editor, theme library, AI task helper, terminal, Cloud Apps.
+- **Games** (`site/games/`): games (each its own thing in `site/things.json`).
+- **Rooms** (`site/rooms/`): community chat/voice/video rooms, helper rooms, live presence, 3D Commons, music listening room, YouTube watch room.
+- **Shared** (`site/shared/`): only utilities used across two or more folders.
 
 ## 6. Visual & Technical Guardrails (Checked Automatically)
 
@@ -74,6 +75,6 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 
 - **Dark themes stay readable:** use `var(--theme-surface)` and `var(--theme-tint)` instead of hardcoded `#fff` on cards, buttons, and inputs so dark themes never draw light text on white backgrounds.
 - **Motion can always be turned off:** pair every `@keyframes` animation with `@media (prefers-reduced-motion: reduce)` and respect `[data-reduced-motion]`.
-- **Keep landmarks above custom wallpapers:** top-level sections outside `<main>` must stay above `.site-wallpaper-layer` in `pillars/shared/custom-look.css`.
+- **Keep landmarks above custom wallpapers:** top-level sections outside `<main>` must stay above `.site-wallpaper-layer` in `site/shared/custom-look.css`.
 - **External embeds match CSP:** whenever you embed an external `<iframe>`, allow its domain in `vercel.json` `frame-src`.
 - **Friendly errors & safe storage:** wrap `JSON.parse` on user files and `localStorage` calls in `try/catch` so blocked storage or bad files never crash the page.

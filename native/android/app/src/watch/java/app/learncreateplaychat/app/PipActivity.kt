@@ -1,7 +1,7 @@
 /*
  * What it does: Plays short offline quizzes with Pip on Wear OS.
  * Branch: main
- * Connects to: pillars/learn/lessons.json, native/ios/PipCompanion/PipCompanion.swift
+ * Connects to: site/explore/lessons.json, native/ios/PipCompanion/PipCompanion.swift
  */
 package app.learncreateplaychat.app
 

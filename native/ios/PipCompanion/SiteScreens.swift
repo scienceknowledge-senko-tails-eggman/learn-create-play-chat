@@ -1,7 +1,7 @@
 /*
  * What it does: The site's main places as watch and TV screens: votes, chat, lessons, people and account.
  * Branch: main
- * Connects to: SiteClient.swift, PipQuiz.swift, community/governance.py, pillars/learn/lessons.json
+ * Connects to: SiteClient.swift, PipQuiz.swift, community/governance.py, site/explore/lessons.json
  */
 import SwiftUI
 

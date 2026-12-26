@@ -1,7 +1,7 @@
 /*
- * Create Pillar — Start and stop Cloud Apps
+ * Workshop — Start and stop Cloud Apps
  * What it does: Opens Linux, Windows and Android apps in a private cloud computer, and closes them again.
- * Branch: pillar/create (merges to main)
+ * Branch: main
  * Connects to: ./_network-policy.mjs, ./_cloud-files.mjs, ./_one-app.mjs, ./_apps-snapshot.mjs, deploy/vercel/computer.js
  */
 import { Sandbox } from '@vercel/sandbox';

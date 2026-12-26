@@ -1,8 +1,8 @@
 /*
- * Home Pillar — Sums for the free plan meter
+ * Home — Sums for the free plan meter
  * What it does: Turns GitHub and Vercel answers into simple rows the home page can draw.
  * Branch: main
- * Connects to: ./plan-usage.mjs, pillars/home/usage-meter.js
+ * Connects to: ./plan-usage.mjs, site/home/usage-meter.js
  */
 const GIGABYTE = 1024 ** 3;
 

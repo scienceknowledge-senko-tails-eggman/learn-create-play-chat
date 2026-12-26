@@ -7,7 +7,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 class AiGuardrailTests(unittest.TestCase):
     def test_every_ai_entry_file_names_the_approval_rule(self):
-        manifest = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "site/folders.json").read_text(encoding="utf-8"))
         for relative_path in manifest["aiEntryFiles"]:
             text = (ROOT / relative_path).read_text(encoding="utf-8")
             if relative_path == ".aider.conf.yml":

@@ -1,12 +1,12 @@
 /*
  * Shared Core — API Response & Timeout Tests
  * What it does: Verifies safe API path validation and plain-English timeout handling.
- * Branch: main (Shared core)
- * Connects to: pillars/shared/api-response.js
+ * Branch: main
+ * Connects to: site/shared/api-response.js
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fetchApi, readApiResponse } from '../pillars/shared/api-response.js';
+import { fetchApi, readApiResponse } from '../site/shared/api-response.js';
 
 test('fetchApi blocks non-local API paths and turns TimeoutError into a friendly 408', async () => {
   assert.throws(() => fetchApi('https://evil.example/api/session'), TypeError);

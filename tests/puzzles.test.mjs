@@ -1,12 +1,12 @@
 /*
- * Play Pillar — Solitaire hint tests
+ * Games — Solitaire hint tests
  * What it does: Follows the hints through many deals to check that they never go in circles.
- * Branch: pillar/play (merges to main)
- * Connects to: pillars/play/games/puzzles.js
+ * Branch: main
+ * Connects to: site/games/games/puzzles.js
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cardHint, deal, drawCard, moveCards } from '../pillars/play/games/puzzles.js';
+import { cardHint, deal, drawCard, moveCards } from '../site/games/games/puzzles.js';
 
 const DEALS = 200;
 const MOST_MOVES = 400;

@@ -1,7 +1,7 @@
 """
 Tools — Connect the Telegram bot
 What it does: Checks the bot, lists the groups it can see, and tells Telegram where to deliver messages.
-Branch: pillar/chat
+Branch: main
 Connects to: community/chat_bridge.py
 Run: put the bot key in TELEGRAM_BOT_TOKEN, then python3 tools/connect_telegram.py [--deliver-to https://our-site]
 """

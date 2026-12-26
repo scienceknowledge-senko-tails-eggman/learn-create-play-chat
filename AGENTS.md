@@ -7,23 +7,24 @@ Our goal is a codebase that stays **calm, predictable, and easy to read**—espe
 
 Before changing any file, always do these 4 quick checks:
 
-1. **Read [`pillars/pillars.json`](pillars/pillars.json)** to find which pillar owns the user's request.
-2. **Read that pillar's own `AGENTS.md`** (`pillars/<pillar>/AGENTS.md`) before editing files there.
-3. **Check `git status` and existing features** so you never overwrite another pillar, delete working features, or revert recent changes.
-4. **Stay scoped to the asked pillar.** Only edit `pillars/shared/` if 2+ pillars truly share the change.
+1. **Read [`site/folders.json`](site/folders.json)** to find which folder owns the user's request.
+2. **Read that folder's own `AGENTS.md`** (`site/<folder>/AGENTS.md`) before editing files there.
+3. **Check `git status` and existing features** so you never overwrite another folder, delete working features, or revert recent changes.
+4. **Stay scoped to the asked folder.** Only edit `site/shared/` if 2+ folders truly share the change.
 
-## 2. One List of Things (Five Code Folders + Shared Core)
+## 2. One List of Things (Six Code Folders + Shared Core)
 
-Live site: [https://life-in-play.vercel.app/](https://life-in-play.vercel.app/). People see **one flat list of things**, never five sections. [`pillars/things.json`](pillars/things.json) holds that list, its tags, and the ready-made pairs; the home page, menu, and search are built from it. Things open **one at a time or side by side** in the space (`pillars/shared/space.js`), and waiting things keep running. The folders below ("pillars") only say where the code lives.
+Live site: [https://life-in-play.vercel.app/](https://life-in-play.vercel.app/). People see **one flat list of things**, never sections. [`site/things.json`](site/things.json) holds that list, its tags, and the ready-made pairs; the home page, menu, and search are built from it. Things open **one at a time or side by side** in the space (`site/shared/space.js`), and waiting things keep running. The folders below only say where the code lives.
 
-| Pillar | Folder | Branch | What lives here |
-| --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Home page (World Atlas, pairs, every thing, `Town Square` with `Votes`), `Island`, `Feedback`, `Account`, `Apps` downloads |
-| **Learn** | `pillars/learn/` | `pillar/learn` | `World Atlas`, `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
-| **Create** | `pillars/create/` | `pillar/create` | `Workshop` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI`, `Cloud Apps` |
-| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Block Battle, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each its own thing in the list |
-| **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube` |
-| **Shared** | `pillars/shared/` | `main` | The space (bar, panes, focus), menu, search, Look Studio/themes, API client, i18n, offline sync, accessibility |
+| Name | Folder | What lives here |
+| --- | --- | --- |
+| **Home** | `site/home/` | Home page (World Atlas, pairs, every thing, `Town Square` with `Votes`), `Island`, `Feedback`, `Account`, `Apps` downloads |
+| **World Atlas** | `site/atlas/` | `World Atlas`: a map of who sells to whom, country facts, and short stories, in 7 languages |
+| **Explore** | `site/explore/` | `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
+| **Workshop** | `site/workshop/` | `Workshop` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI`, `Cloud Apps` |
+| **Games** | `site/games/` | `Games` (Chess, Block Battle, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each its own thing in the list |
+| **Rooms** | `site/rooms/` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube` |
+| **Shared** | `site/shared/` | The space (bar, panes, focus), menu, search, Look Studio/themes, API client, i18n, offline sync, accessibility |
 
 Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot/editor/`) stay in `prototype/` so `vercel.json` jsDelivr rewrites never break.
 
@@ -41,10 +42,10 @@ Examples are in [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md). **The read-alone t
 
 ## 4. Safe Shipping Rules (Never Bypass Checks)
 
-1. **Work on a feature branch or pillar branch** (`pillar/learn`, `pillar/create`, `pillar/play`, `pillar/chat`), then open a **Pull Request into `main`**.
+1. **Work on a short-lived branch**, then open a **Pull Request into `main`**.
 2. **Never push directly to `main` or bypass GitHub checks.** Wait for required checks (`Regression tests`, `SonarCloud Code Analysis`, and `Community approval`) to pass before merging.
-3. **After merging to `main`, keep pillar branches synced (`0` ahead, `0` behind)** so GitHub stays tidy. Vercel skips building `pillar/*` branches (`vercel.json` → `git.deploymentEnabled`) to save the 100-a-day Hobby deployment limit.
-4. **Respect accessibility, dark themes, & calm defaults:** Keep Focus Mode, Reduce Motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion]`), High Contrast, dark theme contrast (`var(--theme-surface)` / `var(--theme-tint)` instead of hardcoded `#fff` on buttons and cards), and keyboard controls working. In scripts, check motion only with `motionIsReduced()` from `pillars/shared/motion.js`, so Reduce Motion, Look Studio "Motion: Off", and the device setting all work (checked by `tests/test_site_guardrails.py`). Whenever you add a new external iframe embed, add its domain to `vercel.json` `frame-src` (checked by `tests/test_site_guardrails.py`).
+3. **Keep GitHub tidy.** A merged branch is deleted by itself. The old `pillar/*` branches are only copies of `main`: do not work on them. Vercel skips building them (`vercel.json` → `git.deploymentEnabled`) to save the 100-a-day Hobby deployment limit.
+4. **Respect accessibility, dark themes, & calm defaults:** Keep Focus Mode, Reduce Motion (`@media (prefers-reduced-motion: reduce)` and `[data-reduced-motion]`), High Contrast, dark theme contrast (`var(--theme-surface)` / `var(--theme-tint)` instead of hardcoded `#fff` on buttons and cards), and keyboard controls working. In scripts, check motion only with `motionIsReduced()` from `site/shared/motion.js`, so Reduce Motion, Look Studio "Motion: Off", and the device setting all work (checked by `tests/test_site_guardrails.py`). Whenever you add a new external iframe embed, add its domain to `vercel.json` `frame-src` (checked by `tests/test_site_guardrails.py`).
 
 ## 5. Verification Commands (Run Before Opening a PR)
 
@@ -69,8 +70,8 @@ Rules for AI agents:
 2. **Never merge while `Community approval` is pending or failing.** Open the PR, then wait. If the PR's own files change, approvals and the 7 days start again on the same PR, and rejections stay. Bringing in only `main` keeps every vote.
    - `Community approval` is a required check on `main`. Turn on auto-merge after opening the PR (`gh pr merge <number> --auto --rebase`), so it merges by itself once the community approves, even when nobody is around. Votes start the check right away.
 3. **Never weaken the guardrail.** Do not edit `.github/workflows/community-approval.yml`, `tools/community_approval.py`, the voting rules and owner settings in `community/governance.py`, `tools/check_names.py`, `tools/check_guides.py`, or `tools/check_pr_description.py` to get around it.
-4. **Stop and ask** before deleting features, touching another pillar, or changing security, sign-in, or secrets.
-5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and pillars/learn/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the pillar and the guidelines you followed. `Regression tests` fails until the pillar and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
+4. **Stop and ask** before deleting features, touching another folder, or changing security, sign-in, or secrets.
+5. **Say which guidelines you follow.** Start each task with one line, like "Read AGENTS.md and site/explore/AGENTS.md." Fill in the PR template ([`.github/pull_request_template.md`](.github/pull_request_template.md)): tick the folder and the guidelines you followed. `Regression tests` fails until the folder and the `AGENTS.md` box are ticked (`tools/check_pr_description.py`).
 6. **Update an open PR or open a separate one?** Run `python3 tools/check_pr_overlap.py` first. **Update** a PR with the same goal while nobody voted yet; never open a second PR for the same work. **Separate** PRs are fine for another goal in other files, also several at once (say which to vote on first). **Wait** when a PR with the same files has votes or is approved. **Split** the approval files (rule 3) from site changes. `Regression tests` shows the same advice, and fails only for an exact copy of an older open PR.
 7. **Ask for votes only when every check is green.** Wait for `Regression tests`, `SonarCloud Code Analysis`, and `CodeQL` to pass, fix any finding, and only then say "ready for the community vote in the Town Square".
 8. **Never push to an approved PR without asking.** A new commit starts the approvals again. If a check fails after the community approved, stop, explain the problem in plain words, and ask before pushing a fix.
@@ -80,5 +81,5 @@ Rules for AI agents:
 
 - **One job per file.** Give it a short header comment (what it does, branch, connects to).
 - **Add a test with each change**, next to similar tests in `tests/`.
-- **Update `pillars/pillars.json`** when you add a page or backend module, and `pillars/things.json` when people can open it.
+- **Update `site/folders.json`** when you add a page or backend module, and `site/things.json` when people can open it.
 - **Remove dead code instead of commenting it out.** Git keeps the history.

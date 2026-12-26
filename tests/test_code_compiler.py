@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).parents[1] / 'tools'))
 from check_python_code import inspect_python_source
 
-WORKER = (Path(__file__).parents[1] / 'pillars/create/python-worker.js').read_text()
+WORKER = (Path(__file__).parents[1] / 'site/workshop/python-worker.js').read_text()
 HELPERS = WORKER.split('async function inspectPython', 1)[1].split('python.runPython(`', 1)[1].split('`);', 1)[0]
 
 

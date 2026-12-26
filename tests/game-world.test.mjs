@@ -1,7 +1,7 @@
 // The game look: graphics levels, the island map, and the living world of each area.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { ISLANDS, islandAt, canStand, pathBetween, PLAYER_START, STAR_PLACES, stepTo } from '../pillars/home/map-paths.js';
+import { ISLANDS, islandAt, canStand, pathBetween, PLAYER_START, STAR_PLACES, stepTo } from '../site/home/map-paths.js';
 import { flatSite, pretendBrowser } from './flat-site.mjs';
 
 pretendBrowser();
@@ -46,13 +46,13 @@ test('the player can walk to every island and every star without touching water'
 test('holding one arrow key slides along the shore and over the bridge', () => {
   let spot = PLAYER_START;
   for (let steps = 0; steps < 400; steps++) spot = stepTo(spot, { x: -0.08, z: 0 });
-  assert.equal(islandAt(spot)?.id, 'learn');
+  assert.equal(islandAt(spot)?.id, 'atlas');
 });
 
 test('every area has a living world that moves, and holds still for calm motion', async (context) => {
   const load = await flatSite(context);
   const { GAME_WORLDS, gameWorldFor } = await load('game-worlds.js');
-  assert.deepEqual(Object.keys(GAME_WORLDS).sort(), ['chat', 'create', 'home', 'learn', 'play']);
+  assert.deepEqual(Object.keys(GAME_WORLDS).sort(), ['atlas', 'explore', 'games', 'home', 'rooms', 'workshop']);
   assert.equal(gameWorldFor('unknown'), GAME_WORLDS.home);
   const placesIn = (world) => {
     const places = [];
@@ -76,12 +76,12 @@ test('walking onto an island tells the page, and stars are counted once', async 
   const { mapWorld } = await (await flatSite(context))('map-world.js');
   const visited = [];
   let stars = 0;
-  const world = mapWorld(null, { names: { play: 'Play' }, onIsland: (id) => visited.push(id), onStar: (found) => { stars = found; }, onStep() {} });
-  world.walkToIsland('play');
+  const world = mapWorld(null, { names: { games: 'Games' }, onIsland: (id) => visited.push(id), onStar: (found) => { stars = found; }, onStep() {} });
+  world.walkToIsland('games');
   for (let i = 0; i < 400; i++) world.animate(i * 0.03, 0.03, {});
-  assert.deepEqual(visited, ['play']);
+  assert.deepEqual(visited, ['games']);
   assert.ok(stars >= 1);
-  assert.equal(islandAt(world.player).id, 'play');
+  assert.equal(islandAt(world.player).id, 'games');
 });
 
 test('automatic backgrounds leave room for input while games and manual choices keep their detail', async (context) => {

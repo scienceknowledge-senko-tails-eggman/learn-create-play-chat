@@ -2,7 +2,7 @@
  * Tests — Space rules
  * What it does: Checks opening, waiting, side by side, focus on one thing, closing and links.
  * Branch: main
- * Connects to: ../pillars/shared/space-state.js, ../pillars/things.json
+ * Connects to: ../site/shared/space-state.js, ../site/things.json
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +10,9 @@ import { readFileSync } from 'node:fs';
 import {
   changeView, cleanAddress, closeThing, EMPTY_SPACE, fitRoom, goHome, isShown, linkTo, MAX_OPEN,
   openThing, readHash, roomFor, showThing, spaceHash, thingKey,
-} from '../pillars/shared/space-state.js';
+} from '../site/shared/space-state.js';
 
-const catalogue = JSON.parse(readFileSync('pillars/things.json', 'utf8'));
+const catalogue = JSON.parse(readFileSync('site/things.json', 'utf8'));
 const KEYS = catalogue.things.map(thing => thing.address);
 const PAGES = new Set(KEYS.map(address => address.split('#')[0]).concat('books.html'));
 const ORIGIN = 'https://example.test';

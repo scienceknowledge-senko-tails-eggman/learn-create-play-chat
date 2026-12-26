@@ -1,11 +1,11 @@
 /*
- * Chat Pillar — Live voice and camera rooms
+ * Rooms — Live voice and camera rooms
  * What it does: Connects people in a voice room, with microphone, camera and captions.
- * Branch: pillar/chat (merges to main)
- * Connects to: pillars/chat/voice.js, community/hosted_voice.py
+ * Branch: main
+ * Connects to: site/rooms/voice.js, community/hosted_voice.py
  */
 import { Room, RoomEvent, Track } from 'livekit-client';
-import { appLanguage } from '../../pillars/shared/i18n.js';
+import { appLanguage } from '../../site/shared/i18n.js';
 
 const captionTopic = 'lcpc-caption';
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

@@ -19,7 +19,7 @@ class GuideTests(unittest.TestCase):
         site_names = check_guides.built_site_names()
 
         def found(reference):
-            return check_guides.points_to_a_file(reference, "pillars/play/games.js", site_names)
+            return check_guides.points_to_a_file(reference, "site/games/games.js", site_names)
 
         for reference in ("./games/puzzles.js", "./api.js", "community/server.py", "../shared/api.js"):
             self.assertTrue(found(reference), reference)
@@ -36,22 +36,22 @@ class GuideTests(unittest.TestCase):
         ):
             self.assertEqual(check_guides.connections_in(header), expected)
 
-    def test_every_pillar_and_shared_core_has_its_own_ai_guide(self):
-        for folder in (ROOT / "pillars").iterdir():
+    def test_every_folder_and_shared_core_has_its_own_ai_guide(self):
+        for folder in (ROOT / "site").iterdir():
             if folder.is_dir():
                 self.assertTrue((folder / "AGENTS.md").is_file(), f"Add {folder.name}/AGENTS.md")
 
     def test_play_guides_list_every_game_in_the_menu(self):
-        for guide in ("pillars/play/AGENTS.md", "pillars/play/README.md"):
+        for guide in ("site/games/AGENTS.md", "site/games/README.md"):
             text = (ROOT / guide).read_text(encoding="utf-8")
             for address in build_hosted_assets.GAME_NAV_LINKS:
                 game = address.removeprefix("games.html")
                 self.assertIn(f"`{game}`", text.replace("`games.html#", "`#"), f"{guide} does not mention {game}")
 
-    def test_no_two_pillar_files_share_a_built_name(self):
-        # The build puts every pillar in one folder, so a second file with the same name would replace the first.
+    def test_no_two_site_files_share_a_built_name(self):
+        # The build puts every folder in one folder, so a second file with the same name would replace the first.
         owners = collections.defaultdict(list)
-        for name in check_guides.tracked_files("pillars"):
+        for name in check_guides.tracked_files("site"):
             _, folder, *inside = name.split("/")
             built_name = "/".join(inside)
             if built_name and built_name not in ("AGENTS.md", "README.md"):

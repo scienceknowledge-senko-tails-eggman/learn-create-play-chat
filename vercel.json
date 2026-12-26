@@ -102,8 +102,8 @@
     "api/plan-usage.mjs": { "maxDuration": 30 },
     "api/index.py": {
       "maxDuration": 90,
-      "includeFiles": "pillars/learn/lessons.json",
-      "excludeFiles": "{native/**,pillars/{home,create,play,chat,shared}/**,pillars/learn/*.{html,js,css,md},pillars/learn/language-practice.json,pillars/learn/religions.json,prototype/**,deploy/**,tools/**,dist/**,tests/**,docs/**,.github/**,node_modules/**}"
+      "includeFiles": "site/explore/lessons.json",
+      "excludeFiles": "{native/**,site/{home,atlas,workshop,games,rooms,shared}/**,site/explore/*.{html,js,css,md},site/explore/language-practice.json,site/explore/religions.json,prototype/**,deploy/**,tools/**,dist/**,tests/**,docs/**,.github/**,node_modules/**}"
     }
   }
 }

@@ -1,16 +1,16 @@
 /*
- * Create Pillar — Code Studio Tests
+ * Workshop — Code Studio Tests
  * What it does: Checks the code coach, the colour highlighter, the starter programs,
  * and that live co-coding and the Python runner are wired up safely.
- * Branch: pillar/create (merges to main)
- * Connects to: pillars/create/code-coach.mjs, pillars/create/code-languages.mjs, deploy/vercel/activity.js
+ * Branch: main
+ * Connects to: site/workshop/code-coach.mjs, site/workshop/code-languages.mjs, deploy/vercel/activity.js
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { isCrypticName, reviewCode } from '../pillars/create/code-coach.mjs';
-import { LANGUAGES, highlightTokens } from '../pillars/create/code-languages.mjs';
+import { isCrypticName, reviewCode } from '../site/workshop/code-coach.mjs';
+import { LANGUAGES, highlightTokens } from '../site/workshop/code-languages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
@@ -62,7 +62,7 @@ test('every language has a starter that the coach can read', () => {
 });
 
 test('code runs only in workers, and live rooms share the code safely', () => {
-  for (const file of ['pillars/create/code-studio.js', 'pillars/create/code-run.js', 'pillars/create/python-worker.js']) {
+  for (const file of ['site/workshop/code-studio.js', 'site/workshop/code-run.js', 'site/workshop/python-worker.js']) {
     const source = read(file);
     assert.ok(!/\beval\(|new Function\(/.test(source), `${file} must not use eval`);
   }
@@ -76,7 +76,7 @@ test('code runs only in workers, and live rooms share the code safely', () => {
 });
 
 test('a room can only choose a language from the list', () => {
-  const source = read('pillars/create/code-studio.js');
+  const source = read('site/workshop/code-studio.js');
   const line = source.match(/const knownLanguage = (.+);/)[1];
   const knownLanguage = runInNewContext(line, { LANGUAGES });
   assert.equal(knownLanguage('python'), 'python');

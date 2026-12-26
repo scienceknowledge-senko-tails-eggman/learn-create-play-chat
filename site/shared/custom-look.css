@@ -1,0 +1,614 @@
+/* ==========================================================================
+   Custom Wallpapers, Skins, Animations & Look Studio Controls
+   Zero heavy static assets; adapts cleanly to every light & dark theme.
+   ========================================================================== */
+
+/* Fixed wallpaper backdrop — sits at z-index: 0 ON TOP of html background and BEHIND page content (z-index: 1+) */
+.site-wallpaper-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  display: none;
+}
+
+html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) .site-wallpaper-layer {
+  display: block;
+}
+
+html[data-site-wallpaper]:not([data-site-wallpaper="none"]):not([data-high-contrast]) :is(
+  .site-header, main, .usage-meter, .site-footer, [data-activity-launch]
+) {
+  position: relative;
+  z-index: 1;
+}
+
+.site-wallpaper-layer::before,
+.site-wallpaper-layer::after {
+  content: "";
+  position: absolute;
+  inset: -24px;
+  pointer-events: none;
+}
+
+/* Soft Dots */
+html[data-site-wallpaper="dots"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image: radial-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 38%, transparent) 2px, transparent 2.2px);
+  background-size: 24px 24px;
+}
+
+/* Arcade Grid (retro pixel game matrix) */
+html[data-site-wallpaper="arcade-grid"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 1px, transparent 1px),
+    radial-gradient(color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 26%, transparent) 1.5px, transparent 1.7px);
+  background-size: 32px 32px, 32px 32px, 32px 32px;
+  background-position: 0 0, 0 0, 16px 16px;
+}
+
+/* CRT Scanlines (gentle, zero-flicker arcade monitor horizontal scanlines) */
+html[data-site-wallpaper="scanlines"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 3px,
+      color-mix(in srgb, var(--theme-canvas-ink, #141418) 8%, transparent) 3px 4px
+    );
+}
+
+/* Studio Grid */
+html[data-site-wallpaper="grid"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 20%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 20%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Soft Diagonal Stripes */
+html[data-site-wallpaper="stripes"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 18px,
+    color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 10%, transparent) 18px 28px
+  );
+}
+
+/* Flowing Waves */
+@keyframes wallpaper-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-18px, 12px, 0) scale(1.08); }
+  100% { transform: translate3d(0, 0, 0) scale(1.04); }
+}
+
+html[data-site-wallpaper="waves"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    radial-gradient(ellipse 68% 45% at 15% 18%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 32%, transparent), transparent 62%),
+    radial-gradient(ellipse 64% 48% at 86% 78%, color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 28%, transparent), transparent 62%),
+    repeating-radial-gradient(circle at 50% 115%, transparent 0 36px, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 16%, transparent) 36px 39px);
+  animation: wallpaper-drift 18s ease-in-out infinite;
+}
+
+/* Starry Sky / Soft Sparkles */
+html[data-site-wallpaper="stars"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    radial-gradient(2.5px 2.5px at 14% 22%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 85%, transparent), transparent),
+    radial-gradient(2px 2px at 38% 12%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 66% 28%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 80%, transparent), transparent),
+    radial-gradient(2px 2px at 84% 18%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 24% 68%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 75%, transparent), transparent),
+    radial-gradient(2px 2px at 56% 74%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent),
+    radial-gradient(2.5px 2.5px at 78% 62%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 80%, transparent), transparent),
+    radial-gradient(2px 2px at 92% 84%, color-mix(in srgb, var(--theme-canvas-ink, #182032) 55%, transparent), transparent);
+  background-size: 260px 220px;
+}
+
+/* Soft Glow Sky */
+html[data-site-wallpaper="aurora"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image:
+    radial-gradient(ellipse 72% 52% at 18% 10%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 38%, transparent), transparent 60%),
+    radial-gradient(ellipse 68% 48% at 82% 24%, color-mix(in srgb, var(--theme-secondary, var(--theme-accent, #2855c7)) 32%, transparent), transparent 58%),
+    radial-gradient(ellipse 62% 46% at 50% 92%, color-mix(in srgb, var(--theme-accent, var(--purple, #2855c7)) 28%, transparent), transparent 62%);
+  animation: wallpaper-drift 14s ease-in-out infinite;
+}
+
+/* Custom Uploaded Photo Wallpaper (with blur + readability fade overlay) */
+html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-layer::before {
+  background-image: var(--wallpaper-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: blur(var(--wallpaper-blur, 4px));
+  transform: scale(1.06);
+}
+html[data-site-wallpaper="photo"]:not([data-high-contrast]) .site-wallpaper-layer::after {
+  background: var(--theme-canvas, #f5f7fb);
+  opacity: var(--wallpaper-dim, 0.50);
+}
+
+/* ==========================================================================
+   8 CUSTOM SKINS (Transform cards, borders, shadows, buttons & typography)
+   ========================================================================== */
+
+/* Skin: Retro Arcade (Default! Classic 16-bit / arcade cabinet look & tactile buttons) */
+:where(html[data-site-skin="arcade"]:not([data-high-contrast])) {
+  --arcade-border: color-mix(in srgb, var(--theme-surface-ink, #182032) 72%, var(--theme-accent, #2855c7));
+  --arcade-shadow: color-mix(in srgb, var(--theme-surface-ink, #182032) 28%, var(--theme-accent, #2855c7));
+  --arcade-bevel: color-mix(in srgb, #ffffff 22%, transparent);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-site-wallpaper]) {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, #2855c7) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, #2855c7) 7%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Arcade HUD Top Bar, Sidebar & Handheld Dock */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar {
+  border-radius: 8px;
+  border: 2px solid var(--arcade-border);
+  border-block-end-width: 3px;
+  box-shadow: 4px 4px 0 color-mix(in srgb, var(--arcade-shadow) 65%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* The page name may shrink and end with "…" so long names never push Menu or Apps under the tabs. */
+/* Skip the current page's button so it keeps its accent fill and readable text. */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control:not([aria-current="page"]) {
+  border-color: var(--arcade-border);
+  background: var(--theme-tint, #ebf0f8);
+  padding-inline: .58rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-control[aria-current="page"] {
+  border-color: var(--arcade-border);
+  padding-inline: .58rem;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .brand-mark {
+  border-radius: 4px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 2px 2px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .playground-sidebar {
+  border-radius: 8px;
+  border: 2px solid var(--arcade-border);
+  border-inline-end-width: 3px;
+}
+
+/* Arcade Cabinet Panels & Cartridge Cards */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .room-panel, .room-sidebar, .game-hero, .game-panel,
+  .game-console, .tools-header,
+  .session-intro, .religion-header, .listening-header, .youtube-header,
+  .homepage-shortcuts-section, .downloads-recommended,
+  .downloads-native-banner, .proposal-card, .study-note,
+  .tradition-card, .web-tool-card, .session-card, .layout-picker-dialog,
+  .quick-jump-dialog, .site-theme-dialog, .device-privacy-dialog, .downloads-tip, .tabletop-panel
+) {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 4px 4px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+}
+
+/* Big tiles on the home page */
+
+/* Tactile Pressable Arcade Buttons & HUD Controls */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link,
+  .workspace-control,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
+  .downloads-filter-pill) {
+  border-radius: 5px;
+  border-width: 2px;
+  border-style: solid;
+  box-shadow: 3px 3px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+  transition: transform .1s ease, box-shadow .1s ease;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .workspace-bar :is(.workspace-control) {
+  box-shadow: 2px 2px 0 var(--arcade-shadow), inset 0 1px 0 var(--arcade-bevel);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link,
+  .workspace-control,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
+  .downloads-filter-pill
+):hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--arcade-shadow), inset 0 2px 0 var(--arcade-bevel);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .primary, .submit, .tool-button, .secondary, .game-button, .game-link,
+  .vote-btn, .download-link,
+  .workspace-control,
+  .sensory-quick-btn, .look-choice-card, .homepage-tab-btn,
+  .downloads-filter-pill
+):active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--arcade-shadow);
+}
+/* Learn page tabs, difficulty buttons, and subject headings use the same chunky arcade frames */
+html[data-site-skin="arcade"]:not([data-high-contrast]) .learn-hub-tabs {
+  border-radius: 6px;
+  border: 2px solid var(--arcade-border);
+  box-shadow: 3px 3px 0 var(--arcade-shadow);
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .learn-hub-tab {
+  border-radius: 4px;
+}
+
+/* Crisp Arcade Badges & Pixel Meters */
+html[data-site-skin="arcade"]:not([data-high-contrast]) :is(
+  .proposal-badge, .download-badge, .arch-tag, .downloads-pill, .voter-chip
+) {
+  border-radius: 3px;
+  border: 1.5px solid var(--arcade-border);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  font-weight: 800;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]) .route-progress-bar {
+  height: 4px;
+}
+
+/* Retro Console HUD Typography (body text stays clean sans-serif; Simple Font overrides cleanly) */
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(
+  h1, h2, h3, .brand, .workspace-control, .primary, .game-link,
+  .proposal-badge, .download-badge, .arch-tag, .downloads-pill) {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  letter-spacing: -.015em;
+}
+html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font]) :is(.downloads-pill
+) {
+  text-transform: uppercase;
+  font-size: .82rem;
+  letter-spacing: .03em;
+}
+
+/* Honor reduced-motion settings inside Retro Arcade skin */
+html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"]) :is(.primary, .submit, .tool-button, .secondary, .game-button,
+  .game-link, .vote-btn, .download-link,
+  .workspace-control, .sensory-quick-btn,
+  .look-choice-card, .homepage-tab-btn, .downloads-filter-pill
+) {
+  transition: none !important;
+  transform: none !important;
+}
+
+/* Skin: Glass (Frosted translucent surfaces — shines over wallpapers!) */
+html[data-site-skin="glass"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .workspace-bar, .playground-sidebar, .room-panel, .room-sidebar,
+  .game-panel, .homepage-shortcuts-section) {
+  background: color-mix(in srgb, var(--theme-surface, #ffffff) 72%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.25);
+  backdrop-filter: blur(18px) saturate(1.25);
+  border: 1px solid color-mix(in srgb, var(--theme-surface-ink, #141418) 18%, transparent);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Skin: Retro / Pixel (Sharp 0px corners, bold 2px edges, hard 4px arcade shadows) */
+html[data-site-skin="retro"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .primary, .tool-button, .workspace-control, .room-panel, .room-sidebar
+) {
+  border-radius: 0 !important;
+}
+html[data-site-skin="retro"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .room-panel
+) {
+  border: 2px solid var(--theme-accent, var(--purple, #2653c7));
+  box-shadow: 4px 4px 0 var(--theme-accent, var(--purple, #2653c7));
+}
+html[data-site-skin="retro"]:not([data-high-contrast]) :is(h1, h2, h3, .primary) {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: -.02em;
+}
+
+/* Skin: Paper (Calm flat book paper, serif headings, subtle hairlines) */
+html[data-site-skin="paper"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .room-panel, .room-sidebar
+) {
+  border-radius: 8px;
+  box-shadow: none !important;
+  border: 1px solid var(--line, #d4d8e2);
+}
+html[data-site-skin="paper"]:not([data-high-contrast]) :is(h1, h2, h3, h4) {
+  font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+}
+
+/* Skin: Neon Glow (Luminous accent glow around cards, buttons & chrome) */
+html[data-site-skin="neon"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .workspace-bar) {
+  border: 1.5px solid var(--theme-accent, var(--purple, #2653c7));
+  box-shadow:
+    0 0 18px color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 28%, transparent),
+    inset 0 0 12px color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 10%, transparent);
+}
+html[data-site-skin="neon"]:not([data-high-contrast]) .primary {
+  box-shadow: 0 0 20px color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 48%, transparent);
+}
+
+/* Skin: Soft Pill (Extra-round 28px pillowy cloud surfaces) */
+html[data-site-skin="soft"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .room-panel, .room-sidebar
+) {
+  border-radius: 28px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08);
+}
+html[data-site-skin="soft"]:not([data-high-contrast]) :is(.primary, .tool-button, .workspace-control) {
+  border-radius: 999px;
+}
+
+/* Skin: Comic / Bold (Chunky high-contrast borders + offset graphic shadows) */
+html[data-site-skin="comic"]:not([data-high-contrast]) :is(
+  .subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter, .room-panel
+) {
+  border: 2.5px solid var(--text, #141418);
+  box-shadow: 5px 5px 0 var(--text, #141418);
+  border-radius: 14px;
+}
+html[data-site-skin="comic"]:not([data-high-contrast]) :is(.primary, .tool-button) {
+  border: 2px solid var(--text, #141418);
+  box-shadow: 3px 3px 0 var(--text, #141418);
+}
+
+/* Custom Card Corner Override */
+html[data-site-radius="sharp"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter) {
+  border-radius: 2px;
+}
+html[data-site-radius="round"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .usage-meter) {
+  border-radius: 28px;
+}
+
+/* ==========================================================================
+   5 CUSTOM ANIMATION STYLES (calm | bouncy | floating | glow | off)
+   ========================================================================== */
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@keyframes accent-glow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 38%, transparent); }
+  50% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--theme-accent, var(--purple, #2653c7)) 0%, transparent); }
+}
+
+/* Bouncy spring hover & click feel */
+html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.subject-card, .primary, .tool-button, .workspace-control) {
+  transition: transform .28s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s ease, background-color .16s ease;
+}
+html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.subject-card):hover {
+  transform: translateY(-7px) scale(1.02);
+}
+html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.primary, .tool-button, .workspace-control):hover {
+  transform: translateY(-2px) scale(1.03);
+}
+html[data-site-motion="bouncy"]:not([data-reduced-motion]) :is(.primary, .tool-button, .workspace-control):active {
+  transform: scale(0.95);
+}
+
+/* Gentle soothing floating motion */
+
+/* Soft breathing glow pulse on primary buttons */
+html[data-site-motion="glow"]:not([data-reduced-motion]) .primary {
+  animation: accent-glow-pulse 2.8s ease-in-out infinite;
+}
+
+/* Off: stop all animations cleanly */
+html[data-site-motion="off"] *,
+html[data-site-motion="off"] *::before,
+html[data-site-motion="off"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-wallpaper-layer::before,
+  html[data-site-motion="glow"] .primary {
+    animation: none !important;
+  }
+  html[data-site-skin="arcade"] :is(.primary, .submit, .tool-button, .secondary, .game-button,
+    .game-link, .vote-btn, .download-link,
+    .workspace-control, .sensory-quick-btn,
+    .look-choice-card, .homepage-tab-btn, .downloads-filter-pill
+  ),
+  html[data-site-motion="bouncy"] :is(.subject-card, .primary, .tool-button, .workspace-control) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   Look Studio Tabbed Controls (Colors · Wallpaper · Skin & Motion · Layout)
+   ========================================================================== */
+.layout-picker-head { flex: none; }
+.look-studio-tabs {
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 46px;
+  padding: 6px 20px 0;
+  border-bottom: 1px solid var(--line, #dbe2f0);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.look-studio-tabs::-webkit-scrollbar { display: none; }
+.look-studio-tab {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px 10px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted, #525d75);
+  font-size: .88rem;
+  font-weight: 740;
+  line-height: 1.2;
+  transition: color .15s ease, border-color .15s ease;
+}
+.look-studio-tab:hover { color: var(--text, #182032); }
+.look-studio-tab[aria-selected="true"] {
+  color: var(--theme-surface-link, var(--purple, #2855c7));
+  border-bottom-color: var(--theme-accent, var(--purple, #2855c7));
+}
+
+/* Keep all top Settings header controls visually unified across light & dark themes */
+.site-header-tools :is(button, select),
+.site-header .preferences summary {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--theme-surface-ink, var(--text, #182032));
+  font-size: .86rem;
+  font-weight: 680;
+}
+.site-header-tools .header-device-pill {
+  border-color: transparent;
+  background: transparent;
+  padding: 2px 6px;
+}
+
+.look-panel { display: grid; gap: 18px; }
+.look-panel[hidden] { display: none !important; }
+
+.look-choice-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(138px, 100%), 1fr));
+  gap: 9px;
+}
+.look-choice-card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+  color: var(--text, #182032);
+  text-align: start;
+  font-size: .84rem;
+  font-weight: 720;
+  transition: transform .16s ease, border-color .16s ease;
+}
+.look-choice-card:hover { transform: translateY(-2px); border-color: var(--theme-accent, var(--purple, #2653c7)); }
+.look-choice-card[aria-pressed="true"] {
+  background: var(--theme-accent, var(--purple, #2653c7));
+  border-color: var(--theme-accent, var(--purple, #2653c7));
+  color: var(--theme-accent-ink, #ffffff);
+}
+.look-choice-card small { font-size: .74rem; font-weight: 560; opacity: .85; line-height: 1.3; }
+
+.wallpaper-preview-box {
+  height: 38px;
+  border-radius: 9px;
+  border: 1px solid rgba(128, 128, 148, 0.28);
+  background-color: var(--theme-canvas, #f6f8fc);
+}
+.wallpaper-preview-box[data-wp="living"] { background: linear-gradient(#2f86e8, #bfe6ff 55%, #58b84e 56%, #3f9e4d); }
+.wallpaper-preview-box[data-wp="dots"] {
+  background-image: radial-gradient(var(--theme-accent, #2653c7) 1.5px, transparent 1.6px);
+  background-size: 10px 10px;
+}
+.wallpaper-preview-box[data-wp="arcade-grid"] {
+  background-color: #10152a;
+  background-image:
+    linear-gradient(rgba(56, 232, 255, 0.34) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 232, 255, 0.34) 1px, transparent 1px);
+  background-size: 10px 10px;
+}
+.wallpaper-preview-box[data-wp="scanlines"] {
+  background-color: #171c32;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 3px, rgba(255, 255, 255, 0.16) 3px 4px);
+}
+.wallpaper-preview-box[data-wp="grid"] {
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--theme-accent, #2653c7) 30%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--theme-accent, #2653c7) 30%, transparent) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+.wallpaper-preview-box[data-wp="stripes"] {
+  background-image: repeating-linear-gradient(-45deg, transparent 0 8px, color-mix(in srgb, var(--theme-accent, #2653c7) 25%, transparent) 8px 13px);
+}
+.wallpaper-preview-box[data-wp="waves"] {
+  background-image:
+    radial-gradient(circle at 20% 30%, color-mix(in srgb, var(--theme-accent, #2653c7) 45%, transparent), transparent 60%),
+    radial-gradient(circle at 80% 75%, color-mix(in srgb, var(--theme-secondary, #c75b39) 45%, transparent), transparent 60%);
+}
+.wallpaper-preview-box[data-wp="stars"] {
+  background-color: #131624;
+  background-image:
+    radial-gradient(2px 2px at 18% 35%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 46% 65%, #a8c7ff, transparent),
+    radial-gradient(2px 2px at 78% 28%, #ffe38f, transparent),
+    radial-gradient(1.5px 1.5px at 66% 74%, #fff, transparent);
+}
+.wallpaper-preview-box[data-wp="aurora"] {
+  background-image: linear-gradient(135deg,
+    color-mix(in srgb, var(--theme-accent, #2653c7) 55%, transparent),
+    color-mix(in srgb, var(--theme-secondary, #1f6e48) 50%, transparent));
+}
+
+.look-upload-box {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1.5px dashed var(--line, #cbd5e6);
+  background: var(--theme-tint, #eef2fa);
+}
+.look-upload-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.look-sliders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+.look-slider-label {
+  display: grid;
+  gap: 4px;
+  font-size: .82rem;
+  font-weight: 700;
+}
+.look-slider-label input[type="range"] { width: 100%; }
+
+.custom-color-builder {
+  display: grid;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1px solid var(--line, #dbe2f0);
+  background: var(--theme-tint, #eef2fa);
+}
+.custom-color-pickers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px;
+}
+.custom-color-pickers label {
+  display: grid;
+  gap: 4px;
+  font-size: .78rem;
+  font-weight: 700;
+}
+.custom-color-pickers input[type="color"] {
+  width: 100%;
+  height: 36px;
+  padding: 2px;
+  border-radius: 9px;
+  border: 1px solid var(--line, #cbd5e6);
+  background: var(--theme-surface, #ffffff);
+  cursor: pointer;
+}
+.look-status {
+  margin: 0;
+  font-size: .82rem;
+  color: var(--muted, #525d75);
+}
+.look-status:empty { display: none; }

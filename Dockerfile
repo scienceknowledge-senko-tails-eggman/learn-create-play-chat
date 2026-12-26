@@ -35,10 +35,10 @@ RUN curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 --m
     && useradd --system --uid 10001 --user-group --no-create-home learnapp \
     && mkdir -p /data && chown 10001:10001 /data
 COPY --from=browser_modules /build/node_modules/three/build/three.core.js /build/node_modules/three/build/three.module.js ./node_modules/three/build/
-COPY pillars ./pillars
+COPY site ./site
 COPY prototype ./prototype
-COPY tools/start_hosted.py tools/database_snapshots.py tools/pillar_paths.py ./tools/
-RUN chmod -R a+rX /app/pillars /app/prototype /app/community /app/tools
+COPY tools/start_hosted.py tools/database_snapshots.py tools/site_folders.py ./tools/
+RUN chmod -R a+rX /app/site /app/prototype /app/community /app/tools
 
 # Keep the large model in the final filesystem layer.
 RUN curl --proto '=https' --proto-redir '=https' --fail --location --retry 3 \

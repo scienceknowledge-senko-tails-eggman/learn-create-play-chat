@@ -1,13 +1,13 @@
 /*
  * Tests — Color Clash
  * What it does: Checks the Color Clash rules, and plays online matches between pretend friends.
- * Branch: pillar/play (merges to main)
- * Connects to: ../pillars/play/games/color-clash-rules.js, ../pillars/play/color-clash-room.js
+ * Branch: main
+ * Connects to: ../site/games/games/color-clash-rules.js, ../site/games/color-clash-room.js
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cardFits, computerMove, createColorClash, fullDeck, playableCards } from '../pillars/play/games/color-clash-rules.js';
-import { createColorClashRoom, validView } from '../pillars/play/color-clash-room.js';
+import { cardFits, computerMove, createColorClash, fullDeck, playableCards } from '../site/games/games/color-clash-rules.js';
+import { createColorClashRoom, validView } from '../site/games/color-clash-room.js';
 
 const seedFor = (number) => number.toString(16).padStart(12, '0');
 const makeMove = (game, seat, { kind, card, color }) => (kind === 'play' ? game.play(seat, card, color) : game[kind](seat));

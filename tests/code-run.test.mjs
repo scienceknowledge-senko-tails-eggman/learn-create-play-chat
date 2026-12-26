@@ -1,8 +1,8 @@
 /*
- * Create Pillar — Code runner tests
+ * Workshop — Code runner tests
  * What it does: Runs JavaScript programs in a pretend worker to check timers, promises, Stop and endless printing.
- * Branch: pillar/create (merges to main)
- * Connects to: pillars/create/code-run.js, pillars/create/python-worker.js
+ * Branch: main
+ * Connects to: site/workshop/code-run.js, site/workshop/python-worker.js
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -40,7 +40,7 @@ const realAddress = [URL.createObjectURL, URL.revokeObjectURL];
 URL.createObjectURL = blob => blob;
 URL.revokeObjectURL = () => {};
 test.after(() => { [URL.createObjectURL, URL.revokeObjectURL] = realAddress; });
-const { runCode } = await import('../pillars/create/code-run.js');
+const { runCode } = await import('../site/workshop/code-run.js');
 
 function run(code, afterStart = () => {}) {
   workers = [];
@@ -86,13 +86,13 @@ test('a program that prints a lot waits between groups and loses no lines', asyn
 });
 
 test('Python runs as the main program and shows text without a line ending', () => {
-  const source = readFileSync(new URL('../pillars/create/python-worker.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../site/workshop/python-worker.js', import.meta.url), 'utf8');
   assert.match(source, /namespace\.set\('__name__', '__main__'\)/);
   assert.match(source, /\.finally\(\(\) => python\.runPython\('_lcpc_show_unfinished_lines\(\)'\)\)/);
 });
 
 test('debug builds capture arguments and locals without changing branches or output', async () => {
-  const { compileScript } = await import('../pillars/create/code-compiler.mjs');
+  const { compileScript } = await import('../site/workshop/code-compiler.mjs');
   const { code, hook } = compileScript(`let score = 3
 function add(points) {
   if (points) score += points
@@ -114,7 +114,7 @@ add(4)`, true);
 });
 
 test('debug previews show lists and plain objects without calling getters, and name top-level frames main', async () => {
-  const { compileScript } = await import('../pillars/create/code-compiler.mjs');
+  const { compileScript } = await import('../site/workshop/code-compiler.mjs');
   const { code, hook } = compileScript(`let touched = 0;
 const scores = [10, 20, 30];
 const hero = { hp: 5, name: "Robin" };
@@ -133,6 +133,6 @@ print(touched);`, true);
   assert.equal(values.get('hero'), '{hp: 5, name: "Robin"}');
 
   // Verify the Chrome top-level stack frame format ("at blob:...") maps to "main", not "at".
-  const source = readFileSync(new URL('../pillars/create/code-run.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../site/workshop/code-run.js', import.meta.url), 'utf8');
   assert.match(source, /replace\(\/\^at\\\\b\\\\s\*\/, ''\)/);
 });

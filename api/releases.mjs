@@ -1,8 +1,8 @@
 /*
- * Home Pillar — Native app downloads address
+ * Home — Native app downloads address
  * What it does: Gives the newest app files from GitHub, so people can download them without leaving this site.
  * Branch: main
- * Connects to: ./_releases.mjs, pillars/home/downloads.js
+ * Connects to: ./_releases.mjs, site/home/downloads.js
  */
 import {
   GITHUB_OWNER,

@@ -1,8 +1,8 @@
 """
-Home Pillar — Personal home pages
+Home — Personal home pages
 What it does: Saves home page layouts, invite links, and the layouts people share.
 Branch: main
-Connects to: server.py, pillars/home/homepage-customizer.js
+Connects to: server.py, site/home/homepage-customizer.js
 """
 import json
 import re

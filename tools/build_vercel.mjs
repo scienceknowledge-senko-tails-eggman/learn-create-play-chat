@@ -10,7 +10,7 @@ import { build, transform } from 'esbuild';
 import { bundleSite } from './bundle_site.mjs';
 
 await build({
-  entryPoints: ['pillars/create/cli.mjs'],
+  entryPoints: ['site/workshop/cli.mjs'],
   outfile: 'dist/cli.mjs',
   bundle: true,
   format: 'esm',

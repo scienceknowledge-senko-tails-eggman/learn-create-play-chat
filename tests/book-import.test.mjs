@@ -2,11 +2,11 @@
  * Tests — Book import safety
  * What it does: Verifies book imports return plain-English errors on broken JSON files.
  * Branch: main
- * Connects to: pillars/learn/book-import.js
+ * Connects to: site/explore/book-import.js
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { importBook } from '../pillars/learn/book-import.js';
+import { importBook } from '../site/explore/book-import.js';
 
 function fakeFile(name, content) {
   return {

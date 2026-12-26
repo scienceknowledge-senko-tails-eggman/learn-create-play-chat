@@ -1,8 +1,8 @@
 """
-Create Pillar — Theme Library
+Workshop — Theme Library
 What it does: Saves private themes, invite links, and the public theme gallery.
-Branch: pillar/create (merges to main)
-Connects to: server.py, pillars/create/theme-library.js
+Branch: main
+Connects to: server.py, site/workshop/theme-library.js
 """
 
 import re

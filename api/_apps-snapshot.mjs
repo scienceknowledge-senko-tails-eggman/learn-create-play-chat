@@ -1,7 +1,7 @@
 /*
- * Create Pillar — Saved image for Cloud Apps
+ * Workshop — Saved image for Cloud Apps
  * What it does: Names the ready-made computer image that Cloud Apps starts from.
- * Branch: pillar/create (merges to main)
+ * Branch: main
  * Connects to: ./launch.mjs, deploy/apps/README.md
  */
 // The Windows and Android image is also the starting point for the Linux desktop.

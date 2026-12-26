@@ -40,12 +40,12 @@ class CloudAppsStreamTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             stream.desktop_command("linux-unknown")
 
-    def test_cloud_apps_belong_to_create_with_the_existing_editor(self):
+    def test_cloud_apps_belong_to_the_workshop_with_the_existing_editor(self):
         import json
-        manifest = json.loads((ROOT / "pillars/pillars.json").read_text())["pillars"]
-        self.assertIn("computer.html", manifest["create"]["pages"])
-        self.assertNotIn("computer.html", manifest["chat"]["pages"])
-        page = (ROOT / "pillars/create/computer.html").read_text()
+        manifest = json.loads((ROOT / "site/folders.json").read_text())["folders"]
+        self.assertIn("computer.html", manifest["workshop"]["pages"])
+        self.assertNotIn("computer.html", manifest["rooms"]["pages"])
+        page = (ROOT / "site/workshop/computer.html").read_text()
         self.assertIn('value="linux-desktop"', page)
         self.assertIn('data-workspace-view="both"', page)
         self.assertIn('id="cloud-editor"', page)

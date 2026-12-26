@@ -1,8 +1,8 @@
 /*
  * Tests — Languages and religion
  * What it does: Checks that every word, tradition and translation is complete, and that the learning games are fair.
- * Branch: pillar/learn (merges to main)
- * Connects to: ../pillars/learn/language-practice.json, ../pillars/learn/religions.json, ../pillars/learn/learning-games.js
+ * Branch: main
+ * Connects to: ../site/explore/language-practice.json, ../site/explore/religions.json, ../site/explore/learning-games.js
  */
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,8 +15,8 @@ function pretendBrowser() {
 }
 
 const readData = async (path) => JSON.parse(await readFile(path, 'utf8'));
-const course = await readData('pillars/learn/language-practice.json');
-const library = await readData('pillars/learn/religions.json');
+const course = await readData('site/explore/language-practice.json');
+const library = await readData('site/explore/religions.json');
 const allWords = course.units.flatMap((unit) => unit.words);
 const TRANSLATED = ['ar', 'es', 'fr', 'hi', 'pt', 'zh'];
 

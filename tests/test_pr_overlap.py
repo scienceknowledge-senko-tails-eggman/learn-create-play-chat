@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import check_pr_overlap as overlap  # noqa: E402
 from check_pr_overlap import Change, OpenPull  # noqa: E402
 
-CHESS = {"pillars/play/games/chess.js": "1", "tests/chess.test.mjs": "2"}
+CHESS = {"site/games/games/chess.js": "1", "tests/chess.test.mjs": "2"}
 
 
 def choices(change, *pulls):
@@ -21,7 +21,7 @@ def choices(change, *pulls):
 
 class PullOverlapTests(unittest.TestCase):
     def test_the_same_files_mean_update_wait_or_duplicate(self):
-        mine = Change("Add chess clocks", "mine", {**CHESS, "pillars/play/games/chess.js": "9"})
+        mine = Change("Add chess clocks", "mine", {**CHESS, "site/games/games/chess.js": "9"})
         for state, expected in (("open", "update"), ("voting", "wait"), ("approved", "wait")):
             with self.subTest(state=state):
                 self.assertEqual(choices(mine, OpenPull(5, "Chess", "other", CHESS, state)), [(expected, 5)])
@@ -29,17 +29,17 @@ class PullOverlapTests(unittest.TestCase):
         self.assertEqual(choices(copy, OpenPull(5, "Chess", "other", CHESS, "approved")), [("duplicate", 5)])
 
     def test_other_files_mean_a_separate_pull_request(self):
-        mine = Change("Translate the lesson list", "mine", {"pillars/learn/lessons.js": "1", "prototype/i18n/es.json": "2"})
+        mine = Change("Translate the lesson list", "mine", {"site/explore/lessons.js": "1", "prototype/i18n/es.json": "2"})
         other = OpenPull(5, "Chess", "other", {**CHESS, "prototype/i18n/es.json": "3"}, "open")
         self.assertEqual(choices(mine, other), [("separate", 5)])
 
     def test_alike_titles_with_other_files_ask_for_a_look(self):
-        mine = Change("Faster chess computer moves", "mine", {"pillars/play/games/chess-ai.js": "1"})
+        mine = Change("Faster chess computer moves", "mine", {"site/games/games/chess-ai.js": "1"})
         self.assertEqual(choices(mine, OpenPull(5, "Make chess computer moves faster", "other", CHESS, "open")), [("look", 5)])
 
     def test_the_most_important_advice_comes_first(self):
         mine = Change("Chess", "mine", dict(CHESS))
-        others = [OpenPull(1, "Radio", "a", {"pillars/chat/radio.js": "1"}, "open"),
+        others = [OpenPull(1, "Radio", "a", {"site/rooms/radio.js": "1"}, "open"),
                   OpenPull(2, "Clock", "b", {**CHESS, "x.js": "1"}, "open"), OpenPull(3, "Chess", "c", CHESS, "open")]
         self.assertEqual(choices(mine, *others), [("duplicate", 3), ("update", 2), ("separate", 1)])
 

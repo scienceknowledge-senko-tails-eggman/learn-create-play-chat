@@ -8,7 +8,7 @@ test('motion is reduced by any of the three settings', async () => {
   let deviceAsksForLessMotion = false;
   globalThis.document = { documentElement: html };
   globalThis.matchMedia = () => ({ matches: deviceAsksForLessMotion });
-  const { motionIsReduced } = await import('../pillars/shared/motion.js');
+  const { motionIsReduced } = await import('../site/shared/motion.js');
 
   assert.equal(motionIsReduced(), false);
   attributes.add('data-reduced-motion');
