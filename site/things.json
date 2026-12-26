@@ -9,6 +9,7 @@
   },
   "things": [
     { "address": "atlas.html", "icon": "atlas", "folder": "atlas", "tags": ["calm", "world"] },
+    { "address": "ai.html", "icon": "ai", "folder": "explore", "tags": ["calm", "world"] },
     { "address": "sessions.html", "icon": "explore", "folder": "explore", "tags": ["world", "people"] },
     { "address": "study.html", "icon": "study", "folder": "explore", "tags": ["calm", "make"] },
     { "address": "uploads.html", "icon": "languages", "folder": "explore", "tags": ["calm", "world"] },

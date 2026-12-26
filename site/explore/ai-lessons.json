@@ -1,0 +1,597 @@
+{
+ "layers": [
+  {
+   "id": "place",
+   "picture": "🏠",
+   "name": "Where it runs",
+   "term": "Cloud or local",
+   "kitchen": "Eating out, or cooking at home.",
+   "what": "Cloud means the AI runs on big computers of a company, and you need internet. Local means it runs on your own computer.",
+   "good": "Cloud is stronger and easier. Local is private and has no monthly bill.",
+   "question": "Does it still work without internet? Then it is local.",
+   "examples": "☁️ ChatGPT, Claude · 🏠 LM Studio, Ollama"
+  },
+  {
+   "id": "brain",
+   "picture": "🧠",
+   "name": "The brain",
+   "term": "Model",
+   "kitchen": "The cook.",
+   "what": "This is the part that understands and writes. Each company makes a strong, a medium and a small one.",
+   "good": "You never use a brain alone. You always reach it through an app.",
+   "question": "Does the name have a number, like GPT-6.3 or Opus 5.6? Then it is mostly a brain.",
+   "examples": "GPT-6.3 Astra, Claude Opus 5.6, Gemini 4 Carbon"
+  },
+  {
+   "id": "app",
+   "picture": "💬",
+   "name": "App of one company",
+   "term": "Chat app. Everything around a brain is called the harness.",
+   "kitchen": "A restaurant with its own cooks.",
+   "what": "The app gives the brain a screen, a memory and tools, like web search. That is why the same brain can feel different in another app.",
+   "good": "The easiest place to start. Most have a free plan.",
+   "question": "Do all brains inside come from one company? Then it is this layer.",
+   "examples": "ChatGPT, Claude, Gemini, Suno"
+  },
+  {
+   "id": "hub",
+   "picture": "🏬",
+   "name": "App with many brains",
+   "term": "Multi-model platform",
+   "kitchen": "A food court: one table, many restaurants.",
+   "what": "One account and one bill for brains from many companies. You often pay with credits, and each brain uses a different amount.",
+   "good": "Good for trying and comparing. Not needed when one app is enough for you.",
+   "question": "Can you choose between brains from different companies? Then it is this layer.",
+   "examples": "ChatLLM by Abacus, Higgsfield, Poe"
+  },
+  {
+   "id": "helper",
+   "picture": "🛠️",
+   "name": "Helper that does the work",
+   "term": "Agent, or agent harness",
+   "kitchen": "A cook who also shops and cleans up.",
+   "what": "You give it a goal. It makes its own steps, uses files and apps, and comes back with a result.",
+   "good": "Saves the most time, but it can also make mistakes in real files. Always check its work.",
+   "question": "Does it change files, send things or build something? Then it is a helper.",
+   "examples": "Claude Code, Codex, Zapier"
+  }
+ ],
+ "settings": [
+  {
+   "id": "rules",
+   "picture": "📌",
+   "name": "Standing rules",
+   "term": "Custom instructions or system prompt",
+   "need": "everyone",
+   "kitchen": "The note on the fridge: no nuts, small portions.",
+   "what": "You write your rules once. The AI follows them in every chat.",
+   "levels": [
+    {
+     "name": "No rules",
+     "example": "You get a long, general answer with many choices."
+    },
+    {
+     "name": "One rule",
+     "example": "Use short sentences."
+    },
+    {
+     "name": "Clear rules",
+     "example": "Use short sentences. Give me one step at a time. Tell me how many minutes each step takes."
+    }
+   ],
+   "tip": "Start with this one. It helps the most when long texts are tiring."
+  },
+  {
+   "id": "effort",
+   "picture": "🤔",
+   "name": "How long it thinks",
+   "term": "Reasoning effort or thinking",
+   "need": "sometimes",
+   "kitchen": "A quick sandwich, or a slow stew.",
+   "what": "More thinking gives better answers to hard questions. It is slower and uses more of your limit.",
+   "levels": [
+    {
+     "name": "Low",
+     "example": "Translate this sentence."
+    },
+    {
+     "name": "Medium",
+     "example": "Plan my week with these 6 tasks."
+    },
+    {
+     "name": "High",
+     "example": "Find the mistake in this long contract."
+    }
+   ],
+   "tip": "Keep it on medium. Go higher only when an answer is wrong."
+  },
+  {
+   "id": "tokens",
+   "picture": "🧩",
+   "name": "Pieces of words",
+   "term": "Token",
+   "need": "sometimes",
+   "kitchen": "Food that you pay for by weight.",
+   "what": "AI cuts text into small pieces. 100 pieces are about 75 English words. Your question counts, and the answer counts too.",
+   "levels": [
+    {
+     "name": "A message",
+     "example": "10 words are about 13 pieces."
+    },
+    {
+     "name": "A page",
+     "example": "500 words are about 700 pieces."
+    },
+    {
+     "name": "A book",
+     "example": "300 pages are about 200,000 pieces."
+    }
+   ],
+   "tip": "With a monthly plan you do not have to count. It only matters when you pay for every use."
+  },
+  {
+   "id": "memory",
+   "picture": "🪑",
+   "name": "How much it keeps in mind",
+   "term": "Context window",
+   "need": "sometimes",
+   "kitchen": "The kitchen table. When it is full, the oldest things fall off.",
+   "what": "This is how much text the AI can look at in one chat, together with its own answers.",
+   "levels": [
+    {
+     "name": "Small",
+     "example": "2,000 pieces, about 3 pages. It soon forgets how the chat began."
+    },
+    {
+     "name": "Medium",
+     "example": "128,000 pieces, about 200 pages. Enough for a long report."
+    },
+    {
+     "name": "Large",
+     "example": "1 million pieces, about 1,500 pages. Enough for several books."
+    }
+   ],
+   "tip": "Does the AI forget things? Ask for a short summary, open a new chat and paste it there."
+  },
+  {
+   "id": "temperature",
+   "picture": "🌡️",
+   "name": "Safe or surprising",
+   "term": "Temperature",
+   "need": "experts",
+   "kitchen": "How freely the cook changes the recipe.",
+   "what": "A low number gives nearly the same answer every time. A high number gives new and sometimes strange answers.",
+   "levels": [
+    {
+     "name": "Low, 0.2",
+     "example": "A name for a small café: The Coffee House"
+    },
+    {
+     "name": "Medium, 0.7",
+     "example": "A name for a small café: Morning Cup"
+    },
+    {
+     "name": "High, 1.2",
+     "example": "A name for a small café: The Sleepy Teaspoon"
+    }
+   ],
+   "tip": "Low for facts, high for ideas. Many new brains, like Gemini 4, ignore this setting. It still works with brains on your own computer."
+  },
+  {
+   "id": "choice",
+   "picture": "🎯",
+   "name": "How many words it may choose from",
+   "term": "Top-p and top-k",
+   "need": "experts",
+   "kitchen": "How many jars the cook may open.",
+   "what": "Before each word, the AI makes a list of words that fit. This setting makes that list shorter or longer.",
+   "levels": [
+    {
+     "name": "Short list",
+     "example": "The sky is blue."
+    },
+    {
+     "name": "Medium list",
+     "example": "The sky is clear."
+    },
+    {
+     "name": "Long list",
+     "example": "The sky is wide awake."
+    }
+   ],
+   "tip": "Leave it as it is. If you want to change something, change only the temperature."
+  },
+  {
+   "id": "length",
+   "picture": "📏",
+   "name": "How long the answer may be",
+   "term": "Max tokens",
+   "need": "experts",
+   "kitchen": "The size of the plate.",
+   "what": "This is a hard limit. The AI does not write shorter, it is simply cut off.",
+   "levels": [
+    {
+     "name": "Too small",
+     "example": "First you wash the rice, then you put it in a pan with"
+    },
+    {
+     "name": "Enough",
+     "example": "First you wash the rice, then you cook it for 12 minutes."
+    },
+    {
+     "name": "Very big",
+     "example": "The answer can be long, and it can cost more."
+    }
+   ],
+   "tip": "Do you want a short answer? Write: Answer in 3 sentences. That works better than this limit."
+  },
+  {
+   "id": "size",
+   "picture": "⚖️",
+   "name": "How big the brain is",
+   "term": "Parameters (B) and gigabytes (GB)",
+   "need": "home",
+   "kitchen": "A small cookbook, or a whole library.",
+   "what": "A bigger brain knows more, but it needs a stronger computer. The letter B means billion.",
+   "levels": [
+    {
+     "name": "Small, 3B",
+     "example": "A 2 GB download. It works on most computers. Good for short texts."
+    },
+    {
+     "name": "Medium, 12B",
+     "example": "An 8 GB download. For computers with 16 GB of memory."
+    },
+    {
+     "name": "Big, 35B",
+     "example": "A 37 GB download. Only for very strong computers."
+    }
+   ],
+   "tip": "Choose a brain that is smaller than half of the memory of your computer."
+  }
+ ],
+ "plans": [
+  {
+   "id": "first",
+   "area": "personal",
+   "picture": "🌱",
+   "name": "My first chat",
+   "about": "For your very first time. You cannot break anything.",
+   "steps": [
+    {
+     "name": "Open the app",
+     "minutes": 3,
+     "effort": 1,
+     "why": "This is the start. You need nothing before it.",
+     "do": [
+      "Open the website of one AI, like ChatGPT, Claude or Gemini.",
+      "Choose the free plan.",
+      "Sign in, or make an account with your email address."
+     ],
+     "done": "You see an empty box where you can type."
+    },
+    {
+     "name": "Ask one small question",
+     "minutes": 3,
+     "effort": 1,
+     "why": "The empty box is ready. Now you use it once.",
+     "do": [
+      "Think of one small question, like: What can I cook with eggs and rice?",
+      "Type it in the box.",
+      "Press Enter and wait for the answer."
+     ],
+     "done": "There is an answer on your screen."
+    },
+    {
+     "name": "Make the answer fit you",
+     "minutes": 4,
+     "effort": 1,
+     "why": "The first answer is often too long. Now you shape it.",
+     "do": [
+      "Type: Make it shorter.",
+      "Type: Use simple words and short steps.",
+      "Type: Ask me one question at a time."
+     ],
+     "done": "The answer is easy for you to read."
+    },
+    {
+     "name": "Check it and keep it",
+     "minutes": 4,
+     "effort": 2,
+     "why": "A clear answer can still be wrong. So you check one thing.",
+     "do": [
+      "Choose one fact from the answer.",
+      "Search for it on a website you trust.",
+      "Give the chat a name, so you find it again."
+     ],
+     "done": "You checked one thing yourself."
+    }
+   ]
+  },
+  {
+   "id": "message",
+   "area": "personal",
+   "picture": "✉️",
+   "name": "Write a difficult message",
+   "about": "From rough notes to a message you dare to send.",
+   "steps": [
+    {
+     "name": "Make three short notes",
+     "minutes": 3,
+     "effort": 1,
+     "why": "You only need rough words. The AI makes them tidy later.",
+     "do": [
+      "Write down who gets the message.",
+      "Write down the one thing you want.",
+      "Write down how it should sound: friendly, short or serious."
+     ],
+     "done": "You have three short notes."
+    },
+    {
+     "name": "Let the AI write it",
+     "minutes": 3,
+     "effort": 1,
+     "why": "Your three notes are the recipe for the AI.",
+     "do": [
+      "Open a new chat.",
+      "Type: Write a short message from these notes. Then add your notes.",
+      "Leave out private things, like passwords and full names."
+     ],
+     "done": "You have a first version."
+    },
+    {
+     "name": "Make it yours",
+     "minutes": 5,
+     "effort": 2,
+     "why": "The first version may sound like a machine. Now you change that.",
+     "do": [
+      "Read it aloud once.",
+      "Change one sentence into your own words.",
+      "Type: Is anything unclear or rude?"
+     ],
+     "done": "You would really say it like this."
+    },
+    {
+     "name": "Send it, or let it rest",
+     "minutes": 2,
+     "effort": 1,
+     "why": "The message is ready. Sending is its own step, and it can wait.",
+     "do": [
+      "Copy the message.",
+      "Paste it where you want to send it.",
+      "Send it now, or save it and look again tomorrow."
+     ],
+     "done": "It is sent or saved."
+    }
+   ]
+  },
+  {
+   "id": "day",
+   "area": "personal",
+   "picture": "🔋",
+   "name": "Plan a day with little energy",
+   "about": "Three tasks, tiny steps and real breaks.",
+   "steps": [
+    {
+     "name": "Empty your head",
+     "minutes": 4,
+     "effort": 1,
+     "why": "First everything comes out. Sorting comes later.",
+     "do": [
+      "Type everything you have to do, in any order.",
+      "Do not fix spelling mistakes.",
+      "Add one thing that gives you energy."
+     ],
+     "done": "Your tasks are on the screen, not in your head."
+    },
+    {
+     "name": "Let the AI sort",
+     "minutes": 2,
+     "effort": 1,
+     "why": "Your list is still messy. Now it gets an order.",
+     "do": [
+      "Type: Choose the 3 most important ones.",
+      "Type: Split each one into steps of 5 minutes.",
+      "Type: Put a break between them."
+     ],
+     "done": "You see 3 tasks with tiny steps."
+    },
+    {
+     "name": "Make the plan real",
+     "minutes": 3,
+     "effort": 2,
+     "why": "The AI does not know your day. You do.",
+     "do": [
+      "Take one thing out.",
+      "Move the hardest task to your best time of the day.",
+      "Set one alarm for the first step."
+     ],
+     "done": "There is empty space in your plan."
+    },
+    {
+     "name": "Do only the first step",
+     "minutes": 5,
+     "effort": 2,
+     "why": "You do not need the whole plan now. Only its first tiny step.",
+     "do": [
+      "Do the first step for 5 minutes.",
+      "Stop and take a break.",
+      "Tell the AI: Step 1 is finished. What is next?"
+     ],
+     "done": "One step is really finished."
+    }
+   ]
+  },
+  {
+   "id": "money",
+   "area": "personal",
+   "picture": "💶",
+   "name": "Choose a paid plan, or none",
+   "about": "So you only pay for what you really use.",
+   "steps": [
+    {
+     "name": "Look at what you use",
+     "minutes": 5,
+     "effort": 1,
+     "why": "First you look at what you need. Prices come later.",
+     "do": [
+      "Write down what you used AI for this week.",
+      "Count how often the free plan stopped you.",
+      "It never stopped you? Then stay free. You are finished."
+     ],
+     "done": "You know if you need to pay at all."
+    },
+    {
+     "name": "Choose two names",
+     "minutes": 4,
+     "effort": 1,
+     "why": "You know what you need. Now you look for apps that do it.",
+     "do": [
+      "Choose the one thing you do most.",
+      "Open Compare on this page and choose it there.",
+      "Write down two names, not more."
+     ],
+     "done": "You have two names."
+    },
+    {
+     "name": "Test both for free",
+     "minutes": 10,
+     "effort": 2,
+     "why": "Two names are few enough to test.",
+     "do": [
+      "Ask both exactly the same question.",
+      "Write down which answer was easier to understand.",
+      "Write down which app felt calmer."
+     ],
+     "done": "You have one favourite."
+    },
+    {
+     "name": "Pay for one month only",
+     "minutes": 5,
+     "effort": 2,
+     "why": "One month is long enough to see if it helps.",
+     "do": [
+      "Choose to pay each month, not for a whole year.",
+      "Put a reminder in your calendar, 3 days before you pay again.",
+      "Add it to My costs on this page."
+     ],
+     "done": "You know the day when you decide again."
+    }
+   ]
+  },
+  {
+   "id": "home",
+   "area": "personal",
+   "picture": "🏠",
+   "name": "AI on my own computer",
+   "about": "Private and without internet. This is the hardest plan here.",
+   "steps": [
+    {
+     "name": "Look at your computer",
+     "minutes": 5,
+     "effort": 2,
+     "why": "The memory of your computer decides what is possible.",
+     "do": [
+      "Open the settings of your computer and look for About.",
+      "Find the word memory or RAM.",
+      "Write down the number. 8 GB is the least, 16 GB is better."
+     ],
+     "done": "You know your number."
+    },
+    {
+     "name": "Install the program",
+     "minutes": 10,
+     "effort": 2,
+     "why": "Your number is high enough. Now you need a place for the brain.",
+     "do": [
+      "Open lmstudio.ai or jan.ai.",
+      "Press Download and open the file.",
+      "Follow the questions. The suggested answers are fine."
+     ],
+     "done": "The program opens."
+    },
+    {
+     "name": "Download a small brain",
+     "minutes": 15,
+     "effort": 2,
+     "why": "The program is an empty kitchen. It still needs a cook.",
+     "do": [
+      "Search for Gemma in the program.",
+      "Choose a size that is smaller than half of your memory.",
+      "Press Download and do something else while you wait."
+     ],
+     "done": "The program says that the download is finished."
+    },
+    {
+     "name": "Ask without internet",
+     "minutes": 5,
+     "effort": 1,
+     "why": "Everything is on your computer now. So you can test it.",
+     "do": [
+      "Choose the brain that you downloaded.",
+      "Turn off the internet.",
+      "Ask one question."
+     ],
+     "done": "You get an answer, and nothing left your computer."
+    }
+   ]
+  },
+  {
+   "id": "work",
+   "area": "work",
+   "picture": "💼",
+   "name": "One small task at work",
+   "about": "Start this after a personal plan. One task, tested with real numbers.",
+   "steps": [
+    {
+     "name": "Choose one small task",
+     "minutes": 10,
+     "effort": 2,
+     "why": "You can chat with an AI already. Now you use that for work.",
+     "do": [
+      "Choose a task that comes back every week.",
+      "Choose one without secrets and without data of customers.",
+      "Write down how many minutes it takes you today."
+     ],
+     "done": "You have one task and one number."
+    },
+    {
+     "name": "Ask for the rules",
+     "minutes": 5,
+     "effort": 1,
+     "why": "You know the task. The rules come before the work.",
+     "do": [
+      "Ask the person who decides about AI at your work.",
+      "Look in the settings if your texts train the AI. Turn that off.",
+      "Write the rule down in one sentence."
+     ],
+     "done": "You know what is allowed."
+    },
+    {
+     "name": "Test it next to the old way",
+     "minutes": 20,
+     "effort": 3,
+     "why": "Now you can test. The old way stays, so nothing can go wrong.",
+     "do": [
+      "Give the AI one good example of the finished work.",
+      "Let it do one new piece.",
+      "Compare it with your own work, line by line."
+     ],
+     "done": "You have one result from the AI that you checked."
+    },
+    {
+     "name": "Count and decide",
+     "minutes": 10,
+     "effort": 2,
+     "why": "Now you have real numbers, not only a feeling.",
+     "do": [
+      "Write down the minutes with AI. Checking counts too.",
+      "Compare them with the minutes from the first step.",
+      "Faster and correct? Keep it. If not, stop without guilt."
+     ],
+     "done": "You decided with numbers."
+    }
+   ]
+  }
+ ]
+}

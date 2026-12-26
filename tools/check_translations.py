@@ -2,7 +2,7 @@
 Tools — Translation check
 What it does: Finds missing translations, broken {placeholders}, lost spaces, and English sentences left inside other languages.
 Branch: main
-Connects to: prototype/i18n/*.json, prototype/i18n/atlas/*.json, tests/test_translations.py, site/shared/i18n.js
+Connects to: prototype/i18n/*.json, prototype/i18n/atlas/*.json, prototype/i18n/ai/*.json, tests/test_translations.py, site/shared/i18n.js
 """
 import json
 import pathlib
@@ -11,8 +11,9 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "prototype" / "i18n"
-# World Atlas keeps its own words, so other pages do not have to download them.
+# World Atlas and the AI Guide keep their own words, so other pages do not have to download them.
 ATLAS_FOLDER = FOLDER / "atlas"
+AI_FOLDER = FOLDER / "ai"
 LANGUAGES = ("ar", "es", "fr", "hi", "pt", "zh")
 
 # Names and book titles stay in English in every language.
@@ -68,8 +69,10 @@ def find_problems(catalogs=None):
 
 
 if __name__ == "__main__":
-    atlas_catalogs = {language: load(language, ATLAS_FOLDER) for language in LANGUAGES}
-    found = find_problems() + [f"World Atlas, {problem}" for problem in find_problems(atlas_catalogs)]
+    found = find_problems()
+    for page, folder in (("World Atlas", ATLAS_FOLDER), ("AI Guide", AI_FOLDER)):
+        page_catalogs = {language: load(language, folder) for language in LANGUAGES}
+        found += [f"{page}, {problem}" for problem in find_problems(page_catalogs)]
     print("\n".join(found))
     print(f"{len(found)} translation problems")
     sys.exit(bool(found))

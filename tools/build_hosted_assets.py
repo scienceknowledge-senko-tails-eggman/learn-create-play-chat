@@ -28,6 +28,7 @@ TOOLS = {
     "youtube.html": ("YouTube", "Watch lesson videos, open YouTube links, and share a private viewing room."),
     "music.html": ("Listening Room", "Play music and share it live with friends in a private room."),
     "media.html": ("Workshop", "Make a game, 3D book, whiteboard, animation, video, picture, music, or article in one place, alone or together."),
+    "ai.html": ("AI Guide", "See what each AI does and costs, what the settings mean, and how to start in small steps."),
     "uploads.html": ("Languages & Religion", "Practice seven languages and explore the world religion library in one place."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Life in Play."),
@@ -67,8 +68,8 @@ NAV_LABELS = PUBLIC_PAGES | ATLAS | TOWN_SQUARE | GAME_NAV_LINKS
 THINGS_FILE = json.loads((ROOT / "site" / "things.json").read_text(encoding="utf-8"))
 THINGS = THINGS_FILE["things"]
 TAGS = THINGS_FILE["tags"]
-# The big button on the home page already opens the first thing, the World Atlas.
-STAR_THING = THINGS[0]
+# The big buttons on the home page already open the first two things: the World Atlas and the AI Guide.
+STAR_THINGS = THINGS[:2]
 # Pages without their own menu entry use the picture and colour of the thing they belong to.
 PART_OF = {
     "index.html": "index.html#town-square",
@@ -148,7 +149,7 @@ def fill_home(page):
     """Puts every thing and the ready-made pairs from things.json on the home page."""
     chips = "".join(f'<button type="button" class="chip" data-tag="{tag}" aria-pressed="false">{escape(label)}</button>'
                     for tag, label in TAGS.items())
-    wall = "\n".join(thing_link(thing, "./", "thing") for thing in THINGS if thing is not STAR_THING)
+    wall = "\n".join(thing_link(thing, "./", "thing") for thing in THINGS if thing not in STAR_THINGS)
     pairs = []
     for addresses in THINGS_FILE["pairs"]:
         first, second = (next(thing for thing in THINGS if thing["address"] == address) for address in addresses)
@@ -158,8 +159,10 @@ def fill_home(page):
             f'<span><span>{escape(NAV_LABELS[first["address"]][0])}</span> <span aria-hidden="true">+</span> '
             f'<span>{escape(NAV_LABELS[second["address"]][0])}</span></span></a>')
     page = page.replace("<!-- Tags -->", chips).replace("<!-- Things -->", wall).replace("<!-- Pairs -->", "\n".join(pairs))
-    star = f'{thing_attributes(STAR_THING)}>{place_icon(STAR_THING["icon"], "./")}'
-    return page.replace("data-star-thing>", star)
+    for thing in STAR_THINGS:
+        star = f'{thing_attributes(thing)}>{place_icon(thing["icon"], "./")}'
+        page = page.replace(f'data-star-thing="{thing["address"]}">', star)
+    return page
 
 
 def this_page_tab(name, prefix):
@@ -375,8 +378,8 @@ def build():
     for language in WATCH_LANGUAGES:
         (destination / watch_page_name(language)).write_text(render_watch(language), encoding="utf-8")
     add_discovery_files(destination)
-    # The words for every page, and the words World Atlas keeps for itself. Captions come from the CDN.
-    for folder in ("i18n", "i18n/atlas"):
+    # The words for every page, and the words that World Atlas and the AI Guide keep for themselves. Captions come from the CDN.
+    for folder in ("i18n", "i18n/atlas", "i18n/ai"):
         (destination / folder).mkdir()
         for locale in (CDN_ASSETS / folder).glob("*.json"):
             shutil.copy2(locale, destination / folder)

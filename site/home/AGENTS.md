@@ -4,7 +4,7 @@ Read the root [`AGENTS.md`](../../AGENTS.md) and [`docs/STYLE_GUIDE.md`](../../d
 
 ## What You Own Here
 
-- The home page (`index.html`, `things.js`, `things.css`): "What do you want to do?", the big World Atlas tile, ready-made pairs, and every thing in one list. The build fills it from [`site/things.json`](../things.json).
+- The home page (`index.html`, `things.js`, `things.css`): "What do you want to do?", the big World Atlas and AI Guide tiles, ready-made pairs, and every thing in one list. The build fills it from [`site/things.json`](../things.json).
 - The **Island** (`island.html`, `world-map.js`, `map-world.js`, `map-paths.js`): walk to World Atlas, the Workshop, Games, or the Room Hub, and collect stars. The four buttons below it always work without 3D. The 3D clubhouse (`clubhouse-scene.js`) is on the same page.
 - The **Town Square** right below the list of things (`town-square.js`, `town-square.css`, `community/town_square.py`): Votes, Ideas, Roadmap, Stewards, Realities (`community/realities.json`), and Run your own.
 - Community voting, confirmation countdown, the 7-day rule, safety pauses, steward holds, protection against trolls and bots, comments, and change history (`governance.js`, `community/governance.py`). `vote-words.js` picks the easy words of a change in the reader's language.
