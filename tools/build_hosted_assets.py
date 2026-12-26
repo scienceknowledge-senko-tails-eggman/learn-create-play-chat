@@ -364,8 +364,7 @@ def build():
         shutil.rmtree(destination)
     destination.mkdir()
     # The atlas has its own full-screen controls and a link back to the town square.
-    for atlas_file in ("atlas.html", "atlas.js"):
-        shutil.copy2(ROOT / "site" / "atlas" / atlas_file, destination / atlas_file)
+    shutil.copy2(ROOT / "site" / "atlas" / "atlas.html", destination / "atlas.html")
     for name, source in list_top_level_assets().items():
         shutil.copy2(source, destination / name)
     for name in PUBLIC_PAGES:
@@ -376,9 +375,11 @@ def build():
     for language in WATCH_LANGUAGES:
         (destination / watch_page_name(language)).write_text(render_watch(language), encoding="utf-8")
     add_discovery_files(destination)
-    (destination / "i18n").mkdir()
-    for locale in (CDN_ASSETS / "i18n").glob("*.json"):
-        shutil.copy2(locale, destination / "i18n")
+    # The words for every page, and the words World Atlas keeps for itself. Captions come from the CDN.
+    for folder in ("i18n", "i18n/atlas"):
+        (destination / folder).mkdir()
+        for locale in (CDN_ASSETS / folder).glob("*.json"):
+            shutil.copy2(locale, destination / folder)
     # Other media, captions, and heavy Godot editor binaries are offloaded to GitHub/CDN via vercel.json rewrites.
     ignore = shutil.ignore_patterns(
         "godot.editor.wasm.gz", "godot.editor.js", "*.woff2", "*.worklet.js",

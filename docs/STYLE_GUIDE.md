@@ -62,7 +62,7 @@ At the top of every script (tests may skip it), include a tiny summary block so 
 ## 5. Keeping Folders Clean
 
 - **Home** (`site/home/`): home page, island, voting & announcements, navigation, account, feedback, native downloads.
-- **World Atlas** (`site/atlas/`): the trade map, country facts, and stories.
+- **World Atlas** (`site/atlas/`): the map, stories, and country facts.
 - **Explore** (`site/explore/`): lessons, sessions, languages, study space, 3D books, community uploads, religion library.
 - **Workshop** (`site/workshop/`): Workshop page and Studio, Godot web editor, theme library, AI task helper, terminal, Cloud Apps.
 - **Games** (`site/games/`): games (each its own thing in `site/things.json`).

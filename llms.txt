@@ -10,7 +10,7 @@
 
 ## Folders
 - [Home](site/home/AGENTS.md): `site/home/` — Home page (World Atlas, pairs, every thing), Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Island, Feedback, Account, Apps.
-- [World Atlas](site/atlas/AGENTS.md): `site/atlas/` — Trade map, country facts and short stories, in 7 languages.
+- [World Atlas](site/atlas/AGENTS.md): `site/atlas/` — World map with stories about money, digital identity and AI, plus country facts, in 7 languages.
 - [Explore](site/explore/AGENTS.md): `site/explore/` — Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
 - [Workshop](site/workshop/AGENTS.md): `site/workshop/` — Workshop (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
 - [Games](site/games/AGENTS.md): `site/games/` — Games: Chess, Block Battle (online for up to 8), Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
