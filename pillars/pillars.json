@@ -50,6 +50,7 @@
       "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
       "pages": [
         "sessions.html",
+        "atlas.html",
         "watch.html",
         "study.html",
         "uploads.html",
