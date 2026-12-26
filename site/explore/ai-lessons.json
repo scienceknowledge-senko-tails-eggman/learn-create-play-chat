@@ -335,7 +335,7 @@
      "do": [
       "Open a new chat.",
       "Type: Write a short message from these notes. Then add your notes.",
-      "Leave out private things, like passwords and full names."
+      "Leave out private things, like login details and full names."
      ],
      "done": "You have a first version."
     },
