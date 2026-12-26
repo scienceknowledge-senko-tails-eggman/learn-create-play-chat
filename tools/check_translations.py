@@ -14,7 +14,7 @@ FOLDER = ROOT / "prototype" / "i18n"
 LANGUAGES = ("ar", "es", "fr", "hi", "pt", "zh")
 
 # Names and book titles stay in English in every language.
-NAMES_THAT_STAY = ("Learn Create Play Chat", "Sacred Books of the East")
+NAMES_THAT_STAY = ("Life in Play", "Learn Create Play Chat", "Sacred Books of the East")
 
 # A copied run only counts as English when it holds one of these. Names like “Xbox Series X” do not.
 COMMON_WORDS = {

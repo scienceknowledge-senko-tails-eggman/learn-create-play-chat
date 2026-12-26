@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>app.learncreateplaychat.app</id>
-  <name>Learn Create Play Chat</name>
+  <name>Life in Play</name>
   <summary>Free community playground synced live with the main site</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <url type="homepage">https://life-in-play.vercel.app</url>
   <launchable type="desktop-id">app.learncreateplaychat.app.desktop</launchable>
   <description>
-    <p>Learn Create Play Chat is a free online clubhouse where you can learn with 3D models, make art or music, play chess and other games, take notes together, and chat in voice or text rooms.</p>
+    <p>Life in Play is a free online clubhouse where you can learn with 3D models, make art or music, play chess and other games, take notes together, and chat in voice or text rooms.</p>
     <p>The native Linux Flatpak stays synced live with the main site and checks for native updates automatically.</p>
   </description>
 </component>

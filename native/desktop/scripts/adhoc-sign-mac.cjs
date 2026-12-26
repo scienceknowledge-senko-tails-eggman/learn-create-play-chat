@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-// Keep only the locales supported by Learn Create Play Chat (strips ~45 unused Chromium locale packs).
+// Keep only the locales supported by Life in Play (strips ~45 unused Chromium locale packs).
 const KEEP_LOCALES = new Set([
   'en', 'en-us', 'en-gb', 'en_gb', 'base',
   'ar', 'es', 'es-419', 'fr', 'hi',

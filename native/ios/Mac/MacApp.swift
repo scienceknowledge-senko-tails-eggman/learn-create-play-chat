@@ -40,7 +40,7 @@ struct LearnCreatePlayChatMacApp: App {
 
     var body: some Scene {
         // One main window, like the Electron app had.
-        Window("Learn Create Play Chat", id: "main") {
+        Window("Life in Play", id: "main") {
             MacContentView(browser: browser, updater: updater)
                 .frame(minWidth: 420, minHeight: 560)
                 .onAppear { appDelegate.webView = browser.webView }

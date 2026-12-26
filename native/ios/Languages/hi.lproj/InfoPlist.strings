@@ -1,3 +1,3 @@
 /* Why the app asks for the camera and the microphone. */
-"NSCameraUsageDescription" = "Learn Create Play Chat के कैमरा और वीडियो रूम के लिए इस्तेमाल होता है।";
-"NSMicrophoneUsageDescription" = "Learn Create Play Chat में वॉइस चैट, भाषा अभ्यास और ऑडियो रिकॉर्डिंग के लिए इस्तेमाल होता है।";
+"NSCameraUsageDescription" = "Life in Play के कैमरा और वीडियो रूम के लिए इस्तेमाल होता है।";
+"NSMicrophoneUsageDescription" = "Life in Play में वॉइस चैट, भाषा अभ्यास और ऑडियो रिकॉर्डिंग के लिए इस्तेमाल होता है।";

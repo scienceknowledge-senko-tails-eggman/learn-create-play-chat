@@ -200,7 +200,7 @@ class MenuActivity : Activity() {
     // MARK: Screens
 
     private fun showMenu() {
-        words("Learn Create Play Chat", bold = true)
+        words("Life in Play", bold = true)
         place(t("Votes"), "home") { showVotes() }
         place(t("Chat"), "community") { showRooms() }
         place(t("Lessons"), "sessions") { showLessons() }

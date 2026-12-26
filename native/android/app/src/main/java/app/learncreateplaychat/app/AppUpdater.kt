@@ -98,7 +98,7 @@ class AppUpdater(
                     if (activity.isFinishing || activity.isDestroyed) return@runOnUiThread
                     AlertDialog.Builder(activity)
                         .setTitle(activity.t("Update available (v{version})", "version" to latestVersion))
-                        .setMessage(activity.t("Learn Create Play Chat v{version} is ready to install.", "version" to latestVersion))
+                        .setMessage(activity.t("Life in Play v{version} is ready to install.", "version" to latestVersion))
                         .setPositiveButton(activity.t("Install")) { _, _ ->
                             downloadAndInstall(fullUrl, fileName, expectedSha, latestVersion)
                         }

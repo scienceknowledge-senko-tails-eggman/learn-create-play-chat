@@ -42,7 +42,7 @@ chmod 755 "$PKG_ROOT/usr/bin/learn-create-play-chat"
 
 cat > "$PKG_ROOT/usr/share/applications/learn-create-play-chat.desktop" <<'EOF'
 [Desktop Entry]
-Name=Learn Create Play Chat
+Name=Life in Play
 Comment=Community playground synced live with the main site
 Exec=/usr/bin/learn-create-play-chat %U
 Terminal=false
@@ -60,10 +60,10 @@ cat > "$PKG_ROOT/.PKGINFO" <<EOF
 pkgname = ${PKGNAME}
 pkgbase = ${PKGNAME}
 pkgver = ${PKGVER}-${PKGREL}
-pkgdesc = Native desktop app for Learn Create Play Chat synced with the main site
+pkgdesc = Native desktop app for Life in Play synced with the main site
 url = https://life-in-play.vercel.app
 builddate = ${BUILDDATE}
-packager = Learn Create Play Chat <noreply@life-in-play.vercel.app>
+packager = Life in Play <noreply@life-in-play.vercel.app>
 size = ${INSTALLED_SIZE}
 arch = ${ARCH}
 license = custom

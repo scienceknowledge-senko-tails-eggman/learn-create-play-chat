@@ -1,6 +1,6 @@
 appId: app.learncreateplaychat.app
-productName: Learn Create Play Chat
-copyright: Learn Create Play Chat
+productName: Life in Play
+copyright: Life in Play
 asar: true
 compression: maximum
 afterPack: scripts/adhoc-sign-mac.cjs
@@ -36,8 +36,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Learn Create Play Chat
-  uninstallDisplayName: Learn Create Play Chat
+  shortcutName: Life in Play
+  uninstallDisplayName: Life in Play
 
 # Releases now ship the native Swift Mac app (native/ios, target LearnCreatePlayChatMac).
 # This Electron Mac build is kept only for local testing.
@@ -59,14 +59,14 @@ mac:
   artifactName: LCPC-mac-${arch}.${ext}
 
 dmg:
-  title: Learn Create Play Chat
+  title: Life in Play
 
 linux:
   icon: build/icon.png
   category: Education;Network;
-  maintainer: Learn Create Play Chat <noreply@life-in-play.vercel.app>
-  vendor: Learn Create Play Chat
-  synopsis: Learn Create Play Chat community playground
+  maintainer: Life in Play <noreply@life-in-play.vercel.app>
+  vendor: Life in Play
+  synopsis: Life in Play community playground
   target:
     - target: AppImage
       arch:

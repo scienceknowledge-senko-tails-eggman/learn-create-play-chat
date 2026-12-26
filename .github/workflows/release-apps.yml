@@ -129,7 +129,7 @@ jobs:
             CODE_SIGN_IDENTITY=- \
             build
       - name: Sign, zip and make disk images
-        run: bash native/scripts/package-mac.sh "native/ios/build/mac/Build/Products/Release/Learn Create Play Chat.app" release-macos
+        run: bash native/scripts/package-mac.sh "native/ios/build/mac/Build/Products/Release/Life in Play.app" release-macos
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-macos
@@ -456,11 +456,11 @@ jobs:
 
           | Platform | ARM64 (Apple Silicon / Mobile) | x64 (Intel / AMD) | Auto-Updater |
           | :--- | :--- | :--- | :--- |
-          | **Windows** | [\`LCPC-win-arm64.exe\`](${BASE}/${TAG}/LCPC-win-arm64.exe) | [\`LCPC-win-x64.exe\`](${BASE}/${TAG}/LCPC-win-x64.exe) | Silent install & relaunch |
-          | **macOS** | [\`LCPC-mac-arm64.dmg\`](${BASE}/${TAG}/LCPC-mac-arm64.dmg) | [\`LCPC-mac-x64.dmg\`](${BASE}/${TAG}/LCPC-mac-x64.dmg) | In-place \`.app\` swap & relaunch |
-          | **Android** | [\`LCPC-android-arm64.apk\`](${BASE}/${TAG}/LCPC-android-arm64.apk) | [\`LCPC-android-x64.apk\`](${BASE}/${TAG}/LCPC-android-x64.apk) | In-app \`PackageInstaller\` |
-          | **iOS** | [\`LCPC-ios-arm64.ipa\`](${BASE}/${TAG}/LCPC-ios-arm64.ipa) | — | TrollStore / SideStore / AltStore / OTA |
-          | **Linux (AppImage)** | [\`LCPC-linux-arm64.AppImage\`](${BASE}/${TAG}/LCPC-linux-arm64.AppImage) | [\`LCPC-linux-x86_64.AppImage\`](${BASE}/${TAG}/LCPC-linux-x86_64.AppImage) | Auto-replace & relaunch |
+          | **Windows** | [\`Life in Play - win-arm64.exe\`](${BASE}/${TAG}/LCPC-win-arm64.exe) | [\`Life in Play - win-x64.exe\`](${BASE}/${TAG}/LCPC-win-x64.exe) | Silent install & relaunch |
+          | **macOS** | [\`Life in Play - mac-arm64.dmg\`](${BASE}/${TAG}/LCPC-mac-arm64.dmg) | [\`Life in Play - mac-x64.dmg\`](${BASE}/${TAG}/LCPC-mac-x64.dmg) | In-place \`.app\` swap & relaunch |
+          | **Android** | [\`Life in Play - android-arm64.apk\`](${BASE}/${TAG}/LCPC-android-arm64.apk) | [\`Life in Play - android-x64.apk\`](${BASE}/${TAG}/LCPC-android-x64.apk) | In-app \`PackageInstaller\` |
+          | **iOS** | [\`Life in Play - ios-arm64.ipa\`](${BASE}/${TAG}/LCPC-ios-arm64.ipa) | — | TrollStore / SideStore / AltStore / OTA |
+          | **Linux (AppImage)** | [\`Life in Play - linux-arm64.AppImage\`](${BASE}/${TAG}/LCPC-linux-arm64.AppImage) | [\`Life in Play - linux-x86_64.AppImage\`](${BASE}/${TAG}/LCPC-linux-x86_64.AppImage) | Auto-replace & relaunch |
 
           ### TV and watches
 
@@ -478,22 +478,30 @@ jobs:
 
           | Format | ARM64 | x64 |
           | :--- | :--- | :--- |
-          | **Flatpak** | [\`LCPC-linux-arm64.flatpak\`](${BASE}/${TAG}/LCPC-linux-arm64.flatpak) | [\`LCPC-linux-x64.flatpak\`](${BASE}/${TAG}/LCPC-linux-x64.flatpak) |
-          | **Snap** | [\`LCPC-linux-arm64.snap\`](${BASE}/${TAG}/LCPC-linux-arm64.snap) | [\`LCPC-linux-x64.snap\`](${BASE}/${TAG}/LCPC-linux-x64.snap) |
-          | **Debian / Ubuntu** | [\`LCPC-linux-arm64.deb\`](${BASE}/${TAG}/LCPC-linux-arm64.deb) | [\`LCPC-linux-x64.deb\`](${BASE}/${TAG}/LCPC-linux-x64.deb) |
-          | **Fedora / RPM** | [\`LCPC-linux-arm64.rpm\`](${BASE}/${TAG}/LCPC-linux-arm64.rpm) | [\`LCPC-linux-x64.rpm\`](${BASE}/${TAG}/LCPC-linux-x64.rpm) |
-          | **Arch / Manjaro** | [\`LCPC-linux-arm64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-arm64.pkg.tar.zst) | [\`LCPC-linux-x64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-x64.pkg.tar.zst) |
-          | **macOS Archive** | [\`LCPC-mac-arm64.zip\`](${BASE}/${TAG}/LCPC-mac-arm64.zip) | [\`LCPC-mac-x64.zip\`](${BASE}/${TAG}/LCPC-mac-x64.zip) |
-          | **iOS Simulator** | [\`LCPC-ios-sim-arm64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-arm64.zip) | [\`LCPC-ios-sim-x64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-x64.zip) |
+          | **Flatpak** | [\`Life in Play - linux-arm64.flatpak\`](${BASE}/${TAG}/LCPC-linux-arm64.flatpak) | [\`Life in Play - linux-x64.flatpak\`](${BASE}/${TAG}/LCPC-linux-x64.flatpak) |
+          | **Snap** | [\`Life in Play - linux-arm64.snap\`](${BASE}/${TAG}/LCPC-linux-arm64.snap) | [\`Life in Play - linux-x64.snap\`](${BASE}/${TAG}/LCPC-linux-x64.snap) |
+          | **Debian / Ubuntu** | [\`Life in Play - linux-arm64.deb\`](${BASE}/${TAG}/LCPC-linux-arm64.deb) | [\`Life in Play - linux-x64.deb\`](${BASE}/${TAG}/LCPC-linux-x64.deb) |
+          | **Fedora / RPM** | [\`Life in Play - linux-arm64.rpm\`](${BASE}/${TAG}/LCPC-linux-arm64.rpm) | [\`Life in Play - linux-x64.rpm\`](${BASE}/${TAG}/LCPC-linux-x64.rpm) |
+          | **Arch / Manjaro** | [\`Life in Play - linux-arm64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-arm64.pkg.tar.zst) | [\`Life in Play - linux-x64.pkg.tar.zst\`](${BASE}/${TAG}/LCPC-linux-x64.pkg.tar.zst) |
+          | **macOS Archive** | [\`Life in Play - mac-arm64.zip\`](${BASE}/${TAG}/LCPC-mac-arm64.zip) | [\`Life in Play - mac-x64.zip\`](${BASE}/${TAG}/LCPC-mac-x64.zip) |
+          | **iOS Simulator** | [\`Life in Play - ios-sim-arm64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-arm64.zip) | [\`Life in Play - ios-sim-x64.zip\`](${BASE}/${TAG}/LCPC-ios-sim-x64.zip) |
 
           </details>
           EOF
 
+          # Show the new name while keeping older update links working.
+          uploads=()
+          for file in release-assets/*; do
+            case "$file" in
+              release-assets/LCPC-*) uploads+=("$file#Life in Play - ${file##*/LCPC-}") ;;
+              *) uploads+=("$file") ;;
+            esac
+          done
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-assets/* --clobber
+            gh release upload "$TAG" "${uploads[@]}" --clobber
             gh release edit "$TAG" --title "Life in Play ${TAG}" --notes-file release-notes.md --latest
           else
-            gh release create "$TAG" release-assets/* \
+            gh release create "$TAG" "${uploads[@]}" \
               --title "Life in Play ${TAG}" \
               --notes-file release-notes.md \
               --latest

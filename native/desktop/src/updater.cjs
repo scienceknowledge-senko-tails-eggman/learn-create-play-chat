@@ -249,7 +249,7 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
       if (isManual) {
         await dialog.showMessageBox(getWindow?.() || undefined, {
           type: 'info',
-          title: 'Learn Create Play Chat',
+          title: 'Life in Play',
           message: t('You are up to date (v{version}).', { version: app.getVersion() }),
           detail: t('The app stays synced with the main site automatically.'),
         });
@@ -286,7 +286,7 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
     const result = await dialog.showMessageBox(getWindow?.() || undefined, {
       type: 'info',
       title: t('Updates'),
-      message: t('Learn Create Play Chat v{version} is ready to install.', { version: release.version }),
+      message: t('Life in Play v{version} is ready to install.', { version: release.version }),
       detail: `${currentVersion()} ${t('The app will download the update, check it, install it, and reopen.')}`,
       buttons: [t('Install and restart'), t('Later')],
       defaultId: 0,
@@ -336,7 +336,7 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
         manualCheck = false;
         dialog.showMessageBox(getWindow?.() || undefined, {
           type: 'info',
-          title: 'Learn Create Play Chat',
+          title: 'Life in Play',
           message: t('You are up to date (v{version}).', { version: app.getVersion() }),
           detail: t('The app stays synced with the main site automatically.'),
         }).catch(() => {});
@@ -349,7 +349,7 @@ function createUpdater({ siteUrl, downloadsApiPath, sendStatus, getWindow }) {
       dialog.showMessageBox(getWindow?.() || undefined, {
         type: 'info',
         title: t('Updates'),
-        message: t('Learn Create Play Chat v{version} is ready to install.', { version: info?.version || '' }),
+        message: t('Life in Play v{version} is ready to install.', { version: info?.version || '' }),
         detail: t('The update is downloaded and checked. Restart now, or it installs when you quit.'),
         buttons: [t('Install and restart'), t('Later')],
         defaultId: 0,

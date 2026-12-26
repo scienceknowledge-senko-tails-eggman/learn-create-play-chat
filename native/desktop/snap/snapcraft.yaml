@@ -3,7 +3,7 @@ base: core24
 version: '1.0.4'
 summary: Free community playground synced live with the main site
 description: |
-  Learn Create Play Chat is a free online clubhouse to learn, create, play,
+  Life in Play is a free online clubhouse to learn, create, play,
   and chat together. This native Snap stays synced live with the main site
   and checks for native updates automatically.
 grade: stable

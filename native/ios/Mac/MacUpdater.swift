@@ -163,7 +163,7 @@ final class MacUpdater: ObservableObject {
 
         let canSwapInPlace = zipAsset != nil && Self.installLocationProblem() == nil
         let alert = NSAlert()
-        alert.messageText = t("Learn Create Play Chat v{version} is ready to install.", ["version": manifest.version])
+        alert.messageText = t("Life in Play v{version} is ready to install.", ["version": manifest.version])
         let currentVersion = t("You are running v{version}.", ["version": MacDevice.appVersion])
         if canSwapInPlace {
             alert.informativeText = currentVersion + " " + t("The app will download the update, check it, install it, and reopen.")
@@ -189,7 +189,7 @@ final class MacUpdater: ObservableObject {
         let bundlePath = Bundle.main.bundleURL.path
         // macOS runs apps opened straight from a download or disk image from a hidden read-only copy.
         if bundlePath.contains("/AppTranslocation/") || bundlePath.hasPrefix("/Volumes/") {
-            return t("Move Learn Create Play Chat into your Applications folder first, then check again.")
+            return t("Move Life in Play into your Applications folder first, then check again.")
         }
         return nil
     }

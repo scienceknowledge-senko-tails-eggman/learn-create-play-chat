@@ -43,7 +43,7 @@ struct MenuScreen: View {
                 place(t("Who is here now") + " · \(site.roster?.total ?? 0)", icon: "person.2", section: "home") { PeopleScreen() }
                 place(t("Account"), icon: "person.crop.circle", section: "account") { AccountScreen() }
             }
-            .navigationTitle("Learn Create Play Chat")
+            .navigationTitle("Life in Play")
         }
         .environmentObject(site)
         // Restarts when the app opens or closes, so a closed app never counts as here.
