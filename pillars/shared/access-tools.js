@@ -4,10 +4,13 @@
  * Connects to: accessibility.js, accessibility.css and the lesson lab.
  */
 import { t } from './i18n.js';
+import { inSpace } from './pane.js';
 
 const opener = document.getElementById('open-access-tools');
 const root = document.documentElement;
-const selector = 'a[href],button,summary,input,textarea,select,[tabindex="0"]';
+const selector = 'a[href],button,summary,input,textarea,select,.space-frame,[tabindex="0"]';
+// A thing inside the space sends this when the arrow keys go past its first or last control.
+const LEAVE_FRAME = 'life-in-play:leave-frame';
 const panel = document.createElement('aside');
 panel.className = 'access-tools';
 panel.setAttribute('aria-label', t('Voice and camera controls'));
@@ -61,10 +64,17 @@ function moveFocus(direction) {
   if (!controls.length) return;
   const current = controls.indexOf(document.activeElement);
   const start = current < 0 && direction < 0 ? 0 : current;
-  const next = controls[(start + direction + controls.length) % controls.length];
+  const goal = start + direction;
+  if (inSpace && (goal < 0 || goal >= controls.length)) {
+    window.parent.dispatchEvent(new CustomEvent(LEAVE_FRAME, { detail: direction }));
+    return;
+  }
+  const next = controls[(goal + controls.length) % controls.length];
   next.focus();
   next.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
+
+window.addEventListener(LEAVE_FRAME, event => moveFocus(event.detail));
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !panel.hidden) {

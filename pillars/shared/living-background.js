@@ -6,6 +6,7 @@
  */
 import { currentQuality, graphicsSettings, GRAPHICS_CHANGED } from './graphics-settings.js';
 import { motionIsReduced } from './motion.js';
+import { inSpace } from './pane.js';
 
 const root = document.documentElement;
 const layer = document.getElementById('site-wallpaper-layer');
@@ -23,14 +24,17 @@ let starting = false;
 let isMap = false;
 
 function worldIsWanted() {
+  // Inside the space only the island needs its world. One moving background is enough.
+  if (inSpace && !document.getElementById('world-map')) return false;
   return Boolean(layer) && root.dataset.siteWallpaper === 'living'
     && !root.hasAttribute('data-high-contrast') && !root.hasAttribute('data-calm-view') && !root.hasAttribute('data-focus-mode')
     && currentQuality().id !== 'off';
 }
 
 function worldCanBeSeen() {
+  if (root.hasAttribute('data-space-open')) return false;
   if (innerWidth > PANEL_FILLS_WIDTH) return true;
-  const top = document.querySelector('.world-map, .area-banner');
+  const top = document.querySelector('.world-map');
   return !top || top.getBoundingClientRect().bottom > 0;
 }
 
@@ -82,6 +86,7 @@ function update() {
   // The map is a game, so it keeps moving when the player moves it. Its idle parts hold still.
   const still = motionIsReduced() && !isMap;
   view.setStill(still);
+  view.setOnScreen(worldCanBeSeen());
   if (changed && (still || !currentQuality().frames)) view.paintNow();
 }
 
@@ -115,7 +120,7 @@ if (layer) {
   });
   addEventListener(GRAPHICS_CHANGED, update);
   new MutationObserver(update).observe(root, {
-    attributeFilter: ['data-site-wallpaper', 'data-high-contrast', 'data-calm-view', 'data-focus-mode', 'data-reduced-motion', 'data-site-motion'],
+    attributeFilter: ['data-site-wallpaper', 'data-high-contrast', 'data-calm-view', 'data-focus-mode', 'data-reduced-motion', 'data-site-motion', 'data-space-open'],
   });
   // The page's own words and buttons come first; the world is built when the browser has a free moment.
   if ('requestIdleCallback' in window) requestIdleCallback(update, { timeout: 700 });

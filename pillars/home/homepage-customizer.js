@@ -1,14 +1,14 @@
 /*
  * Home Pillar — Homepage Section Customizer
- * What it does: Lets each person show or hide homepage sections and sync
- * those choices with their own account or a shared party room.
+ * What it does: Lets each person choose what comes first on the home page, hide the rest,
+ * and sync those choices with their own account or a shared party room.
  * Branch: main (Home pillar)
- * Connects to: ./index.html, ./api.js, ./i18n.js
+ * Connects to: ./index.html, ../things.json, ./api.js, ./space.js
  */
 
-import { revealPanel } from './scroll-panel.js';
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { openAddress } from './space.js';
 
 const LOCAL_KEY = 'lcpc:homepage-layout-v1';
 const SYNC_KEY = 'lcpc:homepage-sync-v1';
@@ -16,47 +16,52 @@ const SYNC_INTERVAL_MS = 120000;
 
 const SECTION_LABELS = {
   governance: 'Town Square (votes, ideas, roadmap)',
-  hero: 'Welcome Hero & 3D Clubhouse',
-  shortcuts: 'Personal Note & Quick Bar',
-  destinations: 'Main Page Options (Learn, Create, Play, Chat)',
+  hero: 'World Atlas and pairs',
+  shortcuts: 'Your note',
+  destinations: 'All things',
 };
 
+// Each choice belongs to one or more entries of the wall, named by their address in pillars/things.json.
+// "commons", "books", "languages", "sessions" and "religion" are parts of a bigger thing. Saved home pages still use them.
 const OPTION_CATALOG = {
-  learn: { title: 'Explore', subtitle: '14 living 3D topics and everything people share', href: './sessions.html#subjects', dest: 'learn', navHref: './sessions.html' },
-  games: { title: 'Play a round', subtitle: 'Chess, Sudoku, Solitaire, and web games', href: './games.html', dest: 'play', navHref: './games.html' },
-  chat: { title: 'Community & 3D World', subtitle: 'Walk freely in 3D while chatting or talking in voice', href: './community.html', dest: 'chat', navHref: './community.html' },
-  commons: { title: '3D World Clubhouse', subtitle: 'Walk around the 3D Commons with chat', href: './community.html', dest: 'chat', navHref: './community.html' },
-  create: { title: 'Create', subtitle: 'Games, books, whiteboards, animation, video, pictures and music', href: './media.html', dest: 'create', navHref: './media.html' },
-  study: { title: 'Study & 3D Books', subtitle: 'Customizable notebooks, whiteboards, and 3D books', href: './study.html', dest: 'learn', navHref: './study.html' },
-  languages: { title: 'Languages', subtitle: 'Practice 7 languages at your own pace', href: './uploads.html#languages', dest: 'learn', navHref: './uploads.html' },
-  sessions: { title: 'Live quizzes', subtitle: 'Solo or group casual and competitive sessions', href: './sessions.html#sessions', dest: 'learn', navHref: './sessions.html' },
-  music: { title: 'Listening Room', subtitle: 'Play and share music together live', href: './music.html', dest: 'chat', navHref: './music.html' },
-  youtube: { title: 'YouTube', subtitle: 'Curated lessons and private viewing rooms', href: './youtube.html', dest: 'chat', navHref: './youtube.html' },
-  books: { title: '3D Books', subtitle: 'Page-turning document and lesson reader', href: './study.html#books', dest: 'learn', navHref: './study.html' },
-  computer: { title: 'Cloud Apps', subtitle: 'Linux, Windows and Android apps, used together', href: './computer.html', dest: 'create', navHref: './computer.html' },
-  terminal: { title: 'Code, Terminal & AI', subtitle: 'Code Studio, playground terminal, and AI helper together', href: './terminal.html', dest: 'create', navHref: './terminal.html' },
-  religion: { title: 'Religion Library', subtitle: 'World traditions and scripture reader', href: './uploads.html#religion', dest: 'learn', navHref: './uploads.html' },
-  uploads: { title: 'Languages & Religion', subtitle: 'Everyday phrases and world traditions', href: './uploads.html', dest: 'learn', navHref: './uploads.html' },
-  themes: { title: 'Theme Library', subtitle: 'Design and share color palettes', href: './themes.html', dest: 'create', navHref: './themes.html' },
-  feedback: { title: 'Feedback & Voting', subtitle: 'Propose changes and report bugs', href: './feedback.html', dest: 'home', navHref: './feedback.html' },
-  downloads: { title: 'Native Apps', subtitle: 'Windows, macOS, Linux, Android & iOS', href: './downloads.html', dest: 'home', navHref: './downloads.html' },
+  atlas: { title: 'World Atlas', things: ['atlas.html'] },
+  learn: { title: 'Explore', things: ['sessions.html'] },
+  games: { title: 'Games', things: ['games.html'] },
+  chat: { title: 'Room Hub', things: ['community.html'] },
+  commons: { title: '3D World Clubhouse', things: ['community.html'] },
+  create: { title: 'Workshop', things: ['media.html'] },
+  study: { title: 'Study & 3D Books', things: ['study.html'] },
+  languages: { title: 'Languages', things: ['uploads.html'] },
+  sessions: { title: 'Live quizzes', things: ['sessions.html'] },
+  music: { title: 'Listening Room', things: ['music.html'] },
+  youtube: { title: 'YouTube', things: ['youtube.html'] },
+  books: { title: '3D Books', things: ['study.html'] },
+  computer: { title: 'Cloud Apps', things: ['computer.html'] },
+  terminal: { title: 'Code, Terminal & AI', things: ['terminal.html'] },
+  religion: { title: 'Religion Library', things: ['uploads.html'] },
+  uploads: { title: 'Languages & Religion', things: ['uploads.html'] },
+  themes: { title: 'Theme Library', things: ['themes.html'] },
+  feedback: { title: 'Feedback & Voting', things: ['feedback.html'] },
+  downloads: { title: 'Native Apps', things: ['downloads.html'] },
 };
+// People can always reach these, also when they hide everything else.
+const ALWAYS_SHOWN = new Set(['account.html', 'feedback.html', 'index.html#town-square']);
 
 const DEFAULT_CONFIG = {
   headline: '',
   subtitle: '',
   note: '',
   heroStyle: 'standard',
-  sections: ['governance', 'hero', 'shortcuts', 'destinations'],
+  sections: ['hero', 'shortcuts', 'destinations', 'governance'],
   hiddenSections: ['shortcuts'],
-  shortcuts: ['learn', 'create', 'games', 'chat'],
+  shortcuts: [],
   filterNavigation: false,
   accent: '',
 };
 
 const PRESETS = [
   {
-    name: 'Default Clubhouse',
+    name: 'Everything',
     config: { ...DEFAULT_CONFIG },
   },
   {
@@ -66,7 +71,7 @@ const PRESETS = [
       subtitle: 'Focused on games, voice rooms, music, and the 3D world.',
       note: '',
       heroStyle: 'compact',
-      sections: ['governance', 'hero', 'destinations', 'shortcuts'],
+      sections: ['hero', 'destinations', 'shortcuts', 'governance'],
       hiddenSections: ['shortcuts'],
       shortcuts: ['games', 'chat', 'music', 'computer'],
       filterNavigation: true,
@@ -80,7 +85,7 @@ const PRESETS = [
       subtitle: 'Focused on subjects, sessions, notebooks, 3D books, and languages.',
       note: 'One step at a time — take breaks whenever you need.',
       heroStyle: 'minimal',
-      sections: ['governance', 'hero', 'shortcuts', 'destinations'],
+      sections: ['hero', 'shortcuts', 'destinations', 'governance'],
       hiddenSections: [],
       shortcuts: ['learn', 'study', 'languages', 'sessions', 'books', 'uploads'],
       filterNavigation: true,
@@ -94,7 +99,7 @@ const PRESETS = [
       subtitle: 'Games, books, drawing, music, video, and shared listening rooms.',
       note: '',
       heroStyle: 'compact',
-      sections: ['governance', 'hero', 'destinations', 'shortcuts'],
+      sections: ['hero', 'destinations', 'shortcuts', 'governance'],
       hiddenSections: ['shortcuts'],
       shortcuts: ['create', 'themes', 'terminal', 'music', 'chat'],
       filterNavigation: false,
@@ -265,9 +270,10 @@ function initHomepageCustomizer() {
   if (!library) return;
 
   const titleElement = document.getElementById('library-title');
-  const subtitleElement = library.querySelector('.hero-copy > p');
-  const destinationsElement = library.querySelector('.playground-destinations');
-  const defaultHeadline = titleElement?.textContent || 'Make yourself at home.';
+  const subtitleElement = library.querySelector('.start-words > p');
+  const wall = document.getElementById('things-wall');
+  const wallThings = [...(wall?.children || [])];
+  const defaultHeadline = titleElement?.textContent || '';
   const defaultSubtitle = subtitleElement?.textContent || '';
 
   const controlsBar = document.getElementById('homepage-controls-bar');
@@ -287,43 +293,20 @@ function initHomepageCustomizer() {
     sessionReady = true;
   }
 
-  function applyNavigationFilter(clean) {
-    const enabledHrefs = new Set(
-      clean.shortcuts
-        .map((id) => OPTION_CATALOG[id]?.navHref)
-        .filter(Boolean)
-        .map((href) => new URL(href, location.href).pathname),
-    );
-    const navLinks = document.querySelectorAll('.site-navigation a.nav-link, .playground-sidebar nav a.nav-link');
-    for (const link of navLinks) {
-      const path = new URL(link.getAttribute('href') || './', location.href).pathname;
-      if (path === '/account.html' || path === '/feedback.html') {
-        link.hidden = false;
-        continue;
-      }
-      if (!clean.filterNavigation) {
-        link.hidden = false;
-      } else {
-        link.hidden = !enabledHrefs.has(path);
-      }
-    }
-  }
-
-  function renderDestinationCards(clean) {
-    if (!destinationsElement) return;
-    destinationsElement.replaceChildren();
-    for (const id of clean.shortcuts) {
-      const item = OPTION_CATALOG[id];
-      if (!item) continue;
-      const card = makeElement('a');
-      card.href = item.href;
-      card.dataset.destination = item.dest;
-      const art = makeElement('span', undefined, 'destination-art');
-      art.setAttribute('aria-hidden', 'true');
-      art.append(makeElement('i'), makeElement('i'), makeElement('i'));
-      card.append(art, makeElement('strong', t(item.title)), makeElement('small', t(item.subtitle)));
-      destinationsElement.append(card);
-    }
+  /** Chosen things come first on the wall. "Hide the rest" also hides the others there and in the menu. */
+  function arrangeThings(clean) {
+    const chosen = clean.shortcuts.flatMap((id) => OPTION_CATALOG[id]?.things || []);
+    const place = (thing) => {
+      const [page] = thing.dataset.thing.split('#');
+      const found = chosen.findIndex((address) => address === thing.dataset.thing || address === page);
+      return found < 0 ? chosen.length : found;
+    };
+    const showOrHide = (thing) => {
+      thing.hidden = clean.filterNavigation && !ALWAYS_SHOWN.has(thing.dataset.thing) && place(thing) === chosen.length;
+    };
+    wall?.append(...[...wallThings].sort((first, second) => place(first) - place(second)));
+    wallThings.forEach(showOrHide);
+    document.querySelectorAll('#workspace-sidebar [data-thing]').forEach(showOrHide);
   }
 
   function currentEffectiveConfig() {
@@ -350,8 +333,7 @@ function initHomepageCustomizer() {
       library.style.removeProperty('--home-accent');
     }
 
-    renderDestinationCards(clean);
-    applyNavigationFilter(clean);
+    arrangeThings(clean);
 
     if (shortcutsSection) {
       shortcutsSection.replaceChildren();
@@ -375,7 +357,7 @@ function initHomepageCustomizer() {
       if (id === 'shortcuts') {
         node.hidden = !clean.note || hiddenSet.has('shortcuts');
       } else if (id === 'destinations') {
-        node.hidden = hiddenSet.has('destinations') || clean.shortcuts.length === 0;
+        node.hidden = hiddenSet.has('destinations');
       } else if (id === 'ideas') {
         node.toggleAttribute('data-user-hidden', hiddenSet.has(id));
         if (hiddenSet.has(id)) node.hidden = true;
@@ -594,7 +576,7 @@ function initHomepageCustomizer() {
 
     // Main page available options picker (Games, Learning, Chat, etc. — hide the rest or add any back!)
     const optionsWrap = makeElement('div', undefined, 'homepage-field');
-    optionsWrap.append(makeElement('span', t('Choose which options appear on your main page (uncheck to hide, check to add)')));
+    optionsWrap.append(makeElement('span', t('Choose what comes first')));
     const picker = makeElement('div', undefined, 'homepage-shortcut-picker');
     for (const [id, info] of Object.entries(OPTION_CATALOG)) {
       const chip = makeElement('label', undefined, 'homepage-shortcut-chip');
@@ -623,7 +605,7 @@ function initHomepageCustomizer() {
       draft.filterNavigation = filterNavBox.checked;
       updateLive();
     });
-    filterNavLabel.append(filterNavBox, makeElement('span', t('Also hide unchecked options from the top bar & sidebar')));
+    filterNavLabel.append(filterNavBox, makeElement('span', t('Hide everything else, here and in the menu')));
     optionsWrap.append(filterNavLabel);
 
     const sectionsWrap = makeElement('div', undefined, 'homepage-field');
@@ -902,14 +884,7 @@ function initHomepageCustomizer() {
       openPartyButton.type = 'button';
       openPartyButton.addEventListener('click', () => {
         dialog.close();
-        const panel = document.querySelector('[data-activity-launch]');
-        if (panel) {
-          panel.hidden = false;
-          panel.open = true;
-          revealPanel(panel);
-        } else {
-          location.assign('./community.html#work-together');
-        }
+        openAddress('community.html#work-together');
       });
       partyBox.append(openPartyButton);
     }

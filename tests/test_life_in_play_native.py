@@ -1,6 +1,7 @@
 """Keep the app launch address in sync with the site so iOS stays in the app."""
 import json
 import plistlib
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -20,8 +21,12 @@ class NativeLaunchTest(unittest.TestCase):
         self.assertEqual(info["CFBundleDisplayName"], "Life in Play")
 
     def test_all_native_targets_avoid_retired_domain(self):
-        for source in Path("native").rglob("*"):
-            if source.is_file() and not {"node_modules", ".gradle", "dist"}.intersection(source.parts):
+        # Only files that Git keeps. Old build output on one computer does not matter.
+        tracked = subprocess.run(["git", "ls-files", "-z", "native"], capture_output=True, check=True, text=True).stdout
+        sources = [Path(name) for name in tracked.split("\0") if name]
+        self.assertTrue(sources)
+        for source in sources:
+            if source.is_file():
                 self.assertNotIn(b"learn-create-play-chat.vercel.app", source.read_bytes(), str(source))
 
     def test_device_and_installer_names(self):

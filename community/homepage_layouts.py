@@ -26,6 +26,7 @@ VALID_SECTIONS = (
     "downloads",
 )
 VALID_SHORTCUTS = (
+    "atlas",
     "learn",
     "create",
     "games",
@@ -119,7 +120,7 @@ def validate_config(raw):
         if isinstance(item, str) and item in VALID_SECTIONS and item not in hidden:
             hidden.append(item)
 
-    raw_shortcuts = raw.get("shortcuts", ["learn", "create", "games", "commons"])
+    raw_shortcuts = raw.get("shortcuts", [])
     if not isinstance(raw_shortcuts, list):
         raise ApiError(400, "Choose valid main page options.")
     shortcuts = []

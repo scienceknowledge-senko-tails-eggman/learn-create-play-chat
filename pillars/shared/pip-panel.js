@@ -9,10 +9,11 @@ import { localizedLink, t } from './i18n.js';
 
 const desktopMenu = { menu: 'File → Pip on Desktop' };
 const places = [
-  ['Learn', 'sessions', ['study', 'quiz', 'book']],
-  ['Create', 'media', ['draw', 'art', 'make', 'code']],
-  ['Play', 'games', ['game', 'chess', 'bored']],
-  ['Chat', 'community', ['talk', 'friend', 'room']],
+  ['World Atlas', 'atlas', ['atlas', 'world', 'country', 'map']],
+  ['Explore', 'sessions', ['learn', 'study', 'quiz', 'book']],
+  ['Workshop', 'media', ['create', 'draw', 'art', 'make', 'code']],
+  ['Games', 'games', ['play', 'game', 'chess', 'bored']],
+  ['Room Hub', 'community', ['chat', 'talk', 'friend', 'room']],
 ];
 
 function answer(message) {

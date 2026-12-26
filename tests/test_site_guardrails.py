@@ -181,7 +181,7 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertEqual(missing, [], f"vercel.json CSP for {route_source} is missing frame-src hosts: {missing}")
 
     def test_hidden_home_picture_is_not_downloaded_early(self):
-        page = (ROOT / "pillars" / "home" / "index.html").read_text(encoding="utf-8")
+        page = (ROOT / "pillars" / "home" / "island.html").read_text(encoding="utf-8")
         picture = re.search(r'<img[^>]*id="hero-image"[^>]*>', page).group(0)
         self.assertIn('loading="lazy"', picture)
         self.assertNotIn("fetchpriority", picture)
@@ -362,8 +362,7 @@ class SiteGuardrailTests(unittest.TestCase):
             with self.subTest(page=name):
                 page = build_hosted_assets.render_vercel(name)
                 self.assertRegex(page, r'<html data-area="(home|learn|create|play|chat)"')
-                self.assertEqual(page.count('class="area-banner"'), 0 if name == "index.html" else 1)
-                self.assertEqual(page.count('id="world-map"'), 1 if name == "index.html" else 0)
+                self.assertEqual(page.count('id="world-map"'), 1 if name == "island.html" else 0)
                 self.assertLessEqual(set(re.findall(r"game-icons\.svg#([a-z]+)", page)), icons)
 
     def test_white_words_stay_readable_on_every_area_colour(self):
@@ -407,8 +406,9 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_arcade_top_bar_keeps_names_short_and_current_page_readable(self):
         custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
-        location_rule = re.search(r'\.workspace-location \{([^}]*)\}', custom_look_css).group(1)
-        self.assertNotIn("flex-shrink: 0", location_rule, "a long page name must shrink instead of covering Menu")
+        space_css = (ROOT / "pillars" / "shared" / "space.css").read_text(encoding="utf-8")
+        name_rule = re.search(r'\.space-tab-name > span \{([^}]*)\}', space_css).group(1)
+        self.assertIn("text-overflow: ellipsis", name_rule, "a long name must shrink instead of covering the buttons")
         self.assertIn('.workspace-control:not([aria-current="page"])', custom_look_css)
 
     def test_downloads_page_hides_raw_browser_errors(self):

@@ -1,0 +1,44 @@
+{
+  "about": "Every thing people can open in Life in Play. The build makes the home page, the menu and the search from this one list.",
+  "tags": {
+    "calm": "Calm",
+    "quick": "Quick",
+    "people": "With people",
+    "make": "Make things",
+    "world": "Real world"
+  },
+  "things": [
+    { "address": "atlas.html", "icon": "atlas", "pillar": "learn", "tags": ["calm", "world"] },
+    { "address": "sessions.html", "icon": "explore", "pillar": "learn", "tags": ["world", "people"] },
+    { "address": "study.html", "icon": "study", "pillar": "learn", "tags": ["calm", "make"] },
+    { "address": "uploads.html", "icon": "languages", "pillar": "learn", "tags": ["calm", "world"] },
+    { "address": "media.html", "icon": "create", "pillar": "create", "tags": ["make", "people"] },
+    { "address": "community.html", "icon": "chat", "pillar": "chat", "tags": ["people"] },
+    { "address": "music.html", "icon": "music", "pillar": "chat", "tags": ["calm", "people"] },
+    { "address": "youtube.html", "icon": "video", "pillar": "chat", "tags": ["calm", "people"] },
+    { "address": "games.html#chess", "icon": "chess", "pillar": "play", "tags": ["calm", "people"] },
+    { "address": "games.html#sudoku", "icon": "sudoku", "pillar": "play", "tags": ["calm", "quick"] },
+    { "address": "games.html#solitaire", "icon": "cards", "pillar": "play", "tags": ["calm", "quick"] },
+    { "address": "games.html#block-battle", "icon": "blocks", "pillar": "play", "tags": ["quick", "people"] },
+    { "address": "games.html#color-clash", "icon": "clash", "pillar": "play", "tags": ["quick", "people"] },
+    { "address": "games.html#retroarch", "icon": "retro", "pillar": "play", "tags": ["quick"] },
+    { "address": "games.html#flash", "icon": "flash", "pillar": "play", "tags": ["quick"] },
+    { "address": "games.html#itch", "icon": "itch", "pillar": "play", "tags": ["quick"] },
+    { "address": "games.html#roblox", "icon": "roblox", "pillar": "play", "tags": ["people", "make"] },
+    { "address": "island.html", "icon": "home", "pillar": "home", "tags": ["calm", "quick"] },
+    { "address": "terminal.html", "icon": "code", "pillar": "create", "tags": ["make", "people"] },
+    { "address": "games/godot/index.html", "icon": "godot", "pillar": "create", "tags": ["make"], "ownWindow": true },
+    { "address": "computer.html", "icon": "cloud", "pillar": "create", "tags": ["make", "people"] },
+    { "address": "themes.html", "icon": "themes", "pillar": "create", "tags": ["make", "calm"] },
+    { "address": "index.html#town-square", "icon": "square", "pillar": "home", "tags": ["people"] },
+    { "address": "feedback.html", "icon": "feedback", "pillar": "home", "tags": ["people", "quick"] },
+    { "address": "account.html", "icon": "account", "pillar": "home", "tags": [] },
+    { "address": "downloads.html", "icon": "apps", "pillar": "home", "tags": [] }
+  ],
+  "pairs": [
+    ["atlas.html", "community.html"],
+    ["study.html", "music.html"],
+    ["games.html#chess", "youtube.html"],
+    ["media.html", "sessions.html"]
+  ]
+}

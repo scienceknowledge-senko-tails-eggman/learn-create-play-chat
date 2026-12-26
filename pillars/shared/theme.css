@@ -86,31 +86,6 @@ html[data-site-theme]:not([data-high-contrast]) {
 }
 
 /* Signature dual-accent hero & destination harmony for each named theme */
-[data-site-theme]:not([data-high-contrast]) #library .hero {
-  background: linear-gradient(135deg,
-    color-mix(in srgb, var(--theme-surface) 88%, var(--theme-accent)) 0%,
-    color-mix(in srgb, var(--theme-surface) 86%, var(--theme-secondary, var(--theme-accent))) 100%);
-  border: 1px solid color-mix(in srgb, var(--theme-accent) 32%, var(--line));
-}
-[data-site-theme]:not([data-high-contrast]) #library .hero-copy {
-  background: transparent;
-}
-[data-site-theme]:not([data-high-contrast]) [data-destination="learn"] {
-  background: color-mix(in srgb, var(--theme-accent) 16%, var(--theme-surface));
-  border-color: color-mix(in srgb, var(--theme-accent) 36%, var(--line));
-}
-[data-site-theme]:not([data-high-contrast]) [data-destination="create"] {
-  background: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 18%, var(--theme-surface));
-  border-color: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 38%, var(--line));
-}
-[data-site-theme]:not([data-high-contrast]) [data-destination="play"] {
-  background: color-mix(in srgb, var(--theme-accent) 11%, var(--theme-tint));
-  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--line));
-}
-[data-site-theme]:not([data-high-contrast]) [data-destination="chat"] {
-  background: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 12%, var(--theme-tint));
-  border-color: color-mix(in srgb, var(--theme-secondary, var(--theme-accent)) 28%, var(--line));
-}
 [data-site-theme]:not([data-high-contrast]) .brand-mark {
   background: linear-gradient(135deg, var(--theme-accent) 0%, var(--theme-secondary, var(--theme-accent)) 100%);
 }
@@ -123,7 +98,7 @@ html[data-site-theme]:not([data-high-contrast]) {
   .sticky-board, .homepage-dialog, .homepage-shortcuts-section, .governance-announcement, .downloads-section,
   .downloads-tip, .checksum-row, .usage-meter, .usage-option,
   .device-privacy-dialog, .quick-jump-dialog, .layout-picker-dialog, .playground-sidebar,
-  .workspace-bar, .mobile-tab-bar, .desktop-dock) {
+  .workspace-bar) {
   background: var(--theme-surface);
   color: var(--theme-surface-ink);
   border-color: var(--line);
@@ -135,8 +110,7 @@ html[data-site-theme]:not([data-high-contrast]) {
   --theme-bg: var(--theme-tint);
 }
 
-[data-site-theme]:not([data-high-contrast]) :is(
-  .hero, .tools-header, .session-intro, .room-sidebar, .voice-intro,
+[data-site-theme]:not([data-high-contrast]) :is(.tools-header, .session-intro, .room-sidebar, .voice-intro,
   .voice-captions, .message.helper, .room-empty, .web-tool-card,
   .downloads-tip, .round-feedback, .sticky-board .study-note, .reply-content, .message-list, .hero-visual, .religion-header, .passage-card blockquote,
   .notebook-preview, .tabletop-panel, .listening-track, .usage-card,
@@ -145,10 +119,8 @@ html[data-site-theme]:not([data-high-contrast]) {
   .governance-log-item, .proposal-countdown,
   .downloads-pill, .downloads-native-banner, .downloads-recommended, .downloads-filter-bar,
   .downloads-filter-pill,
-  .device-privacy-card, .device-privacy-preview, .playground-destinations a, .layout-option-card,
-  .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn,
-  .top-nav-filter, .site-navigation[data-active-category="all"] .top-nav-group
-) {
+  .device-privacy-card, .device-privacy-preview, .layout-option-card,
+  .calm-theme-swatch, .look-choice-card, .look-upload-box, .custom-color-builder, .sensory-quick-btn) {
   background: var(--theme-tint);
   color: var(--theme-surface-ink);
   border-color: var(--line);
@@ -157,12 +129,11 @@ html[data-site-theme]:not([data-high-contrast]) {
   --purple: var(--theme-surface-link);
 }
 
-[data-site-theme]:not([data-high-contrast]) :is(
-  .hero-copy > p, .section-kicker,
+[data-site-theme]:not([data-high-contrast]) :is(.section-kicker,
   .room-kind, .room-item, .room-icon, .room-section h3, .room-hidden-label, .hidden-toggle,
   .room-description, .room-empty, .message-meta strong, .composer label, .voice-intro p, .composer-note,
   .tool-status, .session-status, .game-status, .reply-mode, .proposal-attribution,
-  .proposal-summary, .proposal-stage, .proposal-pct, .playground-destinations small,
+  .proposal-summary, .proposal-stage, .proposal-pct,
   .downloads-header p, .downloads-recommended p, .downloads-native-banner p
 ) { color: var(--text); }
 
@@ -189,9 +160,7 @@ html[data-site-theme]:not([data-high-contrast]) {
   .homepage-tab-btn[aria-selected="true"],
   .downloads-filter-pill.is-active,
   .layout-option-card[aria-pressed="true"], .quick-jump-pill[aria-pressed="true"],
-  .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"],
-  .top-nav-filter[aria-pressed="true"]
-) {
+  .look-choice-card[aria-pressed="true"], .sensory-quick-btn[aria-pressed="true"]) {
   background: var(--theme-accent);
   color: var(--theme-accent-ink);
   border-color: var(--theme-accent);
@@ -268,7 +237,7 @@ html[data-site-theme="black-white"]:not([data-high-contrast]) {
   background-color: var(--theme-canvas);
   background-image: none;
 }
-[data-site-theme="black-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a, .workspace-bar, .playground-sidebar) {
+[data-site-theme="black-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .workspace-bar, .playground-sidebar) {
   border: 1px solid color-mix(in srgb, var(--theme-surface-ink) 20%, var(--theme-surface));
   box-shadow: none;
 }
@@ -280,13 +249,9 @@ html[data-site-theme="white-red"]:not([data-high-contrast]) {
     radial-gradient(circle at 14% 12%, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 44%),
     radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--theme-accent) 6%, transparent), transparent 44%);
 }
-[data-site-theme="white-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="white-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-surface));
   box-shadow: 0 6px 20px rgba(158, 28, 42, 0.06);
-}
-[data-site-theme="white-red"]:not([data-high-contrast]) #library .hero {
-  background: linear-gradient(135deg, var(--theme-surface) 0%, var(--theme-tint) 100%);
-  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
 }
 
 /* 3. Green (Light · 3 colors) */
@@ -296,13 +261,9 @@ html[data-site-theme="green"]:not([data-high-contrast]) {
     radial-gradient(circle at 12% 14%, color-mix(in srgb, var(--theme-accent) 10%, transparent), transparent 46%),
     radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--theme-accent) 8%, transparent), transparent 46%);
 }
-[data-site-theme="green"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="green"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border-color: color-mix(in srgb, var(--theme-accent) 26%, var(--theme-surface));
   box-shadow: 0 6px 20px rgba(20, 82, 53, 0.07);
-}
-[data-site-theme="green"]:not([data-high-contrast]) #library .hero {
-  background: linear-gradient(135deg, var(--theme-tint) 0%, var(--theme-surface) 100%);
-  border-color: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
 }
 
 /* 4. Yellow & Black (Dark · 3 colors) */
@@ -311,7 +272,7 @@ html[data-site-theme="yellow-black"]:not([data-high-contrast]) {
   background-image:
     radial-gradient(circle at 15% 15%, color-mix(in srgb, var(--theme-accent) 11%, transparent), transparent 44%);
 }
-[data-site-theme="yellow-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="yellow-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
   border-top: 2.5px solid var(--theme-accent);
 }
@@ -326,7 +287,7 @@ html[data-site-theme="blue-black"]:not([data-high-contrast]) {
     radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 46%),
     radial-gradient(circle at 84% 86%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 48%);
 }
-[data-site-theme="blue-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="blue-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 28%, var(--theme-surface));
   box-shadow: 0 8px 24px rgba(4, 6, 12, 0.4);
 }
@@ -341,7 +302,7 @@ html[data-site-theme="yellow-white"]:not([data-high-contrast]) {
     radial-gradient(circle at 15% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 44%),
     radial-gradient(circle at 86% 84%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 46%);
 }
-[data-site-theme="yellow-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="yellow-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 34%, var(--theme-surface));
   box-shadow: 0 6px 18px rgba(176, 134, 18, 0.07);
 }
@@ -356,7 +317,7 @@ html[data-site-theme="black-red"]:not([data-high-contrast]) {
     radial-gradient(ellipse at 20% 0%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 48%),
     radial-gradient(ellipse at 85% 90%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 46%);
 }
-[data-site-theme="black-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="black-red"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
   border-top: 2.5px solid var(--theme-accent);
   box-shadow: 0 8px 24px rgba(10, 4, 6, 0.4);
@@ -372,7 +333,7 @@ html[data-site-theme="pink-white"]:not([data-high-contrast]) {
     radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 44%),
     radial-gradient(circle at 86% 86%, color-mix(in srgb, var(--theme-accent) 7%, transparent), transparent 44%);
 }
-[data-site-theme="pink-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="pink-white"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 24%, var(--theme-surface));
   box-shadow: 0 6px 20px rgba(194, 45, 116, 0.06);
 }
@@ -384,7 +345,7 @@ html[data-site-theme="purple-black"]:not([data-high-contrast]) {
     radial-gradient(circle at 18% 12%, color-mix(in srgb, var(--theme-accent) 12%, transparent), transparent 46%),
     radial-gradient(circle at 84% 86%, color-mix(in srgb, var(--theme-accent) 9%, transparent), transparent 48%);
 }
-[data-site-theme="purple-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="purple-black"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 30%, var(--theme-surface));
   border-top: 2.5px solid var(--theme-accent);
   box-shadow: 0 8px 24px rgba(6, 4, 12, 0.4);
@@ -399,7 +360,7 @@ html[data-site-theme="arcade-night"]:not([data-high-contrast]) {
   --arcade-border: color-mix(in srgb, var(--theme-accent) 68%, var(--theme-surface-ink));
   --arcade-shadow: color-mix(in srgb, var(--theme-secondary) 52%, #050712);
 }
-[data-site-theme="arcade-night"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="arcade-night"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border-top: 3px solid var(--theme-accent);
 }
 [data-site-theme="arcade-night"]:not([data-high-contrast]) .primary {
@@ -412,7 +373,7 @@ html[data-site-theme="pixel-day"]:not([data-high-contrast]) {
   --arcade-border: #1a2448;
   --arcade-shadow: color-mix(in srgb, var(--theme-accent) 42%, #1a2448);
 }
-[data-site-theme="pixel-day"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="pixel-day"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border-top: 3px solid var(--theme-secondary);
 }
 
@@ -432,7 +393,7 @@ html[data-site-theme="crt-synth"]:not([data-high-contrast]) {
   --arcade-border: color-mix(in srgb, var(--theme-accent) 72%, var(--theme-surface-ink));
   --arcade-shadow: color-mix(in srgb, var(--theme-secondary) 48%, #090412);
 }
-[data-site-theme="crt-synth"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement, .playground-destinations a) {
+[data-site-theme="crt-synth"]:not([data-high-contrast]) :is(.subject-card, .tool-card, .downloads-section, .governance-announcement) {
   border-top: 3px solid var(--theme-accent);
 }
 [data-site-theme="crt-synth"]:not([data-high-contrast]) .primary {

@@ -6,6 +6,7 @@
  */
 import * as THREE from './vendor/three.module.js';
 import { frontViews } from './front-views.js';
+import { openAddress } from './space.js';
 
 export { THREE };
 const materials = new Map();
@@ -237,7 +238,7 @@ export function linkModels(view, models) {
     if (distance > 8 || event.button !== 0) return;
     let hit = view.pick(event.clientX, event.clientY, models);
     while (hit && !hit.userData.destination) hit = hit.parent;
-    if (hit) location.assign(hit.userData.destination);
+    if (hit) openAddress(hit.userData.destination);
   });
   view.canvas.addEventListener('pointercancel', () => { start = undefined; });
 }

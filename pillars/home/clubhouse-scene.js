@@ -1,9 +1,9 @@
 /*
  * Home Pillar — Interactive Clubhouse Preview
- * What it does: Runs the optional 3D clubhouse view on the homepage and
- * links each room signpost directly to its pillar page.
+ * What it does: Runs the optional 3D clubhouse view on the island page.
+ * Each room opens its own thing.
  * Branch: main (Home pillar)
- * Connects to: ./index.html, ./scene.js, ./i18n.js
+ * Connects to: ./island.html, ./scene.js, ./i18n.js
  */
 
 import { t } from './i18n.js';

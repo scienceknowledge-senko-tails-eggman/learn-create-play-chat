@@ -7,8 +7,8 @@
  */
 import { t } from './i18n.js';
 
-const LOOK_KEY = 'lcpc:custom-look';
-const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
+export const LOOK_KEY = 'lcpc:custom-look';
+export const WALLPAPER_IMAGE_KEY = 'lcpc:custom-wallpaper-img';
 const SAFE_DATA_IMAGE_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export const WALLPAPERS = [

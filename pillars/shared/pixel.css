@@ -19,40 +19,32 @@
 [data-pip-era="Arcade"] { --pixel-edge: #081028; --pixel-light: #fff58b; --pixel-sky: #101941; --pixel-dusk: #186b94; }
 [data-pip-era="Handheld"] { --pixel-edge: #17352b; --pixel-light: #e1f59a; --pixel-sky: #557749; --pixel-dusk: #bace73; }
 [data-pip-era="Neon"] { --pixel-edge: #190e41; --pixel-light: #4bffed; --pixel-sky: #302389; --pixel-dusk: #e63ad8; }
-html .brand-mark, html .workspace-mobile-brand .brand-mark, html .sidebar-brand .brand-mark {
+html .brand-mark, html .sidebar-brand .brand-mark {
   background: var(--pip-logo) center/contain no-repeat, var(--pixel-light) !important;
   image-rendering: pixelated;
   border-radius: 3px;
 }
 html .brand-mark i { display: none; }
 html[data-site-skin="world"]:not([data-high-contrast]) {
-  & .workspace-capsule-link[data-pillar="home"] .place-icon,
-  & .mobile-tab[data-pillar="home"] .place-icon,
-  & .dock-item[data-pillar="home"] .place-icon {
-    background: var(--pip-logo) center/contain no-repeat;
-    image-rendering: pixelated;
-  }
-  & [data-pillar="home"] .place-icon use { display: none; }
   &[data-workspace-ready] .workspace-bar {
     border-radius: 4px;
     border-color: var(--pixel-edge);
     box-shadow: inset 0 2px #ffffff38, 0 4px var(--pixel-light), 0 7px var(--pixel-edge);
   }
   &:not([data-site-theme])[data-workspace-ready] .workspace-bar { background: var(--pixel-edge); }
-  & :is(.workspace-bar .workspace-control, .workspace-capsule-link, .mobile-tab, .dock-item, .world-map-stars, .world-map-words p, .world-map-pad button, .world-map-enter) { border-radius: 4px; }
+  & :is(.workspace-bar .workspace-control, .world-map-stars, .world-map-words p, .world-map-pad button, .world-map-enter) { border-radius: 4px; }
   & :is(.place-tile, .place-tile.is-big) {
     border: 3px solid var(--pixel-edge);
     border-radius: 3px;
     box-shadow: inset 0 4px #ffffff55, inset 0 -4px #0002, 0 5px var(--pixel-edge);
   }
   & .place-tile:is(:hover,:focus-visible) { border-color: var(--pixel-light); }
-  &:not([data-readable-font]) :is(.area-name, .world-map-words h1, .place-tile.is-big span, main h1, .town-square-intro h2) {
+  &:not([data-readable-font]) :is(.world-map-words h1, .place-tile.is-big span, main h1, .town-square-intro h2) {
     font-family: var(--pixel-title);
     font-weight: 700;
     line-height: 1.15;
     overflow-wrap: anywhere;
   }
-  & .area-name { font-size: clamp(1.7rem,4vw,3rem); }
   & .world-map-words h1 { font-size: clamp(1.38rem,4.3vw,3.6rem); text-wrap: balance; }
   & .place-tile.is-big span { font-size: clamp(.72rem,2vw,1.5rem); }
   & :is(main.shell, .town-square, .town-square-tabs button, .subject-card, .create-tile, .post-card, .web-tool-card, .library-theme-card) { border-radius: 5px; }
@@ -104,23 +96,13 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
 #pip-panel .pip-actions select { flex: 1; min-width: 0; }
 #pip-panel > button { margin-bottom: 12px; }
 #pip-panel button:disabled { opacity: .6; cursor: default; }
-html[data-area="home"]:not([data-no-world]) #pip-helper { bottom: calc(194px + env(safe-area-inset-bottom)); }
+html[data-experience="island"]:not([data-no-world]) #pip-helper { bottom: calc(194px + env(safe-area-inset-bottom)); }
 @media (pointer: coarse) {
-  html[data-area="home"]:not([data-no-world]) #pip-helper { left: 6px; right: auto; }
+  html[data-experience="island"]:not([data-no-world]) #pip-helper { left: 6px; right: auto; }
 }
 @media (min-width: 521px) and (max-width: 860px) {
   html[data-site-skin="world"] .world-map .place-tile.is-big { display: flex; padding: 8px 4px; }
 }
-/* Show the same four cartridges on the map, top bar and phone navigation. */
-html[data-site-skin="world"] :is(.world-map-places,.workspace-capsule-nav,.mobile-tab-bar,.desktop-dock) :is([data-area],[data-pillar]):not([data-pillar="home"]) .place-icon {
-  background: url('./pixel-places.svg') var(--cartridge) center / 400% 100% no-repeat;
-  image-rendering: pixelated;
-}
-html[data-site-skin="world"] :is(.world-map-places,.workspace-capsule-nav,.mobile-tab-bar,.desktop-dock) .place-icon use { display: none; }
-:is([data-area="learn"],[data-pillar="learn"]) { --cartridge: 0%; }
-:is([data-area="create"],[data-pillar="create"]) { --cartridge: 33.333%; }
-:is([data-area="play"],[data-pillar="play"]) { --cartridge: 66.667%; }
-:is([data-area="chat"],[data-pillar="chat"]) { --cartridge: 100%; }
 #pip-helper { touch-action: none; }
 [data-television] #pip-helper { right: 3vw; bottom: 12vh; }
 [data-television] #pip-panel { width: min(570px,92vw); font-size: 1.25rem; }

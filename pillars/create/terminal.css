@@ -46,7 +46,7 @@
 .terminal-installers label { display: block; margin-block-start: .6rem; }
 .terminal-installers textarea { font: .82em/1.5 ui-monospace, monospace; resize: vertical; }
 
-html.cloud-panel body > :is(.workspace-bar, .area-banner, .mobile-tab-bar, .watch-shortcut),
+html.cloud-panel body > :is(.workspace-bar, .watch-shortcut),
 html.cloud-panel #open-workspace { display: none !important; }
 html.cloud-panel body { padding: 0; }
 html.cloud-panel #main { width: 100%; margin: 0; }

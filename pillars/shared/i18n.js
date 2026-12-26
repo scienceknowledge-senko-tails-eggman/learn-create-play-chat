@@ -33,7 +33,7 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-13', import.meta.url);
+    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-14', import.meta.url);
     // boot-appearance.js has already started this download at the top of the page.
     const early = window.lcpcEarlyTranslation;
     const response = await (early?.address === href ? early.download : fetch(href));
@@ -61,7 +61,7 @@ export function localizeStatic(root) {
   }
 }
 
-// A title like "Learn Create Play Chat · Town Square" can also be translated part by part.
+// A title like "Life in Play · Town Square" can also be translated part by part.
 document.title = translations[document.title] || document.title.split(' · ').map((part) => t(part)).join(' · ');
 localizeStatic(document.body);
 // The smartwatch page has no scripts, so every language has its own page.

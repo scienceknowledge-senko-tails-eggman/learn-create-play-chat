@@ -1,11 +1,21 @@
-"""Keep the atlas on the opening screen, even when the 3D map is off."""
+"""Keep the atlas as the biggest thing on the opening screen, before the full list and the Town Square."""
 from pathlib import Path
+import sys
 import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import build_hosted_assets
 
 
 class AtlasEntryTest(unittest.TestCase):
-    def test_visible_link_before_town_square(self):
-        home = Path("pillars/home/index.html").read_text(encoding="utf-8")
-        opening = home.split('<main class="shell"')[0]
-        self.assertIn('class="world-map-enter atlas-entry" href="./atlas.html">World Atlas</a>', opening)
-        self.assertTrue(Path("pillars/learn/atlas.html").is_file())
+    def test_atlas_is_the_star_of_the_first_screen(self):
+        home = build_hosted_assets.render_vercel("index.html")
+        opening = home.split('class="start"')[1].split('class="things"')[0]
+        self.assertIn('class="star-thing" href="./atlas.html"', opening)
+        self.assertIn("<strong>World Atlas</strong>", opening)
+        self.assertTrue((ROOT / "pillars/learn/atlas.html").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

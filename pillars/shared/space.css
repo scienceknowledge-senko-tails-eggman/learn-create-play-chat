@@ -1,0 +1,250 @@
+/*
+ * Shared Core — The space
+ * What it does: Styles the one bar at the top, the open things under it, and pages that run inside the space.
+ * Branch: main
+ * Connects to: ./space.js, ./workspace.css, ./boot-appearance.js, ../../tools/build_hosted_assets.py
+ */
+
+/* ---------- The bar: Home, open things, Open something, view, Tools ---------- */
+.space-home {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: .5rem;
+  min-height: 42px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 12px;
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.space-home .brand-mark { flex: none; width: 32px; height: 32px; padding: 0; }
+.space-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.space-tabs::-webkit-scrollbar { display: none; }
+.space-tab {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  min-width: 84px;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.space-tab-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 40px;
+  padding: 2px 6px 2px 9px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.space-tab-name:last-child { padding-inline-end: 12px; }
+.space-tab-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.space-tab-name .place-icon { width: 24px; height: 24px; }
+.space-tab-close, .space-pane-button {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: 700 1.15rem/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+:is(.space-home, .space-tab-name, .space-tab-close, .space-pane-button):hover { background: color-mix(in srgb, currentColor 16%, transparent); }
+/* What is on screen now looks like a button that is pressed in. */
+.space-tab[data-shown], .space-home[aria-current] {
+  border-color: transparent;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-surface-ink, #182032);
+}
+[data-site-theme]:not([data-high-contrast]) :is(.space-tab[data-shown], .space-home[aria-current]) { background: var(--theme-accent); color: var(--theme-accent-ink); }
+.space-view { display: flex; flex: none; gap: 2px; }
+.space-view[hidden] { display: none; }
+.workspace-bar .workspace-control[aria-pressed="true"] { background: color-mix(in srgb, currentColor 22%, transparent); }
+.workspace-icon[data-icon="one"] { width: 18px; }
+.workspace-icon[data-icon="beside"] { width: 18px; background: linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; }
+.space-notice { margin: 0; }
+.space-notice:not(:empty) {
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 12px auto 0;
+  padding: 8px 14px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-surface-ink, #182032);
+  font-weight: 600;
+}
+
+/* ---------- The open things ---------- */
+html[data-space-open] { overflow: hidden; scrollbar-gutter: auto; }
+html[data-space-open] body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding-block: 0;
+  overflow: hidden;
+}
+html[data-space-open] body > :is(main, .site-footer, .usage-meter, .watch-shortcut, #pip-helper) { display: none; }
+html[data-space-open] .workspace-bar { flex: none; }
+.space-panes { --first-share: 50fr; --second-share: 50fr; --stacked: 0; }
+.space-panes[hidden] { display: none; }
+.space-panes:not([hidden]) {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 4px;
+  min-height: 0;
+  padding: 14px 10px max(10px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.space-panes[data-count="2"] { grid-template-columns: minmax(0, var(--first-share)) 12px minmax(0, var(--second-share)); }
+.space-panes[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.space-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 2px solid var(--line, #d8e1f0);
+  border-radius: 10px;
+  background: var(--theme-canvas, #f5f7fb);
+}
+.space-pane[hidden] { display: none; }
+.space-pane-head { display: none; }
+.space-panes:is([data-count="2"], [data-count="3"]) .space-pane-head {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding-inline: 10px 4px;
+  border-block-end: 1px solid var(--line, #d8e1f0);
+  background: var(--theme-surface, #fff);
+  color: var(--theme-surface-ink, #182032);
+}
+.space-pane-head strong { display: flex; flex: 1; align-items: center; gap: 7px; min-width: 0; font-size: .92rem; }
+.space-pane-head strong > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.space-pane-head .place-icon { width: 22px; height: 22px; }
+.space-panes:is([data-count="2"], [data-count="3"]) .space-pane[data-active] { border-color: var(--theme-accent, #2855c7); }
+.space-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; }
+.space-divider {
+  position: relative;
+  order: 1;
+  border-radius: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.space-divider[hidden] { display: none; }
+.space-divider::before {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 26px) 3px;
+  border: 1px solid #0006;
+  border-radius: 4px;
+  background: #fff;
+}
+.space-divider:is(:hover, :focus-visible) { background: var(--theme-accent, #2855c7); }
+/* A frame would take the pointer away while people move the line. */
+.space-panes[data-resizing] .space-frame { pointer-events: none; }
+/* On a phone held upright, the second thing goes under the first one. */
+@media (max-width: 860px) and (orientation: portrait) {
+  .space-panes:not([hidden]) { --stacked: 1; padding: 10px 6px max(6px, env(safe-area-inset-bottom)); }
+  .space-panes[data-count="2"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, var(--first-share)) 14px minmax(0, var(--second-share));
+    gap: 2px;
+  }
+  .space-divider { cursor: row-resize; }
+  .space-divider::before { inset: 4px calc(50% - 26px); }
+}
+html[data-space-open][data-focus-mode] .space-panes { padding: 0; }
+html[data-space-open][data-focus-mode] body { padding: 0 !important; }
+html[data-space-open][data-focus-mode] .space-pane { border: 0; border-radius: 0; }
+
+/* ---------- A page inside the space ---------- */
+html[data-in-space] body > :is(
+  .workspace-bar, .space-notice, .playground-sidebar, .workspace-shade, .site-header, .site-footer, .usage-meter,
+  .watch-shortcut, .focus-exit-pill, #pip-helper
+) { display: none !important; }
+html[data-in-space]:not([data-experience="island"]) .site-wallpaper-layer { display: none; }
+html[data-in-space] { scrollbar-gutter: auto; }
+html[data-in-space]:not([data-experience="island"]) { background: var(--theme-canvas, #f5f7fb) !important; }
+html[data-in-space] body { padding: 0 !important; }
+/* The looks and layouts give pages many widths. Inside the space the pane decides. */
+html[data-in-space]:not([data-experience="island"]) main {
+  width: 100% !important;
+  max-width: none;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 !important;
+  padding-inline: 14px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+/* The bar already tells which game this is, and every game is its own thing. */
+html[data-in-space] .game-hero { display: none; }
+/* In a narrow pane the board comes before the words about it. */
+@media (max-width: 680px) { html[data-in-space] #game .game-stage { order: -1; } }
+/* Town Square is one part of the home page. */
+html[data-in-space][data-experience="home"] #library > :not(#town-square) { display: none; }
+
+/* ---------- Where the bar stands ---------- */
+@media (min-width: 861px) {
+  html[data-site-layout="dock"][data-workspace-ready]:not([data-space-open]) .workspace-bar {
+    position: fixed;
+    inset-block: auto 14px;
+    inset-inline: max(10px, (100% - 1240px) / 2);
+    width: auto;
+    margin: 0;
+  }
+  html[data-site-layout="dock"]:not([data-space-open]) body { padding-block-end: 96px; }
+  html[data-site-layout="dock"][data-space-open] .workspace-bar { order: 1; margin-block: 0 14px; }
+}
+@media (max-width: 1080px) {
+  .workspace-bar .space-view .workspace-control > span:last-child, .space-open-words { display: none; }
+}
+@media (max-width: 860px) {
+  .space-home > span:last-child, .workspace-bar .workspace-tools-btn > span:last-child { display: none; }
+  .space-home { padding: 4px; }
+  .space-tab { flex: none; min-width: 0; max-width: 44vw; }
+  .workspace-bar .workspace-control { min-width: 42px; padding-inline: .4rem; }
+}
+/* With one thing on screen a phone shows its name. The others are one press away as pictures. */
+@media (max-width: 560px) {
+  .space-tab:not([data-shown]) :is(.space-tab-name > span, .space-tab-close) { display: none; }
+  .space-tab:not([data-shown]) .space-tab-name { padding-inline: 8px; }
+  /* Two things side by side already have their names above them. */
+  .space-tabs:has([data-shown] ~ [data-shown]) :is(.space-tab-name > span, .space-tab-close) { display: none; }
+  .space-tabs:has([data-shown] ~ [data-shown]) .space-tab-name { padding-inline: 8px; }
+  /* One button is enough to change between two views. */
+  .space-view .workspace-control[aria-pressed="true"] { display: none; }
+}
+
+[data-high-contrast] :is(.space-tab, .space-home, .space-pane, .workspace-bar .workspace-control) { border: 2px solid #111; background: #fff; color: #111; }
+[data-high-contrast] :is(.space-tab[data-shown], .space-home[aria-current], .workspace-bar .workspace-control[aria-pressed="true"]) { background: #111; color: #fff; }
+[data-high-contrast] .space-divider::before { background: #111; }

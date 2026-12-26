@@ -7,6 +7,7 @@
 import { t } from '../i18n.js';
 import { motionIsReduced } from '../motion.js';
 import { playSound } from '../game-sounds.js';
+import { whenShownChanges } from '../pane.js';
 import { blockBattleRoom } from '../block-battle-room.js';
 import { createPlayerArea, createRivalArea, makeElement } from './block-battle-board.js';
 import { hideOnlinePanel, showOnlinePanel, wasInvited } from './online-panel.js';
@@ -342,6 +343,8 @@ export function blockBattleController({ stage, announce, configureActions }) {
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && phase === 'playing') togglePause();
   });
+  // An online match goes on, because friends keep playing.
+  whenShownChanges((isShown) => { if (!isShown && phase === 'playing' && !online()) togglePause(); });
   window.addEventListener('resize', () => { if (shown) draw(performance.now()); });
 
   return {

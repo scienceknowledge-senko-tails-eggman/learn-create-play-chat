@@ -23,9 +23,10 @@
       "name": "Home",
       "branch": "main",
       "folder": "pillars/home",
-      "summary": "Separate Home section led by a playable 3D island map and the Town Square (community votes, ideas, roadmap, stewards, realities, and run-your-own), then the Welcome hero, feedback, account, and top-bar native app downloads.",
+      "summary": "The home page: World Atlas, pairs that go well together and every thing in one list (pillars/things.json), then the Town Square (community votes, ideas, roadmap, stewards, realities, and run-your-own). Also the walkable 3D Island, feedback, account, and app downloads.",
       "pages": [
         "index.html",
+        "island.html",
         "feedback.html",
         "account.html",
         "downloads.html",
@@ -47,7 +48,7 @@
       "name": "Learn",
       "branch": "pillar/learn",
       "folder": "pillars/learn",
-      "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
+      "summary": "World Atlas (who sells to whom, and what that means), Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
       "pages": [
         "sessions.html",
         "atlas.html",
@@ -70,7 +71,7 @@
       "name": "Create",
       "branch": "pillar/create",
       "folder": "pillars/create",
-      "summary": "One Create page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding), and Cloud Apps (Linux, Windows and Android).",
+      "summary": "The Workshop: one page for games, 3D books, whiteboards, topics, articles and Studio scenes (animation, video, photos, music), plus the Theme Library and Code, Terminal & AI (beginner Code Studio with live co-coding), and Cloud Apps (Linux, Windows and Android).",
       "pages": [
         "media.html",
         "themes.html",
@@ -91,7 +92,7 @@
       "name": "Play",
       "branch": "pillar/play",
       "folder": "pillars/play",
-      "summary": "Games, each with its own menu entry: Chess, Block Battle and Color Clash (alone, together, or online), Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, Roblox and Roblox Studio links, and the Godot game maker.",
+      "summary": "Games, each its own thing in the list: Chess, Block Battle and Color Clash (alone, together, or online), Sudoku, Solitaire, RetroArch retro consoles, Ruffle Flash games, itch.io games, Roblox and Roblox Studio links, and the Godot game maker.",
       "pages": [
         "games.html"
       ],

@@ -89,7 +89,7 @@ DEVICE_BROWSERS = frozenset({
 SECTIONS = frozenset({
     "home", "games", "commons", "community", "computer", "feedback", "languages",
     "media", "religion", "sessions", "study", "task", "themes", "uploads", "godot", "account", "books", "dashboards",
-    "terminal", "youtube", "music", "cli", "downloads",
+    "terminal", "youtube", "music", "cli", "downloads", "atlas", "island",
 })
 LIFETIME = 90 * 86400
 # Seconds without a check-in before someone counts as gone. Pages check in every 10 seconds (presence.js).

@@ -1,18 +1,18 @@
 /*
  * Home Pillar — World map
- * What it does: Runs the playable island map at the top of the home page: walking, stars and the "Go in" button.
+ * What it does: Runs the playable map of the island page: walking, stars and the "Go in" button.
  * Branch: main (Home pillar)
- * Connects to: ./index.html, ./map-world.js, ../shared/living-background.js, ../shared/game-sounds.js
+ * Connects to: ./island.html, ./map-world.js, ../shared/living-background.js, ../shared/game-sounds.js
  */
 import { playSound } from './game-sounds.js';
 import { t } from './i18n.js';
 import { mapWorld } from './map-world.js';
 
 const PLACES = {
-  learn: { name: 'Learn', href: './sessions.html' },
-  create: { name: 'Create', href: './media.html' },
-  play: { name: 'Play', href: './games.html' },
-  chat: { name: 'Chat', href: './community.html' },
+  learn: { name: 'World Atlas', href: './atlas.html' },
+  create: { name: 'Workshop', href: './media.html' },
+  play: { name: 'Games', href: './games.html' },
+  chat: { name: 'Room Hub', href: './community.html' },
 };
 const KEYS = {
   ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],

@@ -227,9 +227,9 @@ test('opening a room waits until the room script is ready', () => {
   assert.deepEqual([room.phase, room.problem], ['closed', 'No connection']);
 });
 
-test('Block Battle is in the Play menu, and the old Games tile that repeated Chess is gone', async () => {
-  const builder = await readFile('tools/build_hosted_assets.py', 'utf8');
-  const playGroup = builder.match(/\("play", "Play", \(([^)]*)\)/)[1];
-  assert.match(playGroup, /"games\.html#block-battle"/);
-  assert.doesNotMatch(playGroup, /"games\.html"/);
+test('Block Battle is in the list of things, and the old Games tile that repeated Chess is gone', async () => {
+  const { things } = JSON.parse(await readFile('pillars/things.json', 'utf8'));
+  const addresses = things.map(thing => thing.address);
+  assert.ok(addresses.includes('games.html#block-battle'));
+  assert.ok(!addresses.includes('games.html'));
 });

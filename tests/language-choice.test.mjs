@@ -31,7 +31,7 @@ test('the early download at the top of the page picks the same language and file
   function downloadedFor({ linkLanguage, savedLanguage, deviceLanguages }) {
     const asked = [];
     runInNewContext(source, {
-      URL, URLSearchParams, window: {}, navigator: { languages: deviceLanguages }, read: () => savedLanguage ?? null,
+      URL, URLSearchParams, window: {}, document: { currentScript: { hasAttribute: () => false } }, navigator: { languages: deviceLanguages }, read: () => savedLanguage ?? null,
       location: { origin: 'https://site.test', search: linkLanguage ? '?lang=' + linkLanguage : '' },
       fetch: address => { asked.push(address); return Promise.resolve(); },
     });

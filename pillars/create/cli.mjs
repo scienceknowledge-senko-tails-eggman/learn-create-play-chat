@@ -84,7 +84,7 @@ async function login() {
       if (!cookie?.startsWith('one_step_session=c_')) throw new Error('GitHub did not create a terminal session.');
       await saveSession();
       await request('presence', { section: 'cli' });
-      console.log('Signed in to Learn Create Play Chat.');
+      console.log('Signed in to Life in Play.');
       return;
     }
     delay = result.interval;
@@ -168,7 +168,7 @@ async function shell() {
     }
   }
   if (!cookie) await login();
-  print('Learn Create Play Chat. Type help for commands or exit to leave.');
+  print('Life in Play. Type help for commands or exit to leave.');
   const interactive = !!(process.stdin.isTTY && process.stdout.isTTY);
   const input = createInterface({ input:process.stdin, output:process.stdout, terminal:interactive, prompt:'lcpc> ' });
   let closed = false;

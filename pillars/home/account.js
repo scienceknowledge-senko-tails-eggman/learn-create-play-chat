@@ -160,8 +160,13 @@ function run(work) {
   };
 }
 
+// GitHub refuses to open inside a frame, so signing in uses the whole window. The open things come back afterwards.
+function openSignIn(url) {
+  window.top.location.assign(url);
+}
+
 function finishLegacy(result) {
-  if (result.url) location.assign(result.url);
+  if (result.url) openSignIn(result.url);
   else location.replace('./account.html');
 }
 
@@ -263,14 +268,15 @@ byId('github-sign-in').addEventListener('click', run(async () => {
     return;
   }
   const { url } = await request('/api/account/provider', { provider: 'github' });
-  location.assign(url);
+  openSignIn(url);
 }));
 
 byId('sign-out').addEventListener(
   'click',
   run(async () => {
     await request('/api/account/logout', {});
-    location.replace('./');
+    // Every open thing still shows the old account, so the whole window starts again.
+    window.top.location.replace('./');
   }),
 );
 
