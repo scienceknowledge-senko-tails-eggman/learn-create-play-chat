@@ -10,6 +10,7 @@ import { localizedLink, t } from './i18n.js';
 const desktopMenu = { menu: 'File → Pip on Desktop' };
 const places = [
   ['World Atlas', 'atlas', ['atlas', 'world', 'country', 'map']],
+  ['AI Guide', 'ai', ['ai', 'chatgpt', 'claude', 'gemini', 'robot']],
   ['Explore', 'sessions', ['learn', 'study', 'quiz', 'book']],
   ['Workshop', 'media', ['create', 'draw', 'art', 'make', 'code']],
   ['Games', 'games', ['play', 'game', 'chess', 'bored']],

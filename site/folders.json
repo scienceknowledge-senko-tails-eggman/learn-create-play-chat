@@ -57,10 +57,11 @@
     "explore": {
       "name": "Explore",
       "folder": "site/explore",
-      "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
+      "summary": "Explore (14 living 3D topics plus everything people share, with kind and subject filters), the AI Guide (5 layers of AI, prices, settings, small steps and costs), live quizzes, Study & 3D Books (notebooks, whiteboards, 3D books), and Languages & Religion.",
       "pages": [
         "sessions.html",
         "watch.html",
+        "ai.html",
         "study.html",
         "uploads.html",
         "books.html",

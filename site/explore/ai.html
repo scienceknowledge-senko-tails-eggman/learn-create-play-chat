@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Life in Play · AI Guide</title>
+  <link rel="stylesheet" href="./library.css">
+  <link rel="stylesheet" href="./accessibility.css">
+  <link rel="stylesheet" href="./learning-games.css">
+  <link rel="stylesheet" href="./ai-guide.css">
+  <script src="./accessibility.js" defer></script>
+  <script src="./ai-guide.js" type="module"></script>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"><i></i><i></i></span>Life in Play</a>
+      <nav aria-label="Main"><a class="nav-link" href="./">Home</a></nav>
+      <details class="preferences">
+        <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
+        <div class="preferences-panel">
+          <label><input type="checkbox" data-accessibility="large-text"> Larger text</label>
+          <label><input type="checkbox" data-accessibility="high-contrast"> High contrast</label>
+        </div>
+      </details>
+    </div>
+  </header>
+  <main class="shell" id="main" tabindex="-1">
+    <header class="ai-intro">
+      <h1>AI Guide</h1>
+      <p>What each AI is, what it costs, and how to start. One small thing at a time.</p>
+    </header>
+    <div id="ai-resume" class="ai-resume" hidden></div>
+    <div class="learn-hub-tabs ai-tabs" role="tablist" aria-label="AI Guide">
+      <button type="button" class="learn-hub-tab" role="tab" id="ai-tab-layers" aria-controls="ai-panel-layers" data-ai-tab="layers">1. The 5 layers</button>
+      <button type="button" class="learn-hub-tab" role="tab" id="ai-tab-compare" aria-controls="ai-panel-compare" data-ai-tab="compare">2. Compare</button>
+      <button type="button" class="learn-hub-tab" role="tab" id="ai-tab-settings" aria-controls="ai-panel-settings" data-ai-tab="settings">3. Settings</button>
+      <button type="button" class="learn-hub-tab" role="tab" id="ai-tab-steps" aria-controls="ai-panel-steps" data-ai-tab="steps">4. My steps</button>
+      <button type="button" class="learn-hub-tab" role="tab" id="ai-tab-costs" aria-controls="ai-panel-costs" data-ai-tab="costs">5. My costs</button>
+    </div>
+    <section role="tabpanel" id="ai-panel-layers" aria-labelledby="ai-tab-layers"><p role="status">Loading…</p></section>
+    <section role="tabpanel" id="ai-panel-compare" aria-labelledby="ai-tab-compare" hidden></section>
+    <section role="tabpanel" id="ai-panel-settings" aria-labelledby="ai-tab-settings" hidden></section>
+    <section role="tabpanel" id="ai-panel-steps" aria-labelledby="ai-tab-steps" hidden></section>
+    <section role="tabpanel" id="ai-panel-costs" aria-labelledby="ai-tab-costs" hidden></section>
+    <p id="ai-checked" class="ai-checked"></p>
+  </main>
+</body>
+</html>

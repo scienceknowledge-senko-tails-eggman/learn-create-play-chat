@@ -16,7 +16,7 @@ const SYNC_INTERVAL_MS = 120000;
 
 const SECTION_LABELS = {
   governance: 'Town Square (votes, ideas, roadmap)',
-  hero: 'World Atlas and pairs',
+  hero: 'World Atlas, AI Guide and pairs',
   shortcuts: 'Your note',
   destinations: 'All things',
 };
@@ -25,6 +25,7 @@ const SECTION_LABELS = {
 // "commons", "books", "languages", "sessions" and "religion" are parts of a bigger thing. Saved home pages still use them.
 const OPTION_CATALOG = {
   atlas: { title: 'World Atlas', things: ['atlas.html'] },
+  ai: { title: 'AI Guide', things: ['ai.html'] },
   learn: { title: 'Explore', things: ['sessions.html'] },
   games: { title: 'Games', things: ['games.html'] },
   chat: { title: 'Room Hub', things: ['community.html'] },

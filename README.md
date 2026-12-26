@@ -88,7 +88,7 @@ To add one: [run your own copy](docs/run-your-own.md), then open a pull request 
 
 The home page asks **What do you want to do?** and shows everything in one list. There are no sections to learn.
 
-- **World Atlas** is the big tile at the top.
+- **World Atlas** and **AI Guide** are the big tiles at the top.
 - **Good together** opens two things at once, like Chess and YouTube.
 - **All things** is the full list. Filter it with **Calm**, **Quick**, **With people**, **Make things**, or **Real world**.
 - **Continue** brings back what you had open last time.
@@ -120,6 +120,7 @@ You can choose **Edit main page** to change what the home page shows. The **Isla
 - **Explore:** One place for everything to see, read, play, and hear. It has 14 topics, each a living 3D world with a short story, a game on 3 levels, a quick quiz, and a video. It also shows what people share: games, animations, videos, pictures, music, 3D books, whiteboards, articles, and posts. Choose one kind, several, or all of them, and filter by subject. Switch any 3D world between 8 art styles: realistic, cartoon, retro, pixel art, oil painting, pencil sketch, neon, and dream.
 - **Live quizzes:** Start a quiz with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
 - **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
+- **AI Guide:** What each AI does and costs, in plain words. It sorts them into 5 layers, explains the settings with a kitchen, and has tiny steps to start. It remembers where you stopped, only on your device
 - **Languages & Religion:** Read, listen, speak, and write everyday phrases in 7 languages, and explore the religion library.
 
 ### Make things
@@ -218,7 +219,7 @@ People see one list of things ([site/things.json](site/things.json)). Behind it,
 | --- | --- | --- | --- |
 | **Home** | `site/home/` | Home page, Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Island, Feedback, Account, app downloads, usage meter | [README](site/home/README.md) · [AI guide](site/home/AGENTS.md) |
 | **World Atlas** | `site/atlas/` | A world map with stories about money, digital identity, and AI, plus country facts, in 7 languages | [README](site/atlas/README.md) · [AI guide](site/atlas/AGENTS.md) |
-| **Explore** | `site/explore/` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](site/explore/README.md) · [AI guide](site/explore/AGENTS.md) |
+| **Explore** | `site/explore/` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion, AI Guide | [README](site/explore/README.md) · [AI guide](site/explore/AGENTS.md) |
 | **Workshop** | `site/workshop/` | Workshop (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](site/workshop/README.md) · [AI guide](site/workshop/AGENTS.md) |
 | **Games** | `site/games/` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](site/games/README.md) · [AI guide](site/games/AGENTS.md) |
 | **Rooms** | `site/rooms/` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](site/rooms/README.md) · [AI guide](site/rooms/AGENTS.md) |

@@ -4218,7 +4218,6 @@
   "Make things": "चीज़ें बनाएँ",
   "Real world": "असली दुनिया",
   "Your note": "आपका नोट",
-  "World Atlas and pairs": "विश्व एटलस और जोड़ियाँ",
   "Choose what comes first": "चुनें कि पहले क्या आए",
   "Hide everything else, here and in the menu": "बाकी सब छिपाएँ, यहाँ और मेन्यू में",
   "Close {thing}": "{thing} बंद करें",
@@ -4253,5 +4252,8 @@
   "Deploying change · Community voting remains open": "बदलाव साइट पर जा रहा है · वोट अब भी खुला है",
   "Merged on GitHub · Deploying live update to site": "स्वीकार हुआ · साइट पर जा रहा है",
   "Merged on GitHub · Finalizing live site sync": "स्वीकार हुआ · साइट का अपडेट पूरा हो रहा है",
-  "Approved by community vote · Applying to GitHub & site": "समुदाय ने मंज़ूर किया · लागू हो रहा है"
+  "Approved by community vote · Applying to GitHub & site": "समुदाय ने मंज़ूर किया · लागू हो रहा है",
+  "AI Guide": "एआई गाइड",
+  "See what each AI does and costs, and start in small steps.": "देखें कि हर एआई क्या करता है और कितने का है, और छोटे कदमों से शुरू करें।",
+  "World Atlas, AI Guide and pairs": "विश्व एटलस, एआई गाइड और जोड़ियाँ"
 }

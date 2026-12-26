@@ -4218,7 +4218,6 @@
   "Make things": "动手创作",
   "Real world": "真实世界",
   "Your note": "你的便条",
-  "World Atlas and pairs": "世界地图集和组合",
   "Choose what comes first": "选择排在前面的内容",
   "Hide everything else, here and in the menu": "在这里和菜单中隐藏其他所有内容",
   "Close {thing}": "关闭{thing}",
@@ -4253,5 +4252,8 @@
   "Deploying change · Community voting remains open": "正在上线 · 投票仍然开放",
   "Merged on GitHub · Deploying live update to site": "已通过 · 正在上线",
   "Merged on GitHub · Finalizing live site sync": "已通过 · 网站即将更新完成",
-  "Approved by community vote · Applying to GitHub & site": "社区已通过 · 正在应用"
+  "Approved by community vote · Applying to GitHub & site": "社区已通过 · 正在应用",
+  "AI Guide": "AI 指南",
+  "See what each AI does and costs, and start in small steps.": "看看每个 AI 能做什么、要多少钱，从小步骤开始。",
+  "World Atlas, AI Guide and pairs": "世界地图集、AI 指南和组合"
 }

@@ -4218,7 +4218,6 @@
   "Make things": "اصنع أشياء",
   "Real world": "العالم الحقيقي",
   "Your note": "ملاحظتك",
-  "World Atlas and pairs": "أطلس العالم والأزواج الجاهزة",
   "Choose what comes first": "اختر ما يأتي أولًا",
   "Hide everything else, here and in the menu": "إخفاء كل ما عدا ذلك، هنا وفي القائمة",
   "Close {thing}": "إغلاق {thing}",
@@ -4253,5 +4252,8 @@
   "Deploying change · Community voting remains open": "يجري نشر التغيير · التصويت ما زال مفتوحًا",
   "Merged on GitHub · Deploying live update to site": "تمت الموافقة · يجري نشره في الموقع",
   "Merged on GitHub · Finalizing live site sync": "تمت الموافقة · الموقع على وشك التحديث",
-  "Approved by community vote · Applying to GitHub & site": "وافق عليه المجتمع · يجري تطبيقه"
+  "Approved by community vote · Applying to GitHub & site": "وافق عليه المجتمع · يجري تطبيقه",
+  "AI Guide": "دليل الذكاء الاصطناعي",
+  "See what each AI does and costs, and start in small steps.": "اعرف ماذا يفعل كل ذكاء اصطناعي وكم يكلّف، وابدأ بخطوات صغيرة.",
+  "World Atlas, AI Guide and pairs": "أطلس العالم ودليل الذكاء الاصطناعي والأزواج الجاهزة"
 }

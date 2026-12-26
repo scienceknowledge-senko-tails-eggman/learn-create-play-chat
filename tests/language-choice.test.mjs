@@ -26,7 +26,8 @@ test('the early download at the top of the page picks the same language and file
   const bootScript = read('boot-appearance.js');
   const start = bootScript.indexOf('const LANGUAGES');
   const source = bootScript.slice(start, bootScript.indexOf('const hexLuminance'));
-  const [fileVersion] = read('i18n.js').match(/\.json\?v=[\w-]+/);
+  // The page and the early download must ask for the same version, like ?v=translations-16.
+  const fileVersion = '.json' + read('i18n.js').match(/\?v=translations-\d+/)[0];
 
   function downloadedFor({ linkLanguage, savedLanguage, deviceLanguages, words }) {
     const asked = [];

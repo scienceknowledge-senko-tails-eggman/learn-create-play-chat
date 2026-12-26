@@ -1,0 +1,1170 @@
+{
+ "checked": "2026-12-26",
+ "jobs": {
+  "answers": "Ask and get answers",
+  "writing": "Write texts",
+  "search": "Find facts with sources",
+  "learning": "Learn from my documents",
+  "pictures": "Make pictures",
+  "video": "Make videos",
+  "sound": "Make music or a voice",
+  "office": "Work in Word, Excel or email",
+  "sites": "Make a website or app",
+  "automation": "Let small tasks run by themselves",
+  "tasks": "Give away a whole task",
+  "code": "Write code",
+  "private": "Use AI without internet"
+ },
+ "tools": [
+  {
+   "id": "chatgpt",
+   "name": "ChatGPT",
+   "maker": "OpenAI",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Go",
+     "price": 8
+    },
+    {
+     "name": "Plus",
+     "price": 20
+    },
+    {
+     "name": "Pro",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "search",
+    "pictures"
+   ],
+   "brains": "own",
+   "good": "One app for almost everything.",
+   "care": "The Go plan may show ads. Your chats can train the AI until you turn that off in the settings.",
+   "link": "https://chatgpt.com/pricing"
+  },
+  {
+   "id": "claude",
+   "name": "Claude",
+   "maker": "Anthropic",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 20
+    },
+    {
+     "name": "Max",
+     "price": 100
+    },
+    {
+     "name": "Ultra",
+     "price": 200
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "search"
+   ],
+   "brains": "own",
+   "good": "Writing, long documents and research.",
+   "care": "The free plan does not include the strongest brains.",
+   "link": "https://claude.com/pricing"
+  },
+  {
+   "id": "copilot",
+   "name": "Microsoft Copilot",
+   "maker": "Microsoft",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Personal",
+     "price": 9.99
+    },
+    {
+     "name": "Family",
+     "price": 12.99
+    },
+    {
+     "name": "Premium",
+     "price": 19.99
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "office"
+   ],
+   "brains": "fixed",
+   "good": "Help inside Word, Excel, PowerPoint and Outlook.",
+   "care": "In the Family plan, only the owner can use the AI.",
+   "link": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products"
+  },
+  {
+   "id": "gemini",
+   "name": "Gemini",
+   "maker": "Google",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Plus",
+     "price": 4.99
+    },
+    {
+     "name": "Pro",
+     "price": 19.99
+    },
+    {
+     "name": "Ultra",
+     "price": 99.99
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "search",
+    "pictures",
+    "office"
+   ],
+   "brains": "own",
+   "good": "Help inside Gmail and other Google apps.",
+   "care": "The strongest brain comes with the Ultra plan.",
+   "link": "https://gemini.google/subscriptions/"
+  },
+  {
+   "id": "notebook",
+   "name": "Gemini Notebook",
+   "maker": "Google",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    }
+   ],
+   "jobs": [
+    "answers",
+    "learning"
+   ],
+   "brains": "own",
+   "good": "Learning from your own documents. It can also make a spoken summary.",
+   "care": "It only knows the documents you add. It was called NotebookLM before.",
+   "link": "https://notebook.google/plans"
+  },
+  {
+   "id": "grok",
+   "name": "Grok",
+   "maker": "xAI",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Plus",
+     "price": 8
+    },
+    {
+     "name": "Premium",
+     "price": 30
+    },
+    {
+     "name": "Super",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "search",
+    "video"
+   ],
+   "brains": "own",
+   "good": "Chat and video, connected to the social network X.",
+   "care": "The free plan allows only a few requests.",
+   "link": "https://grok.com/pricing"
+  },
+  {
+   "id": "vibe",
+   "name": "Vibe",
+   "maker": "Mistral",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 14.99
+    },
+    {
+     "name": "Max",
+     "price": 74.99
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "search",
+    "pictures"
+   ],
+   "brains": "own",
+   "good": "Chat and code from a European company.",
+   "care": "The free plan has few messages. It was called Le Chat before.",
+   "link": "https://mistral.ai/pricing"
+  },
+  {
+   "id": "midjourney",
+   "name": "Midjourney",
+   "maker": "Midjourney",
+   "layer": "app",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Basic",
+     "price": 10
+    },
+    {
+     "name": "Standard",
+     "price": 30
+    },
+    {
+     "name": "Pro",
+     "price": 60
+    },
+    {
+     "name": "Mega",
+     "price": 120
+    }
+   ],
+   "jobs": [
+    "pictures",
+    "video"
+   ],
+   "brains": "own",
+   "good": "Artistic pictures.",
+   "care": "Only the Pro and Mega plans can keep your pictures private.",
+   "link": "https://docs.midjourney.com/docs/plans",
+   "priceFrom": "news"
+  },
+  {
+   "id": "runway",
+   "name": "Runway",
+   "maker": "Runway",
+   "layer": "app",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Standard",
+     "price": 15
+    },
+    {
+     "name": "Pro",
+     "price": 35
+    },
+    {
+     "name": "Max",
+     "price": 95
+    }
+   ],
+   "jobs": [
+    "video",
+    "pictures"
+   ],
+   "brains": "fixed",
+   "good": "Short videos from words or a picture.",
+   "care": "You get the free credits only once.",
+   "link": "https://runway.com/pricing"
+  },
+  {
+   "id": "suno",
+   "name": "Suno",
+   "maker": "Suno",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 10
+    },
+    {
+     "name": "Premier",
+     "price": 30
+    }
+   ],
+   "jobs": [
+    "sound"
+   ],
+   "brains": "own",
+   "good": "Whole songs, with singing.",
+   "care": "You may not sell songs from the free plan.",
+   "link": "https://suno.com/pricing"
+  },
+  {
+   "id": "elevenlabs",
+   "name": "ElevenLabs",
+   "maker": "ElevenLabs",
+   "layer": "app",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Starter",
+     "price": 6
+    },
+    {
+     "name": "Creator",
+     "price": 22
+    },
+    {
+     "name": "Pro",
+     "price": 99
+    }
+   ],
+   "jobs": [
+    "sound"
+   ],
+   "brains": "fixed",
+   "good": "Natural voices that read your text aloud.",
+   "care": "For business use, you need a paid plan.",
+   "link": "https://elevenlabs.io/pricing"
+  },
+  {
+   "id": "chatllm",
+   "name": "ChatLLM",
+   "maker": "Abacus.AI",
+   "layer": "hub",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Teams",
+     "price": 10
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "pictures",
+    "video"
+   ],
+   "brains": "many",
+   "good": "Many chat, picture and video brains for one low price.",
+   "care": "Its price page shows no free plan.",
+   "link": "https://chatllm.abacus.ai/"
+  },
+  {
+   "id": "higgsfield",
+   "name": "Higgsfield",
+   "maker": "Higgsfield",
+   "layer": "hub",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Starter",
+     "price": 19
+    },
+    {
+     "name": "Plus",
+     "price": 59
+    },
+    {
+     "name": "Ultra",
+     "price": 129
+    }
+   ],
+   "jobs": [
+    "video",
+    "pictures"
+   ],
+   "brains": "many",
+   "good": "Videos and pictures from many brains in one place.",
+   "care": "The free plan has no credits. Unused credits disappear every month.",
+   "link": "https://higgsfield.ai/pricing"
+  },
+  {
+   "id": "huggingface",
+   "name": "Hugging Face",
+   "maker": "Hugging Face",
+   "layer": "hub",
+   "level": 3,
+   "plans": [
+    {
+     "name": "PRO",
+     "price": 9
+    }
+   ],
+   "jobs": [
+    "code"
+   ],
+   "brains": "many",
+   "good": "A library of open brains that you can download.",
+   "care": "Made for people who know computers well.",
+   "link": "https://huggingface.co/pricing"
+  },
+  {
+   "id": "krea",
+   "name": "Krea",
+   "maker": "Krea",
+   "layer": "hub",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Basic",
+     "price": 9
+    },
+    {
+     "name": "Pro",
+     "price": 35
+    },
+    {
+     "name": "Max",
+     "price": 70
+    }
+   ],
+   "jobs": [
+    "pictures",
+    "video"
+   ],
+   "brains": "many",
+   "good": "Pictures, video and 3D. You can try a little for free every day.",
+   "care": "On the small plans, unused units disappear every month.",
+   "link": "https://krea.ai/pricing"
+  },
+  {
+   "id": "openrouter",
+   "name": "OpenRouter",
+   "maker": "OpenRouter",
+   "layer": "hub",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    }
+   ],
+   "jobs": [
+    "code"
+   ],
+   "brains": "many",
+   "good": "One key for hundreds of brains, for people who build things.",
+   "care": "After the free part you pay for every use, plus a fee of 5.5% when you buy credit.",
+   "link": "https://openrouter.ai/pricing"
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity",
+   "maker": "Perplexity",
+   "layer": "hub",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 20
+    },
+    {
+     "name": "Max",
+     "price": 200
+    }
+   ],
+   "jobs": [
+    "search",
+    "answers"
+   ],
+   "brains": "many",
+   "good": "Answers with links to the sources.",
+   "care": "In the free plan you cannot choose the brain.",
+   "link": "https://www.perplexity.ai/pro",
+   "priceFrom": "news"
+  },
+  {
+   "id": "poe",
+   "name": "Poe",
+   "maker": "Quora",
+   "layer": "hub",
+   "level": 1,
+   "plans": [
+    {
+     "name": "5",
+     "price": 4.99
+    },
+    {
+     "name": "20",
+     "price": 19.99
+    },
+    {
+     "name": "50",
+     "price": 49.99
+    },
+    {
+     "name": "100",
+     "price": 99.99
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "pictures"
+   ],
+   "brains": "many",
+   "good": "Trying many chat brains in one app.",
+   "care": "You pay with points. Strong brains use more points.",
+   "link": "https://poe.com/",
+   "priceFrom": "news"
+  },
+  {
+   "id": "antigravity",
+   "name": "Google Antigravity",
+   "maker": "Google",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Individual",
+     "price": 0
+    },
+    {
+     "name": "Google AI Pro",
+     "price": 19.99
+    },
+    {
+     "name": "Google AI Ultra",
+     "price": 99.99
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks"
+   ],
+   "brains": "many",
+   "good": "Building software with several helpers at once.",
+   "care": "The brains from other makers come with the paid plans.",
+   "link": "https://antigravity.google/pricing"
+  },
+  {
+   "id": "claudecode",
+   "name": "Claude Code",
+   "maker": "Anthropic",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Claude Pro",
+     "price": 20
+    },
+    {
+     "name": "Claude Max",
+     "price": 100
+    },
+    {
+     "name": "Claude Ultra",
+     "price": 200
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks"
+   ],
+   "brains": "own",
+   "good": "Building and fixing software on your computer.",
+   "care": "It can change files. Read what it asks before you say yes.",
+   "link": "https://claude.com/pricing"
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "maker": "OpenAI",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "ChatGPT Free",
+     "price": 0
+    },
+    {
+     "name": "ChatGPT Plus",
+     "price": 20
+    },
+    {
+     "name": "ChatGPT Pro",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks"
+   ],
+   "brains": "own",
+   "good": "Building software from the ChatGPT account you already have.",
+   "care": "The free plan is only enough for small tasks.",
+   "link": "https://openai.com/codex/"
+  },
+  {
+   "id": "devin",
+   "name": "Devin",
+   "maker": "Cognition",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 20
+    },
+    {
+     "name": "Max",
+     "price": 200
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks"
+   ],
+   "brains": "many",
+   "good": "Giving away a whole programming task.",
+   "care": "The free plan has a small limit and fewer brains.",
+   "link": "https://devin.ai/pricing"
+  },
+  {
+   "id": "githubcopilot",
+   "name": "GitHub Copilot",
+   "maker": "GitHub",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 10
+    },
+    {
+     "name": "Pro+",
+     "price": 39
+    },
+    {
+     "name": "Max",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "code"
+   ],
+   "brains": "many",
+   "good": "Help while you write code yourself.",
+   "care": "It has nearly the same name as Microsoft Copilot, but it is for programmers.",
+   "link": "https://github.com/features/copilot/plans"
+  },
+  {
+   "id": "grokbuild",
+   "name": "Grok Build",
+   "maker": "xAI",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Grok Free",
+     "price": 0
+    },
+    {
+     "name": "Grok Plus",
+     "price": 8
+    },
+    {
+     "name": "Grok Premium",
+     "price": 30
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks"
+   ],
+   "brains": "many",
+   "good": "Building software. It was called Cursor before.",
+   "care": "Brains from other makers cost extra.",
+   "link": "https://grok.com/pricing"
+  },
+  {
+   "id": "lovable",
+   "name": "Lovable",
+   "maker": "Lovable",
+   "layer": "helper",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 25
+    },
+    {
+     "name": "Business",
+     "price": 50
+    }
+   ],
+   "jobs": [
+    "sites"
+   ],
+   "brains": "fixed",
+   "good": "Making a website by describing it.",
+   "care": "Changes cost credits, so plan first.",
+   "link": "https://lovable.dev/pricing"
+  },
+  {
+   "id": "muse",
+   "name": "Muse",
+   "maker": "Meta",
+   "layer": "helper",
+   "level": 1,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Power",
+     "price": 20
+    },
+    {
+     "name": "Maximum",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "tasks",
+    "answers"
+   ],
+   "brains": "own",
+   "good": "Everyday tasks, like booking something.",
+   "care": "It is still being tested and does not work in every country.",
+   "link": "https://www.meta.com/help/subscriptions/1021145227643680/",
+   "priceFrom": "news"
+  },
+  {
+   "id": "n8n",
+   "name": "n8n",
+   "maker": "n8n",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Community",
+     "price": 0
+    }
+   ],
+   "jobs": [
+    "automation"
+   ],
+   "brains": "many",
+   "good": "Your own automatic chains of tasks, on your own computer.",
+   "care": "Setting it up is hard. The version that they run for you costs money.",
+   "link": "https://n8n.io/pricing/"
+  },
+  {
+   "id": "opencode",
+   "name": "OpenCode",
+   "maker": "OpenCode",
+   "layer": "helper",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Go",
+     "price": 10
+    }
+   ],
+   "jobs": [
+    "code",
+    "tasks",
+    "private"
+   ],
+   "brains": "many",
+   "good": "Building software with any brain, also one on your own computer.",
+   "care": "Made for programmers, so it is not for a first try.",
+   "link": "https://opencode.ai"
+  },
+  {
+   "id": "replit",
+   "name": "Replit",
+   "maker": "Replit",
+   "layer": "helper",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Core",
+     "price": 20
+    },
+    {
+     "name": "Pro",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "sites",
+    "code"
+   ],
+   "brains": "fixed",
+   "good": "Making an app and putting it online in one place.",
+   "care": "Heavy use can cost more than the plan.",
+   "link": "https://replit.com/pricing"
+  },
+  {
+   "id": "zapier",
+   "name": "Zapier",
+   "maker": "Zapier",
+   "layer": "helper",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Professional",
+     "price": 29.99
+    },
+    {
+     "name": "Team",
+     "price": 103.5
+    }
+   ],
+   "jobs": [
+    "automation"
+   ],
+   "brains": "many",
+   "good": "Connecting your apps, so small tasks run by themselves.",
+   "care": "The free plan stops after 100 tasks a month.",
+   "link": "https://zapier.com/pricing"
+  },
+  {
+   "id": "jan",
+   "name": "Jan",
+   "maker": "Jan",
+   "layer": "place",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "private"
+   ],
+   "brains": "open",
+   "good": "A free and open chat program for your own computer.",
+   "care": "It needs at least 8 GB of memory. 16 GB is better.",
+   "link": "https://jan.ai"
+  },
+  {
+   "id": "lmstudio",
+   "name": "LM Studio",
+   "maker": "LM Studio",
+   "layer": "place",
+   "level": 2,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    }
+   ],
+   "jobs": [
+    "answers",
+    "writing",
+    "private"
+   ],
+   "brains": "open",
+   "good": "Chatting with a brain on your own computer, with clear buttons.",
+   "care": "It works best with 16 GB of memory. Old Intel Macs cannot use it.",
+   "link": "https://lmstudio.ai/pricing"
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "maker": "Ollama",
+   "layer": "place",
+   "level": 3,
+   "plans": [
+    {
+     "name": "Free",
+     "price": 0
+    },
+    {
+     "name": "Pro",
+     "price": 20
+    },
+    {
+     "name": "Max",
+     "price": 100
+    }
+   ],
+   "jobs": [
+    "code",
+    "private"
+   ],
+   "brains": "open",
+   "good": "Running brains on your own computer for other programs.",
+   "care": "People often use it by typing commands. The paid plans run in the cloud.",
+   "link": "https://ollama.com/pricing"
+  }
+ ],
+ "cloudBrains": [
+  {
+   "name": "Claude Fable 5.2",
+   "maker": "Anthropic",
+   "size": "strong",
+   "read": 8,
+   "write": 40,
+   "link": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "name": "Claude Opus 5.6",
+   "maker": "Anthropic",
+   "size": "strong",
+   "read": 4,
+   "write": 20,
+   "link": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "name": "DeepSeek V4 Pro",
+   "maker": "DeepSeek",
+   "size": "strong",
+   "read": 1.32,
+   "write": 3.96,
+   "link": "https://api-docs.deepseek.com/quick_start/pricing"
+  },
+  {
+   "name": "Gemini 4 Carbon",
+   "maker": "Google",
+   "size": "strong",
+   "read": 4,
+   "write": 20,
+   "link": "https://aistudio.google.com/docs/pricing"
+  },
+  {
+   "name": "GPT-6.3 Astra",
+   "maker": "OpenAI",
+   "size": "strong",
+   "read": 8,
+   "write": 40,
+   "link": "https://developers.openai.com/api/docs/pricing"
+  },
+  {
+   "name": "Grok 4.7",
+   "maker": "xAI",
+   "size": "strong",
+   "read": 2,
+   "write": 6,
+   "link": "https://docs.grok.com/docs/models"
+  },
+  {
+   "name": "Mistral Large",
+   "maker": "Mistral",
+   "size": "strong",
+   "read": 0.5,
+   "write": 1.5,
+   "link": "https://mistral.ai/pricing"
+  },
+  {
+   "name": "Claude Sonnet 5.6",
+   "maker": "Anthropic",
+   "size": "medium",
+   "read": 2,
+   "write": 10,
+   "link": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "name": "Gemini 4 Neon",
+   "maker": "Google",
+   "size": "medium",
+   "read": 3,
+   "write": 15,
+   "link": "https://aistudio.google.com/docs/pricing"
+  },
+  {
+   "name": "GPT-6.2 Sol",
+   "maker": "OpenAI",
+   "size": "medium",
+   "read": 2,
+   "write": 10,
+   "link": "https://developers.openai.com/api/docs/pricing"
+  },
+  {
+   "name": "Grok 4.3",
+   "maker": "xAI",
+   "size": "medium",
+   "read": 1.25,
+   "write": 2.5,
+   "link": "https://docs.grok.com/docs/models"
+  },
+  {
+   "name": "Claude Haiku 5.5",
+   "maker": "Anthropic",
+   "size": "small",
+   "read": 0.1,
+   "write": 0.5,
+   "link": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  {
+   "name": "DeepSeek Flash",
+   "maker": "DeepSeek",
+   "size": "small",
+   "read": 0.3,
+   "write": 1.2,
+   "link": "https://api-docs.deepseek.com/quick_start/pricing"
+  },
+  {
+   "name": "Gemini Helium",
+   "maker": "Google",
+   "size": "small",
+   "read": 1.5,
+   "write": 7.5,
+   "link": "https://aistudio.google.com/docs/pricing"
+  },
+  {
+   "name": "GPT-6 Luna",
+   "maker": "OpenAI",
+   "size": "small",
+   "read": 0.1,
+   "write": 0.5,
+   "link": "https://developers.openai.com/api/docs/pricing"
+  }
+ ],
+ "homeBrains": [
+  {
+   "name": "Qwen4 35B",
+   "maker": "Alibaba",
+   "size": "strong",
+   "download": 37,
+   "memory": 64,
+   "link": "https://ollama.com/library/qwen4"
+  },
+  {
+   "name": "GPT-OSS 20B",
+   "maker": "OpenAI",
+   "size": "medium",
+   "download": 14,
+   "memory": 16,
+   "link": "https://ollama.com/library/gpt-oss"
+  },
+  {
+   "name": "Gemma 4 12B",
+   "maker": "Google",
+   "size": "medium",
+   "download": 8,
+   "memory": 16,
+   "link": "https://ollama.com/library/gemma4"
+  },
+  {
+   "name": "Gemma 4 E2B",
+   "maker": "Google",
+   "size": "small",
+   "download": 5,
+   "memory": 8,
+   "link": "https://ollama.com/library/gemma4"
+  },
+  {
+   "name": "Llama 3.2 3B",
+   "maker": "Meta",
+   "size": "small",
+   "download": 2,
+   "memory": 8,
+   "link": "https://ollama.com/library/llama3.2"
+  }
+ ],
+ "families": [
+  {
+   "maker": "Anthropic",
+   "brain": "Claude Opus 5.6",
+   "app": "Claude",
+   "helper": "Claude Code"
+  },
+  {
+   "maker": "Google",
+   "brain": "Gemini 4 Carbon",
+   "app": "Gemini",
+   "helper": "Google Antigravity"
+  },
+  {
+   "maker": "OpenAI",
+   "brain": "GPT-6.3 Astra",
+   "app": "ChatGPT",
+   "helper": "Codex"
+  },
+  {
+   "maker": "xAI",
+   "brain": "Grok 4.7",
+   "app": "Grok",
+   "helper": "Grok Build"
+  }
+ ],
+ "brainChoice": {
+  "own": "Only from this company",
+  "fixed": "The app chooses for you",
+  "many": "From many companies",
+  "open": "You download the one you want"
+ }
+}

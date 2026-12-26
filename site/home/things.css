@@ -30,6 +30,7 @@
 .space-continue[hidden] { display: none; }
 .space-continue small { font-size: .95rem; }
 
+.star-things { display: grid; grid-auto-rows: 1fr; gap: 14px; }
 .star-thing {
   display: flex;
   align-items: center;

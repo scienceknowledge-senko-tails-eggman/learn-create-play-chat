@@ -4218,7 +4218,6 @@
   "Make things": "Criar coisas",
   "Real world": "Mundo real",
   "Your note": "Sua nota",
-  "World Atlas and pairs": "Atlas do mundo e pares",
   "Choose what comes first": "Escolha o que vem primeiro",
   "Hide everything else, here and in the menu": "Ocultar todo o resto, aqui e no menu",
   "Close {thing}": "Fechar {thing}",
@@ -4253,5 +4252,8 @@
   "Deploying change · Community voting remains open": "Publicando a mudança · A votação continua aberta",
   "Merged on GitHub · Deploying live update to site": "Aceito · Publicando no site",
   "Merged on GitHub · Finalizing live site sync": "Aceito · O site está terminando de atualizar",
-  "Approved by community vote · Applying to GitHub & site": "Aprovado pela comunidade · Aplicando"
+  "Approved by community vote · Applying to GitHub & site": "Aprovado pela comunidade · Aplicando",
+  "AI Guide": "Guia de IA",
+  "See what each AI does and costs, and start in small steps.": "Veja o que cada IA faz e custa, e comece com passos pequenos.",
+  "World Atlas, AI Guide and pairs": "Atlas do mundo, Guia de IA e pares"
 }

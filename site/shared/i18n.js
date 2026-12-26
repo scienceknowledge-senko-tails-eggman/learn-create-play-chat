@@ -3,7 +3,7 @@
  * What it does: Follows the device language or the person's choice (7 languages),
  * sets text direction (LTR/RTL), and translates UI strings with t().
  * Branch: main
- * Connects to: ./language-choice.js, ./boot-appearance.js, /i18n/*.json, /i18n/atlas/*.json and every page
+ * Connects to: ./language-choice.js, ./boot-appearance.js, /i18n/*.json, /i18n/atlas/*.json, /i18n/ai/*.json and every page
  */
 
 import { chooseLanguage, languages } from './language-choice.js';
@@ -30,12 +30,16 @@ export function localizedLink(path) {
   return url.href;
 }
 
+// A changed number makes browsers fetch the word lists again. boot-appearance.js uses the same one.
+const LIST_VERSION = '?v=translations-16';
+const wordListAddress = (folder) => new URL('./i18n/' + folder + appLanguage + '.json' + LIST_VERSION, import.meta.url).href;
+
 let translations = {};
 if (appLanguage !== 'en') {
   try {
     // The World Atlas has its own, smaller word list: <html data-words="atlas/">.
     const wordList = document.documentElement.dataset.words || '';
-    const { href } = new URL('./i18n/' + wordList + appLanguage + '.json?v=translations-15', import.meta.url);
+    const href = wordListAddress(wordList);
     // boot-appearance.js has already started this download at the top of the page.
     const early = window.lcpcEarlyTranslation;
     const response = await (early?.address === href ? early.download : fetch(href));
@@ -43,6 +47,13 @@ if (appLanguage !== 'en') {
   } catch {
     // English is the fallback for an unavailable translation file.
   }
+}
+
+/** Adds the words of one big page, like 'ai/', so other pages do not have to download them. */
+export async function addWords(folder) {
+  if (appLanguage === 'en') return;
+  const response = await fetch(wordListAddress(folder)).catch(() => null);
+  if (response?.ok) translations = { ...translations, ...await response.json() };
 }
 
 export function t(source, fields = {}) {
