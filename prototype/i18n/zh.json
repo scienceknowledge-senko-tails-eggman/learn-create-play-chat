@@ -4244,5 +4244,14 @@
   "AI: {name}": "人工智能：{name}",
   "Made by a person": "由人制作",
   "Show the original": "显示原文",
-  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "简单说明由改动的作者撰写。“在 GitHub 上关注”会显示全部内容。"
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "简单说明由改动的作者撰写。“在 GitHub 上关注”会显示全部内容。",
+  "Open for votes ({approvals}/{threshold} yes · {rejections}/{threshold} no)": "投票进行中（{approvals}/{threshold} 赞成 · {rejections}/{threshold} 反对）",
+  "Live on site for everyone (synced with GitHub & Vercel)": "已上线，所有人都能看到",
+  "Applied on GitHub & live on site · Community can still override with 10 rejections": "已上线 · 社区仍可用 10 张反对票撤销",
+  "Approved by the owner as a backup while the community is quiet · Any rejection cancels it · 10 rejections undo it after merge": "社区没有动静时由所有者备用批准 · 一张反对票即可取消 · 应用后 10 张反对票可撤销",
+  "Denied by community vote": "社区投票未通过",
+  "Deploying change · Community voting remains open": "正在上线 · 投票仍然开放",
+  "Merged on GitHub · Deploying live update to site": "已通过 · 正在上线",
+  "Merged on GitHub · Finalizing live site sync": "已通过 · 网站即将更新完成",
+  "Approved by community vote · Applying to GitHub & site": "社区已通过 · 正在应用"
 }

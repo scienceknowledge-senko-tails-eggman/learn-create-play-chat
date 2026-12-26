@@ -20,7 +20,7 @@ Your copy uses **your** free limits, not this site's. Vercel Hobby is for person
 
 ## 2. Put it online with Vercel
 
-[Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2Flearn-create-play-chat&project-name=learn-create-play-chat&repository-name=learn-create-play-chat&env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,ONE_STEP_GITHUB_REPOSITORY,LCPC_OWNER_GITHUB_IDS,LCPC_GITHUB_CLIENT_ID,LCPC_GITHUB_CLIENT_SECRET). This opens **your own** Vercel dashboard. There you can see every deployment, the logs, and your usage.
+[Deploy to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2FLife-in-Play&project-name=learn-create-play-chat&repository-name=learn-create-play-chat&env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,ONE_STEP_GITHUB_REPOSITORY,LCPC_OWNER_GITHUB_IDS,LCPC_GITHUB_CLIENT_ID,LCPC_GITHUB_CLIENT_SECRET). This opens **your own** Vercel dashboard. There you can see every deployment, the logs, and your usage.
 
 Or import your fork by hand: open [vercel.com/new](https://vercel.com/new), pick your fork, choose **Other**, and keep the repository root. The repository already holds the build settings.
 
@@ -31,7 +31,7 @@ In your Vercel project, open **Settings → Environment Variables** and add:
 | Setting | What to put in it |
 | --- | --- |
 | `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` | The address and token of your new, empty Turso database. The tables are made on the first visit. |
-| `ONE_STEP_GITHUB_REPOSITORY` | Your fork, like `your-name/learn-create-play-chat`. Your Votes then show your fork's pull requests and issues, not this site's. |
+| `ONE_STEP_GITHUB_REPOSITORY` | Your fork, like `your-name/Life-in-Play`. Your Votes then show your fork's pull requests and issues, not this site's. |
 | `LCPC_OWNER_GITHUB_IDS` | Who may use the owner backup controls (backup approval and safety pause) on your copy: GitHub account numbers, separated by commas. **Write `none` for no owner at all.** If you leave it out, it falls back to the first project's owner. |
 | `LCPC_GITHUB_CLIENT_ID` and `LCPC_GITHUB_CLIENT_SECRET` | From your own [GitHub OAuth app](https://github.com/settings/developers). Set its callback URL to `https://<your-address>/api/account/oauth/github`. People need this to sign in, and signing in is needed to vote. |
 | `LCPC_GOVERNANCE_TOKEN` (optional) | A GitHub token for your fork with Contents, Issues, Pull requests, and Actions write access. With it, approved votes merge pull requests by themselves. |
@@ -49,7 +49,7 @@ Open a pull request on [the first repository](https://github.com/scienceknowledg
 {
   "name": "Your reality's name",
   "url": "https://your-address.vercel.app/",
-  "repository": "https://github.com/your-name/learn-create-play-chat",
+  "repository": "https://github.com/your-name/Life-in-Play",
   "host": "Vercel Hobby",
   "summary": "One short sentence about what makes it different."
 }

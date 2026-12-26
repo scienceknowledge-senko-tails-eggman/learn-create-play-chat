@@ -35,7 +35,7 @@ if (appLanguage !== 'en') {
   try {
     // The World Atlas has its own, smaller word list: <html data-words="atlas/">.
     const wordList = document.documentElement.dataset.words || '';
-    const { href } = new URL('./i18n/' + wordList + appLanguage + '.json?v=translations-14', import.meta.url);
+    const { href } = new URL('./i18n/' + wordList + appLanguage + '.json?v=translations-15', import.meta.url);
     // boot-appearance.js has already started this download at the top of the page.
     const early = window.lcpcEarlyTranslation;
     const response = await (early?.address === href ? early.download : fetch(href));

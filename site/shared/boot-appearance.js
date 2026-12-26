@@ -108,7 +108,7 @@
   // The atlas has no theme.js. It takes just the colours and its own word list from here.
   const onlyLook = document.currentScript.hasAttribute('data-only-look');
   if (language !== 'en') {
-    const address = new URL('/i18n/' + (html.dataset.words || '') + language + '.json?v=translations-14', location.origin).href;
+    const address = new URL('/i18n/' + (html.dataset.words || '') + language + '.json?v=translations-15', location.origin).href;
     const download = fetch(address);
     // i18n.js handles a failed download. This only stops an extra error in the browser console.
     download.catch(() => {});

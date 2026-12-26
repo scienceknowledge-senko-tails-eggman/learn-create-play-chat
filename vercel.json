@@ -1,11 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "git": {
-    "deploymentEnabled": {
-      "pillar/*": false
-    }
-  },
   "buildCommand": "npm run build && node tools/build_desktop.mjs",
   "outputDirectory": "dist",
   "headers": [
@@ -81,9 +76,9 @@
     { "source": "/downloads/ios-manifest.plist", "destination": "/api/releases?format=ios-manifest" },
     { "source": "/downloads/file/:asset", "destination": "/api/releases?asset=:asset" },
     { "source": "/games/godot/editor/godot.editor.wasm.gz", "destination": "/api/releases?wasm=godot.editor.wasm.gz" },
-    { "source": "/games/godot/editor/:file([^/]+\\.(?:js|woff2|png|svg|txt))", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/games/godot/editor/:file" },
-    { "source": "/media/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/media/:path*" },
-    { "source": "/i18n/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/learn-create-play-chat@main/prototype/i18n/:path*" },
+    { "source": "/games/godot/editor/:file([^/]+\\.(?:js|woff2|png|svg|txt))", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/Life-in-Play@main/prototype/games/godot/editor/:file" },
+    { "source": "/media/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/Life-in-Play@main/prototype/media/:path*" },
+    { "source": "/i18n/:path*", "destination": "https://cdn.jsdelivr.net/gh/scienceknowledge-senko-tails-eggman/Life-in-Play@main/prototype/i18n/:path*" },
     { "source": "/vendor/hands/hand.task", "destination": "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task" },
     { "source": "/vendor/hands/:path*", "destination": "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.32/:path*" },
     { "source": "/vendor/fix-webm-duration.js", "destination": "https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.js" },

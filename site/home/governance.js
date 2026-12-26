@@ -11,7 +11,7 @@
 import { request } from './api.js';
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
-import { madeBy, withoutMarks, wordsFor } from './vote-words.js';
+import { isByRobot, madeBy, stageOf, withoutMarks, wordsFor } from './vote-words.js';
 
 const REFRESH_INTERVAL_MS = 120000;
 // This many votes fit in the row under the main one. Open votes are always shown, even when there are more.
@@ -85,7 +85,7 @@ function progressNote(proposal) {
     const date = formatTimestamp(proposal.stewardHold.until);
     return t('On hold by a steward until {date}. Votes still count and apply when the hold ends.', { date });
   }
-  return isResting(proposal) ? restNote() : proposal.syncNote || proposal.stage;
+  return isResting(proposal) ? restNote() : proposal.syncNote || stageOf(proposal);
 }
 
 const isOpen = (proposal) => placeInLine(proposal) < 2;
@@ -607,7 +607,9 @@ function mountGovernance(root) {
       line.dir = 'auto';
       inside.append(line);
     }
-    inside.append(makeElement('p', t('The easy words come from the author of the change. “Follow on GitHub” shows everything.'), 'governance-log-detail'));
+    if (!isByRobot(proposal)) {
+      inside.append(makeElement('p', t('The easy words come from the author of the change. “Follow on GitHub” shows everything.'), 'governance-log-detail'));
+    }
     details.append(makeElement('summary', t('Show the original')), inside);
     return details;
   }

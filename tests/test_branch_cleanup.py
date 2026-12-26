@@ -1,4 +1,4 @@
-"""The branch cleanup workflow must never delete main or pillar branches, or run PR code."""
+"""The branch cleanup workflow must never delete main, or run PR code."""
 import pathlib
 import unittest
 
@@ -12,9 +12,8 @@ class BranchCleanupTest(unittest.TestCase):
         self.assertIn("github.event.pull_request.merged == false", WORKFLOW)
         self.assertIn("head.repo.full_name == github.repository", WORKFLOW)
 
-    def test_main_and_pillar_branches_are_never_deleted(self):
+    def test_main_is_never_deleted(self):
         self.assertIn("github.event.pull_request.head.ref != 'main'", WORKFLOW)
-        self.assertIn("!startsWith(github.event.pull_request.head.ref, 'pillar/')", WORKFLOW)
 
     def test_never_runs_code_from_the_pull_request(self):
         self.assertNotIn("actions/checkout", WORKFLOW)

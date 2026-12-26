@@ -3,10 +3,27 @@
  * Branch: main
  * Connects to: deploy/apps/provision-desktop.sh and api/launch.mjs
  */
-import { Sandbox } from '@vercel/sandbox';
+import { Sandbox, Snapshot } from '@vercel/sandbox';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { APPS_SNAPSHOT } from '../api/_apps-snapshot.mjs';
+
+/* The newest desktop from an earlier deployment that still exists. */
+async function findOlderDesktop() {
+  const everyPage = await Sandbox.list();
+  const desktops = newestDesktops(await everyPage.toArray());
+  for (const { currentSnapshotId } of desktops) {
+    const { status } = await Snapshot.get({ snapshotId: currentSnapshotId }).catch(() => ({}));
+    if (status === 'created') return currentSnapshotId;
+  }
+  return null;
+}
+
+export function newestDesktops(sandboxes) {
+  return sandboxes
+    .filter(item => item.tags?.desktopBuild && item.currentSnapshotId && item.currentSnapshotId !== APPS_SNAPSHOT)
+    .sort((first, second) => second.createdAt - first.createdAt);
+}
 
 async function prepareDesktop() {
   if (process.env.LINUX_DESKTOP_SNAPSHOT) return process.env.LINUX_DESKTOP_SNAPSHOT;
@@ -32,7 +49,11 @@ async function prepareDesktop() {
     return snapshot.id;
   } catch (error) {
     await builder.stop().catch(() => {});
-    throw error;
+    // A full storage must not stop the whole site from updating. The older desktop still works.
+    const older = await findOlderDesktop();
+    if (!older) throw error;
+    console.warn('The new Linux desktop could not be saved, so the older one stays.', error.message);
+    return older;
   }
 }
 

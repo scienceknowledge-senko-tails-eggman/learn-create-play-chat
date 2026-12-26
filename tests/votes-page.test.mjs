@@ -108,8 +108,9 @@ test('a vote without easy words shows the original, and robot updates explain th
   const plain = await openVotesPage({});
   assert.equal(plain.root.find((node) => node.tag === 'h3').textContent, 'Bigger buttons');
   assert.equal(plain.root.find((node) => node.className.includes('proposal-original')), undefined);
-  const robot = { ...openVote, title: 'Bump three from 1 to 2', summary: '', attribution: { privacy: 'both', requester: 'dependabot[bot]' } };
+  const robot = { ...openVote, title: 'Bump three from 1 to 2', summary: 'Bumps [three](https://a.example). [![Score](https://b.example)](https://c.example)', attribution: { privacy: 'both', requester: 'dependabot[bot]' } };
   const { root } = await openVotesPage({}, robot);
   assert.match(root.textContent, /Update for code made by others Automatic update/);
-  assert.match(root.textContent, /Bump three from 1 to 2/);
+  assert.match(root.textContent, /Bump three from 1 to 2 Bumps three\./);
+  assert.doesNotMatch(root.textContent, /example/);
 });

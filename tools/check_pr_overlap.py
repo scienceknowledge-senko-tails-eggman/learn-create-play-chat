@@ -20,8 +20,8 @@ import urllib.error
 from community_approval import API, call_every_page, load_proposals
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-REPOSITORY = "scienceknowledge-senko-tails-eggman/learn-create-play-chat"
-SITE = "https://learn-create-play-chat.vercel.app"
+REPOSITORY = "scienceknowledge-senko-tails-eggman/Life-in-Play"
+SITE = "https://life-in-play.vercel.app"
 
 # Many unrelated changes add a line to these files, so sharing only these says nothing.
 OFTEN_SHARED = re.compile(r"prototype/i18n/|package(-lock)?\.json$|site/folders\.json$|tests/")
