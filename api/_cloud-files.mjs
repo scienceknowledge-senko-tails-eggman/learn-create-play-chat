@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 
 const DRIVE_BYTES = 1024 ** 3;
 const REGION = 'iad1';
-const PRODUCTION_SITE = 'https://learn-create-play-chat.vercel.app';
+const PRODUCTION_SITE = 'https://life-in-play.vercel.app';
 
 /* Asks the site who this is. Answers null for someone the site does not know. */
 export async function siteSession(cookie, send = fetch) {

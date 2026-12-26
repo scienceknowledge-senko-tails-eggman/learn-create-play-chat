@@ -444,13 +444,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.prepare.outputs.tag }}
           VERSION: ${{ needs.prepare.outputs.version }}
-          BASE: https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/download
+          BASE: https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/releases/download
         run: |
           set -euo pipefail
           cat <<EOF > release-notes.md
-          **Learn Create Play Chat v${VERSION}** · https://learn-create-play-chat.vercel.app/
+          **Life in Play v${VERSION}** · https://life-in-play.vercel.app/
 
-          > **Not sure which file to pick?** Open https://learn-create-play-chat.vercel.app/downloads.html — it auto-detects your OS & CPU and filters installers for you.
+          > **Not sure which file to pick?** Open https://life-in-play.vercel.app/downloads.html — it auto-detects your OS & CPU and filters installers for you.
 
           ### Quick Pick by OS & Architecture
 
@@ -469,7 +469,7 @@ jobs:
           - Wear OS · [Watch app APK](${BASE}/${TAG}/LCPC-wearos.apk)
           - Apple Watch · [Unsigned IPA](${BASE}/${TAG}/LCPC-watchos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-watchos-simulator.zip)
           - Apple TV · [Unsigned IPA](${BASE}/${TAG}/LCPC-tvos-unsigned.ipa) · [Simulator](${BASE}/${TAG}/LCPC-tvos-simulator.zip)
-          - Other watches with a browser · [Watch view](https://learn-create-play-chat.vercel.app/watch.html)
+          - Other watches with a browser · [Watch view](https://life-in-play.vercel.app/watch.html)
 
           Sign Apple companion packages before installing on a device. Download companion updates manually.
 
@@ -491,10 +491,10 @@ jobs:
 
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" release-assets/* --clobber
-            gh release edit "$TAG" --title "Learn Create Play Chat ${TAG}" --notes-file release-notes.md --latest
+            gh release edit "$TAG" --title "Life in Play ${TAG}" --notes-file release-notes.md --latest
           else
             gh release create "$TAG" release-assets/* \
-              --title "Learn Create Play Chat ${TAG}" \
+              --title "Life in Play ${TAG}" \
               --notes-file release-notes.md \
               --latest
           fi

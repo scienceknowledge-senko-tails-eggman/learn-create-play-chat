@@ -144,8 +144,8 @@ private final class DownloadProgressDelegate: NSObject, URLSessionDownloadDelega
 final class UpdateChecker: ObservableObject {
     static let siteBaseURL = AppLinks.siteBaseURL
     static let releasesAPIURL = AppLinks.releasesAPIURL
-    static let altStoreSourceURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/altstore.json")!
-    static let otaManifestURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/ios-manifest.plist")!
+    static let altStoreSourceURL = siteBaseURL.appendingPathComponent("downloads/altstore.json")
+    static let otaManifestURL = siteBaseURL.appendingPathComponent("downloads/ios-manifest.plist")
 
     @Published var availableUpdate: AvailableUpdate?
     @Published var statusMessage: String?

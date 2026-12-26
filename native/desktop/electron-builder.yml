@@ -18,7 +18,7 @@ extraResources:
 publish:
   - provider: github
     owner: scienceknowledge-senko-tails-eggman
-    repo: learn-create-play-chat
+    repo: Life-in-Play
     releaseType: release
 generateUpdatesFilesForAllChannels: true
 
@@ -64,7 +64,7 @@ dmg:
 linux:
   icon: build/icon.png
   category: Education;Network;
-  maintainer: Learn Create Play Chat <noreply@learn-create-play-chat.vercel.app>
+  maintainer: Learn Create Play Chat <noreply@life-in-play.vercel.app>
   vendor: Learn Create Play Chat
   synopsis: Learn Create Play Chat community playground
   target:

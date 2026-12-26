@@ -5,8 +5,8 @@
  * Connects to: ./releases.mjs, pillars/home/downloads.js
  */
 export const GITHUB_OWNER = process.env.RELEASES_GITHUB_OWNER || 'scienceknowledge-senko-tails-eggman';
-export const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'learn-create-play-chat';
-export const SITE_URL = 'https://learn-create-play-chat.vercel.app';
+export const GITHUB_REPO = process.env.RELEASES_GITHUB_REPO || 'Life-in-Play';
+export const SITE_URL = 'https://life-in-play.vercel.app';
 const SAFE_ASSET_RE = /^[A-Za-z0-9._-]{1,140}$/;
 
 const PLATFORM_META = {
@@ -166,7 +166,7 @@ export function buildReleaseManifest(ghRelease, checksumMap = new Map()) {
   return {
     version,
     tag,
-    name: ghRelease?.name || `Learn Create Play Chat ${tag}`,
+    name: ghRelease?.name || `Life in Play ${tag}`,
     publishedAt: ghRelease?.published_at || null,
     notes: typeof ghRelease?.body === 'string' ? ghRelease.body : '',
     syncedSiteUrl: SITE_URL,
@@ -231,7 +231,7 @@ export function buildIosOtaManifest(manifest, origin = SITE_URL) {
         <key>kind</key>
         <string>software</string>
         <key>title</key>
-        <string>Learn Create Play Chat</string>
+        <string>Life in Play</string>
       </dict>
     </dict>
   </array>
@@ -247,23 +247,23 @@ export function buildAltStoreSource(manifest, origin = SITE_URL) {
   const versions = ipa ? [{
     version: manifest.version,
     date: (manifest.publishedAt || new Date().toISOString()).slice(0, 10),
-    localizedDescription: manifest.notes || 'Synced live with Learn Create Play Chat.',
+    localizedDescription: manifest.notes || 'Synced live with Life in Play.',
     downloadURL: `${base}${ipa.downloadUrl}`,
     size: ipa.size,
     minOSVersion: '16.0',
   }] : [];
 
   return {
-    name: 'Learn Create Play Chat',
+    name: 'Life in Play',
     identifier: 'app.learncreateplaychat.source',
-    subtitle: 'Official native iOS releases synced directly from Learn Create Play Chat.',
+    subtitle: 'Official native iOS releases synced directly from Life in Play.',
     website: base,
     iconURL: `${base}/app-icon-512.png`,
     tintColor: '#6040AE',
     apps: [{
-      name: 'Learn Create Play Chat',
+      name: 'Life in Play',
       bundleIdentifier: 'app.learncreateplaychat.app',
-      developerName: 'Learn Create Play Chat',
+      developerName: 'Life in Play',
       subtitle: 'Free community playground synced live with the main site.',
       localizedDescription: 'Learn, create, play, and chat together. The native iOS app stays synced with the main site and supports automatic updates via this feed.',
       iconURL: `${base}/app-icon-512.png`,
@@ -273,8 +273,8 @@ export function buildAltStoreSource(manifest, origin = SITE_URL) {
       appPermissions: {
         entitlements: [],
         privacy: {
-          NSCameraUsageDescription: 'Used for camera and video rooms on Learn Create Play Chat.',
-          NSMicrophoneUsageDescription: 'Used for voice chat, language practice, and audio recording on Learn Create Play Chat.',
+          NSCameraUsageDescription: 'Used for camera and video rooms on Life in Play.',
+          NSMicrophoneUsageDescription: 'Used for voice chat, language practice, and audio recording on Life in Play.',
         },
       },
     }],

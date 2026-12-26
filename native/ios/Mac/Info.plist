@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Learn Create Play Chat</string>
+	<string>Life in Play</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIconFile</key>
@@ -27,10 +27,10 @@
 	<key>LSMinimumSystemVersion</key>
 	<string>$(MACOSX_DEPLOYMENT_TARGET)</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Used for camera and video rooms on Learn Create Play Chat.</string>
+	<string>Used for camera and video rooms on Life in Play.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Used for voice chat, language practice, and audio recording on Learn Create Play Chat.</string>
+	<string>Used for voice chat, language practice, and audio recording on Life in Play.</string>
 </dict>
 </plist>

@@ -2,8 +2,8 @@ import Foundation
 
 /// Rules that both the iPhone/iPad app and the Mac app use, so they always agree.
 enum AppLinks {
-    static let siteBaseURL = URL(string: "https://learn-create-play-chat.vercel.app")!
-    static let releasesAPIURL = URL(string: "https://learn-create-play-chat.vercel.app/downloads/latest")!
+    static let siteBaseURL = URL(string: "https://life-in-play.vercel.app")!
+    static let releasesAPIURL = siteBaseURL.appendingPathComponent("downloads/latest")
 
     /// Tells the site this device is leaving, and finishes once the site has answered (see presence.js).
     static let leavePageScript = "await window.lcpcLeavePage?.()"
@@ -29,7 +29,7 @@ enum AppLinks {
         guard url.scheme?.lowercased() == "https", let host = url.host?.lowercased() else {
             return false
         }
-        return host == "learn-create-play-chat.vercel.app"
+        return host == siteBaseURL.host
             || host == "github.com"
             || host == "objects.githubusercontent.com"
             || host == "release-assets.githubusercontent.com"
