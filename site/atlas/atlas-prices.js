@@ -18,7 +18,7 @@ const WORLD_AI_USE = 18.8;
 const MOST_CREDITS = { income: 210, price: 140, left: 170 };
 
 let place = 'Bahrain';
-let localAiUse = () => null;
+let localAiUse; // atlas.js sets this before any card can open
 let year = FIRST_YEAR;
 let clock = null;
 let productNumber = 0;

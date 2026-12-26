@@ -10,7 +10,7 @@ The Hobby plan has 15 GiB of provisioned drive space. If a drive cannot open, th
 
 ## Linux desktop
 
-Vercel runs `tools/build_desktop.mjs` after the site build. It adds Xfce, Thunar, Mousepad and a terminal to a fresh copy of the base image. It saves the clean desktop with no expiry and reuses it until the base or setup script changes. To use a prebuilt desktop, set `LINUX_DESKTOP_SNAPSHOT`. The kernel comes from Vercel and the launcher shows the running version.
+Vercel runs `tools/build_desktop.mjs` after the site build. It adds Xfce, Thunar, Mousepad and a terminal to a fresh copy of the base image. It saves the clean desktop with no expiry and reuses it until the base or setup script changes. Even a changed comment in `provision-desktop.sh` makes the next deployment build a new desktop. To use a prebuilt desktop, set `LINUX_DESKTOP_SNAPSHOT`. The kernel comes from Vercel and the launcher shows the running version.
 
 The Linux session starts `desktop.py` on the shared display. Wine programs open beside Linux windows. Android boots on demand and uses the existing screenshot and input helpers. The entire desktop shares one network setting. The separate Code, Terminal & AI panel stays in the browser and has its own sharing and file storage.
 

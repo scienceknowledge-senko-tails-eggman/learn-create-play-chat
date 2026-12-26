@@ -38,12 +38,12 @@ function scriptTexts() {
 }
 
 function pageTexts() {
-  // The title is translated part by part, so it needs no entry of its own.
-  const withoutCode = page.replace(/<(style|script|title)\b[\s\S]*?<\/\1>/g, '');
+  // The head holds only styles, and a title that is translated part by part.
+  const body = page.slice(page.indexOf('<body>'));
   const plain = (words) => words.replace(/&(\w+);/g, (_, name) => CHARACTERS[name]).trim();
   // The text between two tags, and the texts that screen readers and empty inputs use.
-  const between = withoutCode.split(/<[^>]*>/).map(plain);
-  const labels = [...withoutCode.matchAll(/(?:aria-label|placeholder|title)="([^"]+)"/g)].map(([, words]) => plain(words));
+  const between = body.split(/<[^>]*>/).map(plain);
+  const labels = [...body.matchAll(/(?:aria-label|placeholder|title)="([^"]+)"/g)].map(([, words]) => plain(words));
   // Signs like ‹ and + need no translation.
   return [...between, ...labels].filter((words) => /\p{L}/u.test(words));
 }
