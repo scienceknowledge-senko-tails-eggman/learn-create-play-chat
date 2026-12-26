@@ -38,6 +38,7 @@
         "community/speed_limits.py",
         "community/homepage_layouts.py",
         "community/feedback.py",
+        "community/github_requests.py",
         "community/identity.py",
         "community/people.py",
         "community/guest_cleanup.py",

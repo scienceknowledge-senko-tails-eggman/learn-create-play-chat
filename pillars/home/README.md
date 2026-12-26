@@ -21,6 +21,7 @@ The **Home** folder holds the first screen (every thing in one list), the Town S
 - `community/governance.py` — Proposals, voting, confirmation timers, and change history logs
 - `community/speed_limits.py` — How often one person can do something (used by the whole site)
 - `community/homepage_layouts.py` — Saved homepage section visibility and party sync
+- `community/github_requests.py` — Sends votes and feedback to GitHub, also after the project gets a new name there
 - `community/feedback.py` — Public feedback submissions
 - `community/identity.py` & `community/people.py` — Sessions, profiles, and people directory
 - `api/releases.mjs` — GitHub Releases proxy for native installers

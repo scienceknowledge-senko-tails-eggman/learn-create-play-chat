@@ -14,9 +14,10 @@ from threading import Lock
 import time
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
 
 from api_validation import ApiError, text
+import github_requests
 import governance
 
 SCHEMA = """
@@ -36,7 +37,7 @@ class Feedback:
     def __init__(self, database, connection=None):
         self.database = database
         self.connection = connection
-        self.repo = os.getenv("ONE_STEP_GITHUB_REPOSITORY", "scienceknowledge-senko-tails-eggman/learn-create-play-chat").strip()
+        self.repo = os.getenv("ONE_STEP_GITHUB_REPOSITORY", github_requests.DEFAULT_REPOSITORY).strip()
         if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo, re.ASCII):
             raise ValueError("ONE_STEP_GITHUB_REPOSITORY must be owner/repository.")
         self.token = os.getenv("ONE_STEP_GITHUB_ISSUES_TOKEN", "").strip()
@@ -67,7 +68,7 @@ class Feedback:
         if issue is not None:
             headers["Content-Type"] = "application/json"
             data = json.dumps(issue).encode()
-        with urlopen(Request(url, data=data, headers=headers), timeout=8) as response:
+        with github_requests.open_github(Request(url, data=data, headers=headers), timeout=8) as response:
             return json.load(response), response.headers.get("Link", "")
 
     def public_issue(self, raw):
