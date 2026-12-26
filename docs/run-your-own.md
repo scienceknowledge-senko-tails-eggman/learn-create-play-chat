@@ -16,7 +16,7 @@ Your copy uses **your** free limits, not this site's. Vercel Hobby is for person
 
 ## 1. Copy the code
 
-[Fork the repository on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/fork). Your fork is your copy of the code.
+[Fork the repository on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/fork). Your fork is your copy of the code.
 
 ## 2. Put it online with Vercel
 
@@ -43,7 +43,7 @@ The `Community approval` check reads votes from a site. In your fork, open **Set
 
 ## 4. Join the Realities list
 
-Open a pull request on [the first repository](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat) that adds your copy to [`community/realities.json`](../community/realities.json):
+Open a pull request on [the first repository](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play) that adds your copy to [`community/realities.json`](../community/realities.json):
 
 ```json
 {
@@ -65,7 +65,7 @@ npm run build                                               # Build the site int
 python3 community/server.py --port 3000                     # Start the site with its own local database
 ```
 
-Then open <http://127.0.0.1:3000/>. You can also try it without installing anything in [GitHub Codespaces](https://codespaces.new/scienceknowledge-senko-tails-eggman/learn-create-play-chat), which has free hours each month.
+Then open <http://127.0.0.1:3000/>. You can also try it without installing anything in [GitHub Codespaces](https://codespaces.new/scienceknowledge-senko-tails-eggman/Life-in-Play), which has free hours each month.
 
 The repository also has a [`Dockerfile`](../Dockerfile) and a [`render.yaml`](../render.yaml) for Render (a paid plan). [More hosting options](hosting.md)
 
@@ -73,8 +73,8 @@ The repository also has a [`Dockerfile`](../Dockerfile) and a [`render.yaml`](..
 
 A Vercel dashboard belongs to one account. It holds secret keys, like the database token, so sharing it would let anyone read private data or take the site down. Instead, everything that is safe to share is public:
 
-- [every deployment](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/deployments) and its status
-- [every automatic check and build](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions)
+- [every deployment](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/deployments) and its status
+- [every automatic check and build](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions)
 - the free plan usage meter on the home page
 
 Running your own copy gives you your own dashboard.

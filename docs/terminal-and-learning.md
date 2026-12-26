@@ -2,11 +2,11 @@
 
 ## Terminal access
 
-Open **Terminal** under **More tools** and use the command prompt or the shortcut buttons. The browser terminal uses your current playground session and works without any downloads. Sign in with GitHub there to access the same notebooks and progress across devices. [Open Terminal](https://learn-create-play-chat.vercel.app/terminal.html)
+Open **Terminal** under **More tools** and use the command prompt or the shortcut buttons. The browser terminal uses your current playground session and works without any downloads. Sign in with GitHub there to access the same notebooks and progress across devices. [Open Terminal](https://life-in-play.vercel.app/terminal.html)
 
 To use your own terminal, choose **Copy setup command** for your system. Paste it into Terminal on macOS or Linux, or PowerShell on Windows. The setup script gets the CLI and starts an interactive prompt. If you already have Node.js 20 or newer, setup uses it. On supported 64-bit Intel and ARM systems, setup can download a verified Node.js runtime into your user folder. You can also download the setup script from the page to review it.
 
-On first use, setup opens the GitHub device page when your system has a browser available and shows the code to enter. Approve the playground to finish signing in. Setup reuses your terminal session the next time you run it. If you already have a playground account, link GitHub on the Account page before your first terminal sign-in so you can use the same saved work. The GitHub OAuth app needs Device Flow enabled. [Account](https://learn-create-play-chat.vercel.app/account.html) · [GitHub device authorization](https://github.com/login/device)
+On first use, setup opens the GitHub device page when your system has a browser available and shows the code to enter. Approve the playground to finish signing in. Setup reuses your terminal session the next time you run it. If you already have a playground account, link GitHub on the Account page before your first terminal sign-in so you can use the same saved work. The GitHub OAuth app needs Device Flow enabled. [Account](https://life-in-play.vercel.app/account.html) · [GitHub device authorization](https://github.com/login/device)
 
 ```sh
 help
@@ -19,7 +19,7 @@ logout
 exit
 ```
 
-`logout` revokes the session from your personal terminal. `exit` closes its prompt and keeps you signed in. For automation, the CLI can still run individual commands with `node lcpc.mjs <command>` if you already use Node.js. [Download the standalone CLI](https://learn-create-play-chat.vercel.app/cli.mjs)
+`logout` revokes the session from your personal terminal. `exit` closes its prompt and keeps you signed in. For automation, the CLI can still run individual commands with `node lcpc.mjs <command>` if you already use Node.js. [Download the standalone CLI](https://life-in-play.vercel.app/cli.mjs)
 
 Library browsing, notebook lists, and progress work without AI. `ask` can use the site's helper if its AI model is configured. In your own terminal, set `LCPC_AI_URL` to the full chat completions URL for your OpenAI-compatible model and `LCPC_AI_MODEL` to its model ID. For example, a local Ollama server typically uses `http://127.0.0.1:11434/v1/chat/completions`. When your provider requires a key, set `LCPC_AI_KEY`. With a custom endpoint, the CLI sends your question directly to that endpoint.
 

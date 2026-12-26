@@ -1,12 +1,12 @@
 # Life in Play
 
-Recharge here. Take it into real life. [World Atlas](https://life-in-play.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
+Recharge here. Take it into real life. Open one thing and focus, or keep several side by side. [World Atlas](https://life-in-play.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
 
 **A free website where people learn, make things, play games, and talk together. It is run by its community.**
 
 [Open the Town Square](https://life-in-play.vercel.app/#town-square) · [Open the site](https://life-in-play.vercel.app/) · [Download the apps](https://life-in-play.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
 
-[![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/learn-create-play-chat)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/Life-in-Play)](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## What this is
 
@@ -29,7 +29,7 @@ This site belongs to the people who use it, not to one person. It started from a
 
 ## The Town Square
 
-The Town Square is the first thing you see on the home page. It has six tabs:
+The Town Square is on the home page, right below the list of things. You can also open it next to something else. It has six tabs:
 
 | Tab | What you can do |
 | --- | --- |
@@ -85,39 +85,53 @@ To add one: [run your own copy](docs/run-your-own.md), then open a pull request 
 
 ## Find your way around
 
-The bar at the top of every page has:
+The home page asks **What do you want to do?** and shows everything in one list. There are no sections to learn.
 
-- **Menu:** a list of every page, grouped by Home, Learn, Create, Play, and Chat.
-- **Home, Learn, Create, Play, Chat:** go straight to each area.
-- **Apps:** download the apps.
-- **Search** (or press ⌘K / Ctrl+K): find any page or tool.
-- **Look:** change colours, wallpaper, skin, motion, and page layout. The starting look is **Game World**: a moving 3D world behind every page, big colourful buttons, and sound effects. **Graphics & sound** has the picture quality (automatic, or six levels), 8 art styles, and the sound volume. There are also themes for game consoles and characters (PlayStation, Xbox, Nintendo, Sega, Sonic, Mario, Master Chief, Samus).
-- **Together:** make a private room with friends.
-- **Nav & Tools:** language, who is online, music, offline download, and accessibility settings.
-- **Focus:** hide the extra bars so you see less on screen.
+- **World Atlas** is the big tile at the top.
+- **Good together** opens two things at once, like Chess and YouTube.
+- **All things** is the full list. Filter it with **Calm**, **Quick**, **With people**, **Make things**, or **Real world**.
+- **Continue** brings back what you had open last time.
+- The **Town Square** comes right after the list.
 
-The home page opens on a **playable island map**. Walk with the arrow keys or WASD, tap where you want to go, or use the four big buttons. The **Town Square** is right below it. Choose **Explore** to see the welcome area and the four main areas. You can also choose **Edit main page** to change what it shows, or **Explore in 3D** to walk around a small 3D clubhouse.
+### One thing or many things
+
+- **One thing** shows a single thing, big and calm. The others wait, and nothing is lost.
+- **Side by side** shows two things at once, or three on a wide screen. Drag the line between them to change their size.
+- Everything you open keeps running. Music plays on while you play chess. You can have up to 8 things open.
+- Copy the address to share the same pair with a friend.
+
+### The bar at the top
+
+- **Home:** the list of things. What you opened stays open.
+- **Your open things:** press one to go to it, or **×** to close it.
+- **Open something** (or press ⌘K / Ctrl+K): search for any page or tool, and choose whether to open it side by side.
+- **Tools:** the full menu, colours and themes, focus mode, Work together, sound, picture quality, language, who is online, offline download, apps, and accessibility settings.
+
+The starting look is **Game World**: a moving 3D world behind the pages, big colourful buttons, and sound effects. **Appearance** changes colours, wallpaper, skin, motion, and layout, and has themes for game consoles and characters. **Graphics & sound** has the picture quality (automatic, or six levels), 8 art styles, and the sound volume.
+
+You can choose **Edit main page** to change what the home page shows. The **Island** is a small 3D world to walk around, with stars to collect and a clubhouse to look into.
 
 ## What you can do
 
-### Learn
+### See and learn
 
+- **World Atlas:** A map of who sells to whom, where money and people go, and what that means for daily life. Compare two countries.
 - **Explore:** One place for everything to see, read, play, and hear. It has 14 topics, each a living 3D world with a short story, a game on 3 levels, a quick quiz, and a video. It also shows what people share: games, animations, videos, pictures, music, 3D books, whiteboards, articles, and posts. Choose one kind, several, or all of them, and filter by subject. Switch any 3D world between 8 art styles: realistic, cartoon, retro, pixel art, oil painting, pencil sketch, neon, and dream.
 - **Live quizzes:** Start a quiz with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
 - **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
 - **Languages & Religion:** Read, listen, speak, and write everyday phrases in 7 languages, and explore the religion library.
 
-### Create
+### Make things
 
-- **Create:** One editor for everything you share. Make a game, a 3D book, a whiteboard, an animation, a video, a picture, music, an article, or a whole topic, and mix them in one post. The built-in **Studio** edits photos, video, and sound in layers on a timeline, with 3D worlds and objects, drawing, text, a music maker, voice recording, and the same 8 art styles. Describe a scene in words to get a start. Remix any topic or shared post, or edit one post together with friends.
+- **Workshop:** One editor for everything you share. Make a game, a 3D book, a whiteboard, an animation, a video, a picture, music, an article, or a whole topic, and mix them in one post. The built-in **Studio** edits photos, video, and sound in layers on a timeline, with 3D worlds and objects, drawing, text, a music maker, voice recording, and the same 8 art styles. Describe a scene in words to get a start. Remix any topic or shared post, or edit one post together with friends.
 - **Theme Library:** Find colour themes other people made, or save and share your own.
 - **Code, Terminal & AI:** The **Code Studio** lets beginners write and run Python, JavaScript, or web pages, draw with code, paint and add emojis on the code page, and earn XP with game-like effects and sounds (all optional). A friendly coach and the AI suggest clear names. Code **live with friends** with coloured cursors and a shared terminal. Use the terminal in the browser or on your own computer, and the **AI task helper** gives you one small step when you feel stuck.
 
 - **Cloud Apps:** Open an Ubuntu desktop with Windows and Android windows beside Code, Terminal & AI. You can also open individual Windows apps (Notepad++, 7-Zip, SumatraPDF, WinMerge on Wine 10) or Android 12 apps (Firefox, F-Droid, Notes, Paint, Calculator, Shattered Pixel Dungeon, Antimine) for up to 45 minutes at a time, alone or together. You choose how much internet the app can use. You can also install your own Android app (`.apk`, up to 200 MB). Sign in and choose My files to keep Documents on Linux and Windows and files in Android internal storage. Temporary sessions discard files on close.
 
-### Play
+### Games
 
-Each game has its own entry in the Play menu:
+Each game is its own thing in the list:
 
 - **Chess:** against the computer, with a friend on the same device, or by sharing a link. Chess also has a 3D board.
 - **Block Battle:** play alone (with an always slow choice), with a friend on the same device, or online with up to 8 people. For online play, choose **Play online with friends**, then **Open a room**, and send the invite link.
@@ -129,7 +143,7 @@ Each game has its own entry in the Play menu:
 - **Roblox:** paste a Roblox game link to play it or share it with friends. It opens in Roblox. You can also get **Roblox Studio** (Windows and Mac) and beginner lessons to make your own game.
 - **Godot:** make your own game in the Godot game editor.
 
-### Chat
+### Be with people
 
 - **Listening Room:** Play built-in music, your own audio file, or a music link. Choose **Listen together** to share it with friends. Each person sets their own volume.
 - **YouTube:** Watch lesson videos, or paste a video or playlist link.
@@ -142,7 +156,7 @@ Each game has its own entry in the Play menu:
 
 There are two ways:
 
-1. **Together button:** Press **Together** in the top bar. It opens the Work together panel on the Chat page. Pick a group size (2, 4, 6, or 8 people), choose **Create private room**, and send the invite link.
+1. **Work together:** Press **Tools**, then **Work together**. It opens the Work together panel in the Room Hub. Pick a group size (2, 4, 6, or 8 people), choose **Create private room**, and send the invite link.
 2. **On the page:** Some pages have their own button: **Read together** (Study and 3D Books), **Listen together** (Listening Room), and **Watch together** (YouTube).
 
 In a room, you can share your screen and turn on your microphone. Microphones start off. The host can let guests edit or play too. The host can also share their colour theme with everyone in the room.
@@ -184,20 +198,20 @@ There are apps for **Windows, macOS, Linux, Android, and iOS**. The Mac, iPhone,
 
 The home page has a live meter. It shows how much of the free GitHub and Vercel plans the site uses. You can turn each card over to see other options for when the free plans are not enough.
 
-Everyone can also see [every deployment](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/deployments) and [every automatic check and build](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions). A Vercel dashboard belongs to one account and holds secret keys, so it cannot be shared safely. To get your own dashboard, [run your own copy](docs/run-your-own.md).
+Everyone can also see [every deployment](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/deployments) and [every automatic check and build](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions). A Vercel dashboard belongs to one account and holds secret keys, so it cannot be shared safely. To get your own dashboard, [run your own copy](docs/run-your-own.md).
 
 ## How the code is organised
 
-The code is split into **5 pillars** plus a **shared** core. Each pillar has its own folder and its own Git branch. All of them run on the same website.
+People see one list of things ([pillars/things.json](pillars/things.json)). Behind it, the code is split into **5 folders called pillars** plus a **shared** core. Each pillar has its own Git branch. All of them run on the same website.
 
 | Pillar | Folder | Branch | What it holds | Guides |
 | --- | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Home, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
-| **Learn** | `pillars/learn/` | `pillar/learn` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
-| **Create** | `pillars/create/` | `pillar/create` | Create (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
+| **Home** | `pillars/home/` | `main` | Home page, Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Island, Feedback, Account, app downloads, usage meter | [README](pillars/home/README.md) · [AI guide](pillars/home/AGENTS.md) |
+| **Learn** | `pillars/learn/` | `pillar/learn` | World Atlas, Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](pillars/learn/README.md) · [AI guide](pillars/learn/AGENTS.md) |
+| **Create** | `pillars/create/` | `pillar/create` | Workshop (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](pillars/create/README.md) · [AI guide](pillars/create/AGENTS.md) |
 | **Play** | `pillars/play/` | `pillar/play` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](pillars/play/README.md) · [AI guide](pillars/play/AGENTS.md) |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Community & 3D World, rooms, who is online, Listening Room, YouTube | [README](pillars/chat/README.md) · [AI guide](pillars/chat/AGENTS.md) |
-| **Shared** | `pillars/shared/` | `main` | Code every page uses: themes, menus, languages, offline sync | [README](pillars/shared/README.md) · [AI guide](pillars/shared/AGENTS.md) |
+| **Shared** | `pillars/shared/` | `main` | Code every page uses: the space (side by side and focus), themes, menu, languages, offline sync | [README](pillars/shared/README.md) · [AI guide](pillars/shared/AGENTS.md) |
 
 Other useful files:
 
@@ -227,7 +241,7 @@ You are welcome to add an activity, share art, build a tool, fix a bug, or impro
 
 The [contributing guide](CONTRIBUTING.md) has the full steps.
 
-[Share feedback](https://life-in-play.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose)
+[Share feedback](https://life-in-play.vercel.app/feedback.html) · [Open an issue on GitHub](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/issues/new/choose)
 
 ## Community and safety
 

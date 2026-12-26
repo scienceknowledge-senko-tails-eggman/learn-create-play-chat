@@ -1,5 +1,5 @@
 ---
-name: Learn Create Play Chat Project Rules
+name: Life in Play Project Rules
 description: Five-pillar scope detection, anti-override guardrails, and plain-English style
 alwaysApply: true
 ---

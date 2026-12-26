@@ -23,7 +23,7 @@
 
 ## Sign-in configuration
 
-Set `LCPC_AUTH_ORIGIN` to the site's HTTPS origin, such as `https://learn-create-play-chat.vercel.app`.
+Set `LCPC_AUTH_ORIGIN` to the site's HTTPS origin, such as `https://life-in-play.vercel.app`.
 
 Register an OAuth App in [GitHub Developer settings](https://github.com/settings/applications/new). Set the homepage to the site origin and the authorization callback URL to that origin plus `/api/account/oauth/github`. Add `LCPC_GITHUB_CLIENT_ID` and `LCPC_GITHUB_CLIENT_SECRET` to the Production environment on Vercel, then redeploy. Store the client secret as a sensitive variable. For local OAuth or legacy passkey testing, use a separate OAuth App and set `LCPC_AUTH_ORIGIN=http://localhost:3000` to match its callback and the browser address.
 

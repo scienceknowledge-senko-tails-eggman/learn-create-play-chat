@@ -1,19 +1,20 @@
-# Learn Create Play Chat — AI & LLM Repo Map (`llms.txt`)
+# Life in Play — AI & LLM Repo Map (`llms.txt`)
 
-> A free, calm community playground built for autistic and ADHD readers, split into 5 pillars plus a small shared core all deploying to https://learn-create-play-chat.vercel.app/.
+> A free, calm community playground built for autistic and ADHD readers, where people open one thing or several side by side. The code sits in 5 folders ("pillars") plus a small shared core, all deploying to https://life-in-play.vercel.app/.
 
 ## Read First (Required Before Making Changes)
 - [AGENTS.md](AGENTS.md): Single source of truth for humans and all AI agents (ChatGPT, Codex, Claude, Gemini, Copilot, Cursor, Windsurf, Cline, Aider, Amazon Q, Junie).
 - [pillars/pillars.json](pillars/pillars.json): Machine-readable map of all 5 pillars, branches, pages, and backend modules.
+- [pillars/things.json](pillars/things.json): The one list of every thing people can open, with tags and ready-made pairs. The home page, menu, and search are built from it.
 - [docs/STYLE_GUIDE.md](docs/STYLE_GUIDE.md): Plain-English naming and commenting guide (not cryptic, not overly verbose). Code must make sense without an AI explaining it; `tools/check_names.py` checks names in the tests.
 
 ## Five Pillars
-- [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Welcome hero, Feedback, Account, top-bar Apps.
-- [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
-- [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Create (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
+- [Home](pillars/home/AGENTS.md): `pillars/home/` (`main`) — Home page (World Atlas, pairs, every thing), Town Square (Votes, Ideas, Roadmap, Stewards, Realities, Run your own), Island, Feedback, Account, Apps.
+- [Learn](pillars/learn/AGENTS.md): `pillars/learn/` (`pillar/learn`) — World Atlas, Explore (14 living 3D topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion.
+- [Create](pillars/create/AGENTS.md): `pillars/create/` (`pillar/create`) — Workshop (one composer with a built-in Studio), Theme Library, Terminal & AI, Cloud Apps.
 - [Play](pillars/play/AGENTS.md): `pillars/play/` (`pillar/play`) — Games: Chess, Block Battle (online for up to 8), Sudoku, Solitaire, retro consoles, Flash, itch.io, Roblox, Godot.
 - [Chat](pillars/chat/AGENTS.md): `pillars/chat/` (`pillar/chat`) — Unified Community & 3D World, voice/video rooms, presence, Listening Room, YouTube.
-- [Shared](pillars/shared/AGENTS.md): `pillars/shared/` (`main`) — Top/bottom bars, Look Studio, API, i18n, offline sync.
+- [Shared](pillars/shared/AGENTS.md): `pillars/shared/` (`main`) — The space (side by side and focus), menu, Look Studio, API, i18n, offline sync.
 
 ## Hard Guardrails
 - Never overwrite unrelated pillars, remove working features, or move CDN assets out of `prototype/`.

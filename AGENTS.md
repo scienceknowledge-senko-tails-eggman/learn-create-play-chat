@@ -1,6 +1,6 @@
 # Contributor & AI Agent Guide (`AGENTS.md`)
 
-Welcome! This is the **single source of truth** for both **humans and any AI coding agent** working on Learn Create Play Chat.
+Welcome! This is the **single source of truth** for both **humans and any AI coding agent** working on Life in Play.
 Our goal is a codebase that stays **calm, predictable, and easy to read**—especially for autistic and ADHD readers—without rigid bureaucracy.
 
 ## 1. Stop & Detect Before Editing (Prevent Accidental Overrides!)
@@ -12,24 +12,24 @@ Before changing any file, always do these 4 quick checks:
 3. **Check `git status` and existing features** so you never overwrite another pillar, delete working features, or revert recent changes.
 4. **Stay scoped to the asked pillar.** Only edit `pillars/shared/` if 2+ pillars truly share the change.
 
-## 2. Five Pillars + Shared Core (All Build to One Live Site)
+## 2. One List of Things (Five Code Folders + Shared Core)
 
-Live site: [https://learn-create-play-chat.vercel.app/](https://learn-create-play-chat.vercel.app/)
+Live site: [https://life-in-play.vercel.app/](https://life-in-play.vercel.app/). People see **one flat list of things**, never five sections. [`pillars/things.json`](pillars/things.json) holds that list, its tags, and the ready-made pairs; the home page, menu, and search are built from it. Things open **one at a time or side by side** in the space (`pillars/shared/space.js`), and waiting things keep running. The folders below ("pillars") only say where the code lives.
 
 | Pillar | Folder | Branch | What lives here |
 | --- | --- | --- | --- |
-| **Home** | `pillars/home/` | `main` | Separate Home section (`Town Square` with `Votes`, `Feedback`, `Account`) + top-bar `Apps` downloads |
-| **Learn** | `pillars/learn/` | `pillar/learn` | `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
-| **Create** | `pillars/create/` | `pillar/create` | `Create` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI`, `Cloud Apps` |
-| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Block Battle, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each with its own menu entry |
+| **Home** | `pillars/home/` | `main` | Home page (World Atlas, pairs, every thing, `Town Square` with `Votes`), `Island`, `Feedback`, `Account`, `Apps` downloads |
+| **Learn** | `pillars/learn/` | `pillar/learn` | `World Atlas`, `Explore` (14 living 3D topics + everything people share, with filters), `Live quizzes`, `Study & 3D Books`, `Languages & Religion` |
+| **Create** | `pillars/create/` | `pillar/create` | `Workshop` (one composer for games, 3D books, whiteboards, topics, articles and the built-in Studio for animation, video, photos and music), `Theme Library`, `Code, Terminal & AI`, `Cloud Apps` |
+| **Play** | `pillars/play/` | `pillar/play` | `Games` (Chess, Block Battle, Sudoku, Solitaire, RetroArch, Ruffle, itch.io, Roblox, Godot), each its own thing in the list |
 | **Chat** | `pillars/chat/` | `pillar/chat` | Unified `Community & 3D World` (open-world 3D walking + chat/voice/video rooms, helper rooms, live presence), `Listening Room`, `YouTube` |
-| **Shared** | `pillars/shared/` | `main` | Shared top/bottom bars, Look Studio/themes, API client, i18n, offline sync, accessibility |
+| **Shared** | `pillars/shared/` | `main` | The space (bar, panes, focus), menu, search, Look Studio/themes, API client, i18n, offline sync, accessibility |
 
 Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot/editor/`) stay in `prototype/` so `vercel.json` jsDelivr rewrites never break.
 
 ## 3. Simple English Rule (Human-Readable, Never Overly Verbose)
 
-**The read-alone test:** a person must understand the code by reading it, without asking an AI to explain it. If you would have to explain a name, a rule, or a trick in chat, the code is not done yet. Rename it or add a one-line comment in the code instead.
+Examples are in [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md). **The read-alone test:** a person must understand the code by reading it, without asking an AI to explain it. If you would have to explain a name, a rule, or a trick in chat, the code is not done yet. Rename it or add a one-line comment in the code instead.
 
 - **Whole words for names:** `closeButton`, `makeElement`, `sendRequest`, `relative_path`. Never short forms (`btn`, `el`, `cfg`, `ctx`, `res`, `idx`, `ua`, `e`, `s`, `a`/`b`) and never bloated (`handleUserInterfaceThemePresetClickCallback`).
   - Allowed short names: loop counters `i`/`j`, coordinates `x`/`y`/`z`, `id`, `t()` for translations, `byId()`, and the few others listed in [`tools/check_names.py`](tools/check_names.py).
@@ -38,7 +38,6 @@ Heavy CDN bundles (`prototype/media/`, `prototype/i18n/`, `prototype/games/godot
 - **Commits, PRs, and replies:** short sentences, everyday words, no unexplained short forms. Say what changed for the user first.
 - **File headers:** Keep a short 4-line header (`What it does`, `Branch`, `Connects to`) on every script outside `tests/`. `python3 tools/check_guides.py` checks that it is there and that headers and guides only point to real files (`tests/test_guides.py`).
 - **Checked automatically:** `python3 tools/check_names.py` lists cryptic names in JavaScript and Python. The `Regression tests` check runs it (`tests/test_plain_names.py`), so a PR with cryptic names cannot merge. Fix the name; do not add it to the allowed list to get around the check.
-- See [`docs/STYLE_GUIDE.md`](docs/STYLE_GUIDE.md) for examples.
 
 ## 4. Safe Shipping Rules (Never Bypass Checks)
 
@@ -57,7 +56,7 @@ npm run build
 
 ## 6. AI Changes Need Approval in Votes (Guardrail)
 
-This project is run by its community, not by one person. Every pull request shows up in **Votes** in the **Town Square** at the top of the home page. A change made with an AI agent merges only after the community approves it:
+This project is run by its community, not by one person. Every pull request shows up in **Votes** in the **Town Square** on the home page. A change made with an AI agent merges only after the community approves it:
 
 - **10 approvals** apply a change, and **10 rejections** stop it.
 - **The 7-day rule:** after 7 days open, a change with at least **3 voters** goes the way most of them voted. Ties wait.
@@ -81,5 +80,5 @@ Rules for AI agents:
 
 - **One job per file.** Give it a short header comment (what it does, branch, connects to).
 - **Add a test with each change**, next to similar tests in `tests/`.
-- **Update `pillars/pillars.json`** when you add a page or backend module.
+- **Update `pillars/pillars.json`** when you add a page or backend module, and `pillars/things.json` when people can open it.
 - **Remove dead code instead of commenting it out.** Git keeps the history.

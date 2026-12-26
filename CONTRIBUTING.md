@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping make Learn Create Play Chat. This project is run by its community: you do not need anyone's permission to suggest, build, or even completely change something. The community decides together.
+Thanks for helping make Life in Play. This project is run by its community: you do not need anyone's permission to suggest, build, or even completely change something. The community decides together.
 
 You can add an activity, share art, build a tool, fix a bug, or improve accessibility or translations. You can work by hand or with AI.
 
@@ -8,8 +8,8 @@ By taking part, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Not a coder?
 
-- Share an idea in the **Ideas** tab of the [Town Square](https://learn-create-play-chat.vercel.app/#ideas). An idea with 5 supporters becomes a vote by itself.
-- Suggest a change or report a bug on the [Feedback page](https://learn-create-play-chat.vercel.app/feedback.html), or [open an issue](https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/issues/new/choose).
+- Share an idea in the **Ideas** tab of the [Town Square](https://life-in-play.vercel.app/#ideas). An idea with 5 supporters becomes a vote by itself.
+- Suggest a change or report a bug on the [Feedback page](https://life-in-play.vercel.app/feedback.html), or [open an issue](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/issues/new/choose).
 - Vote on changes and discuss them in **Votes**. Sign in with GitHub first: one GitHub account, one vote. The account must be at least 30 days old.
 - Become a **steward**: help with moderation, accessibility, security, reviews, or welcoming people.
 - [Run your own copy](docs/run-your-own.md) and add it to the **Realities** list.
