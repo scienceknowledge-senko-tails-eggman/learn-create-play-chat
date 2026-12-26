@@ -53,7 +53,9 @@ android {
         assets.srcDir(layout.buildDirectory.dir("generated/translationAssets").get().asFile)
     }
     namespace = "app.learncreateplaychat.app"
-    compileSdk = 35
+    // The Android version used to build the app. Newer building blocks need it.
+    // It does not change which phones can install the app (minSdk) or how the app behaves (targetSdk).
+    compileSdk = 37
 
     defaultConfig {
         applicationId = if (watchBuild) "app.learncreateplaychat.wear" else "app.learncreateplaychat.app"
