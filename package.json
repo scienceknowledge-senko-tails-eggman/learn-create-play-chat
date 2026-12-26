@@ -15,7 +15,7 @@
   },
   "dependencies": {
     "@novnc/novnc": "1.7.0",
-    "@vercel/sandbox": "5.4.0",
+    "@vercel/sandbox": "5.4.1",
     "acorn": "^8.19.2",
     "acorn-walk": "^8.3.5",
     "css-tree": "^3.2.1",
@@ -24,7 +24,7 @@
     "livekit-client": "2.26.3",
     "parse5": "^8.1.1",
     "pdfjs-dist": "6.5.438",
-    "three": "0.187.0",
+    "three": "0.188.0",
     "yjs": "13.6.33"
   },
   "overrides": {
