@@ -13,6 +13,11 @@ class TranslationTests(unittest.TestCase):
     def test_every_language_is_complete(self):
         self.assertEqual(check_translations.find_problems(), [], "Run: python3 tools/check_translations.py")
 
+    def test_world_atlas_is_complete_in_every_language(self):
+        catalogs = {language: check_translations.load(language, check_translations.ATLAS_FOLDER)
+                    for language in check_translations.LANGUAGES}
+        self.assertEqual(check_translations.find_problems(catalogs), [], "Run: python3 tools/check_translations.py")
+
     def test_mistakes_are_caught(self):
         source = "Hello {name}, open the door now. "
         good = "Hola {name}, abre la puerta ahora. "

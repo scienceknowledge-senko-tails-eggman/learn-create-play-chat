@@ -41,9 +41,13 @@ class AppTranslationTests(unittest.TestCase):
                 self.assertEqual(catalog.get(source, found[language]), found[language], f"{language}: {source}")
 
     def test_website_only_asks_for_words_it_can_translate(self):
-        missing = words_in((ROOT / "site").rglob("*.js")) - SITE["es"].keys()
+        atlas_scripts = set((ROOT / "site/atlas").rglob("*.js"))
+        missing = words_in(set((ROOT / "site").rglob("*.js")) - atlas_scripts) - SITE["es"].keys()
         # The name GitHub is the same in every language.
         self.assertEqual(missing - {"GitHub"}, set())
+        # World Atlas has its own word lists.
+        atlas_words = check_translations.load("es", check_translations.ATLAS_FOLDER)
+        self.assertEqual(words_in(atlas_scripts) - atlas_words.keys(), set(), "Add these to prototype/i18n/atlas/*.json")
 
     def test_messages_about_voting_and_speed_limits_are_translated(self):
         messages = set()
@@ -62,15 +66,15 @@ class AppTranslationTests(unittest.TestCase):
         self.assertEqual(messages - SITE["es"].keys(), set(), "Add these to prototype/i18n/*.json")
 
     def test_every_debugger_hint_is_translated(self):
-        create = ROOT / "site/workshop"
+        workshop = ROOT / "site/workshop"
         hints = set()
         for name in ("code-compiler.mjs", "python-worker.js"):
             # A hint in quotes, like 'Quality · Duplicate key in this object.'
-            found = re.findall(r"""(['"])(Security|Quality|Performance) · (.+?)\1""", (create / name).read_text(encoding="utf-8"))
+            found = re.findall(r"""(['"])(Security|Quality|Performance) · (.+?)\1""", (workshop / name).read_text(encoding="utf-8"))
             hints.update(word for _, group, hint in found for word in (group, hint))
         # A coach tip, like text: 'Line {number} is long.', and a message that ends the debug session.
-        hints.update(re.findall(r"text: '([^']+)'", (create / "code-coach.mjs").read_text(encoding="utf-8")))
-        hints.update(re.findall(r"'([A-Z][^']+\.)'", (create / "code-inspection.js").read_text(encoding="utf-8")))
+        hints.update(re.findall(r"text: '([^']+)'", (workshop / "code-coach.mjs").read_text(encoding="utf-8")))
+        hints.update(re.findall(r"'([A-Z][^']+\.)'", (workshop / "code-inspection.js").read_text(encoding="utf-8")))
         self.assertGreater(len(hints), 35)
         self.assertEqual(hints - SITE["es"].keys(), set(), "Add these to prototype/i18n/*.json")
 

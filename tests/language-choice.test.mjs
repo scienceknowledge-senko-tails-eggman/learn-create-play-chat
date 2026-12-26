@@ -28,10 +28,10 @@ test('the early download at the top of the page picks the same language and file
   const source = bootScript.slice(start, bootScript.indexOf('const hexLuminance'));
   const [fileVersion] = read('i18n.js').match(/\.json\?v=[\w-]+/);
 
-  function downloadedFor({ linkLanguage, savedLanguage, deviceLanguages }) {
+  function downloadedFor({ linkLanguage, savedLanguage, deviceLanguages, words }) {
     const asked = [];
     runInNewContext(source, {
-      URL, URLSearchParams, window: {}, document: { currentScript: { hasAttribute: () => false } }, navigator: { languages: deviceLanguages }, read: () => savedLanguage ?? null,
+      URL, URLSearchParams, window: {}, html: { dataset: words ? { words } : {} }, document: { currentScript: { hasAttribute: () => false } }, navigator: { languages: deviceLanguages }, read: () => savedLanguage ?? null,
       location: { origin: 'https://site.test', search: linkLanguage ? '?lang=' + linkLanguage : '' },
       fetch: address => { asked.push(address); return Promise.resolve(); },
     });
@@ -48,4 +48,5 @@ test('the early download at the top of the page picks the same language and file
     const expected = language === 'en' ? [] : ['https://site.test/i18n/' + language + fileVersion];
     assert.deepEqual(downloadedFor(visit), expected, JSON.stringify(visit));
   }
+  assert.deepEqual(downloadedFor({ savedLanguage: 'ar', words: 'atlas/' }), ['https://site.test/i18n/atlas/ar' + fileVersion]);
 });

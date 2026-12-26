@@ -47,7 +47,7 @@
     "atlas": {
       "name": "World Atlas",
       "folder": "site/atlas",
-      "summary": "World Atlas: a map of who sells to whom, country facts side by side, and short stories about what trade means. All words come in 7 languages.",
+      "summary": "World Atlas: a world map with step-by-step stories about money, digital identity, and AI, plus country facts side by side. All words come in 7 languages.",
       "pages": [
         "atlas.html"
       ],

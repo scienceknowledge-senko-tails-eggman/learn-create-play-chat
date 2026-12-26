@@ -105,10 +105,10 @@
   const deviceLanguages = (navigator.languages || []).map(name => name.toLowerCase().split('-')[0]);
   const language = [new URLSearchParams(location.search).get('lang'), read('one-step:app-language'), ...deviceLanguages]
     .find(name => LANGUAGES.includes(name)) || 'en';
-  // The atlas speaks English only and has no theme.js. It takes just the colours from here.
+  // The atlas has no theme.js. It takes just the colours and its own word list from here.
   const onlyLook = document.currentScript.hasAttribute('data-only-look');
-  if (language !== 'en' && !onlyLook) {
-    const address = new URL('/i18n/' + language + '.json?v=translations-14', location.origin).href;
+  if (language !== 'en') {
+    const address = new URL('/i18n/' + (html.dataset.words || '') + language + '.json?v=translations-14', location.origin).href;
     const download = fetch(address);
     // i18n.js handles a failed download. This only stops an extra error in the browser console.
     download.catch(() => {});

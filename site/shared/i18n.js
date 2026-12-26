@@ -3,7 +3,7 @@
  * What it does: Follows the device language or the person's choice (7 languages),
  * sets text direction (LTR/RTL), and translates UI strings with t().
  * Branch: main
- * Connects to: ./language-choice.js, ./boot-appearance.js, /i18n/*.json and every page
+ * Connects to: ./language-choice.js, ./boot-appearance.js, /i18n/*.json, /i18n/atlas/*.json and every page
  */
 
 import { chooseLanguage, languages } from './language-choice.js';
@@ -33,7 +33,9 @@ export function localizedLink(path) {
 let translations = {};
 if (appLanguage !== 'en') {
   try {
-    const { href } = new URL('./i18n/' + appLanguage + '.json?v=translations-14', import.meta.url);
+    // The World Atlas has its own, smaller word list: <html data-words="atlas/">.
+    const wordList = document.documentElement.dataset.words || '';
+    const { href } = new URL('./i18n/' + wordList + appLanguage + '.json?v=translations-14', import.meta.url);
     // boot-appearance.js has already started this download at the top of the page.
     const early = window.lcpcEarlyTranslation;
     const response = await (early?.address === href ? early.download : fetch(href));
@@ -50,7 +52,7 @@ export function t(source, fields = {}) {
 export function localizeStatic(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let next = walker.nextNode(); next; next = walker.nextNode()) {
-    if (next.parentElement.closest('script, style, textarea, [data-i18n-skip]')) continue;
+    if (next.parentElement?.closest('script, style, textarea, [data-i18n-skip]')) continue;
     const original = next.nodeValue.trim();
     if (original && translations[original]) next.nodeValue = next.nodeValue.replace(original, t(original));
   }

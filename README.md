@@ -115,7 +115,7 @@ You can choose **Edit main page** to change what the home page shows. The **Isla
 
 ### See and learn
 
-- **World Atlas:** A map of who sells to whom, where money and people go, and what that means for daily life. Compare two countries.
+- **World Atlas:** A world map with short stories about how money, digital identity, and AI change daily life. Compare two countries. In 7 languages.
 - **Explore:** One place for everything to see, read, play, and hear. It has 14 topics, each a living 3D world with a short story, a game on 3 levels, a quick quiz, and a video. It also shows what people share: games, animations, videos, pictures, music, 3D books, whiteboards, articles, and posts. Choose one kind, several, or all of them, and filter by subject. Switch any 3D world between 8 art styles: realistic, cartoon, retro, pixel art, oil painting, pencil sketch, neon, and dream.
 - **Live quizzes:** Start a quiz with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
 - **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
@@ -207,7 +207,7 @@ People see one list of things ([site/things.json](site/things.json)). Behind it,
 | Name | Folder | What it holds | Guides |
 | --- | --- | --- | --- |
 | **Home** | `site/home/` | Home page, Town Square (Votes, Ideas, Roadmap, Stewards, Realities), Island, Feedback, Account, app downloads, usage meter | [README](site/home/README.md) · [AI guide](site/home/AGENTS.md) |
-| **World Atlas** | `site/atlas/` | A map of who sells to whom, country facts, and short stories, in 7 languages | [README](site/atlas/README.md) · [AI guide](site/atlas/AGENTS.md) |
+| **World Atlas** | `site/atlas/` | A world map with stories about money, digital identity, and AI, plus country facts, in 7 languages | [README](site/atlas/README.md) · [AI guide](site/atlas/AGENTS.md) |
 | **Explore** | `site/explore/` | Explore (topics and shared posts), live quizzes, Study & 3D Books, Languages & Religion | [README](site/explore/README.md) · [AI guide](site/explore/AGENTS.md) |
 | **Workshop** | `site/workshop/` | Workshop (games, books, boards, Studio), Themes, Code, Terminal & AI, Cloud Apps | [README](site/workshop/README.md) · [AI guide](site/workshop/AGENTS.md) |
 | **Games** | `site/games/` | Games: Chess, Block Battle, Color Clash, Sudoku, Solitaire, retro consoles, Flash, itch.io, Godot | [README](site/games/README.md) · [AI guide](site/games/AGENTS.md) |

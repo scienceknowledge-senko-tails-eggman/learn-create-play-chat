@@ -2,7 +2,7 @@
 Tools — Translation check
 What it does: Finds missing translations, broken {placeholders}, lost spaces, and English sentences left inside other languages.
 Branch: main
-Connects to: prototype/i18n/*.json, tests/test_translations.py, site/shared/i18n.js
+Connects to: prototype/i18n/*.json, prototype/i18n/atlas/*.json, tests/test_translations.py, site/shared/i18n.js
 """
 import json
 import pathlib
@@ -11,10 +11,12 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "prototype" / "i18n"
+# World Atlas keeps its own words, so other pages do not have to download them.
+ATLAS_FOLDER = FOLDER / "atlas"
 LANGUAGES = ("ar", "es", "fr", "hi", "pt", "zh")
 
 # Names and book titles stay in English in every language.
-NAMES_THAT_STAY = ("Life in Play", "Learn Create Play Chat", "Sacred Books of the East")
+NAMES_THAT_STAY = ("Life in Play", "Learn Create Play Chat", "Sacred Books of the East", "Our World in Data")
 
 # A copied run only counts as English when it holds one of these. Names like “Xbox Series X” do not.
 COMMON_WORDS = {
@@ -26,8 +28,8 @@ COMMON_WORDS = {
 COPIED_WORDS_LIMIT = 4
 
 
-def load(language):
-    return json.loads((FOLDER / f"{language}.json").read_text(encoding="utf-8"))
+def load(language, folder=FOLDER):
+    return json.loads((folder / f"{language}.json").read_text(encoding="utf-8"))
 
 
 def words(text):
@@ -66,7 +68,8 @@ def find_problems(catalogs=None):
 
 
 if __name__ == "__main__":
-    found = find_problems()
+    atlas_catalogs = {language: load(language, ATLAS_FOLDER) for language in LANGUAGES}
+    found = find_problems() + [f"World Atlas, {problem}" for problem in find_problems(atlas_catalogs)]
     print("\n".join(found))
     print(f"{len(found)} translation problems")
     sys.exit(bool(found))
