@@ -272,6 +272,13 @@
   color: var(--muted, #605773);
 }
 
+/* Easy words are short, so they are never cut off. */
+.proposal-easy-words {
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.55;
+}
+
 .proposal-rollout {
   display: grid;
   gap: 6px;
