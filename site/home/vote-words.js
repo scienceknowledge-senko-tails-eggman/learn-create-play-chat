@@ -7,9 +7,9 @@
 import { appLanguage, t } from './i18n.js';
 
 // A picture in GitHub text, like ![words](address).
-const PICTURE = /!\[[^\]]*\]\([^)]*\)/g;
+const PICTURE = /!\[[^[\]]*\]\([^()]*\)/g;
 // A link in GitHub text, like [words](address). The words stay.
-const LINK = /\[([^\]]*)\]\([^)]*\)/g;
+const LINK = /\[([^[\]]*)\]\([^()]*\)/g;
 // GitHub's own robot. It offers newer versions of code from other projects.
 const UPDATE_ROBOT = 'dependabot[bot]';
 
