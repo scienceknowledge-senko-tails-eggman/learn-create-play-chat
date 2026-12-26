@@ -1,8 +1,8 @@
 """
-Home Pillar — Community votes
+Home — Community votes
 What it does: Runs the votes on every change: live counts, the waiting time, the history, and updates to GitHub and Vercel.
 Branch: main
-Connects to: town_square.py, github_requests.py, speed_limits.py, tools/community_approval.py, pillars/home/governance.js
+Connects to: town_square.py, github_requests.py, speed_limits.py, tools/community_approval.py, governance.js
 
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).

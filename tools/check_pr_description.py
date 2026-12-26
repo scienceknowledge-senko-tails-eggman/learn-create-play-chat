@@ -1,7 +1,7 @@
 """
 Tools — PR description check
 What it does: Fails the Regression tests when a PR description skips the PR template,
-              so every human and AI says which pillar it changed and that it followed AGENTS.md.
+              so every human and AI says which folder it changed and that it followed AGENTS.md.
 Branch: main
 Connects to: .github/pull_request_template.md, .github/workflows/tests.yml, AGENTS.md section 6
 """
@@ -9,7 +9,9 @@ import os
 import re
 import sys
 
-PILLAR_HEADING = "## Which pillar does this change?"
+FOLDER_HEADING = "## Which folder does this change?"
+# The PR template still says "pillar" until the folders are renamed.
+OLD_FOLDER_HEADING = "## Which pillar does this change?"
 GUIDELINES_HEADING = "## Guidelines followed"
 # A ticked Markdown checkbox, like "- [x] Home".
 TICKED_BOX = re.compile(r"^[ \t]*[-*] \[[xX]\] ", re.MULTILINE)
@@ -29,11 +31,13 @@ def section(description, heading):
 def problems_with(description):
     description = description or ""
     found = []
-    pillars = section(description, PILLAR_HEADING)
-    if pillars is None:
-        found.append(f'Add the "{PILLAR_HEADING}" section from the PR template.')
-    elif not TICKED_BOX.search(pillars):
-        found.append("Tick at least one pillar, like - [x] Home.")
+    folders = section(description, FOLDER_HEADING)
+    if folders is None:
+        folders = section(description, OLD_FOLDER_HEADING)
+    if folders is None:
+        found.append(f'Add the "{FOLDER_HEADING}" section from the PR template.')
+    elif not TICKED_BOX.search(folders):
+        found.append("Tick at least one folder, like - [x] Home.")
     guidelines = section(description, GUIDELINES_HEADING)
     if guidelines is None:
         found.append(f'Add the "{GUIDELINES_HEADING}" section from the PR template.')

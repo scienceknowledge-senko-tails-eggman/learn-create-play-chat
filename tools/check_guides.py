@@ -14,15 +14,17 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+# The site scripts are moving from pillars/ to site/, so both are checked.
+SITE_FOLDERS = ("pillars", "site")
 # Tests explain themselves with the test names, so they may leave the header out.
-SCRIPT_FOLDERS = ("api", "community", "deploy", "native", "pillars", "tools", "tests")
+SCRIPT_FOLDERS = ("api", "community", "deploy", "native", *SITE_FOLDERS, "tools", "tests")
 SCRIPT_ENDINGS = (".js", ".mjs", ".py")
 HEADER_LINES = ("What it does:", "Branch:", "Connects to:")
 # A header sits at the top of the file, before the code starts.
 HEADER_LENGTH = 1200
 
 # Files we did not write by hand.
-OTHER_PEOPLES_FILES = {"pillars/play/games/chess-engine.js"}
+OTHER_PEOPLES_FILES = {"pillars/play/games/chess-engine.js", "site/games/games/chess-engine.js"}
 
 FILE_ENDING = r"\.(?:mjs|js|py|html|css|json|ya?ml|md|svg|sh)\b"
 # A file name with an ending we know, like ./games/puzzles.js. Names with * in them are skipped.
@@ -57,10 +59,10 @@ def script_files():
 
 
 def built_site_names():
-    """The build puts every pillar at the top of the site, so ./api.js means pillars/shared/api.js."""
+    """The build puts every site folder at the top of the site, so ./api.js means the api.js in the shared folder."""
     names = {"activity-live.js", "computer-live.js", "voice-live.js", "terminal-install.json",
              "vendor/three.module.js", "vendor/fflate.mjs"}
-    for name in tracked_files("pillars", "deploy/vercel"):
+    for name in tracked_files(*SITE_FOLDERS, "deploy/vercel"):
         inside_folder = name.split("/", 2)[2:]
         names.update(inside_folder)
     return names
@@ -111,18 +113,20 @@ def guide_problems():
                 yield f"{name}: points to {reference}, which does not exist"
 
 
-def pillar_problems():
+def folder_problems():
     """Every page has one owner, so an AI tool always knows which guide to read."""
-    pillars = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))["pillars"]
-    for pillar in pillars.values():
-        folder = pillar["folder"]
+    has_new_folders = (ROOT / "site/folders.json").is_file()
+    list_name, list_key = ("site/folders.json", "folders") if has_new_folders else ("pillars/pillars.json", "pillars")
+    owners = json.loads((ROOT / list_name).read_text(encoding="utf-8"))[list_key]
+    for owner in owners.values():
+        folder = owner["folder"]
         for page in tracked_files(f"{folder}/*.html"):
-            if page.removeprefix(folder + "/") not in pillar["pages"]:
-                yield f"pillars/pillars.json: add {page} to its pillar"
+            if page.removeprefix(folder + "/") not in owner["pages"]:
+                yield f"{list_name}: add {page} to its folder"
 
 
 def find_problems():
-    return [*script_problems(), *guide_problems(), *pillar_problems()]
+    return [*script_problems(), *guide_problems(), *folder_problems()]
 
 
 if __name__ == "__main__":
