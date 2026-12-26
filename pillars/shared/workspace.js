@@ -1,12 +1,14 @@
 /*
  * Shared Workspace Shell & Look Studio
- * What it does: Runs the top bar, sidebar navigation, quick jump search,
+ * What it does: Runs the top bar, the menu, the list of things to open,
  * Focus Mode, and the Look Studio dialog (Colors, Wallpaper, Skin & Layout).
- * Branch: main (used by all 5 pillars)
- * Connects to: ./custom-look.js, ./theme.js, and every pillar HTML page.
+ * Branch: main (used by every page)
+ * Connects to: ./space.js, ./custom-look.js, ./theme.js, and every HTML page.
  */
 import { buildGraphicsPanel } from './graphics-panel.js';
 import { localizeStatic, t } from './i18n.js';
+import { inSpace } from './pane.js';
+import { FOCUS_CHANGED, openAddress, PICK_THING } from './space.js';
 import { revealPanel } from './scroll-panel.js';
 import {
   applyCustomLook,
@@ -14,6 +16,8 @@ import {
   buildSkinMotionPanel,
   buildWallpaperPanel,
   loadCustomLook,
+  LOOK_KEY,
+  WALLPAPER_IMAGE_KEY,
 } from './custom-look.js';
 
 const root = document.documentElement;
@@ -37,10 +41,9 @@ const wide = matchMedia('(min-width: 1180px)');
 const NAV_KEY = 'lcpc:workspace-nav-v3';
 const LAYOUT_KEY = 'lcpc:site-layout';
 const FOCUS_KEY = 'lcpc:sensory-focus';
-const STAGE_KEY = 'lcpc:home-stage';
 
 const SITE_LAYOUTS = [
-  { id: 'sanctuary', name: 'Simple', desc: 'Clean top bar. Shows one section at a time.' },
+  { id: 'sanctuary', name: 'Simple', desc: 'Clean top bar.' },
   { id: 'bento', name: 'Grid', desc: 'Big box grid with a top menu.' },
   { id: 'dock', name: 'Bottom Bar', desc: 'Floating bar at the bottom of the screen.' },
   { id: 'editorial', name: 'Reading', desc: 'Book style with clean lines and easy text.' },
@@ -90,12 +93,11 @@ const CALM_THEMES = [
 
 let preferences = readJson(NAV_KEY, {});
 let siteLayout = readLayout();
-let focusMode = readBool(FOCUS_KEY, false);
+let focusMode = !inSpace && readBool(FOCUS_KEY, false);
 let customLook = loadCustomLook();
 // Tools is temporary. Reopening a page should never cover its content.
 let toolsOpen = false;
 let current = { sidebar: false, header: false };
-let refreshHomeStage = null;
 
 function readJson(storageKey, fallback) {
   try { return JSON.parse(localStorage.getItem(storageKey)) || fallback; }
@@ -152,7 +154,7 @@ function renderWorkspaceNavigation() {
 
   const state = { ...defaultNavState(), ...preferences[device()] };
   current = {
-    sidebar: focusMode ? false : state.sidebar === true,
+    sidebar: !focusMode && !inSpace && state.sidebar === true,
     header: !focusMode && toolsOpen,
   };
   const sidebarIsOverlay = !wide.matches || !layoutUsesDockedRail(siteLayout);
@@ -163,7 +165,7 @@ function renderWorkspaceNavigation() {
   if (header) header.hidden = !current.header;
   if (shade) shade.hidden = !sidebarIsOverlay || !current.sidebar;
 
-  for (const surface of document.querySelectorAll('main, .site-header, .usage-meter, .site-footer, [data-activity-launch]')) {
+  for (const surface of document.querySelectorAll('main, .site-header, .space-panes, .usage-meter, .site-footer, [data-activity-launch]')) {
     surface.inert = Boolean(shade && !shade.hidden);
   }
   sections?.setAttribute('aria-expanded', String(current.sidebar));
@@ -183,6 +185,7 @@ function setFocusMode(enabled) {
   focusMode = Boolean(enabled);
   writeStorage(FOCUS_KEY, focusMode ? 'on' : 'off');
   renderWorkspaceNavigation();
+  window.dispatchEvent(new CustomEvent(FOCUS_CHANGED, { detail: focusMode }));
 }
 
 function setSiteLayout(nextLayout) {
@@ -194,7 +197,6 @@ function setSiteLayout(nextLayout) {
     writeStorage(NAV_KEY, JSON.stringify(preferences));
   }
   renderWorkspaceNavigation();
-  refreshHomeStage?.(true);
 }
 
 const isTouchOrCompact = () => !wide.matches || window.matchMedia('(pointer: coarse)').matches;
@@ -202,16 +204,12 @@ const isTouchOrCompact = () => !wide.matches || window.matchMedia('(pointer: coa
 function closeSections(returnFocus = true) {
   if (document.activeElement === sidebarSearch) sidebarSearch?.blur();
   update({ sidebar: false });
-  if (returnFocus) {
-    sections?.focus({ preventScroll: true });
-  }
+  // The Menu button itself is inside the closed Tools panel.
+  if (returnFocus) topbar?.focus({ preventScroll: true });
 }
 
 function openSections() {
   if (focusMode) setFocusMode(false);
-  if ((siteLayout === 'dock' || siteLayout === 'bento') && wide.matches && sidebar) {
-    for (const pillar of sidebar.querySelectorAll('.sidebar-pillar')) pillar.open = true;
-  }
   toolsOpen = false;
   update({ sidebar: true });
   if (!wide.matches || !layoutUsesDockedRail(siteLayout)) {
@@ -223,8 +221,8 @@ function openSections() {
 }
 
 function toggleParty() {
-  if (!activityPanel) {
-    location.assign('./community.html#work-together');
+  if (!activityPanel || root.hasAttribute('data-space-open')) {
+    openAddress('community.html#work-together');
     return;
   }
   activityPanel.hidden = false;
@@ -263,124 +261,21 @@ partyButton?.addEventListener('click', toggleParty);
 activityPanel?.addEventListener('toggle', syncPartyButton);
 shade?.addEventListener('click', () => closeSections());
 
-/* Live sidebar filter (auto-opens matching pillar accordions) */
+/* Live menu filter */
 function filterSidebar(query) {
   if (!sidebar) return;
   const term = query.trim().toLowerCase();
   let visibleCount = 0;
-  for (const pillar of sidebar.querySelectorAll('.sidebar-pillar')) {
-    let pillarVisible = 0;
-    for (const link of pillar.querySelectorAll('.nav-link')) {
-      const hay = `${link.dataset.label || link.textContent || ''} ${link.dataset.keywords || ''}`.toLowerCase();
-      const match = !term || hay.includes(term);
-      link.classList.toggle('is-search-hidden', !match);
-      if (match && !link.hidden) pillarVisible += 1;
-    }
-    pillar.classList.toggle('is-search-hidden', pillarVisible === 0);
-    if (term && pillarVisible > 0) pillar.open = true;
-    visibleCount += pillarVisible;
+  for (const link of sidebar.querySelectorAll('[data-thing]')) {
+    const words = `${link.dataset.label || link.textContent} ${link.dataset.keywords}`.toLowerCase();
+    const matches = !term || words.includes(term);
+    link.classList.toggle('is-search-hidden', !matches);
+    if (matches && !link.hidden) visibleCount += 1;
   }
   if (sidebarEmpty) sidebarEmpty.hidden = visibleCount > 0;
 }
 
 sidebarSearch?.addEventListener('input', () => filterSidebar(sidebarSearch.value));
-
-/* ==========================================================================
-   Staged One-Thing-At-A-Time Home Hub (Reduces Autism/ADHD Visual Overload)
-   ========================================================================== */
-// The Town Square (votes, ideas, roadmap) comes first: the community runs this site.
-const HOME_STAGES = [
-  { id: 'square', label: 'Town Square', sections: new Set(['governance']) },
-  { id: 'explore', label: 'Explore', sections: new Set(['hero', 'shortcuts', 'destinations']) },
-  { id: 'all', label: 'All sections', sections: null },
-];
-// Links to any Town Square tab open the Town Square stage.
-const SQUARE_HASHES = new Set(['#town-square', '#votes', '#ideas', '#roadmap', '#stewards', '#realities', '#run-your-own']);
-
-if (root.dataset.experience === 'home' && (location.hash.startsWith('#lesson-') || location.hash === '#subjects')) {
-  location.replace('./sessions.html' + location.hash);
-}
-
-function mountHomeStages() {
-  if (root.dataset.experience !== 'home') return;
-  const library = document.getElementById('library');
-  if (!library || library.querySelector('.home-stage-bar')) return;
-
-  const controlsBar = document.getElementById('homepage-controls-bar');
-  const stageBar = document.createElement('div');
-  stageBar.className = 'home-stage-bar';
-
-  const picker = document.createElement('select');
-  picker.setAttribute('aria-label', t('Home view'));
-  for (const stage of HOME_STAGES) picker.append(new Option(t(stage.label), stage.id));
-  picker.addEventListener('change', () => applyStage(picker.value, true));
-  let activeStage = readInitialStage();
-
-  function readInitialStage() {
-    try {
-      const saved = sessionStorage.getItem(STAGE_KEY);
-      if (saved && HOME_STAGES.some(stage => stage.id === saved)) return saved;
-    } catch { /* ignore */ }
-    return (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'square';
-  }
-
-  function applyStage(stageId, animate = false) {
-    activeStage = stageId;
-    try { sessionStorage.setItem(STAGE_KEY, stageId); } catch { /* ignore */ }
-    const stageDefinition = HOME_STAGES.find(stage => stage.id === stageId) || HOME_STAGES[0];
-
-    picker.value = stageDefinition.id;
-    stageBar.dataset.view = stageDefinition.id;
-    for (const sectionElement of library.querySelectorAll('[data-home-section]')) {
-      const key = sectionElement.dataset.homeSection;
-      const show = !stageDefinition.sections || stageDefinition.sections.has(key);
-      sectionElement.classList.toggle('is-stage-hidden', !show);
-      if (show && animate) {
-        sectionElement.classList.remove('is-stage-entering');
-        void sectionElement.offsetWidth;
-        sectionElement.classList.add('is-stage-entering');
-      }
-    }
-  }
-
-  stageBar.append(picker);
-  if (controlsBar) {
-    controlsBar.insertAdjacentElement('afterend', stageBar);
-  } else {
-    library.prepend(stageBar);
-  }
-
-  // Smoothly switch stage when clicking in-page links to the Town Square or to Explore.
-  document.addEventListener('click', event => {
-    const anchor = event.target.closest('a[href]');
-    if (!anchor || anchor.origin !== location.origin || anchor.pathname !== location.pathname) return;
-    const hash = anchor.hash;
-    if (SQUARE_HASHES.has(hash) && activeStage === 'explore') applyStage('square', true);
-    if (hash === '#explore' && activeStage === 'square') {
-      event.preventDefault();
-      applyStage('explore', true);
-    }
-  });
-
-  refreshHomeStage = (fromLayoutSwitch = false) => {
-    if (fromLayoutSwitch) {
-      const preferred = (siteLayout === 'bento' || siteLayout === 'rail') ? 'all' : 'square';
-      applyStage(preferred, true);
-    } else {
-      applyStage(activeStage, false);
-    }
-  };
-
-  if (SQUARE_HASHES.has(location.hash) && activeStage === 'explore') activeStage = 'square';
-  if (location.hash === '#explore') activeStage = 'explore';
-  applyStage(activeStage, false);
-
-  window.addEventListener('hashchange', () => {
-    if (SQUARE_HASHES.has(location.hash) && activeStage === 'explore') applyStage('square', true);
-    else if (location.hash === '#explore') applyStage('explore', true);
-    else if (!location.hash) applyStage('square', true);
-  });
-}
 
 /* ==========================================================================
    Look & Calm Themes Studio Dialog (5 Design Layouts + Darker Calm Themes)
@@ -659,63 +554,76 @@ graphicsButton?.addEventListener('click', () => openLookStudio('graphics'));
 /* ==========================================================================
    Quick-Jump Command Palette (Cmd/Ctrl+K)
    ========================================================================== */
-const PILLAR_LABELS = {
+// The same groups as in pillars/things.json. One thing can be in several groups.
+const TAG_LABELS = {
   all: 'All',
-  home: 'Main',
-  learn: 'Learn',
-  create: 'Create',
-  play: 'Play',
-  chat: 'Chat & More',
+  calm: 'Calm',
+  quick: 'Quick',
+  people: 'With people',
+  make: 'Make things',
+  world: 'Real world',
 };
 
 let jumpDialog = null;
 
 function collectFeatures() {
-  const items = [];
-  if (!sidebar) return items;
-  for (const link of sidebar.querySelectorAll('.sidebar-pillar .nav-link')) {
-    items.push({
-      label: (link.dataset.label || link.textContent || '').trim(),
-      href: link.getAttribute('href') || './',
-      pillar: link.dataset.pillar || 'learn',
-      keywords: (link.dataset.keywords || '').toLowerCase(),
-      icon: link.querySelector('.place-icon'),
-      current: link.getAttribute('aria-current') === 'page',
-    });
-  }
-  return items;
+  if (!sidebar) return [];
+  return [...sidebar.querySelectorAll('[data-thing]')].map(link => ({
+    label: link.dataset.label || link.textContent.trim(),
+    address: link.dataset.thing,
+    href: link.getAttribute('href'),
+    pillar: link.dataset.pillar,
+    tags: link.dataset.tags.split(' '),
+    keywords: link.dataset.keywords.toLowerCase(),
+    icon: link.querySelector('.place-icon'),
+    ownWindow: link.hasAttribute('data-own-window'),
+  }));
 }
 
-function createQuickJumpItem(item, selected, onHover) {
+function createQuickJumpItem(item, selected, { onHover, onOpen }) {
+  const row = document.createElement('div');
+  row.className = 'quick-jump-row';
   const link = document.createElement('a');
   link.className = 'quick-jump-item';
   link.href = item.href;
   link.dataset.pillar = item.pillar;
   if (selected) link.classList.add('is-selected');
-  if (item.current) link.setAttribute('aria-current', 'page');
-
-
   const title = document.createElement('span');
   title.className = 'quick-jump-title';
   title.textContent = item.label;
-
-  const tag = document.createElement('span');
-  tag.className = 'quick-jump-tag';
-  tag.textContent = t(PILLAR_LABELS[item.pillar] || 'Main');
-
   if (item.icon) link.append(item.icon.cloneNode(true));
-  link.append(title, tag);
+  link.append(title);
   link.addEventListener('mouseenter', onHover);
-  return link;
+  link.addEventListener('click', event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    // The page behind the dialog must not open the same link a second time.
+    event.stopPropagation();
+    onOpen(item, false);
+  });
+  row.append(link);
+  if (item.ownWindow) return row;
+  const besideButton = document.createElement('button');
+  besideButton.type = 'button';
+  besideButton.className = 'quick-jump-beside';
+  besideButton.textContent = t('Side by side');
+  besideButton.setAttribute('aria-label', t('Open {thing} side by side', { thing: item.label }));
+  besideButton.addEventListener('click', () => onOpen(item, true));
+  row.append(besideButton);
+  return row;
 }
 
 function createQuickJumpDialog() {
   const items = collectFeatures();
-  const state = { activePillar: 'all', selectedIndex: 0, filtered: items.slice() };
+  // `beside` is true when people asked for a second thing next to the first one.
+  const state = { tag: 'all', selectedIndex: 0, filtered: items.slice(), beside: false };
 
   const dialog = document.createElement('dialog');
   dialog.className = 'quick-jump-dialog';
-  dialog.setAttribute('aria-label', 'Jump to any feature');
+  dialog.setAttribute('aria-label', 'Open something');
+
+  const title = document.createElement('h2');
+  title.className = 'quick-jump-heading';
 
   const head = document.createElement('div');
   head.className = 'quick-jump-head';
@@ -723,7 +631,7 @@ function createQuickJumpDialog() {
   const input = document.createElement('input');
   input.type = 'search';
   input.className = 'quick-jump-input';
-  input.placeholder = 'Search games, chat, study, music, apps…';
+  input.placeholder = 'Search pages and tools…';
   input.setAttribute('aria-label', 'Search pages and tools');
   input.autocomplete = 'off';
 
@@ -740,7 +648,6 @@ function createQuickJumpDialog() {
 
   const list = document.createElement('div');
   list.className = 'quick-jump-list';
-  list.setAttribute('role', 'listbox');
 
   const highlightSelection = () => {
     const nodes = list.querySelectorAll('.quick-jump-item');
@@ -750,11 +657,15 @@ function createQuickJumpDialog() {
     });
   };
 
+  const openItem = (item, beside) => {
+    dialog.close();
+    openAddress(item.address, { beside: beside || state.beside });
+  };
+
   const renderResults = () => {
     const term = input.value.trim().toLowerCase();
     state.filtered = items.filter(item => {
-      const pillarOk = state.activePillar === 'all' || item.pillar === state.activePillar;
-      if (!pillarOk) return false;
+      if (state.tag !== 'all' && !item.tags.includes(state.tag)) return false;
       return !term || item.label.toLowerCase().includes(term) || item.keywords.includes(term);
     });
     state.selectedIndex = 0;
@@ -767,23 +678,24 @@ function createQuickJumpDialog() {
       return;
     }
     state.filtered.forEach((item, index) => {
-      list.append(createQuickJumpItem(item, index === state.selectedIndex, () => {
+      const onHover = () => {
         state.selectedIndex = index;
         highlightSelection();
-      }));
+      };
+      list.append(createQuickJumpItem(item, index === state.selectedIndex, { onHover, onOpen: openItem }));
     });
   };
 
-  for (const [id, text] of Object.entries(PILLAR_LABELS)) {
+  for (const [id, text] of Object.entries(TAG_LABELS)) {
     const pillButton = document.createElement('button');
     pillButton.type = 'button';
     pillButton.className = 'quick-jump-pill';
-    pillButton.dataset.pillar = id;
+    pillButton.dataset.tag = id;
     pillButton.textContent = text;
     pillButton.setAttribute('aria-pressed', String(id === 'all'));
     pillButton.addEventListener('click', () => {
-      state.activePillar = id;
-      for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.pillar === id));
+      state.tag = id;
+      for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.tag === id));
       renderResults();
       input.focus();
     });
@@ -812,7 +724,7 @@ function createQuickJumpDialog() {
     foot.append(button);
   }
 
-  dialog.append(head, pills, list, foot);
+  dialog.append(title, head, pills, list, foot);
   localizeStatic(dialog);
   document.body.append(dialog);
 
@@ -828,7 +740,7 @@ function createQuickJumpDialog() {
       highlightSelection();
     } else if (event.key === 'Enter' && state.filtered[state.selectedIndex]) {
       event.preventDefault();
-      location.href = state.filtered[state.selectedIndex].href;
+      openItem(state.filtered[state.selectedIndex], false);
     }
   });
 
@@ -836,10 +748,13 @@ function createQuickJumpDialog() {
     if (event.target === dialog) dialog.close();
   });
 
-  dialog.openPalette = () => {
+  dialog.openPalette = beside => {
     input.value = '';
-    state.activePillar = 'all';
-    for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.pillar === 'all'));
+    state.tag = 'all';
+    state.beside = beside;
+    title.textContent = t(beside ? 'Choose the second thing' : 'Open something');
+    list.classList.toggle('is-choosing-second', beside);
+    for (const button of pillButtons) button.setAttribute('aria-pressed', String(button.dataset.tag === 'all'));
     renderResults();
     dialog.showModal();
     if (!isTouchOrCompact()) {
@@ -849,12 +764,13 @@ function createQuickJumpDialog() {
   return dialog;
 }
 
-function openQuickJump() {
+function openQuickJump(beside = false) {
   if (!jumpDialog) jumpDialog = createQuickJumpDialog();
-  jumpDialog.openPalette();
+  jumpDialog.openPalette(beside);
 }
 
-jumpButton?.addEventListener('click', openQuickJump);
+jumpButton?.addEventListener('click', () => openQuickJump());
+window.addEventListener(PICK_THING, event => openQuickJump(Boolean(event.detail?.beside)));
 
 document.addEventListener('keydown', event => {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -891,42 +807,27 @@ document.addEventListener('click', event => {
   try { dest = new URL(link.href, location.href); } catch { return; }
   if (dest.origin !== location.origin) return;
   if (dest.pathname === location.pathname && dest.search === location.search) return;
-  root.classList.add('is-navigating');
+  // The space may still open the link as its own thing. Then this page stays.
+  setTimeout(() => { if (!event.defaultPrevented) root.classList.add('is-navigating'); });
 });
 
+// Another open thing changed the wallpaper, the skin or the motion.
+window.addEventListener('storage', event => {
+  if (event.key !== LOOK_KEY && event.key !== WALLPAPER_IMAGE_KEY) return;
+  Object.assign(customLook, loadCustomLook());
+  applyCustomLook(customLook, false);
+});
 wide.addEventListener('change', renderWorkspaceNavigation);
 window.addEventListener('pageshow', () => {
   toolsOpen = false;
   root.classList.remove('is-navigating');
   preferences = readJson(NAV_KEY, preferences);
   siteLayout = readLayout();
-  focusMode = readBool(FOCUS_KEY, false);
+  focusMode = !inSpace && readBool(FOCUS_KEY, false);
   Object.assign(customLook, loadCustomLook());
   applyCustomLook(customLook, false);
   renderWorkspaceNavigation();
 });
-
-function wireTopNavCategoryFilters() {
-  const nav = document.querySelector('.site-navigation');
-  if (!nav) return;
-  const filterButtons = [...nav.querySelectorAll('.top-nav-filter[data-nav-category]')];
-  const groups = [...nav.querySelectorAll('.top-nav-group[data-pillar]')];
-  if (!filterButtons.length || !groups.length) return;
-
-  const setCategory = category => {
-    nav.dataset.activeCategory = category;
-    for (const button of filterButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.navCategory === category));
-    }
-    for (const group of groups) {
-      group.hidden = category !== 'all' && group.dataset.pillar !== category;
-    }
-  };
-
-  for (const button of filterButtons) {
-    button.addEventListener('click', () => setCategory(button.dataset.navCategory || 'learn'));
-  }
-}
 
 function clampOpenPopover(panel) {
   if (!panel) return;
@@ -968,15 +869,13 @@ function wireViewportSafeDropdowns() {
   }, { passive: true });
 }
 
-wireTopNavCategoryFilters();
 wireViewportSafeDropdowns();
 
 root.setAttribute('data-workspace-ready', '');
 applyCustomLook(customLook, false);
 renderWorkspaceNavigation();
-mountHomeStages();
 for (const button of [sections, topbar, focus, jumpButton, lookButton, partyButton, graphicsButton]) {
   if (button) button.hidden = false;
 }
 if (!document.documentElement.hasAttribute('data-vercel') && partyButton) partyButton.hidden = true;
-if (root.dataset.experience === 'home') import('./clubhouse-scene.js').catch(() => {});
+if (root.dataset.experience === 'island') import('./clubhouse-scene.js').catch(() => {});

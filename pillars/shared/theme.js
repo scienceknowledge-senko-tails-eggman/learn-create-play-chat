@@ -121,10 +121,15 @@ function readPreferences() {
   catch { return {}; }
 }
 
-const saved = readPreferences();
-let personal = validTheme(saved.personal) || original;
-let customs = (Array.isArray(saved.customs) ? saved.customs : []).slice(0, MAX_CUSTOM_THEMES)
-  .map(validTheme).filter(value => value?.id === 'custom');
+let personal = original;
+let customs = [];
+function loadPreferences() {
+  const saved = readPreferences();
+  personal = validTheme(saved.personal) || original;
+  customs = (Array.isArray(saved.customs) ? saved.customs : []).slice(0, MAX_CUSTOM_THEMES)
+    .map(validTheme).filter(value => value?.id === 'custom');
+}
+loadPreferences();
 const rooms = new Map();
 let editing;
 let applying = false;
@@ -477,5 +482,12 @@ window.addEventListener('lcpc:apply-custom-theme', event => {
 });
 
 window.addEventListener('lcpc:open-theme-dialog', () => button.click());
+
+// Another open page, or a thing next to this one, changed the colors.
+window.addEventListener('storage', event => {
+  if (event.key !== storageKey) return;
+  loadPreferences();
+  refresh();
+});
 
 refresh();

@@ -21,7 +21,9 @@ import {
   textSprite,
   THREE,
 } from './scene.js';
+import { peopleCanSeeThis, whenShownChanges } from './pane.js';
 import { updatePresence } from './presence.js';
+import { openAddress } from './space.js';
 import { createDeviceBadge, describeDevice } from './device-badge.js';
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
@@ -437,7 +439,7 @@ canvas?.addEventListener('pointerup', (event) => {
   const buildingRoots = worldRefs.buildings.map((building) => building.pavilion);
   const bHit = view.pickHit(event.clientX, event.clientY, buildingRoots);
   if (bHit?.hitAction?.startsWith('enter:')) {
-    location.assign(bHit.hitAction.slice(6));
+    openAddress(bHit.hitAction.slice(6));
     return;
   }
 
@@ -665,7 +667,7 @@ if (canvas) {
 }
 
 async function refresh() {
-  if (document.hidden || !navigator.onLine || worldSection?.hidden) return;
+  if (!peopleCanSeeThis() || !navigator.onLine || worldSection?.hidden) return;
   try {
     const result = await updatePresence({ section: 'commons', x: Math.round(position.x * 10) / 10, y: Math.round(position.y * 10) / 10 });
     const nearby = result.people || [];
@@ -727,6 +729,7 @@ if (worldSection) {
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) void refresh();
 });
+whenShownChanges((isShown) => { if (isShown) void refresh(); });
 setInterval(() => {
   if (!document.hidden) void refresh();
 }, 10000);

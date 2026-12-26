@@ -3,10 +3,17 @@
  * What it does: Sets the saved theme before the page is drawn, so colours do not flash between pages.
  * It also starts the download of the page's language, so other languages open sooner.
  * Branch: main
- * Connects to: ./theme.js, ./custom-look.js, ./i18n.js
+ * Connects to: ./theme.js, ./custom-look.js, ./i18n.js, ./space.js
  */
 (() => {
   const html = document.documentElement;
+  // space.js gives its frames this name. The page then hides its own bars, because the space has them.
+  const inSpace = window.parent !== window && window.name.startsWith('life-in-play:');
+  if (inSpace) {
+    html.setAttribute('data-in-space', '');
+    // The native apps add their helper to the outer page only.
+    try { if (window.parent.lcpcNative) window.lcpcNative ||= window.parent.lcpcNative; } catch { /* Not inside a native app. */ }
+  }
   // Colors only. Keep in step with the presets in theme.js (tests/test_site_guardrails.py checks this).
   const PRESETS = {
     'arcade-night': { canvas: '#0c1022', surface: '#161c38', accent: '#38e8ff', secondary: '#ff4fd8', extra: '#ffd447', rail: '#080b18' },
@@ -98,8 +105,10 @@
   const deviceLanguages = (navigator.languages || []).map(name => name.toLowerCase().split('-')[0]);
   const language = [new URLSearchParams(location.search).get('lang'), read('one-step:app-language'), ...deviceLanguages]
     .find(name => LANGUAGES.includes(name)) || 'en';
-  if (language !== 'en') {
-    const address = new URL('/i18n/' + language + '.json?v=translations-13', location.origin).href;
+  // The atlas speaks English only and has no theme.js. It takes just the colours from here.
+  const onlyLook = document.currentScript.hasAttribute('data-only-look');
+  if (language !== 'en' && !onlyLook) {
+    const address = new URL('/i18n/' + language + '.json?v=translations-14', location.origin).href;
     const download = fetch(address);
     // i18n.js handles a failed download. This only stops an extra error in the browser console.
     download.catch(() => {});
@@ -166,6 +175,7 @@
       scheme: contrast(canvasL, 0) < contrast(canvasL, 1) ? 'dark' : 'light',
     };
     html.dataset.siteTheme = id;
+    html.dataset.scheme = props.scheme;
     for (const [name, value] of Object.entries(props)) html.style.setProperty(`--theme-${name}`, value);
     html.style.backgroundColor = palette.canvas;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.canvas);
@@ -177,7 +187,7 @@
 
   const savedLayout = read('lcpc:site-layout');
   const layout = savedLayout && VALID_LAYOUTS.has(savedLayout) ? savedLayout : 'sanctuary';
-  const focusOn = read('lcpc:sensory-focus') === 'on';
+  const focusOn = !inSpace && read('lcpc:sensory-focus') === 'on';
   html.dataset.siteLayout = layout;
   html.setAttribute('data-workspace-ready', '');
   if (focusOn) html.setAttribute('data-focus-mode', '');
@@ -187,15 +197,26 @@
   let navPrefs = {};
   try { navPrefs = JSON.parse(read('lcpc:workspace-nav-v3') || '{}') || {}; } catch { navPrefs = {}; }
   const devPrefs = navPrefs[isWide ? 'wide' : 'narrow'] || {};
-  const wantSidebar = !focusOn && (typeof devPrefs.sidebar === 'boolean' ? devPrefs.sidebar : (isWide && docked));
+  const wantSidebar = !focusOn && !inSpace && (typeof devPrefs.sidebar === 'boolean' ? devPrefs.sidebar : (isWide && docked));
   if (wantSidebar) html.setAttribute('data-workspace-sidebar', '');
   if (!focusOn && devPrefs.header === true) html.setAttribute('data-workspace-header', '');
 
-  if (!html.hasAttribute('data-high-contrast')) {
+  function showSavedTheme() {
     let savedThemes = null;
     try { savedThemes = JSON.parse(read('lcpc:themes') || 'null'); } catch { savedThemes = null; }
     const resolved = resolvePalette(savedThemes?.personal);
     if (resolved) applyPalette(resolved.id, resolved.palette);
+    return Boolean(resolved);
+  }
+
+  if (!html.hasAttribute('data-high-contrast')) {
+    showSavedTheme();
+    if (onlyLook) {
+      window.addEventListener('storage', event => {
+        if (event.key !== 'lcpc:themes' || showSavedTheme()) return;
+        for (const name of ['data-site-theme', 'data-scheme', 'style']) html.removeAttribute(name);
+      });
+    }
 
     /* Apply custom wallpaper, skin, motion & corners before first paint */
     let customLook = {};

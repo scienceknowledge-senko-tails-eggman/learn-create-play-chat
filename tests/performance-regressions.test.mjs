@@ -144,9 +144,13 @@ test('Room Hub visitors are counted while its 3D world is closed', () => {
   const source = read('chat/presence.js');
   let worldIsClosed = true;
   let checkIns = 0;
+  let newVisits = 0;
+  let frames = [];
   const world = { closest: () => (worldIsClosed ? {} : null) };
+  const openWorld = { closest: () => null };
   const context = {
-    document: { hidden: false, querySelector: () => world }, navigator: { onLine: true }, lastPingAt: 0,
+    document: { hidden: false, querySelector: () => world, querySelectorAll: () => frames }, navigator: { onLine: true }, lastPingAt: 0,
+    inSpace: false, whenShownChanges: ignore, startNewVisit() { newVisits++; },
     activatePage: ignore, refreshDetails: ignore,
     async updatePresence() { checkIns++; }, window: { addEventListener: ignore }, setTimeout: ignore, setInterval: ignore,
   };
@@ -156,7 +160,22 @@ test('Room Hub visitors are counted while its 3D world is closed', () => {
   worldIsClosed = false;
   context.pingIfVisible(true);
   assert.equal(checkIns, 1, 'the open world sends its own check-ins');
+  worldIsClosed = true;
+  frames = [{ contentDocument: { querySelector: () => openWorld } }];
+  context.pingIfVisible(true);
+  assert.equal(checkIns, 1, 'a world shown side by side also sends its own check-ins');
+  frames = [];
+  context.pingIfVisible(true);
+  assert.deepEqual([checkIns, newVisits], [2, 1], 'the page takes over again with a newer visit');
+  context.inSpace = true;
+  context.pingIfVisible(true);
+  assert.equal(checkIns, 2, 'a thing inside the space leaves the check-ins to the space');
 });
+
+// The part of presence.js that says goodbye, without the module words that a plain script cannot run.
+function leaveCode(source) {
+  return source.slice(source.indexOf('let hasLeft'), source.indexOf('function isAnyRosterOpen')).replaceAll('export function', 'function');
+}
 
 test('a suspended phone leaves immediately and reopens with a newer visit', async () => {
   const source = read('chat/presence.js');
@@ -168,11 +187,11 @@ test('a suspended phone leaves immediately and reopens with a newer visit', asyn
     document: { hidden: false, addEventListener: listen },
     window: { addEventListener: listen },
     navigator: { onLine: true, sendBeacon(path, body) { sent.push({ path, body }); return true; } },
-    section: 'home', Blob, performance: { timeOrigin: 1000, now: () => 500 },
+    section: 'home', inSpace: false, Blob, performance: { timeOrigin: 1000, now: () => 500 },
     syncRosterLiveRefresh: ignore, savedDetails: 'saved',
     updatePresence: () => { resumed.push(true); return Promise.resolve(); },
   };
-  const state = source.slice(source.indexOf('let hasLeft'), source.indexOf('function isAnyRosterOpen'));
+  const state = leaveCode(source);
   const eventsCode = source.slice(source.indexOf('function pausePage'), source.indexOf('// The server forgets'));
   runInNewContext(state + eventsCode + '\nhasLeft = false;', context);
   context.document.hidden = true;
@@ -204,7 +223,7 @@ test('an app that is closing sends its own leave message and waits for the answe
     section: 'home', Blob, performance: { timeOrigin: 1000, now: () => 500 }, syncRosterLiveRefresh: ignore,
     fetch(url, options) { sent.push(JSON.parse(options.body)); return new Promise(resolve => { answer = resolve; }); },
   };
-  const state = source.slice(source.indexOf('let hasLeft'), source.indexOf('function isAnyRosterOpen'));
+  const state = leaveCode(source);
   runInNewContext(state + '\nhasLeft = false; sendLeaveSignal();', context);
   let finished = false;
   const leaving = context.window.lcpcLeavePage().then(() => { finished = true; });

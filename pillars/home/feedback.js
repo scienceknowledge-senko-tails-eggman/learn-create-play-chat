@@ -181,7 +181,7 @@ form.addEventListener('submit', async (event) => {
     displayIssues(firstPageWithConfirmations());
     describe(listStatus, '');
     submitStatus.removeAttribute('data-error');
-    submitStatus.textContent = t('Published on Learn Create Play Chat live voting and GitHub as issue #{number}.', { number: confirmedIssue });
+    submitStatus.textContent = t('Published on Life in Play live voting and GitHub as issue #{number}.', { number: confirmedIssue });
     globalThis.dispatchEvent(new CustomEvent('lcpc:governance-refresh'));
     refresh(1).catch(error => describe(listStatus, error.message, true));
   } catch (error) {

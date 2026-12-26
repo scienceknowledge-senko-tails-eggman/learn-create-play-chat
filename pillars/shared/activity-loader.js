@@ -64,6 +64,14 @@ for (const button of document.querySelectorAll('[data-open-activity]')) {
   });
 }
 
+// "Work together" in the Tools menu opens the Room Hub with this address.
+function openFromAddress() {
+  if (location.hash !== '#work-together' || !existing) return;
+  existing.open = true;
+  loadPanel(existing);
+  revealPanel(existing);
+}
+
 const url = new URL(location.href);
 if (url.searchParams.has('together')) {
   const panel = ensurePanel();
@@ -72,8 +80,5 @@ if (url.searchParams.has('together')) {
     panel.open = true;
     loadPanel(panel);
   }
-} else if (location.hash === '#work-together' && existing) {
-  existing.open = true;
-  loadPanel(existing);
-  revealPanel(existing);
-}
+} else openFromAddress();
+window.addEventListener('hashchange', openFromAddress);

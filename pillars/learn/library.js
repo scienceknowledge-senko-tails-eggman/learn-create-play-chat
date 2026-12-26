@@ -168,7 +168,7 @@ function setHeading({ kind, title, subject: about, note = '' }) {
   const details = postKind(kind);
   byId('item-kind').textContent = [`${details.icon} ${t(details.name)}`, about, note].filter(Boolean).join(' · ');
   byId('lesson-title').textContent = title;
-  document.title = title + ' · Learn Create Play Chat';
+  document.title = title + ' · Life in Play';
 }
 function showActions(...actions) { byId('item-actions').replaceChildren(...actions.filter(Boolean)); }
 function linkButton(text, href, main = false) {

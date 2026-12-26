@@ -7,6 +7,7 @@ import { drawPip, look, size } from './pip-art.js';
 import { motionIsReduced } from './motion.js';
 import { allowDragging } from './pip-drag.js';
 import { connectRemote } from './pip-remote.js';
+import { inSpace } from './pane.js';
 import { t } from './i18n.js';
 
 const root = document.documentElement;
@@ -19,6 +20,8 @@ const sprite = document.createElement('canvas');
 sprite.width = sprite.height = size;
 helper.append(sprite);
 document.body.append(helper);
+// The space has its own Pip. One is enough.
+helper.hidden = inSpace;
 connectRemote(helper);
 
 let animation;
@@ -51,7 +54,7 @@ function home() {
 }
 
 function canMove() {
-  return !away && !dragging() && look.roam && !document.hidden && !motionIsReduced()
+  return !away && !helper.hidden && !dragging() && look.roam && !document.hidden && !motionIsReduced()
     && !root.hasAttribute('data-focus-mode') && !root.hasAttribute('data-calm-view')
     && !document.querySelector('dialog[open]');
 }

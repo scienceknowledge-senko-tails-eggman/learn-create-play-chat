@@ -92,7 +92,7 @@ export function createComposer(root, start, { draftKey, onSaved, onClose }) {
   const say = (text, fields) => { status.textContent = text ? t(text, fields) : ''; };
 
   const top = makeElement('header', undefined, 'composer-top');
-  const back = makeButton('← ' + t('Create'), onClose, 'chip');
+  const back = makeButton('← ' + t('Workshop'), onClose, 'chip');
   const heading = makeElement('h1');
   heading.tabIndex = -1;
   const saved = makeElement('small', undefined, 'composer-saved');

@@ -102,11 +102,10 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertIn("data-code-studio", term_html)
         self.assertIn("data-open-activity", term_html)
 
-        build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
-        create_group = build_src[build_src.index('("create", "Create"'):build_src.index('("play", "Play"')]
-        self.assertNotIn("games/godot/index.html", create_group)
-        self.assertNotIn("task.html", create_group)
-        self.assertIn("terminal.html", create_group)
+        things = json.loads((ROOT / "pillars" / "things.json").read_text(encoding="utf-8"))["things"]
+        addresses = [thing["address"] for thing in things]
+        self.assertNotIn("task.html", addresses)
+        self.assertIn("terminal.html", addresses)
 
     def test_merged_pillars_and_reorganized_bars(self):
         community_html = (ROOT / "pillars" / "chat" / "community.html").read_text(encoding="utf-8")
@@ -135,8 +134,6 @@ class SessionDeleteAndNotebookTest(unittest.TestCase):
         self.assertNotIn('id="native-apps"', home_html)
 
         build_src = (ROOT / "tools" / "build_hosted_assets.py").read_text(encoding="utf-8")
-        main_areas = build_src.split("MAIN_AREAS = (", 1)[1]
-        self.assertLess(main_areas.index('("home", "Town Square"'), main_areas.index('("learn", "Learn"'))
         self.assertIn('workspace-apps-btn', build_src)
         self.assertNotIn('dock-apps-btn', build_src)
 

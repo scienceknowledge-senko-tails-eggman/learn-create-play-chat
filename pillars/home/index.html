@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>Life in Play · Town Square</title>
-  <meta name="description" content="A free clubhouse to learn, make things, play, and chat, run by its community. Everyone votes on what changes next.">
+  <title>Life in Play</title>
+  <meta name="description" content="Explore the World Atlas, learn, make things, play and talk, one thing at a time or several side by side. Free, and run by its community.">
   <link rel="stylesheet" href="./library.css">
   <link rel="stylesheet" href="./accessibility.css">
   <script src="./accessibility.js" defer></script>
   <link rel="stylesheet" href="./language-tools.css">
   <link rel="stylesheet" href="./governance.css">
+  <link rel="stylesheet" href="./things.css">
   <link rel="stylesheet" href="./town-square.css">
   <link rel="stylesheet" href="./homepage-customizer.css">
   <script src="./governance.js" type="module"></script>
   <script src="./town-square.js" type="module"></script>
   <script src="./homepage-customizer.js" type="module"></script>
+  <script src="./things.js" type="module"></script>
   <link rel="stylesheet" href="./usage-meter.css">
   <script src="./usage-meter.js" type="module"></script>
 </head>
@@ -25,11 +27,12 @@
     <div class="shell header-inner">
       <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>Life in Play</a>
       <nav aria-label="Main">
-        <a class="nav-link" href="./#town-square" aria-current="page">Town Square</a>
-        <a class="nav-link" href="./sessions.html">Learn</a>
-        <a class="nav-link" href="./media.html">Create</a>
-        <a class="nav-link" href="./games.html">Play</a>
-        <a class="nav-link" href="./community.html">Chat</a>
+        <a class="nav-link" href="./" aria-current="page">Home</a>
+        <a class="nav-link" href="./atlas.html">World Atlas</a>
+        <a class="nav-link" href="./sessions.html">Explore</a>
+        <a class="nav-link" href="./media.html">Workshop</a>
+        <a class="nav-link" href="./games.html">Games</a>
+        <a class="nav-link" href="./community.html">Room Hub</a>
       </nav>
       <details class="preferences">
         <summary><span class="settings-icon" aria-hidden="true"></span>Accessibility</summary>
@@ -42,36 +45,40 @@
     </div>
   </header>
 
-  <section class="world-map" id="world-map" data-at="home" aria-labelledby="world-map-title">
-    <div class="world-map-field" id="world-map-field" role="application" aria-label="Island map. Arrow keys walk, Enter goes in."></div>
-    <div class="world-map-words">
-      <h1 id="world-map-title">Life in Play</h1>
-      <p>Take a break, make something or explore the real world.</p>
-      <div class="world-map-scores">
-        <a class="world-map-enter atlas-entry" href="./atlas.html">World Atlas</a>
-        <span class="world-map-stars" id="world-map-stars" role="img" aria-label="Stars to find">★ 0/10</span>
-        <a class="world-map-enter" id="world-map-enter" href="./sessions.html" hidden>Go in</a>
-      </div>
-      <p class="world-map-news" id="world-map-news" role="status"></p>
-    </div>
-    <div class="world-map-pad" id="world-map-pad" role="group" aria-label="Walk">
-      <button type="button" data-way="ArrowUp" aria-label="Walk up">▲</button>
-      <button type="button" data-way="ArrowLeft" aria-label="Walk left">◀</button>
-      <button type="button" data-way="ArrowRight" aria-label="Walk right">▶</button>
-      <button type="button" data-way="ArrowDown" aria-label="Walk down">▼</button>
-    </div>
-    <nav class="world-map-places" aria-label="Choose a place">
-      <a class="place-tile is-big" data-area="learn" href="./sessions.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#explore"/></svg><span>Learn</span><small>14 living 3D topics</small></a>
-      <a class="place-tile is-big" data-area="create" href="./media.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#create"/></svg><span>Create</span><small>Games, art, video and music</small></a>
-      <a class="place-tile is-big" data-area="play" href="./games.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#games"/></svg><span>Play</span><small>Chess, retro games and more</small></a>
-      <a class="place-tile is-big" data-area="chat" href="./community.html"><svg class="place-icon" aria-hidden="true"><use href="./game-icons.svg#chat"/></svg><span>Chat</span><small>Talk and hang out</small></a>
-    </nav>
-  </section>
+  <div class="space-panes" id="space-panes" hidden></div>
 
   <main class="shell" id="main" tabindex="-1">
     <div id="library">
       <div class="homepage-controls-bar" id="homepage-controls-bar"></div>
       <div id="homepage-preview-slot"></div>
+
+      <section class="start" data-home-section="hero" aria-labelledby="library-title">
+        <div class="start-words">
+          <h1 id="library-title" tabindex="-1">What do you want to do?</h1>
+          <p>Open one thing, or two side by side. Everything you open keeps running.</p>
+        </div>
+        <a class="space-continue" id="space-continue" href="./" hidden><strong>Continue</strong><small></small></a>
+        <div class="start-choices">
+          <a class="star-thing" href="./atlas.html" data-star-thing><span><strong>World Atlas</strong><small>See where goods, money, people and power go around the world.</small></span></a>
+          <div class="pairs">
+            <h2>Good together</h2>
+<!-- Pairs -->
+          </div>
+        </div>
+      </section>
+
+      <section class="homepage-shortcuts-section" id="homepage-shortcuts" data-home-section="shortcuts" aria-label="Your note" hidden></section>
+
+      <section class="things" data-home-section="destinations" aria-labelledby="things-title">
+        <h2 id="things-title">All things</h2>
+        <div class="things-tags" role="group" aria-label="Show">
+          <button type="button" class="chip" data-tag="" aria-pressed="true">All</button>
+          <!-- Tags -->
+        </div>
+        <div class="things-wall" id="things-wall">
+<!-- Things -->
+        </div>
+      </section>
 
       <section class="town-square" id="town-square" data-home-section="governance" data-town-square-root aria-labelledby="town-square-heading">
         <div class="town-square-intro">
@@ -97,55 +104,25 @@
           <h2>Run your own copy</h2>
           <p>The code is free (MIT License). Anyone can run their own copy on their own free accounts. Nobody needs permission.</p>
           <ol class="town-square-steps">
-            <li><strong>Copy the code.</strong> <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/fork" target="_blank" rel="noopener noreferrer">Fork it on GitHub</a>. <span>GitHub’s free plan is enough.</span></li>
-            <li><strong>Put it online.</strong> <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2Flearn-create-play-chat&amp;project-name=learn-create-play-chat&amp;repository-name=learn-create-play-chat&amp;env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,ONE_STEP_GITHUB_REPOSITORY,LCPC_OWNER_GITHUB_IDS,LCPC_GITHUB_CLIENT_ID,LCPC_GITHUB_CLIENT_SECRET&amp;envDescription=Database%2C%20your%20repository%2C%20and%20GitHub%20sign-in%20for%20your%20own%20copy&amp;envLink=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2Flearn-create-play-chat%2Fblob%2Fmain%2Fdocs%2Frun-your-own.md" target="_blank" rel="noopener noreferrer">Deploy to Vercel</a>. <span>This opens your own Vercel dashboard. The free Hobby plan is enough.</span></li>
-            <li><strong>Add the settings.</strong> A free Turso database, your repository name, and your own GitHub sign-in app. Write <code>none</code> as the owner if you want no owner at all. <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/run-your-own.md" target="_blank" rel="noopener noreferrer">Step-by-step guide</a></li>
+            <li><strong>Copy the code.</strong> <a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/fork" target="_blank" rel="noopener noreferrer">Fork it on GitHub</a>. <span>GitHub’s free plan is enough.</span></li>
+            <li><strong>Put it online.</strong> <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2FLife-in-Play&amp;project-name=life-in-play&amp;repository-name=life-in-play&amp;env=TURSO_DATABASE_URL,TURSO_AUTH_TOKEN,ONE_STEP_GITHUB_REPOSITORY,LCPC_OWNER_GITHUB_IDS,LCPC_GITHUB_CLIENT_ID,LCPC_GITHUB_CLIENT_SECRET&amp;envDescription=Database%2C%20your%20repository%2C%20and%20GitHub%20sign-in%20for%20your%20own%20copy&amp;envLink=https%3A%2F%2Fgithub.com%2Fscienceknowledge-senko-tails-eggman%2FLife-in-Play%2Fblob%2Fmain%2Fdocs%2Frun-your-own.md" target="_blank" rel="noopener noreferrer">Deploy to Vercel</a>. <span>This opens your own Vercel dashboard. The free Hobby plan is enough.</span></li>
+            <li><strong>Add the settings.</strong> A free Turso database, your repository name, and your own GitHub sign-in app. Write <code>none</code> as the owner if you want no owner at all. <a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/blob/main/docs/run-your-own.md" target="_blank" rel="noopener noreferrer">Step-by-step guide</a></li>
             <li><strong>Join the Realities list.</strong> Open a pull request that adds your copy to <code>community/realities.json</code>. The community votes on it.</li>
           </ol>
           <h3>Other ways to run it</h3>
           <ul class="town-square-links">
-            <li><a href="https://codespaces.new/scienceknowledge-senko-tails-eggman/learn-create-play-chat" target="_blank" rel="noopener noreferrer">Try it in GitHub Codespaces</a>. <span>It runs in your browser. Free hours each month.</span></li>
-            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/run-your-own.md#run-it-on-your-computer" target="_blank" rel="noopener noreferrer">Run it on your computer</a> with Node.js and Python, or with Docker.</li>
-            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/render.yaml" target="_blank" rel="noopener noreferrer">Render</a> · <a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/blob/main/docs/hosting.md" target="_blank" rel="noopener noreferrer">other hosts</a>.</li>
+            <li><a href="https://codespaces.new/scienceknowledge-senko-tails-eggman/Life-in-Play" target="_blank" rel="noopener noreferrer">Try it in GitHub Codespaces</a>. <span>It runs in your browser. Free hours each month.</span></li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/blob/main/docs/run-your-own.md#run-it-on-your-computer" target="_blank" rel="noopener noreferrer">Run it on your computer</a> with Node.js and Python, or with Docker.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/blob/main/render.yaml" target="_blank" rel="noopener noreferrer">Render</a> · <a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/blob/main/docs/hosting.md" target="_blank" rel="noopener noreferrer">other hosts</a>.</li>
           </ul>
           <h3>See how this site runs</h3>
           <p>Each Vercel dashboard belongs to one account and holds secret keys, so it cannot be shared safely. Everything else is public:</p>
           <ul class="town-square-links">
-            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/deployments" target="_blank" rel="noopener noreferrer">Every deployment</a> to Vercel, with its status.</li>
-            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/learn-create-play-chat/actions" target="_blank" rel="noopener noreferrer">Every automatic check and build</a> on GitHub.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/deployments" target="_blank" rel="noopener noreferrer">Every deployment</a> to Vercel, with its status.</li>
+            <li><a href="https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions" target="_blank" rel="noopener noreferrer">Every automatic check and build</a> on GitHub.</li>
             <li><a href="#plan-usage">The free plan usage meter</a> at the bottom of this page.</li>
           </ul>
         </div>
-      </section>
-
-      <section class="hero" data-home-section="hero" aria-labelledby="library-title">
-        <div class="hero-copy">
-          <h1 id="library-title" tabindex="-1">Recharge here. Take it into real life.</h1>
-          <p>Learn something new, make art or music, play a game, or chat with friends. Come alone or invite people.</p>
-          <div class="tool-actions home-actions">
-            <a class="tool-button" href="./atlas.html">World Atlas</a>
-            <a class="primary" href="./sessions.html#subjects">See subjects <span aria-hidden="true">→</span></a>
-            <a class="tool-button" href="./account.html">Sign in</a>
-          </div>
-        </div>
-        <div class="hero-visual clubhouse-visual">
-          <img src="./media/clubhouse.webp" alt="" width="768" height="512" id="hero-image" loading="lazy" decoding="async">
-          <div id="clubhouse-scene" hidden></div>
-          <div class="clubhouse-controls" data-vercel-only hidden>
-            <button type="button" class="tool-button" id="clubhouse-mode" aria-controls="clubhouse-scene" aria-expanded="false">Explore in 3D</button>
-            <button type="button" class="tool-button" id="clubhouse-turn" hidden>Rotate view</button>
-            <p class="clubhouse-status" id="clubhouse-status" role="status"></p>
-          </div>
-        </div>
-      </section>
-
-      <section class="homepage-shortcuts-section" id="homepage-shortcuts" data-home-section="shortcuts" aria-label="Pinned shortcuts" hidden></section>
-
-      <section class="playground-destinations" data-home-section="destinations" aria-label="Things to do">
-        <a href="./sessions.html" data-destination="learn"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Learn</strong><small>Explore living 3D topics and shared posts</small></a>
-        <a href="./media.html" data-destination="create"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Create</strong><small>Games, books, drawings, video &amp; music</small></a>
-        <a href="./games.html" data-destination="play"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Play</strong><small>Chess, Sudoku, Solitaire, and more</small></a>
-        <a href="./community.html" data-destination="chat"><span class="destination-art" aria-hidden="true"><i></i><i></i><i></i></span><strong>Meet &amp; Chat</strong><small>Walk and talk in the 3D world</small></a>
       </section>
     </div>
   </main>
@@ -155,6 +132,7 @@
   <footer class="shell site-footer">
     <span>Life in Play</span>
     <a href="./#town-square">Town Square</a>
+    <a href="./island.html">Island</a>
     <a href="./feedback.html">Feedback</a>
     <a href="./account.html">Account</a>
   </footer>

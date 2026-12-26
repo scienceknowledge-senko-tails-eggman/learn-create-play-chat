@@ -1,21 +1,22 @@
 """
 Tools — First build step
-What it does: Puts every page, script and picture of the site into dist/, and adds the menus.
+What it does: Puts every page, script and picture of the site into dist/, and adds the bar and the menu.
 Branch: main
-Connects to: ./pillar_paths.py, ./build_vercel.mjs
+Connects to: ./pillar_paths.py, ./build_vercel.mjs, ../pillars/things.json
 """
 import json
 from html import escape, unescape
 import re
 import shutil
+from urllib.parse import quote
 
 from pillar_paths import CDN_ASSETS, ROOT, copy_games_tree, find_source_file, list_top_level_assets
 
 PUBLIC_SITE = "https://life-in-play.vercel.app/"
 
-# The same destinations drive the Vercel header and public sitemap.
+# The same pages drive the menu, the home page and the public sitemap.
 PRIMARY = {
-    "index.html": ("Town Square", "Vote on changes, share ideas, see the roadmap, meet stewards, and run your own copy."),
+    "index.html": ("Home", "Open the World Atlas, learn, make things, play and talk, one thing at a time or several side by side."),
     "games.html": ("Games", "Play chess, Block Battle, Sudoku, and Solitaire, or explore browser games and game-making tools."),
     "sessions.html": ("Explore", "Step inside 14 living 3D topics, and see the games, videos, books, and posts people share."),
     "languages.html": ("Languages", "Practice reading, listening, speaking, and writing in seven languages at your own pace."),
@@ -26,7 +27,7 @@ TOOLS = {
     "books.html": ("3D books", "Create and read page-turning books from your own documents or a built-in lesson."),
     "youtube.html": ("YouTube", "Watch lesson videos, open YouTube links, and share a private viewing room."),
     "music.html": ("Listening Room", "Play music and share it live with friends in a private room."),
-    "media.html": ("Create", "Make a game, 3D book, whiteboard, animation, video, picture, music, or article in one place, alone or together."),
+    "media.html": ("Workshop", "Make a game, 3D book, whiteboard, animation, video, picture, music, or article in one place, alone or together."),
     "uploads.html": ("Languages & Religion", "Practice seven languages and explore the world religion library in one place."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
     "themes.html": ("Theme Library", "Preview, save, and share personal themes for Life in Play."),
@@ -39,10 +40,13 @@ TOOLS = {
 }
 FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Life in Play.")}
 ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from another device.")}
-PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
+ISLAND = {"island.html": ("Island", "Walk around a small 3D island, collect stars, and look inside the clubhouse.")}
+PUBLIC_PAGES = PRIMARY | TOOLS | ISLAND | FEEDBACK | ACCOUNT
+# The atlas has its own full-screen page, so the build adds only the look that everybody chose.
+ATLAS = {"atlas.html": ("World Atlas", "See where goods, money, people and power go around the world, with the sources.")}
+TOWN_SQUARE = {"index.html#town-square": ("Town Square", "Vote on changes, share ideas, see the roadmap, meet stewards, and run your own copy.")}
 
-# Five-pillar grouping (Home · Learn · Create · Play · Chat) for top navigation & sidebar.
-# Each game gets its own Play menu entry. The Play button itself opens the first game, Chess.
+# Every game is its own thing, so chess and Sudoku can be open at the same time.
 GAME_NAV_LINKS = {
     "games.html#chess": ("Chess", "Play chess against the computer or a friend."),
     "games.html#block-battle": ("Block Battle", "Play falling blocks alone, with a friend on this device, or online with up to 8 people."),
@@ -59,69 +63,34 @@ WATCH_LANGUAGES = {
     "en": "English", "ar": "العربية", "es": "Español", "fr": "Français",
     "zh": "简体中文", "hi": "हिन्दी", "pt": "Português",
 }
-NAV_LABELS = PUBLIC_PAGES | GAME_NAV_LINKS
-PILLAR_GROUPS = (
-    ("home", "Main", (
-        "index.html", "feedback.html", "account.html",
-    )),
-    ("learn", "Learn", (
-        "sessions.html", "study.html", "uploads.html",
-    )),
-    ("create", "Create", (
-        "media.html", "themes.html", "terminal.html", "computer.html",
-    )),
-    ("play", "Play", (
-        "games.html#chess", "games.html#block-battle", "games.html#color-clash", "games.html#sudoku", "games.html#solitaire",
-        "games.html#retroarch", "games.html#flash", "games.html#itch",
-        "games.html#roblox", "games/godot/index.html",
-    )),
-    ("chat", "Chat", (
-        "community.html", "music.html", "youtube.html",
-    )),
-)
-# Which picture in game-icons.svg stands for each destination.
-PLACE_ICONS = {
-    "index.html": "square", "feedback.html": "feedback", "account.html": "account",
-    "sessions.html": "explore", "study.html": "study", "uploads.html": "languages",
-    "media.html": "create", "themes.html": "themes", "terminal.html": "code",
-    "games.html#chess": "chess", "games.html#block-battle": "blocks", "games.html#color-clash": "clash", "games.html#sudoku": "sudoku", "games.html#solitaire": "cards",
-    "games.html#retroarch": "retro", "games.html#flash": "flash", "games.html#itch": "itch",
-    "games.html#roblox": "roblox", "games/godot/index.html": "godot",
-    "community.html": "chat", "music.html": "music", "youtube.html": "video", "computer.html": "cloud",
+NAV_LABELS = PUBLIC_PAGES | ATLAS | TOWN_SQUARE | GAME_NAV_LINKS
+THINGS_FILE = json.loads((ROOT / "pillars" / "things.json").read_text(encoding="utf-8"))
+THINGS = THINGS_FILE["things"]
+TAGS = THINGS_FILE["tags"]
+# The big button on the home page already opens the first thing, the World Atlas.
+STAR_THING = THINGS[0]
+# Pages without their own menu entry use the picture and colour of the thing they belong to.
+PART_OF = {
+    "index.html": "index.html#town-square",
+    "games.html": "games.html#chess",
+    "books.html": "study.html",
+    "languages.html": "uploads.html",
+    "religion.html": "uploads.html",
+    "commons.html": "community.html",
+    "task.html": "terminal.html",
 }
-# The five main buttons: area, words, page and picture.
-MAIN_AREAS = (
-    ("home", "Town Square", "#town-square", "square"),
-    ("learn", "Learn", "sessions.html", "explore"),
-    ("create", "Create", "media.html", "create"),
-    ("play", "Play", "games.html", "games"),
-    ("chat", "Chat", "community.html", "chat"),
-)
-PAGE_PILLAR = {
-    **{
-        target: pillar
-        for pillar, _, targets in PILLAR_GROUPS
-        for target in targets
-    },
-    "games.html": "play",
-    "books.html": "learn",
-    "languages.html": "learn",
-    "religion.html": "learn",
-    "commons.html": "chat",
-    "downloads.html": "home",
-    "task.html": "create",
-}
+
+
+def thing_for(address):
+    """The menu entry of a page, or of the thing that the page belongs to."""
+    key = PART_OF.get(address, address)
+    return next(thing for thing in THINGS if thing["address"] == key)
 
 
 def route(name):
     if name.startswith("index.html#"):
         return name.removeprefix("index.html")
     return name.removesuffix("index.html")
-
-
-def menu_route(target):
-    # Keep the root URL canonical, but open the square even if Explore was last selected.
-    return "#town-square" if target == "index.html" else route(target)
 
 
 def add_metadata(page, name):
@@ -156,97 +125,83 @@ def place_icon(icon, prefix):
     return f'<svg class="place-icon" aria-hidden="true"><use href="{prefix}game-icons.svg#{icon}"/></svg>'
 
 
-def area_banner(name, prefix, active_pillar):
-    """The big area name and the row of places in this area, shown on the moving world above each page."""
-    heading, targets = next((heading, targets) for pillar, heading, targets in PILLAR_GROUPS if pillar == active_pillar)
-    tiles = []
-    for target in targets:
-        current = ' aria-current="page"' if name == target else ''
-        tiles.append(f'<a class="place-tile" href="{prefix}{menu_route(target)}"{current}>{place_icon(PLACE_ICONS[target], prefix)}'
-                     f'<span>{escape(NAV_LABELS[target][0])}</span></a>')
-    return (f'<section class="area-banner" aria-label="Places in this area">'
-            f'<p class="area-name">{escape(heading)}</p><nav class="place-row" aria-label="Places in this area">'
-            + "\n".join(tiles) + '</nav></section>')
+def thing_attributes(thing):
+    label, description = NAV_LABELS[thing["address"]]
+    words = " ".join((label, description, *(TAGS[tag] for tag in thing["tags"]))).lower()
+    own_window = " data-own-window" if thing.get("ownWindow") else ""
+    return (f'data-thing="{thing["address"]}" data-pillar="{thing["pillar"]}" data-tags="{" ".join(thing["tags"])}" '
+            f'data-keywords="{escape(words)}"{own_window}')
+
+
+def thing_link(thing, prefix, class_name, extra=""):
+    address = thing["address"]
+    return (f'<a class="{class_name}" href="{prefix}{route(address)}" {thing_attributes(thing)}{extra}>'
+            f'{place_icon(thing["icon"], prefix)}<span>{escape(NAV_LABELS[address][0])}</span></a>')
+
+
+def open_together(addresses):
+    """A link that opens several things side by side. Keep in step with linkTo() in space-state.js."""
+    return "./#open=" + ",".join(quote(address, safe="") for address in addresses)
+
+
+def fill_home(page):
+    """Puts every thing and the ready-made pairs from things.json on the home page."""
+    chips = "".join(f'<button type="button" class="chip" data-tag="{tag}" aria-pressed="false">{escape(label)}</button>'
+                    for tag, label in TAGS.items())
+    wall = "\n".join(thing_link(thing, "./", "thing") for thing in THINGS if thing is not STAR_THING)
+    pairs = []
+    for addresses in THINGS_FILE["pairs"]:
+        first, second = (next(thing for thing in THINGS if thing["address"] == address) for address in addresses)
+        pairs.append(
+            f'<a class="pair" href="{open_together(addresses)}">'
+            f'<span class="pair-icons" aria-hidden="true">{place_icon(first["icon"], "./")}{place_icon(second["icon"], "./")}</span>'
+            f'<span><span>{escape(NAV_LABELS[first["address"]][0])}</span> <span aria-hidden="true">+</span> '
+            f'<span>{escape(NAV_LABELS[second["address"]][0])}</span></span></a>')
+    page = page.replace("<!-- Tags -->", chips).replace("<!-- Things -->", wall).replace("<!-- Pairs -->", "\n".join(pairs))
+    star = f'{thing_attributes(STAR_THING)}>{place_icon(STAR_THING["icon"], "./")}'
+    return page.replace("data-star-thing>", star)
+
+
+def this_page_tab(name, prefix):
+    """A page that people opened on its own shows itself as the one open thing."""
+    if name == "index.html":
+        return ""
+    icon = place_icon(thing_for(name)["icon"], prefix)
+    return (f'<div class="space-tab" data-shown><a class="space-tab-name" href="{prefix}{route(name)}" aria-current="page">'
+            f'{icon}<span>{escape(PUBLIC_PAGES[name][0])}</span></a></div>')
+
+
+def space_bar(name, prefix):
+    home_current = ' aria-current="page"' if name == "index.html" else ""
+    view_hidden = " hidden" if name == "index.html" else ""
+    return f'''<div class="workspace-bar">
+      <a class="space-home" id="space-home" href="{prefix}"{home_current}><span class="brand-mark" aria-hidden="true"></span><span>Home</span></a>
+      <div class="space-tabs" id="space-tabs" role="group" aria-label="Open things">{this_page_tab(name, prefix)}</div>
+      <div class="workspace-bar-right">
+        <button type="button" class="workspace-control space-open" id="workspace-jump" aria-haspopup="dialog" aria-keyshortcuts="Meta+K Control+K" hidden><span aria-hidden="true">＋</span><span class="space-open-words">Open something</span></button>
+        <div class="space-view" id="space-view" role="group" aria-label="View"{view_hidden}>
+          <button type="button" class="workspace-control" data-view="one" aria-pressed="true"><span class="workspace-icon" data-icon="one" aria-hidden="true"></span><span>One thing</span></button>
+          <button type="button" class="workspace-control" data-view="beside" aria-pressed="false"><span class="workspace-icon" data-icon="beside" aria-hidden="true"></span><span>Side by side</span></button>
+        </div>
+        <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span></button>
+      </div>
+    </div>
+    <p class="space-notice" id="space-notice" role="status"></p>'''
 
 
 def add_navigation(page, name, prefix):
-    active_pillar = PAGE_PILLAR.get(name, "learn")
-    page = page.replace("<html ", f'<html data-area="{active_pillar}" ', 1)
-    if name != "index.html":
-        page = page.replace("<main", area_banner(name, prefix, active_pillar) + "\n  <main", 1)
-
-    def pillar_groups():
-        for pillar, heading, targets in PILLAR_GROUPS:
-            items = []
-            for target in targets:
-                label, description = NAV_LABELS[target]
-                current = ' aria-current="page"' if name == target else ''
-                keywords = escape(f"{label} {description or ''} {pillar}".lower())
-                items.append(
-                    f'<a class="nav-link" href="{prefix}{menu_route(target)}" data-pillar="{pillar}" data-keywords="{keywords}"{current}>'
-                    f'{place_icon(PLACE_ICONS[target], prefix)}{escape(label)}</a>'
-                )
-            open_attribute = ' open' if pillar == active_pillar else ''
-            yield (
-                f'<details class="sidebar-pillar" data-pillar="{pillar}"{open_attribute}>'
-                f'<summary class="sidebar-group">{escape(heading)}</summary>'
-                '<div class="sidebar-pillar-links">'
-                + "\n".join(items)
-                + '</div></details>'
-            )
-
-    def top_nav_filters():
-        total_nav_items = sum(len(targets) for _, _, targets in PILLAR_GROUPS)
-        for pillar, heading, targets in PILLAR_GROUPS:
-            pressed = "true" if pillar == active_pillar else "false"
-            yield (
-                f'<button type="button" class="top-nav-filter" data-nav-category="{pillar}" '
-                f'data-pillar="{pillar}" aria-pressed="{pressed}">'
-                f'<span>{escape(heading)}</span>'
-                f'<span class="top-nav-count">{len(targets)}</span>'
-                '</button>'
-            )
-        yield (
-            '<button type="button" class="top-nav-filter" data-nav-category="all" aria-pressed="false">'
-            '<span>All</span>'
-            f'<span class="top-nav-count">{total_nav_items}</span>'
-            '</button>'
-        )
-
-    def top_nav_groups():
-        for pillar, heading, targets in PILLAR_GROUPS:
-            items = []
-            for target in targets:
-                label, _ = NAV_LABELS[target]
-                current = ' aria-current="page"' if name == target else ''
-                items.append(
-                    f'<a class="nav-link" href="{prefix}{menu_route(target)}" data-pillar="{pillar}"{current}>{escape(label)}</a>'
-                )
-            hidden_attribute = '' if pillar == active_pillar else ' hidden'
-            yield (
-                f'<div class="top-nav-group" data-pillar="{pillar}"{hidden_attribute}>'
-                f'<span class="top-nav-group-label">{escape(heading)}</span>'
-                '<div class="top-nav-group-links">'
-                + "\n".join(items)
-                + '</div></div>'
-            )
-
+    page = page.replace("<html ", f'<html data-area="{thing_for(name)["pillar"]}" ', 1)
     apps_current = ' aria-current="page"' if name == "downloads.html" else ''
-    nav = "\n        ".join((
-        f'<nav class="site-navigation" aria-label="Main" data-active-category="{active_pillar}">',
-        '<div class="top-nav-filters" role="group" aria-label="Filter tools by category">',
-        *top_nav_filters(),
-        '</div>',
-        '<div class="top-nav-groups">',
-        *top_nav_groups(),
-        '</div>',
-        '</nav>',
+    tools = "\n        ".join((
         '<div class="workspace-tools-title"><strong>Tools</strong>'
         '<button type="button" id="workspace-tools-close" aria-label="Close tools">×</button></div>',
         '<div class="workspace-shortcuts">'
-        '<button type="button" class="workspace-control workspace-look-btn" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Appearance</span></button>'
-        '<button type="button" class="workspace-control workspace-focus-btn" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus mode</span></button>'
-        '<button type="button" class="workspace-control workspace-party-btn" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>'
+        '<button type="button" class="workspace-control" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>'
+        '<button type="button" class="workspace-control" id="workspace-look" aria-haspopup="dialog" hidden><span class="workspace-icon" data-icon="look" aria-hidden="true"></span><span>Appearance</span></button>'
+        '<button type="button" class="workspace-control" id="workspace-focus" aria-pressed="false" hidden><span class="workspace-icon" data-icon="focus" aria-hidden="true"></span><span>Focus mode</span></button>'
+        '<button type="button" class="workspace-control" id="workspace-party" aria-expanded="false" hidden><span class="workspace-icon" data-icon="party" aria-hidden="true"></span><span>Work together</span></button>'
+        f'<button type="button" class="workspace-control" id="workspace-sound" aria-pressed="true" hidden>{place_icon("sound", prefix)}{place_icon("mute", prefix)}<span>Sound effects</span></button>'
+        f'<button type="button" class="workspace-control" id="workspace-graphics" aria-haspopup="dialog" hidden>{place_icon("graphics", prefix)}<span>Graphics &amp; sound</span></button>'
         f'<a class="workspace-control" href="{prefix}terminal.html#debug"><span>Compiler &amp; debugger</span></a>'
         f'<a class="workspace-control workspace-apps-btn" href="{prefix}downloads.html"{apps_current}><span>Apps</span></a>'
         '</div>',
@@ -259,73 +214,31 @@ def add_navigation(page, name, prefix):
     for opening in re.finditer(r"<nav\b[^>]*>", page):
         if 'aria-label="Main"' in opening[0]:
             end = page.index("</nav>", opening.end()) + len("</nav>")
-            page = page[:opening.start()] + nav + page[end:]
+            page = page[:opening.start()] + tools + page[end:]
             break
-    label = escape(PUBLIC_PAGES[name][0])
-    capsule_links = "".join(
-        f'<a class="workspace-capsule-link" href="{prefix}{target_route}" data-pillar="{pillar}"'
-        + (' aria-current="page"' if active_pillar == pillar else '')
-        + f'>{place_icon(icon, prefix)}<span>{cap_label}</span></a>'
-        for pillar, cap_label, target_route, icon in MAIN_AREAS
-    )
-    bar = f'''<div class="workspace-bar">
-      <div class="workspace-bar-left">
-        <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
-        <a class="workspace-mobile-brand" href="{prefix}" aria-label="Life in Play home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
-        <a class="workspace-location" href="{prefix}" data-pillar="{active_pillar}"><span>{label}</span></a>
-      </div>
-      <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
-      <div class="workspace-bar-right">
-        <button type="button" class="workspace-control workspace-picture-btn" id="workspace-sound" aria-label="Sound effects" aria-pressed="true" hidden>{place_icon("sound", prefix)}{place_icon("mute", prefix)}</button>
-        <button type="button" class="workspace-control workspace-picture-btn" id="workspace-graphics" aria-label="Graphics and sound settings" aria-haspopup="dialog" hidden>{place_icon("graphics", prefix)}</button>
-        <button type="button" class="workspace-control workspace-jump-btn" id="workspace-jump" aria-haspopup="dialog" aria-label="Search" aria-keyshortcuts="Meta+K Control+K" hidden><span class="workspace-icon" data-icon="search" aria-hidden="true"></span><span class="workspace-jump-label">Search</span><kbd class="workspace-kbd">⌘K</kbd></button>
-        <button type="button" class="workspace-control workspace-tools-btn" id="workspace-topbar" aria-expanded="false" aria-controls="workspace-header" hidden><span class="workspace-icon" data-icon="topbar" aria-hidden="true"></span><span>Tools</span><span class="workspace-chevron" aria-hidden="true">▾</span></button>
-      </div>
-    </div>'''
     header_class = "header site-header" if name == "task.html" else "site-header"
     page = page.replace(f'<header class="{header_class}">',
-                        f'{bar}\n<header class="{header_class}" id="workspace-header">', 1)
+                        f'{space_bar(name, prefix)}\n<header class="{header_class}" id="workspace-header">', 1)
+    menu_items = [thing_link(thing, prefix, "nav-link", ' aria-current="page"' if thing["address"] == name else "") for thing in THINGS]
+    space_pages = sorted(PUBLIC_PAGES | ATLAS)
     rail = "\n".join((
-        '<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Menu">',
+        f'<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Menu" data-pages="{" ".join(space_pages)}">',
         '<div class="mobile-sheet-handle" aria-hidden="true"></div>',
         '<div class="playground-sidebar-top">',
-        f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Life in Play</span></a>',
+        f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"></span><span>Life in Play</span></a>',
         '<button type="button" class="sidebar-close-btn" id="workspace-sidebar-close" aria-label="Close menu">✕</button>',
         '</div>',
         '<div class="sidebar-presence" data-site-presence role="status"></div>',
         '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Search pages and tools…" aria-label="Search pages and tools" autocomplete="off"></div>',
-        '<nav class="sidebar-nav" aria-label="All pages">',
-        f'<a class="sidebar-brand" href="{prefix}atlas.html">World Atlas</a>',
-        *pillar_groups(),
+        '<nav class="sidebar-nav" aria-label="All things">',
+        *menu_items,
         '<p class="sidebar-empty" id="workspace-search-empty" hidden>Nothing found.</p>',
         '</nav></aside>',
         '<button type="button" class="workspace-shade" id="workspace-shade" aria-label="Close menu" tabindex="-1" hidden></button>',
     ))
     page = page.replace('</header>', '</header>\n' + rail, 1)
-    tab_links = []
-    dock_links = []
-    for pillar, tab_label, target_route, icon in MAIN_AREAS:
-        icon_svg = place_icon(icon, prefix)
-        active_attribute = ' aria-current="page"' if active_pillar == pillar else ''
-        tab_links.append(
-            f'<a class="mobile-tab" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attribute}>{icon_svg}<span>{tab_label}</span></a>'
-        )
-        dock_links.append(
-            f'<a class="dock-item" href="{prefix}{target_route}" data-pillar="{pillar}"{active_attribute}>{icon_svg}<span>{tab_label}</span></a>'
-        )
-    dock_bar = (
-        '<nav class="desktop-dock" aria-label="Main areas">\n'
-        + "\n".join(dock_links)
-        + '\n</nav>'
-    )
     focus_exit = '<button type="button" class="focus-exit-pill" id="workspace-focus-exit" hidden>Leave Focus</button>'
-    mobile_bar = (
-        dock_bar + '\n' + focus_exit + '\n'
-        '<nav class="mobile-tab-bar" aria-label="Mobile navigation">\n'
-        + "\n".join(tab_links)
-        + '\n</nav>\n</body>'
-    )
-    page = page.replace('</body>', mobile_bar, 1)
+    page = page.replace('</body>', focus_exit + '\n</body>', 1)
     motion = '<label><input type="checkbox" data-accessibility="reduced-motion"> Reduce motion</label>'
     if 'data-accessibility="reduced-motion"' not in page:
         if '<div class="preferences-panel">' in page:
@@ -368,7 +281,7 @@ def add_discovery_files(destination):
     sitemap = f"{PUBLIC_SITE}sitemap.xml"
     (destination / "robots.txt").write_text(
         f"User-agent: *\nDisallow: /api/\nDisallow: /games/godot/editor/\nSitemap: {sitemap}\n", encoding="utf-8")
-    urls = "\n".join(f"  <url><loc>{PUBLIC_SITE}{route(name)}</loc></url>" for name in PUBLIC_PAGES)
+    urls = "\n".join(f"  <url><loc>{PUBLIC_SITE}{route(name)}</loc></url>" for name in PUBLIC_PAGES | ATLAS)
     (destination / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
@@ -435,12 +348,13 @@ def render_vercel(name):
     page = find_source_file(name).read_text(encoding="utf-8")
     if name == "sessions.html":
         page = page.replace('<div id="subject-categories" hidden>', subject_preview() + '<div id="subject-categories" hidden>')
+    if name == "index.html":
+        page = fill_home(page)
     experience = "home" if name == "index.html" else name.removesuffix(".html")
     page = page.replace('<html lang="en">', f'<html lang="en" data-vercel data-experience="{experience}">')
     if name == "community.html":
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
-    page = page.replace("Learn Create Play Chat", "Life in Play")
     return add_navigation(add_metadata(page, name), name, "./")
 
 

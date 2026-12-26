@@ -8,6 +8,7 @@
  */
 import { request } from './api.js';
 import { t } from './i18n.js';
+import { inSpace, whenShownChanges } from './pane.js';
 import { buildOutgoingDevicePayload, describeDevice, mountHeaderDeviceIndicator } from './device-badge.js';
 
 const PRIVACY_KEY = 'lcpc:presence-mode';
@@ -15,14 +16,14 @@ let temporaryPrivacy;
 const VALID_PRIVACY = new Set(['auto', 'anonymous', 'guest', 'account']);
 
 const SECTION_LABELS = {
-  home: 'Town Square',
+  home: 'Home',
   sessions: 'Explore',
   study: 'Study & 3D Books',
   books: 'Books',
   uploads: 'Languages & Religion',
   languages: 'Languages',
   religion: 'Religion library',
-  media: 'Create',
+  media: 'Workshop',
   themes: 'Theme Library',
   terminal: 'Code, Terminal & AI',
   task: 'Code, Terminal & AI',
@@ -36,6 +37,8 @@ const SECTION_LABELS = {
   feedback: 'Feedback',
   account: 'Account',
   downloads: 'Apps',
+  atlas: 'World Atlas',
+  island: 'Island',
   cli: 'Terminal',
 };
 
@@ -66,7 +69,8 @@ function setPresencePrivacyMode(mode) {
   return safe;
 }
 
-export const section = sectionFromPath(location.pathname);
+const ownSection = sectionFromPath(location.pathname);
+let section = ownSection;
 const headerTools = document.querySelector('.site-header [data-header-tools]');
 const sidebarCounter = document.querySelector('[data-site-presence]');
 
@@ -114,11 +118,24 @@ let displayedRevision = 0;
 // Tabs sharing a session compare the time they most recently became active.
 let visit = Math.round(performance.timeOrigin * 1000);
 
-function activatePage() {
-  if (document.hidden || pagePaused) return;
+function startNewVisit() {
   visit = Math.max(visit + 1, Math.round((performance.timeOrigin + performance.now()) * 1000));
   savedDetails = '';
+}
+
+function activatePage() {
+  // Things inside the space do not check in. The space does it for them.
+  if (document.hidden || pagePaused || inSpace) return;
+  startNewVisit();
   updatePresence().catch(() => {});
+}
+
+/** The space tells which thing is in front. An empty name means the page itself. */
+export function showPlace(page) {
+  const next = page ? sectionFromPath('/' + page.replace(/index\.html$/, '')) : ownSection;
+  if (next === section) return;
+  section = next;
+  activatePage();
 }
 
 function leaveMessage() {
@@ -242,7 +259,7 @@ function makeVisitorRow(visitor) {
   for (const location of locations) {
     const metaLine = document.createElement('div');
     metaLine.className = 'presence-visitor-meta';
-    const place = SECTION_LABELS[location.section] || location.section || 'Town Square';
+    const place = SECTION_LABELS[location.section] || location.section || 'Home';
     const current = locations.length > 1 && location.isYou ? t('You') : '';
     metaLine.textContent = [t(place), describeDevice(location.device), current].filter(Boolean).join(' · ');
     main.append(metaLine);
@@ -588,17 +605,35 @@ const RECENT_CHECK_IN_MS = 5000;
 
 // An open 3D Commons sends its own check-ins, with the place where the player stands (see commons.js).
 function commonsChecksIn() {
-  const world = document.querySelector('#commons-canvas');
-  return Boolean(world) && !world.closest('[hidden]');
+  const pages = [document];
+  for (const frame of document.querySelectorAll('.space-pane:not([hidden]) > .space-frame')) {
+    // A page from another website cannot be read.
+    try { if (frame.contentDocument) pages.push(frame.contentDocument); } catch { /* It is not the Commons. */ }
+  }
+  return pages.some(page => {
+    const world = page.querySelector('#commons-canvas');
+    return Boolean(world) && !world.closest('[hidden]');
+  });
 }
 
+let commonsWasOpen = false;
 function pingIfVisible(force = false) {
-  if (!navigator.onLine || document.hidden || commonsChecksIn()) return;
+  if (inSpace || !navigator.onLine || document.hidden) return;
+  if (commonsChecksIn()) {
+    commonsWasOpen = true;
+    return;
+  }
+  if (commonsWasOpen) {
+    // The newest visit counts, so this page starts a new one after the Commons.
+    commonsWasOpen = false;
+    startNewVisit();
+  }
   if (!force && Date.now() - lastPingAt < RECENT_CHECK_IN_MS) return;
   updatePresence().catch(() => {});
 }
 
 window.addEventListener('focus', activatePage, { passive: true });
+whenShownChanges(shown => { if (shown) startNewVisit(); });
 // Wait briefly after page load so main page data loads first without database lock contention.
 setTimeout(() => pingIfVisible(true), 700);
 setInterval(() => pingIfVisible(false), CHECK_IN_EVERY_MS);

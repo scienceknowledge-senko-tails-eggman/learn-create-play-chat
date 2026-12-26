@@ -188,11 +188,12 @@ class TownSquareTests(unittest.TestCase):
 
 
 class HomepageOrderTests(unittest.TestCase):
-    def test_town_square_comes_before_everything_else_on_the_homepage(self):
+    def test_town_square_comes_right_after_the_list_of_things(self):
         page = (Path(__file__).resolve().parents[1] / "pillars" / "home" / "index.html").read_text()
         square = page.index('id="town-square"')
-        self.assertLess(square, page.index('data-home-section="hero"'))
-        self.assertLess(square, page.index('data-home-section="destinations"'))
+        self.assertLess(page.index('data-home-section="hero"'), page.index('data-home-section="destinations"'))
+        self.assertLess(page.index('data-home-section="destinations"'), square)
+        self.assertEqual(page[page.index('data-home-section="destinations"'):square].count("data-home-section"), 1)
         for tab in ("votes", "ideas", "roadmap", "stewards", "realities", "run-your-own"):
             self.assertIn(f'data-square-tab="{tab}"', page)
             self.assertIn(f'data-square-panel="{tab}"', page)

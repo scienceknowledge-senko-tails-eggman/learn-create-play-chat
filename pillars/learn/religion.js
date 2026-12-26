@@ -278,7 +278,7 @@ function showLibrary(library) {
     if (tradition) {
       const visit = makeVisit(tradition, library);
       root.replaceChildren(visit.box);
-      document.title = t(tradition.name) + ' · Learn Create Play Chat';
+      document.title = t(tradition.name) + ' · Life in Play';
       if (moveFocus) moveFocusTo(visit.title);
       return;
     }

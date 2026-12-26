@@ -65,25 +65,6 @@ html[data-site-wallpaper="living"]:not([data-high-contrast]) :is(.usage-meter, .
 
 /* ---------- Place icons and tiles (every look uses these) ---------- */
 .place-icon { flex: none; width: 1.6em; height: 1.6em; overflow: visible; }
-.area-banner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 34px;
-  width: min(1240px, 100% - clamp(20px, 4.5vw, 64px));
-  margin: 0 auto;
-  padding: clamp(14px, 3vw, 34px) 4px 22px;
-}
-.area-name {
-  margin: 0;
-  color: #fff;
-  font: 400 clamp(2.7rem, 6vw, 5rem)/1 var(--game-title);
-  letter-spacing: .01em;
-  text-shadow: 3px 0 var(--outline), -3px 0 var(--outline), 0 3px var(--outline), 0 -3px var(--outline), 2px 2px var(--outline), -2px 2px var(--outline), 2px -2px var(--outline), -2px -2px var(--outline), 0 9px 0 var(--outline);
-}
-.place-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 12px; min-width: 0; }
 .place-tile {
   display: flex;
   flex-direction: column;
@@ -111,9 +92,8 @@ html[data-site-wallpaper="living"]:not([data-high-contrast]) :is(.usage-meter, .
 .place-tile:active { transform: translateY(5px); box-shadow: 0 1px 0 var(--area-deep); }
 .place-tile:focus-visible { outline: 4px solid #ffd83d; outline-offset: 3px; }
 .place-tile[aria-current] { background: #fff; color: var(--area-deep); border-color: var(--area-bright); }
-[data-focus-mode] :is(.area-banner, .world-map) { display: none; }
+[data-focus-mode] :is(.world-map) { display: none; }
 /* The tiles above the page already list every game. Focus mode hides the tiles, so it keeps this row. */
-html:not([data-focus-mode]) .area-banner ~ main .game-hero nav { display: none; }
 
 /* ---------- The island map on the home page ---------- */
 .world-map {
@@ -162,7 +142,6 @@ html:not([data-focus-mode]) .area-banner ~ main .game-hero nav { display: none; 
   text-decoration: none;
   animation: call-player 1s ease-in-out infinite alternate;
 }
-.world-map-enter.atlas-entry { animation: none; font-size: 1rem; padding: 7px 14px; }
 @keyframes call-player { to { transform: translateY(-5px) scale(1.04); } }
 .world-map-places { position: relative; display: grid; align-items: stretch; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; pointer-events: none; }
 .place-tile.is-big {
@@ -180,8 +159,7 @@ html:not([data-focus-mode]) .area-banner ~ main .game-hero nav { display: none; 
   text-align: start;
   font: 400 1.7rem/1.1 var(--game-title);
 }
-.place-tile.is-big .place-icon { grid-row: span 2; width: 66px; height: 66px; }
-.place-tile.is-big small { font: 500 .93rem/1.25 var(--game-text); }
+.place-tile.is-big .place-icon { width: 66px; height: 66px; }
 .world-map-pad { position: absolute; display: none; inset-block-end: 190px; right: 14px; grid-template-columns: repeat(3, 50px); gap: 3px; }
 .world-map-pad button {
   height: 50px;
@@ -226,7 +204,7 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
 
   & [data-pillar] { --p-accent: var(--area); --p-soft: var(--area-soft); }
 
-  &:not([data-readable-font]) :is(h3, h4, button, .primary, .tool-button, .game-button, .game-link, .chip, .nav-link, summary, strong, .workspace-control, .workspace-capsule-link, .mobile-tab, .dock-item) { font-family: var(--game-text); }
+  &:not([data-readable-font]) :is(h3, h4, button, .primary, .tool-button, .game-button, .game-link, .chip, .nav-link, summary, strong, .workspace-control) { font-family: var(--game-text); }
   &:not([data-readable-font]) main :is(h1, h2, #study-heading, #doc-title), &:not([data-readable-font]) .world-map h1 { font-family: var(--game-title); font-weight: 400; letter-spacing: .01em; }
   /* Some headers keep a dark picture behind their words, so their titles keep their own colour. */
   & main h1:not(.youtube-header h1, .hero-words h1) { color: var(--theme-canvas-link, var(--theme-accent)); }
@@ -247,57 +225,11 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
   }
   & .workspace-bar .workspace-control { color: inherit; font-size: .95rem; font-weight: 600; border-radius: 14px; }
   &[data-workspace-ready] .workspace-bar .workspace-control:is(:hover, [aria-expanded="true"]) { background: rgba(255, 255, 255, .18) !important; color: inherit; }
-  & .workspace-kbd { background: rgba(255, 255, 255, .16); border-color: transparent; color: inherit; }
-  & .workspace-capsule-nav { gap: 6px; padding: 0; border: 0; background: none; }
-  & .workspace-capsule-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    min-height: 42px;
-    padding: 4px 13px 4px 8px;
-    border-radius: 15px;
-    color: inherit;
-    font-size: 1.02rem;
-    font-weight: 600;
-    transition: transform .2s cubic-bezier(.3, 1.8, .5, 1), background-color .15s;
-  }
-  & .workspace-capsule-link::before { display: none; }
-  & .workspace-capsule-link .place-icon { width: 29px; height: 29px; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
-  & .workspace-capsule-link:hover { background: rgba(255, 255, 255, .16); color: inherit; transform: translateY(-2px); }
-  & .workspace-capsule-link:hover .place-icon { transform: scale(1.2) rotate(-8deg); }
-  &[data-workspace-ready] .workspace-bar .workspace-capsule-link[aria-current] {
-    background: var(--area);
-    color: #fff;
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), inset 0 -4px 0 rgba(0, 0, 0, .24) !important;
-  }
 
   /* The bar at the bottom of phones, and the dock */
-  &[data-workspace-ready] .mobile-tab-bar {
-    border-top: 3px solid var(--theme-surface, #fff);
-    background: var(--hud, var(--theme-surface));
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  & .mobile-tab { color: var(--hud-ink, var(--theme-surface-ink)); font-size: .8rem; font-weight: 600; }
-  & :is(.mobile-tab, .dock-item) svg { width: 30px; height: 30px; }
-  & :is(.mobile-tab, .dock-item)[aria-current] { background: var(--area); color: #fff; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .28), inset 0 -4px 0 rgba(0, 0, 0, .24); }
-  & .mobile-tab[aria-current] svg { transform: translateY(-3px) scale(1.12); }
   /* The longer name makes this win over the plain dock colours in layouts.css. */
-  &[data-site-layout="dock"][data-workspace-ready]:not([data-focus-mode]) .desktop-dock { border: 3px solid var(--theme-surface, #fff); background: var(--hud, var(--theme-surface)); }
-  & .dock-item { color: var(--hud-ink, var(--theme-surface-ink)); }
-  & .dock-item:not([aria-current]):hover { background: var(--area-soft); color: var(--area-deep); }
 
   /* The menu */
-  & .playground-sidebar .sidebar-group {
-    padding: 8px 14px;
-    border-radius: 14px;
-    background: var(--area);
-    box-shadow: inset 0 3px 0 rgba(255, 255, 255, .26), inset 0 -4px 0 rgba(0, 0, 0, .22);
-    color: #fff;
-    font-size: 1.1rem;
-    text-transform: none;
-    letter-spacing: 0;
-  }
   & .playground-sidebar .nav-link { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: .98rem; font-weight: 600; }
   & .playground-sidebar .nav-link::before { display: none; }
   & .playground-sidebar .nav-link .place-icon { width: 30px; height: 30px; transition: transform .25s cubic-bezier(.3, 1.8, .5, 1); }
@@ -313,7 +245,7 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
     color: var(--theme-accent-ink);
     font-weight: 600;
   }
-  & :is(.tool-button, .secondary, .game-button:not(.is-main), .game-link, .chip, .sensory-quick-btn, .homepage-tab-btn, .downloads-filter-pill, .home-stage-bar select) {
+  & :is(.tool-button, .secondary, .game-button:not(.is-main), .game-link, .chip, .sensory-quick-btn, .homepage-tab-btn, .downloads-filter-pill) {
     border: 2px solid var(--edge-deep);
     border-radius: 14px;
     background: var(--theme-surface);
@@ -336,17 +268,15 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
     border-radius: 22px;
     box-shadow: 0 6px 0 var(--edge);
   }
-  & :is(.create-tile, .post-card, .web-tool-card, .library-theme-card, .playground-destinations a) {
+  & :is(.create-tile, .post-card, .web-tool-card, .library-theme-card) {
     transform: perspective(700px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
     transition: transform .16s ease-out, box-shadow .16s ease-out;
   }
-  & :is(.create-tile, .post-card, .web-tool-card, .library-theme-card, .playground-destinations a):is(:hover, :focus-within) {
+  & :is(.create-tile, .post-card, .web-tool-card, .library-theme-card):is(:hover, :focus-within) {
     transform: perspective(700px) translateY(-6px) rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
     box-shadow: 0 12px 0 var(--edge), 0 22px 30px rgba(10, 6, 40, .2);
   }
   & main .tools-header { padding-inline: clamp(14px, 2.5vw, 30px); }
-  & .playground-destinations a[data-destination] { --tile: linear-gradient(var(--area-bright), var(--area) 45%); border: 4px solid var(--theme-surface); background: var(--tile); color: #fff; }
-  & .playground-destinations a[data-destination] small { color: #fff; }
   & .look-choice-card[aria-pressed="true"] { border-color: var(--theme-accent); background: var(--theme-tint); color: var(--theme-surface-ink); }
   & .quick-jump-pills { flex: none; }
 
@@ -361,9 +291,8 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
 }
 @keyframes dialog-pop { from { opacity: 0; transform: translateY(18px) scale(.94); } }
 
-/* The two picture buttons in the top bar */
-.workspace-picture-btn .place-icon { width: 28px; height: 28px; }
-#workspace-sound[aria-pressed="true"] .place-icon:last-child, #workspace-sound[aria-pressed="false"] .place-icon:first-child { display: none; }
+/* The sound button in Tools shows a speaker, or a crossed-out speaker when sounds are off. */
+#workspace-sound[aria-pressed="true"] .place-icon:nth-child(2), #workspace-sound[aria-pressed="false"] .place-icon:first-child { display: none; }
 
 /* Cards rise into place while the page scrolls. The graphics card does this alone, without a script. */
 @supports (animation-timeline: view()) {
@@ -379,13 +308,13 @@ html[data-site-skin="world"]:not([data-high-contrast]) {
 
 /* ---------- A new page pops in like a game level ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  html[data-site-skin="world"]:not([data-high-contrast], [data-reduced-motion], [data-site-motion="off"]) :is(.area-banner, main.shell) { animation: level-open .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
+  html[data-site-skin="world"]:not([data-high-contrast], [data-reduced-motion], [data-site-motion="off"]) :is( main.shell) { animation: level-open .45s cubic-bezier(.3, 1.4, .5, 1) backwards; }
   html[data-site-skin="world"]:not([data-high-contrast], [data-reduced-motion], [data-site-motion="off"]) main.shell { animation-delay: .08s; }
 }
 @keyframes level-open { from { opacity: 0; translate: 0 26px; } }
 
 /* ---------- High contrast ---------- */
-[data-high-contrast] :is(.area-name, .world-map-words, .world-map-words h1) { color: #111; text-shadow: none; }
+[data-high-contrast] :is(.world-map-words, .world-map-words h1) { color: #111; text-shadow: none; }
 [data-high-contrast] :is(.place-tile, .world-map-stars, .world-map-words p) { border-color: #111; background: #fff; box-shadow: none; color: #111; }
 [data-high-contrast] .place-tile { border: 2px solid #111; }
 [data-high-contrast] .place-tile[aria-current] { outline: 3px solid #111; outline-offset: 2px; }
@@ -397,19 +326,13 @@ html[data-no-world] .world-map { min-height: 0; gap: 26px; padding-block: 34px; 
 /* ---------- Small screens ---------- */
 @media (max-width: 1000px) {
   .world-map-places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .place-tile.is-big .place-icon { grid-row: auto; }
-  .place-tile.is-big small { display: none; }
-}
+  }
 @media (max-width: 860px) {
   html[data-site-skin="world"]:not([data-high-contrast])[data-workspace-ready] .workspace-bar { width: calc(100% - 12px); padding: 4px 6px; }
   html[data-site-wallpaper="living"]:not([data-high-contrast]) main.shell { width: calc(100% - 12px); border-radius: 22px; }
-  .area-banner { flex-wrap: nowrap; flex-direction: column; align-items: start; gap: 12px; width: 100%; padding: 12px 12px 14px; box-sizing: border-box; }
-  .place-row { flex-wrap: nowrap; margin-inline: -12px; padding: 6px 12px 12px; max-width: none; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; width: calc(100% + 24px); box-sizing: border-box; }
-  .place-row::-webkit-scrollbar { display: none; }
   .place-tile { flex: none; min-width: 88px; max-width: 112px; font-size: .84rem; scroll-snap-align: center; }
   .place-tile .place-icon { width: 38px; height: 38px; }
   html[data-workspace-ready] .workspace-bar { flex-wrap: nowrap; }
-  html[data-workspace-ready] .workspace-bar :is(.workspace-jump-label, .workspace-chevron) { display: none; }
   .workspace-bar .workspace-control { padding-inline: .55rem; }
   .world-map { padding-inline: 10px; min-height: calc(100vh - 150px); min-height: calc(100svh - 150px); padding-bottom: 14px; }
   .world-map-places { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -429,8 +352,7 @@ html[data-no-world] .world-map { min-height: 0; gap: 26px; padding-block: 34px; 
   .world-map { min-height: 330px; }
   .world-map-words h1 { font-size: 1.7rem; }
   .place-tile.is-big { padding: 5px 12px; font-size: 1.2rem; }
-  .place-tile.is-big .place-icon { grid-row: auto; width: 38px; height: 38px; }
-  .place-tile.is-big small { display: none; }
+  .place-tile.is-big .place-icon { width: 38px; height: 38px; }
   .world-map-pad { inset-block-end: 100px; }
 }
 @media (max-width: 520px) {
@@ -438,7 +360,6 @@ html[data-no-world] .world-map { min-height: 0; gap: 26px; padding-block: 34px; 
   /* Spanish, French and Portuguese names are long, so they need smaller letters to fit. */
   .place-tile.is-big:is(:lang(es), :lang(fr), :lang(pt)) { font-size: min(.95rem, 3.8vw); }
   .place-tile.is-big .place-icon { width: 42px; height: 42px; }
-  .place-tile.is-big small { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
