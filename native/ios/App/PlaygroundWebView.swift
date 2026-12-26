@@ -95,7 +95,7 @@ struct PlaygroundWebView: UIViewRepresentable {
         init(_ parent: PlaygroundWebView) {
             self.parent = parent
             self.lastReloadTrigger = parent.reloadTrigger
-            self.siteHost = parent.url.host?.lowercased() ?? "learn-create-play-chat.vercel.app"
+            self.siteHost = parent.url.host?.lowercased() ?? "life-in-play.vercel.app"
             super.init()
             NotificationCenter.default.addObserver(
                 self, selector: #selector(appWentToBackground),

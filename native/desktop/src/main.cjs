@@ -32,7 +32,7 @@ function loadConfig() {
   }
   return {
     name: 'Learn Create Play Chat',
-    siteUrl: 'https://learn-create-play-chat.vercel.app',
+    siteUrl: 'https://life-in-play.vercel.app',
     downloadsApiPath: '/downloads/latest',
   };
 }
@@ -45,7 +45,7 @@ function stripTrailingSlashes(value) {
 
 const config = loadConfig();
 const SITE_URL = stripTrailingSlashes(
-  process.env.LCPC_SITE_URL || config.siteUrl || 'https://learn-create-play-chat.vercel.app',
+  process.env.LCPC_SITE_URL || config.siteUrl || 'https://life-in-play.vercel.app',
 );
 const SITE_ORIGIN = new URL(SITE_URL).origin;
 const TRUSTED_AUTH_HOSTS = new Set(['github.com', 'api.github.com']);

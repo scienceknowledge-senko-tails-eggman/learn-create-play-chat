@@ -22,7 +22,7 @@ const PRIVATE_SUBNETS = Object.freeze([
 const PUBLIC_IPV4_CIDR = cidr(0, 0, 0, 0, 0);
 
 const DEFAULT_ALLOWLIST_DOMAINS = Object.freeze([
-  'learn-create-play-chat.vercel.app',
+  'life-in-play.vercel.app',
   'wikipedia.org',
   '*.wikipedia.org',
   'wikimedia.org',

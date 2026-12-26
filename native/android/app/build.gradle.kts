@@ -61,8 +61,8 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = appVersionName
-        buildConfigField("String", "SITE_URL", "\"https://learn-create-play-chat.vercel.app\"")
-        buildConfigField("String", "RELEASES_API_URL", "\"https://learn-create-play-chat.vercel.app/downloads/latest\"")
+        buildConfigField("String", "SITE_URL", "\"https://life-in-play.vercel.app\"")
+        buildConfigField("String", "RELEASES_API_URL", "\"https://life-in-play.vercel.app/downloads/latest\"")
     }
 
     signingConfigs {

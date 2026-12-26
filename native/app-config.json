@@ -1,12 +1,12 @@
 {
-  "name": "Learn Create Play Chat",
+  "name": "Life in Play",
   "slug": "learn-create-play-chat",
   "appId": "app.learncreateplaychat.app",
   "version": "1.0.4",
   "buildNumber": 5,
-  "siteUrl": "https://learn-create-play-chat.vercel.app",
+  "siteUrl": "https://life-in-play.vercel.app",
   "githubOwner": "scienceknowledge-senko-tails-eggman",
-  "githubRepo": "learn-create-play-chat",
+  "githubRepo": "Life-in-Play",
   "downloadsApiPath": "/downloads/latest",
   "downloadsFilePrefix": "/downloads/file/"
 }
