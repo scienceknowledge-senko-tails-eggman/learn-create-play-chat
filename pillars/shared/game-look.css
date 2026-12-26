@@ -162,6 +162,7 @@ html:not([data-focus-mode]) .area-banner ~ main .game-hero nav { display: none; 
   text-decoration: none;
   animation: call-player 1s ease-in-out infinite alternate;
 }
+.world-map-enter.atlas-entry { animation: none; font-size: 1rem; padding: 7px 14px; }
 @keyframes call-player { to { transform: translateY(-5px) scale(1.04); } }
 .world-map-places { position: relative; display: grid; align-items: stretch; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; pointer-events: none; }
 .place-tile.is-big {

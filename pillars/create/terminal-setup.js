@@ -6,7 +6,7 @@
  */
 import { t } from './i18n.js';
 
-const site = 'https://learn-create-play-chat.vercel.app';
+const site = 'https://life-in-play.vercel.app';
 const status = document.getElementById('terminal-setup-status');
 
 function unixCommand(checksum) {

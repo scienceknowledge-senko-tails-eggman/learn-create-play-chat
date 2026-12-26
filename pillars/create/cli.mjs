@@ -13,7 +13,7 @@ import { createInterface } from 'node:readline';
 import { setTimeout as wait } from 'node:timers/promises';
 import { askPlayground, commandHelp, parseTerminalInput, runTerminalCommand } from './terminal-commands.mjs';
 
-const production = 'https://learn-create-play-chat.vercel.app';
+const production = 'https://life-in-play.vercel.app';
 const site = new URL(process.env.LCPC_SITE || production);
 const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(site.hostname);
 if (site.origin !== production && !(loopback && site.protocol === 'http:')) {
