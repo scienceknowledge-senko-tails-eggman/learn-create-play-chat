@@ -28,7 +28,7 @@ const button = (words) => (node) => node.tag === 'button' && node.textContent.in
 const settle = () => new Promise((resolve) => setTimeout(resolve, 5));
 
 /* Starts the page's own code with these answers from the server. */
-async function openVotesPage(answer, vote = openVote) {
+async function openVotesPage(answer, vote = openVote, language = 'en') {
   const root = new FakeElement('section');
   const sent = [];
   const request = async (path, data) => {
@@ -38,9 +38,10 @@ async function openVotesPage(answer, vote = openVote) {
     throw new Error('You are changing your vote very often.');
   };
   const page = { createElement: (tag) => new FakeElement(tag), querySelectorAll: () => [root], activeElement: null, documentElement: { lang: 'en' } };
-  const source = (await readFile(new URL('../site/home/governance.js', import.meta.url), 'utf8')).replaceAll(/^import .*$/gm, '');
-  const start = new Function('request', 't', 'motionIsReduced', 'document', 'Option', 'setInterval', 'globalThis', source);
-  start(request, (words, fields) => (fields ? words.replace('{date}', fields.date) : words), () => true, page, class extends FakeElement {}, () => {}, { addEventListener() {} });
+  const scripts = ['vote-words.js', 'governance.js'].map((name) => readFile(new URL(`../site/home/${name}`, import.meta.url), 'utf8'));
+  const source = (await Promise.all(scripts)).join('\n').replaceAll(/^import .*$/gm, '').replaceAll(/^export /gm, '');
+  const start = new Function('appLanguage', 'request', 't', 'motionIsReduced', 'document', 'Option', 'setInterval', 'globalThis', source);
+  start(language, request, (words, fields = {}) => words.replaceAll(/{(\w+)}/g, (_, name) => fields[name]), () => true, page, class extends FakeElement {}, () => {}, { addEventListener() {} });
   await settle();
   return { root, sent };
 }
@@ -86,4 +87,29 @@ test('the owner can lift a hold', async () => {
   const held = { ...openVote, status: 'paused', stewardHold: { by: '@sam', reason: 'Strange votes', until: 1 } };
   const { root } = await openVotesPage({ isOwner: true }, held);
   assert.ok(root.find(button('Lift safety pause')));
+});
+
+test('a vote shows easy words in the language of the reader, with the original one tap away', async () => {
+  const vote = {
+    ...openVote,
+    title: 'Refactor governance payload', summary: 'Adds a `plainWords` **column**.',
+    plainWords: { en: { title: 'Easy votes', text: 'Votes are easier to read.' }, es: { title: 'Votos fáciles', text: 'Los votos se leen mejor.' } },
+  };
+  const title = (root) => root.find((node) => node.tag === 'h3').textContent;
+  const spanish = await openVotesPage({}, vote, 'es');
+  assert.equal(title(spanish.root), 'Votos fáciles');
+  const original = spanish.root.find((node) => node.className.includes('proposal-original'));
+  assert.match(original.textContent, /Show the original.*Refactor governance payload Adds a plainWords column\./);
+  // Nobody wrote it in Hindi, so English is the closest easy text.
+  assert.equal(title((await openVotesPage({}, vote, 'hi')).root), 'Easy votes');
+});
+
+test('a vote without easy words shows the original, and robot updates explain themselves', async () => {
+  const plain = await openVotesPage({});
+  assert.equal(plain.root.find((node) => node.tag === 'h3').textContent, 'Bigger buttons');
+  assert.equal(plain.root.find((node) => node.className.includes('proposal-original')), undefined);
+  const robot = { ...openVote, title: 'Bump three from 1 to 2', summary: '', attribution: { privacy: 'both', requester: 'dependabot[bot]' } };
+  const { root } = await openVotesPage({}, robot);
+  assert.match(root.textContent, /Update for code made by others Automatic update/);
+  assert.match(root.textContent, /Bump three from 1 to 2/);
 });

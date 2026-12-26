@@ -5,12 +5,13 @@
  * The community decides: 10 approvals, or most of 3+ voters after 7 days. The owner can only
  * pause a change for safety, with a public reason. An approved steward can put a vote on hold for 24 hours.
  * Branch: main
- * Connects to: /api/governance, /api/square/comments, ./api.js, ./i18n.js
+ * Connects to: /api/governance, /api/square/comments, ./api.js, ./i18n.js, ./vote-words.js
  */
 
 import { request } from './api.js';
 import { t } from './i18n.js';
 import { motionIsReduced } from './motion.js';
+import { madeBy, withoutMarks, wordsFor } from './vote-words.js';
 
 const REFRESH_INTERVAL_MS = 120000;
 // This many votes fit in the row under the main one. Open votes are always shown, even when there are more.
@@ -103,13 +104,15 @@ function renderVoterGroup(label, voters, chipClass) {
   return row;
 }
 
-function renderLogList(logs, includeProposalTitle) {
+/* "titleOf" gives the title of the change. Leave it out when all lines are about the same change. */
+function renderLogList(logs, titleOf) {
   const logList = makeElement('ul', undefined, 'governance-log-list');
   for (const entry of logs) {
     const logItem = makeElement('li', undefined, 'governance-log-item');
     const main = makeElement('div', undefined, 'governance-log-main');
-    if (includeProposalTitle && entry.proposalTitle) {
-      main.append(makeElement('span', entry.proposalTitle, 'governance-log-title'));
+    const changeTitle = titleOf?.(entry);
+    if (changeTitle) {
+      main.append(makeElement('span', changeTitle, 'governance-log-title'));
     }
     const textLine = entry.detail || `${entry.actor}: ${entry.event}`;
     main.append(makeElement('span', textLine, 'governance-log-detail'));
@@ -134,6 +137,7 @@ function mountGovernance(root) {
   let ownerToolsAreOpen = false;
   let stewardToolsAreOpen = false;
   const openDetailsIds = new Set();
+  const openOriginalIds = new Set();
   const openCommentIds = new Set();
   // Comments and unsent drafts survive the regular refresh, which redraws every card.
   const commentCache = new Map();
@@ -522,7 +526,7 @@ function mountGovernance(root) {
     );
     const meter = makeElement('div', undefined, 'proposal-meter');
     meter.setAttribute('role', 'progressbar');
-    meter.setAttribute('aria-label', proposal.title);
+    meter.setAttribute('aria-label', wordsFor(proposal).title);
     meter.setAttribute('aria-valuemin', '0');
     meter.setAttribute('aria-valuemax', '100');
     meter.setAttribute('aria-valuenow', String(proposal.progressPct));
@@ -548,7 +552,7 @@ function mountGovernance(root) {
     );
     const note = proposal.canVote ? t('Mid-vote changes allowed until countdown ends') : t('Community vote finalized');
     const inside = makeElement('div', undefined, 'proposal-inside');
-    inside.append(voters, renderLogList(logs, false), makeElement('p', note, 'governance-log-detail'));
+    inside.append(voters, renderLogList(logs), makeElement('p', note, 'governance-log-detail'));
     details.append(makeElement('summary', `${t('Vote log & history')} (${logs.length})`), inside);
     return details;
   }
@@ -589,18 +593,38 @@ function mountGovernance(root) {
     return details;
   }
 
+  /* The words from GitHub, for people who want to check the easy ones. */
+  function renderOriginal(proposal) {
+    const details = makeElement('details', undefined, 'proposal-details proposal-original');
+    details.open = openOriginalIds.has(proposal.id);
+    details.addEventListener('toggle', () => {
+      if (details.open) openOriginalIds.add(proposal.id);
+      else openOriginalIds.delete(proposal.id);
+    });
+    const inside = makeElement('div', undefined, 'proposal-inside');
+    for (const words of [proposal.title, withoutMarks(proposal.summary)]) {
+      const line = makeElement(words === proposal.title ? 'strong' : 'p', words);
+      line.dir = 'auto';
+      inside.append(line);
+    }
+    inside.append(makeElement('p', t('The easy words come from the author of the change. “Follow on GitHub” shows everything.'), 'governance-log-detail'));
+    details.append(makeElement('summary', t('Show the original')), inside);
+    return details;
+  }
+
   /* The vote in the middle, with everything a person needs to decide. */
   function renderMainVote(proposal) {
     const card = makeElement('article', undefined, 'proposal-card is-main');
-    const title = makeElement('h3', proposal.title, 'proposal-title');
+    const words = wordsFor(proposal);
+    const title = makeElement('h3', words.title, 'proposal-title');
     title.dir = 'auto';
-    card.append(renderHead(proposal), title,
-      makeElement('p', proposal.attribution?.label || t('Community member'), 'proposal-attribution'));
-    if (proposal.summary) {
-      const summaryText = makeElement('p', proposal.summary.replaceAll(/\*\*|`/g, ''), 'proposal-summary');
-      summaryText.dir = 'auto';
-      card.append(summaryText);
+    card.append(renderHead(proposal), title, makeElement('p', madeBy(proposal.attribution), 'proposal-attribution'));
+    if (words.text) {
+      const text = makeElement('p', words.text, words.isEasy ? 'proposal-easy-words' : 'proposal-summary');
+      text.dir = 'auto';
+      card.append(text);
     }
+    if (words.isEasy) card.append(renderOriginal(proposal));
     if (proposal.pauseReason) {
       const pauseNote = makeElement('p', `${t('Paused for safety')}: ${proposal.pauseReason}`, 'proposal-pause-note');
       pauseNote.dir = 'auto';
@@ -671,8 +695,8 @@ function mountGovernance(root) {
     const button = makeElement('button', undefined, `vote-neighbor is-${side}`);
     button.type = 'button';
     button.dataset.keepFocus = side;
-    button.setAttribute('aria-label', `${t(step < 0 ? 'Previous vote' : 'Next vote')}: ${proposal.title}`);
-    const title = makeElement('strong', proposal.title);
+    button.setAttribute('aria-label', `${t(step < 0 ? 'Previous vote' : 'Next vote')}: ${wordsFor(proposal).title}`);
+    const title = makeElement('strong', wordsFor(proposal).title);
     title.dir = 'auto';
     button.append(makeElement('span', kindLabel(proposal), 'proposal-badge is-kind'), title);
     button.addEventListener('click', () => showVote(proposal.id, step));
@@ -684,7 +708,7 @@ function mountGovernance(root) {
     button.type = 'button';
     button.dataset.keepFocus = proposal.id;
     if (!step) button.setAttribute('aria-current', 'true');
-    const title = makeElement('strong', proposal.title);
+    const title = makeElement('strong', wordsFor(proposal).title);
     title.dir = 'auto';
     const state = makeElement('span', undefined, 'vote-pick-state');
     state.append(makeElement('span', kindLabel(proposal)), makeElement('span', `✓ ${proposal.approvals} · ✕ ${proposal.rejections}`));
@@ -721,7 +745,8 @@ function mountGovernance(root) {
       return;
     }
     statusLine.textContent = t('Full reference log of site changes, approvals, rejections, and mid-vote switches.');
-    historyWrap.append(renderLogList(historyLogs, true));
+    const titles = new Map(latestData.proposals.map((proposal) => [proposal.id, wordsFor(proposal).title]));
+    historyWrap.append(renderLogList(historyLogs, (entry) => titles.get(entry.proposalId) || entry.proposalTitle));
   }
 
   function renderProposals() {

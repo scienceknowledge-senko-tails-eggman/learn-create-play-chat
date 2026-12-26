@@ -4236,5 +4236,13 @@
   "Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Life in Play.": "Votre navigateur envoie le message actuel et la clé facultative directement à votre point d’accès. Il doit accepter les requêtes venant de Life in Play.",
   "Open the .dmg file and drag the app into Applications. Pick ARM64 for Apple M1–M4 Macs, or x64 for Intel Macs. If macOS blocks the first open, run: xattr -cr \"/Applications/Life in Play.app\" or allow it in System Settings → Privacy & Security.": "Ouvrez le fichier .dmg et faites glisser l’application dans Applications. Choisissez ARM64 pour les Mac Apple M1–M4, ou x64 pour les Mac Intel. Si macOS bloque la première ouverture, exécutez : xattr -cr « /Applications/Life in Play.app » ou autorisez-la dans Réglages Système → Confidentialité et sécurité.",
   "Published on Life in Play live voting and GitHub as issue #{number}.": "Publié dans les votes de Life in Play et sur GitHub sous le numéro #{number}.",
-  "Watch · Life in Play": "Montre connectée · Life in Play"
+  "Watch · Life in Play": "Montre connectée · Life in Play",
+  "Update for code made by others": "Mise à jour de code écrit par d’autres",
+  "A robot found a newer version of code that this project uses. Updates often fix mistakes and safety problems.": "Un robot a trouvé une version plus récente de code utilisé par ce projet. Les mises à jour corrigent souvent des erreurs et des problèmes de sécurité.",
+  "Automatic update": "Mise à jour automatique",
+  "Requested by {name}": "Demandé par {name}",
+  "AI: {name}": "IA : {name}",
+  "Made by a person": "Fait par une personne",
+  "Show the original": "Afficher l’original",
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "Les mots simples viennent de l’auteur du changement. « Suivre sur GitHub » montre tout."
 }

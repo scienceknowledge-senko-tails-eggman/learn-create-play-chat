@@ -4236,5 +4236,13 @@
   "Your browser sends the current prompt and optional key directly to your endpoint. It must allow cross-origin requests from Life in Play.": "你的浏览器会把当前消息和可选密钥直接发送到你的接口。该接口必须允许来自 Life in Play 的跨源请求。",
   "Open the .dmg file and drag the app into Applications. Pick ARM64 for Apple M1–M4 Macs, or x64 for Intel Macs. If macOS blocks the first open, run: xattr -cr \"/Applications/Life in Play.app\" or allow it in System Settings → Privacy & Security.": "打开 .dmg 文件，把应用拖到“应用程序”。Apple M1–M4 的 Mac 选择 ARM64，Intel Mac 选择 x64。如果 macOS 阻止首次打开，请运行：xattr -cr \"/Applications/Life in Play.app\"，或在“系统设置”→“隐私与安全性”中允许。",
   "Published on Life in Play live voting and GitHub as issue #{number}.": "已发布到 Life in Play 实时投票和 GitHub，编号 #{number}。",
-  "Watch · Life in Play": "智能手表 · Life in Play"
+  "Watch · Life in Play": "智能手表 · Life in Play",
+  "Update for code made by others": "更新他人编写的代码",
+  "A robot found a newer version of code that this project uses. Updates often fix mistakes and safety problems.": "机器人发现本项目使用的代码有了新版本。更新通常会修复错误和安全问题。",
+  "Automatic update": "自动更新",
+  "Requested by {name}": "由 {name} 提出",
+  "AI: {name}": "人工智能：{name}",
+  "Made by a person": "由人制作",
+  "Show the original": "显示原文",
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "简单说明由改动的作者撰写。“在 GitHub 上关注”会显示全部内容。"
 }
