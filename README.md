@@ -1,20 +1,21 @@
 # Life in Play
 
-Recharge here. Take it into real life. Open one thing and focus, or keep several side by side. [World Atlas](https://life-in-play.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
+**A free website and apps to explore the [World Atlas](https://life-in-play.vercel.app/atlas.html), learn, make things, play and talk: one thing at a time or several side by side.**
 
-**A free website where people learn, make things, play games, and talk together. It is run by its community.**
+In 7 languages, made with autistic people and people with ADHD in mind, and run by its community.
 
-[Open the Town Square](https://life-in-play.vercel.app/#town-square) · [Open the site](https://life-in-play.vercel.app/) · [Download the apps](https://life-in-play.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
+*Recharge here. Take it into real life.*
+
+[Open the site](https://life-in-play.vercel.app/) · [Open the Town Square](https://life-in-play.vercel.app/#town-square) · [Download the apps](https://life-in-play.vercel.app/downloads.html) · [Run your own copy](docs/run-your-own.md)
 
 [![Latest release](https://img.shields.io/github/v/release/scienceknowledge-senko-tails-eggman/Life-in-Play)](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/releases/latest) [![Regression tests](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions/workflows/tests.yml/badge.svg)](https://github.com/scienceknowledge-senko-tails-eggman/Life-in-Play/actions/workflows/tests.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 ## What this is
 
-This is a free, community project. There is no shop, no ads, and no paid plan.
-
-You can do many things in one place. For example, you can play chess, draw on a whiteboard, make music, or talk in a voice room. You can do these alone or with friends.
-
-The site was made with autistic people and people with ADHD in mind. Everyone is welcome.
+- **Free:** there is no shop, no ads, and no paid plan. You do not need an account.
+- **Many things in one place:** for example, play chess, draw on a whiteboard, make music, or talk in a voice room, alone or with friends.
+- **On your devices:** use it in a browser, or get the app for your computer, phone, TV or watch.
+- **For everyone:** it was made with autistic people and people with ADHD in mind, and everyone is welcome.
 
 ## Run by its community
 
@@ -33,7 +34,7 @@ The Town Square is on the home page, right below the list of things. You can als
 
 | Tab | What you can do |
 | --- | --- |
-| **Votes** | Vote on every proposed change and pull request. Read the reasons and talk about each change under **Discuss this change**. See the full public history. |
+| **Votes** | Vote on every proposed change and pull request. Newer changes have a short, easy text in your language, and **Show the original** opens the technical one. Read the reasons and talk about each change under **Discuss this change**. See the full public history. |
 | **Ideas** | Share an idea and support other people's ideas. An idea with **5 supporters** becomes a vote by itself. |
 | **Roadmap** | See **Now** (approved, being applied), **Next** (open votes), **Later** (top ideas), and **Done** (live). It is built only from votes and ideas. |
 | **Stewards** | See who volunteers for what, or sign up yourself: moderation, accessibility, security, reviews, or welcome. Approve people who want to moderate or help with security. You can stop any time. |
@@ -115,7 +116,7 @@ You can choose **Edit main page** to change what the home page shows. The **Isla
 
 ### See and learn
 
-- **World Atlas:** A world map with short stories about how money, digital identity, and AI change daily life. Compare two countries. In 7 languages.
+- **World Atlas:** A world map with short stories about how money, digital identity, and AI change daily life. Compare two countries. **AI and prices** compares three buyers and one seller. Its future budgets are made-up examples, not predictions. In 7 languages.
 - **Explore:** One place for everything to see, read, play, and hear. It has 14 topics, each a living 3D world with a short story, a game on 3 levels, a quick quiz, and a video. It also shows what people share: games, animations, videos, pictures, music, 3D books, whiteboards, articles, and posts. Choose one kind, several, or all of them, and filter by subject. Switch any 3D world between 8 art styles: realistic, cartoon, retro, pixel art, oil painting, pencil sketch, neon, and dream.
 - **Live quizzes:** Start a quiz with friends. Choose **Casual** (your own pace) or **Competitive** (with a live scoreboard).
 - **Study & 3D Books:** Make private notebooks and whiteboards. Invite a friend to edit with you. Turn a document into a 3D book you can flip through.
@@ -184,13 +185,22 @@ On the **Account** page, you choose:
 
 ## Apps
 
-There are apps for **Windows, macOS, Linux, Android, and iOS**. The Mac, iPhone, iPad, and Android apps are native. Windows and Linux use Electron. Each app has an ARM64 version and an x64 version, except iPhone and iPad (ARM64 only). The download page picks the right file for your device. The apps update on their own.
+There are apps for **computers** (Windows, macOS, Linux), **phones and tablets** (Android, iPhone, iPad), **TVs** (Android TV, Apple TV) and **watches** (Wear OS, Apple Watch).
+
+- The download page picks the right file for your device.
+- Computers, phones, tablets, and Android TV tell you about a new version or install it on their own. For watches and Apple TV, download the new version yourself.
+- The Windows and Linux apps use Electron. The others are native.
+- The Windows, macOS, Linux, and Android apps come for ARM64 and x64.
+
+How to install:
 
 - **Windows:** Open the `.exe` file.
 - **macOS:** Open the `.dmg` file and drag the app into Applications. The Mac app is a small native Swift app (about 1 MB) that works on Apple silicon and Intel Macs. If macOS blocks it the first time, open **System Settings → Privacy & Security** and click **Open Anyway**.
 - **Linux:** Use the AppImage, or the Flatpak, Snap, `.deb`, `.rpm`, or Arch package.
-- **Android:** Open the `.apk` file.
+- **Android phones, tablets and Android TV:** Open the `.apk` file.
 - **iPhone and iPad:** Install with SideStore, AltStore, TrollStore, or Sideloadly.
+- **Apple TV:** Shows the full website. Sign the `.ipa` file yourself before you install it.
+- **Watches:** Votes, chat, lessons, quizzes, and who is here. Use the Wear OS `.apk`, or sign the Apple Watch `.ipa` file yourself. Another watch with a browser can open the [watch view](https://life-in-play.vercel.app/watch.html).
 
 [Download the apps](https://life-in-play.vercel.app/downloads.html)
 
@@ -230,7 +240,7 @@ node --test tests/*.mjs                                    # Run the JavaScript 
 PYTHONPATH=community python3 -m unittest discover -s tests # Run the Python tests
 ```
 
-The site runs on Vercel, with a Turso database. [Run your own copy](docs/run-your-own.md) · [Hosting and setup](docs/vercel-migration.md)
+The site is written in JavaScript and Python, and Three.js draws the 3D worlds. It runs on Vercel, with a Turso database. [Run your own copy](docs/run-your-own.md) · [Hosting and setup](docs/vercel-migration.md)
 
 ## Help make it
 
