@@ -2,7 +2,7 @@
 Home — Community votes
 What it does: Runs the votes on every change: live counts, the waiting time, the history, and updates to GitHub and Vercel.
 Branch: main
-Connects to: town_square.py, github_requests.py, speed_limits.py, tools/community_approval.py, governance.js
+Connects to: town_square.py, github_requests.py, plain_words.py, speed_limits.py, tools/community_approval.py, governance.js
 
 The community decides every change. 10 approvals apply a change and 10 rejections stop it.
 After 7 days, a change with at least 3 voters goes the way most of them voted (the 7-day rule).
@@ -34,6 +34,7 @@ from urllib.request import Request
 from api_validation import ApiError, text
 import github_requests
 import people
+from plain_words import read_plain_words
 from speed_limits import DAY, MINUTE, Limit, count_action
 
 VOTE_THRESHOLD = 10
@@ -104,6 +105,7 @@ CREATE TABLE IF NOT EXISTS governance_proposals (
     github_url TEXT,
     title TEXT NOT NULL,
     summary TEXT NOT NULL,
+    plain_words TEXT,
     kind TEXT NOT NULL,
     requester_name TEXT,
     ai_name TEXT,
@@ -186,6 +188,8 @@ def migrate(db):
         ("hold_until", "INTEGER"),
         ("hold_reason", "TEXT"),
         ("hold_by", "TEXT"),
+        # The easy title and text in every language, as JSON.
+        ("plain_words", "TEXT"),
     ):
         if proposal_cols and column not in proposal_cols:
             db.execute(f"ALTER TABLE governance_proposals ADD COLUMN {column} {definition}")
@@ -866,12 +870,13 @@ class Governance:
         created = _parse_iso_timestamp(raw.get("created_at"))
         updated = _parse_iso_timestamp(raw.get("updated_at"))
         summary = plain_summary(cleaned_body)[:400]
+        plain_words = json.dumps(read_plain_words(cleaned_body), ensure_ascii=False)
         github_url = f"{self.github}/{'pull' if is_pr else 'issues'}/{number}"
 
         existing = saved.get(proposal_id)
         if existing:
             values = {
-                "title": raw.get("title", "")[:140], "summary": summary, "kind": kind,
+                "title": raw.get("title", "")[:140], "summary": summary, "plain_words": plain_words, "kind": kind,
                 "github_state": github_state, "deploy_state": deploy_state, "head_sha": head_sha,
                 "pr_head_sha": pr_head_sha, "github_url": github_url, "updated": updated,
             }
@@ -879,7 +884,7 @@ class Governance:
             if any(existing[name] != value for name, value in values.items()):
                 db.execute("""
                     UPDATE governance_proposals
-                    SET title = ?, summary = ?, kind = ?, github_state = ?, deploy_state = ?,
+                    SET title = ?, summary = ?, plain_words = ?, kind = ?, github_state = ?, deploy_state = ?,
                         head_sha = ?, pr_head_sha = ?, github_url = ?, updated = ?
                     WHERE id = ?
                 """, (*values.values(), proposal_id))
@@ -887,11 +892,11 @@ class Governance:
 
         db.execute("""
             INSERT INTO governance_proposals (
-                id, source, github_number, github_kind, github_url, title, summary, kind,
+                id, source, github_number, github_kind, github_url, title, summary, plain_words, kind,
                 requester_name, ai_name, privacy, owner_decision, owner_decided_at,
                 github_state, deploy_state, head_sha, sync_note,
                 confirm_until, pending_outcome, final_outcome, finalized_at, created, updated
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, ?, ?)
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?, NULL, NULL, NULL, NULL, NULL, ?, ?)
         """, (
             proposal_id,
             "github_pr" if is_pr else "github_issue",
@@ -900,6 +905,7 @@ class Governance:
             github_url,
             raw.get("title", "")[:140],
             summary,
+            plain_words,
             kind,
             requester[:60],
             ai_name[:60] if ai_name else None,
@@ -1294,6 +1300,7 @@ class Governance:
             "githubUrl": proposal["github_url"],
             "title": proposal["title"],
             "summary": proposal["summary"],
+            "plainWords": json.loads(proposal["plain_words"] or "{}"),
             "kind": proposal["kind"],
             "attribution": attribution,
             "approvals": approvals,

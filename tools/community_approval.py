@@ -26,7 +26,7 @@ from governance import AI_PATTERNS, changed_files, parse_proposal_marker, withou
 
 API = "https://api.github.com"
 STATUS_CONTEXT = "Community approval"
-VOTES_URL = "https://learn-create-play-chat.vercel.app/#votes"
+VOTES_URL = "https://life-in-play.vercel.app/#votes"
 WAITING_RULE = "needs 10 community approvals in Votes, or most of 3+ voters after 7 days."
 # Lines that name the tool that wrote a change. Only these are searched, so a normal
 # word like "cursor" in a title never marks a PR as AI-made. The line may start with a bullet
@@ -223,7 +223,7 @@ def main():
     token = os.environ["GITHUB_TOKEN"]
     repository = os.environ["GITHUB_REPOSITORY"]
     # A fork sets the SITE_URL Actions variable so its check reads its own Town Square.
-    site = os.environ.get("SITE_URL") or "https://learn-create-play-chat.vercel.app"
+    site = os.environ.get("SITE_URL") or "https://life-in-play.vercel.app"
 
     if options.pull:
         pulls = [call("GET", f"{API}/repos/{repository}/pulls/{options.pull}", token)]

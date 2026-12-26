@@ -73,6 +73,21 @@ class GovernanceTests(unittest.TestCase):
         governance.plain_summary("<!--" * 16000)
         self.assertLess(time.perf_counter() - started, 1)
 
+    def test_vote_cards_get_the_plain_words_in_every_language(self):
+        body = ("## In plain words\r\n- en: Faster chess | The computer answers sooner.\r\n- es: Ajedrez | Más rápido | siempre.\r\n"
+                "- fr: Titre seul\r\n- xx: Unknown | Language\r\n\r\n## Summary\r\n- pt: Not here | Wrong part")
+        expected = {"en": {"title": "Faster chess", "text": "The computer answers sooner."},
+                    "es": {"title": "Ajedrez", "text": "Más rápido | siempre."}}
+        self.assertEqual(governance.read_plain_words(body), expected)
+        for nothing in (None, "", "## In plain words", "- en: No heading | Here"):
+            self.assertEqual(governance.read_plain_words(nothing), {})
+        self._sync_pull("first", {}, body=body)
+        card, _ = self._listed({"id": "gh-pr-7"}, 1_800_000_000)
+        self.assertEqual(card["plainWords"], expected)
+        self._sync_pull("first", {})
+        card, _ = self._listed({"id": "gh-pr-7"}, 1_800_000_000)
+        self.assertEqual((card["plainWords"], card["title"]), ({}, "Change"))
+
     def test_proposal_marker_respects_privacy(self):
         marker = governance.format_proposal_marker("ai", requester_name="secret_user", ai_name="Claude", kind="feature")
         self.assertNotIn("secret_user", marker)
@@ -418,9 +433,9 @@ class GovernanceTests(unittest.TestCase):
         finalized, _ = self._listed(proposal, start_time + 400)
         self.assertEqual(finalized["approvedHeadSha"], "abc123")
 
-    def _sync_pull(self, commit, files_by_commit):
+    def _sync_pull(self, commit, files_by_commit, body=""):
         """Sync one open pull request at this commit. The files say what each commit changes."""
-        pull = {"number": 7, "title": "Change", "body": "", "state": "open", "user": {"login": "sam"},
+        pull = {"number": 7, "title": "Change", "body": body, "state": "open", "user": {"login": "sam"},
                 "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-02T00:00:00Z",
                 "head": {"sha": commit}, "base": {"ref": "main"}}
 

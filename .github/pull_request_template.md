@@ -9,6 +9,18 @@
 - [ ] Shared Core (`site/shared/` — only if 2+ folders need it)
 - [ ] Tools, tests, or docs only
 
+## In plain words
+<!-- Votes shows this instead of the technical text, in each reader's language.
+     One line per language: a short title, then |, then 1 to 3 easy sentences about what changes for people.
+     AI tools fill in every language. People may leave all of them empty. -->
+- en:
+- ar:
+- es:
+- fr:
+- hi:
+- pt:
+- zh:
+
 ## Summary (short & plain English)
 - What changed for people using the site:
 - Why:

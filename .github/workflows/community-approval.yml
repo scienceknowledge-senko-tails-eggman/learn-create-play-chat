@@ -1,7 +1,7 @@
 name: Community Approval
 
 # AI-made pull requests need the community's approval in Votes
-# (https://learn-create-play-chat.vercel.app/#votes) before they can merge: 10 approvals,
+# (https://life-in-play.vercel.app/#votes) before they can merge: 10 approvals,
 # or most of at least 3 voters after 7 days. The owner is a backup: they can approve while nobody
 # in the community has rejected the change, and they can pause a change for safety.
 # Sets the "Community approval" commit status. Other PRs pass right away.
