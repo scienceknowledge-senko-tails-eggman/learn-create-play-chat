@@ -40,7 +40,7 @@ jobs:
       - name: Apply community vote outcomes from main site
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SITE_URL: https://learn-create-play-chat.vercel.app
+          SITE_URL: https://life-in-play.vercel.app
           ACTION_INPUT: ${{ github.event.inputs.action || 'sync-votes' }}
           PR_NUMBER_INPUT: ${{ github.event.inputs.pr_number || '' }}
           REPO: ${{ github.repository }}

@@ -33,6 +33,7 @@
       ],
       "backendModules": [
         "community/governance.py",
+        "community/plain_words.py",
         "community/town_square.py",
         "community/speed_limits.py",
         "community/homepage_layouts.py",

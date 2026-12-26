@@ -3,15 +3,18 @@ Tools — PR description check
 What it does: Fails the Regression tests when a PR description skips the PR template,
               so every human and AI says which folder it changed and that it followed AGENTS.md.
 Branch: main
-Connects to: .github/pull_request_template.md, .github/workflows/tests.yml, AGENTS.md section 6
+Connects to: community/plain_words.py, .github/pull_request_template.md, .github/workflows/tests.yml, AGENTS.md section 6
 """
 import os
+import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "community"))
+
+from plain_words import HEADING, LANGUAGES, read_plain_words  # noqa: E402
+
 FOLDER_HEADING = "## Which folder does this change?"
-# The PR template still says "pillar" until the folders are renamed.
-OLD_FOLDER_HEADING = "## Which pillar does this change?"
 GUIDELINES_HEADING = "## Guidelines followed"
 # A ticked Markdown checkbox, like "- [x] Home".
 TICKED_BOX = re.compile(r"^[ \t]*[-*] \[[xX]\] ", re.MULTILINE)
@@ -33,8 +36,6 @@ def problems_with(description):
     found = []
     folders = section(description, FOLDER_HEADING)
     if folders is None:
-        folders = section(description, OLD_FOLDER_HEADING)
-    if folders is None:
         found.append(f'Add the "{FOLDER_HEADING}" section from the PR template.')
     elif not TICKED_BOX.search(folders):
         found.append("Tick at least one folder, like - [x] Home.")
@@ -43,6 +44,11 @@ def problems_with(description):
         found.append(f'Add the "{GUIDELINES_HEADING}" section from the PR template.')
     elif not READ_AGENTS_ITEM.search(guidelines):
         found.append("Read AGENTS.md, then tick - [x] Read `AGENTS.md` ...")
+    written = read_plain_words(description)
+    missing = [language for language in LANGUAGES if language not in written]
+    # People may leave this part empty. Half of it would leave some readers out.
+    if written and missing:
+        found.append(f'"{HEADING}" needs a title | text in: {", ".join(missing)}.')
     return found
 
 

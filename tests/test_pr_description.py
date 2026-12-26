@@ -29,10 +29,13 @@ class PullRequestDescriptionTests(unittest.TestCase):
         self.assertEqual(len(check.problems_with("Fixed the layout. All tests passed.")), 2)
         self.assertEqual(len(check.problems_with(None)), 2)
 
-    def test_the_old_and_the_new_heading_both_work(self):
-        old = filled_in(TEMPLATE).replace(check.FOLDER_HEADING, check.OLD_FOLDER_HEADING)
-        new = old.replace(check.OLD_FOLDER_HEADING, check.FOLDER_HEADING)
-        self.assertEqual([check.problems_with(old), check.problems_with(new)], [[], []])
+    def test_plain_words_come_in_every_language_or_not_at_all(self):
+        everyone = TEMPLATE
+        for language in check.LANGUAGES:
+            everyone = everyone.replace(f"- {language}:\n", f"- {language}: Title | Easy words.\n")
+        self.assertEqual(check.problems_with(filled_in(everyone)), [])
+        half = filled_in(everyone).replace("- hi: Title | Easy words.", "- hi: Title").replace("- zh: Title | Easy words.", "- zh:")
+        self.assertEqual(check.problems_with(half), ['"## In plain words" needs a title | text in: hi, zh.'])
 
     def test_ticking_a_box_in_the_wrong_section_does_not_count(self):
         description = TEMPLATE.replace("- [ ] Read `AGENTS.md`", "- [x] Read `AGENTS.md`").replace(
