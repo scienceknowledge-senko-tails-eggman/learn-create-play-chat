@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Chess } from '../pillars/play/games/chess-engine.js';
+import { Chess } from '../site/games/games/chess-engine.js';
 import { readFile } from 'node:fs/promises';
-import { localMediaURL, hasPracticeAudio, practiceAudioPath } from '../pillars/shared/media-url.js';
+import { localMediaURL, hasPracticeAudio, practiceAudioPath } from '../site/shared/media-url.js';
 
 test('PGN comments replace every brace', () => {
   const chess = new Chess();
@@ -24,20 +24,20 @@ test('media URLs preserve packaged paths and local blobs', () => {
 test('practice playback ignores the page route and preserves local recordings', () => {
   const moduleURL = 'https://club.example/app/languages.js';
   const path = practiceAudioPath('en', 'hello');
-  assert.equal(path, new URL('../pillars/shared/media/practice/en-hello.mp3', import.meta.url).href);
+  assert.equal(path, new URL('../site/shared/media/practice/en-hello.mp3', import.meta.url).href);
   const recording = 'blob:https://club.example/recording';
   assert.equal(localMediaURL(recording, moduleURL), recording);
   assert.throws(() => localMediaURL('blob:https://other.example/recording', moduleURL), TypeError);
 });
 
 test('practice audio covers the first word set and rejects unknown keys', async () => {
-  const course = JSON.parse(await readFile(new URL('../pillars/learn/language-practice.json', import.meta.url)));
+  const course = JSON.parse(await readFile(new URL('../site/explore/language-practice.json', import.meta.url)));
   const recorded = ['hello', 'thanks', 'repeat', 'slow', 'help', 'understand'];
   for (const [language, { words }] of Object.entries(course.languages)) {
     for (const id of recorded) {
       assert.ok(words[id], language + ' ' + id);
       assert.equal(practiceAudioPath(language, id), new URL(
-        `../pillars/shared/media/practice/${language}-${id}.mp3`, import.meta.url).href);
+        `../site/shared/media/practice/${language}-${id}.mp3`, import.meta.url).href);
     }
     for (const id of Object.keys(words)) assert.equal(hasPracticeAudio(language, id), recorded.includes(id), language + ' ' + id);
   }

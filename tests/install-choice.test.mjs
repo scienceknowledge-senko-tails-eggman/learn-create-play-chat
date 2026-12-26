@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { devicePlatform, installChoice } from '../pillars/home/install-choice.js';
+import { devicePlatform, installChoice } from '../site/home/install-choice.js';
 import { buildReleaseManifest } from '../api/_releases.mjs';
 
 const names = [

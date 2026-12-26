@@ -1,8 +1,8 @@
 """
-Learn Pillar — Live quizzes
+Explore — Live quizzes
 What it does: Runs quizzes with friends by invite, and checks the answers on the server.
-Branch: pillar/learn (merges to main)
-Connects to: server.py, pillars/learn/lessons.json, pillars/learn/sessions.js
+Branch: main
+Connects to: server.py, site/explore/lessons.json, site/explore/sessions.js
 """
 import json
 import random
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from api_validation import ApiError, text
 
-LIBRARY = Path(__file__).resolve().parents[1] / "pillars" / "learn" / "lessons.json"
+LIBRARY = Path(__file__).resolve().parents[1] / "site" / "explore" / "lessons.json"
 CAPACITIES = (1, 2, 4, 6, 8)
 QUESTION_COUNT = 5
 

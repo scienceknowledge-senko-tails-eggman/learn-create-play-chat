@@ -2,7 +2,7 @@
 Tools — Translation check
 What it does: Finds missing translations, broken {placeholders}, lost spaces, and English sentences left inside other languages.
 Branch: main
-Connects to: prototype/i18n/*.json, tests/test_translations.py, pillars/shared/i18n.js
+Connects to: prototype/i18n/*.json, tests/test_translations.py, site/shared/i18n.js
 """
 import json
 import pathlib

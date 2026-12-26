@@ -3,8 +3,8 @@
 What it does: ideas people can support, comments on each vote, a community roadmap,
 volunteer stewards, and the list of community-run versions of the site (realities).
 Reading is open to everyone. Writing needs a GitHub sign-in, so one person counts once.
-Branch: main (Home pillar)
-Connects to: community/governance.py (votes), community/realities.json, pillars/home/town-square.js
+Branch: main
+Connects to: community/governance.py (votes), community/realities.json, site/home/town-square.js
 """
 import json
 from pathlib import Path

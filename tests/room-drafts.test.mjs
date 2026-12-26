@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { roomDrafts, insertAtCursor } from '../pillars/chat/room-drafts.js';
+import { roomDrafts, insertAtCursor } from '../site/rooms/room-drafts.js';
 
 test('switching rooms keeps private text separate and clears a late successful send', () => {
   const input = { value: '' };

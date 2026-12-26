@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { bindFullView } from '../pillars/shared/full-view.js';
+import { bindFullView } from '../site/shared/full-view.js';
 
 function setup() {
   const document = new EventTarget();
@@ -47,7 +47,7 @@ test('Closing a tool cancels a delayed fallback and repeated clicks share a requ
 });
 
 test('Full view lets the 3D view shrink and the Studio scroll on short screens', () => {
-  const stage = readFileSync('pillars/learn/posts.css', 'utf8');
+  const stage = readFileSync('site/explore/posts.css', 'utf8');
   assert.ok(stage.includes('.stage:is(:fullscreen, .viewport-panel) .stage-view { flex: 1; height: auto; min-height: 0; }'));
-  assert.ok(readFileSync('pillars/create/media.css', 'utf8').includes('.studio:is(:fullscreen, .viewport-panel) { overflow: auto;'));
+  assert.ok(readFileSync('site/workshop/media.css', 'utf8').includes('.studio:is(:fullscreen, .viewport-panel) { overflow: auto;'));
 });

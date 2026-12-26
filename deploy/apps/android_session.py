@@ -2,7 +2,7 @@
 
 What it does: starts Docker, boots the saved Android image, opens the chosen app,
 and copies Android screenshots into a file that x11vnc serves as the shared screen.
-Branch: pillar/create (merges to main)
+Branch: main
 Connects to: stream.py, android_input.py, provision-snapshot.sh (android stage)
 """
 import os

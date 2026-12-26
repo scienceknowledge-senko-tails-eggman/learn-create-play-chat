@@ -1,7 +1,7 @@
 /*
- * Learn — Topic world tests
+ * Explore — Topic world tests
  * What it does: Builds all 14 worlds without a GPU, tells their stories and plays every game until it is won.
- * Branch: pillar/learn
+ * Branch: main
  * Connects to: topic-wins.json, flat-site.mjs, topic-worlds.js, world-game.js and lessons.json
  */
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { readFile } from 'node:fs/promises';
 import { flatSite, pretendBrowser } from './flat-site.mjs';
 
 const LEVELS = ['easy', 'medium', 'hard'];
-const lessons = JSON.parse(await readFile('pillars/learn/lessons.json', 'utf8'));
+const lessons = JSON.parse(await readFile('site/explore/lessons.json', 'utf8'));
 const wins = JSON.parse(await readFile('tests/topic-wins.json', 'utf8'));
 pretendBrowser();
 
@@ -35,7 +35,7 @@ test('every topic has a world, a cover and its own look at each level', async (c
   const { TOPIC_WORLDS } = await (await flatSite(context))('topic-worlds.js');
   assert.deepEqual(Object.keys(TOPIC_WORLDS).sort(), lessons.map((lesson) => lesson.id).sort());
   for (const lesson of lessons) {
-    assert.ok(existsSync(`pillars/learn/cover-${lesson.id}.webp`), lesson.id);
+    assert.ok(existsSync(`site/explore/cover-${lesson.id}.webp`), lesson.id);
     const looks = LEVELS.map((level) => {
       const world = TOPIC_WORLDS[lesson.id].build(null, level);
       assert.ok(world.game.mission && world.game.win && world.game.controls().length, `${lesson.id} ${level}`);

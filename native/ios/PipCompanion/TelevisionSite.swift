@@ -1,7 +1,7 @@
 /*
  * What it does: Shows the real website on Apple TV, and turns remote buttons into keys the site understands.
  * Branch: main
- * Connects to: PipCompanion.swift, pillars/shared/pip-remote.js, pillars/shared/access-tools.js
+ * Connects to: PipCompanion.swift, site/shared/pip-remote.js, site/shared/access-tools.js
  *
  * Apple has no public web view for Apple TV. This finds the hidden one by name while the app runs.
  * If a tvOS update removes it, the app shows the native screens in SiteScreens.swift instead.

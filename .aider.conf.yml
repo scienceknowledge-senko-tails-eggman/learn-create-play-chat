@@ -1,6 +1,6 @@
 # Aider auto-context for Life in Play
-# Always load AGENTS.md and pillars/pillars.json so Aider respects pillar boundaries and plain-English style.
+# Always load AGENTS.md and site/folders.json so Aider respects folder boundaries and plain-English style.
 read:
   - AGENTS.md
-  - pillars/pillars.json
+  - site/folders.json
   - docs/STYLE_GUIDE.md

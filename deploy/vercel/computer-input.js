@@ -1,7 +1,7 @@
 /*
- * Create Pillar — Mouse and keyboard for Cloud Apps
+ * Workshop — Mouse and keyboard for Cloud Apps
  * What it does: Sends clicks, touches and key presses to the cloud computer, and lets go of keys safely.
- * Branch: pillar/create (merges to main)
+ * Branch: main
  * Connects to: ./computer.js, ./remote-desktop.js
  */
 import { hasKey } from './remote-desktop.js';

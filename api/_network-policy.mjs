@@ -1,7 +1,7 @@
 /*
- * Create Pillar — Internet rules for Cloud Apps
+ * Workshop — Internet rules for Cloud Apps
  * What it does: Lists the apps people can open, and blocks private networks when an app may use the internet.
- * Branch: pillar/create (merges to main)
+ * Branch: main
  * Connects to: ./launch.mjs
  */
 const cidr = (part1, part2, part3, part4, prefix) => `${part1}.${part2}.${part3}.${part4}/${prefix}`;

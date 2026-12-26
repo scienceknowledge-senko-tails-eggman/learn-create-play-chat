@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { compileScript, checkPage } from '../pillars/create/code-compiler.mjs';
-import { LANGUAGES } from '../pillars/create/code-languages.mjs';
-import { nextFrame, nextStop, inspectProgram } from '../pillars/create/code-inspection.js';
+import { compileScript, checkPage } from '../site/workshop/code-compiler.mjs';
+import { LANGUAGES } from '../site/workshop/code-languages.mjs';
+import { nextFrame, nextStop, inspectProgram } from '../site/workshop/code-inspection.js';
 
 test('compile reads code without running it and locates syntax mistakes', () => {
   assert.equal(compileScript('throw Error("do not run")').statements, 1);
@@ -257,7 +257,7 @@ for (const [name, command, script] of [
 }
 
 test('translated watch links change only the page name', () => {
-  const source = readFileSync(new URL('../pillars/shared/i18n.js', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../site/shared/i18n.js', import.meta.url), 'utf8');
   assert.match(source, /link\.pathname = link\.pathname\.replace/);
   assert.doesNotMatch(source, /link\.href =/);
 });

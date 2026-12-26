@@ -1,4 +1,4 @@
-"""Shared navigation: keep page links separate from tools across all pillars."""
+"""Shared navigation: keep page links separate from tools on all pages."""
 import json
 from pathlib import Path
 import sys
@@ -45,15 +45,15 @@ class WorkspaceNavigationTests(unittest.TestCase):
         self.assertNotIn("<!--", opening)
 
     def test_every_thing_opens_a_real_page_with_a_real_picture(self):
-        icons = (ROOT / "pillars" / "shared" / "game-icons.svg").read_text(encoding="utf-8")
-        places = json.loads((ROOT / "pillars" / "pillars.json").read_text(encoding="utf-8"))["pillars"]
+        icons = (ROOT / "site" / "shared" / "game-icons.svg").read_text(encoding="utf-8")
+        places = json.loads((ROOT / "site" / "folders.json").read_text(encoding="utf-8"))["folders"]
         addresses = [thing["address"] for thing in build_hosted_assets.THINGS]
         self.assertEqual(len(addresses), len(set(addresses)))
         for thing in build_hosted_assets.THINGS:
             with self.subTest(thing=thing["address"]):
                 self.assertIn(f'<symbol id="{thing["icon"]}"', icons)
-                self.assertIn(thing["address"].split("#")[0], places[thing["pillar"]]["pages"] + ["games/godot/index.html"])
-                self.assertIn(thing["pillar"], places)
+                self.assertIn(thing["address"].split("#")[0], places[thing["folder"]]["pages"] + ["games/godot/index.html"])
+                self.assertIn(thing["folder"], places)
 
     def test_pages_opened_alone_lead_back_into_the_space(self):
         page = build_hosted_assets.render_vercel("music.html")

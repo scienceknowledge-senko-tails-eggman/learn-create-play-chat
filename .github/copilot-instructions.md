@@ -1,8 +1,8 @@
 # GitHub Copilot Instructions
 
-Read [`AGENTS.md`](../AGENTS.md) and [`pillars/pillars.json`](../pillars/pillars.json) before suggesting or editing code.
+Read [`AGENTS.md`](../AGENTS.md) and [`site/folders.json`](../site/folders.json) before suggesting or editing code.
 
-1. **Scope to one pillar:** Identify the owning pillar (`pillars/home/`, `pillars/learn/`, `pillars/create/`, `pillars/play/`, `pillars/chat/`) and read its `AGENTS.md`. Only edit `pillars/shared/` when 2+ pillars share the change.
+1. **Scope to one folder:** Identify the owning folder (`site/home/`, `site/atlas/`, `site/explore/`, `site/workshop/`, `site/games/`, `site/rooms/`) and read its `AGENTS.md`. Only edit `site/shared/` when 2+ folders share the change.
 2. **Prevent overrides:** Never overwrite unrelated files, delete existing features, or move `prototype/media/`, `prototype/i18n/`, or `prototype/games/godot/editor/`.
 3. **Plain words, readable alone:** Use whole English names (`closeButton`, `makeElement`)—never short forms (`btn`, `el`, `cfg`, `e`, `s`) and never bloated. A person must understand the code without asking an AI to explain it: if you would explain a name or trick in chat, rename it or add a one-line comment instead. `tools/check_names.py` checks names in the tests. Keep replies short and easy to skim for autistic/ADHD readers.
 4. **Verify before PR:** Run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build`. Never bypass required GitHub checks.

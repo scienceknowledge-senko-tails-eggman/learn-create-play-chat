@@ -1,8 +1,8 @@
 /*
- * Home Pillar — Free plan meter address
+ * Home — Free plan meter address
  * What it does: Tells visitors how much of the free GitHub and Vercel plans the site uses. Secret keys stay on the server; only rounded totals are sent.
  * Branch: main
- * Connects to: ./_plan-usage.mjs, pillars/home/usage-meter.js
+ * Connects to: ./_plan-usage.mjs, site/home/usage-meter.js
  */
 import {
   activeLimitMultiplier,

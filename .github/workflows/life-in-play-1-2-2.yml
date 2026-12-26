@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - pillars/home/index.html
+      - site/home/index.html
       - native/ios/Shared/AppLinks.swift
       - .github/workflows/life-in-play-1-2-2.yml
 
@@ -30,10 +30,11 @@ jobs:
           read_source() {
             gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GH_REPO/contents/$2?ref=$1"
           }
-          home=$(read_source "$AFTER" pillars/home/index.html)
+          home=$(read_source "$AFTER" site/home/index.html)
           links=$(read_source "$AFTER" native/ios/Shared/AppLinks.swift)
           [[ "$home" == *'atlas-entry'* && "$links" == *'https://life-in-play.vercel.app'* ]] || exit 0
-          previous_home=$(read_source "$BEFORE" pillars/home/index.html)
+          # The commit before the folders were renamed has no site/ folder.
+          previous_home=$(read_source "$BEFORE" site/home/index.html || true)
           previous_links=$(read_source "$BEFORE" native/ios/Shared/AppLinks.swift)
           if [[ "$previous_home" == *'atlas-entry'* && "$previous_links" == *'https://life-in-play.vercel.app'* ]]; then exit 0; fi
           tags=$(gh api "repos/$GH_REPO/tags?per_page=100" --jq '.[].name')

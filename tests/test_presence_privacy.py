@@ -214,7 +214,7 @@ class PresencePrivacyTests(unittest.TestCase):
         import re
         from pathlib import Path
 
-        chat = Path(__file__).resolve().parent.parent / "pillars/chat"
+        chat = Path(__file__).resolve().parent.parent / "site/rooms"
         source = (chat / "presence.js").read_text()
         every, recent = (int(re.search(rf"{name} = (\d+)", source).group(1))
                          for name in ("CHECK_IN_EVERY_MS", "RECENT_CHECK_IN_MS"))

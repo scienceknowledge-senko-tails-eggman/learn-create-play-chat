@@ -1,8 +1,8 @@
 """
-Create Pillar — Studio ideas
+Workshop — Studio ideas
 What it does: Turns a short description into a safe plan for a Studio scene with the chosen AI.
-Branch: pillar/create (merges to main)
-Connects to: helper_ai.py, pillars/create/studio-idea.js
+Branch: main
+Connects to: helper_ai.py, site/workshop/studio-idea.js
 """
 import json
 import math
@@ -12,7 +12,7 @@ from api_validation import ApiError
 from helper_ai import DIRECT_PROVIDERS, PROVIDERS, generate_with_provider, reply_slot
 from uploads import checked_text
 
-# These names match pillars/create/studio-idea.js, which builds the scene in the browser.
+# These names match site/workshop/studio-idea.js, which builds the scene in the browser.
 STYLES = ("natural", "cartoon", "retro", "pixel", "painting", "sketch", "neon", "dream")
 WORLDS = ("none", "technology", "robotics", "engineering", "math", "science", "farming", "autism", "adhd",
           "healthcare", "philosophy", "education", "color-vision", "hearing-access", "vision-access")

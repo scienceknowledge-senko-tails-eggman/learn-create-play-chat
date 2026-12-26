@@ -1,14 +1,14 @@
 /*
  * What it does: Exercises accessibility controls without starting physical sensors.
  * Branch: main
- * Connects to: pillars/shared/access-tools.js
+ * Connects to: site/shared/access-tools.js
  */
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-const source = readFileSync('pillars/shared/access-tools.js', 'utf8');
+const source = readFileSync('site/shared/access-tools.js', 'utf8');
 function setup() {
   const events = {};
   const buttons = [];

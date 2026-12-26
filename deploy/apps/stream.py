@@ -2,7 +2,7 @@
 
 What it does: starts a Linux desktop, Windows app or Android app, shares its
 screen over VNC on port 8080, and lets the owner install their own APK.
-Branch: pillar/create (merges to main)
+Branch: main
 Connects to: api/launch.mjs, android_session.py, android_input.py, deploy/vercel/computer.js
 """
 import asyncio

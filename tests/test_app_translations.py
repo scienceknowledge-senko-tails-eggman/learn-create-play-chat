@@ -41,7 +41,7 @@ class AppTranslationTests(unittest.TestCase):
                 self.assertEqual(catalog.get(source, found[language]), found[language], f"{language}: {source}")
 
     def test_website_only_asks_for_words_it_can_translate(self):
-        missing = words_in((ROOT / "pillars").rglob("*.js")) - SITE["es"].keys()
+        missing = words_in((ROOT / "site").rglob("*.js")) - SITE["es"].keys()
         # The name GitHub is the same in every language.
         self.assertEqual(missing - {"GitHub"}, set())
 
@@ -62,7 +62,7 @@ class AppTranslationTests(unittest.TestCase):
         self.assertEqual(messages - SITE["es"].keys(), set(), "Add these to prototype/i18n/*.json")
 
     def test_every_debugger_hint_is_translated(self):
-        create = ROOT / "pillars/create"
+        create = ROOT / "site/workshop"
         hints = set()
         for name in ("code-compiler.mjs", "python-worker.js"):
             # A hint in quotes, like 'Quality · Duplicate key in this object.'

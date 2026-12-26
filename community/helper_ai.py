@@ -1,8 +1,8 @@
 """
-Create Pillar — AI helper replies
+Workshop — AI helper replies
 What it does: Asks the chosen AI for a reply, without passing on room history or saving keys.
-Branch: pillar/create (merges to main)
-Connects to: server.py, media_studio.py, pillars/create/helper-ai.js
+Branch: main
+Connects to: server.py, media_studio.py, site/workshop/helper-ai.js
 """
 from contextlib import contextmanager
 from http.client import HTTPException

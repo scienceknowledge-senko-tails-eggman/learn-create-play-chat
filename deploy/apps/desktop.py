@@ -1,7 +1,7 @@
 """
-Create Pillar — Shared cloud desktop
+Workshop — Shared cloud desktop
 What it does: Opens Linux, Windows and Android windows on one shared Xfce desktop.
-Branch: pillar/create (merges to main)
+Branch: main
 Connects to: stream.py, android_session.py, android_input.py
 """
 import os

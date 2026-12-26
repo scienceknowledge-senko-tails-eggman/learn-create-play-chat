@@ -1,8 +1,8 @@
 """
-Learn Pillar — Notebooks and whiteboards
+Explore — Notebooks and whiteboards
 What it does: Saves shared notebooks and whiteboards, who may open them, and every edit in order.
-Branch: pillar/learn (merges to main)
-Connects to: sync_data.py, server.py, pillars/learn/study.js
+Branch: main
+Connects to: sync_data.py, server.py, site/explore/study.js
 """
 import hashlib
 import math

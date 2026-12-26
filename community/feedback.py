@@ -1,8 +1,8 @@
 """
-Home Pillar — Feedback
+Home — Feedback
 What it does: Uses GitHub Issues as the one public list of feedback for the site.
 Branch: main
-Connects to: server.py, pillars/home/feedback.js
+Connects to: server.py, site/home/feedback.js
 """
 from contextlib import closing
 from datetime import datetime, timezone

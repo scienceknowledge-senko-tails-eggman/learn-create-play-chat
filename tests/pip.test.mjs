@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readLook, drawPip, hats, outfits, size } from '../pillars/shared/pip-art.js';
+import { readLook, drawPip, hats, outfits, size } from '../site/shared/pip-art.js';
 
 test('Pip starts black and recovers from damaged or unsupported choices', () => {
   const defaults = readLook();

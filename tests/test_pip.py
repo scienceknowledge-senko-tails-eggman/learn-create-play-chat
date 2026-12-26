@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ElementTree
 ROOT = Path(__file__).resolve().parents[1]
 ANDROID = ROOT / 'native/android/app/src/main'
 APPLE = ROOT / 'native/ios'
-LEARN = ROOT / 'pillars/learn'
+LEARN = ROOT / 'site/explore'
 
 
 class PipDeviceTests(unittest.TestCase):

@@ -27,7 +27,7 @@ if (watchBuild) {
     layout.buildDirectory.set(layout.projectDirectory.dir("build/watch"))
     val watchAssets = tasks.register<Sync>("prepareWatchAssets") {
         from("../../ios/PipCompanion") { include("watch-pip-*.png") }
-        from("../../../pillars/learn") { include("lessons.json") }
+        from("../../../site/explore") { include("lessons.json") }
         into(layout.buildDirectory.dir("generated/watchAssets"))
     }
     tasks.named("preBuild").configure { dependsOn(watchAssets) }

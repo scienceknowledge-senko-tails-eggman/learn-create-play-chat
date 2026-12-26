@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "prototype"
-LESSONS = json.loads((ROOT / "pillars" / "learn" / "lessons.json").read_text(encoding="utf-8"))
+LESSONS = json.loads((ROOT / "site" / "explore" / "lessons.json").read_text(encoding="utf-8"))
 LOCALES = ("ar", "es", "fr", "hi", "pt", "zh")
 
 

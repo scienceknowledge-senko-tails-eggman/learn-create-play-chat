@@ -1,6 +1,6 @@
 /*
  * What it does: Prepares a reusable Linux desktop image on Vercel before visitors arrive.
- * Branch: pillar/create
+ * Branch: main
  * Connects to: deploy/apps/provision-desktop.sh and api/launch.mjs
  */
 import { Sandbox } from '@vercel/sandbox';

@@ -1,9 +1,9 @@
 # Windsurf Rules — Life in Play
 
-Read AGENTS.md and pillars/pillars.json before making changes.
+Read AGENTS.md and site/folders.json before making changes.
 
-1. Detect the owning pillar first (pillars/home, pillars/learn, pillars/create, pillars/play, pillars/chat) and read its AGENTS.md. Edit pillars/shared only when 2+ pillars share the change.
-2. Never override unrelated pillars, delete existing features, or move prototype/media, prototype/i18n, or prototype/games/godot/editor.
+1. Detect the owning folder first (site/home, site/atlas, site/explore, site/workshop, site/games, site/rooms) and read its AGENTS.md. Edit site/shared only when 2+ folders share the change.
+2. Never override unrelated folders, delete existing features, or move prototype/media, prototype/i18n, or prototype/games/godot/editor.
 3. Plain words, readable alone: use whole English names (closeButton, makeElement), never short forms (btn, el, cfg, e, s) and never bloated. A person must understand the code without asking an AI to explain it: if you would explain a name or trick in chat, rename it or add a one-line comment instead. tools/check_names.py checks names in the tests. Keep replies short for autistic/ADHD readers. See docs/STYLE_GUIDE.md.
 4. Run `node --test tests/*.mjs`, `PYTHONPATH=community python3 -m unittest discover -s tests`, and `npm run build` before opening a PR into main. Never bypass GitHub checks.
 5. AI changes need approval: credit yourself with a Co-Authored-By line in every commit. Never merge until the Community approval check passes (10 community members approve in Votes, or most of 3+ voters after 7 days; the owner is only a backup: a backup approval works while nobody has rejected the change, and the owner can pause a change for safety). Never edit the guardrail files to get around it. See AGENTS.md section 6.

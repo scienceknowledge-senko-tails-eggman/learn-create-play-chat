@@ -63,7 +63,7 @@ class PlainNamesTests(unittest.TestCase):
         self.assertEqual(found, {"np", "El", "cb", "opts", "e", "vals"})
 
     def test_every_ai_entry_file_points_to_the_name_check(self):
-        manifest = json.loads((ROOT / "pillars/pillars.json").read_text(encoding="utf-8"))
+        manifest = json.loads((ROOT / "site/folders.json").read_text(encoding="utf-8"))
         for relative_path in manifest["aiEntryFiles"]:
             if relative_path == ".aider.conf.yml":
                 continue  # Aider loads AGENTS.md and the style guide, which hold the rule.

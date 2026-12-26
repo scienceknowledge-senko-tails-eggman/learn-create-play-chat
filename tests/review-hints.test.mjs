@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { uploadApk } from '../deploy/vercel/apk-upload.js';
-import { COLUMNS, heldMoves } from '../pillars/play/games/block-battle-rules.js';
-import { Chess } from '../pillars/play/games/chess-engine.js';
-import { computerMove } from '../pillars/play/games/chess-ai.js';
-import { fadeTimes, writeWave } from '../pillars/create/studio-sound.js';
+import { COLUMNS, heldMoves } from '../site/games/games/block-battle-rules.js';
+import { Chess } from '../site/games/games/chess-engine.js';
+import { computerMove } from '../site/games/games/chess-ai.js';
+import { fadeTimes, writeWave } from '../site/workshop/studio-sound.js';
 
 test('held keys keep their cadence without replaying hours of moves', () => {
   assert.equal(heldMoves(undefined, 100, 45), null);
@@ -36,7 +36,7 @@ test('short audio fades meet at the midpoint and exports preserve stereo sample 
 });
 
 test('section counts keep icons and reuse badges, even when a visitor has two tabs', () => {
-  const source = readFileSync('pillars/chat/presence.js', 'utf8');
+  const source = readFileSync('site/rooms/presence.js', 'utf8');
   let badge;
   let summaries = 0;
   const link = { dataset: {}, href: 'https://example.org/', querySelector: () => badge,

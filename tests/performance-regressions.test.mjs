@@ -8,11 +8,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 
-const read = path => readFileSync(new URL('../pillars/' + path, import.meta.url), 'utf8');
+const read = path => readFileSync(new URL('../site/' + path, import.meta.url), 'utf8');
 const ignore = () => {};
 
 test('a burst of edits schedules one refresh and saves the last valid program on exit', () => {
-  const source = read('create/code-studio.js');
+  const source = read('workshop/code-studio.js');
   const events = {};
   const input = { addEventListener(name, listener) { events[name] = listener; } };
   let frames = 0;
@@ -40,7 +40,7 @@ test('a burst of edits schedules one refresh and saves the last valid program on
 });
 
 test('lesson sync includes local completions and retains remote progress when storage is blocked', async () => {
-  const source = read('learn/learning-progress.js');
+  const source = read('explore/learning-progress.js');
   let sent;
   const context = {
     navigator: { onLine: false }, window: { addEventListener: ignore, dispatchEvent: ignore },
@@ -75,7 +75,7 @@ test('stopping a camera drops an unfinished frame and prevents overlapping encod
     setInterval(callback) { tick = callback; }, clearInterval: ignore,
     FileReader: class { readAsDataURL() { this.result = 'data:image/jpeg;base64,AAAA'; this.onload(); } },
   };
-  const Room = runInNewContext(read('chat/voice.js').replace('export class VoiceRoom', 'class VoiceRoom') + '\nVoiceRoom', context);
+  const Room = runInNewContext(read('rooms/voice.js').replace('export class VoiceRoom', 'class VoiceRoom') + '\nVoiceRoom', context);
   const room = new Room(async path => { requests.push(path); return { camera: 1 }; }, { localCamera: ignore });
   await room.setCamera(true);
   const pending = tick();
@@ -88,7 +88,7 @@ test('stopping a camera drops an unfinished frame and prevents overlapping encod
 });
 
 test('check-ins send the device and privacy choice only when they are new', async () => {
-  const source = read('chat/presence.js');
+  const source = read('rooms/presence.js');
   const sent = [];
   let privacy = 'auto';
   let failNext = false;
@@ -115,7 +115,7 @@ test('check-ins send the device and privacy choice only when they are new', asyn
 });
 
 test('the player stops walking when a key is let go outside the page', () => {
-  const source = read('chat/commons.js');
+  const source = read('rooms/commons.js');
   const listeners = {};
   let focused = null;
   const context = {
@@ -141,7 +141,7 @@ test('the player stops walking when a key is let go outside the page', () => {
 });
 
 test('Room Hub visitors are counted while its 3D world is closed', () => {
-  const source = read('chat/presence.js');
+  const source = read('rooms/presence.js');
   let worldIsClosed = true;
   let checkIns = 0;
   let newVisits = 0;
@@ -178,7 +178,7 @@ function leaveCode(source) {
 }
 
 test('a suspended phone leaves immediately and reopens with a newer visit', async () => {
-  const source = read('chat/presence.js');
+  const source = read('rooms/presence.js');
   const events = {};
   const sent = [];
   const resumed = [];
@@ -214,7 +214,7 @@ test('a suspended phone leaves immediately and reopens with a newer visit', asyn
 });
 
 test('an app that is closing sends its own leave message and waits for the answer', async () => {
-  const source = read('chat/presence.js');
+  const source = read('rooms/presence.js');
   let answer;
   const sent = [];
   const context = {
@@ -237,7 +237,7 @@ test('an app that is closing sends its own leave message and waits for the answe
 });
 
 test('with reduced motion the 3D world is only drawn again after a change', () => {
-  const source = read('chat/commons.js');
+  const source = read('rooms/commons.js');
   let drawings = 0;
   const legs = [{ rotation: {} }, { rotation: {} }];
   const context = {
@@ -265,7 +265,7 @@ test('with reduced motion the 3D world is only drawn again after a change', () =
 });
 
 test('the online list keeps its buttons while it refreshes', () => {
-  const source = read('chat/presence.js');
+  const source = read('rooms/presence.js');
   const makeNode = tag => ({
     tag, children: [], dataset: {}, listeners: {},
     setAttribute: ignore, addEventListener: ignore,
@@ -302,7 +302,7 @@ test('the online list keeps its buttons while it refreshes', () => {
 });
 
 test('a voice room waits longer after each failed try', async () => {
-  const source = read('chat/voice.js');
+  const source = read('rooms/voice.js');
   const waits = [];
   const context = { setTimeout: (action, wait) => { waits.push(wait); } };
   runInNewContext(source.slice(source.indexOf('const POLL_MS')).replace('export class VoiceRoom', 'VoiceRoom = class'), context);
@@ -319,7 +319,7 @@ test('a voice room waits longer after each failed try', async () => {
 });
 
 test('drawing on the whiteboard does not repaint the finished marks', () => {
-  const source = read('create/board.js');
+  const source = read('workshop/board.js');
   let paintedMarks = 0;
   let boardOptions;
   const context = {

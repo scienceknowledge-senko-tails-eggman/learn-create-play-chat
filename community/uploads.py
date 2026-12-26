@@ -1,8 +1,8 @@
 """
-Learn Pillar — Shared posts
+Explore — Shared posts
 What it does: Saves the posts people share, and checks who may see each one every time.
-Branch: pillar/learn (merges to main)
-Connects to: discussion.py, server.py, pillars/create/media.js
+Branch: main
+Connects to: discussion.py, server.py, site/workshop/media.js
 """
 import base64
 import binascii
@@ -24,7 +24,7 @@ MAX_CONTENT = 200_000
 COVER_NAME = "cover.webp"
 DELETE_VOTES = 10
 PAGE_SIZE = 24
-# These match POST_KINDS in pillars/learn/post-format.js.
+# These match POST_KINDS in site/explore/post-format.js.
 KINDS = ("topic", "game", "animation", "video", "picture", "music", "book", "board", "article", "post")
 
 SCHEMA = """

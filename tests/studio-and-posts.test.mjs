@@ -1,7 +1,7 @@
 /*
  * Create and Learn — Studio, posts, games and shared editing tests
  * What it does: Checks the parts that must never lose or break somebody's work.
- * Branch: pillar/create
+ * Branch: main
  * Connects to: flat-site.mjs, post-format.js, studio-project.js, studio-idea.js, game-maker.js, composer-room.js
  */
 import assert from 'node:assert/strict';
@@ -21,7 +21,7 @@ test('old plain entries and new posts both open', async (context) => {
   assert.deepEqual(readPost('{"version":broken'), []);
   assert.deepEqual(blockFiles({ type: 'scene', project: { layers: [{ file: 'clip' }, {}] } }), ['clip']);
   for (const type of ['text', 'game', 'scene', 'book', 'board', 'quiz', 'file', 'youtube']) assert.ok(blockIsEmpty(newBlock(type)), type);
-  const lesson = JSON.parse(readFileSync('pillars/learn/lessons.json', 'utf8'))[0];
+  const lesson = JSON.parse(readFileSync('site/explore/lessons.json', 'utf8'))[0];
   assert.deepEqual(lessonAsPost(lesson).map((block) => block.type), ['world', 'text', 'quiz', 'text', 'quiz', 'text', 'quiz', 'youtube']);
 });
 

@@ -1,10 +1,10 @@
 /**
  * What it does: Runs Code Studio's syntax, security, quality, and performance checks on web sources.
- * Branch: pillar/create
- * Connects to: pillars/create/code-compiler.mjs, package.json
+ * Branch: main
+ * Connects to: site/workshop/code-compiler.mjs, package.json
  */
 import { globSync, readFileSync } from 'node:fs';
-import { checkPage, checkStyles, compileScript } from '../pillars/create/code-compiler.mjs';
+import { checkPage, checkStyles, compileScript } from '../site/workshop/code-compiler.mjs';
 
 function inspectWeb(path, source) {
   if (path.endsWith('.css')) return checkStyles(source);
@@ -32,7 +32,7 @@ function recordNotice(path, notice) {
   console.log(path + ':' + (notice.line || 1), notice.text);
 }
 
-const webRoots = ['pillars', 'deploy/vercel', 'api', 'tools'];
+const webRoots = ['site', 'deploy/vercel', 'api', 'tools'];
 for (const root of webRoots) {
   for (const path of globSync(root + '/**/*.{js,mjs,css,html}')) {
     checked++;

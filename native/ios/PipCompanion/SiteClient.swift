@@ -22,7 +22,7 @@ struct Session: Decodable {
 struct Device: Decodable {
     let os: String
 
-    /// The same names that the site shows (see pillars/shared/device-badge.js).
+    /// The same names that the site shows (see site/shared/device-badge.js).
     var label: String {
         ["windows": "Windows", "macos": "macOS", "linux": "Linux", "ios": "iOS", "android": "Android",
          "watchos": "Apple Watch", "tvos": "Apple TV", "wearos": "Wear OS", "cli": "CLI"][os] ?? t("Device")

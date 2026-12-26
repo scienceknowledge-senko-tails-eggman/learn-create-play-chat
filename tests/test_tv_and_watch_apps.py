@@ -35,7 +35,7 @@ class TvAndWatchAppTests(unittest.TestCase):
 
     def test_chat_reads_as_many_messages_as_the_server_sends(self):
         limit = server.MESSAGES_PER_PAGE
-        self.assertIn(f"MESSAGES_PER_PAGE = {limit};", (ROOT / "pillars/chat/community.js").read_text())
+        self.assertIn(f"MESSAGES_PER_PAGE = {limit};", (ROOT / "site/rooms/community.js").read_text())
         self.assertIn(f"messagesPerAnswer = {limit}", APPS["Apple"])
         self.assertIn(f"MESSAGES_PER_ANSWER = {limit}", APPS["Wear OS"])
 
@@ -64,7 +64,7 @@ class TvAndWatchAppTests(unittest.TestCase):
         self.assertIn("saveFile(name, ", source)
 
     def test_new_devices_have_their_own_name_in_the_roster(self):
-        badge = (ROOT / "pillars/shared/device-badge.js").read_text()
+        badge = (ROOT / "site/shared/device-badge.js").read_text()
         db = sqlite3.connect(":memory:")
         db.row_factory = sqlite3.Row
         for script in (server.SCHEMA, people.SCHEMA):

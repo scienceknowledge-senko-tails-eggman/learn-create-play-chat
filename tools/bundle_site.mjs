@@ -30,8 +30,8 @@ const findSiteFiles = {
       const source = LIVE_SCRIPTS[name] || PACKED_LIBRARIES[name];
       if (source) return { path: resolve(source) };
       if (name.startsWith('vendor/')) return { path: '/' + name, external: true };
-      // deploy/vercel/ reads pillar files, which the build has already copied to the top of dist/.
-      if (path.startsWith('../../pillars/')) return { path: resolve('dist', basename(path)) };
+      // deploy/vercel/ reads site files, which the build has already copied to the top of dist/.
+      if (path.startsWith('../../site/')) return { path: resolve('dist', basename(path)) };
       return undefined;
     });
   },
@@ -120,7 +120,7 @@ async function bundleSharedStyles() {
   await removePackedSources(metafile);
 }
 
-/** The packed files replace these copies in dist/. The real source stays in pillars/. */
+/** The packed files replace these copies in dist/. The real source stays in site/. */
 async function removePackedSources({ inputs, outputs }) {
   const packed = Object.keys(inputs).filter(file => file.startsWith('dist/') && !outputs[file]);
   await Promise.all(packed.map(file => rm(file)));
@@ -128,7 +128,7 @@ async function removePackedSources({ inputs, outputs }) {
 
 export async function bundleSite() {
   await Promise.all([bundleScripts(), bundleSharedStyles(), build({
-    entryPoints: ['pillars/create/compiler-worker.js'],
+    entryPoints: ['site/workshop/compiler-worker.js'],
     outfile: 'dist/compiler-worker.js',
     bundle: true,
     minify: true,

@@ -2,15 +2,15 @@
  * Shared Core — Work together room
  * What it does: Runs the private room on every page: invites, microphone, screen sharing, pointers, and shared editing or play.
  * Branch: main
- * Connects to: ./activity-controls.js, pillars/shared/activity-loader.js, community/hosted_voice.py
+ * Connects to: ./activity-controls.js, site/shared/activity-loader.js, community/hosted_voice.py
  */
 import { AudioPresets, Room, RoomEvent, Track } from 'livekit-client';
 import * as Y from 'yjs';
-import { request } from '../../pillars/shared/api.js';
-import { localizeStatic, t } from '../../pillars/shared/i18n.js';
-import { openThemes, updateRoomTheme, validTheme } from '../../pillars/shared/theme.js';
-import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../pillars/home/homepage-customizer.js';
-import { buildPublicDeviceBadge, createDeviceBadge, sanitizeIncomingDevice } from '../../pillars/shared/device-badge.js';
+import { request } from '../../site/shared/api.js';
+import { localizeStatic, t } from '../../site/shared/i18n.js';
+import { openThemes, updateRoomTheme, validTheme } from '../../site/shared/theme.js';
+import { openHomepageCustomizer, updateRoomHomepage, validHomepageConfig } from '../../site/home/homepage-customizer.js';
+import { buildPublicDeviceBadge, createDeviceBadge, sanitizeIncomingDevice } from '../../site/shared/device-badge.js';
 import { hostControls, describeControls, applyControl, renderControls, directionalControls } from './activity-controls.js';
 
 const root = document.querySelector('main');
@@ -18,13 +18,13 @@ const invite = new URL(location.href).searchParams.get('together');
 const page = location.pathname.endsWith('/index.html')
   ? location.pathname.slice(0, -'index.html'.length) : location.pathname;
 const computer = page === '/computer.html' ? (await import('./computer.js')).computer : null;
-const music = page === '/music.html' ? (await import('../../pillars/chat/music-room.js')).musicRoom : null;
-const code = page === '/terminal.html' ? (await import('../../pillars/create/code-studio.js')).codeStudio : null;
-const post = page === '/media.html' ? (await import('../../pillars/create/composer-room.js')).postRoom : null;
+const music = page === '/music.html' ? (await import('../../site/rooms/music-room.js')).musicRoom : null;
+const code = page === '/terminal.html' ? (await import('../../site/workshop/code-studio.js')).codeStudio : null;
+const post = page === '/media.html' ? (await import('../../site/workshop/composer-room.js')).postRoom : null;
 // Online games. They share this room, and each one only reads packets that start with its own prefix.
 const gameRooms = page === '/games.html' ? [
-  (await import('../../pillars/play/block-battle-room.js')).blockBattleRoom,
-  (await import('../../pillars/play/color-clash-room.js')).colorClashRoom,
+  (await import('../../site/games/block-battle-room.js')).blockBattleRoom,
+  (await import('../../site/games/color-clash-room.js')).colorClashRoom,
 ] : [];
 const GAME_CAPACITY = 8;
 const topic = 'lcpc-activity-v1';

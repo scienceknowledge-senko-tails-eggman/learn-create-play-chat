@@ -1,8 +1,8 @@
 """
-Learn Pillar — Offline work
+Explore — Offline work
 What it does: Saves edits made offline exactly once, and remembers finished lessons.
-Branch: pillar/learn (merges to main)
-Connects to: practice.py, study.py, pillars/shared/offline-sync.js
+Branch: main
+Connects to: practice.py, study.py, site/shared/offline-sync.js
 """
 
 import hashlib

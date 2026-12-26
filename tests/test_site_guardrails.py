@@ -63,7 +63,7 @@ def best_text_contrast(hex_color):
 class SiteGuardrailTests(unittest.TestCase):
     def test_markdown_docs_have_no_broken_relative_links(self):
         docs = sorted(
-            [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "pillars").glob("*/*.md")]
+            [*ROOT.glob("*.md"), *(ROOT / "docs").glob("*.md"), *(ROOT / "site").glob("*/*.md")]
         )
         broken = []
         for path in docs:
@@ -81,7 +81,7 @@ class SiteGuardrailTests(unittest.TestCase):
         # Checking only one setting made 3D scenes keep moving after "Motion: Off".
         sets_the_preference = {"motion.js", "accessibility.js", "boot-appearance.js", "custom-look.js", "workspace.js"}
         own_checks = []
-        for path in sorted((ROOT / "pillars").rglob("*.js")):
+        for path in sorted((ROOT / "site").rglob("*.js")):
             if path.name in sets_the_preference or "chess-engine" in path.name:
                 continue
             text = path.read_text(encoding="utf-8")
@@ -91,7 +91,7 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_html_buttons_always_declare_type(self):
         missing = []
-        for html in sorted((ROOT / "pillars").rglob("*.html")):
+        for html in sorted((ROOT / "site").rglob("*.html")):
             text = html.read_text(encoding="utf-8")
             for tag in re.findall(r"<button\b[^>]*>", text):
                 if "type=" not in tag:
@@ -100,7 +100,7 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_external_target_blank_links_include_noopener(self):
         unsafe = []
-        for path in sorted((ROOT / "pillars").rglob("*.html")):
+        for path in sorted((ROOT / "site").rglob("*.html")):
             text = path.read_text(encoding="utf-8")
             for tag in re.findall(r"<a\b[^>]*target=\"_blank\"[^>]*>", text):
                 if "noopener" not in tag:
@@ -109,7 +109,7 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_no_translated_strings_interpolated_into_inner_html(self):
         risky = []
-        for path in sorted((ROOT / "pillars").rglob("*.js")):
+        for path in sorted((ROOT / "site").rglob("*.js")):
             text = path.read_text(encoding="utf-8")
             for match in re.finditer(r"\.innerHTML\s*=\s*`([^`]*)`", text, flags=re.S):
                 if "${t(" in match.group(1):
@@ -151,7 +151,7 @@ class SiteGuardrailTests(unittest.TestCase):
         self.assertGreater(get_decl, 0)
         self.assertLess(get_decl, first_get_call, "const get must be declared before its first call")
 
-        community_html = (ROOT / "pillars" / "chat" / "community.html").read_text(encoding="utf-8")
+        community_html = (ROOT / "site" / "rooms" / "community.html").read_text(encoding="utf-8")
         self.assertIn('id="work-together"', community_html)
         self.assertIn("data-activity-launch", community_html)
 
@@ -181,7 +181,7 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertEqual(missing, [], f"vercel.json CSP for {route_source} is missing frame-src hosts: {missing}")
 
     def test_hidden_home_picture_is_not_downloaded_early(self):
-        page = (ROOT / "pillars" / "home" / "island.html").read_text(encoding="utf-8")
+        page = (ROOT / "site" / "home" / "island.html").read_text(encoding="utf-8")
         picture = re.search(r'<img[^>]*id="hero-image"[^>]*>', page).group(0)
         self.assertIn('loading="lazy"', picture)
         self.assertNotIn("fetchpriority", picture)
@@ -195,7 +195,7 @@ class SiteGuardrailTests(unittest.TestCase):
             red, green, blue = (value / 12.92 if value <= 0.04045 else ((value + 0.055) / 1.055) ** 2.4 for value in channels)
             return 0.2126 * red + 0.7152 * green + 0.0722 * blue
 
-        styles = (ROOT / "pillars" / "create" / "code-studio.css").read_text(encoding="utf-8")
+        styles = (ROOT / "site" / "workshop" / "code-studio.css").read_text(encoding="utf-8")
         hard_to_read = []
         # Every block of rules that sets its own background for the code page.
         for block in re.findall(r"\{([^}]*--code-background: #[^}]*)\}", styles):
@@ -210,7 +210,7 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_css_animations_respect_reduced_motion(self):
         missing = []
-        for stylesheet in sorted((ROOT / "pillars").rglob("*.css")):
+        for stylesheet in sorted((ROOT / "site").rglob("*.css")):
             text = stylesheet.read_text(encoding="utf-8")
             if "@keyframes" in text and "prefers-reduced-motion" not in text:
                 missing.append(str(stylesheet.relative_to(ROOT)))
@@ -218,7 +218,7 @@ class SiteGuardrailTests(unittest.TestCase):
 
     def test_html_has_no_duplicate_ids_and_valid_accessibility_markup(self):
         problems = []
-        for page in sorted((ROOT / "pillars").rglob("*.html")):
+        for page in sorted((ROOT / "site").rglob("*.html")):
             relative = str(page.relative_to(ROOT))
             text = page.read_text(encoding="utf-8")
             # Match every id="..." attribute to detect duplicate IDs on the same page.
@@ -240,7 +240,7 @@ class SiteGuardrailTests(unittest.TestCase):
         self.assertEqual(problems, [], f"HTML accessibility issues found: {problems}")
 
     def test_wallpaper_layer_keeps_top_level_landmarks_above_background(self):
-        custom_look = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        custom_look = (ROOT / "site" / "shared" / "custom-look.css").read_text(encoding="utf-8")
         # Match the z-index: 1 landmark elevation block above .site-wallpaper-layer.
         match = re.search(
             r'html\[data-site-wallpaper\]:not\(\[data-site-wallpaper="none"\]\):not\(\[data-high-contrast\]\)\s*:is\(([^)]+)\)',
@@ -253,7 +253,7 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertIn(landmark, elevated)
 
     def test_dark_themes_cover_interactive_cards_and_buttons(self):
-        theme_css = (ROOT / "pillars" / "shared" / "theme.css").read_text(encoding="utf-8")
+        theme_css = (ROOT / "site" / "shared" / "theme.css").read_text(encoding="utf-8")
         for selector in (
             ".vote-btn",
             ".download-link",
@@ -265,16 +265,16 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertIn(selector, theme_css, f"Dark theme surface/button rule missing for {selector}")
 
     def test_error_status_styles_stay_readable_in_dark_themes(self):
-        feedback_css = (ROOT / "pillars" / "home" / "feedback.css").read_text(encoding="utf-8")
+        feedback_css = (ROOT / "site" / "home" / "feedback.css").read_text(encoding="utf-8")
         # An ID selector with a hardcoded dark red beats theme.css and makes error text unreadable in dark themes.
         self.assertNotIn("#submit-status[data-error]", feedback_css)
         self.assertNotIn("#list-status[data-error]", feedback_css)
-        theme_css = (ROOT / "pillars" / "shared" / "theme.css").read_text(encoding="utf-8")
+        theme_css = (ROOT / "site" / "shared" / "theme.css").read_text(encoding="utf-8")
         for selector in (".tool-status[data-error]", ".session-status.session-error"):
             self.assertIn(selector, theme_css, f"Dark theme error color missing for {selector}")
 
     def test_tool_form_input_styles_do_not_style_checkboxes_or_radios(self):
-        language_tools_css = (ROOT / "pillars" / "learn" / "language-tools.css").read_text(encoding="utf-8")
+        language_tools_css = (ROOT / "site" / "explore" / "language-tools.css").read_text(encoding="utf-8")
         self.assertNotIn(".tool-form :is(input, select)", language_tools_css)
         self.assertNotIn(".tool-card input,", language_tools_css)
         # :where() keeps the old selector weight, so page-specific input styles are not overridden.
@@ -287,7 +287,7 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertIn("AbortSignal.timeout", source, f"api/{api_file} must set an upstream fetch timeout")
 
     def test_books_lesson_fetch_checks_response_ok(self):
-        books_source = (ROOT / "pillars" / "learn" / "books.js").read_text(encoding="utf-8")
+        books_source = (ROOT / "site" / "explore" / "books.js").read_text(encoding="utf-8")
         self.assertIn("if (!response.ok)", books_source)
 
     def test_github_workflows_keep_checkout_and_storage_optimizations(self):
@@ -326,24 +326,24 @@ class SiteGuardrailTests(unittest.TestCase):
     def test_retro_arcade_skin_and_themes_stay_synced_and_accessible(self):
         arcade_themes = ("arcade-night", "pixel-day", "handheld-green", "crt-synth")
         for relative_path in (
-            "pillars/shared/boot-appearance.js",
-            "pillars/shared/theme.js",
-            "pillars/shared/workspace.js",
-            "pillars/shared/theme.css",
+            "site/shared/boot-appearance.js",
+            "site/shared/theme.js",
+            "site/shared/workspace.js",
+            "site/shared/theme.css",
         ):
             text = (ROOT / relative_path).read_text(encoding="utf-8")
             for theme_id in arcade_themes:
                 self.assertIn(theme_id, text, f"{relative_path} is missing arcade theme {theme_id}")
-        custom_look_js = (ROOT / "pillars" / "shared" / "custom-look.js").read_text(encoding="utf-8")
+        custom_look_js = (ROOT / "site" / "shared" / "custom-look.js").read_text(encoding="utf-8")
         self.assertIn("{ id: 'arcade', name: 'Retro Arcade'", custom_look_js)
-        custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        custom_look_css = (ROOT / "site" / "shared" / "custom-look.css").read_text(encoding="utf-8")
         self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast])', custom_look_css)
         self.assertIn('html[data-site-skin="arcade"]:not([data-high-contrast]):not([data-readable-font])', custom_look_css)
         self.assertIn('html[data-site-skin="arcade"]:is([data-reduced-motion], [data-site-motion="off"])', custom_look_css)
 
     def test_game_world_is_the_starting_look_everywhere(self):
-        custom_look_js = (ROOT / "pillars" / "shared" / "custom-look.js").read_text(encoding="utf-8")
-        boot_script = (ROOT / "pillars" / "shared" / "boot-appearance.js").read_text(encoding="utf-8")
+        custom_look_js = (ROOT / "site" / "shared" / "custom-look.js").read_text(encoding="utf-8")
+        boot_script = (ROOT / "site" / "shared" / "boot-appearance.js").read_text(encoding="utf-8")
         self.assertIn("wallpaper: 'living',\n  skin: 'world',", custom_look_js)
         self.assertIn("customLook.wallpaper : 'living';", boot_script)
         self.assertIn("customLook.skin : 'world';", boot_script)
@@ -355,18 +355,18 @@ class SiteGuardrailTests(unittest.TestCase):
                 self.assertIn(f"'{choice}'", boot_script, f"boot-appearance.js does not know {choice}")
 
     def test_every_page_has_its_area_places_and_real_icons(self):
-        icons = set(re.findall(r'<symbol id="([a-z]+)"', (ROOT / "pillars" / "shared" / "game-icons.svg").read_text(encoding="utf-8")))
+        icons = set(re.findall(r'<symbol id="([a-z]+)"', (ROOT / "site" / "shared" / "game-icons.svg").read_text(encoding="utf-8")))
         for name in build_hosted_assets.PUBLIC_PAGES:
             if "/" in name:
                 continue
             with self.subTest(page=name):
                 page = build_hosted_assets.render_vercel(name)
-                self.assertRegex(page, r'<html data-area="(home|learn|create|play|chat)"')
+                self.assertRegex(page, r'<html data-area="(home|atlas|explore|workshop|games|rooms)"')
                 self.assertEqual(page.count('id="world-map"'), 1 if name == "island.html" else 0)
                 self.assertLessEqual(set(re.findall(r"game-icons\.svg#([a-z]+)", page)), icons)
 
     def test_white_words_stay_readable_on_every_area_colour(self):
-        game_look = (ROOT / "pillars" / "shared" / "game-look.css").read_text(encoding="utf-8")
+        game_look = (ROOT / "site" / "shared" / "game-look.css").read_text(encoding="utf-8")
         area_colours = re.findall(r"--area: (#[0-9a-f]{6});", game_look)
         self.assertEqual(len(area_colours), 5)
         for colour in area_colours:
@@ -376,14 +376,14 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertGreaterEqual(1.05 / (luminance + 0.05), 4.5, f"white on {colour} would be hard to read")
 
     def test_theme_preset_copies_match_everywhere(self):
-        theme_script = theme_presets_in("pillars/shared/theme.js", "const presets = {")
-        boot_script = theme_presets_in("pillars/shared/boot-appearance.js", "const PRESETS = {")
+        theme_script = theme_presets_in("site/shared/theme.js", "const presets = {")
+        boot_script = theme_presets_in("site/shared/boot-appearance.js", "const PRESETS = {")
         self.assertEqual(boot_script, theme_script, "boot-appearance.js colors must match theme.js")
-        workspace = (ROOT / "pillars" / "shared" / "workspace.js").read_text(encoding="utf-8")
+        workspace = (ROOT / "site" / "shared" / "workspace.js").read_text(encoding="utf-8")
         # Match each Look Studio swatch: its id, group, and color list.
         swatches = re.findall(r"\{ id: '([a-z0-9-]+)', group: '([^']+)', .*?colors: \[([^\]]+)\] \}", workspace)
         self.assertEqual([swatch[0] for swatch in swatches], list(theme_script), "Look Studio must list every preset in order")
-        theme_source = (ROOT / "pillars" / "shared" / "theme.js").read_text(encoding="utf-8")
+        theme_source = (ROOT / "site" / "shared" / "theme.js").read_text(encoding="utf-8")
         for theme_id, group, color_list in swatches:
             colors = theme_script[theme_id]
             expected = [colors["canvas"], colors["surface"], colors["accent"]] + ([colors["secondary"]] if "secondary" in colors else [])
@@ -391,7 +391,7 @@ class SiteGuardrailTests(unittest.TestCase):
             self.assertIn(f"group: '{group}'", theme_source)
 
     def test_game_console_and_hero_themes_exist_and_stay_readable(self):
-        presets = theme_presets_in("pillars/shared/theme.js", "const presets = {")
+        presets = theme_presets_in("site/shared/theme.js", "const presets = {")
         game_themes = (
             "ps1", "ps2", "ps3", "ps4", "ps5", "xbox", "xbox-360", "xbox-one", "xbox-series",
             "gamecube", "wii", "wii-u", "switch", "genesis", "saturn", "dreamcast",
@@ -405,14 +405,14 @@ class SiteGuardrailTests(unittest.TestCase):
                 self.assertGreaterEqual(best_text_contrast(colors[color_name]), 4.5, f"{theme_id} {color_name} text would be hard to read")
 
     def test_arcade_top_bar_keeps_names_short_and_current_page_readable(self):
-        custom_look_css = (ROOT / "pillars" / "shared" / "custom-look.css").read_text(encoding="utf-8")
-        space_css = (ROOT / "pillars" / "shared" / "space.css").read_text(encoding="utf-8")
+        custom_look_css = (ROOT / "site" / "shared" / "custom-look.css").read_text(encoding="utf-8")
+        space_css = (ROOT / "site" / "shared" / "space.css").read_text(encoding="utf-8")
         name_rule = re.search(r'\.space-tab-name > span \{([^}]*)\}', space_css).group(1)
         self.assertIn("text-overflow: ellipsis", name_rule, "a long name must shrink instead of covering the buttons")
         self.assertIn('.workspace-control:not([aria-current="page"])', custom_look_css)
 
     def test_downloads_page_hides_raw_browser_errors(self):
-        downloads = (ROOT / "pillars" / "home" / "downloads.js").read_text(encoding="utf-8")
+        downloads = (ROOT / "site" / "home" / "downloads.js").read_text(encoding="utf-8")
         self.assertNotIn("error?.message ||", downloads)
         self.assertIn("serverError ||", downloads)
 

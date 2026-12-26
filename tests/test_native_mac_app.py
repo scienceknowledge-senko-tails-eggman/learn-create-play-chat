@@ -61,7 +61,7 @@ class NativeMacAppTests(unittest.TestCase):
         self.assertIn("NSMicrophoneUsageDescription", info)
 
     def test_apple_apps_wait_for_the_leave_message_before_closing(self):
-        self.assertIn("window.lcpcLeavePage = async", read("pillars/chat/presence.js"))
+        self.assertIn("window.lcpcLeavePage = async", read("site/rooms/presence.js"))
         self.assertIn("window.lcpcLeavePage?.()", read("native/ios/Shared/AppLinks.swift"))
         mac_app = read("native/ios/Mac/MacApp.swift")
         self.assertIn("AppLinks.leavePageScript", mac_app)
