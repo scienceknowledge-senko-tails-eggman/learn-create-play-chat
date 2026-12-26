@@ -16,6 +16,13 @@ const { createUpdater } = require('./updater.cjs');
 const { togglePip } = require('./pip.cjs');
 const { loadTranslations, offlineWords, t } = require('./translations.cjs');
 
+// Keep existing desktop sessions and settings when the product name changes.
+const previousProfile = path.join(app.getPath('appData'), 'Learn Create Play Chat');
+if (fs.existsSync(previousProfile)) {
+  app.setPath('userData', previousProfile);
+  app.setPath('sessionData', previousProfile);
+}
+
 function loadConfig() {
   const candidates = [
     path.join(process.resourcesPath || '', 'app-config.json'),
@@ -31,7 +38,7 @@ function loadConfig() {
     }
   }
   return {
-    name: 'Learn Create Play Chat',
+    name: 'Life in Play',
     siteUrl: 'https://life-in-play.vercel.app',
     downloadsApiPath: '/downloads/latest',
   };
@@ -398,7 +405,7 @@ function createWindow() {
     height: 840,
     minWidth: 420,
     minHeight: 560,
-    title: config.name || 'Learn Create Play Chat',
+    title: config.name || 'Life in Play',
     backgroundColor: '#f8f6fc',
     autoHideMenuBar: false,
     webPreferences: {

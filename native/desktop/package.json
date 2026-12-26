@@ -1,10 +1,10 @@
 {
   "name": "learn-create-play-chat-desktop",
-  "productName": "Learn Create Play Chat",
+  "productName": "Life in Play",
   "version": "1.0.4",
-  "description": "Native desktop app for Learn Create Play Chat synced with the main site and GitHub Releases auto-updater.",
+  "description": "Native desktop app for Life in Play synced with the main site and GitHub Releases auto-updater.",
   "homepage": "https://life-in-play.vercel.app",
-  "author": "Learn Create Play Chat",
+  "author": "Life in Play",
   "desktopName": "learn-create-play-chat.desktop",
   "main": "src/main.cjs",
   "private": true,

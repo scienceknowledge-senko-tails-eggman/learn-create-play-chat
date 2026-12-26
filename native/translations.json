@@ -527,13 +527,13 @@
     "pt": "Atualização disponível (v{version})",
     "zh": "有可用更新（v{version}）"
   },
-  "Learn Create Play Chat v{version} is ready to install.": {
-    "ar": "الإصدار v{version} من Learn Create Play Chat جاهز للتثبيت.",
-    "es": "Learn Create Play Chat v{version} está lista para instalar.",
-    "fr": "Learn Create Play Chat v{version} est prête à être installée.",
-    "hi": "Learn Create Play Chat v{version} इंस्टॉल के लिए तैयार है।",
-    "pt": "Learn Create Play Chat v{version} está pronto para instalar.",
-    "zh": "Learn Create Play Chat v{version} 可以安装了。"
+  "Life in Play v{version} is ready to install.": {
+    "ar": "الإصدار v{version} من Life in Play جاهز للتثبيت.",
+    "es": "Life in Play v{version} está lista para instalar.",
+    "fr": "Life in Play v{version} est prête à être installée.",
+    "hi": "Life in Play v{version} इंस्टॉल के लिए तैयार है।",
+    "pt": "Life in Play v{version} está pronto para instalar.",
+    "zh": "Life in Play v{version} 可以安装了。"
   },
   "You are running v{version}.": {
     "ar": "أنت تستخدم الإصدار v{version}.",
@@ -575,13 +575,13 @@
     "pt": "Abra a página de downloads para obter a nova versão.",
     "zh": "打开下载页面获取新版本。"
   },
-  "Move Learn Create Play Chat into your Applications folder first, then check again.": {
-    "ar": "انقل Learn Create Play Chat إلى مجلد التطبيقات أولًا، ثم تحقق مرة أخرى.",
-    "es": "Primero mueve Learn Create Play Chat a la carpeta Aplicaciones y vuelve a buscar.",
-    "fr": "Placez d’abord Learn Create Play Chat dans le dossier Applications, puis vérifiez à nouveau.",
-    "hi": "पहले Learn Create Play Chat को Applications फ़ोल्डर में ले जाएँ, फिर दोबारा जाँचें।",
-    "pt": "Primeiro mova o Learn Create Play Chat para a pasta Aplicativos e verifique de novo.",
-    "zh": "请先把 Learn Create Play Chat 移到“应用程序”文件夹，然后再检查。"
+  "Move Life in Play into your Applications folder first, then check again.": {
+    "ar": "انقل Life in Play إلى مجلد التطبيقات أولًا، ثم تحقق مرة أخرى.",
+    "es": "Primero mueve Life in Play a la carpeta Aplicaciones y vuelve a buscar.",
+    "fr": "Placez d’abord Life in Play dans le dossier Applications, puis vérifiez à nouveau.",
+    "hi": "पहले Life in Play को Applications फ़ोल्डर में ले जाएँ, फिर दोबारा जाँचें।",
+    "pt": "Primeiro mova o Life in Play para a pasta Aplicativos e verifique de novo.",
+    "zh": "请先把 Life in Play 移到“应用程序”文件夹，然后再检查。"
   },
   "Install and restart": {
     "ar": "تثبيت وإعادة تشغيل",

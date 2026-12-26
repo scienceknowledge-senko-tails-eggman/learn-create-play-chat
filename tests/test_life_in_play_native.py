@@ -23,3 +23,21 @@ class NativeLaunchTest(unittest.TestCase):
         for source in Path("native").rglob("*"):
             if source.is_file() and not {"node_modules", ".gradle", "dist"}.intersection(source.parts):
                 self.assertNotIn(b"learn-create-play-chat.vercel.app", source.read_bytes(), str(source))
+
+    def test_device_and_installer_names(self):
+        name = "Life in Play"
+        desktop = json.loads(Path("native/desktop/package.json").read_text())
+        self.assertEqual(desktop["productName"], name)
+        builder = Path("native/desktop/electron-builder.yml").read_text()
+        for field in ("productName", "shortcutName", "uninstallDisplayName"):
+            self.assertIn(f"{field}: {name}\n", builder)
+        android = Path("native/android/app/src")
+        self.assertIn(f'android:label="{name}"', (android / "watch/AndroidManifest.xml").read_text())
+        self.assertIn(f'<string name="app_name">{name}</string>', (android / "main/res/values/strings.xml").read_text())
+        project = Path("native/ios/project.yml").read_text()
+        self.assertEqual(project.count(f"CFBundleDisplayName: {name}\n"), 4)
+        self.assertIn(f"PRODUCT_NAME: {name}\n", project)
+        workflow = Path(".github/workflows/release-apps.yml").read_text()
+        self.assertIn(f"Release/{name}.app", workflow)
+        self.assertIn("Life in Play - win-arm64.exe", workflow)
+        self.assertIn("/LCPC-win-arm64.exe", workflow)
