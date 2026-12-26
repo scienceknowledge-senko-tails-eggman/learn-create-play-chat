@@ -1,4 +1,4 @@
-"""Every PR description says which pillar it changed and that AGENTS.md was followed."""
+"""Every PR description says which folder it changed and that AGENTS.md was followed."""
 import pathlib
 import sys
 import time
@@ -29,14 +29,19 @@ class PullRequestDescriptionTests(unittest.TestCase):
         self.assertEqual(len(check.problems_with("Fixed the layout. All tests passed.")), 2)
         self.assertEqual(len(check.problems_with(None)), 2)
 
+    def test_the_old_and_the_new_heading_both_work(self):
+        old = filled_in(TEMPLATE).replace(check.FOLDER_HEADING, check.OLD_FOLDER_HEADING)
+        new = old.replace(check.OLD_FOLDER_HEADING, check.FOLDER_HEADING)
+        self.assertEqual([check.problems_with(old), check.problems_with(new)], [[], []])
+
     def test_ticking_a_box_in_the_wrong_section_does_not_count(self):
         description = TEMPLATE.replace("- [ ] Read `AGENTS.md`", "- [x] Read `AGENTS.md`").replace(
             "- [ ] Verified locally", "- [x] Verified locally")
-        self.assertEqual(check.problems_with(description), ["Tick at least one pillar, like - [x] Home."])
+        self.assertEqual(check.problems_with(description), ["Tick at least one folder, like - [x] Home."])
 
     def test_a_huge_empty_description_is_read_quickly(self):
         started = time.perf_counter()
-        check.problems_with(f"{check.PILLAR_HEADING}{chr(10) * 60000}{check.GUIDELINES_HEADING}{chr(10) * 60000}")
+        check.problems_with(f"{check.FOLDER_HEADING}{chr(10) * 60000}{check.GUIDELINES_HEADING}{chr(10) * 60000}")
         self.assertLess(time.perf_counter() - started, 2)
 
     def test_workflow_runs_the_check_without_pasting_the_description_into_a_script(self):
