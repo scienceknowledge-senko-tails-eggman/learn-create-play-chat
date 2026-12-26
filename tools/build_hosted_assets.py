@@ -29,7 +29,7 @@ TOOLS = {
     "media.html": ("Create", "Make a game, 3D book, whiteboard, animation, video, picture, music, or article in one place, alone or together."),
     "uploads.html": ("Languages & Religion", "Practice seven languages and explore the world religion library in one place."),
     "religion.html": ("Religion library", "Explore world religions and read passages in the scripture reader."),
-    "themes.html": ("Theme Library", "Preview, save, and share personal themes for Learn Create Play Chat."),
+    "themes.html": ("Theme Library", "Preview, save, and share personal themes for Life in Play."),
     "task.html": ("AI task helper", "Find one manageable step for a daily task with an AI helper and your choice of provider."),
     "terminal.html": ("Code, Terminal & AI", "Write and run Python, JavaScript, or web pages, use the terminal, and ask the AI, alone or live with friends."),
     "downloads.html": ("Apps", "Download native apps for Windows, macOS, Linux, Android, and iOS (x64 and ARM64) directly from this site."),
@@ -37,7 +37,7 @@ TOOLS = {
     "computer.html": ("Cloud Apps", "Run Linux, Windows and Android apps in the cloud and use them together with friends."),
     "games/godot/index.html": ("Godot Web Editor", "Start or import a Godot game project in the browser."),
 }
-FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Learn Create Play Chat.")}
+FEEDBACK = {"feedback.html": ("Feedback", "Read open feedback, report a bug, or suggest a feature for Life in Play.")}
 ACCOUNT = {"account.html": ("Account", "Save your profile and sign in from another device.")}
 PUBLIC_PAGES = PRIMARY | TOOLS | FEEDBACK | ACCOUNT
 
@@ -271,7 +271,7 @@ def add_navigation(page, name, prefix):
     bar = f'''<div class="workspace-bar">
       <div class="workspace-bar-left">
         <button type="button" class="workspace-control workspace-sections-btn" id="workspace-sections" aria-expanded="false" aria-controls="workspace-sidebar" hidden><span class="workspace-icon" data-icon="sections" aria-hidden="true"></span><span>Menu</span></button>
-        <a class="workspace-mobile-brand" href="{prefix}" aria-label="Learn Create Play Chat home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
+        <a class="workspace-mobile-brand" href="{prefix}" aria-label="Life in Play home"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></a>
         <a class="workspace-location" href="{prefix}" data-pillar="{active_pillar}"><span>{label}</span></a>
       </div>
       <nav class="workspace-capsule-nav" aria-label="Main areas">{capsule_links}</nav>
@@ -289,12 +289,13 @@ def add_navigation(page, name, prefix):
         '<aside class="playground-sidebar" id="workspace-sidebar" aria-label="Menu">',
         '<div class="mobile-sheet-handle" aria-hidden="true"></div>',
         '<div class="playground-sidebar-top">',
-        f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Learn Create Play Chat</span></a>',
+        f'<a class="sidebar-brand" href="{prefix}"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span><span>Life in Play</span></a>',
         '<button type="button" class="sidebar-close-btn" id="workspace-sidebar-close" aria-label="Close menu">✕</button>',
         '</div>',
         '<div class="sidebar-presence" data-site-presence role="status"></div>',
         '<div class="sidebar-search-wrap"><input type="search" class="sidebar-search" id="workspace-search" placeholder="Search pages and tools…" aria-label="Search pages and tools" autocomplete="off"></div>',
         '<nav class="sidebar-nav" aria-label="All pages">',
+        f'<a class="sidebar-brand" href="{prefix}atlas.html">World Atlas</a>',
         *pillar_groups(),
         '<p class="sidebar-empty" id="workspace-search-empty" hidden>Nothing found.</p>',
         '</nav></aside>',
@@ -439,6 +440,7 @@ def render_vercel(name):
     if name == "community.html":
         page = page.replace("Spoken audio can be captioned in English for people in the call.",
                             "If you share captions, your browser may process your speech while your microphone is on.")
+    page = page.replace("Learn Create Play Chat", "Life in Play")
     return add_navigation(add_metadata(page, name), name, "./")
 
 
@@ -447,6 +449,9 @@ def build():
     if destination.exists():
         shutil.rmtree(destination)
     destination.mkdir()
+    # The atlas has its own full-screen controls and a link back to the town square.
+    for atlas_file in ("atlas.html", "atlas.js"):
+        shutil.copy2(ROOT / "pillars" / "learn" / atlas_file, destination / atlas_file)
     for name, source in list_top_level_assets().items():
         shutil.copy2(source, destination / name)
     for name in PUBLIC_PAGES:

@@ -1,4 +1,6 @@
-# Learn Create Play Chat
+# Life in Play
+
+Recharge here. Take it into real life. [World Atlas](https://learn-create-play-chat.vercel.app/atlas.html) connects learning and play with everyday choices about work, income and technology. Select a place and press Play to compare three buyers and one seller. The future budgets are examples, not predictions.
 
 **A free website where people learn, make things, play games, and talk together. It is run by its community.**
 
