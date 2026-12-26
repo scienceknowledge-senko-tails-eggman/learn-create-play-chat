@@ -4244,5 +4244,14 @@
   "AI: {name}": "एआई: {name}",
   "Made by a person": "इंसान ने बनाया",
   "Show the original": "मूल लेख दिखाएँ",
-  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "आसान शब्द बदलाव करने वाले ने लिखे हैं। “GitHub पर देखें” में सब कुछ दिखता है।"
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "आसान शब्द बदलाव करने वाले ने लिखे हैं। “GitHub पर देखें” में सब कुछ दिखता है।",
+  "Open for votes ({approvals}/{threshold} yes · {rejections}/{threshold} no)": "वोट खुला है ({approvals}/{threshold} हाँ · {rejections}/{threshold} नहीं)",
+  "Live on site for everyone (synced with GitHub & Vercel)": "साइट पर सबके लिए चालू",
+  "Applied on GitHub & live on site · Community can still override with 10 rejections": "साइट पर चालू · समुदाय 10 अस्वीकृतियों से इसे अब भी पलट सकता है",
+  "Approved by the owner as a backup while the community is quiet · Any rejection cancels it · 10 rejections undo it after merge": "समुदाय के शांत रहने पर मालिक की वैकल्पिक मंज़ूरी · एक भी अस्वीकृति इसे रद्द करती है · लागू होने के बाद 10 अस्वीकृतियाँ इसे पलट देती हैं",
+  "Denied by community vote": "समुदाय के वोट से अस्वीकृत",
+  "Deploying change · Community voting remains open": "बदलाव साइट पर जा रहा है · वोट अब भी खुला है",
+  "Merged on GitHub · Deploying live update to site": "स्वीकार हुआ · साइट पर जा रहा है",
+  "Merged on GitHub · Finalizing live site sync": "स्वीकार हुआ · साइट का अपडेट पूरा हो रहा है",
+  "Approved by community vote · Applying to GitHub & site": "समुदाय ने मंज़ूर किया · लागू हो रहा है"
 }

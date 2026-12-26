@@ -4244,5 +4244,14 @@
   "AI: {name}": "الذكاء الاصطناعي: {name}",
   "Made by a person": "من صنع إنسان",
   "Show the original": "اعرض النص الأصلي",
-  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "الكلمات السهلة كتبها صاحب التغيير. رابط «متابعة على GitHub» يعرض كل شيء."
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "الكلمات السهلة كتبها صاحب التغيير. رابط «متابعة على GitHub» يعرض كل شيء.",
+  "Open for votes ({approvals}/{threshold} yes · {rejections}/{threshold} no)": "التصويت مفتوح ({approvals}/{threshold} نعم · {rejections}/{threshold} لا)",
+  "Live on site for everyone (synced with GitHub & Vercel)": "ظاهر في الموقع للجميع",
+  "Applied on GitHub & live on site · Community can still override with 10 rejections": "ظاهر في الموقع · يمكن للمجتمع التراجع عنه بـ 10 أصوات رفض",
+  "Approved by the owner as a backup while the community is quiet · Any rejection cancels it · 10 rejections undo it after merge": "وافق عليه المالك احتياطيًا لأن المجتمع هادئ · أي رفض يلغي الموافقة · 10 أصوات رفض تتراجع عنه بعد تطبيقه",
+  "Denied by community vote": "رفضه المجتمع بالتصويت",
+  "Deploying change · Community voting remains open": "يجري نشر التغيير · التصويت ما زال مفتوحًا",
+  "Merged on GitHub · Deploying live update to site": "تمت الموافقة · يجري نشره في الموقع",
+  "Merged on GitHub · Finalizing live site sync": "تمت الموافقة · الموقع على وشك التحديث",
+  "Approved by community vote · Applying to GitHub & site": "وافق عليه المجتمع · يجري تطبيقه"
 }

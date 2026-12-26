@@ -272,6 +272,9 @@
   color: var(--muted, #605773);
 }
 
+/* Long file names and addresses go to the next line. */
+.proposal-original { overflow-wrap: anywhere; }
+
 /* Easy words are short, so they are never cut off. */
 .proposal-easy-words {
   margin: 0;

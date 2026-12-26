@@ -4244,5 +4244,14 @@
   "AI: {name}": "IA : {name}",
   "Made by a person": "Fait par une personne",
   "Show the original": "Afficher l’original",
-  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "Les mots simples viennent de l’auteur du changement. « Suivre sur GitHub » montre tout."
+  "The easy words come from the author of the change. “Follow on GitHub” shows everything.": "Les mots simples viennent de l’auteur du changement. « Suivre sur GitHub » montre tout.",
+  "Open for votes ({approvals}/{threshold} yes · {rejections}/{threshold} no)": "Vote ouvert ({approvals}/{threshold} oui · {rejections}/{threshold} non)",
+  "Live on site for everyone (synced with GitHub & Vercel)": "En ligne pour tout le monde",
+  "Applied on GitHub & live on site · Community can still override with 10 rejections": "En ligne · La communauté peut encore l’annuler avec 10 rejets",
+  "Approved by the owner as a backup while the community is quiet · Any rejection cancels it · 10 rejections undo it after merge": "Approuvé en secours par le propriétaire tant que la communauté est calme · Un rejet l’annule · 10 rejets l’annulent après coup",
+  "Denied by community vote": "Refusé par le vote de la communauté",
+  "Deploying change · Community voting remains open": "Mise en ligne en cours · Le vote reste ouvert",
+  "Merged on GitHub · Deploying live update to site": "Accepté · Mise en ligne en cours",
+  "Merged on GitHub · Finalizing live site sync": "Accepté · Le site finit de se mettre à jour",
+  "Approved by community vote · Applying to GitHub & site": "Approuvé par la communauté · Application en cours"
 }

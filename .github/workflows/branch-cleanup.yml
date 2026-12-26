@@ -2,8 +2,7 @@ name: Delete Closed Branches
 
 # Deletes a pull request's branch when the PR is closed without merging.
 # Merged PRs are already handled by the repo setting "Automatically delete head branches".
-# Only main and pillar/* stay. Pillar branches are also protected by the
-# "Keep pillar branches" ruleset, so they cannot be deleted even by mistake.
+# Only main stays.
 # This job never checks out or runs code from the PR. It only calls the GitHub API.
 on:
   pull_request:
@@ -18,7 +17,6 @@ jobs:
       github.event.pull_request.merged == false
       && github.event.pull_request.head.repo.full_name == github.repository
       && github.event.pull_request.head.ref != 'main'
-      && !startsWith(github.event.pull_request.head.ref, 'pillar/')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

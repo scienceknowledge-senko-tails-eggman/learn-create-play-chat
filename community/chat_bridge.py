@@ -78,7 +78,7 @@ def discord_request(query="", payload=None):
     return send_json(f"https://discord.com/api/v10/channels/{channel}/messages{query}", payload, {
         "Authorization": "Bot " + token,
         # Discord refuses bots that do not use this name format.
-        "User-Agent": "DiscordBot (https://learn-create-play-chat.vercel.app, 1.0)",
+        "User-Agent": "DiscordBot (https://life-in-play.vercel.app, 1.0)",
     })
 
 

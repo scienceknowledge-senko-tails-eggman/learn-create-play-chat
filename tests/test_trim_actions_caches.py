@@ -20,7 +20,7 @@ class TrimActionsCachesTest(unittest.TestCase):
 
     def test_keeps_newest_copies_per_branch(self):
         caches = [make_cache(day, f"codeql-overlay-js-{day}", day=day) for day in range(1, 6)]
-        caches.append(make_cache(99, "codeql-overlay-js-old", ref="refs/heads/pillar/learn", day=1))
+        caches.append(make_cache(99, "codeql-overlay-js-old", ref="refs/heads/old-branch", day=1))
         deleted = [cache["id"] for cache in pick_caches_to_delete(caches, set(), keep=2)]
         self.assertEqual(deleted, [1, 2, 3])
 
