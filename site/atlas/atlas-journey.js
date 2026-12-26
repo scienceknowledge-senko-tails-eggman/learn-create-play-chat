@@ -462,25 +462,27 @@ function repaintSpaceWeather() {
 }
 
 async function readSpaceWeather() {
-  try {
-    const response = await fetch(SOURCES.scales, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(NEWS_WAIT_MS) });
-    const [today] = await response.json();
-    const date = new Date(`${today.DateStamp}T${today.TimeStamp}Z`);
-    const isNew = date >= spaceWeather.date && date.getTime() <= Date.now() + NEWS_EVERY_MS;
-    // Each level is one digit from 0 to 5.
-    const levels = ['S', 'G', 'R'].map((name) => today[name].Scale);
-    if (!isNew || !levels.every((level) => /^[0-5]$/.test(level))) return;
-    const [S, G, R] = levels.map(Number);
-    spaceWeather = { date, S, G, R };
-    repaintSpaceWeather();
-  } catch {
-    // Without NOAA the page keeps the last values it knows, with their date.
-  }
+  const response = await fetch(SOURCES.scales, { cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(NEWS_WAIT_MS) });
+  const [today] = await response.json();
+  const date = new Date(`${today.DateStamp}T${today.TimeStamp}Z`);
+  const isNew = date >= spaceWeather.date && date.getTime() <= Date.now() + NEWS_EVERY_MS;
+  // Each level is one digit from 0 to 5.
+  const levels = ['S', 'G', 'R'].map((name) => today[name].Scale);
+  if (!isNew || !levels.every((level) => /^[0-5]$/.test(level))) return;
+  const [S, G, R] = levels.map(Number);
+  spaceWeather = { date, S, G, R };
+  repaintSpaceWeather();
+}
+
+function refreshSpaceWeather() {
+  // Without NOAA the page keeps the last values it knows, with their date.
+  readSpaceWeather().catch(() => {});
 }
 
 /** Starts the stories. "countryPlaces" says where each country is on the map. */
 export function startJourney(countryPlaces) {
-  places = countryPlaces;
+  // Number() makes sure that only numbers reach the drawings.
+  places = Object.fromEntries(Object.entries(countryPlaces).map(([name, place]) => [name, place.map(Number)]));
   byId('runFlow').onclick = () => setMoving(!moving);
   byId('prev').onclick = () => showStep(shownStep - 1);
   byId('next').onclick = () => showStep(shownStep + 1);
@@ -498,8 +500,8 @@ export function startJourney(countryPlaces) {
   });
   paint();
   setMoving(moving);
-  readSpaceWeather();
-  setInterval(() => { if (!document.hidden) readSpaceWeather(); }, NEWS_EVERY_MS);
+  refreshSpaceWeather();
+  setInterval(() => { if (!document.hidden) refreshSpaceWeather(); }, NEWS_EVERY_MS);
 }
 
 /** The buttons of this file. atlas.js runs the one named in data-action. */

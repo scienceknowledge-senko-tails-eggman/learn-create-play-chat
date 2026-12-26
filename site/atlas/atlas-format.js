@@ -11,13 +11,14 @@ const NUMBER_LOCALE = appLanguage === 'en' ? 'en-US' : `${appLanguage}-u-nu-latn
 const DATE_LOCALE = appLanguage === 'en' ? 'en-GB' : NUMBER_LOCALE;
 const YEAR = 2026;
 const BIG_WEIGHT = 100_000;
+const TWO_DECIMALS = { maximumFractionDigits: 2 };
 
 // Places of these topics in the figures of a country.
 const INCOME = 3;
 const CARBON = 4;
 const RECYCLING = 9;
 
-export function formatNumber(amount, options = { maximumFractionDigits: 2 }) {
+export function formatNumber(amount, options = TWO_DECIMALS) {
   return new Intl.NumberFormat(NUMBER_LOCALE, options).format(amount);
 }
 
